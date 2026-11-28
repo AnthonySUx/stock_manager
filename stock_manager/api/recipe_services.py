@@ -1,5 +1,7 @@
 """Business logic for recipe features."""
 import json
+from collections import defaultdict
+from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
 from hashlib import sha256
@@ -33,6 +35,7 @@ from stock_manager.api.models import (
 )
 from stock_manager.api.recipe_schemas import RecipeCreate, RecipeDraft, RecipeUpdate
 from stock_manager.api.quantity import (
+    normalize_unit,
     parse_quantity,
     quantize_stock_quantity,
     round_stock_quantity,
@@ -956,7 +959,8 @@ def get_consume_preview(db: Session, recipe_id: int) -> Optional[dict]:
 
     batches = _load_preview_batches(db)
     remaining = {item.id: item.quantity_value for item in batches}
-    return _preview_recipe(recipe, ingredients, batches, remaining)
+    preview, _ = _preview_recipe(recipe, ingredients, batches, remaining)
+    return preview
 
 
 def _load_preview_batches(db: Session) -> list[Item]:
@@ -967,20 +971,42 @@ def _load_preview_batches(db: Session) -> list[Item]:
     ))
 
 
+@dataclass
+class _PreviewNeed:
+    name: str
+    unit: str | None
+    key: tuple[str, str]
+    needed: Decimal | None
+    recipe_id: int
+    allocated: Decimal = Decimal(0)
+
+
 def _preview_recipe(
     recipe: Recipe,
     ingredients: list[RecipeIngredient],
     batches: list[Item],
     remaining: dict[int, Decimal],
-) -> dict:
+) -> tuple[dict, list[_PreviewNeed]]:
     names_by_item = {item.id: _name_keys(item.name) for item in batches}
     used_in_recipe: set[int] = set()
     suggestions, unmatched = [], []
+    needs: list[_PreviewNeed] = []
 
     for ingredient in ingredients:
         if ingredient.is_seasoning or ingredient.is_optional or is_always_available(ingredient.ingredient_name):
             continue
-        names = _name_keys(ingredient.ingredient_name)
+        number, recipe_unit = parse_quantity(ingredient.quantity, ingredient.unit)
+        needed = Decimal(str(number)) if number is not None and isfinite(number) else None
+        # Keep an explicitly supplied unit for shortages even when the amount is unknown.
+        shortage_unit = ingredient.unit if number is None else recipe_unit
+        name = ingredient.ingredient_name
+        need = _PreviewNeed(
+            name, ingredient.unit,
+            (_normalize_name(name).lower(), normalize_unit(shortage_unit)),
+            needed, recipe.id,
+        )
+        needs.append(need)
+        names = _name_keys(name)
         matches = [
             item for item in batches
             if item.id not in used_in_recipe and remaining[item.id] > 0
@@ -990,13 +1016,10 @@ def _preview_recipe(
             unmatched.append(ingredient.ingredient_name)
             continue
 
-        number, recipe_unit = parse_quantity(ingredient.quantity, ingredient.unit)
         compatible = [item for item in matches if same_unit(recipe_unit, item.quantity_unit)]
         allocations = []
         needs_user_input = True
-        unfilled = round_stock_quantity(Decimal(str(number))) if (
-            number is not None and isfinite(number) and number > 0
-        ) else Decimal(0)
+        unfilled = round_stock_quantity(needed) if needed else Decimal(0)
         first = compatible[0] if unfilled and compatible else matches[0]
         available_quantity = remaining[first.id]
         if unfilled and compatible:
@@ -1005,6 +1028,7 @@ def _preview_recipe(
                 allocations.append({"item_id": item.id, "quantity": float(quantity)})
                 used_in_recipe.add(item.id)
                 remaining[item.id] -= quantity
+                need.allocated += quantity
                 unfilled -= quantity
                 if not unfilled:
                     break
@@ -1034,7 +1058,73 @@ def _preview_recipe(
         "title": recipe.title,
         "suggestions": suggestions,
         "unmatched_ingredients": unmatched,
+    }, needs
+
+
+def get_cook_preview(db: Session, recipe_ids: list[int]) -> dict:
+    recipes = {
+        recipe.id: recipe for recipe in
+        db.scalars(select(Recipe).where(Recipe.id.in_(recipe_ids)))
     }
+    for recipe_id in recipe_ids:
+        if recipe_id not in recipes:
+            raise APIError(404, "recipe_not_found", "Recipe not found", recipe_id=recipe_id)
+
+    ingredients_by_recipe: dict[int, list[RecipeIngredient]] = defaultdict(list)
+    ingredients = db.scalars(
+        select(RecipeIngredient).where(RecipeIngredient.recipe_id.in_(recipe_ids))
+        .order_by(RecipeIngredient.id)
+    )
+    for ingredient in ingredients:
+        ingredients_by_recipe[ingredient.recipe_id].append(ingredient)
+
+    batches = _load_preview_batches(db)
+    remaining = {item.id: item.quantity_value for item in batches}
+    previews = []
+    needs_by_key: dict[tuple[str, str], list[_PreviewNeed]] = defaultdict(list)
+    for recipe_id in recipe_ids:
+        preview, needs = _preview_recipe(
+            recipes[recipe_id], ingredients_by_recipe[recipe_id], batches, remaining,
+        )
+        previews.append(preview)
+        for need in needs:
+            needs_by_key[need.key].append(need)
+
+    return {"recipes": previews, "shortages": _cook_shortages(needs_by_key, batches)}
+
+
+def _cook_shortages(
+    needs_by_key: dict[tuple[str, str], list[_PreviewNeed]],
+    batches: list[Item],
+) -> list[dict]:
+    names_by_item = {item.id: _name_keys(item.name) for item in batches}
+    shortages = []
+    for (_, unit), needs in needs_by_key.items():
+        names = set().union(*(_name_keys(need.name) for need in needs))
+        matching = [item for item in batches if names & names_by_item[item.id]]
+        compatible = [item for item in matching if same_unit(unit, item.quantity_unit)]
+        if matching and not compatible:
+            continue
+
+        total_needed = None
+        total_missing = None
+        if all(need.needed is not None for need in needs):
+            total_needed = sum(need.needed for need in needs)
+            total_missing = total_needed - sum(need.allocated for need in needs)
+            if total_missing <= 0:
+                continue
+        elif matching:
+            continue
+
+        shortages.append({
+            "name": needs[0].name,
+            "unit": needs[0].unit,
+            "total_needed": float(total_needed) if total_needed is not None else None,
+            "total_available": float(sum(item.quantity_value for item in compatible)),
+            "total_missing": float(total_missing) if total_missing is not None else None,
+            "recipe_ids": list(dict.fromkeys(need.recipe_id for need in needs)),
+        })
+    return shortages
 
 
 def _cook_line(db: Session, entry: dict, *, add_depleted_to_restock: bool) -> tuple[dict, dict | None]:
