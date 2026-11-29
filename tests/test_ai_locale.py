@@ -167,7 +167,7 @@ class TestToday:
             client.patch("/api/settings", json={"default_timezone": tz})
             created = client.post("/api/restock", json=make_restock_create_payload(name=f"牛奶-{tz}")).json()
             response = client.post(f"/api/restock/{created['id']}/done", json={
-                "purchased_quantity": 1, "owner": "me", "location": "冰箱",
+                "purchased_quantity": 1, "owner": "me", "remaining_action": "keep", "location": "冰箱",
                 "category_id": get_category_by_slug(db_session, "dairy").id,
             })
             assert response.status_code == 200, response.text

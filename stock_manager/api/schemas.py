@@ -252,6 +252,7 @@ class RestockItemUpdate(BaseModel):
 
 class RestockDoneRequest(BaseModel):
     purchased_quantity: PositiveStockQuantity
+    remaining_action: Literal["keep", "drop"] | None = None
     # Fields for adding to stock
     category_id: Optional[int] = Field(None, gt=0)
     owner: OwnerText | None = None
@@ -261,6 +262,28 @@ class RestockDoneRequest(BaseModel):
     unopened_expiration_date: Optional[ExpirationStr] = None
     opened_expiration_date: Optional[ExpirationStr] = None
     opened_date: Optional[DateStr] = None
+
+
+class RestockDoneResponse(BaseModel):
+    message: str
+    status: RestockStatus
+    remaining_quantity: float
+    stock_item_id: int
+
+
+StockDraftBasis = Literal["restock_item", "source_item", "last_same_name", "today", "none"]
+
+
+class StockDraftResponse(BaseModel):
+    purchased_quantity: float | None
+    category_id: int | None
+    owner: str | None
+    owner_member_id: int | None
+    location: str | None
+    purchase_date: DateStr
+    unopened_expiration_date: ExpirationStr | None
+    opened_expiration_date: ExpirationStr | None
+    basis: dict[str, StockDraftBasis]
 
 
 class RestockItemResponse(BaseModel):

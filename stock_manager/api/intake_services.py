@@ -340,6 +340,16 @@ def confirm_intake(db: Session, request: ConfirmRequest) -> dict:
                 restock = get_restock_item(db, item.matched_restock_id)
                 if restock is None:
                     raise _item_invalid(index, item, "matched_restock_id")
+                if (
+                    restock.status == "pending" and item.restock_action is None
+                    and restock.quantity_value is not None and data["quantity_value"] < restock.quantity_value
+                ):
+                    raise APIError(
+                        422, "restock_action_required", "Choose how to handle the remaining quantity",
+                        index=index, temporary_id=item.temporary_id, field="restock_action",
+                        restock_quantity=float(restock.quantity_value),
+                        purchased_quantity=float(data["quantity_value"]),
+                    )
             source = None
             if not owner_fields and restock is not None and restock.source_item_id is not None:
                 source = get_item(db, restock.source_item_id)

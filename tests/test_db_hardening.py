@@ -62,7 +62,7 @@ def test_fractional_restock_purchases_use_the_exact_remaining_amount(client, db_
 
     for remaining in (0.2, 0.1, 0.1):
         response = client.post(f"{url}/done", json={
-            "purchased_quantity": 0.1, "owner": "Alex", "location": "Pantry",
+            "purchased_quantity": 0.1, "owner": "Alex", "remaining_action": "keep", "location": "Pantry",
         })
         assert response.status_code == 200, response.text
         current = client.get(url).json()

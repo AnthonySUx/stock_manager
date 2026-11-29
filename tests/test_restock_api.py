@@ -144,6 +144,7 @@ class TestDoneRestockItem:
             f"/api/restock/{created['id']}/done",
             json={
                 "purchased_quantity": 5,
+                "remaining_action": "keep",
                 "owner": "me",
                 "purchase_date": date.today().isoformat(),
                 "location": "冰箱",

@@ -9,6 +9,7 @@ from stock_manager.api import schemas
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
+from stock_manager.api.restock_draft import build_stock_draft
 from stock_manager.api.services import (
     RestockAlreadyDoneError,
     complete_restock_purchase,
@@ -141,27 +142,37 @@ def clear_needed_now(item_id: int, db: Session = Depends(get_session)):
     return _update_restock(db, item_id, {"needed_now": False})
 
 
-@router.post("/{item_id}/done", response_model=schemas.MessageResponse)
-def done_restock(
-    item_id: int,
-    payload: schemas.RestockDoneRequest,
-    db: Session = Depends(get_session),
-):
-    """Add a purchase to stock and mark the restock item done.
-
-    If the purchased quantity is less than the restock quantity, the remaining
-    quantity stays on the restock list as pending.
-
-    Returns 409 if the item is already done (or changed by another request);
-    the stock item and restock update are written in a single transaction.
-    """
+def _pending_restock(db: Session, item_id: int):
     item = get_restock_item(db, item_id)
     if item is None:
         raise APIError(404, "restock_not_found", "Restock item not found")
     if item.status == "done":
         raise APIError(409, "restock_already_done", RESTOCK_ALREADY_DONE_DETAIL)
+    return item
 
+
+@router.get("/{item_id}/stock-draft", response_model=schemas.StockDraftResponse)
+def stock_draft(item_id: int, db: Session = Depends(get_session)):
+    """Suggest stock fields for the purchase review without saving."""
+    return build_stock_draft(db, _pending_restock(db, item_id))
+
+
+@router.post("/{item_id}/done", response_model=schemas.RestockDoneResponse)
+def done_restock(
+    item_id: int,
+    payload: schemas.RestockDoneRequest,
+    db: Session = Depends(get_session),
+):
+    """Stock the reviewed quantity and keep or drop any shortfall."""
+    item = _pending_restock(db, item_id)
     purchased_qty = payload.purchased_quantity
+    remaining = max((item.quantity_value or purchased_qty) - purchased_qty, 0)
+    if remaining and payload.remaining_action is None:
+        raise APIError(
+            422, "restock_remaining_action_required", "Choose how to handle the remaining quantity",
+            restock_quantity=float(item.quantity_value), purchased_quantity=float(purchased_qty),
+        )
+    drop_remaining = payload.remaining_action == "drop"
 
     # Add the purchased item(s) to stock
     final_category_id = payload.category_id or item.category_id
@@ -198,11 +209,19 @@ def done_restock(
     unit = item.quantity_unit or "pcs"
 
     try:
-        complete_restock_purchase(db, item, purchased_qty, stock_data)
+        stock = complete_restock_purchase(
+            db, item, purchased_qty, stock_data, drop_remaining=drop_remaining,
+        )
     except RestockAlreadyDoneError:
         raise APIError(409, "restock_already_done", RESTOCK_ALREADY_DONE_DETAIL)
 
-    return {"message": f"Added {float(purchased_qty)} {unit} to stock"}
+    remaining_quantity = float(remaining) if not drop_remaining else 0.0
+    return schemas.RestockDoneResponse(
+        message=f"Added {float(purchased_qty)} {unit} to stock",
+        status="pending" if remaining_quantity else "done",
+        remaining_quantity=remaining_quantity,
+        stock_item_id=stock.id,
+    )
 
 
 def _set_shopping_checked(db: Session, item_id: int, checked: bool):

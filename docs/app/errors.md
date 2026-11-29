@@ -58,6 +58,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 422 | `item_status_readonly` | Stock PATCH included a status key | |
 | 422 | `item_owner_conflict` | Stock write supplies both owner fields | |
 | 422 | `restock_status_readonly` | Restock PATCH included a status key | |
+| 422 | `restock_remaining_action_required` | A short restock purchase needs a decision | `restock_quantity`, `purchased_quantity` |
 | 422 | `restock_item_invalid` | Completing restock needs a location | `field` |
 | 422 | `expiration_before_purchase` | Unopened expiration precedes purchase | |
 | 422 | `opened_expiration_before_opened` | Opened expiration precedes opening | |
@@ -92,6 +93,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 422 | `intake_text_empty` | |
 | 422 | `intake_text_too_long` | `max` |
 | 422 | `intake_timezone_invalid` | |
+| 422 | `restock_action_required` | A short intake purchase needs a restock decision | `index`, `temporary_id`, `field`, `restock_quantity`, `purchased_quantity` |
 | 422 | `intake_item_invalid` | `index`, `temporary_id`, `field` |
 | 422 | `intake_image_type_unsupported` | `index` |
 | 422 | `intake_multipart_invalid` | |

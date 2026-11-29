@@ -180,6 +180,24 @@ optional. Omit both owner fields to inherit the source item's active member
 or free-text owner, if available. The backend derives expiration and status
 using the same rules as item creation.
 
+### Review a restock purchase
+
+`GET /api/restock/{id}/stock-draft` suggests purchase fields and a `basis`
+for each suggestion. The restock quantity and category take precedence.
+The source item and the latest same-name item can supply the owner, location,
+and unopened shelf life. Names use the duplicate-check rules. The draft
+projects unopened shelf life from the household's current date. Review and
+send an explicit `unopened_expiration_date`; older clients still receive the
+`infinite` default if they omit it.
+
+When the purchase is smaller than the listed quantity, send
+`remaining_action: "keep"` to leave the difference pending or
+`remaining_action: "drop"` to close the entry. A shortfall without a choice
+returns `422 restock_remaining_action_required`. A full purchase or a
+purchase against an entry with unknown quantity needs no choice. The response
+includes `message`, `status`, `remaining_quantity` (zero when done), and
+`stock_item_id`.
+
 ### Needed-now shopping items
 
 Mark a pending item with `POST /api/restock/{id}/needed-now` or clear it with

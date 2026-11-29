@@ -118,8 +118,8 @@ class TestConfirm:
         assert response.status_code == 422
         assert db_session.query(Item).count() == 0
 
-    def test_restock_done_partial_none_and_omitted(self, client, db_session):
-        actions = ("done", "partial", "none", None)
+    def test_restock_done_partial_and_none(self, client, db_session):
+        actions = ("done", "partial", "none")
         ids = [_restock(client, name=f"Item {i}") for i in range(len(actions))]
         response = _confirm(client, *[
             _confirmed(db_session, i, matched_restock_id=restock_id, restock_action=action)
@@ -130,9 +130,33 @@ class TestConfirm:
         assert response.json()["restock_partial"] == [ids[1]]
         assert response.json()["warnings"] == []
         restock = [db_session.get(RestockItem, key) for key in ids]
-        assert [row.status for row in restock] == ["done", "pending", "pending", "pending"]
-        assert [row.quantity_value for row in restock[1:]] == [10, 12, 12]
-        assert [row.quantity_value for row in db_session.query(Item).order_by(Item.id).all()] == [2] * 4
+        assert [row.status for row in restock] == ["done", "pending", "pending"]
+        assert [row.quantity_value for row in restock[1:]] == [10, 12]
+        assert [row.quantity_value for row in db_session.query(Item).order_by(Item.id).all()] == [2] * 3
+
+    @pytest.mark.parametrize("action_fields", [{}, {"restock_action": None}])
+    def test_shortfall_without_action_rejects_entire_batch(self, client, db_session, action_fields):
+        valid_id = _restock(client, name="First")
+        short_id = _restock(client, name="Second")
+        before = client.get("/api/restock").json()
+        response = _confirm(
+            client,
+            _confirmed(db_session, matched_restock_id=valid_id, restock_action="done"),
+            _confirmed(db_session, 2, matched_restock_id=short_id, **action_fields),
+        )
+        assert (response.status_code, response.json()["code"]) == (422, "restock_action_required")
+        assert response.json()["params"] == {
+            "index": 1, "temporary_id": _id(2), "field": "restock_action",
+            "restock_quantity": 12, "purchased_quantity": 2,
+        }
+        assert db_session.query(Item).count() == 0
+        assert client.get("/api/restock").json() == before
+
+    def test_unknown_restock_quantity_does_not_require_action(self, client, db_session):
+        restock_id = _restock(client, quantity_value=None)
+        response = _confirm(client, _confirmed(db_session, matched_restock_id=restock_id))
+        assert response.status_code == 201, response.text
+        assert db_session.query(Item).count() == 1
 
     @pytest.mark.parametrize("action", ["done", "partial"])
     def test_duplicate_restock_only_applies_once(self, client, db_session, action):
