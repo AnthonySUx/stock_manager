@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from stock_manager.api import activity, media
 from stock_manager.api.photo_services import delete_recipe_photos, move_orphaned_step_photos
-from stock_manager.api.category_services import RECIPE_USAGE_NEVER
+from stock_manager.api.category_services import RECIPE_USAGE_NEVER, query_recipe_candidate_items
 from stock_manager.api.equipment_services import (
     delete_recipe_equipment,
     load_recipe_equipment,
@@ -22,6 +22,7 @@ from stock_manager.api.equipment_services import (
     replace_recipe_equipment,
 )
 from stock_manager.api.errors import APIError
+from stock_manager.api.localization import household_locale
 from stock_manager.api.meal_services import finish_meal_if_cooked, meal_for_cook
 from stock_manager.api.models import (
     Item,
@@ -305,13 +306,33 @@ def get_recipe(db: Session, recipe_id: int) -> Optional[Recipe]:
     return db.query(Recipe).filter(Recipe.id == recipe_id).first()
 
 
+def load_explore_inventory(
+    db: Session, selected_ids: list[int],
+) -> tuple[list[dict], list[int], Optional[str]]:
+    """Load recipe-eligible inventory, rejected selections, and the household locale."""
+    query = query_recipe_candidate_items(db)
+    wanted = list(dict.fromkeys(selected_ids))
+    if wanted:
+        query = query.filter(Item.id.in_(wanted))
+    items = query.all()
+
+    found = {item.id for item in items}
+    bad_ids = [item_id for item_id in wanted if item_id not in found]
+    inventory = [
+        {"name": item.name, "quantity": float(item.quantity_value), "unit": item.quantity_unit,
+         "status": item.status, "recipe_usage": item.category.recipe_usage}
+        for item in items
+    ]
+    return inventory, bad_ids, household_locale(db)
+
+
 def recipe_draft_hash(data: RecipeDraft | RecipeCreate) -> str:
-    """Hash draft content excluding category and equipment.
+    """Hash draft content excluding category, equipment, and source URL.
 
     Older iOS clients omit equipment when saving, so its omission must
     preserve the AI draft identity.
     """
-    fields = RecipeDraft.model_fields.keys() - {"category", "equipment"}
+    fields = RecipeDraft.model_fields.keys() - {"category", "equipment", "source_url"}
     content = data.model_dump(mode="json", include=fields)
     canonical = json.dumps(content, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return sha256(canonical.encode("utf-8")).hexdigest()
@@ -327,6 +348,7 @@ def create_recipe(db: Session, data: RecipeCreate, source_type: str = "user", *,
     recipe = Recipe(
         source_type=source_type,
         source_name="User" if source_type == "user" else "AI",
+        source_url=data.source_url,
         title=data.title,
         category=data.category,
         description=data.description,

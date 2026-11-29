@@ -648,3 +648,24 @@ operation step belong to that step, except preview and finished-dish
 images, which go into the gallery. Other images also go into the gallery.
 Remote references and missing files are skipped. Re-import matches photos
 by source path and preserves hidden and manual cover settings.
+
+## Importing recipes from screenshot text
+
+Send `POST /api/recipes/parse-text-jobs` with `pages` in screenshot order,
+an optional `source_url`, and an optional `locale`. Each page is an object
+with a `text` field. Send 1–9 pages, up to 4,000 characters each and
+12,000 characters total. The recognized text is sent to the household's
+AI provider. The screenshots stay on the device. The server stores the
+source URL as metadata and never fetches it.
+
+HTTP 202 returns the job ID. Use the AI job endpoints to read, wait for, or
+cancel the job. A successful result contains `recipe_draft`, `draft_hash`,
+`locale`, and `warnings`, like Explore expand. Warnings can flag missing
+quantities, incomplete steps, or uncertain text recognition. The job and
+its input expire 24 hours after it finishes.
+
+Review the draft before saving via `POST /api/recipes` with its
+`ai_draft_hash`. The draft itself does not create a recipe. A source URL
+may be edited or removed without changing the draft hash. Recipe create
+and update accept HTTP and HTTPS URLs up to 500 characters. In an update,
+omit `source_url` to keep it or send `null` to clear it.

@@ -7,6 +7,7 @@ import asyncio
 import contextlib
 import json
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field as dc_field
 from typing import AsyncIterator, Optional
 from uuid import uuid4
@@ -19,6 +20,7 @@ from stock_manager.api.ai_output import (
     RECIPE_CATEGORIES,
     TO_TASTE,
     UNITS,
+    DraftResult,
     Inventory,
     clean_draft,
     clean_idea,
@@ -467,20 +469,29 @@ async def expand_to_recipe_draft(
     inventory_items = inventory_items or []
     inventory = Inventory(inventory_items)
     system, user = _build_expand_prompt(idea, inventory_items, locale)
-    first = await chat_json(system, user, label="expand/first")
-    results = [clean_draft(first, idea, locale, inventory)]
+    return await validated_recipe_draft(
+        system, user, lambda reply: clean_draft(reply, idea, locale, inventory),
+        locale=locale, warnings=warnings, label="expand",
+        repair_instruction="Fix these problems and reply with the complete corrected recipe JSON in the same "
+                           "format. Keep everything else unchanged.",
+    )
+
+
+async def validated_recipe_draft(
+    system: str, user: str, validate: Callable[[object], DraftResult], *,
+    locale: str, warnings: list[dict] | None, label: str, repair_instruction: str,
+) -> dict:
+    """Sanitize the provider draft, make at most one repair, and keep the best usable result."""
+    first = await chat_json(system, user, label=f"{label}/first")
+    results = [validate(first)]
     if needs_repair(results[0]):
-        feedback = _feedback(
-            results[0].problems,
-            "Fix these problems and reply with the complete corrected recipe JSON in the same "
-            "format. Keep everything else unchanged.",
-        )
+        feedback = _feedback(results[0].problems, repair_instruction)
         try:
             # The repair round has its own time limits (ai_client).
             repaired = await chat_json(
-                system, user, followup=_repair_messages(first, feedback), label="expand/repair"
+                system, user, followup=_repair_messages(first, feedback), label=f"{label}/repair"
             )
-            results.append(clean_draft(repaired, idea, locale, inventory))
+            results.append(validate(repaired))
         except AIUpstreamError:
             pass  # logged by ai_client; the first draft is used if it is usable
 

@@ -835,3 +835,24 @@ def test_0019_ai_job_constraints_and_downgrade(fresh_db):
             connection.execute(table.insert().values(id="invalid", kind=kind, status=status, request={}))
     command.downgrade(config, "0018")
     assert not inspect(engine).has_table("ai_jobs")
+
+
+def test_0020_extends_job_kind_and_downgrade_only_removes_recipe_jobs(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0019")
+    table = sa.Table("ai_jobs", sa.MetaData(), autoload_with=engine)
+    with engine.begin() as connection:
+        connection.execute(table.insert().values(id="intake", status="queued", kind="intake_parse", request={}))
+    command.upgrade(config, "0020")
+    with engine.begin() as connection:
+        connection.execute(table.insert().values(id="recipe", status="queued", kind="recipe_parse", request={}))
+        assert list(connection.scalars(sa.select(table.c.id).order_by(table.c.id))) == ["intake", "recipe"]
+    for kind in ("RECIPE_PARSE", "unknown"):
+        with _rejected(), engine.begin() as connection:
+            connection.execute(table.insert().values(id="invalid", status="queued", kind=kind, request={}))
+    command.downgrade(config, "0019")
+    with engine.begin() as connection:
+        assert list(connection.scalars(sa.select(table.c.id))) == ["intake"]
+    with _rejected(), engine.begin() as connection:
+        connection.execute(table.insert().values(id="recipe", status="queued", kind="recipe_parse", request={}))

@@ -559,7 +559,7 @@ class ActivityLog(Base):
 class AIJob(Base):
     __tablename__ = "ai_jobs"
     __table_args__ = (
-        CheckConstraint("HEX(kind) IN (HEX('intake_parse'))", name="ck_ai_jobs_kind"),
+        CheckConstraint("HEX(kind) IN (HEX('intake_parse'), HEX('recipe_parse'))", name="ck_ai_jobs_kind"),
         CheckConstraint(
             "HEX(status) IN (HEX('queued'), HEX('running'), HEX('succeeded'), HEX('failed'), HEX('cancelled'))",
             name="ck_ai_jobs_status",

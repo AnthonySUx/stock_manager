@@ -169,3 +169,5 @@ code. Authentication errors retain the `WWW-Authenticate` header.
   It is returned in the failed job's `error_code` field.
 - A failed job can also report `internal_error` or the AI error code that
   the equivalent synchronous request would return.
+- `recipe_text_not_recipe` indicates that the screenshot text did not contain
+  a recipe. It appears in the failed job's `error_code` field.
