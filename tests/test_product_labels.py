@@ -110,7 +110,7 @@ def test_confirm_learns_and_reuses_label_in_suggestions_and_auto_apply(client, d
     assert db_session.query(ReceiptItemAlias).one().confirmed_label == "四叶低脂 1L"
     assert candidate["auto_apply_allowed"] is True
     assert (candidate["name"], candidate["label"], candidate["location"]) == (
-        "低脂牛奶", "四叶低脂 1L", "Fridge",
+        "低脂牛奶", "四叶低脂 1L", None,
     )
 
 

@@ -8,7 +8,7 @@ from math import isfinite
 from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import activity, ai_client, localization, receipt_lookup
@@ -42,6 +42,7 @@ from stock_manager.api.services import (
 )
 
 logger = logging.getLogger(__name__)
+IntakeSession = Session | sessionmaker[Session]
 
 
 def _check_unique_ids(items: list[IntakeCandidate] | list[ConfirmItem]) -> None:
@@ -197,9 +198,14 @@ def _parse_reply(reply) -> dict:
 
 
 def _receipt_history(
-    db: Session, lines: dict[int, ReceiptLine],
+    db: IntakeSession, lines: dict[int, ReceiptLine],
 ) -> dict[int, tuple[ReceiptLine, AliasHistory | None]]:
-    history = lookup_receipt_aliases(db, {line.key for line in lines.values() if line.key is not None})
+    keys = {line.key for line in lines.values() if line.key is not None}
+    if isinstance(db, Session):
+        history = lookup_receipt_aliases(db, keys)
+    else:
+        with db() as session:
+            history = lookup_receipt_aliases(session, keys)
     first_seen: dict[str | None, list[str]] = {}
     for line in lines.values():
         if line.key is not None and line.key not in history:
@@ -213,20 +219,20 @@ def _receipt_history(
 
 
 async def _sanitize_parse(
-    db: Session, request: ParseDraftRequest, prepared: PreparedParse, reply: dict, *, image_count: int = 0,
+    db: IntakeSession, request: ParseDraftRequest, prepared: PreparedParse, reply: dict, *, image_count: int = 0,
 ) -> dict:
     lines = find_receipt_lines(reply, image_count)
     receipts = await run_in_threadpool(_receipt_history, db, lines) if lines else None
     return clean_parse_output(reply, request.draft.items, prepared, image_count=image_count, receipts=receipts)
 
 
-async def parse_intake(db: Session, request: ParseRequest, prepared: PreparedParse) -> dict:
+async def parse_intake(db: IntakeSession, request: ParseRequest, prepared: PreparedParse) -> dict:
     reply = await request_parse_reply(request, prepared)
     result = await _sanitize_parse(db, request, prepared, reply)
     return match_parsed_restock(result, request.draft.items, prepared.restock)
 
 
-async def parse_images(db: Session, request: ParseDraftRequest, prepared: PreparedParse, images: list[dict]) -> dict:
+async def parse_images(db: IntakeSession, request: ParseDraftRequest, prepared: PreparedParse, images: list[dict]) -> dict:
     language = localization.LANGUAGE_NAMES[prepared.locale]
     system = f"""You turn stock intake images into incremental draft operations.
 Return only a json object with operations and unparsed_fragments arrays. Always return

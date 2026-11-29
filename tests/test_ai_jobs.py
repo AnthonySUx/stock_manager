@@ -3,16 +3,16 @@
 import asyncio
 import json
 from datetime import timedelta
-from threading import Event
+from threading import Event, get_ident
 from uuid import uuid4
 
 import pytest
 from sqlalchemy import select
 
-from stock_manager.api import ai_client, ai_job_runner, uploads
+from stock_manager.api import ai_client, ai_job_runner, dining_guess, recipe_text_services, uploads
 from stock_manager.api.intake_schemas import MAX_DRAFT_ITEMS, MAX_IMAGES, MAX_TEXT_LENGTH
 from stock_manager.api.models import ActivityLog, AIJob, utcnow
-from stock_manager.api.routers import ai_jobs
+from stock_manager.api.routers import ai_jobs, dining_notes, intake, recipes
 from tests.test_intake_images import JPEG
 
 SUBMIT = "/api/intake/parse-jobs"
@@ -239,3 +239,51 @@ def test_wait_timeout_and_download_keepalives(job_client, monkeypatch):
     monkeypatch.setattr(ai_jobs, "POLL_WAIT", 0.1)
     assert client.get(f"{path}?wait=25").json()["status"] == "succeeded"
     assert client.get(f"{path}/result-download").json() == client.get(path).json()
+
+
+def test_ai_job_database_entries_run_off_the_event_loop(job_client, fake_ai, monkeypatch):
+    client = job_client
+    runner = client.app.state.ai_jobs
+    loop_thread = client.portal.call(get_ident)
+    calls = {}
+
+    def observe(module, name):
+        original = getattr(module, name)
+        threads = calls[f"{getattr(module, '__name__', 'runner')}.{name}"] = []
+
+        def traced(*args, **kwargs):
+            threads.append(get_ident())
+            return original(*args, **kwargs)
+
+        monkeypatch.setattr(module, name, traced)
+
+    for name in ("list_jobs", "get_job", "_claim_job", "_finish_job"):
+        observe(runner, name)
+    for module, name in (
+        (ai_jobs, "remove_job"),
+        (intake, "submit_job"),
+        (recipes, "submit_job"),
+        (dining_notes.dining_services, "submit_guess"),
+        (ai_job_runner, "_prepare_intake_job"),
+        (recipe_text_services, "_prepare_text_job"),
+        (dining_guess, "_prepare_recipe_guess"),
+    ):
+        observe(module, name)
+
+    intake_id = _submit(client, json=_payload())
+    client.portal.call(runner.drain)
+    assert client.get(JOBS).status_code == 200
+    assert client.get(f"{JOBS}/{intake_id}?wait=25").json()["status"] == "succeeded"
+    assert client.get(f"{JOBS}/{intake_id}/result-download").status_code == 200
+    assert client.delete(f"{JOBS}/{intake_id}").status_code == 204
+
+    fake_ai.reply = json.dumps({"title": "Soup", "steps": ["Cook."], "guess_notes": "Seasoning is uncertain."})
+    parsed = client.post("/api/recipes/parse-text-jobs", json={"pages": [{"text": "Soup"}], "locale": "en"})
+    assert parsed.status_code == 202, parsed.text
+    client.portal.call(runner.drain)
+    note = client.post("/api/dining-notes", json={"title": "Soup", "taste_notes": "Smoky"}).json()
+    guessed = client.post(f"/api/dining-notes/{note['id']}/guess-recipe", json={"locale": "en"})
+    assert guessed.status_code == 202, guessed.text
+    client.portal.call(runner.drain)
+    assert all(calls.values()), calls
+    assert all(loop_thread not in threads for threads in calls.values()), calls

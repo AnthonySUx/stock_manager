@@ -689,6 +689,9 @@ the manifest as an `application/json` body. The limits are 200 recipes,
 2 MiB of JSON, and 100 MiB of ZIP data. Imported recipes and photos are
 created together. A validation failure leaves no recipes or photos
 from the upload.
+Each photo group that exceeds its limit returns one `photo_limit_reached`
+error pointing to the first photo over the limit. Other photo errors
+are reported on the affected photos.
 
 Use `on_duplicate=skip` (default) to skip titles that are already in
 the household's user or AI-saved recipes. Matching ignores whitespace

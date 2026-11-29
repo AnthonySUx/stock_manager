@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, Path, Query, Request, Response
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import dining_services, media
 from stock_manager.api.ai_job_schemas import JobAccepted
@@ -80,8 +81,8 @@ def delete_photo(note_id: ResourceID, photo_id: ResourceID, db: DBSession, actor
 async def submit_guess(note_id: ResourceID, request: Request, db: DBSession, actor: ActivityActor,
                        runner: JobRunner, token: Annotated[str | None, Depends(require_api_token)],
                        data: GuessRequest | None = None, accept_language: Annotated[str | None, Header()] = None):
-    job_id = dining_services.submit_guess(
-        db, note_id, data.locale if data is not None else None, accept_language,
+    job_id = await run_in_threadpool(
+        dining_services.submit_guess, db, note_id, data.locale if data is not None else None, accept_language,
         limiter=request.app.state.ai_rate_limiter, token=token, member=actor.member, operation_id=actor.operation_id,
     )
     runner.schedule(job_id)

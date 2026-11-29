@@ -61,7 +61,6 @@ def may_auto_apply(specificity: str, count: int, distinct: int) -> bool:
 class AliasHistory:
     confirmed_name: str
     confirmed_label: str | None
-    location: str
     category_id: int | None
     quantity_unit: str
     specificity: str
@@ -84,7 +83,6 @@ def lookup_receipt_aliases(db: Session, keys: set[AliasKey]) -> dict[AliasKey, A
         (alias.store_key, alias.raw_name_normalized): AliasHistory(
             confirmed_name=alias.confirmed_item_name,
             confirmed_label=alias.confirmed_label,
-            location=alias.confirmed_location,
             category_id=alias.confirmed_category_id,
             quantity_unit=alias.confirmed_quantity_unit,
             specificity=alias.specificity,

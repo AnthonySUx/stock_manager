@@ -247,9 +247,11 @@ case, width, whitespace, and recognizable trailing prices and quantities.
 
 | Mode | Behavior |
 | --- | --- |
-| `auto` | A specific label with at least three confirmations of exactly one name can reuse the confirmed name, category, and unit with `match_method=alias`. A deleted category makes that mapping reviewable. |
+| `auto` | A specific label with at least three confirmations of exactly one name can reuse the confirmed name, label, category, and unit with `match_method=alias`. A deleted category makes that mapping reviewable. |
 | `suggest` | The proposed name stays editable and prior confirmed names appear as suggestions. A label associated with multiple distinct confirmed names stays in this mode. |
 | `blocked` | The stored mapping stays blocked from automatic reuse. |
+
+Automatic reuse preserves the parsed storage location, including a null value.
 
 Generic labels such as “produce” and “蔬菜” always require review, including
 after repeated confirmations. The candidate has `name: null` so the user can

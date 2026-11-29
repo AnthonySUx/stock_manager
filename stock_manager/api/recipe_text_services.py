@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
+from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api.ai_output import RECIPE_CATEGORIES, DraftResult, Inventory, clean_draft
 from stock_manager.api.equipment import EQUIPMENT_CODES
@@ -88,10 +89,17 @@ def _validate_text_draft(reply: object, locale: str, inventory: Inventory) -> Dr
     return result
 
 
-async def run_recipe_text_job(db: Session, payload: dict, _uploads: Path) -> dict:
+def _prepare_text_job(
+    sessions: sessionmaker[Session], payload: dict,
+) -> tuple[RecipeTextRequest, list[dict], str | None]:
     request = RecipeTextRequest.model_validate(payload["payload"])
-    inventory_items, _, household_locale = load_explore_inventory(db, [])
-    db.rollback()
+    with sessions() as db:
+        inventory_items, _, household_locale = load_explore_inventory(db, [])
+    return request, inventory_items, household_locale
+
+
+async def run_recipe_text_job(sessions: sessionmaker[Session], payload: dict, _uploads: Path) -> dict:
+    request, inventory_items, household_locale = await run_in_threadpool(_prepare_text_job, sessions, payload)
     locale, warnings = resolve_locale(request.locale, payload.get("language"), household_locale)
     inventory = Inventory(inventory_items)
     system, user = _text_prompt(request.pages, inventory_items, locale)

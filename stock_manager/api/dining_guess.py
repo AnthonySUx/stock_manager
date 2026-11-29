@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
+from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import ai_client, media
 from stock_manager.api.ai_output import (
@@ -49,14 +50,16 @@ def _validate_guess(reply: object, locale: str, inventory: Inventory) -> DraftRe
     return result
 
 
-async def run_recipe_guess(db: Session, payload: dict, _uploads: Path) -> dict:
-    note = get_note(db, payload["note_id"])
-    digest_list = list(db.scalars(
-        select(DiningNotePhoto.sha256).where(DiningNotePhoto.note_id == note.id)
-        .order_by(DiningNotePhoto.position, DiningNotePhoto.id).limit(3)
-    ))
-    fields = {"title": note.title, "place": note.place, "taste_notes": note.taste_notes}
-    db.rollback()
+def _prepare_recipe_guess(
+    sessions: sessionmaker[Session], note_id: int,
+) -> tuple[dict, list[dict], list[dict]]:
+    with sessions() as db:
+        note = get_note(db, note_id)
+        digest_list = list(db.scalars(
+            select(DiningNotePhoto.sha256).where(DiningNotePhoto.note_id == note.id)
+            .order_by(DiningNotePhoto.position, DiningNotePhoto.id).limit(3)
+        ))
+        fields = {"title": note.title, "place": note.place, "taste_notes": note.taste_notes}
     if not digest_list and not (fields["taste_notes"] or "").strip():
         raise dining_note_empty()
 
@@ -70,7 +73,11 @@ async def run_recipe_guess(db: Session, payload: dict, _uploads: Path) -> dict:
                 continue
             images.append({"data": data, "mime": "image/jpeg", "detail": config.image_detail})
     warnings = [warning("photos_not_used")] if digest_list and not images else []
+    return fields, images, warnings
 
+
+async def run_recipe_guess(sessions: sessionmaker[Session], payload: dict, _uploads: Path) -> dict:
+    fields, images, warnings = await run_in_threadpool(_prepare_recipe_guess, sessions, payload["note_id"])
     locale = payload["locale"]
     inventory = Inventory([])
     system, user = _guess_prompt(fields, locale)

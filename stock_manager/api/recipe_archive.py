@@ -240,7 +240,7 @@ def _read_photo(archive: ZipFile | None, path: str) -> bytes:
 def _photo_errors(archive: ZipFile | None, recipe: ArchiveRecipe, index: int) -> list[dict]:
     errors = []
     steps = {step.step_number for step in recipe.steps}
-    counts = Counter((photo.group, photo.step_number) for photo in recipe.photos)
+    counts = Counter()
     if sum(photo.is_cover for photo in recipe.photos) > 1:
         errors.append(_issue(index, "photos", "photo_cover_invalid"))
     for position, photo in enumerate(recipe.photos):
@@ -248,7 +248,9 @@ def _photo_errors(archive: ZipFile | None, recipe: ArchiveRecipe, index: int) ->
         if (photo.group == "gallery" and photo.step_number is not None
                 or photo.group == "step" and photo.step_number not in steps):
             errors.append(_issue(index, field + ".step_number", "photo_group_invalid"))
-        if counts[photo.group, photo.step_number] > GROUP_LIMITS[photo.group]:
+        group = (photo.group, photo.step_number)
+        counts[group] += 1
+        if counts[group] == GROUP_LIMITS[photo.group] + 1:
             errors.append(_issue(index, field, "photo_limit_reached"))
         try:
             data = _read_photo(archive, photo.file)
