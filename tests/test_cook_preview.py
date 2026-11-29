@@ -125,6 +125,27 @@ def test_missing_and_skipped_ingredients(client):
     ]
 
 
+def test_rounding_to_stock_precision_does_not_report_a_shortage(client, db_session):
+    batch = _stock(client, db_session, quantity=1)
+    recipe = _recipe(client, _ingredient(quantity="0.3333"))
+
+    preview = _preview(client, recipe)
+
+    assert preview["recipes"][0]["suggestions"][0]["allocations"] == [
+        {"item_id": batch, "quantity": 0.333},
+    ]
+    assert preview["shortages"] == []
+
+
+def test_shortage_uses_unit_parsed_from_quantity_text(client):
+    recipe = _recipe(client, _ingredient("番茄", quantity="500克", unit=None))
+
+    assert _preview(client, recipe)["shortages"] == [
+        {"name": "番茄", "unit": "克", "total_needed": 500, "total_available": 0,
+         "total_missing": 500, "recipe_ids": [recipe]},
+    ]
+
+
 def test_units_use_starting_stock_even_after_exhaustion(client, db_session):
     _stock(client, db_session, quantity=3)
     bag = _stock(client, db_session, quantity=1, unit="袋")

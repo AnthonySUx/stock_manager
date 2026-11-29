@@ -996,12 +996,15 @@ def _preview_recipe(
         if ingredient.is_seasoning or ingredient.is_optional or is_always_available(ingredient.ingredient_name):
             continue
         number, recipe_unit = parse_quantity(ingredient.quantity, ingredient.unit)
-        needed = Decimal(str(number)) if number is not None and isfinite(number) else None
+        needed = (
+            round_stock_quantity(Decimal(str(number)))
+            if number is not None and isfinite(number) else None
+        )
         # Keep an explicitly supplied unit for shortages even when the amount is unknown.
         shortage_unit = ingredient.unit if number is None else recipe_unit
         name = ingredient.ingredient_name
         need = _PreviewNeed(
-            name, ingredient.unit,
+            name, shortage_unit,
             (_normalize_name(name).lower(), normalize_unit(shortage_unit)),
             needed, recipe.id,
         )
@@ -1019,7 +1022,7 @@ def _preview_recipe(
         compatible = [item for item in matches if same_unit(recipe_unit, item.quantity_unit)]
         allocations = []
         needs_user_input = True
-        unfilled = round_stock_quantity(needed) if needed else Decimal(0)
+        unfilled = needed if needed is not None else Decimal(0)
         first = compatible[0] if unfilled and compatible else matches[0]
         available_quantity = remaining[first.id]
         if unfilled and compatible:
