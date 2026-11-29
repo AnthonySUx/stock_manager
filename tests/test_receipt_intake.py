@@ -215,6 +215,8 @@ def test_receipt_alias_promotes_after_three_confirmations_and_reuses_values(
     assert found["auto_apply_allowed"] and not found["requires_user_review"]
     assert found["review_reason"] is None
     assert found["suggestions"] == []
+    assert found["location"] is None
+    assert _candidate(client, fake_ai, location="Pantry")["location"] == "Pantry"
 
 
 def test_model_generic_classification_does_not_use_auto_alias(client, db_session, fake_ai):

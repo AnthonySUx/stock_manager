@@ -97,7 +97,6 @@ def apply_receipt_line(
             label=history.confirmed_label,
             category_id=history.category_id,
             quantity_unit=history.quantity_unit,
-            location=history.location,
         )
     for field in line.inferred_fields:
         if field != "quantity_unit" or not auto:
