@@ -44,6 +44,7 @@ class WishResponse(VotedResponse):
     recipe_id: int | None
     text: str | None
     title: str
+    last_cooked_on: date | None = None
     target_date: date | None
     target_slot: MealSlot | None
     proposed_by_member_id: int

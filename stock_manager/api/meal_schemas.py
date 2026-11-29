@@ -88,6 +88,7 @@ class MealEntryResponse(VotedResponse):
     recipe_id: int | None
     text: str | None
     title: str
+    last_cooked_on: date | None = None
 
     model_config = {"from_attributes": True}
 

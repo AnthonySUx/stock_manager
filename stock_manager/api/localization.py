@@ -10,7 +10,7 @@
   `default_timezone`; when it is not set, the server's local date is used.
 """
 from datetime import date, datetime, time, timedelta, timezone
-from typing import Optional
+from typing import Literal, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy.orm import Session
@@ -119,7 +119,7 @@ def household_locale(db: Session) -> Optional[str]:
     return normalize_locale(_setting_value(db, "default_locale"))
 
 
-def _household_timezone(db: Session) -> ZoneInfo | None:
+def household_timezone(db: Session) -> ZoneInfo | None:
     name = _setting_value(db, "default_timezone")
     if name:
         try:
@@ -129,11 +129,11 @@ def _household_timezone(db: Session) -> ZoneInfo | None:
     return None
 
 
-def household_date(db: Session, dt_utc: datetime) -> date:
-    """Convert a stored UTC timestamp to the household's calendar date."""
+def household_date(db: Session, dt_utc: datetime, *, zone: ZoneInfo | None | Literal[False] = False) -> date:
+    """Convert UTC to a household date, optionally using an already loaded zone."""
     if dt_utc.tzinfo is None:
         dt_utc = dt_utc.replace(tzinfo=timezone.utc)
-    return dt_utc.astimezone(_household_timezone(db)).date()
+    return dt_utc.astimezone(household_timezone(db) if zone is False else zone).date()
 
 
 def today(db: Session) -> date:
@@ -141,9 +141,13 @@ def today(db: Session) -> date:
     return household_date(db, datetime.now(timezone.utc))
 
 
-def household_day_utc_bounds(db: Session, day: date) -> tuple[datetime, datetime]:
+def household_day_utc_bounds(
+    db: Session, day: date, *, zone: ZoneInfo | None | Literal[False] = False,
+) -> tuple[datetime, datetime]:
     """Return naive UTC bounds for a day in the household timezone."""
-    zone = _household_timezone(db)
+    if zone is False:
+        zone = household_timezone(db)
+
     start, end = (datetime.combine(bound, time.min, tzinfo=zone)
                   for bound in (day, day + timedelta(days=1)))
     return (
