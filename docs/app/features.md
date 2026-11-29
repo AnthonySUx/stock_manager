@@ -242,6 +242,8 @@ same result. Photos stay available across purchases and list cleanup.
 Use `GET /api/note-photos/products` to list saved products and counts, or
 `GET /api/note-photos/products/{product_key}` to list one product's photos.
 `PATCH /api/note-photos/{id}` sets `position`, and `DELETE` removes the photo.
+Uploads, reorders, and deletions can return `409 photo_upload_busy` when
+a write for the same product holds the lock for more than 10 seconds.
 `GET /api/note-photos/{id}/image` serves the JPEG, with `?size=thumb` for the
 thumbnail and the same ETag behavior as recipe photos.
 
