@@ -20,6 +20,20 @@ Users can:
 - Delete personal and AI-saved recipes. This removes their favorites and cooking history.
   Forks remain available.
 
+### Step timers
+
+Recipe detail, create, update, and fork responses include a `timers` array on
+every step. A step can suggest up to three countdowns in instruction order,
+from 10 seconds through 12 hours. A step without a recognized duration has
+`timers: []`. Recipe lists return summaries without steps.
+
+Each timer has `seconds` (rounded to a whole second), `min_seconds` (the lower
+bound for a range, otherwise null), and `text` (the exact matching substring).
+For example, `焖 20～30分钟` yields
+`{"seconds": 1800, "min_seconds": 1200, "text": "20～30分钟"}`.
+A compound duration such as `1 小时 20 分钟` gives one timer. Timers are
+computed from the instruction when serving the response.
+
 ### Sources
 
 Recipes come from:

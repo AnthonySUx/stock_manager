@@ -55,6 +55,16 @@ class StepSchema(BaseModel):
     instruction: str
 
 
+class StepTimer(BaseModel):
+    seconds: int
+    min_seconds: int | None = None
+    text: str
+
+
+class StepResponse(StepSchema):
+    timers: list[StepTimer] = Field(default_factory=list)
+
+
 def _check_equipment_codes(value):
     if isinstance(value, list):
         validate_equipment_codes(
@@ -135,7 +145,7 @@ class RecipeResponse(RecipeCover):
     is_favorite: bool = False
     has_been_cooked: bool = False
     ingredients: list[IngredientSchema] = []
-    steps: list[StepSchema] = []
+    steps: list[StepResponse] = []
     equipment: list[list[str]] = []
     missing_equipment: list[list[str]] = []
     created_at: Optional[datetime] = None
