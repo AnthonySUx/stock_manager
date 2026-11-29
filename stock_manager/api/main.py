@@ -18,9 +18,10 @@ from stock_manager.api.auth import check_auth_config, require_api_token
 from stock_manager.api.schema_version import check_schema_current
 from stock_manager.api.db import engine
 from stock_manager.api.errors import APIError
+from stock_manager.api.members import MemberPinAttempts
 from stock_manager.api.rate_limit import AIRateLimiter
 from stock_manager.api.routers import (
-    capabilities, categories, equipment, intake, items, photos, recipes, restock, settings, speech,
+    capabilities, categories, equipment, intake, items, members, photos, recipes, restock, settings, speech,
 )
 
 
@@ -62,6 +63,7 @@ async def lifespan(app: FastAPI):
     ai_client.reload_config()  # read and validate AI settings once (#66)
     media.reload_config()
     app.state.ai_rate_limiter = AIRateLimiter.from_env()
+    app.state.member_pin_attempts = MemberPinAttempts()
     from sqlalchemy.orm import sessionmaker
     from stock_manager.api.category_services import seed_default_categories
     SeedSession = sessionmaker(bind=engine)
@@ -119,8 +121,13 @@ async def http_error_handler(request: Request, exc: StarletteHTTPException):
 
 async def request_validation_error_handler(request: Request, exc: RequestValidationError):
     # Invalid numeric input may contain a non-finite float that JSON cannot echo.
+    errors = exc.errors()
+    path = request.url.path
+    if "/api/members/" in path and path.endswith(("/pin", "/verify-pin")):
+        # Validation errors can echo the original request body.
+        errors = [{key: value for key, value in error.items() if key != "input"} for error in errors]
     errors = jsonable_encoder(
-        exc.errors(), custom_encoder={float: lambda value: value if isfinite(value) else str(value)}
+        errors, custom_encoder={float: lambda value: value if isfinite(value) else str(value)}
     )
     return _error_response(422, "validation_error", {"errors": errors}, errors)
 
@@ -162,6 +169,7 @@ def create_app() -> FastAPI:
 
     # Routers — all require the shared API token (issue #41); /api/health stays public.
     _auth = [Depends(require_api_token)]
+    app.include_router(members.router, prefix="/api/members", tags=["Members"], dependencies=_auth)
     app.include_router(items.router, prefix="/api/items", tags=["Stock Items"], dependencies=_auth)
     app.include_router(restock.router, prefix="/api/restock", tags=["Restock Items"], dependencies=_auth)
     app.include_router(settings.router, prefix="/api/settings", tags=["Settings"], dependencies=_auth)

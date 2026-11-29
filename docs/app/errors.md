@@ -120,3 +120,14 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | `photo_hidden_source_only` | 422 | — | Only an imported photo supports the `hidden` field. |
 | `photo_source_readonly` | 409 | — | An imported photo cannot be deleted. Updates to it accept only the `hidden` field. |
 | `photo_cover_invalid` | 422 | — | The selected photo is hidden or is outside the recipe. |
+
+## Household members
+
+| HTTP | Code | When | Parameters |
+|---|---|---|---|
+| 422 | `member_invalid` | Member ID is invalid, unknown, or archived | |
+| 422 | `member_required` | A required `X-Member-Id` header is missing | |
+| 422 | `member_name_taken` | An active member already uses the name | |
+| 422 | `pin_incorrect` | PIN is incorrect or the current PIN is missing on a change | |
+| 409 | `pin_not_set` | The member has no PIN to verify or clear | |
+| 429 | `pin_locked` | The member has reached the failed PIN attempt limit | `retry_after` (seconds) |
