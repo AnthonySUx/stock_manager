@@ -21,7 +21,7 @@ from stock_manager.api.equipment_services import load_recipe_equipment
 from stock_manager.api.errors import APIError
 from stock_manager.api.intake_schemas import MAX_IMAGE_BYTES
 from stock_manager.api.models import Recipe, RecipePhoto
-from stock_manager.api.photo_services import GROUP_LIMITS, photo_group, select_cover
+from stock_manager.api.photo_services import GROUP_LIMITS, photo_group
 from stock_manager.api.recipe_schemas import IngredientSchema, RecipeCreate, StepSchema
 from stock_manager.api.recipe_services import add_recipe
 
@@ -126,7 +126,7 @@ def export_recipes(db: Session, output: BinaryIO, ids: list[int] | None, include
         rows = db.scalars(select(RecipePhoto).where(
             RecipePhoto.recipe_id.in_([recipe.id for recipe in recipes]),
             RecipePhoto.origin == "user", RecipePhoto.usage_history_id.is_(None), RecipePhoto.hidden.is_(False),
-        ).order_by(RecipePhoto.position, RecipePhoto.id))
+        ).order_by(RecipePhoto.created_at, RecipePhoto.id))
         for row in rows:
             photo_groups[row.recipe_id].append(row)
 
@@ -135,12 +135,11 @@ def export_recipes(db: Session, output: BinaryIO, ids: list[int] | None, include
     for recipe in recipes:
         entry = _recipe_fields(recipe, equipment.get(recipe.id, []))
         photos = photo_groups[recipe.id]
-        cover = select_cover(photos).cover
         entry["photos"] = [
             ArchivePhoto(
                 file=_file_name(photo.sha256), group=photo_group(photo.step_number, None),
                 step_number=photo.step_number, position=photo.position, caption=photo.caption,
-                is_cover=cover is not None and cover.id == photo.id,
+                is_cover=photo.is_cover,
             ).model_dump()
             for photo in photos
         ]
@@ -223,32 +222,50 @@ def _read_manifest(stream: BinaryIO) -> list[ArchiveRecipe]:
     return recipes
 
 
-def _photo_data(archive: ZipFile | None, recipe: ArchiveRecipe, index: int):
+def _read_photo(archive: ZipFile | None, path: str) -> bytes:
+    try:
+        if archive is None:
+            raise KeyError
+        with archive.open(path) as image:
+            data = image.read(MAX_IMAGE_BYTES + 1)
+    except KeyError:
+        raise APIError(422, "photo_file_missing") from None
+    except _ZIP_ERRORS:
+        raise APIError(422, "archive_invalid") from None
+    if len(data) > MAX_IMAGE_BYTES:
+        raise too_large(MAX_IMAGE_BYTES)
+    return data
+
+
+def _photo_errors(archive: ZipFile | None, recipe: ArchiveRecipe, index: int) -> list[dict]:
+    errors = []
     steps = {step.step_number for step in recipe.steps}
     counts = Counter((photo.group, photo.step_number) for photo in recipe.photos)
     if sum(photo.is_cover for photo in recipe.photos) > 1:
-        raise _invalid([_issue(index, "photos", "photo_cover_invalid")])
+        errors.append(_issue(index, "photos", "photo_cover_invalid"))
     for position, photo in enumerate(recipe.photos):
         field = f"photos.{position}"
         if (photo.group == "gallery" and photo.step_number is not None
                 or photo.group == "step" and photo.step_number not in steps):
-            raise _invalid([_issue(index, field + ".step_number", "photo_group_invalid")])
+            errors.append(_issue(index, field + ".step_number", "photo_group_invalid"))
         if counts[photo.group, photo.step_number] > GROUP_LIMITS[photo.group]:
-            raise _invalid([_issue(index, field, "photo_limit_reached")])
+            errors.append(_issue(index, field, "photo_limit_reached"))
         try:
-            if archive is None:
-                raise KeyError
-            with archive.open(photo.file) as image:
-                data = image.read(MAX_IMAGE_BYTES + 1)
-        except KeyError:
-            raise _invalid([_issue(index, field + ".file", "photo_file_missing")]) from None
-        except _ZIP_ERRORS:
-            raise _invalid([_issue(index, field + ".file", "archive_invalid")]) from None
-        if len(data) > MAX_IMAGE_BYTES:
-            raise too_large(MAX_IMAGE_BYTES)
+            data = _read_photo(archive, photo.file)
+        except APIError as error:
+            if error.status_code != 422:
+                raise
+            errors.append(_issue(index, field + ".file", error.code))
+            continue
         if _file_name(sha256(data).hexdigest()) != photo.file:
-            raise _invalid([_issue(index, field + ".file", "photo_hash_invalid")])
-        yield photo, data, field
+            errors.append(_issue(index, field + ".file", "photo_hash_invalid"))
+        try:
+            media.validate_image(data)
+        except APIError as error:
+            if error.status_code != 422:
+                raise
+            errors.append(_issue(index, field + ".file", error.code))
+    return errors
 
 
 def _title_key(title: str) -> str:
@@ -257,6 +274,12 @@ def _title_key(title: str) -> str:
 
 def _apply_import(db: Session, recipes: list[ArchiveRecipe], archive: ZipFile | None,
                   *, on_duplicate: str, dry_run: bool) -> ImportResult:
+    errors = []
+    for index, entry in enumerate(recipes):
+        errors.extend(_photo_errors(archive, entry, index))
+    if errors:
+        raise _invalid(errors)
+
     existing = {}
     if on_duplicate == "skip":
         for recipe_id, title in db.execute(select(Recipe.id, Recipe.title).where(
@@ -267,26 +290,23 @@ def _apply_import(db: Session, recipes: list[ArchiveRecipe], archive: ZipFile | 
     skipped = []
     for index, entry in enumerate(recipes):
         existing_id = existing.get(_title_key(entry.title))
-        recipe = None if existing_id is not None or dry_run else add_recipe(db, entry)
-        for photo, data, field in _photo_data(archive, entry, index):
+        if existing_id is not None:
+            skipped.append(SkippedRecipe(index=index, existing_recipe_id=existing_id))
+            continue
+        recipe_id = None if dry_run else add_recipe(db, entry).id
+        for position, photo in enumerate(entry.photos) if not dry_run else ():
+            data = _read_photo(archive, photo.file)
             try:
-                if recipe is None:
-                    media.validate_image(data)
-                else:
-                    stored = media.store_image(data, preserve_jpeg=True)
-                    db.add(RecipePhoto(
-                        recipe_id=recipe.id, origin="user", step_number=photo.step_number,
-                        position=photo.position, caption=photo.caption, is_cover=photo.is_cover, **asdict(stored),
-                    ))
+                stored = media.store_image(data, preserve_jpeg=True)
+                db.add(RecipePhoto(
+                    recipe_id=recipe_id, origin="user", step_number=photo.step_number,
+                    position=photo.position, caption=photo.caption, is_cover=photo.is_cover, **asdict(stored),
+                ))
             except APIError as error:
                 if error.status_code >= 500:
                     raise
-                raise _invalid([_issue(index, field + ".file", error.code)]) from None
-        if existing_id is None:
-            created.append(CreatedRecipe(index=index, recipe_id=recipe.id if recipe is not None else None,
-                                         photo_count=len(entry.photos)))
-        else:
-            skipped.append(SkippedRecipe(index=index, existing_recipe_id=existing_id))
+                raise _invalid([_issue(index, f"photos.{position}.file", error.code)]) from None
+        created.append(CreatedRecipe(index=index, recipe_id=recipe_id, photo_count=len(entry.photos)))
     result = ImportResult(created=created, skipped=skipped)
     if not dry_run:
         db.commit()

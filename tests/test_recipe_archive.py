@@ -107,11 +107,37 @@ def test_export_filters_recipes_and_round_trips_photos_and_cover(archive_client,
     assert imported.status_code == 200, imported.text
     created, = imported.json()["created"]
     assert created["photo_count"] == 2
+    imported_photos = client.get(f"/api/recipes/{created['recipe_id']}/photos").json()
+    assert imported_photos["cover_mode"] == "chosen"
+    assert db_session.get(RecipePhoto, imported_photos["cover"]["id"]).sha256 == step["file"].split("/")[1][:-4]
     result = client.get(EXPORT, params={"ids": created["recipe_id"]})
     assert _read_manifest(result.content)["recipes"] == manifest["recipes"]
     rows = list(db_session.scalars(select(ActivityLog).where(ActivityLog.id > last)))
     assert {row.action for row in rows} == {"recipe.create", "recipe_photo.create"}
     assert len(rows) == 3 and len({row.operation_id for row in rows}) == 1
+
+
+def test_export_import_preserves_automatic_cover(archive_client, db_session):
+    client, _ = archive_client
+    recipe_id = client.post("/api/recipes", json=_recipe()).json()["id"]
+    path = f"/api/recipes/{recipe_id}/photos"
+    earlier = client.post(path, files={"file": ("one.png", image_bytes(color="red"))}).json()
+    later = client.post(path, files={"file": ("two.png", image_bytes(color="blue"))}).json()
+    assert client.patch(f"{path}/{earlier['id']}", json={"position": 8}).status_code == 200
+    original = client.get(path).json()
+    assert original["cover_mode"] == "auto" and original["cover"]["id"] == later["id"]
+    original_hash = db_session.get(RecipePhoto, later["id"]).sha256
+
+    exported = client.get(EXPORT, params={"ids": recipe_id}).content
+    photos = _read_manifest(exported)["recipes"][0]["photos"]
+    assert [(photo["position"], photo["is_cover"]) for photo in photos] == [(8, False), (1, False)]
+    imported = _upload(client, exported, on_duplicate="create")
+    assert imported.status_code == 200, imported.text
+    imported_id = imported.json()["created"][0]["recipe_id"]
+    restored = client.get(f"/api/recipes/{imported_id}/photos").json()
+    assert restored["cover_mode"] == "auto"
+    assert db_session.get(RecipePhoto, restored["cover"]["id"]).sha256 == original_hash
+    assert [photo["position"] for photo in restored["photos"]] == [1, 8]
 
 
 def test_export_without_media_uses_a_manifest_warning(client, monkeypatch):
@@ -220,4 +246,44 @@ def test_bad_photo_rolls_back_database_files_and_logs(archive_client, db_session
     assert not list(root.rglob("*.jpg"))
     assert all(_count(db_session, model) == 0 for model in (Recipe, RecipePhoto, ActivityLog))
     assert _upload(client, archive, dry_run=True).status_code == 422
+    assert not list(root.rglob("*.jpg"))
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_import_reports_photo_errors_across_recipes(archive_client, db_session, dry_run):
+    client, root = archive_client
+    wrong_hash = _photo(b"mismatched")
+    missing = _photo(b"missing")
+    archive = _archive(
+        _manifest(_recipe(photos=[wrong_hash]), _recipe(title="Second", photos=[missing])),
+        [(wrong_hash["file"], image_bytes(format="JPEG"))],
+    )
+    response = _upload(client, archive, dry_run=dry_run)
+    assert response.status_code == 422
+    assert response.json()["params"]["errors"] == [
+        {"index": 0, "field": "photos.0.file", "code": "photo_hash_invalid"},
+        {"index": 1, "field": "photos.0.file", "code": "photo_file_missing"},
+    ]
+    assert all(_count(db_session, model) == 0 for model in (Recipe, RecipePhoto, ActivityLog))
+    assert not list(root.rglob("*.jpg"))
+
+
+def test_import_cleans_written_files_if_storage_fails_after_validation(archive_client, db_session, monkeypatch):
+    client, root = archive_client
+    images = [image_bytes(format="JPEG", color=color) for color in ("red", "blue")]
+    photos = [_photo(data) for data in images]
+    files = [(photo["file"], data) for photo, data in zip(photos, images, strict=True)]
+    archive = _archive(_manifest(_recipe(photos=photos)), files)
+    store = recipe_archive.media.store_image
+
+    def fail_second(data, **kwargs):
+        if data == images[1]:
+            raise recipe_archive.APIError(422, "photo_invalid")
+        return store(data, **kwargs)
+
+    monkeypatch.setattr(recipe_archive.media, "store_image", fail_second)
+    response = _upload(client, archive)
+    assert response.status_code == 422
+    assert response.json()["params"]["errors"] == [{"index": 0, "field": "photos.1.file", "code": "photo_invalid"}]
+    assert all(_count(db_session, model) == 0 for model in (Recipe, RecipePhoto, ActivityLog))
     assert not list(root.rglob("*.jpg"))

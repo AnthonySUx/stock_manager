@@ -676,7 +676,10 @@ omit `source_url` to keep it or send `null` to clear it.
 AI-saved recipes. Use `ids=1,2,3` to select recipes and
 `include_photos=false` to omit images. The archive contains UTF-8
 `recipes.json` and, when included, full-size user gallery and step
-photos. Its manifest includes the selected cover and `source_url`.
+photos. Its manifest includes `source_url` and lists photos in the order
+they were added, with each photo's display `position` preserved.
+`is_cover` marks a manually selected cover. If every flag is false,
+the imported recipe keeps automatic cover selection.
 HowToCook photos, including those carried by a fork, and cook-history
 photos are excluded. Without media storage the manifest includes a
 `media_unavailable` warning when photos were requested.
