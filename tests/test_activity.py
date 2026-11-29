@@ -245,6 +245,7 @@ def test_recipe_activity_contains_child_lists_and_only_logs_real_changes(client,
     path = f"/api/recipes/{recipe_id}"
     created, = _rows(db, last)
     assert (created.entity_type, created.entity_id, created.action) == ("recipe", str(recipe_id), "recipe.create")
+    assert created.changes["title"] == title
     assert {key: created.changes[key] for key in expected} == expected
 
     response = client.patch(path, headers=headers, json={"title": title, **children})
@@ -270,7 +271,7 @@ def test_recipe_activity_contains_child_lists_and_only_logs_real_changes(client,
     assert (title_edit.entity_type, title_edit.entity_id, title_edit.action) == (
         "recipe", str(recipe_id), "recipe.update",
     )
-    assert title_edit.changes == {"name": [title, "Rice porridge"], "steps": [expected["steps"], edited_steps]}
+    assert title_edit.changes == {"title": [title, "Rice porridge"], "steps": [expected["steps"], edited_steps]}
 
     response = client.delete(path, headers=headers)
     assert response.status_code == 200, response.text
@@ -285,6 +286,32 @@ def test_recipe_activity_contains_child_lists_and_only_logs_real_changes(client,
     rows = response.json()["items"]
     assert [row["id"] for row in rows] == [deleted.id, title_edit.id, quantity_edit.id, created.id]
     assert not (_RECIPE_CHILD_TYPES & {row.entity_type for row in _rows(db)})
+
+
+def test_recipe_activity_orders_ingredients_before_and_after_a_swap(client, db_session):
+    ingredients = [
+        {"ingredient_name": "rice", "sort_order": 20},
+        {"ingredient_name": "water", "sort_order": 10},
+        {"ingredient_name": "salt", "sort_order": 10},
+    ]
+    response = client.post("/api/recipes", json={"title": "Rice soup", "category": "soup", "ingredients": ingredients})
+    assert response.status_code == 201, response.text
+    recipe_id = response.json()["id"]
+
+    last = _last_id(db_session)
+    ingredients[0]["sort_order"], ingredients[1]["sort_order"] = 10, 20
+    response = client.patch(f"/api/recipes/{recipe_id}", json={"ingredients": ingredients})
+    assert response.status_code == 200, response.text
+    updated, = _rows(db_session, last)
+    assert updated.action == "recipe.update"
+    assert set(updated.changes) == {"ingredients"}
+    before, after = updated.changes["ingredients"]
+    assert [(row["ingredient_name"], row["sort_order"]) for row in before] == [
+        ("water", 10), ("salt", 10), ("rice", 20),
+    ]
+    assert [(row["ingredient_name"], row["sort_order"]) for row in after] == [
+        ("rice", 10), ("salt", 10), ("water", 20),
+    ]
 
 
 def test_recipe_fork_and_ai_save_each_emit_a_single_recipe_create(client, db_session):

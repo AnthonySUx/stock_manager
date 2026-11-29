@@ -36,9 +36,9 @@ _ENTITIES = {
 }
 _PHOTOS = {"recipe_photo", "note_photo"}
 _RECIPE_CHILDREN = {
-    "recipe_ingredient": ("ingredients", RecipeIngredient),
-    "recipe_step": ("steps", RecipeStep),
-    "recipe_equipment": ("equipment", RecipeEquipment),
+    "recipe_ingredient": ("ingredients", RecipeIngredient, "sort_order"),
+    "recipe_step": ("steps", RecipeStep, "step_number"),
+    "recipe_equipment": ("equipment", RecipeEquipment, "id"),
 }
 _RECIPE_CHILD_INTERNAL_FIELDS = {"id", "recipe_id", "created_at", "updated_at"}
 _PRIVATE_FIELDS = {"pin", "pin_hash", "current_pin", "token", "api_token", "bytes", "metadata_json"}
@@ -241,15 +241,15 @@ def _prepare_activity(db):
         _write_activity(db, operation)
 
 
-def _recipe_child_list(rows):
+def _recipe_child_list(rows, order_key):
     return [
         {key: value for key, value in row.items() if key not in _RECIPE_CHILD_INTERNAL_FIELDS}
-        for row in sorted(rows.values(), key=lambda row: (row.get("position", row["id"]), row["id"]))
+        for row in sorted(rows.values(), key=lambda row: (row[order_key], row["id"]))
     ]
 
 
 def _merge_recipe_children(db, changes):
-    for child_type, (list_key, model) in _RECIPE_CHILDREN.items():
+    for child_type, (list_key, model, order_key) in _RECIPE_CHILDREN.items():
         by_recipe = defaultdict(list)
         for (entity_type, _), change in changes.items():
             if entity_type != child_type:
@@ -278,9 +278,9 @@ def _merge_recipe_children(db, changes):
 
             parent = changes.setdefault(("recipe", str(recipe_id)), _Change({}, {}))
             if parent.before is not None and (before_rows or parent.after is not None):
-                parent.before[list_key] = _recipe_child_list(before_rows)
+                parent.before[list_key] = _recipe_child_list(before_rows, order_key)
             if parent.after is not None and (after_rows or parent.before is not None):
-                parent.after[list_key] = _recipe_child_list(after_rows)
+                parent.after[list_key] = _recipe_child_list(after_rows, order_key)
 
 
 def _write_activity(db, operation):
@@ -299,8 +299,6 @@ def _write_activity(db, operation):
                 key: [change.before.get(key), value] for key, value in change.after.items()
                 if key != "updated_at" and change.before.get(key) != value
             }
-            if entity_type == "recipe" and "title" in fields:
-                fields["name"] = fields.pop("title")
         if not fields and not change.extra and change.action is None:
             continue
         if entity_type in _PHOTOS:

@@ -110,7 +110,7 @@ are excluded.
 
 Recipe creation and deletion entries include nonempty ingredient, step,
 and equipment lists. Updates show only the lists that changed, with the
-full before and after values. A title change appears under `name`.
+full before and after values.
 
 Stock, restock items, recipes, and recipe photos expose
 `created_by_member_id` and `created_by`. Cook responses and history expose
