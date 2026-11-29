@@ -60,6 +60,7 @@ from stock_manager.api.recipe_services import (
     remove_favorite,
     update_recipe,
 )
+from stock_manager.api.step_timers import parse_step_timers
 
 router = APIRouter(tags=["Recipes"])
 logger = logging.getLogger(__name__)
@@ -122,6 +123,7 @@ def _recipe_to_response(recipe, db: Session) -> RecipeResponse:
             {
                 "step_number": step.step_number,
                 "instruction": step.instruction,
+                "timers": parse_step_timers(step.instruction),
             }
             for step in recipe.steps
         ] if recipe.steps else [],
