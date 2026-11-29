@@ -904,7 +904,7 @@ def _restock_recipe_ingredient(db: Session, ingredient: RecipeIngredient) -> Res
     return entry
 
 
-def add_recipe_gaps_to_restock(db: Session, recipe_id: int) -> dict | None:
+def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool = False) -> dict | None:
     """Queue missing required ingredients using the recommendation match rules."""
     from stock_manager.api.category_services import query_recipe_candidate_items
 
@@ -923,17 +923,26 @@ def add_recipe_gaps_to_restock(db: Session, recipe_id: int) -> dict | None:
         return {"created": created, "skipped": skipped}
 
     try:
-        pending = (
-            db.query(RestockItem.name).filter(RestockItem.status == "pending").with_for_update()
-        )
-        pending_names = {_normalize_name(name).lower() for (name,) in pending}
+        pending = db.query(RestockItem).filter(RestockItem.status == "pending").with_for_update()
+        pending_by_name = defaultdict(list)
+        for row in pending:
+            pending_by_name[_normalize_name(row.name).lower()].append(row)
+        marked_at = utcnow() if needed_now else None
         for ingredient in missing:
             name = _normalize_name(ingredient.ingredient_name).lower()
-            if name in pending_names:
-                skipped.append({"name": ingredient.ingredient_name, "reason": "already_pending"})
+            if name in pending_by_name:
+                skipped_entry = {"name": ingredient.ingredient_name, "reason": "already_pending"}
+                if needed_now:
+                    for row in pending_by_name[name]:
+                        if row.needed_now_at is None:
+                            row.needed_now_at = marked_at
+                    skipped_entry["marked_needed_now"] = True
+                skipped.append(skipped_entry)
                 continue
-            created.append(_restock_recipe_ingredient(db, ingredient))
-            pending_names.add(name)
+            entry = _restock_recipe_ingredient(db, ingredient)
+            entry.needed_now_at = marked_at
+            created.append(entry)
+            pending_by_name[name].append(entry)
         db.commit()
     except Exception:
         db.rollback()

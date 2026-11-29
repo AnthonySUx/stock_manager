@@ -224,9 +224,11 @@ class RestockItemCreate(BaseModel):
     quantity_unit: Optional[str] = Field(None, max_length=50)
     source_item_id: Optional[int] = Field(None, gt=0)
     notes: Optional[str] = None
+    needed_now: bool = False
 
 
 class RestockItemUpdate(BaseModel):
+    needed_now: bool = False
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
     category_id: Optional[int] = Field(None, gt=0)
     quantity_value: Optional[PositiveStockQuantity] = None
@@ -274,6 +276,7 @@ class RestockItemResponse(BaseModel):
     created_at: Optional[datetime] = None
     done_at: Optional[datetime] = None
     shopping_checked_at: Optional[datetime] = None
+    needed_now_at: datetime | None = None
 
     model_config = {"from_attributes": True}
 
@@ -281,6 +284,11 @@ class RestockItemResponse(BaseModel):
     @property
     def shopping_checked(self) -> bool:
         return self.shopping_checked_at is not None
+
+    @computed_field
+    @property
+    def needed_now(self) -> bool:
+        return self.status == "pending" and self.needed_now_at is not None
 
 
 class RestockDuplicateCandidate(RestockItemResponse):

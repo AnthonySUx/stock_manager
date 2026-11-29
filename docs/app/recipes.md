@@ -237,6 +237,10 @@ item and category are unset. Choose a category when completing the purchase.
 If a pending entry already matches the name after synonym normalization, the response
 lists `{name, reason: "already_pending"}` in `skipped`. A missing recipe returns `404`.
 
+`POST /api/recipes/{id}/missing-to-restock` also accepts
+`{"needed_now": true}` to mark new entries and duplicates already pending.
+Each affected skipped entry includes `marked_needed_now: true`.
+
 ---
 
 ## Explore Recipes

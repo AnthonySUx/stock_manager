@@ -51,13 +51,14 @@ def _validate_references(
 def list_restock(
     status: Optional[str] = Query(None),
     shopping_checked: Optional[bool] = Query(None),
+    needed_now: bool | None = Query(None),
     limit: Optional[int] = Query(None, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_session),
 ):
     """List restock items, optionally filtered by status and shopping check state."""
     return get_restock_items(
-        db, status=status, shopping_checked=shopping_checked, limit=limit, offset=offset,
+        db, status=status, shopping_checked=shopping_checked, needed_now=needed_now, limit=limit, offset=offset,
     )
 
 
@@ -117,10 +118,27 @@ def edit_restock(
         raise APIError(400, "no_fields_to_update", "No fields to update")
 
     _validate_references(db, item_data.get("category_id"))
-    result = update_restock_item(db, item_id, item_data)
+    return _update_restock(db, item_id, item_data)
+
+
+def _update_restock(db: Session, item_id: int, item_data: dict):
+    try:
+        result = update_restock_item(db, item_id, item_data)
+    except RestockAlreadyDoneError:
+        raise APIError(409, "restock_already_done", RESTOCK_ALREADY_DONE_DETAIL)
     if result is None:
         raise APIError(404, "restock_not_found", "Restock item not found")
     return result
+
+
+@router.post("/{item_id}/needed-now", response_model=schemas.RestockItemResponse)
+def mark_needed_now(item_id: int, db: Session = Depends(get_session)):
+    return _update_restock(db, item_id, {"needed_now": True})
+
+
+@router.post("/{item_id}/not-needed-now", response_model=schemas.RestockItemResponse)
+def clear_needed_now(item_id: int, db: Session = Depends(get_session)):
+    return _update_restock(db, item_id, {"needed_now": False})
 
 
 @router.post("/{item_id}/done", response_model=schemas.MessageResponse)

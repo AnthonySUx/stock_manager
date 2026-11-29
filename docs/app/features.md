@@ -180,6 +180,17 @@ optional. Omit both owner fields to inherit the source item's active member
 or free-text owner, if available. The backend derives expiration and status
 using the same rules as item creation.
 
+### Needed-now shopping items
+
+Mark a pending item with `POST /api/restock/{id}/needed-now` or clear it with
+`POST /api/restock/{id}/not-needed-now`. Create and patch also accept
+`needed_now`. Repeating a mark preserves its first timestamp. Done items keep
+`needed_now_at` as history and return `409 restock_already_done` on mark changes.
+
+The list returns needed-now pending items first. Filter with `needed_now=true`
+or `needed_now=false`. A partial purchase preserves the mark, which stays
+active until cleared or the item is completed.
+
 ### Duplicate check
 
 `GET /api/restock/duplicates?name=<name>` lists pending restock items that look

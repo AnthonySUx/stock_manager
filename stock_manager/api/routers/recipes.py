@@ -33,6 +33,7 @@ from stock_manager.api.recipe_schemas import (
     ExploreResponse,
     ExpandRequest,
     ExpandResponse,
+    MissingToRestockRequest,
     MissingToRestockResponse,
     RecipeCreate,
     RecipeDraft,
@@ -395,10 +396,15 @@ def consume_preview_endpoint(
     return result
 
 
-@router.post("/{recipe_id}/missing-to-restock", response_model=MissingToRestockResponse)
-def missing_to_restock_endpoint(recipe_id: int, db: Session = Depends(get_session)):
-    """Queue missing ingredients that are not already pending."""
-    result = add_recipe_gaps_to_restock(db, recipe_id)
+@router.post(
+    "/{recipe_id}/missing-to-restock", response_model=MissingToRestockResponse,
+    response_model_exclude_unset=True,
+)
+def missing_to_restock_endpoint(
+    recipe_id: int, data: MissingToRestockRequest | None = None, db: Session = Depends(get_session),
+):
+    """Queue missing ingredients and optionally mark them needed now."""
+    result = add_recipe_gaps_to_restock(db, recipe_id, needed_now=data.needed_now if data else False)
     if result is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
     return result

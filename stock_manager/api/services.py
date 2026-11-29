@@ -434,6 +434,7 @@ def get_restock_items(
     *,
     status: Optional[str] = None,
     shopping_checked: Optional[bool] = None,
+    needed_now: bool | None = None,
     limit: Optional[int] = None,
     offset: int = 0,
 ) -> list[RestockItem]:
@@ -445,7 +446,10 @@ def get_restock_items(
         checked_at = RestockItem.shopping_checked_at
         query = query.filter(checked_at.is_not(None) if shopping_checked else checked_at.is_(None))
 
-    query = query.order_by(RestockItem.status == "done", RestockItem.id)
+    urgent = (RestockItem.status == "pending") & RestockItem.needed_now_at.is_not(None)
+    if needed_now is not None:
+        query = query.filter(urgent if needed_now else ~urgent)
+    query = query.order_by(RestockItem.status == "done", urgent.desc(), RestockItem.id)
     if limit is not None:
         query = query.limit(limit)
     if offset:
@@ -487,7 +491,10 @@ def get_restock_item(db: Session, item_id: int) -> Optional[RestockItem]:
 
 def create_restock_item(db: Session, item_data: dict) -> RestockItem:
     """Create a new restock item."""
-    item = RestockItem(**_with_stock_quantity(item_data))
+    fields = _with_stock_quantity(item_data).copy()
+    if fields.pop("needed_now", False):
+        fields["needed_now_at"] = utcnow()
+    item = RestockItem(**fields)
     db.add(item)
     db.commit()
     db.refresh(item)
@@ -498,11 +505,17 @@ def update_restock_item(
     db: Session, item_id: int, item_data: dict
 ) -> Optional[RestockItem]:
     """Update a restock item."""
-    item = db.query(RestockItem).filter(RestockItem.id == item_id).first()
+    item = db.query(RestockItem).filter(RestockItem.id == item_id).with_for_update().first()
     if item is None:
         return None
 
-    for key, value in _with_stock_quantity(item_data).items():
+    fields = _with_stock_quantity(item_data).copy()
+    if "needed_now" in fields:
+        if item.status == "done":
+            raise RestockAlreadyDoneError(item_id)
+        needed_now = fields.pop("needed_now")
+        item.needed_now_at = (item.needed_now_at or utcnow()) if needed_now else None
+    for key, value in fields.items():
         setattr(item, key, value)
 
     # Handle done_at
