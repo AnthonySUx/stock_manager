@@ -382,7 +382,7 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
 
     if data.ingredients is not None:
         previous = db.query(RecipeIngredient).filter(RecipeIngredient.recipe_id == recipe_id)
-        activity.note_deleted(db, previous.all())
+        activity.note_deleted(db, previous.with_for_update().all())
         previous.delete()
         for ing in data.ingredients:
             normalized = _normalize_name(ing.ingredient_name)
@@ -400,7 +400,7 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
     if data.steps is not None:
         move_orphaned_step_photos(db, recipe_id, {step.step_number for step in data.steps})
         previous = db.query(RecipeStep).filter(RecipeStep.recipe_id == recipe_id)
-        activity.note_deleted(db, previous.all())
+        activity.note_deleted(db, previous.with_for_update().all())
         previous.delete()
         for step in data.steps:
             db.add(RecipeStep(
@@ -478,7 +478,7 @@ def delete_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None
 
 
 @media.file_transaction()
-@activity.audited(recipe="recipe.fork")
+@activity.audited()
 def fork_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None) -> Optional[Recipe]:
     """Fork a recipe into a user-editable copy."""
     original = db.query(Recipe).filter(Recipe.id == recipe_id).with_for_update().first()

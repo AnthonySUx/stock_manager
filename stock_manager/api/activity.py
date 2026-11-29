@@ -1,5 +1,6 @@
 """Transaction-scoped activity logging for household writes."""
 
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -7,10 +8,10 @@ from functools import wraps
 from inspect import signature
 from uuid import uuid4
 
-from sqlalchemy import event, inspect
+from sqlalchemy import event, inspect, select
 from sqlalchemy.orm import Session
 
-from stock_manager.api.models import ActivityLog, HouseholdMember, utcnow
+from stock_manager.api.models import ActivityLog, HouseholdMember, RecipeEquipment, RecipeIngredient, RecipeStep, utcnow
 
 _ENTITIES = {
     "items": "item",
@@ -34,6 +35,12 @@ _ENTITIES = {
     "household_equipment": "household_equipment",
 }
 _PHOTOS = {"recipe_photo", "note_photo"}
+_RECIPE_CHILDREN = {
+    "recipe_ingredient": ("ingredients", RecipeIngredient),
+    "recipe_step": ("steps", RecipeStep),
+    "recipe_equipment": ("equipment", RecipeEquipment),
+}
+_RECIPE_CHILD_INTERNAL_FIELDS = {"id", "recipe_id", "created_at", "updated_at"}
 _PRIVATE_FIELDS = {"pin", "pin_hash", "current_pin", "token", "api_token", "bytes", "metadata_json"}
 _TEXT_FIELDS = {"note", "notes", "text", "caption", "description", "instruction", "raw_markdown"}
 _SCOPE = "household_activity"
@@ -234,8 +241,53 @@ def _prepare_activity(db):
         _write_activity(db, operation)
 
 
+def _recipe_child_list(rows):
+    return [
+        {key: value for key, value in row.items() if key not in _RECIPE_CHILD_INTERNAL_FIELDS}
+        for row in sorted(rows.values(), key=lambda row: (row.get("position", row["id"]), row["id"]))
+    ]
+
+
+def _merge_recipe_children(db, changes):
+    for child_type, (list_key, model) in _RECIPE_CHILDREN.items():
+        by_recipe = defaultdict(list)
+        for (entity_type, _), change in changes.items():
+            if entity_type != child_type:
+                continue
+            recipe_ids = {row["recipe_id"] for row in (change.before, change.after) if row is not None}
+            for recipe_id in recipe_ids:
+                by_recipe[recipe_id].append(change)
+        if not by_recipe:
+            continue
+
+        # The final rows include unchanged siblings. Reverse the captured edits to get
+        # the original list, including rows captured before a bulk delete.
+        stored = defaultdict(dict)
+        statement = select(model.__table__).where(model.recipe_id.in_(by_recipe)).with_for_update()
+        for row in db.execute(statement).mappings():
+            stored[row["recipe_id"]][row["id"]] = row
+        for recipe_id, child_changes in by_recipe.items():
+            after_rows = stored[recipe_id]
+            before_rows = after_rows.copy()
+            for change in child_changes:
+                if change.after is not None and change.after["recipe_id"] == recipe_id:
+                    before_rows.pop(change.after["id"], None)
+            for change in child_changes:
+                if change.before is not None and change.before["recipe_id"] == recipe_id:
+                    before_rows[change.before["id"]] = change.before
+
+            parent = changes.setdefault(("recipe", str(recipe_id)), _Change({}, {}))
+            if parent.before is not None and (before_rows or parent.after is not None):
+                parent.before[list_key] = _recipe_child_list(before_rows)
+            if parent.after is not None and (after_rows or parent.before is not None):
+                parent.after[list_key] = _recipe_child_list(after_rows)
+
+
 def _write_activity(db, operation):
+    _merge_recipe_children(db, operation.changes)
     for (entity_type, entity_id), change in operation.changes.items():
+        if entity_type in _RECIPE_CHILDREN:
+            continue
         if change.before is None and change.after is None:
             continue
         if change.before is None or change.after is None:
@@ -247,6 +299,8 @@ def _write_activity(db, operation):
                 key: [change.before.get(key), value] for key, value in change.after.items()
                 if key != "updated_at" and change.before.get(key) != value
             }
+            if entity_type == "recipe" and "title" in fields:
+                fields["name"] = fields.pop("title")
         if not fields and not change.extra and change.action is None:
             continue
         if entity_type in _PHOTOS:

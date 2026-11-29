@@ -108,6 +108,10 @@ including its archive flag. Free-text notes are shortened to 200 characters.
 Photos are represented by ID and hash. PINs, tokens, and AI input and output
 are excluded.
 
+Recipe creation and deletion entries include nonempty ingredient, step,
+and equipment lists. Updates show only the lists that changed, with the
+full before and after values. A title change appears under `name`.
+
 Stock, restock items, recipes, and recipe photos expose
 `created_by_member_id` and `created_by`. Cook responses and history expose
 `cooked_by_member_id` and `cooked_by`. The objects show the member's current

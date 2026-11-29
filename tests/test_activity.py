@@ -9,12 +9,15 @@ from sqlalchemy import func, select
 
 from stock_manager.api import activity, media
 from stock_manager.api.category_services import get_category_by_slug
-from stock_manager.api.models import ActivityLog, HouseholdMember, Recipe
+from stock_manager.api.models import ActivityLog, HouseholdMember, Recipe, RecipeEquipment, RecipeIngredient, RecipeStep
+from stock_manager.api.recipe_schemas import RecipeCreate
+from stock_manager.api.recipe_services import recipe_draft_hash
 from tests.conftest import TEST_API_TOKEN
 from tests.helpers import make_item_create_payload, make_restock_create_payload
 from tests.test_recipe_photos import image_bytes
 
 _WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+_RECIPE_CHILD_TYPES = {"recipe_ingredient", "recipe_step", "recipe_equipment"}
 _NOT_LOGGED = {
     ("POST", "/api/intake/parse"): "AI intake returns an unsaved draft.",
     ("POST", "/api/recipes/explore"): "AI exploration returns suggestions only.",
@@ -205,6 +208,117 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     assert client.get(f"/api/items/{intake['created'][0]['item_id']}").json()["created_by"]["id"] == actor_id
     assert checked.isdisjoint(_NOT_LOGGED)
     assert checked | set(_NOT_LOGGED) == set(_write_routes(client.app.routes))
+    assert not (_RECIPE_CHILD_TYPES & {row.entity_type for row in _rows(db)})
+
+
+def test_recipe_activity_contains_child_lists_and_only_logs_real_changes(client, db_session):
+    db = db_session
+    actor_id = _member(client, "Cook")
+    headers = {"X-Member-Id": str(actor_id)}
+    title = "Rice soup"
+    children = {
+        "ingredients": [
+            {"ingredient_name": "rice", "quantity": "1", "unit": "cup", "sort_order": 0},
+            {"ingredient_name": "water", "quantity": "3", "unit": "cup", "sort_order": 1},
+            {"ingredient_name": "salt", "is_seasoning": True, "sort_order": 2},
+        ],
+        "steps": [
+            {"step_number": 1, "instruction": "Rinse rice."},
+            {"step_number": 2, "instruction": "煮" * 220},
+        ],
+        "equipment": [["oven"]],
+    }
+    expected = {
+        "ingredients": [
+            {"normalized_name": normalized, "quantity": None, "unit": None,
+             "is_optional": False, "is_seasoning": False, **ing}
+            for ing, normalized in zip(children["ingredients"], ("大米", "water", "盐"), strict=True)
+        ],
+        "steps": [children["steps"][0], {"step_number": 2, "instruction": "煮" * 200}],
+        "equipment": [{"group_index": 0, "equipment_code": "oven"}],
+    }
+
+    last = _last_id(db)
+    response = client.post("/api/recipes", headers=headers, json={"title": title, "category": "soup", **children})
+    assert response.status_code == 201, response.text
+    recipe_id = response.json()["id"]
+    path = f"/api/recipes/{recipe_id}"
+    created, = _rows(db, last)
+    assert (created.entity_type, created.entity_id, created.action) == ("recipe", str(recipe_id), "recipe.create")
+    assert {key: created.changes[key] for key in expected} == expected
+
+    response = client.patch(path, headers=headers, json={"title": title, **children})
+    assert response.status_code == 200, response.text
+    assert not _rows(db, created.id)
+
+    ingredients = [{**children["ingredients"][0], "quantity": "2"}, *children["ingredients"][1:]]
+    response = client.patch(path, headers=headers, json={"ingredients": ingredients})
+    assert response.status_code == 200, response.text
+    quantity_edit, = _rows(db, created.id)
+    edited_ingredients = [{**expected["ingredients"][0], "quantity": "2"}, *expected["ingredients"][1:]]
+    assert (quantity_edit.entity_type, quantity_edit.entity_id, quantity_edit.action) == (
+        "recipe", str(recipe_id), "recipe.update",
+    )
+    assert quantity_edit.changes == {"ingredients": [expected["ingredients"], edited_ingredients]}
+    assert quantity_edit.member_id == actor_id and quantity_edit.operation_id != created.operation_id
+
+    steps = [{"step_number": 1, "instruction": "Wash the rice."}, children["steps"][1]]
+    response = client.patch(path, headers=headers, json={"title": "Rice porridge", "steps": steps})
+    assert response.status_code == 200, response.text
+    title_edit, = _rows(db, quantity_edit.id)
+    edited_steps = [steps[0], expected["steps"][1]]
+    assert (title_edit.entity_type, title_edit.entity_id, title_edit.action) == (
+        "recipe", str(recipe_id), "recipe.update",
+    )
+    assert title_edit.changes == {"name": [title, "Rice porridge"], "steps": [expected["steps"], edited_steps]}
+
+    response = client.delete(path, headers=headers)
+    assert response.status_code == 200, response.text
+    deleted, = _rows(db, title_edit.id)
+    assert (deleted.entity_type, deleted.entity_id, deleted.action) == ("recipe", str(recipe_id), "recipe.delete")
+    assert {key: deleted.changes[key] for key in expected} == {
+        "ingredients": edited_ingredients, "steps": edited_steps, "equipment": expected["equipment"],
+    }
+
+    response = client.get("/api/activity", params={"entity_type": "recipe", "entity_id": recipe_id})
+    assert response.status_code == 200, response.text
+    rows = response.json()["items"]
+    assert [row["id"] for row in rows] == [deleted.id, title_edit.id, quantity_edit.id, created.id]
+    assert not (_RECIPE_CHILD_TYPES & {row.entity_type for row in _rows(db)})
+
+
+def test_recipe_fork_and_ai_save_each_emit_a_single_recipe_create(client, db_session):
+    db = db_session
+    draft = RecipeCreate(
+        title="Soup", category="soup", ingredients=[{"ingredient_name": "rice"}],
+        steps=[{"step_number": 1, "instruction": "Cook."}], equipment=[["oven"]],
+    )
+    source = Recipe(title=draft.title, category=draft.category, source_type="howtocook")
+    source.ingredients = [RecipeIngredient(ingredient_name="rice", normalized_name="大米")]
+    source.steps = [RecipeStep(step_number=1, instruction="Cook.")]
+    db.add(source)
+    db.flush()
+    db.add(RecipeEquipment(recipe_id=source.id, group_index=0, equipment_code="oven"))
+    db.commit()
+
+    last = _last_id(db)
+    response = client.post(f"/api/recipes/{source.id}/fork")
+    assert response.status_code == 200, response.text
+    fork_id = response.json()["id"]
+    assert fork_id != source.id
+    fork, = _rows(db, last)
+    assert (fork.entity_type, fork.entity_id, fork.action) == ("recipe", str(fork_id), "recipe.create")
+    assert fork.changes["base_recipe_id"] == source.id
+
+    response = client.post("/api/recipes", json={**draft.model_dump(), "ai_draft_hash": recipe_draft_hash(draft)})
+    assert response.status_code == 201, response.text
+    ai_save, = _rows(db, fork.id)
+    assert (ai_save.entity_type, ai_save.entity_id, ai_save.action) == (
+        "recipe", str(response.json()["id"]), "recipe.create",
+    )
+    assert ai_save.changes["source_type"] == "ai_saved"
+    for key in ("ingredients", "steps", "equipment"):
+        assert ai_save.changes[key] and ai_save.changes[key] == fork.changes[key]
 
 
 def test_failed_and_rolled_back_mutations_leave_no_log(client, db_session, monkeypatch):

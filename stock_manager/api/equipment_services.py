@@ -77,7 +77,8 @@ def meets_equipment_requirements():
 
 def delete_recipe_equipment(db: Session, recipe_ids: list[int]) -> None:
     if activity.active(db):
-        activity.note_deleted(db, db.scalars(select(RecipeEquipment).where(RecipeEquipment.recipe_id.in_(recipe_ids))))
+        statement = select(RecipeEquipment).where(RecipeEquipment.recipe_id.in_(recipe_ids)).with_for_update()
+        activity.note_deleted(db, db.scalars(statement))
     db.execute(delete(RecipeEquipment).where(RecipeEquipment.recipe_id.in_(recipe_ids)))
 
 
