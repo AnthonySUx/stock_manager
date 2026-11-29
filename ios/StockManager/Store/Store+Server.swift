@@ -138,6 +138,7 @@ extension AppStore {
         recipeDetailsLoaded.formIntersection(Set(recipes.map(\.id)))
 
         expiringDays = Int(settings.expirationReminderDays) ?? expiringDays
+        if let zone = settings.defaultTimezone, let city = TimezoneCity.city(for: zone) { timezoneCity = city }
         cookware = mapper.cookware(settings.kitchenEquipment)
 
         // 存放位置：服务器上是自由文本，把用到的都列出来

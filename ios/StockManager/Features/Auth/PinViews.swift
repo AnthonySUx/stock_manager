@@ -142,13 +142,33 @@ struct PinSetupSheet: View {
     private enum Step { case verifyOld, enterNew, confirmNew }
     @State private var step: Step = .enterNew
     @State private var first = ""
+    /// 连服务器时：验过的旧密码，改密码时要一起交给服务器
+    @State private var oldPin: String?
+    @State private var failure: String?
 
     var body: some View {
         NavigationStack {
             Group {
                 switch step {
                 case .verifyOld:
-                    PinPad(title: "先输入现在的密码", subtitle: mode == .remove ? "验证后取消密码" : "验证后设新密码", member: store.me) { pin in
+                    PinPad(title: "先输入现在的密码", subtitle: mode == .remove ? "验证后取消密码" : "验证后设新密码", member: store.me, failureText: failure) { pin in
+                        if store.isServerMode {
+                            do {
+                                if mode == .remove {
+                                    try await store.clearServerPin(current: pin, for: store.meID)
+                                    store.showToast("已取消进入密码，选你时直接进")
+                                    dismiss()
+                                    return true
+                                }
+                                guard try await store.verifyServerPin(store.meID, pin) else { failure = nil; return false }
+                            } catch {
+                                failure = error.localizedDescription
+                                return false
+                            }
+                            oldPin = pin
+                            withAnimation(Motion.smooth) { step = .enterNew }
+                            return true
+                        }
                         guard store.checkPin(store.meID, pin) else { return false }
                         if mode == .remove {
                             store.commit("取消进入密码", toast: "已取消进入密码，选你时直接进") { store.setPin(nil, for: store.meID) }
@@ -172,6 +192,16 @@ struct PinSetupSheet: View {
                             first = ""
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { withAnimation(Motion.smooth) { step = .enterNew } }
                             return false
+                        }
+                        if store.isServerMode {
+                            do { try await store.setServerPin(pin, current: oldPin, for: store.meID) }
+                            catch {
+                                failure = error.localizedDescription
+                                return false
+                            }
+                            store.showToast("进入密码已设好")
+                            dismiss()
+                            return true
                         }
                         store.commit("进入密码", toast: "进入密码已设好") { store.setPin(pin, for: store.meID) }
                         dismiss()

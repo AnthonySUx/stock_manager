@@ -57,6 +57,12 @@ enum API {
     }
 
     struct MemberCreate: Encodable { let name: String; let color: String }
+    struct MemberUpdate: Encodable { var name: String?; var color: String? }
+    /// 设 / 改 PIN：已经有 PIN 时要带 current_pin
+    struct PinSet: Encodable { let pin: String; var currentPin: String? }
+    /// 取消 PIN：带 current_pin 校验，或 force（忘了 PIN）
+    struct PinClear: Encodable { var currentPin: String?; var force: Bool?
+    }
     struct PinVerify: Encodable { let pin: String }
 
     // MARK: - 分类 /api/categories（两级树）
@@ -72,6 +78,11 @@ enum API {
         let isSystem: Bool
         let sortOrder: Int
         var children: [Category]?
+    }
+
+    struct CategoryUpdate: Encodable {
+        var name: String?
+        var recipeUsage: String?
     }
 
     struct CategoryCreate: Encodable {

@@ -19,6 +19,8 @@ extension AppStore {
         "添加库存", "修改库存", "删除", "改保质期", "消耗", "合并库存", "AI 入库",
         "加入购物清单", "加购物项", "购物项", "勾选", "移回待买", "入库", "补登", "调整数量", "部分购买",
         "撤销", "扣库存", "菜谱", "保存菜谱", "删除菜谱",
+        "提醒设置", "时区", "添加厨具", "删除厨具", "厨具", "添加成员", "移除成员", "资料",
+        "位置改名", "删除位置",
     ]
 
     static func isSyncedWrite(_ what: String) -> Bool {
@@ -29,15 +31,29 @@ extension AppStore {
         let items: [InventoryItem]
         let shopping: [ShoppingItem]
         let recipes: [Recipe]
+        let members: [Member]
+        let expiringDays: Int
+        let timezoneCity: String
+        let cookware: [Cookware]
+        let familyMemberIDs: [UUID]
     }
 
-    func syncSnapshot() -> SyncSnapshot { SyncSnapshot(items: items, shopping: shopping, recipes: recipes) }
+    func syncSnapshot() -> SyncSnapshot {
+        SyncSnapshot(items: items, shopping: shopping, recipes: recipes, members: members,
+                     expiringDays: expiringDays, timezoneCity: timezoneCity, cookware: cookware,
+                     familyMemberIDs: family?.memberIDs ?? [])
+    }
 
     /// preflight 没通过时把本机改动撤回
     func restore(_ s: SyncSnapshot) {
         items = s.items
         shopping = s.shopping
         recipes = s.recipes
+        members = s.members
+        family?.memberIDs = s.familyMemberIDs
+        expiringDays = s.expiringDays
+        timezoneCity = s.timezoneCity
+        cookware = s.cookware
     }
 
     /// 本机 id → 后端 id：服务器来的用 RemoteID 反查；这台设备新建的，建好后记在 createdIDs 里
@@ -206,6 +222,44 @@ extension AppStore {
             }
         }
 
+        // 5. 设置：提醒天数、时区、厨具都在 PATCH /api/settings
+        var settingsBody = API.SettingsUpdate()
+        if expiringDays != before.expiringDays { settingsBody.expirationReminderDays = String(expiringDays) }
+        if timezoneCity != before.timezoneCity, let zone = TimezoneCity.iana[timezoneCity] { settingsBody.defaultTimezone = zone }
+        if cookware.map(\.name) != before.cookware.map(\.name) { settingsBody.kitchenEquipment = mapper.equipmentCodes(cookware) }
+        if settingsBody.expirationReminderDays != nil || settingsBody.defaultTimezone != nil || settingsBody.kitchenEquipment != nil {
+            let body = settingsBody
+            enqueue("保存设置") { client, _ in _ = try await client.updateSettings(body) }
+        }
+
+        // 6. 成员：新建 / 改名改颜色 / 移除（服务器上是归档，过去的记录保留）
+        let oldMembers = Dictionary(uniqueKeysWithValues: before.members.map { ($0.id, $0) })
+        let activeIDs = Set(family?.memberIDs ?? [])
+        for id in before.familyMemberIDs where !activeIDs.contains(id) {
+            let old = oldMembers[id] ?? Member(name: "", emoji: "", colorHex: 0, email: "")
+            enqueue("移除成员 \(old.name)") { client, store in
+                guard let bid = store.backendID(id, .member) else { return }
+                _ = try await client.archiveMember(bid)
+            }
+        }
+        for m in members where activeIDs.contains(m.id) {
+            let localID = m.id
+            if let old = oldMembers[m.id] {
+                guard old.name != m.name || old.colorHex != m.colorHex else { continue }
+                let body = API.MemberUpdate(name: m.name, color: RemoteMapper.colorString(m.colorHex))
+                enqueue("修改成员 \(m.name)") { client, store in
+                    guard let bid = store.backendID(localID, .member) else { throw SyncError.notSynced(m.name) }
+                    _ = try await client.updateMember(bid, body)
+                }
+            } else {
+                let body = API.MemberCreate(name: m.name, color: RemoteMapper.colorString(m.colorHex))
+                enqueue("添加成员 \(m.name)") { client, store in
+                    let created = try await client.createMember(body)
+                    store.createdIDs[localID] = created.id
+                }
+            }
+        }
+
         if needsRefresh {
             enqueue("刷新") { _, store in await store.refreshFromServer() }
         }
@@ -224,6 +278,14 @@ extension AppStore {
             if it.subcategoryID.flatMap({ backendID($0, .category) }) == nil, !stockedIn {
                 return "「\(it.name)」还没选分类，服务器要求每件库存都有分类"
             }
+        }
+        // 厨具：服务器只记 13 种特殊厨具（#130 / #131），基础锅具默认每家都有
+        let oldCookware = Set(before.cookware.map(\.name))
+        for c in cookware where !oldCookware.contains(c.name) && EquipmentCatalog.code(forName: c.name) == nil {
+            return "「\(c.name)」是基础锅具，服务器默认每家都有，不用添加。服务器只记录烤箱、空气炸锅、蒸锅这类特殊厨具"
+        }
+        if timezoneCity != before.timezoneCity, TimezoneCity.iana[timezoneCity] == nil {
+            return "服务器还不认识「\(timezoneCity)」这个时区"
         }
         let oldRecipes = Dictionary(uniqueKeysWithValues: before.recipes.map { ($0.id, $0) })
         let newIDs = Set(recipes.map(\.id))
@@ -331,5 +393,88 @@ extension AppStore {
     @MainActor
     func waitForPendingWrites() async {
         await syncChain?.value
+    }
+}
+
+// MARK: - 分类和进入密码（这两处不走 commit 的差异比较）
+
+extension AppStore {
+
+    /// 分类管理页是直接改 store.categories、最后点「保存」：拿进页面时的样子和现在比，发增删改。
+    /// 「未细分」是大类本身（id 和大类相同），不能删；大类改「进菜谱」= 改它下面每个小类。
+    @MainActor
+    func pushCategoryChanges(from original: [CategoryGroup]) -> String? {
+        guard server != nil else { return nil }
+        let oldGroups = Dictionary(uniqueKeysWithValues: original.map { ($0.id, $0) })
+        let oldSubs = Dictionary(original.flatMap(\.subs).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        // 检查：不能删「未细分」
+        for g in original {
+            let current = categories.first { $0.id == g.id }
+            for s in g.subs where current?.subs.contains(where: { $0.id == s.id }) != true {
+                if backendID(s.id, .category) == backendID(g.id, .category) {
+                    return "「\(g.name)」的「未细分」就是这个大类本身，不能删除"
+                }
+            }
+            if current == nil { return "大类「\(g.name)」不能在 App 里删除" }
+        }
+        for g in categories {
+            let groupID = g.id
+            if oldGroups[g.id] == nil {
+                // 新大类：先建大类，再建它下面的小类（App 新建大类时会带一个同名小类，那个就当「未细分」不再单独建）
+                let subs = g.subs.filter { $0.name != g.name }
+                enqueue("新建分类「\(g.name)」") { client, store in
+                    let top = try await client.createCategory(API.CategoryCreate(name: g.name, recipeUsage: g.entersRecipes ? "always" : "never"))
+                    store.createdIDs[groupID] = top.id
+                    for s in subs {
+                        let child = try await client.createCategory(API.CategoryCreate(name: s.name, parentId: top.id, recipeUsage: s.entersRecipes ? "always" : "never"))
+                        store.createdIDs[s.id] = child.id
+                    }
+                }
+                continue
+            }
+            for s in g.subs {
+                let subID = s.id
+                if let old = oldSubs[s.id] {
+                    guard old.entersRecipes != s.entersRecipes || old.name != s.name else { continue }
+                    let body = API.CategoryUpdate(name: old.name != s.name ? s.name : nil,
+                                                  recipeUsage: old.entersRecipes != s.entersRecipes ? (s.entersRecipes ? "always" : "never") : nil)
+                    enqueue("修改分类「\(s.name)」") { client, store in
+                        guard let bid = store.backendID(subID, .category) else { throw SyncError.notSynced(s.name) }
+                        _ = try await client.updateCategory(bid, body)
+                    }
+                } else {
+                    enqueue("新建分类「\(s.name)」") { client, store in
+                        guard let parent = store.backendID(groupID, .category) else { throw SyncError.notSynced(g.name) }
+                        let child = try await client.createCategory(API.CategoryCreate(name: s.name, parentId: parent, recipeUsage: s.entersRecipes ? "always" : "never"))
+                        store.createdIDs[subID] = child.id
+                    }
+                }
+            }
+            for s in oldGroups[g.id]?.subs ?? [] where !g.subs.contains(where: { $0.id == s.id }) {
+                let subID = s.id
+                enqueue("删除分类「\(s.name)」") { client, store in
+                    guard let bid = store.backendID(subID, .category) else { return }
+                    try await client.deleteCategory(bid)
+                }
+            }
+        }
+        enqueue("刷新") { _, store in await store.refreshFromServer() }
+        return nil
+    }
+
+    /// 设 / 改自己的进入密码：服务器校验旧密码（current），成功后本机只记「设了」
+    @MainActor
+    func setServerPin(_ pin: String, current: String?, for memberID: UUID) async throws {
+        guard let client = server, let bid = backendID(memberID, .member) else { return }
+        let m = try await client.setPin(memberID: bid, API.PinSet(pin: pin, currentPin: current))
+        if let i = members.firstIndex(where: { $0.id == memberID }) { members[i].pin = m.hasPin ? Member.serverPin : nil }
+    }
+
+    /// 取消进入密码：带现在的密码，服务器校验
+    @MainActor
+    func clearServerPin(current: String, for memberID: UUID) async throws {
+        guard let client = server, let bid = backendID(memberID, .member) else { return }
+        let m = try await client.clearPin(memberID: bid, API.PinClear(currentPin: current))
+        if let i = members.firstIndex(where: { $0.id == memberID }) { members[i].pin = m.hasPin ? Member.serverPin : nil }
     }
 }

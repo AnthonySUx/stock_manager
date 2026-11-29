@@ -49,6 +49,8 @@ enum APIErrorText {
         case "recipe_not_deletable": return "这道菜谱不能删除（导入的菜谱只能隐藏，不能删）"
         case "category_required": return "要先给它选一个分类"
         case "member_name_taken": return "已经有同名的成员了"
+        case "pin_incorrect": return "现在的密码不对"
+        case "category_delete_conflict": return "这个分类删不了：系统自带的分类、下面还有小类、或者还有库存 / 购物项在用它"
         default: return fallback.isEmpty ? "请求失败（\(status)）" : fallback
         }
     }
@@ -71,6 +73,10 @@ struct APIClient: Sendable {
 
     func members() async throws -> [API.Member] { try await get("members") }
     func createMember(_ body: API.MemberCreate) async throws -> API.Member { try await send("members", method: "POST", body: body) }
+    func updateMember(_ id: Int, _ body: API.MemberUpdate) async throws -> API.Member { try await send("members/\(id)", method: "PATCH", body: body) }
+    func archiveMember(_ id: Int) async throws -> API.Member { try await send("members/\(id)/archive", method: "POST") }
+    func setPin(memberID: Int, _ body: API.PinSet) async throws -> API.Member { try await send("members/\(memberID)/pin", method: "PUT", body: body) }
+    func clearPin(memberID: Int, _ body: API.PinClear) async throws -> API.Member { try await send("members/\(memberID)/pin", method: "DELETE", body: body) }
 
     /// true = 密码对；false = 不对。错太多次抛 .pinLocked
     func verifyPin(memberID: Int, pin: String) async throws -> Bool {
@@ -96,6 +102,8 @@ struct APIClient: Sendable {
 
     func categoryTree() async throws -> [API.Category] { try await get("categories") }
     func createCategory(_ body: API.CategoryCreate) async throws -> API.Category { try await send("categories", method: "POST", body: body) }
+    func updateCategory(_ id: Int, _ body: API.CategoryUpdate) async throws -> API.Category { try await send("categories/\(id)", method: "PATCH", body: body) }
+    func deleteCategory(_ id: Int) async throws { let _: API.Message = try await send("categories/\(id)", method: "DELETE") }
 
     // MARK: 库存
 

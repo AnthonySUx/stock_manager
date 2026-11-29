@@ -26,6 +26,9 @@
   - 做饭（`扣库存`）：库存的减少不逐件发，而是每道菜一个 `POST /recipes/{id}/cook`（`pushCook`）；一餐几道菜时，扣减全挂在第一道，其余只记「做过」。之后从服务器刷新。「不扣库存，只看步骤」不发任何请求，不算做过。
   - 菜谱：新建 → `POST /recipes`；改 → `PATCH`；删 → `DELETE`。收藏、封面照片、封面颜色不在比较范围内。
   - 先检查再写（`preflight`）：新库存没有服务器分类、菜谱分类不是 10 个之一、导入的菜谱要改或删、菜谱详情还没加载完——这些在本机改动生效前就拦下，`commit` 撤回改动并返回 false，表单保持打开。
+  - 设置：提醒天数、时区（城市 → IANA 名）、厨具（→ 13 个编码）都走 `PATCH /settings`；加基础锅具（炒锅等）在 preflight 拦下。
+  - 成员：新建 → `POST /members`；改名改颜色 → `PATCH`；移除 → `POST /members/{id}/archive`。进入密码不走 commit：`setServerPin` / `clearServerPin` 直接调 `PUT` / `DELETE /members/{id}/pin`，带服务器校验的现在的密码。
+  - 分类管理页直接改 `store.categories`，点「保存」时 `pushCategoryChanges(from:)` 和进页面时的样子比，发新建 / 改名 / `recipe_usage` / 删除；「未细分」就是大类本身，不能删。
   - 这台设备新建的记录，建好后把后端 id 记进 `createdIDs`，后面的改动按它找。
   - 任何请求失败：横幅「…没写进服务器」+ 重试，并立即从服务器刷新，本机以服务器为准。
   - 撤销也走 `commit("撤销")`，所以撤销删除 = 在服务器上重新建一件。
