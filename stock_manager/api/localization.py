@@ -148,20 +148,9 @@ def household_day_utc_bounds(
     if zone is False:
         zone = household_timezone(db)
 
-    def utc(bound: datetime) -> datetime:
-        return bound.astimezone(timezone.utc).replace(tzinfo=None)
-
-    try:
-        start = utc(datetime.combine(day, time.min, tzinfo=zone))
-    except (OverflowError, ValueError):
-        if day != date.min:
-            raise
-        start = datetime.min
-    if day == date.max:
-        try:
-            end = utc(datetime.combine(day, time.max, tzinfo=zone)) + datetime.resolution
-        except (OverflowError, ValueError):
-            end = datetime.max
-    else:
-        end = utc(datetime.combine(day + timedelta(days=1), time.min, tzinfo=zone))
-    return start, end
+    start, end = (datetime.combine(bound, time.min, tzinfo=zone)
+                  for bound in (day, day + timedelta(days=1)))
+    return (
+        start.astimezone(timezone.utc).replace(tzinfo=None),
+        end.astimezone(timezone.utc).replace(tzinfo=None),
+    )

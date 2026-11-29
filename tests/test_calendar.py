@@ -173,11 +173,12 @@ def test_62_day_range(client):
 
 
 @pytest.mark.parametrize("day", ["0001-01-01", "9999-12-31"])
-def test_calendar_supports_the_first_and_last_iso_dates(client, day):
+def test_calendar_rejects_iso_dates_outside_utc_conversion_range(client, day):
     _tokyo(client)
     result = client.get(CALENDAR, params={"from": day, "to": day})
-    assert result.status_code == 200, result.text
-    assert result.json()["days"] == [{"date": day, "events": [], "summary": ZERO}]
+    assert result.status_code == 422
+    assert result.json()["code"] == "calendar_range_invalid"
+    assert result.json()["params"] == {"max_days": 62}
 
 
 @pytest.fixture

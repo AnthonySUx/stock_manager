@@ -3,6 +3,7 @@
 `GET /api/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD` returns one entry for
 each household date in the inclusive range, ordered earliest first.
 Both parameters are required. The range can cover up to 62 days.
+Dates outside the UTC conversion range return `calendar_range_invalid`.
 The endpoint is read-only.
 
 Each entry has `date`, `events`, and `summary`. Events have a `kind` and

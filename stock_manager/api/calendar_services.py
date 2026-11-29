@@ -2,7 +2,7 @@
 
 from collections import Counter
 from collections.abc import Iterable
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
@@ -97,10 +97,8 @@ def read_calendar(db: Session, start: date, end: date) -> CalendarResponse:
     try:
         lower, _ = localization.household_day_utc_bounds(db, start, zone=zone)
         _, upper = localization.household_day_utc_bounds(db, end, zone=zone)
-    except OverflowError:
+    except (OverflowError, ValueError):
         raise _range_error() from None
-    # At the maximum representable UTC timestamp there is no following instant.
-    last_stamp = upper if upper == datetime.max else upper - datetime.resolution
 
     days = {day: CalendarDay(date=day) for day in (start + timedelta(days=i) for i in range(span))}
     _add_meals(db, days, start, end)
@@ -109,7 +107,7 @@ def read_calendar(db: Session, start: date, end: date) -> CalendarResponse:
     cooks = db.execute(
         select(history.created_at, history.recipe_id, Recipe.title, history.meal_id)
         .join(Recipe, Recipe.id == history.recipe_id)
-        .where(history.event_type == "cooked", history.created_at.between(lower, last_stamp))
+        .where(history.event_type == "cooked", history.created_at >= lower, history.created_at < upper)
         .order_by(history.created_at, history.id)
     )
     counts: Counter[tuple[int, str]] = Counter()
@@ -140,7 +138,7 @@ def read_calendar(db: Session, start: date, end: date) -> CalendarResponse:
 
     restocks = db.execute(
         select(RestockItem.needed_now_at, RestockItem.id, RestockItem.name, RestockItem.label)
-        .where(RestockItem.status == "pending", RestockItem.needed_now_at.between(lower, last_stamp))
+        .where(RestockItem.status == "pending", RestockItem.needed_now_at >= lower, RestockItem.needed_now_at < upper)
         .order_by(RestockItem.id)
     )
     _add_inventory(days, "needed_now", (
