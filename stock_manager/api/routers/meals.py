@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
 from stock_manager.api import meal_services as service
+from stock_manager.api.calendar_services import last_cooked_dates
 from stock_manager.api.db import get_session
 from stock_manager.api.meal_schemas import (
     MealCreate,
@@ -21,7 +22,7 @@ from stock_manager.api.meal_schemas import (
     VoteInput,
 )
 from stock_manager.api.members import ActivityActor, require_member
-from stock_manager.api.models import HouseholdMember, MealEntry, MealEntryVote, MealWish, RecipeUsageHistory
+from stock_manager.api.models import HouseholdMember, Meal, MealEntry, MealEntryVote, MealWish, RecipeUsageHistory
 from stock_manager.api.schemas import DateStr
 from stock_manager.api.wish_services import change_vote
 
@@ -30,20 +31,34 @@ DBSession = Annotated[Session, Depends(get_session)]
 ActingMember = Annotated[HouseholdMember, Depends(require_member)]
 
 
+def _meal_responses(db: Session, meals: list[Meal]) -> list[MealResponse]:
+    cooked = last_cooked_dates(db, (entry.recipe_id for meal in meals for entry in meal.entries))
+    responses = [MealResponse.model_validate(meal) for meal in meals]
+    for response in responses:
+        for entry in response.entries:
+            entry.last_cooked_on = cooked.get(entry.recipe_id)
+    return responses
+
+
+def _meal_response(db: Session, meal_id: int) -> MealResponse:
+    return _meal_responses(db, [service.get_meal(db, meal_id)])[0]
+
+
 @router.get("", response_model=list[MealResponse])
 def list_meals(
     db: DBSession,
     start: Annotated[DateStr | None, Query(alias="from")] = None,
     end: Annotated[DateStr | None, Query(alias="to")] = None,
 ):
-    return service.list_meals(
+    meals = service.list_meals(
         db, date.fromisoformat(start) if start else None, date.fromisoformat(end) if end else None,
     )
+    return _meal_responses(db, meals)
 
 
 @router.get("/{meal_id}", response_model=MealResponse)
 def get_meal(meal_id: int, db: DBSession):
-    return service.get_meal(db, meal_id)
+    return _meal_response(db, meal_id)
 
 
 @router.post("", response_model=MealResponse, status_code=201)
@@ -55,7 +70,7 @@ def create_meal(
     meal = service.create_meal(db, data, activity.actor_member_id(actor.member))
     meal_id = meal.id
     db.commit()
-    return service.get_meal(db, meal_id)
+    return _meal_response(db, meal_id)
 
 
 @router.patch("/{meal_id}", response_model=MealResponse)
@@ -68,7 +83,7 @@ def update_meal(actor: ActivityActor, meal_id: int, data: MealUpdate, db: DBSess
     for name, value in changes.items():
         setattr(meal, name, value)
     db.commit()
-    return service.get_meal(db, meal_id)
+    return _meal_response(db, meal_id)
 
 
 @router.delete("/{meal_id}", status_code=204)
@@ -92,7 +107,7 @@ def add_entry(actor: ActivityActor, meal_id: int, data: MealEntryInput, db: DBSe
     meal = service.get_meal(db, meal_id, for_update=True)
     service.append_entry(db, meal, data)
     db.commit()
-    return service.get_meal(db, meal_id)
+    return _meal_response(db, meal_id)
 
 
 @router.delete("/{meal_id}/entries/{entry_id}", status_code=204)
@@ -112,7 +127,7 @@ def order_entries(actor: ActivityActor, meal_id: int, data: MealEntryOrder, db: 
     meal = service.get_meal(db, meal_id, for_update=True)
     service.reorder_entries(db, meal, data.entry_ids)
     db.commit()
-    return service.get_meal(db, meal_id)
+    return _meal_response(db, meal_id)
 
 
 @router.post("/{meal_id}/status", response_model=MealResponse)
@@ -121,7 +136,7 @@ def set_status(actor: ActivityActor, meal_id: int, data: MealStatusUpdate, db: D
     meal = service.get_meal(db, meal_id, for_update=True)
     meal.status = data.status
     db.commit()
-    return service.get_meal(db, meal_id)
+    return _meal_response(db, meal_id)
 
 
 
@@ -138,7 +153,10 @@ def _set_entry_vote(db: Session, meal_id: int, entry_id: int, member_id: int, vo
 @activity.audited()
 def put_entry_vote(actor: ActivityActor, meal_id: int, entry_id: int, data: VoteInput, db: DBSession, member: ActingMember):
     meal = _set_entry_vote(db, meal_id, entry_id, member.id, data)
-    return service.get_meal_entry(db, meal, entry_id, for_update=False)
+    entry = service.get_meal_entry(db, meal, entry_id, for_update=False)
+    response = MealEntryResponse.model_validate(entry)
+    response.last_cooked_on = last_cooked_dates(db, [entry.recipe_id]).get(entry.recipe_id)
+    return response
 
 
 @router.delete("/{meal_id}/entries/{entry_id}/vote", status_code=204)

@@ -55,6 +55,10 @@ one date and slot.
   once each.
 - `POST /api/meals/{id}/status` accepts `planned`, `done`, or `skipped`.
 
+Meal entries include `last_cooked_on`, the linked recipe's most recent
+cook date in the household timezone. It is null for a recipe that has
+never been cooked and for free-text entries.
+
 Send `meal_id` when [recording a cook](recipes.md#consume-preview-and-cook)
 for a recipe in a planned meal. The meal becomes `done` once each recipe
 entry has a linked cook. Repeated recipes count separately, and text entries
@@ -78,6 +82,8 @@ Historical entries keep the recipe title as text, truncated to 100 characters.
 
 Each wish response includes a `title` with the linked recipe's current title
 or the wish's own text.
+It also includes `last_cooked_on`, the linked recipe's most recent
+household cook date, or null for an uncooked recipe or a text wish.
 
 Use `PUT` with `{"value": "want"}` to set or replace a vote, or `DELETE` to
 remove it, on either of these paths. Both operations require `X-Member-Id`.

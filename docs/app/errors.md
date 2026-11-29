@@ -190,3 +190,9 @@ code. Authentication errors retain the `WWW-Authenticate` header.
   nor nonblank taste notes at submission or when the background guess starts.
 - `photo_limit_reached` (422) uses group `dining_note` when a note already
   has six photos.
+
+### Household calendar
+
+- `calendar_range_invalid` (422) indicates an inverted range or a range
+  longer than 62 inclusive days. The response includes `params.max_days`.
+- Missing or malformed date parameters use the existing `validation_error`.
