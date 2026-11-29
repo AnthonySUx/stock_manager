@@ -332,6 +332,8 @@ struct DeductionPage<Extra: View>: View {
     let confirm: ([AppStore.Deduction]) -> Void
     let skip: () -> Void
     @ViewBuilder var extra: Extra
+    /// 连服务器时：这次做饭的笔记，随做饭记录一起存到服务器
+    @State private var note = ""
 
     init(eyebrow: String, lines: Binding<[DeductLine]>, confirmTitle: String = "确认扣库存",
          confirm: @escaping ([AppStore.Deduction]) -> Void, skip: @escaping () -> Void,
@@ -364,6 +366,17 @@ struct DeductionPage<Extra: View>: View {
                     }
                 }
                 extra
+                if store.isServerMode {
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Text("做饭笔记（可选）").font(.headline).foregroundStyle(Tone.ink)
+                        TextField("比如：少放了糖，下次火再小一点", text: $note, axis: .vertical)
+                            .lineLimit(2...4)
+                            .padding(12)
+                            .background(Tone.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        Text("会记在这次做饭里，全家都能看到。不扣库存时不记做饭，也不存笔记。")
+                            .font(.caption).foregroundStyle(Tone.inkFaint)
+                    }
+                }
             }
             .padding(Space.page)
             .padding(.bottom, 120)
@@ -379,6 +392,7 @@ struct DeductionPage<Extra: View>: View {
                             guard l.include, let a = l.amount, a > 0 else { return nil }
                             return .init(itemID: l.itemID, amount: a)
                         }
+                        store.cookNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
                         confirm(ds)
                     } label: { Text(pending > 0 ? "还有 \(pending) 样要选量" : confirmTitle) }
                         .buttonStyle(PrimaryButtonStyle())

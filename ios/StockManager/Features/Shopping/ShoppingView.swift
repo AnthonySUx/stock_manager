@@ -737,7 +737,7 @@ struct StockInSheet: View {
             let target = store.existingItem(named: s.name, unit: s.unit)
             // 数量默认 = 已买数量（没入库的部分）
             let qty = s.unstockedQty > 0 ? s.unstockedQty : (s.quantity ?? 1)
-            let est = store.estimatedExpiry(for: s.name, existing: target)
+            let est = store.estimatedExpiry(for: s.name, existing: target, subcategoryID: target?.subcategoryID)
             // 对账基数：清单原计划里还没入库的部分；已经对过账的不再问
             let planned = s.reconciled ? nil : s.quantity.map { max(0, $0 - s.stockedQty) }
             return Line(id: s.id, name: s.name, qty: fmt(qty), unit: s.unit.isEmpty ? (target?.unit ?? "") : s.unit,

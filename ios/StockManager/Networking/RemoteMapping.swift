@@ -142,9 +142,9 @@ struct RemoteMapper {
         tree.sorted { $0.sortOrder < $1.sortOrder }.map { top in
             let kids = (top.children ?? []).sorted { $0.sortOrder < $1.sortOrder }
             var subs = kids.map { Subcategory(id: RemoteID.uuid(.category, $0.id), name: $0.name, emoji: "",
-                                              entersRecipes: $0.recipeUsage != "never") }
+                                              entersRecipes: $0.recipeUsage != "never", shelfDays: $0.defaultShelfLifeDays) }
             subs.append(Subcategory(id: RemoteID.uuid(.category, top.id), name: kids.isEmpty ? top.name : "未细分",
-                                    emoji: "", entersRecipes: top.recipeUsage != "never"))
+                                    emoji: "", entersRecipes: top.recipeUsage != "never", shelfDays: top.defaultShelfLifeDays))
             return CategoryGroup(id: RemoteID.uuid(.category, top.id, sub: 0xFFFF), name: top.name, emoji: "", subs: subs)
         }
     }
@@ -223,6 +223,7 @@ struct RemoteMapper {
             createdAt: APIDate.timestamp(r.createdAt) ?? .now,
             note: r.description ?? "",
             forkedFrom: r.baseRecipeId.map { "#\($0)" },
+            origin: r.isUserCreated ? nil : RecipeOrigin(name: r.sourceName, url: r.sourceUrl, license: r.licenseName),
             fromAIDraft: r.sourceType == "ai_saved",
             serverCover: Self.cover(r.coverMode, r.cover)?.imageUrl,
             serverCoverThumb: Self.cover(r.coverMode, r.cover)?.thumbUrl

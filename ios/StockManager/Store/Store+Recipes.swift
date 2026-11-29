@@ -224,10 +224,13 @@ extension AppStore {
     func forkDraft(_ id: UUID) -> Recipe? {
         guard var r = recipe(id) else { return nil }
         let original = r.name
+        let imported = r.source == .howToCook
         r.id = UUID()
         r.name = "\(original)（我的版本）"
         r.source = .user
         r.forkedFrom = original
+        // 只有导入的菜谱走服务器复刻：后端对家里自建的菜谱复刻会直接返回原菜谱，不会新建
+        r.forkOf = imported ? id : nil
         r.createdBy = meID
         r.createdAt = .now
         r.favorite = false

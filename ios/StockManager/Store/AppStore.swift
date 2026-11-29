@@ -125,6 +125,8 @@ final class AppStore {
     var server: APIClient?
     /// 服务器开了哪些 AI（/api/capabilities）：文字识别、看图、语音转文字
     var serverAI: API.Capabilities.AI?
+    /// 扣库存确认页上写的做饭笔记，随下一次做饭记录发出去（发完清空）
+    var cookNote = ""
     /// 正在从服务器加载（首次连接、启动恢复、刷新）
     var syncing = false
     /// 上次从服务器拉完数据的时间

@@ -83,6 +83,8 @@ enum API {
     struct CategoryUpdate: Encodable {
         var name: String?
         var recipeUsage: String?
+        /// .null = 清掉默认保质期
+        var defaultShelfLifeDays: Clearable<Int>?
     }
 
     struct CategoryCreate: Encodable {

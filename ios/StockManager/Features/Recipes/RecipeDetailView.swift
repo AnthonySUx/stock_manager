@@ -244,13 +244,30 @@ struct RecipeDetailView: View {
     private func meta(_ r: Recipe) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Group {
-                Text(r.source.rawValue + (r.forkedFrom.map { " · 复刻自「\($0)」" } ?? ""))
+                Text(r.source.rawValue + (forkSource(r).map { " · 复刻自「\($0)」" } ?? ""))
                 if let by = r.createdBy, let m = store.member(by) { Text("\(m.name) · \(r.createdAt.monthDay)") }
                 Text(([r.category] + r.tastes).joined(separator: " · "))
+                if let o = r.origin {
+                    Text("出处：\(o.name)" + (o.license.map { " · \($0)" } ?? ""))
+                }
             }
             .font(.caption)
             .foregroundStyle(Tone.inkFaint)
+            if let link = r.origin?.url.flatMap(URL.init(string:)) {
+                Link(destination: link) { Label("查看原文", systemImage: "arrow.up.right.square") }
+                    .font(.caption.weight(.semibold))
+                    .padding(.top, 2)
+            }
         }
+    }
+
+    /// 服务器上的复刻只记了原菜谱的 id（"#12"）：能找到就显示菜名
+    private func forkSource(_ r: Recipe) -> String? {
+        guard let f = r.forkedFrom else { return nil }
+        if f.hasPrefix("#"), let id = Int(f.dropFirst()) {
+            return store.recipe(RemoteID.uuid(.recipe, id))?.name ?? "另一道菜谱"
+        }
+        return f
     }
 
     private func addMissing(_ r: Recipe, _ e: RecipeEval) {
