@@ -177,3 +177,15 @@ def test_disabled_storage_hides_existing_note_counts(note_client, monkeypatch):
     assert all((r.status_code, r.json()["code"]) == (503, "media_unavailable") for r in responses)
     assert client.get(f"/api/restock/{entry['id']}").json()["note_photo_count"] == 0
     assert client.get("/api/restock").json()[0]["note_photo_count"] == 0
+
+
+def test_aliases_share_positions_and_capacity_in_sqlite(note_client):
+    first = _entry(note_client, "Green Tea")
+    second = _entry(note_client, " gREENtea ")
+    photos = [_photo(note_client, entry, color=color) for entry, color in (
+        (first, "red"), (second, "blue"), (first, "green"),
+    )]
+    assert [photo["position"] for photo in photos] == [0, 1, 2]
+    assert _upload(note_client, second).json()["code"] == "photo_limit_reached"
+    assert note_client.delete(f"/api/note-photos/{photos[1]['id']}").status_code == 204
+    assert _photo(note_client, second)["position"] == 3

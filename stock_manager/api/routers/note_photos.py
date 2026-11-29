@@ -1,11 +1,13 @@
 """Authenticated shopping note photo endpoints."""
 
+from contextlib import contextmanager
 from datetime import datetime
+from hashlib import sha256
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, Response
 from pydantic import BaseModel, Field, computed_field
-from sqlalchemy import func, select
+from sqlalchemy import Connection, func, select, text
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
@@ -65,11 +67,29 @@ def _restock(db: Session, item_id: int, *, lock: bool = False) -> RestockItem:
     return item
 
 
-def _photo(db: Session, photo_id: int) -> ProductNotePhoto:
-    photo = db.get(ProductNotePhoto, photo_id)
+def _photo(db: Session, photo_id: int, *, for_update: bool = False) -> ProductNotePhoto:
+    photo = db.get(ProductNotePhoto, photo_id, with_for_update=for_update, populate_existing=for_update)
     if photo is None:
         raise APIError(404, "photo_not_found", "Note photo not found")
     return photo
+
+
+@contextmanager
+def lock_product_photos(db: Session, product_key: str):
+    bind = db.get_bind()
+    if bind.dialect.name != "mysql":
+        yield
+        return
+    engine = bind.engine if isinstance(bind, Connection) else bind
+    name = "sm_note_" + sha256(product_key.encode("utf-8")).hexdigest()[:40]
+    # Keep the MySQL connection checked out across the Session's commit.
+    with engine.connect() as connection:
+        if connection.scalar(text("SELECT GET_LOCK(:name, 10)"), {"name": name}) != 1:
+            raise APIError(409, "photo_upload_busy", "Another write is using this product's photos")
+        try:
+            yield
+        finally:
+            connection.scalar(text("SELECT RELEASE_LOCK(:name)"), {"name": name})
 
 
 @router.get("/restock/{item_id}/photos", response_model=list[NotePhotoResponse])
@@ -99,28 +119,29 @@ def add_restock_photo(
     if item.status == "done":
         raise APIError(409, "restock_already_done", "Restock item is already done")
     key = note_photos.product_key(item.name)
-    photos = note_photos.product_photos(db, key)
-    if len(photos) >= PHOTO_LIMIT:
-        raise APIError(
-            422, "photo_limit_reached", "Product note photo limit reached",
-            group="restock_note", limit=PHOTO_LIMIT,
-        )
+    with lock_product_photos(db, key):
+        photos = note_photos.product_photos(db, key, for_update=True)
+        if len(photos) >= PHOTO_LIMIT:
+            raise APIError(
+                422, "photo_limit_reached", "Product note photo limit reached",
+                group="restock_note", limit=PHOTO_LIMIT,
+            )
 
-    stored = media.store_image(data)
-    try:
-        photo = ProductNotePhoto(
-            product_key=key,
-            display_name=photos[0].display_name if photos else item.name,
-            position=photos[-1].position + 1 if photos else 0,
-            created_by_member_id=activity.actor_member_id(actor.member),
-            sha256=stored.sha256, width=stored.width, height=stored.height, byte_size=stored.bytes,
-        )
-        db.add(photo)
-        db.commit()
-    except Exception:
-        db.rollback()
-        media.delete_files_if_unused(db, stored.sha256)
-        raise
+        stored = media.store_image(data)
+        try:
+            photo = ProductNotePhoto(
+                product_key=key,
+                display_name=photos[0].display_name if photos else item.name,
+                position=photos[-1].position + 1 if photos else 0,
+                created_by_member_id=activity.actor_member_id(actor.member),
+                sha256=stored.sha256, width=stored.width, height=stored.height, byte_size=stored.bytes,
+            )
+            db.add(photo)
+            db.commit()
+        except Exception:
+            db.rollback()
+            media.delete_files_if_unused(db, stored.sha256)
+            raise
     return photo
 
 
@@ -128,9 +149,10 @@ def add_restock_photo(
 @media.file_transaction()
 @activity.audited()
 def reorder_photo(actor: ActivityActor, photo_id: int, data: NotePhotoUpdate, db: DBSession):
-    photo = _photo(db, photo_id)
-    photo.position = data.position
-    db.commit()
+    with lock_product_photos(db, _photo(db, photo_id).product_key):
+        photo = _photo(db, photo_id, for_update=True)
+        photo.position = data.position
+        db.commit()
     return photo
 
 
@@ -138,11 +160,12 @@ def reorder_photo(actor: ActivityActor, photo_id: int, data: NotePhotoUpdate, db
 @media.file_transaction()
 @activity.audited()
 def delete_photo(actor: ActivityActor, photo_id: int, db: DBSession) -> Response:
-    photo = _photo(db, photo_id)
-    sha256 = photo.sha256
-    db.delete(photo)
-    db.commit()
-    media.delete_files_if_unused(db, sha256)
+    with lock_product_photos(db, _photo(db, photo_id).product_key):
+        photo = _photo(db, photo_id, for_update=True)
+        digest = photo.sha256
+        db.delete(photo)
+        db.commit()
+        media.delete_files_if_unused(db, digest)
     return Response(status_code=204)
 
 

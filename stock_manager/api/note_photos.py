@@ -21,11 +21,13 @@ def restock_product_keys(item: RestockItem) -> tuple[str, ...]:
     return (key,)
 
 
-def product_photos(db: Session, key: str) -> list[ProductNotePhoto]:
-    return list(db.scalars(
-        select(ProductNotePhoto).where(ProductNotePhoto.product_key == key)
-        .order_by(ProductNotePhoto.position, ProductNotePhoto.id),
-    ))
+def product_photos(db: Session, key: str, *, for_update: bool = False) -> list[ProductNotePhoto]:
+    statement = select(ProductNotePhoto).where(ProductNotePhoto.product_key == key).order_by(
+        ProductNotePhoto.position, ProductNotePhoto.id,
+    )
+    if for_update:
+        statement = statement.with_for_update().execution_options(populate_existing=True)
+    return list(db.scalars(statement))
 
 
 def restock_note_photo_counts(db: Session, items: list[RestockItem]) -> dict[int, int]:
