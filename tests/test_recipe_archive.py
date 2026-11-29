@@ -287,3 +287,22 @@ def test_import_cleans_written_files_if_storage_fails_after_validation(archive_c
     assert response.json()["params"]["errors"] == [{"index": 0, "field": "photos.1.file", "code": "photo_invalid"}]
     assert all(_count(db_session, model) == 0 for model in (Recipe, RecipePhoto, ActivityLog))
     assert not list(root.rglob("*.jpg"))
+
+
+@pytest.mark.parametrize("bad_hash", [False, True])
+def test_import_reports_one_limit_error_per_overflowing_photo_group(archive_client, bad_hash):
+    client, _ = archive_client
+    data = image_bytes(format="JPEG")
+    photo = _photo(data, group="step", step_number=1)
+    photos = [{**photo, "position": index} for index in range(5)]
+    files = [(photo["file"], data)]
+    expected = [{"index": 0, "field": "photos.3", "code": "photo_limit_reached"}]
+    if bad_hash:
+        photos[4]["file"] = _photo(b"wrong hash")["file"]
+        files.append((photos[4]["file"], data))
+        expected.append({"index": 0, "field": "photos.4.file", "code": "photo_hash_invalid"})
+    archive = _archive(_manifest(_recipe(steps=[{"step_number": 1, "instruction": "Cook."}], photos=photos)), files)
+
+    response = _upload(client, archive)
+    assert response.status_code == 422
+    assert response.json()["params"]["errors"] == expected
