@@ -179,17 +179,16 @@ def test_restock_done_resolves_each_field_and_defaults_purchase_date(
     assert _status_and_expiration(purchased) == (YESTERDAY, "expired")
 
 
-@pytest.mark.parametrize("field", ["owner", "location"])
-def test_restock_done_requires_values_without_source(client, db_session, item_payload, field):
+def test_restock_done_requires_location_without_source(client, db_session, item_payload):
     restock = _restock(client, item_payload)
     url = f"/api/restock/{restock['id']}"
-    payload = {"purchased_quantity": 12, "owner": "Alex", "location": "Pantry", field: " "}
+    payload = {"purchased_quantity": 12, "owner": "Alex", "location": " "}
 
     response = client.post(f"{url}/done", json=payload)
 
     assert response.status_code == 422
     assert response.json()["code"] == "restock_item_invalid"
-    assert response.json()["params"]["field"] == field
+    assert response.json()["params"]["field"] == "location"
     assert db_session.query(Item).count() == 0
     assert client.get(url).json() == restock
 

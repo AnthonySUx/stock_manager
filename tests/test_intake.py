@@ -86,7 +86,6 @@ class TestConfirm:
         ("unopened_expiration_date", None),
         ("purchase_date", "2026-02-30"),
         ("quantity_value", 0),
-        ("owner", "  "),
         ("location", ""),
     ])
     def test_invalid_item_in_batch_leaves_stock_and_restock_unchanged(self, client, db_session, field, value):
@@ -101,11 +100,11 @@ class TestConfirm:
         restock = db_session.get(RestockItem, restock_id)
         assert (restock.status, restock.quantity_value) == ("pending", 12)
 
-    def test_requires_defaults_or_item_values_and_unique_ids(self, client, db_session):
+    def test_requires_location_and_unique_ids(self, client, db_session):
         item = _confirmed(db_session)
         response = _confirm(client, item, defaults={})
         assert response.status_code == 422
-        assert response.json()["params"]["field"] == "owner"
+        assert response.json()["params"]["field"] == "location"
 
         response = _confirm(client, item, item)
         assert response.status_code == 422

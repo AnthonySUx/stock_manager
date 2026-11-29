@@ -107,7 +107,7 @@ def test_quantity_must_be_finite_without_writing(
     assert db_session.query(RecipeUsageHistory).count() == 0
 
 
-@pytest.mark.parametrize("field", ["name", "owner", "location"])
+@pytest.mark.parametrize("field", ["name", "location"])
 def test_item_writes_reject_blank_text_without_writing(client, item_payload, field):
     original = _create(client, "/api/items", item_payload)
     payload = {**item_payload, field: " \t\n "}

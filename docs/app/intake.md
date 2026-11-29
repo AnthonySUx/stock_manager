@@ -254,7 +254,10 @@ to the store and raw item labels.
 ## Confirm the reviewed draft
 
 Send `POST /api/intake/confirm` with 1–100 reviewed items. Optional `defaults`
-apply to items that omit or send `null` for `owner` and `location`. Include a
+supply the location and either `owner` or `owner_member_id` when the item
+does not provide them. Ownership is optional. With neither an item nor a default
+owner, a matched restock line can supply its source item's active member or
+free-text owner. Include a
 unique temporary ID, a name, a valid category, positive quantity, unit, and
 unopened expiration date for each item. Use a date in `YYYY-MM-DD` format or
 `infinite`. The purchase date defaults to today in the household timezone.

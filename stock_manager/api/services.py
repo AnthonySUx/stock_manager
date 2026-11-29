@@ -112,6 +112,7 @@ def get_items(
     *,
     category: Optional[int] = None,
     owner: Optional[str] = None,
+    owner_member_id: int | None = None,
     location: Optional[str] = None,
     status: Optional[str] = None,
     limit: Optional[int] = None,
@@ -120,11 +121,14 @@ def get_items(
     """Return stock items that match the optional filters."""
     ensure_fresh_statuses(db)
 
-    query = db.query(Item).options(selectinload(Item.category))
+    query = db.query(Item).options(selectinload(Item.category), selectinload(Item.owner_member))
     if category is not None:
         query = query.filter(Item.category_id == category)
+    if owner_member_id is not None:
+        query = query.filter(Item.owner_member_id == owner_member_id)
     if owner is not None:
-        query = query.filter(func.lower(Item.owner) == owner.lower())
+        query = query.filter(Item.owner_member_id.is_(None))
+        query = query.filter(func.lower(Item.owner) == ("" if owner.lower() == "none" else owner.lower()))
     if location is not None:
         query = query.filter(func.lower(Item.location) == location.lower())
     if status is not None:
@@ -147,6 +151,7 @@ def get_reminder_items(db: Session) -> list[Item]:
     ensure_fresh_statuses(db)
     return (
         db.query(Item)
+        .options(selectinload(Item.owner_member))
         .filter(Item.status.in_(REMINDER_STATUSES))
         .order_by(case((Item.status == REMINDER_STATUSES[0], 0), else_=1), Item.id)
         .all()
@@ -168,7 +173,7 @@ def search_items(
     from stock_manager.api.models import Category
     from stock_manager.api.text_search import contains_ci
 
-    query = db.query(Item).outerjoin(Category, Item.category_id == Category.id).filter(
+    query = db.query(Item).options(selectinload(Item.owner_member)).outerjoin(Category).filter(
         contains_ci(Item.name, keyword)
         | contains_ci(Category.name, keyword)
         | contains_ci(Item.owner, keyword)
