@@ -856,3 +856,37 @@ def test_0020_extends_job_kind_and_downgrade_only_removes_recipe_jobs(fresh_db):
         assert list(connection.scalars(sa.select(table.c.id))) == ["intake"]
     with _rejected(), engine.begin() as connection:
         connection.execute(table.insert().values(id="recipe", status="queued", kind="recipe_parse", request={}))
+
+
+def test_0021_adds_dining_tables_and_preserves_other_jobs_on_downgrade(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0020")
+    jobs = sa.Table("ai_jobs", sa.MetaData(), autoload_with=engine)
+    with engine.begin() as connection:
+        for kind in ("intake_parse", "recipe_parse"):
+            connection.execute(jobs.insert().values(id=kind, kind=kind, status="queued", request={}))
+    with _rejected(), engine.begin() as connection:
+        connection.execute(jobs.insert().values(id="guess", kind="recipe_guess", status="queued", request={}))
+
+    command.upgrade(config, "0021")
+    if IS_SQLITE:
+        # Alembic uses a separate connection. Reopen pooled SQLite connections
+        # before reflecting tables added since their last PRAGMA query.
+        engine.dispose()
+    inspector = inspect(engine)
+    assert {fk["referred_table"]: fk["options"]["ondelete"] for fk in inspector.get_foreign_keys("dining_notes")} == {
+        "recipes": "SET NULL", "household_members": "SET NULL",
+    }
+    assert inspector.get_foreign_keys("dining_note_photos")[0]["options"]["ondelete"] == "CASCADE"
+    with engine.begin() as connection:
+        connection.execute(jobs.insert().values(id="guess", kind="recipe_guess", status="queued", request={}))
+    assert _schema_diff(engine) == []
+    command.downgrade(config, "0020")
+    if IS_SQLITE:
+        engine.dispose()
+    assert not {"dining_notes", "dining_note_photos"} & set(inspect(engine).get_table_names())
+    with engine.connect() as connection:
+        assert set(connection.scalars(sa.select(jobs.c.kind))) == {"intake_parse", "recipe_parse"}
+    with _rejected(), engine.begin() as connection:
+        connection.execute(jobs.insert().values(id="guess", kind="recipe_guess", status="queued", request={}))

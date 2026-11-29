@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 JobStatus = Literal["queued", "running", "succeeded", "failed", "cancelled"]
 
@@ -26,6 +26,10 @@ class JobSummary(BaseModel):
     started_at: datetime | None
     finished_at: datetime | None
     expires_at: datetime | None
+
+    @field_serializer("error_code")
+    def serialize_error_code(self, code: str | None) -> str | None:
+        return code if self.status == "failed" else None
 
 
 class JobDetail(JobSummary):

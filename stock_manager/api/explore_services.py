@@ -480,16 +480,18 @@ async def expand_to_recipe_draft(
 async def validated_recipe_draft(
     system: str, user: str, validate: Callable[[object], DraftResult], *,
     locale: str, warnings: list[dict] | None, label: str, repair_instruction: str,
+    images: list[dict] | None = None,
 ) -> dict:
     """Sanitize the provider draft, make at most one repair, and keep the best usable result."""
-    first = await chat_json(system, user, label=f"{label}/first")
+    options = {"images": images} if images else {}
+    first = await chat_json(system, user, label=f"{label}/first", **options)
     results = [validate(first)]
     if needs_repair(results[0]):
         feedback = _feedback(results[0].problems, repair_instruction)
         try:
             # The repair round has its own time limits (ai_client).
             repaired = await chat_json(
-                system, user, followup=_repair_messages(first, feedback), label=f"{label}/repair"
+                system, user, followup=_repair_messages(first, feedback), label=f"{label}/repair", **options,
             )
             results.append(validate(repaired))
         except AIUpstreamError:

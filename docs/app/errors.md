@@ -181,3 +181,12 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 - `import_invalid` (422) includes `params.errors` with `index`, `field`,
   and `code` for each validation problem. An archive-level problem has a
   null `index`.
+
+### Dining notes
+
+- `dining_note_not_found` (404) indicates a missing note. A background
+  guess also reports it if its note or source photo disappeared.
+- `dining_note_empty` (422) indicates a guess was requested without a photo
+  or nonblank taste notes.
+- `photo_limit_reached` (422) uses group `dining_note` when a note already
+  has six photos.

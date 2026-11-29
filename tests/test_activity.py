@@ -237,6 +237,22 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
         "recipes": [{"title": "Imported soup", "category": "soup", "ingredients": [{"ingredient_name": "rice"}]}],
     })
     assert _rows(db)[-1].action == "recipe.create"
+    dining = hit("POST", "/api/dining-notes", body={"title": "Restaurant soup", "taste_notes": "x" * 250})
+    assert dining["member_id"] == actor_id
+    assert _rows(db)[-1].changes["taste_notes"] == "x" * 200
+    note_id = dining["id"]
+    case("PATCH", "/api/dining-notes/{note_id}", note_id=note_id, body={"place": "Bistro"})
+    photo = case("POST", "/api/dining-notes/{note_id}/photos", note_id=note_id, photo=True)
+    assert set(_rows(db)[-1].changes) == {"id", "sha256"}
+    case("DELETE", "/api/dining-notes/{note_id}/photos/{photo_id}", note_id=note_id, photo_id=photo["id"])
+    assert _rows(db)[-1].changes == {"id": photo["id"], "sha256": photo["sha256"]}
+    fake_ai.reply = json.dumps({"title": "Soup", "steps": ["Simmer."], "guess_notes": "The method is uncertain."})
+    guess = case("POST", "/api/dining-notes/{note_id}/guess-recipe", note_id=note_id, body={"locale": "en"})
+    logged = _rows(db)[-1]
+    assert logged.action == "ai_job.create"
+    assert logged.changes == {"id": guess["job_id"], "kind": "recipe_guess", "status": "queued"}
+    client.portal.call(client.app.state.ai_jobs.drain)
+    case("DELETE", "/api/dining-notes/{note_id}", note_id=note_id)
     assert checked.isdisjoint(_NOT_LOGGED)
     assert checked | set(_NOT_LOGGED) == set(_write_routes(client.app.routes))
     assert not (_RECIPE_CHILD_TYPES & {row.entity_type for row in _rows(db)})

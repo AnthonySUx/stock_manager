@@ -17,14 +17,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import ProductNotePhoto, RecipePhoto
+from stock_manager.api.models import DiningNotePhoto, ProductNotePhoto, RecipePhoto
 from stock_manager.api.uploads import MAX_IMAGE_BYTES, image_mime, photo_too_large
 
 
 Image.MAX_IMAGE_PIXELS = 40_000_000
 _directory: Path | None = None
 FORMATS = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
-PHOTO_REFERENCE_MODELS = (RecipePhoto, ProductNotePhoto)
+PHOTO_REFERENCE_MODELS = (RecipePhoto, ProductNotePhoto, DiningNotePhoto)
 _created_files: ContextVar[list[Path] | None] = ContextVar("created_photo_files", default=None)
 
 

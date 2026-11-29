@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, defer, sessionmaker
 from stock_manager.api import ai_client
 from stock_manager.api.ai_job_schemas import JobDetail, JobSummary
 from stock_manager.api.ai_job_services import ACTIVE_STATUSES, clean_uploads, finish_job, job_not_found
+from stock_manager.api.dining_guess import run_recipe_guess
 from stock_manager.api.errors import APIError
 from stock_manager.api.intake_schemas import ParseDraftRequest, ParseRequest, ParseResponse
 from stock_manager.api.intake_services import parse_images, parse_intake, prepare_parse
@@ -46,6 +47,7 @@ async def run_intake_job(db: Session, payload: dict, uploads: Path) -> dict:
 _HANDLERS: dict[str, Callable[[Session, dict, Path], Awaitable[dict]]] = {
     "intake_parse": run_intake_job,
     "recipe_parse": run_recipe_text_job,
+    "recipe_guess": run_recipe_guess,
 }
 
 
@@ -107,8 +109,12 @@ class AIJobRunner:
     async def _run(self, job_id: str) -> None:
         async with self._slots:
             with self.sessions() as db:
-                job = db.get(AIJob, job_id)
+                job = db.get(AIJob, job_id, with_for_update=True)
                 if job is None or job.status != "queued":
+                    return
+                if job.error_code is not None:
+                    finish_job(job, "failed", error_code=job.error_code)
+                    db.commit()
                     return
                 job.status = "running"
                 job.started_at = utcnow()

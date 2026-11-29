@@ -1671,3 +1671,23 @@ def test_howtocook_import_and_prune_do_not_write_activity(importer, repo, db):
     result = importer.import_howtocook(str(repo), url, prune_non_recipes=True)
     assert result["imported"] == 4 and result["pruned"] == 1
     assert session.query(ActivityLog).count() == 0
+
+
+def test_pruning_releases_dining_note_recipe_reference(importer, repo, db, monkeypatch):
+    from datetime import date
+
+    from stock_manager.api.models import ActivityLog, DiningNote
+
+    url, session = db
+    recipe = Recipe(title="Old Tip", source_type="howtocook", source_path="tips/rice.md")
+    session.add(recipe)
+    session.flush()
+    dining = DiningNote(title="Rice", eaten_on=date(2026, 11, 29), recipe_id=recipe.id)
+    session.add(dining)
+    session.commit()
+
+    _enable_import_foreign_keys(importer, monkeypatch)
+    assert importer.import_howtocook(str(repo), url, prune_non_recipes=True)["pruned"] == 1
+    session.refresh(dining)
+    assert dining.recipe_id is None
+    assert session.query(ActivityLog).count() == 0
