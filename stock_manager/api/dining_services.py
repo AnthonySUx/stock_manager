@@ -17,7 +17,11 @@ PHOTO_LIMIT = 6
 
 
 def dining_note_not_found() -> APIError:
-    return APIError(404, "dining_note_not_found", "Dining note or its source photo not found")
+    return APIError(404, "dining_note_not_found", "Dining note not found")
+
+
+def dining_note_empty() -> APIError:
+    return APIError(422, "dining_note_empty", "Add a dining photo or taste notes first")
 
 
 def get_note(db: Session, note_id: int, *, lock: bool = False) -> DiningNote:
@@ -161,7 +165,6 @@ def delete_photo(db: Session, note_id: int, photo_id: int, *, member=None, opera
         raise APIError(404, "photo_not_found", "Dining photo not found")
     digest = photo.sha256
     db.delete(photo)
-    _invalidate_guesses(db, note_id)
     db.commit()
     media.delete_files_if_unused(db, digest)
 
@@ -170,7 +173,7 @@ def submit_guess(db: Session, note_id: int, language: str | None, accept_languag
                  limiter, token: str | None, member=None, operation_id=None) -> str:
     note = get_note(db, note_id, lock=True)
     if not (note.taste_notes or "").strip() and not _lock_photos(db, note_id):
-        raise APIError(422, "dining_note_empty", "Add a dining photo or taste notes first")
+        raise dining_note_empty()
     if not ai_client.get_config().available:
         raise ai_client.AIUnavailableError("AI is not configured")
     locale, _ = localization.resolve_locale(language, accept_language, localization.household_locale(db))

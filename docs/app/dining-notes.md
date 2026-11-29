@@ -19,8 +19,12 @@ shared by other records are retained.
 `POST /api/dining-notes/{id}/guess-recipe` returns a background job ID.
 A photo or nonempty taste notes are required. The optional body accepts
 `locale`. The job uses the current note and up to three full-size photos
-in position order. A text-only AI provider receives the note text and the
-result includes `photos_not_used` if the note has photos.
+in position order. Removing a photo while the job is queued leaves the
+remaining photos available for the guess. The worker skips unreadable
+files. If the note still has photo records but no images can be sent, the
+worker uses the note text and returns `photos_not_used`. A deleted note
+fails with `dining_note_not_found`. A note with neither photo records nor
+nonblank taste notes when the job starts fails with `dining_note_empty`.
 
 Read the result at `GET /api/ai-jobs/{id}`. It contains `recipe_draft`,
 `draft_hash`, `locale`, `warnings`, `guess: true`, and `guess_notes`. These

@@ -11,7 +11,7 @@ from stock_manager.api.ai_output import (
     RECIPE_CATEGORIES, TO_TASTE, UNITS, DraftResult, Inventory, clean_draft, in_locale, text_or_none, warning,
 )
 from stock_manager.api.dining_schemas import GuessResponse
-from stock_manager.api.dining_services import dining_note_not_found, get_note
+from stock_manager.api.dining_services import dining_note_empty, get_note
 from stock_manager.api.equipment import EQUIPMENT_CODES
 from stock_manager.api.explore_services import _language_rules, validated_recipe_draft
 from stock_manager.api.models import DiningNotePhoto
@@ -57,26 +57,19 @@ async def run_recipe_guess(db: Session, payload: dict, _uploads: Path) -> dict:
     ))
     fields = {"title": note.title, "place": note.place, "taste_notes": note.taste_notes}
     db.rollback()
-    config = ai_client.get_config()
-    warnings = []
-    images = []
-    paths = [media.image_path(digest) for digest in digest_list] if media.available() else []
-    if any(not path.is_file() for path in paths):
-        raise dining_note_not_found()
-    if digest_list and not config.vision_available:
-        warnings.append(warning("photos_not_used"))
-    elif digest_list:
-        if not paths:
-            raise dining_note_not_found()
-        try:
-            images = [
-                {"data": path.read_bytes(), "mime": "image/jpeg", "detail": config.image_detail}
-                for path in paths
-            ]
-        except FileNotFoundError:
-            raise dining_note_not_found() from None
     if not digest_list and not (fields["taste_notes"] or "").strip():
-        raise dining_note_not_found()
+        raise dining_note_empty()
+
+    config = ai_client.get_config()
+    images = []
+    if config.vision_available and media.available():
+        for digest in digest_list:
+            try:
+                data = media.image_path(digest).read_bytes()
+            except OSError:
+                continue
+            images.append({"data": data, "mime": "image/jpeg", "detail": config.image_detail})
+    warnings = [warning("photos_not_used")] if digest_list and not images else []
 
     locale = payload["locale"]
     inventory = Inventory([])

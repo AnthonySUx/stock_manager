@@ -182,29 +182,85 @@ def test_guess_rejects_an_unusable_provider_draft(dining_client, fake_ai):
     assert len(fake_ai.requests) == 2
 
 
-@pytest.mark.parametrize("deleted", ["note", "photo", "file"])
-def test_guess_fails_without_provider_if_queued_source_disappears(dining_client, fake_ai, monkeypatch, deleted):
-    client = dining_client
+@pytest.fixture
+def queued_guess(dining_client, fake_ai, monkeypatch):
     monkeypatch.setenv("AI_VISION_ENABLED", "true")
     ai_client.reload_config()
-    runner = client.app.state.ai_jobs
+    fake_ai.reply = json.dumps(DRAFT)
+    runner = dining_client.app.state.ai_jobs
     schedule = runner.schedule
     monkeypatch.setattr(runner, "schedule", lambda _job_id: None)
+
+    def run(job_id):
+        queued = dining_client.get(f"/api/ai-jobs/{job_id}").json()
+        assert queued["status"] == "queued" and queued["error_code"] is None
+        dining_client.portal.call(schedule, job_id)
+        dining_client.portal.call(runner.drain)
+        return _detail(dining_client, job_id)
+
+    return run
+
+
+def test_queued_guess_fails_if_its_note_is_deleted(dining_client, fake_ai, queued_guess):
+    client = dining_client
     note = _create(client, taste_notes="Smoky")
-    note_path = f"{NOTES}/{note['id']}"
-    photo = _photo(client, note["id"])
     job_id = _guess(client, note["id"])
-    if deleted == "file":
-        media.image_path(photo["sha256"]).unlink()
-    else:
-        path = note_path if deleted == "note" else f"{note_path}/photos/{photo['id']}"
-        assert client.delete(path).status_code == 204
-    queued = client.get(f"/api/ai-jobs/{job_id}").json()
-    assert queued["status"] == "queued" and queued["error_code"] is None
-    client.portal.call(schedule, job_id)
-    client.portal.call(runner.drain)
-    result = _detail(client, job_id)
+    assert client.delete(f"{NOTES}/{note['id']}").status_code == 204
+    result = queued_guess(job_id)
     assert (result["status"], result["error_code"]) == ("failed", "dining_note_not_found")
     assert not fake_ai.requests
     rows = client.get("/api/activity", params={"entity_type": "ai_job", "entity_id": job_id}).json()["items"]
     assert [row["action"] for row in rows] == ["ai_job.create"]
+
+
+def test_queued_guess_fails_if_all_photo_records_and_taste_notes_are_cleared(dining_client, fake_ai, queued_guess):
+    client = dining_client
+    note = _create(client, taste_notes="Smoky")
+    photo = _photo(client, note["id"])
+    job_id = _guess(client, note["id"])
+    path = f"{NOTES}/{note['id']}"
+    assert client.delete(f"{path}/photos/{photo['id']}").status_code == 204
+    assert client.patch(path, json={"taste_notes": None}).status_code == 200
+    result = queued_guess(job_id)
+    assert (result["status"], result["error_code"]) == ("failed", "dining_note_empty")
+    assert not fake_ai.requests
+
+
+@pytest.mark.parametrize("remove", ["record", "file"])
+def test_queued_guess_uses_remaining_photo(dining_client, fake_ai, queued_guess, remove):
+    client = dining_client
+    note = _create(client, taste_notes="Smoky")
+    removed, kept = [_photo(client, note["id"], color) for color in ("red", "blue")]
+    job_id = _guess(client, note["id"])
+    if remove == "record":
+        assert client.delete(f"{NOTES}/{note['id']}/photos/{removed['id']}").status_code == 204
+    else:
+        media.image_path(removed["sha256"]).unlink()
+
+    detail = queued_guess(job_id)
+    assert detail["status"] == "succeeded"
+    assert "photos_not_used" not in [item["code"] for item in detail["result"]["warnings"]]
+    assert len(fake_ai.requests) == 1
+    encoded = [part["image_url"]["url"].split(",", 1)[1] for part in fake_ai.prompts[0] if part["type"] == "image_url"]
+    assert [base64.b64decode(item) for item in encoded] == [media.image_path(kept["sha256"]).read_bytes()]
+
+
+@pytest.mark.parametrize("unavailable", ["files", "media"])
+def test_queued_guess_falls_back_when_no_images_are_readable(
+    dining_client, fake_ai, queued_guess, monkeypatch, unavailable,
+):
+    client = dining_client
+    note = _create(client, taste_notes="Smoky")
+    photos = [_photo(client, note["id"], color) for color in ("red", "blue")]
+    job_id = _guess(client, note["id"])
+    if unavailable == "files":
+        for photo in photos:
+            media.image_path(photo["sha256"]).unlink()
+    else:
+        monkeypatch.setattr(media, "_directory", None)
+
+    detail = queued_guess(job_id)
+    assert detail["status"] == "succeeded"
+    assert "photos_not_used" in [item["code"] for item in detail["result"]["warnings"]]
+    assert len(fake_ai.requests) == 1 and isinstance(fake_ai.prompts[0], str)
+    assert "Smoky" in fake_ai.prompts[0]
