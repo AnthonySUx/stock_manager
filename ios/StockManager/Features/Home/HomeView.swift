@@ -244,14 +244,17 @@ private struct RecCard: View {
         let r = eval.recipe
         NavigationLink(value: Route.recipe(r.id)) {
             VStack(alignment: .leading, spacing: 0) {
-                // 横翻时照片在卡片里以更慢的速度移动（视差），翻页更有纵深
+                // 横翻时照片在卡片里以更慢的速度移动（视差），翻页更有纵深。
+                // 视差要把图放大、裁掉四边；文字封面的字会被裁到，所以文字封面不放大也不视差
+                let art = DishArtwork(recipe: r)
+                let parallax = art.hasPhoto
                 Color.clear
                     .aspectRatio(4.0 / 3.0, contentMode: .fit)
                     .overlay {
-                        DishArtwork(recipe: r)
-                            .scaleEffect(1.14)
+                        art
+                            .scaleEffect(parallax ? 1.14 : 1)
                             .visualEffect { c, proxy in
-                                c.offset(x: -proxy.frame(in: .scrollView).minX * 0.10)
+                                c.offset(x: parallax ? -proxy.frame(in: .scrollView).minX * 0.10 : 0)
                             }
                     }
                     .clipped()
