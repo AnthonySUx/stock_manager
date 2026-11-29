@@ -1,0 +1,223 @@
+import Foundation
+import UIKit
+
+// iOS App → stock_manager 后端的 HTTP 客户端。
+// 约定沿用 stock_manager/ios 里已经跑通的 StockManager 客户端：
+//   · 根地址形如 http://127.0.0.1:8000/api（只填主机时自动补 /api）
+//   · 除 /api/health 外都带 `Authorization: Bearer <家庭令牌>`
+//   · JSON 字段 snake_case，错误体 {code, params, detail}
+//
+// 这一层只负责收发，不碰 AppStore；切换数据源时由同步层调用它。
+
+enum APIError: LocalizedError, Equatable {
+    case invalidURL
+    case invalidResponse
+    case unauthorized
+    case offline
+    case server(status: Int, code: String?, message: String)
+    case decoding(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidURL: return "服务器地址不对，形如 http://192.168.1.5:8000"
+        case .invalidResponse: return "服务器回了看不懂的内容"
+        case .unauthorized: return "家庭令牌不对或已失效"
+        case .offline: return "连不上服务器，检查一下网络和地址"
+        case .server(let status, let code, let message): return APIErrorText.text(code: code, status: status, fallback: message)
+        case .decoding(let m): return "服务器数据和 App 对不上：\(m)"
+        }
+    }
+}
+
+/// 后端错误码 → 人话（只收常见的，其余用后端 detail）
+enum APIErrorText {
+    static func text(code: String?, status: Int, fallback: String) -> String {
+        switch code {
+        case "validation_error": return "有字段没填对"
+        case "recipe_not_found", "not_found": return "这条记录已经不在了"
+        case "invalid_category": return "分类不存在"
+        case "ai_unavailable": return "服务器还没开 AI"
+        case "ai_upstream_error": return "AI 服务暂时出错，稍后再试"
+        case "too_many_requests": return "AI 用得太频繁，稍等一会儿"
+        case "conflict": return "这条已经被别人处理过了"
+        default: return fallback.isEmpty ? "请求失败（\(status)）" : fallback
+        }
+    }
+}
+
+struct APIClient: Sendable {
+    let baseURL: URL
+    let token: String
+    var session: URLSession = .shared
+
+    // MARK: 连接
+
+    func health() async throws -> API.Health { try await get("health", authenticated: false) }
+    func capabilities() async throws -> API.Capabilities { try await get("capabilities") }
+    func settings() async throws -> API.Settings { try await get("settings") }
+    func updateSettings(_ body: API.SettingsUpdate) async throws -> API.Settings { try await send("settings", method: "PATCH", body: body) }
+    func equipmentCatalog() async throws -> API.EquipmentCatalogResponse { try await get("equipment") }
+
+    // MARK: 分类
+
+    func categoryTree() async throws -> [API.Category] { try await get("categories") }
+    func createCategory(_ body: API.CategoryCreate) async throws -> API.Category { try await send("categories", method: "POST", body: body) }
+
+    // MARK: 库存
+
+    /// 后端单页最多 100 条；不传 limit 时返回全部
+    func items(status: API.ItemStatus? = nil) async throws -> [API.Item] {
+        try await get("items", query: status.map { [URLQueryItem(name: "status", value: $0.rawValue)] } ?? [])
+    }
+    func item(_ id: Int) async throws -> API.Item { try await get("items/\(id)") }
+    func reminders() async throws -> [API.Item] { try await get("items/reminders") }
+    func createItem(_ body: API.ItemCreate) async throws -> API.Item { try await send("items", method: "POST", body: body) }
+    func updateItem(_ id: Int, _ body: API.ItemUpdate) async throws -> API.Item { try await send("items/\(id)", method: "PATCH", body: body) }
+    func consumeItem(_ id: Int, _ body: API.ConsumeRequest) async throws -> API.ConsumeResponse { try await send("items/\(id)/consume", method: "POST", body: body) }
+    func deleteItem(_ id: Int) async throws { let _: API.Message = try await send("items/\(id)", method: "DELETE") }
+
+    // MARK: 补货 / 购物
+
+    func restock(status: String? = "pending") async throws -> [API.RestockItem] {
+        try await get("restock", query: status.map { [URLQueryItem(name: "status", value: $0)] } ?? [])
+    }
+    func restockDuplicates(name: String) async throws -> API.RestockDuplicates {
+        try await get("restock/duplicates", query: [URLQueryItem(name: "name", value: name)])
+    }
+    func createRestock(_ body: API.RestockCreate) async throws -> API.RestockItem { try await send("restock", method: "POST", body: body) }
+    func updateRestock(_ id: Int, _ body: API.RestockUpdate) async throws -> API.RestockItem { try await send("restock/\(id)", method: "PATCH", body: body) }
+    func completeRestock(_ id: Int, _ body: API.RestockDone) async throws -> String {
+        let m: API.Message = try await send("restock/\(id)/done", method: "POST", body: body); return m.message
+    }
+    func setShoppingChecked(_ id: Int, _ checked: Bool) async throws -> API.RestockItem {
+        try await send("restock/\(id)/\(checked ? "shopping-check" : "shopping-uncheck")", method: "POST")
+    }
+    func deleteRestock(_ id: Int) async throws { let _: API.Message = try await send("restock/\(id)", method: "DELETE") }
+
+    // MARK: 菜谱
+
+    func recipes(query: String? = nil, favoritesOnly: Bool = false, limit: Int = 100, offset: Int = 0) async throws -> [API.RecipeSummary] {
+        var q = [URLQueryItem(name: "limit", value: String(limit)), URLQueryItem(name: "offset", value: String(offset))]
+        if let query, !query.isEmpty { q.append(.init(name: "query", value: query)) }
+        if favoritesOnly { q.append(.init(name: "favorite_only", value: "true")) }
+        return try await get("recipes", query: q)
+    }
+    /// 分页拉完整个菜谱库（HowToCook 导入有几百道）
+    func allRecipes(pageSize: Int = 100) async throws -> [API.RecipeSummary] {
+        var out: [API.RecipeSummary] = []
+        while true {
+            let page = try await recipes(limit: pageSize, offset: out.count)
+            out += page
+            if page.count < pageSize { return out }
+        }
+    }
+    func recipe(_ id: Int) async throws -> API.Recipe { try await get("recipes/\(id)") }
+    func createRecipe(_ body: API.RecipeWrite) async throws -> API.Recipe { try await send("recipes", method: "POST", body: body) }
+    func updateRecipe(_ id: Int, _ body: API.RecipeWrite) async throws -> API.Recipe { try await send("recipes/\(id)", method: "PATCH", body: body) }
+    func deleteRecipe(_ id: Int) async throws { let _: API.Message = try await send("recipes/\(id)", method: "DELETE") }
+    func forkRecipe(_ id: Int) async throws -> API.Recipe { try await send("recipes/\(id)/fork", method: "POST") }
+    func setFavorite(_ id: Int, _ on: Bool) async throws { let _: API.Message = try await send("recipes/\(id)/favorite", method: on ? "POST" : "DELETE") }
+    /// scene: all | breakfast | meal（午/晚餐）| dessert_drink
+    func recommendations(scene: String = "all", limit: Int = 20) async throws -> API.Recommendations {
+        try await get("recipes/recommendations", query: [.init(name: "scene", value: scene), .init(name: "limit", value: String(limit))])
+    }
+    func consumePreview(recipeID: Int) async throws -> API.ConsumePreview { try await get("recipes/\(recipeID)/consume-preview") }
+    func cook(recipeID: Int, _ body: API.CookRequest) async throws -> API.CookResponse { try await send("recipes/\(recipeID)/cook", method: "POST", body: body) }
+    func missingToRestock(recipeID: Int) async throws -> API.MissingToRestock { try await send("recipes/\(recipeID)/missing-to-restock", method: "POST") }
+
+    /// 菜谱照片（/api/photos/{id}/image 需要令牌，不能直接给 AsyncImage）
+    func image(path: String) async throws -> UIImage {
+        let request = try makeRequest(path, method: "GET", query: [], authenticated: true, body: nil, accept: "image/*", timeout: 30)
+        let (data, response) = try await perform(request)
+        try check(response, data: data, method: "GET", path: path)
+        guard let img = UIImage(data: data) else { throw APIError.invalidResponse }
+        return img
+    }
+
+    // MARK: - Plumbing
+
+    private func get<R: Decodable>(_ path: String, query: [URLQueryItem] = [], authenticated: Bool = true) async throws -> R {
+        try await raw(path, method: "GET", query: query, authenticated: authenticated, body: nil)
+    }
+
+    private func send<R: Decodable>(_ path: String, method: String) async throws -> R {
+        try await raw(path, method: method, query: [], authenticated: true, body: nil)
+    }
+
+    private func send<R: Decodable, B: Encodable>(_ path: String, method: String, body: B) async throws -> R {
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        return try await raw(path, method: method, query: [], authenticated: true, body: try encoder.encode(body))
+    }
+
+    private func raw<R: Decodable>(_ path: String, method: String, query: [URLQueryItem], authenticated: Bool, body: Data?) async throws -> R {
+        let request = try makeRequest(path, method: method, query: query, authenticated: authenticated, body: body, accept: "application/json", timeout: 15)
+        let (data, response) = try await perform(request)
+        try check(response, data: data, method: method, path: path)
+        do {
+            let decoder = JSONDecoder()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            return try decoder.decode(R.self, from: data)
+        } catch let DecodingError.keyNotFound(key, ctx) {
+            throw APIError.decoding("\(path) 缺少字段 \(key.stringValue)（\(ctx.codingPath.map(\.stringValue).joined(separator: ".")))")
+        } catch let DecodingError.typeMismatch(_, ctx) {
+            throw APIError.decoding("\(path) 字段类型不符：\(ctx.codingPath.map(\.stringValue).joined(separator: "."))")
+        } catch {
+            throw APIError.decoding("\(path)：\(error.localizedDescription)")
+        }
+    }
+
+    private func perform(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        do { return try await session.data(for: request) }
+        catch let e as URLError where [.notConnectedToInternet, .cannotConnectToHost, .cannotFindHost, .timedOut, .networkConnectionLost].contains(e.code) {
+            throw APIError.offline
+        }
+    }
+
+    private func check(_ response: URLResponse, data: Data, method: String, path: String) throws {
+        guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
+        if http.statusCode == 401 { throw APIError.unauthorized }
+        guard 200..<300 ~= http.statusCode else {
+            let decoder = JSONDecoder()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            let body = try? decoder.decode(API.ErrorBody.self, from: data)
+            throw APIError.server(status: http.statusCode, code: body?.code, message: body?.detail?.text ?? "")
+        }
+    }
+
+    private func makeRequest(_ path: String, method: String, query: [URLQueryItem], authenticated: Bool,
+                             body: Data?, accept: String, timeout: TimeInterval) throws -> URLRequest {
+        // 照片地址是 "/api/photos/1/image?size=thumb" 这种绝对路径：拼在主机上，不拼在 /api 后面
+        let url: URL?
+        if path.hasPrefix("/") {
+            var c = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
+            let parts = path.split(separator: "?", maxSplits: 1).map(String.init)
+            c?.path = parts[0]
+            c?.query = parts.count > 1 ? parts[1] : nil
+            url = c?.url
+        } else {
+            var c = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
+            if !query.isEmpty { c?.queryItems = query }
+            url = c?.url
+        }
+        guard let url else { throw APIError.invalidURL }
+        var r = URLRequest(url: url)
+        r.httpMethod = method
+        r.timeoutInterval = timeout
+        r.setValue(accept, forHTTPHeaderField: "Accept")
+        r.setValue("zh-CN", forHTTPHeaderField: "Accept-Language")
+        if body != nil { r.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        if authenticated { r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        r.httpBody = body
+        return r
+    }
+
+    /// "192.168.1.5:8000" / "http://host:8000/" / "http://host:8000/api" → http://host:8000/api
+    static func normalizedURL(_ text: String) -> URL? {
+        var clean = text.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        if !clean.contains("://") { clean = "http://" + clean }
+        guard var c = URLComponents(string: clean), ["http", "https"].contains(c.scheme?.lowercased() ?? ""), c.host?.isEmpty == false else { return nil }
+        if c.path.isEmpty { c.path = "/api" }
+        return c.url
+    }
+}

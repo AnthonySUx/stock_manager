@@ -51,10 +51,9 @@ jobs:
       - name: Build
         run: ./ios/scripts/build.sh build
 
-      - name: Unit and UI tests
+      - name: Unit tests
         # Runner images do not always have the "iPhone 17" Simulator that
-        # build.sh defaults to, so use the newest available iPhone. The live
-        # backend UI test skips itself without STOCK_MANAGER_UI_URL / _TOKEN.
+        # build.sh defaults to, so use the newest available iPhone.
         run: |
           DEVICE_ID=$(xcrun simctl list devices available --json | python3 -c '
           import json, re, sys

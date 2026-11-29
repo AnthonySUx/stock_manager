@@ -1,0 +1,128 @@
+import SwiftUI
+
+// 定数量的统一做法：先给一个聪明的默认值 → 加减号一键微调 → 点数字才自由输入（最后手段）。
+
+enum QuantityContext {
+    /// 用掉一部分：做饭扣减、消耗。包装类可以只用一点（0.1）。
+    case use
+    /// 按整包计数：库存数量、入库、购物、补货量。包装类按整包（1）。
+    case stock
+}
+
+enum QuantityStep {
+    private static let fine: Set<String> = ["g", "ml"]
+    private static let big: Set<String> = ["kg", "l", "斤", "两"]
+    private static let package: Set<String> = ["盒", "包", "瓶", "把", "头", "块"]
+
+    /// 步长规则：
+    /// - 克重 / 容量（g、ml）：库存或当前量 < 1000 时 10，≥ 1000 时 50
+    /// - 大单位（kg、L、斤、两）：0.1
+    /// - 包装类（盒、袋/包、瓶、把、头、块）：用掉时 0.1，入库 / 购物时 1
+    /// - 计数类（个/枚/只/颗、根/条、瓣、片、支、节、卷、提、罐、杯、份）及其他：1
+    static func step(unit: String, reference: Double, context: QuantityContext) -> Double {
+        let k = Matcher.unitKey(unit)
+        if fine.contains(k) { return reference >= 1000 ? 50 : 10 }
+        if big.contains(k) { return 0.1 }
+        if package.contains(k) { return context == .use ? 0.1 : 1 }
+        return 1
+    }
+}
+
+/// − 数量 ＋ 。数字可点，弹出键盘输入。
+struct QtyStepper: View {
+    @Binding var value: Double?
+    var unit: String
+    var context: QuantityContext = .stock
+    var min: Double = 0
+    var max: Double? = nil
+    /// nil 时显示的字（比如“不写”“默认 3”）；为 nil 表示不允许空
+    var emptyLabel: String? = nil
+    /// 0 时显示的字（比如扣减里的“不扣”）
+    var zeroLabel: String? = nil
+    var title: String = "数量"
+
+    @State private var typing = false
+    @State private var input = ""
+
+    private var step: Double { QuantityStep.step(unit: unit, reference: Swift.max(value ?? 0, max ?? 0), context: context) }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            button("minus", enabled: value.map { $0 > min + 0.0001 || emptyLabel != nil } ?? false) {
+                guard let v = value else { return }
+                if v <= min + 0.0001, emptyLabel != nil { value = nil; return }
+                set(v - step)
+            }
+            .accessibilityLabel("减少")
+            Button { input = value.map(fmt) ?? ""; typing = true } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    if let v = value, !(v == 0 && zeroLabel != nil) {
+                        Text(fmt(v)).font(.data(.headline)).foregroundStyle(Tone.ink)
+                            .contentTransition(.numericText(value: v))
+                        if !unit.isEmpty { Text(unit).font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft) }
+                    } else {
+                        Text(value == nil ? (emptyLabel ?? "—") : (zeroLabel ?? "0"))
+                            .font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkFaint)
+                    }
+                }
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: 52)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(title)：\(value.map { fmt($0) + unit } ?? (emptyLabel ?? "未填"))，点按输入")
+            button("plus", enabled: max.map { (value ?? 0) < $0 - 0.0001 } ?? true) {
+                set((value ?? (min > 0 ? min - step : 0)) + step)
+            }
+            .accessibilityLabel("增加")
+        }
+        .background(Tone.wash, in: Capsule())
+        .animation(Motion.snappy, value: value)
+        .alert(title, isPresented: $typing) {
+            TextField(fmt(value ?? 0), text: $input).keyboardType(.decimalPad)
+            Button("取消", role: .cancel) {}
+            Button("好") {
+                let t = input.trimmingCharacters(in: .whitespaces)
+                if t.isEmpty, emptyLabel != nil { value = nil }
+                else if let v = parseNumber(t) { set(v) }
+            }
+        } message: {
+            if let max { Text("最多 \(fmt(max))\(unit)") }
+        }
+    }
+
+    private func button(_ symbol: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            UISelectionFeedbackGenerator().selectionChanged()
+        } label: {
+            Image(systemName: symbol)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(enabled ? AnyShapeStyle(.tint) : AnyShapeStyle(Tone.inkFaint))
+                .frame(width: 38, height: 34)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .buttonRepeatBehavior(.enabled)
+    }
+
+    private func set(_ raw: Double) {
+        var v = (raw * 100).rounded() / 100
+        v = Swift.max(min, v)
+        if let max { v = Swift.min(max, v) }
+        value = v
+    }
+}
+
+extension QtyStepper {
+    /// 表单里的数量是字符串：包一层
+    init(text: Binding<String>, unit: String, context: QuantityContext = .stock, min: Double = 0, max: Double? = nil,
+         emptyLabel: String? = nil, title: String = "数量") {
+        self.init(value: Binding(get: { parseNumber(text.wrappedValue) },
+                                 set: { text.wrappedValue = $0.map(fmt) ?? "" }),
+                  unit: unit, context: context, min: min, max: max, emptyLabel: emptyLabel, title: title)
+    }
+}

@@ -1,0 +1,115 @@
+import SwiftUI
+
+/// 单独做一道菜：扣减确认（默认算好）→ 跟着步骤做
+struct CookFlowView: View {
+    enum Stage { case preview, cooking }
+
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let recipeID: UUID
+    let menuEntryID: UUID?
+
+    @State private var stage: Stage = .preview
+    @State private var lines: [DeductLine] = []
+    @State private var missing: [PrepLine] = []
+    @State private var addMissing: Set<String> = []
+    @State private var built = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let r = store.recipe(recipeID) {
+                    switch stage {
+                    case .preview: preview(r)
+                    case .cooking: CookStepsView(recipes: [r], sessionKey: CookSession.key(recipeID)) { finish(r) }
+                    }
+                }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if stage == .cooking {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { dismiss(); store.showToast("已暂停，首页「接着做」里可以继续", symbol: "pause.circle") } label: {
+                            Text("先停下")
+                        }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("完成") { if let r = store.recipe(recipeID) { finish(r) } }.fontWeight(.semibold)
+                    }
+                } else {
+                    ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                }
+            }
+        }
+        .interactiveDismissDisabled(stage == .cooking)
+        .onAppear(perform: build)
+    }
+
+    /// 明确收尾：这道菜做完，入口消失
+    private func finish(_ r: Recipe) {
+        store.commit("做完了", toast: "「\(r.name)」做完了") { store.finishCook(CookSession.key(recipeID)) }
+        dismiss()
+    }
+
+    private func preview(_ r: Recipe) -> some View {
+        DeductionPage(eyebrow: r.name, lines: $lines) { ds in
+            confirm(r, ds)
+        } skip: {
+            store.cook(r.id, deductions: [], addToShopping: [], menuEntryID: menuEntryID)
+            withAnimation(Motion.smooth) { stage = .cooking }
+        } extra: {
+            if !missing.isEmpty {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    Text("家里没有").font(.title(.headline)).foregroundStyle(Tone.restock)
+                    Card(padding: 0) {
+                        VStack(spacing: 0) {
+                            ForEach(Array(missing.enumerated()), id: \.element.id) { idx, p in
+                                let on = addMissing.contains(p.id)
+                                Button {
+                                    withAnimation(Motion.snappy) { if on { addMissing.remove(p.id) } else { addMissing.insert(p.id) } }
+                                } label: {
+                                    HStack(spacing: Space.s) {
+                                        Image(systemName: on ? "cart.fill.badge.plus" : "cart")
+                                            .foregroundStyle(on ? Tone.restock : Tone.inkFaint)
+                                            .frame(width: 28)
+                                            .contentTransition(.symbolEffect(.replace))
+                                        Text(p.name + (p.optionalOnly ? "（可选）" : "")).font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
+                                        Spacer()
+                                        Text(p.totalText).font(.data(.subheadline)).foregroundStyle(Tone.inkSoft)
+                                    }
+                                    .padding(.horizontal, Space.m).padding(.vertical, Space.s + 2)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(on ? "\(p.name)：做完加入购物清单" : "\(p.name)：不加入购物清单")
+                                if idx < missing.count - 1 { RowDivider(inset: 56) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("扣减确认")
+    }
+
+    private func build() {
+        guard !built, let r = store.recipe(recipeID) else { return }
+        built = true
+        // 做到一半回来：直接回到步骤
+        if store.cookSession(CookSession.key(recipeID)) != nil { stage = .cooking; return }
+        let prep = CookPlanner.prep([r], store: store)
+        lines = CookPlanner.deductions(prep, store: store)
+        missing = prep.filter(\.isMissing)
+        addMissing = Set(missing.filter { !$0.optionalOnly && store.pendingShopping(named: $0.name) == nil }.map(\.id))
+    }
+
+    private func confirm(_ r: Recipe, _ deductions: [AppStore.Deduction]) {
+        let shopping = missing.filter { addMissing.contains($0.id) && store.pendingShopping(named: $0.name) == nil }.map { p in
+            ShoppingItem(name: p.name, quantity: p.buyQty.qty, unit: p.buyQty.unit, source: .recipeGap(r.name), addedBy: store.meID).forTodayMeal()
+        }
+        let ok = store.commit("扣库存", toast: "已扣减 \(deductions.count) 项家庭库存" + (shopping.isEmpty ? "" : "，\(shopping.count) 样进了购物清单")) {
+            store.cook(r.id, deductions: deductions, addToShopping: shopping, menuEntryID: menuEntryID)
+        }
+        if ok { withAnimation(Motion.smooth) { stage = .cooking } }
+    }
+}

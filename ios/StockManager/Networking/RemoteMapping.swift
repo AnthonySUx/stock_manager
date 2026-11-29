@@ -1,0 +1,313 @@
+import Foundation
+
+// 后端结构 ↔ App模型。只做纯转换，不读写 AppStore，方便以后单独测。
+//
+// 几个口径（详见 docs/后端对接准备.md）：
+//   · id：后端是 Int，App是 UUID。用 RemoteID 做确定性转换（同一个后端 id 永远得到同一个 UUID），
+//     不需要额外存映射表，也能从 UUID 反查回 Int。
+//   · 成员：后端没有成员表，库存的 owner 是自由文本。按成员名字对上；"全家"/"家庭"/空 → 全家共用。
+//   · 日期：后端 "YYYY-MM-DD" / "infinite"（不过期 → expiry = nil）。
+//   · 厨具：后端只认 13 个固定编码（oven、air_fryer…），基础锅具（炒锅、汤锅…）不记录。
+
+// MARK: - ID
+
+enum RemoteID {
+    enum Kind: UInt16 { case item = 1, restock, recipe, category, ingredient, step, tool }
+
+    /// 5A0B1E00-KKKK-SSSS-0000-IIIIIIIIIIII：K=类型，S=子序号（食材/步骤的下标），I=后端 id
+    static func uuid(_ kind: Kind, _ id: Int, sub: Int = 0) -> UUID {
+        let s = String(format: "5A0B1E00-%04X-%04X-0000-%012llX", kind.rawValue, UInt16(truncatingIfNeeded: sub), UInt64(id))
+        return UUID(uuidString: s)!
+    }
+
+    /// App UUID → 后端 id；本地新建（还没上传）的返回 nil
+    static func backendID(_ uuid: UUID, as kind: Kind) -> Int? {
+        let parts = uuid.uuidString.split(separator: "-")
+        guard parts.count == 5, parts[0] == "5A0B1E00", UInt16(parts[1], radix: 16) == kind.rawValue else { return nil }
+        return Int(parts[4], radix: 16)
+    }
+}
+
+// MARK: - 日期
+
+enum APIDate {
+    static let formatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+    static func date(_ s: String?) -> Date? {
+        guard let s, s != "infinite" else { return nil }
+        return formatter.date(from: s)
+    }
+    static func string(_ d: Date?) -> String { d.map(formatter.string) ?? "infinite" }
+    static func timestamp(_ s: String?) -> Date? {
+        guard let s else { return nil }
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = iso.date(from: s) { return d }
+        iso.formatOptions = [.withInternetDateTime]
+        if let d = iso.date(from: s) { return d }
+        // 后端 MySQL 时间戳不带时区："2026-11-29T03:47:36"
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        return f.date(from: String(s.prefix(19)))
+    }
+}
+
+// MARK: - 菜谱分类：后端 10 个固定编码 ↔ 中文
+
+enum RecipeCategoryCode {
+    static let titles: [(code: String, title: String)] = [
+        ("breakfast", "早餐"), ("meat_dish", "荤菜"), ("vegetable_dish", "素菜"), ("aquatic", "水产"),
+        ("soup", "汤"), ("staple", "主食"), ("semi-finished", "半成品"), ("dessert", "甜品"),
+        ("drink", "饮品"), ("condiment", "酱料"),
+    ]
+    static func title(_ code: String?) -> String {
+        guard let code else { return "未分类" }
+        return titles.first { $0.code == code }?.title ?? code
+    }
+    /// 中文 → 编码。App原有的「家常菜 / 川菜 / 烤箱菜」后端没有，返回 nil，保存前要让人选
+    static func code(_ title: String) -> String? {
+        titles.first { $0.title == title || $0.code == title }?.code
+    }
+}
+
+// MARK: - 厨具：后端编码 ↔ 中文名（与 stock_manager/api/equipment.py 的 EQUIPMENT_TERMS 一致）
+
+enum EquipmentCatalog {
+    static let terms: [(code: String, names: [String])] = [
+        ("oven", ["烤箱"]), ("air_fryer", ["空气炸锅"]), ("microwave", ["微波炉"]),
+        ("pressure_cooker", ["电压力锅", "压力锅", "高压锅"]), ("rice_cooker", ["电饭煲", "电饭锅", "电锅"]),
+        ("steamer", ["蒸锅", "蒸笼", "蒸箱", "电蒸炉"]), ("blender", ["料理机", "破壁机", "搅拌机"]),
+        ("electric_mixer", ["电动打蛋器", "厨师机"]), ("bread_machine", ["面包机"]),
+        ("clay_pot", ["砂锅", "瓦煲", "瓦罐"]), ("grill", ["烧烤炉"]), ("thermometer", ["温度计"]),
+        ("kitchen_scale", ["电子秤", "厨房秤"]),
+    ]
+    static func name(_ code: String) -> String { terms.first { $0.code == code }?.names.first ?? code }
+    /// App厨具名 → 后端编码；炒锅、平底锅这类基础锅具后端不记录，返回 nil
+    static func code(forName name: String) -> String? {
+        terms.first { $0.names.contains { name.contains($0) } }?.code
+    }
+}
+
+// MARK: - 后端 → App
+
+struct RemoteMapper {
+    /// 用于把 owner 文本对上成员
+    let members: [Member]
+    /// 当前操作人：后端没有「谁加的」，暂记在当前成员名下
+    let actingMemberID: UUID
+
+    static let sharedOwnerNames: Set<String> = ["", "全家", "家庭", "共用", "family", "shared"]
+
+    func memberID(forOwner owner: String) -> UUID? {
+        let o = owner.trimmingCharacters(in: .whitespaces)
+        if Self.sharedOwnerNames.contains(o.lowercased()) { return nil }
+        return members.first { $0.name == o }?.id
+    }
+
+    func ownerText(for memberID: UUID?) -> String {
+        memberID.flatMap { id in members.first { $0.id == id }?.name } ?? "全家"
+    }
+
+    /// 后端两级分类树 → App CategoryGroup / Subcategory。
+    /// 后端允许库存直接挂在大类上（如「食品」），App库存只挂小类：所以每个大类都多带一个「未细分」小类，
+    /// 它的 id 就是大类自己的 id，挂在大类上的库存会落到这里。
+    func categories(_ tree: [API.Category]) -> [CategoryGroup] {
+        tree.sorted { $0.sortOrder < $1.sortOrder }.map { top in
+            let kids = (top.children ?? []).sorted { $0.sortOrder < $1.sortOrder }
+            var subs = kids.map { Subcategory(id: RemoteID.uuid(.category, $0.id), name: $0.name, emoji: "",
+                                              entersRecipes: $0.recipeUsage != "never") }
+            subs.append(Subcategory(id: RemoteID.uuid(.category, top.id), name: kids.isEmpty ? top.name : "未细分",
+                                    emoji: "", entersRecipes: top.recipeUsage != "never"))
+            return CategoryGroup(id: RemoteID.uuid(.category, top.id, sub: 0xFFFF), name: top.name, emoji: "", subs: subs)
+        }
+    }
+
+    func item(_ i: API.Item) -> InventoryItem {
+        let opened = APIDate.date(i.openedDate)
+        // App用「开封后 N 天」：由开封日和开封后到期日反推
+        let daysAfterOpen: Int? = {
+            guard let o = opened, let e = APIDate.date(i.openedExpirationDate) else { return nil }
+            return Calendar.current.dateComponents([.day], from: o, to: e).day
+        }()
+        return InventoryItem(
+            id: RemoteID.uuid(.item, i.id),
+            name: i.name,
+            quantity: i.quantityValue,
+            unit: i.quantityUnit,
+            subcategoryID: RemoteID.uuid(.category, i.categoryId),
+            expiry: APIDate.date(i.unopenedExpirationDate),
+            openedAt: opened,
+            daysAfterOpen: daysAfterOpen,
+            location: i.location,
+            ownerID: memberID(forOwner: i.owner),
+            createdAt: APIDate.timestamp(i.createdAt) ?? APIDate.date(i.purchaseDate) ?? .now,
+            createdBy: actingMemberID,
+            updatedAt: APIDate.timestamp(i.updatedAt),
+            note: i.notes ?? ""
+            // spec / dailyUsage / thresholdDays / restockQty / planPriority：后端没有，保持默认
+        )
+    }
+
+    /// 补货项 → 购物清单。后端 pending = 待买；shopping_checked = 在店里勾掉了（已买未入库）；done = 已入库
+    func shopping(_ r: API.RestockItem) -> ShoppingItem {
+        let bought = r.shoppingChecked || r.status == "done"
+        var s = ShoppingItem(
+            id: RemoteID.uuid(.restock, r.id),
+            name: r.name,
+            quantity: r.quantityValue,
+            unit: r.quantityUnit ?? "",
+            source: r.sourceItemId != nil ? .restock : .manual,
+            boughtQty: bought ? (r.quantityValue ?? 1) : 0,
+            stockedQty: r.status == "done" ? (r.quantityValue ?? 1) : 0,
+            isDone: bought,
+            addedBy: actingMemberID,
+            addedAt: APIDate.timestamp(r.createdAt) ?? .now,
+            note: r.notes ?? ""
+        )
+        s.linkedItemID = r.sourceItemId.map { RemoteID.uuid(.item, $0) }
+        return s
+    }
+
+    func recipe(_ r: API.Recipe) -> Recipe {
+        Recipe(
+            id: RemoteID.uuid(.recipe, r.id),
+            name: Self.displayTitle(r.title),
+            emoji: "",
+            category: RecipeCategoryCode.title(r.category),
+            source: r.sourceType == "howtocook" ? .howToCook : .user,
+            minutes: r.cookTimeMinutes ?? 0,
+            servings: Self.leadingInt(r.servings) ?? 2,
+            difficulty: Self.difficulty(r.difficulty),
+            ingredients: r.ingredients.sorted { $0.sortOrder < $1.sortOrder }.enumerated().map { idx, g in
+                RecipeIngredient(id: RemoteID.uuid(.ingredient, r.id, sub: idx), name: g.ingredientName,
+                                 amount: g.quantity.flatMap(Self.number), unit: g.unit ?? (g.quantity.flatMap(Self.number) == nil ? (g.quantity ?? "适量") : ""),
+                                 optional: g.isOptional || g.isSeasoning)
+            },
+            // 外层「都需要」→ 关键厨具；内层多选一时取第一个名字并注明
+            tools: r.equipment.enumerated().map { idx, group in
+                RecipeTool(id: RemoteID.uuid(.tool, r.id, sub: idx),
+                           name: group.map(EquipmentCatalog.name).joined(separator: "或"), isKey: true)
+            },
+            steps: r.steps.sorted { $0.stepNumber < $1.stepNumber }.enumerated().map { idx, s in
+                RecipeStep(id: RemoteID.uuid(.step, r.id, sub: idx), text: s.instruction)
+            },
+            favorite: r.isFavorite,
+            createdAt: APIDate.timestamp(r.createdAt) ?? .now,
+            note: r.description ?? "",
+            forkedFrom: r.baseRecipeId.map { "#\($0)" },
+            fromAIDraft: r.sourceType == "ai_saved"
+        )
+    }
+
+    /// 列表页只有摘要：先用摘要占位，打开详情时再拉全量
+    func recipe(summary r: API.RecipeSummary) -> Recipe {
+        Recipe(id: RemoteID.uuid(.recipe, r.id), name: Self.displayTitle(r.title), emoji: "", category: RecipeCategoryCode.title(r.category),
+               source: r.sourceType == "howtocook" ? .howToCook : .user, minutes: r.cookTimeMinutes ?? 0, servings: 2,
+               difficulty: Self.difficulty(r.difficulty), ingredients: [],
+               tools: r.equipment.enumerated().map { RecipeTool(id: RemoteID.uuid(.tool, r.id, sub: $0.offset), name: $0.element.map(EquipmentCatalog.name).joined(separator: "或")) },
+               steps: [], favorite: r.isFavorite, createdAt: APIDate.timestamp(r.createdAt) ?? .now, fromAIDraft: r.sourceType == "ai_saved")
+    }
+
+    /// 后端厨具编码 → App厨具
+    func cookware(_ codes: [String]) -> [Cookware] {
+        codes.enumerated().map { Cookware(id: RemoteID.uuid(.tool, 0, sub: $0.offset), name: EquipmentCatalog.name($0.element), addedBy: actingMemberID) }
+    }
+
+    // MARK: helpers
+
+    /// HowToCook 导入的菜名带「的做法」后缀（"西红柿炒鸡蛋的做法"），显示时去掉
+    static func displayTitle(_ t: String) -> String {
+        t.hasSuffix("的做法") && t.count > 3 ? String(t.dropLast(3)) : t
+    }
+
+    static func number(_ s: String) -> Double? {
+        let t = s.trimmingCharacters(in: .whitespaces)
+        if let d = Double(t) { return d }
+        // "1/2"
+        let p = t.split(separator: "/")
+        if p.count == 2, let a = Double(p[0]), let b = Double(p[1]), b != 0 { return a / b }
+        return nil
+    }
+
+    static func leadingInt(_ s: String?) -> Int? {
+        guard let s else { return nil }
+        return Int(s.prefix { $0.isNumber })
+    }
+
+    /// HowToCook 难度是 1–5 星（"★★"），也可能是 easy/medium/hard
+    static func difficulty(_ s: String?) -> String {
+        guard let s, !s.isEmpty else { return "简单" }
+        switch s {
+        case "easy": return "简单"
+        case "medium": return "中等"
+        case "hard": return "较难"
+        default:
+            let stars = s.filter { $0 == "★" }.count
+            if stars > 0 { return stars <= 2 ? "简单" : (stars == 3 ? "中等" : "较难") }
+            return s
+        }
+    }
+}
+
+// MARK: - App → 后端（写入用）
+
+extension RemoteMapper {
+    enum WriteError: LocalizedError {
+        case missingCategory(String), missingRecipeCategory(String)
+        var errorDescription: String? {
+            switch self {
+            case .missingCategory(let n): return "「\(n)」还没选分类，后端要求每件库存都有分类"
+            case .missingRecipeCategory(let n): return "「\(n)」的分类后端不认识，要先选早餐/荤菜/素菜等其中一个"
+            }
+        }
+    }
+
+    func itemCreate(_ i: InventoryItem) throws -> API.ItemCreate {
+        guard let sub = i.subcategoryID, let cat = RemoteID.backendID(sub, as: .category) else { throw WriteError.missingCategory(i.name) }
+        let openedExpiry: String? = {
+            guard let o = i.openedAt, let d = i.daysAfterOpen else { return nil }
+            return APIDate.string(Calendar.current.date(byAdding: .day, value: d, to: o))
+        }()
+        return API.ItemCreate(name: i.name, categoryId: cat, owner: ownerText(for: i.ownerID),
+                              purchaseDate: APIDate.formatter.string(from: i.createdAt),
+                              quantityValue: i.quantity, quantityUnit: i.unit,
+                              location: i.location.isEmpty ? "未指定" : i.location,
+                              unopenedExpirationDate: APIDate.string(i.expiry),
+                              openedExpirationDate: openedExpiry,
+                              openedDate: i.openedAt.map { APIDate.formatter.string(from: $0) },
+                              notes: i.note.isEmpty ? nil : i.note)
+    }
+
+    func restockCreate(_ s: ShoppingItem) -> API.RestockCreate {
+        API.RestockCreate(name: s.name, quantityValue: s.quantity, quantityUnit: s.unit.isEmpty ? nil : s.unit,
+                          sourceItemId: s.linkedItemID.flatMap { RemoteID.backendID($0, as: .item) },
+                          notes: s.note.isEmpty ? nil : s.note)
+    }
+
+    func recipeWrite(_ r: Recipe) throws -> API.RecipeWrite {
+        guard let code = RecipeCategoryCode.code(r.category) else { throw WriteError.missingRecipeCategory(r.name) }
+        return API.RecipeWrite(
+            title: r.name, category: code, description: r.note.isEmpty ? nil : r.note,
+            difficulty: r.difficulty, servings: "\(r.servings)", cookTimeMinutes: r.minutes,
+            ingredients: r.ingredients.enumerated().map { idx, g in
+                API.Ingredient(ingredientName: g.name, quantity: g.amount.map { $0.formatted() } ?? g.unit,
+                               unit: g.amount == nil ? nil : g.unit, isOptional: g.optional, sortOrder: idx)
+            },
+            steps: r.steps.enumerated().map { API.Step(stepNumber: $0.offset + 1, instruction: $0.element.text) },
+            // 只有后端认识的厨具才能写进去；炒锅等基础锅具会被丢掉
+            equipment: r.tools.filter(\.isKey).compactMap { EquipmentCatalog.code(forName: $0.name) }.map { [$0] }
+        )
+    }
+
+    /// App厨具 → 后端设置里的 kitchen_equipment 编码（去重、丢掉后端不记录的基础锅具）
+    func equipmentCodes(_ cookware: [Cookware]) -> [String] {
+        var seen = Set<String>()
+        return cookware.compactMap { EquipmentCatalog.code(forName: $0.name) }.filter { seen.insert($0).inserted }
+    }
+}

@@ -59,9 +59,8 @@ stock_manager/
       recipes.py          # Recipe + Recommendations + Explore endpoints
       settings.py         # Settings endpoints
 ios/                      # Native SwiftUI app
-  StockManager/           # App, features, models, and API client
-  StockManagerTests/      # Unit and API-contract tests
-  StockManagerUITests/    # End-to-end UI tests
+  StockManager/           # App, design system, store, networking, features
+  StockManagerTests/      # Unit tests (mapping, API client)
 scripts/                  # Helper scripts
 docker-compose.yml        # MySQL 8
 ```

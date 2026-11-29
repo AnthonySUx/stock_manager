@@ -1,73 +1,527 @@
 import SwiftUI
 
 struct HomeView: View {
-    @Environment(AppTheme.self) private var theme
-    @Binding var selectedTab: AppTab
-    @Environment(InventoryStore.self) private var inventory
-    @Environment(RestockStore.self) private var restock
-    @Environment(RecipeStore.self) private var recipes
-    @State private var recommendationState: LoadState<RecommendationSnapshot> = .idle
+    @Environment(AppStore.self) private var store
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: AppSpacing.xLarge) {
-                Text("今天的家庭库存").font(.largeTitle.bold())
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 145))], spacing: AppSpacing.medium) {
-                    metric("有效库存", count: inventory.items.filter { $0.status == .active }.count, icon: "shippingbox", color: theme.statusActive) { selectedTab = .inventory }
-                    metric("即将过期", count: inventory.items.filter { $0.status == .expiringSoon }.count, icon: "clock.badge.exclamationmark", color: theme.statusExpiring) { }
-                    metric("已经过期", count: inventory.items.filter { $0.status == .expired }.count, icon: "exclamationmark.triangle", color: theme.statusExpired) { }
-                    metric("待补货", count: restock.items.filter { $0.status == .pending }.count, icon: "cart", color: theme.accent) { selectedTab = .restock }
+        LoadGate(key: "home") {
+            ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.section) {
+                    VStack(alignment: .leading, spacing: Space.l) {
+                        HomeHeader().reveal(0)
+                        ContinueSection().id("continue")
+                        PantryPulse().reveal(1)
+                        if !store.cookwareConfigured { CookwareReminderCard().reveal(2) }
+                    }
+                    // 默认：已经定下来的菜单排在推荐前面。
+                    // 例外：正在看的这一餐（默认 = 当前时间对应的那一餐）还一道菜都没有时，先给「今天能做什么」，看完往菜单里加
+                    if store.activeMenu.contains(where: { $0.meal == store.viewingMeal }) {
+                        TodayMenuSection().reveal(2).id("menu")
+                        TodayHero().reveal(3).id("recs")
+                    } else {
+                        TodayHero().reveal(2).id("recs")
+                        TodayMenuSection().reveal(3).id("menu")
+                    }
+                    NeedsHandlingSection().reveal(4).id("handle")
+                    UrgentSection().reveal(4).id("urgent")
+                    RestockPreview().reveal(5).id("restock")
+                    FamilyPulse().reveal(6).id("family")
                 }
-                NavigationLink { ReminderView() } label: {
-                    Label("查看过期提醒", systemImage: "bell.badge").frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(AppSpacing.large).background(.thinMaterial, in: RoundedRectangle(cornerRadius: AppRadius.card))
-                }.buttonStyle(.plain)
+                .padding(.horizontal, Space.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, 48)
+                .readableWidth()
+            }
+            .background(Tone.paper)
+            .animation(Motion.snappy, value: store.menu)
+            .animation(Motion.smooth, value: store.activeMenu.contains(where: { $0.meal == store.viewingMeal }))
+            .animation(Motion.snappy, value: store.suggestions.map(\.id))
+            .onAppear {
+                // 截图 / 演示用：-homeAnchor recs 直接停在某个区块
+                if let a = store.demoHomeAnchor {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo(a, anchor: .top) }
+                }
+            }
+            }
+        }
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { store.sheet = .memberPicker } label: { MemberAvatar(member: store.me, size: 32) }
+                    .accessibilityLabel("切换家庭成员，当前：\(store.me?.name ?? "")")
+            }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button { store.sheet = .addShopping(nil) } label: { Image(systemName: "cart.badge.plus") }
+                    .accessibilityLabel("加购物项")
+                Button { store.sheet = .addItem(nil) } label: { Image(systemName: "plus") }
+                    .accessibilityLabel("加库存")
+            }
+        }
+    }
+}
 
-                HStack { Text("今日推荐").font(.title2.bold()); Spacer(); Button("全部菜谱") { selectedTab = .recipes } }
-                switch recommendationState {
-                case .idle, .loading: ProgressView().frame(maxWidth: .infinity, minHeight: 120)
-                case .failed(let message): FailureView(message: message) { Task { await loadRecommendations() } }
-                case .loaded(let snapshot) where snapshot.recommendations.isEmpty:
-                    ContentUnavailableView("暂无推荐", systemImage: "fork.knife", description: Text(snapshot.emptyMessage))
-                        .frame(minHeight: 180)
-                case .loaded(let snapshot):
-                    ForEach(snapshot.recommendations.prefix(5)) { item in
-                        NavigationLink { RecipeDetailView(recipeID: item.recipeId) } label: {
-                            VStack(alignment: .leading, spacing: AppSpacing.small) {
-                                Text(item.title).font(.headline)
-                                if let reason = item.reason { Text(reason).font(.subheadline).foregroundStyle(.secondary).lineLimit(2) }
-                                HStack { if !item.expiringInventoryItems.isEmpty { Label("优先消耗", systemImage: "clock").foregroundStyle(theme.statusExpiring) }; Spacer(); Text("匹配 \(item.matchedInventoryItems.count)") }
-                                    .font(.caption)
-                            }.padding(AppSpacing.large).background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: AppRadius.card))
-                        }.buttonStyle(.plain)
+// MARK: - Header：日期眉题 + 粗大问候
+
+private struct HomeHeader: View {
+    @Environment(AppStore.self) private var store
+    var greeting: String {
+        switch Calendar.current.component(.hour, from: .now) {
+        case 5..<11: return "早上好"
+        case 11..<14: return "中午好"
+        case 14..<18: return "下午好"
+        default: return "晚上好"
+        }
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("\(Date().monthDayWeek) · \(store.family?.name ?? "")").eyebrow()
+            Text("\(greeting)，\(store.me?.name ?? "")")
+                .font(.display(.largeTitle))
+                .tracking(-0.6)
+                .foregroundStyle(Tone.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Pantry pulse：一个主数字 + 一条按状态分段的库存条 + 四个可点的分项
+// 口径：已过期 / 即将过期 / 待补货 / 正常 四类互斥（store.status），分段条和分项用同一套；
+// 每格数字 = 点进去那个列表的条数，格子标签 = 列表标题。整卡点开库存页，不展示库存总数。
+
+private struct PantryPulse: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var grown = false
+
+    private let cells = StatusFilter.allCases
+
+    var body: some View {
+        let attention = store.count(.expired) + store.count(.expiringSoon)
+        Card {
+            // 收紧一档：主数字 52、行距 16，首屏能多露出今日菜单
+            VStack(alignment: .leading, spacing: Space.m) {
+                HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
+                    CountUp(value: attention)
+                        .bigNumber(52)
+                        .foregroundStyle(attention > 0 ? Tone.expired : Tone.ink)
+                    Text("样要先处理").font(.headline).foregroundStyle(Tone.inkSoft)
+                    Spacer(minLength: 0)
+                    HStack(spacing: 2) {
+                        Text("库存")
+                        Image(systemName: "chevron.right").font(.caption2.weight(.bold))
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Tone.inkSoft)
+                }
+                .accessibilityElement(children: .combine)
+
+                distribution
+
+                Group {
+                    if typeSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: Space.s) { ForEach(cells) { cell($0) } }
+                    } else {
+                        HStack(spacing: 0) { ForEach(cells) { cell($0).frame(maxWidth: .infinity, alignment: .leading) } }
                     }
                 }
-            }.padding(AppSpacing.page)
+            }
         }
-        .navigationTitle("首页").navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button { Task { await reload() } } label: { Image(systemName: "arrow.clockwise") } }
-        .task { await reload() }.refreshableWithCapabilities { await reload() }
+        .contentShape(Rectangle())
+        .onTapGesture { store.selectedTab = .inventory }
+        .accessibilityAction(named: "打开库存") { store.selectedTab = .inventory }
+        .onAppear { withAnimation(Motion.grow.delay(0.15)) { grown = true } }
     }
 
-    private func metric(_ title: String, count: Int, icon: String, color: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: AppSpacing.medium) {
-                Image(systemName: icon).font(.title2).foregroundStyle(color)
-                Text(count.formatted()).font(.largeTitle.bold())
-                Text(title).foregroundStyle(.secondary)
-            }.frame(maxWidth: .infinity, alignment: .leading).padding(AppSpacing.large).background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: AppRadius.card))
-        }.buttonStyle(.plain)
+    /// 四段互斥，段长按件数占比
+    private var distribution: some View {
+        let parts = cells.map { ($0, store.count($0)) }
+        let total = max(1, parts.reduce(0) { $0 + $1.1 })
+        let shown = parts.filter { $0.1 > 0 }
+        return GeometryReader { geo in
+            let w = geo.size.width - CGFloat(max(0, shown.count - 1)) * 2
+            HStack(spacing: 2) {
+                ForEach(shown, id: \.0) { p in
+                    Capsule().fill(p.0.tone)
+                        .frame(width: grown ? max(6, w * CGFloat(p.1) / CGFloat(total)) : (p.0 == shown.last?.0 ? nil : 6))
+                }
+            }
+            .frame(width: geo.size.width, alignment: .leading)
+        }
+        .frame(height: 10)
+        .accessibilityHidden(true)
     }
 
-    private func reload() async {
-        async let a: Void = inventory.load(); async let b: Void = restock.load(); async let c: Void = loadRecommendations()
-        _ = await (a, b, c)
+    private func cell(_ s: StatusFilter) -> some View {
+        let n = store.count(s)
+        return NavigationLink(value: Route.inventoryList(s)) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(n)")
+                    .font(.data(.title2))
+                    .foregroundStyle(Tone.ink)
+                    .contentTransition(.numericText(value: Double(n)))
+                HStack(spacing: 5) {
+                    Circle().fill(s.tone).frame(width: 6, height: 6)
+                    Text(s.rawValue).font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft).lineLimit(1).minimumScaleFactor(0.8)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel("\(s.rawValue) \(n) 项")
+    }
+}
+
+// MARK: - Cookware reminder（一行，不解释）
+
+private struct CookwareReminderCard: View {
+    @Environment(AppStore.self) private var store
+    var body: some View {
+        Button { store.sheet = .addCookware } label: {
+            HStack(spacing: Space.s) {
+                ItemGlyph(symbol: "frying.pan", size: 40, tone: store.palette.accent)
+                Text("添加家里的厨具").font(.headline).foregroundStyle(Tone.ink)
+                Spacer(minLength: 0)
+                Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(.tint)
+            }
+            .padding(Space.s)
+            .padding(.trailing, Space.xs)
+            .background(Tone.card.opacity(0.0))
+            .overlay(RoundedRectangle(cornerRadius: Radius.inner + 4, style: .continuous)
+                .strokeBorder(style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])).foregroundStyle(Tone.inkFaint))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+    }
+}
+
+// MARK: - 今天能做什么：同一规格的卡片横向翻，一次一张
+
+private struct TodayHero: View {
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        let recs = store.recommendations
+        VStack(alignment: .leading, spacing: Space.m) {
+            SectionHeader(title: "今天能做什么", count: recs.isEmpty ? nil : recs.count, actionTitle: "全部") {
+                store.homePath.append(.recommendations)
+            }
+            if recs.isEmpty {
+                Card { EmptyStateView(art: .book, title: "还没有菜谱", actionTitle: "新建菜谱") { store.sheet = .recipeEditor(.new) } }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(alignment: .top, spacing: Space.s) {
+                        ForEach(recs) { e in
+                            RecCard(eval: e)
+                                // 卡宽 = 区块宽的 86%：停稳时一张完整居左，右边露出下一张
+                                .containerRelativeFrame(.horizontal) { w, _ in w * 0.86 }
+                                .scrollTransition(axis: .horizontal) { c, phase in
+                                    c.opacity(phase.isIdentity ? 1 : 0.75).scaleEffect(phase.isIdentity ? 1 : 0.97)
+                                }
+                        }
+                    }
+                    .scrollTargetLayout()
+                    .padding(.bottom, Space.s)
+                }
+                .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
+                .scrollClipDisabled()
+            }
+        }
+    }
+}
+
+/// 一道菜一张卡，所有卡同一规格：封面 + 菜名 + 用时/份量/难度 + 一句状态 + 两个动作
+private struct RecCard: View {
+    @Environment(AppStore.self) private var store
+    let eval: RecipeEval
+
+    var body: some View {
+        let r = eval.recipe
+        NavigationLink(value: Route.recipe(r.id)) {
+            VStack(alignment: .leading, spacing: 0) {
+                // 横翻时照片在卡片里以更慢的速度移动（视差），翻页更有纵深
+                Color.clear
+                    .aspectRatio(4.0 / 3.0, contentMode: .fit)
+                    .overlay {
+                        DishArtwork(recipe: r)
+                            .scaleEffect(1.14)
+                            .visualEffect { c, proxy in
+                                c.offset(x: -proxy.frame(in: .scrollView).minX * 0.10)
+                            }
+                    }
+                    .clipped()
+                    .overlay(alignment: .topLeading) {
+                        Text(eval.canMake ? "现在就能做" : (eval.tier == 1 ? "差一点" : "要先采购"))
+                            .font(.caption.weight(.bold))
+                            .tracking(1)
+                            .foregroundStyle(Tone.ink)
+                            .padding(.horizontal, 12).padding(.vertical, 7)
+                            .background(.regularMaterial, in: Capsule())
+                            .padding(Space.m)
+                    }
+
+                VStack(alignment: .leading, spacing: Space.s) {
+                    Text(r.name)
+                        .font(.display(.title))
+                        .tracking(-0.4)
+                        .foregroundStyle(Tone.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    HStack(spacing: Space.s) {
+                        meta("\(r.minutes)", "分钟")
+                        meta("\(r.servings)", "人份")
+                        Text(r.difficulty).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft)
+                    }
+                    HStack(spacing: 6) {
+                        Circle().fill(status.tone).frame(width: 7, height: 7)
+                        Text(status.text).font(.subheadline.weight(.medium)).foregroundStyle(status.tone)
+                            .lineLimit(1)
+                    }
+                    // 主次：加入今日菜单是常用动作 → 大按钮；直接开做某一道 → 小圆按钮
+                    HStack(spacing: Space.xs) {
+                        RecAddButton(recipeID: r.id, compact: false)
+                        Button { store.sheet = .cook(r.id, store.activeEntry(for: r.id)?.id) } label: {
+                            Image(systemName: "flame")
+                                .font(.headline)
+                                .frame(width: 52, height: 52)
+                                .background(Tone.wash, in: Circle())
+                                .foregroundStyle(Tone.ink)
+                        }
+                        .buttonStyle(PressableStyle())
+                        .accessibilityLabel("开始烹饪")
+                    }
+                    .padding(.top, Space.xxs)
+                }
+                .padding(Space.l)
+            }
+            .background(Tone.card)
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .surface()
+            .contentShape(RoundedRectangle(cornerRadius: Radius.card))
+            .zoomSource(r.id)
+        }
+        .buttonStyle(PressableStyle())
     }
 
-    private func loadRecommendations() async {
-        recommendationState = .loading
-        do { recommendationState = .loaded(try await recipes.recommendations(scene: .all)) }
-        catch is CancellationError { return }
-        catch { recommendationState = .failed(error.localizedDescription) }
+    /// 一句话说清这道菜现在的状况：缺厨具 > 能用掉快过期的 > 缺什么 > 库存齐全
+    private var status: (text: String, tone: Color) {
+        if !eval.missingKeyTools.isEmpty { return (eval.headline, Tone.expired) }
+        if !eval.expiringNames.isEmpty { return ("用掉 " + eval.expiringNames.joined(separator: "、"), Tone.urgent) }
+        if !eval.missing.isEmpty { return ("缺 " + eval.missing.map(\.ingredient.name).joined(separator: "、"), Tone.restock) }
+        return (eval.headline, Tone.fresh)
+    }
+
+    private func meta(_ n: String, _ unit: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 2) {
+            Text(n).font(.data(.headline)).foregroundStyle(Tone.ink)
+            Text(unit).font(.subheadline).foregroundStyle(Tone.inkSoft)
+        }
+    }
+}
+
+/// “会用掉”的一行：名字 + 保鲜线 + 剩余天数
+struct UsesRow: View {
+    @Environment(AppStore.self) private var store
+    let item: InventoryItem
+    var body: some View {
+        HStack(spacing: Space.s) {
+            Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
+                .frame(minWidth: 52, alignment: .leading)
+            FreshnessLine(item: item)
+            Text(store.expiryLabel(item) ?? "")
+                .font(.caption.weight(.semibold)).monospacedDigit()
+                .foregroundStyle(store.expiryTone(item))
+                .fixedSize()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Urgent：即将过期（第八轮改名：库存里不只是吃的，日用品、药品也会到期；口径不变：未过期且快到期）
+
+private struct UrgentSection: View {
+    @Environment(AppStore.self) private var store
+    var body: some View {
+        let list = store.urgentItems
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: Space.m) {
+                SectionHeader(title: "即将过期", count: list.count, actionTitle: "全部") {
+                    store.homePath.append(.inventoryList(.expiringSoon))
+                }
+                Card(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(list.prefix(5).enumerated()), id: \.element.id) { idx, item in
+                            UrgentRow(item: item)
+                            if idx < min(list.count, 5) - 1 { RowDivider(inset: 72) }
+                        }
+                    }
+                    .padding(.vertical, Space.xxs)
+                }
+            }
+        }
+    }
+}
+
+private struct UrgentRow: View {
+    @Environment(AppStore.self) private var store
+    let item: InventoryItem
+    var body: some View {
+        let uses = store.recipes(using: item)
+        let left = store.daysLeft(item) ?? 0
+        NavigationLink(value: Route.item(item.id)) {
+            HStack(spacing: Space.s) {
+                ItemGlyph(symbol: store.symbol(for: item), size: 44)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(item.name).font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
+                        Spacer(minLength: 4)
+                        if !store.isExpired(item), let first = uses.first {
+                            Text(first.name).font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
+                        } else {
+                            Text(item.location).font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
+                        }
+                    }
+                    FreshnessLine(item: item, height: 4)
+                }
+                DaysLeftBadge(days: left, tone: store.expiryTone(item))
+            }
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(item.name)，\(store.expiryLabel(item) ?? "")")
+    }
+}
+
+/// 剩余天数：数字是主角。“2 天” / “今天” / “过 3 天”
+struct DaysLeftBadge: View {
+    let days: Int
+    let tone: Color
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            if days == 0 {
+                Text("今天").font(.data(.headline)).foregroundStyle(tone)
+                Text("到期").font(.caption2.weight(.medium)).foregroundStyle(Tone.inkSoft)
+            } else {
+                Text("\(abs(days))").font(.data(.title2)).foregroundStyle(tone)
+                    .contentTransition(.numericText(value: Double(days)))
+                Text(days < 0 ? "天前过期" : "天").font(.caption2.weight(.medium)).foregroundStyle(Tone.inkSoft)
+            }
+        }
+        .frame(minWidth: 44, alignment: .trailing)
+    }
+}
+
+// MARK: - Restock preview
+
+private struct RestockPreview: View {
+    @Environment(AppStore.self) private var store
+    var body: some View {
+        let list = store.suggestions
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: Space.m) {
+                SectionHeader(title: "该补货了", count: list.count, actionTitle: "购物") { store.selectedTab = .shopping }
+                Card(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(list.prefix(3).enumerated()), id: \.element.id) { idx, s in
+                            SuggestionRow(suggestion: s)
+                                .padding(.horizontal, Space.m).padding(.vertical, Space.s + 2)
+                                .transition(.opacity.combined(with: .move(edge: .leading)))
+                            if idx < min(list.count, 3) - 1 { RowDivider(inset: Space.m) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// 补货建议：油表（竖线 = 提醒阈值）+ 够用几天 + 一键加入建议量
+struct SuggestionRow: View {
+    @Environment(AppStore.self) private var store
+    let suggestion: RestockSuggestion
+    /// 放在 List 里时用隐藏链接：整行可点，但不出现系统的箭头（行尾已经有两个按钮）
+    var inList = false
+
+    var body: some View {
+        if inList {
+            content
+                .background { NavigationLink(value: Route.item(suggestion.item.id)) { EmptyView() }.opacity(0) }
+        } else {
+            NavigationLink(value: Route.item(suggestion.item.id)) { content }
+                .buttonStyle(PressableStyle())
+        }
+    }
+
+    private var content: some View {
+        let s = suggestion
+        // 整行可点进物品详情；行内两个小按钮各管各的
+        return VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(alignment: .center, spacing: Space.xs) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(s.item.name).font(.body.weight(.semibold)).foregroundStyle(Tone.ink).lineLimit(1)
+                    Text(s.daysLeft <= 0 ? "已用完" : "够用\(store.supplyText(s.daysLeft))")
+                        .font(.caption.weight(.semibold)).monospacedDigit()
+                        .foregroundStyle(Tone.restock)
+                }
+                Spacer(minLength: 4)
+                Button { store.acceptSuggestion(s) } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus").font(.caption.weight(.bold))
+                        Text("\(fmt(s.qty))\(s.item.unit)").lineLimit(1)
+                    }
+                    .fixedSize()
+                }
+                .buttonStyle(SmallPillButtonStyle())
+                .accessibilityLabel("把 \(s.item.name) \(fmt(s.qty))\(s.item.unit) 加入购物清单")
+                Button { store.dismissSuggestion(s) } label: { Image(systemName: "xmark") }
+                    .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
+                    .accessibilityLabel("忽略这条补货提醒")
+            }
+            SupplyGauge(item: s.item, height: 4)
+            if s.planDriven {
+                Text("\(store.nextShoppingLabel)去买；错过要等到 \(store.shoppingAfterNext.monthDay)")
+                    .font(.caption).foregroundStyle(Tone.inkSoft)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Family pulse
+
+private struct FamilyPulse: View {
+    @Environment(AppStore.self) private var store
+    var body: some View {
+        if !store.activities.isEmpty {
+            VStack(alignment: .leading, spacing: Space.m) {
+                SectionHeader(title: "家里动态", actionTitle: "全部") { store.homePath.append(.activity) }
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ForEach(store.activities.prefix(3)) { a in ActivityRow(activity: a) }
+                }
+            }
+        }
+    }
+}
+
+struct ActivityRow: View {
+    @Environment(AppStore.self) private var store
+    let activity: Activity
+    var body: some View {
+        HStack(alignment: .top, spacing: Space.s) {
+            MemberAvatar(member: store.member(activity.memberID), size: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                (Text(store.memberName(activity.memberID)).fontWeight(.semibold) + Text(" \(activity.text)"))
+                    .font(.subheadline).foregroundStyle(Tone.ink)
+                Text(activity.date.humanAgo).font(.caption).foregroundStyle(Tone.inkFaint)
+            }
+            Spacer(minLength: 0)
+        }
     }
 }

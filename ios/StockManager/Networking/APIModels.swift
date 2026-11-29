@@ -1,0 +1,390 @@
+import Foundation
+
+// 后端（stock_manager FastAPI）的请求 / 响应结构，逐字段对应 stock_manager/api/schemas.py、
+// recipe_schemas.py、photo_schemas.py。全部放在 `API` 命名空间里，避免和App自己的
+// Recipe、RecipeStep、Category 等模型重名。JSON 用 snake_case，编解码器统一转换。
+//
+// 注意：后端 id 是 Int，App模型 id 是 UUID —— 转换在 RemoteMapping.swift 里做。
+
+enum API {
+
+    // MARK: - 通用
+
+    struct Health: Decodable, Hashable { let status: String; let version: String }
+    struct Message: Decodable, Hashable { let message: String }
+
+    /// 错误统一格式：{"code": "...", "params": {...}, "detail": ...}
+    struct ErrorBody: Decodable {
+        let code: String?
+        let params: [String: JSONValue]?
+        let detail: JSONValue?
+    }
+
+    struct Capabilities: Decodable, Hashable {
+        struct AI: Decodable, Hashable { let text: Bool; var vision = false; var asr = false }
+        let ai: AI
+    }
+
+    // MARK: - 设置 /api/settings
+
+    struct Settings: Decodable, Hashable {
+        let expirationReminderDays: String
+        var defaultLocale: String?
+        var defaultTimezone: String?
+        var kitchenEquipment: [String] = []
+        var kitchenEquipmentConfigured = false
+    }
+
+    struct SettingsUpdate: Encodable {
+        var expirationReminderDays: String?
+        var defaultLocale: String?
+        var defaultTimezone: String?
+        /// 厨具：后端只认固定的编码（oven、air_fryer …），见 EquipmentCatalog
+        var kitchenEquipment: [String]?
+    }
+
+    // MARK: - 分类 /api/categories（两级树）
+
+    struct Category: Decodable, Hashable, Identifiable {
+        let id: Int
+        let name: String
+        let slug: String
+        let parentId: Int?
+        /// always / conditional / never：是否参与菜谱匹配
+        let recipeUsage: String
+        var defaultShelfLifeDays: Int?
+        let isSystem: Bool
+        let sortOrder: Int
+        var children: [Category]?
+    }
+
+    struct CategoryCreate: Encodable {
+        let name: String
+        var parentId: Int?
+        var recipeUsage: String?
+        var defaultShelfLifeDays: Int?
+        var sortOrder = 0
+    }
+
+    // MARK: - 库存 /api/items
+
+    /// "active" | "expiring soon" | "expired" | "consumed"（后端按日期算，只读）
+    enum ItemStatus: String, Codable, Hashable {
+        case active, expired, consumed
+        case expiringSoon = "expiring soon"
+    }
+
+    struct Item: Decodable, Hashable, Identifiable {
+        let id: Int
+        let name: String
+        let categoryId: Int
+        let category: Category
+        /// 自由文本：后端没有成员表，存的是名字
+        let owner: String
+        let purchaseDate: String
+        let quantityValue: Double
+        let quantityUnit: String
+        let location: String
+        /// "YYYY-MM-DD" 或 "infinite"
+        let unopenedExpirationDate: String
+        let openedExpirationDate: String?
+        let openedDate: String?
+        let currentExpirationDate: String
+        let status: ItemStatus
+        let notes: String?
+        let createdAt: String?
+        let updatedAt: String?
+    }
+
+    struct ItemCreate: Encodable {
+        let name: String
+        let categoryId: Int
+        let owner: String
+        var purchaseDate: String?
+        let quantityValue: Double
+        let quantityUnit: String
+        let location: String
+        let unopenedExpirationDate: String
+        var openedExpirationDate: String?
+        var openedDate: String?
+        var notes: String?
+    }
+
+    /// PATCH：不传 = 不改。opened_* 与 notes 需要能显式传 null 来清空
+    struct ItemUpdate: Encodable {
+        var name: String?
+        var categoryId: Int?
+        var owner: String?
+        var purchaseDate: String?
+        var quantityValue: Double?
+        var quantityUnit: String?
+        var location: String?
+        var unopenedExpirationDate: String?
+        var openedExpirationDate: Clearable<String>?
+        var openedDate: Clearable<String>?
+        var notes: Clearable<String>?
+    }
+
+    struct ConsumeRequest: Encodable { let quantity: Double; var addToRestock = false }
+    struct ConsumeResponse: Decodable { let id: Int; let quantityValue: Double; let status: ItemStatus; let restockItem: RestockItem? }
+
+    // MARK: - 补货 / 购物 /api/restock
+
+    struct RestockItem: Decodable, Hashable, Identifiable {
+        let id: Int
+        let name: String
+        let categoryId: Int?
+        let category: Category?
+        let quantityValue: Double?
+        let quantityUnit: String?
+        let sourceItemId: Int?
+        /// pending | done
+        let status: String
+        let notes: String?
+        let createdAt: String?
+        let doneAt: String?
+        let shoppingCheckedAt: String?
+        var shoppingChecked = false
+    }
+
+    struct RestockCreate: Encodable {
+        let name: String
+        var categoryId: Int?
+        var quantityValue: Double?
+        var quantityUnit: String?
+        var sourceItemId: Int?
+        var notes: String?
+    }
+
+    struct RestockUpdate: Encodable {
+        var name: String?
+        var categoryId: Int?
+        var quantityValue: Double?
+        var quantityUnit: String?
+        var notes: String?
+    }
+
+    /// 买到了 → 入库：后端在一个事务里把补货项标完成并建库存
+    struct RestockDone: Encodable {
+        let purchasedQuantity: Double
+        var categoryId: Int?
+        var owner: String?
+        var purchaseDate: String?
+        var location: String?
+        var unopenedExpirationDate: String?
+        var openedExpirationDate: String?
+        var openedDate: String?
+    }
+
+    struct RestockDuplicates: Decodable {
+        let query: String
+        let normalizedName: String
+        let candidates: [RestockItem]
+    }
+
+    // MARK: - 菜谱 /api/recipes
+
+    struct Ingredient: Codable, Hashable {
+        var ingredientName: String
+        var normalizedName: String?
+        /// 原文数量（字符串，如 "500"、"适量"）
+        var quantity: String?
+        var unit: String?
+        var isOptional = false
+        var isSeasoning = false
+        var sortOrder = 0
+    }
+
+    struct Step: Codable, Hashable {
+        var stepNumber: Int
+        var instruction: String
+    }
+
+    struct Photo: Decodable, Hashable, Identifiable {
+        let id: Int
+        let recipeId: Int
+        let origin: String
+        let group: String
+        let width: Int
+        let height: Int
+        /// 相对路径 "/api/photos/{id}/image"，取图要带令牌
+        let imageUrl: String
+        let thumbUrl: String
+    }
+
+    struct RecipeSummary: Decodable, Hashable, Identifiable {
+        let id: Int
+        let sourceType: String
+        let sourceName: String
+        let title: String
+        let category: String?
+        let difficulty: String?
+        let cookTimeMinutes: Int?
+        let isUserCreated: Bool
+        let baseRecipeId: Int?
+        let isFavorite: Bool
+        let hasBeenCooked: Bool
+        var equipment: [[String]] = []
+        var missingEquipment: [[String]] = []
+        var coverMode: String?
+        var cover: Photo?
+        let createdAt: String?
+    }
+
+    struct Recipe: Decodable, Hashable, Identifiable {
+        let id: Int
+        /// howtocook | user | ai_saved
+        let sourceType: String
+        let sourceName: String
+        let sourceUrl: String?
+        let licenseName: String?
+        let title: String
+        let category: String?
+        let description: String?
+        let difficulty: String?
+        let servings: String?
+        let cookTimeMinutes: Int?
+        let isUserCreated: Bool
+        let baseRecipeId: Int?
+        let isFavorite: Bool
+        let hasBeenCooked: Bool
+        var ingredients: [Ingredient] = []
+        var steps: [Step] = []
+        /// 外层是「都需要」，内层是「任选其一」
+        var equipment: [[String]] = []
+        var missingEquipment: [[String]] = []
+        var coverMode: String?
+        var cover: Photo?
+        let createdAt: String?
+    }
+
+    struct RecipeWrite: Encodable {
+        let title: String
+        /// breakfast / meat_dish / vegetable_dish / aquatic / soup / staple / semi-finished / dessert / drink / condiment
+        let category: String
+        var description: String?
+        var difficulty: String?
+        var servings: String?
+        var cookTimeMinutes: Int?
+        var ingredients: [Ingredient] = []
+        var steps: [Step] = []
+        var equipment: [[String]] = []
+    }
+
+    struct Recommendation: Decodable, Hashable, Identifiable {
+        let recipeId: Int
+        let title: String
+        let score: Double
+        let reason: String?
+        let matchedInventoryItems: [String]
+        let expiringInventoryItems: [String]
+        let missingIngredients: [String]
+        let isFavorite: Bool
+        let isNewSuggestion: Bool
+        let sourceType: String
+        var cover: Photo?
+        var id: Int { recipeId }
+    }
+
+    struct Recommendations: Decodable { let sourceNotice: String; let recommendations: [Recommendation] }
+
+    // MARK: - 做饭扣库存
+
+    struct ConsumeAllocation: Decodable, Hashable { let itemId: Int; let quantity: Double }
+
+    struct ConsumePreviewItem: Decodable, Hashable {
+        let ingredientName: String
+        let itemId: Int
+        let itemName: String
+        let availableQuantity: Double
+        let availableUnit: String
+        let recipeQuantity: String?
+        let suggestedQuantity: Double?
+        let unit: String
+        var allocations: [ConsumeAllocation] = []
+        let needsUserInput: Bool
+        let status: ItemStatus
+        let currentExpirationDate: String?
+        let confidence: String
+    }
+
+    struct ConsumePreview: Decodable {
+        let recipeId: Int
+        let title: String
+        let suggestions: [ConsumePreviewItem]
+        let unmatchedIngredients: [String]
+    }
+
+    struct CookConsumeItem: Encodable { let itemId: Int; let quantity: Double; var ingredientName = "" }
+
+    struct CookRequest: Encodable {
+        var consumeItems: [CookConsumeItem] = []
+        var addDepletedToRestock = false
+        var notes: String?
+    }
+
+    struct CookLine: Decodable, Hashable {
+        let itemId: Int
+        let ingredientName: String
+        /// consumed | skipped | insufficient
+        let result: String
+        let consumedQuantity: Double?
+        let requested: Double?
+        let available: Double?
+        let reason: String?
+    }
+
+    struct CookResponse: Decodable {
+        let usageHistoryId: Int
+        let message: String
+        let recipeId: Int
+        let title: String
+        // 接口用 response_model_exclude_unset，字段可能缺省
+        var lines: [CookLine]?
+    }
+
+    struct MissingToRestock: Decodable {
+        struct Skipped: Decodable { let name: String; let reason: String }
+        let created: [RestockItem]
+        let skipped: [Skipped]
+    }
+
+    struct EquipmentCatalogResponse: Decodable { let codes: [String] }
+}
+
+/// PATCH 里「显式清空」和「不传」要分开：.value(x) 传值，.null 传 JSON null；整个字段为 nil 时不编码
+enum Clearable<T: Encodable>: Encodable {
+    case value(T)
+    case null
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .value(let v): try c.encode(v)
+        case .null: try c.encodeNil()
+        }
+    }
+}
+
+/// 后端错误里的 params / detail 是任意 JSON
+enum JSONValue: Decodable, Hashable {
+    case string(String), number(Double), bool(Bool), array([JSONValue]), object([String: JSONValue]), null
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() { self = .null }
+        else if let v = try? c.decode(Bool.self) { self = .bool(v) }
+        else if let v = try? c.decode(Double.self) { self = .number(v) }
+        else if let v = try? c.decode(String.self) { self = .string(v) }
+        else if let v = try? c.decode([JSONValue].self) { self = .array(v) }
+        else { self = .object(try c.decode([String: JSONValue].self)) }
+    }
+
+    var text: String? {
+        switch self {
+        case .string(let s): return s
+        case .number(let n): return n.formatted()
+        case .bool(let b): return b ? "true" : "false"
+        default: return nil
+        }
+    }
+}

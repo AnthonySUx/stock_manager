@@ -1,0 +1,238 @@
+import SwiftUI
+
+struct ItemDetailView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let itemID: UUID
+    @State private var confirmDelete = false
+
+    var body: some View {
+        if let item = store.item(itemID) {
+            List {
+                header(item).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                basics(item)
+                usage(item)
+                let uses = store.recipes(using: item)
+                if !uses.isEmpty {
+                    Section("能用它做的菜") {
+                        ForEach(uses.prefix(5)) { r in
+                            NavigationLink(value: Route.recipe(r.id)) {
+                                HStack(spacing: Space.s) {
+                                    DishThumb(recipe: r, width: 56)
+                                    Text(r.name).font(.body.weight(.medium)).foregroundStyle(Tone.ink)
+                                    Spacer()
+                                    StatusBadge(text: store.evaluate(r).headline, tone: store.evaluate(r).canMake ? Tone.fresh : Tone.restock)
+                                }
+                            }
+                        }
+                    }
+                }
+                if !item.note.isEmpty {
+                    Section("备注") { Text(item.note).foregroundStyle(Tone.ink) }
+                }
+                Section {
+                    Button("删除这件物品", role: .destructive) { confirmDelete = true }
+                }
+            }
+            .paperBackground()
+            .navigationTitle(item.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("编辑") { store.sheet = .editItem(item.id) }
+                }
+            }
+            .confirmationDialog("删除「\(item.name)」？", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("删除", role: .destructive) {
+                    if store.commit("删除", toast: nil, { store.deleteItem(item.id) }) { dismiss() }
+                }
+            }
+        } else {
+            EmptyStateView(art: .shelf, title: "这件物品已经不在了")
+                .frame(maxWidth: .infinity, maxHeight: .infinity).background(Tone.paper)
+        }
+    }
+
+    private func header(_ item: InventoryItem) -> some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            HStack(alignment: .center, spacing: Space.m) {
+                ItemGlyph(symbol: store.symbol(for: item), size: 60)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.name).font(.display(.title)).foregroundStyle(Tone.ink)
+                    if !item.spec.isEmpty { Text(item.spec).font(.subheadline).foregroundStyle(Tone.inkSoft) }
+                }
+            }
+            // 主角是剩余数量；保鲜和够用各自一行：名字 · 线 · 数字，线和数字挨着，一眼知道哪根线说的是什么
+            Card {
+                VStack(alignment: .leading, spacing: Space.l) {
+                    bigStat(title: "剩余", value: fmt(item.quantity), unit: item.unit, tone: item.quantity <= 0 ? Tone.expired : Tone.ink)
+                    if store.daysLeft(item) != nil || store.supplyGauge(item) != nil {
+                        VStack(spacing: Space.s) {
+                            if let d = store.daysLeft(item) {
+                                dataRow(store.expiryDrivenByOpening(item) ? "开封后" : "保鲜",
+                                        value: d == 0 ? "今天到期" : (d < 0 ? "过期 \(-d) 天" : "剩 \(d) 天"),
+                                        tone: store.expiryTone(item)) { FreshnessLine(item: item, height: 6) }
+                            }
+                            if let s = store.daysOfSupply(item), store.supplyGauge(item) != nil {
+                                dataRow("够用", value: s < 1 ? "不到 1 天" : "约 \(Int(s)) 天",
+                                        tone: store.isLowStock(item) ? Tone.restock : Tone.inkSoft) { SupplyGauge(item: item, height: 6) }
+                            }
+                        }
+                    }
+                }
+            }
+            AdaptiveStack(spacing: Space.xs) {
+                Button { store.sheet = .consume(item.id) } label: { Label("消耗", systemImage: "minus").frame(maxWidth: .infinity) }
+                    .buttonStyle(SoftButtonStyle(fullWidth: true))
+                Button {
+                    store.addToShopping(name: item.name, qty: item.restockQty ?? store.history.first { $0.name == item.name }?.lastQty, unit: item.unit, source: .manual, linkedItemID: item.id)
+                } label: { Label("再买一次", systemImage: "arrow.clockwise").frame(maxWidth: .infinity) }
+                    .buttonStyle(SoftButtonStyle(fullWidth: true))
+            }
+        }
+        .padding(.horizontal, Space.xxs)
+        .padding(.vertical, Space.s)
+        .reveal()
+    }
+
+    private func dataRow<Bar: View>(_ title: String, value: String, tone: Color, @ViewBuilder bar: () -> Bar) -> some View {
+        HStack(spacing: Space.s) {
+            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft).frame(width: 48, alignment: .leading)
+            bar()
+            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(tone)
+                .frame(minWidth: 72, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func bigStat(title: String, value: String, unit: String?, tone: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).eyebrow()
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value).font(.data(.largeTitle)).foregroundStyle(tone)
+                    .contentTransition(.numericText())
+                if let unit { Text(unit).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft) }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func basics(_ item: InventoryItem) -> some View {
+        Section("基本信息") {
+            LabeledContent("分类") {
+                HStack(spacing: 6) {
+                    Text(store.categoryPath(item.subcategoryID))
+                    if store.entersRecipes(item) { StatusBadge(text: "进菜谱", tone: Tone.fresh) }
+                }
+            }
+            LabeledContent("位置", value: item.location.isEmpty ? "未填" : item.location)
+            LabeledContent("所有者") {
+                HStack(spacing: 6) { MemberAvatar(member: store.member(item.ownerID), size: 20); Text(store.memberName(item.ownerID)) }
+            }
+            LabeledContent("过期日", value: item.expiry.map { "\($0.monthDay)（\(expiryText(days: $0.daysFromToday))）" } ?? "没填")
+            if let o = item.openedAt {
+                LabeledContent("开封", value: "\(o.monthDay)开封" + (item.daysAfterOpen.map { "，开封后 \($0) 天内用完" } ?? ""))
+            }
+            LabeledContent("录入") {
+                HStack(spacing: 6) { MemberAvatar(member: store.member(item.createdBy), size: 20); Text("\(store.memberName(item.createdBy)) · \(item.createdAt.monthDay)") }
+            }
+            if let by = item.updatedBy, let at = item.updatedAt {
+                LabeledContent("最近修改", value: "\(store.memberName(by)) · \(at.humanAgo)")
+            }
+        }
+    }
+
+    private func usage(_ item: InventoryItem) -> some View {
+        Section {
+            LabeledContent("日均消耗", value: item.dailyUsage.map { "\(fmt($0))\(item.unit)/天" } ?? "没填")
+            LabeledContent("提醒阈值", value: "剩 \(item.thresholdDays ?? store.defaultThresholdDays) 天用量时提醒" + (item.thresholdDays == nil ? "（默认）" : ""))
+            LabeledContent("默认补货量", value: item.restockQty.map { "\(fmt($0))\(item.unit)" } ?? "没填")
+            Toggle(isOn: Binding(get: { item.planPriority }, set: { v in
+                var it = item; it.planPriority = v
+                store.commit("购物计划优先", toast: v ? "已开启购物计划优先" : "已关闭") { store.updateItem(it) }
+            })) {
+                Text("购物计划优先")
+            }
+            if let s = store.restockSuggestion(for: item) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(s.reason, systemImage: "bell.badge").font(.subheadline).foregroundStyle(Tone.restock)
+                    if store.pendingShopping(named: item.name) != nil {
+                        Text("已经在购物清单里").font(.footnote).foregroundStyle(Tone.inkSoft)
+                    } else {
+                        Button("把 \(fmt(s.qty))\(item.unit) 加入购物清单") { store.acceptSuggestion(s) }.buttonStyle(SmallPillButtonStyle())
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        } header: { Text("消耗与补货") }
+    }
+}
+
+// MARK: - Consume
+
+struct ConsumeSheet: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let itemID: UUID
+    @State private var amount = "1"
+    @State private var addToList = true
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            if let item = store.item(itemID) {
+                let value = parseNumber(amount) ?? 0
+                let after = max(0, item.quantity - value)
+                Form {
+                    Section {
+                        HStack(spacing: 12) {
+                            ItemGlyph(symbol: store.symbol(for: item), size: 44)
+                            VStack(alignment: .leading) {
+                                Text(item.name).font(.title(.headline))
+                                Text("现有 \(fmt(item.quantity))\(item.unit)").font(.footnote).foregroundStyle(Tone.inkSoft)
+                            }
+                        }
+                    }
+                    Section {
+                        LabeledContent("用掉") {
+                            QtyStepper(text: $amount, unit: item.unit, context: .use, max: item.quantity, title: "用掉多少")
+                        }
+                        FieldError(text: error)
+                        HStack {
+                            Button("用掉一半") { amount = fmt((item.quantity / 2 * 10).rounded() / 10) }.buttonStyle(SmallPillButtonStyle())
+                            Button("全部用完") { amount = fmt(item.quantity) }.buttonStyle(SmallPillButtonStyle())
+                        }
+                    } footer: {
+                        Text("用完后剩 \(fmt(after))\(item.unit)")
+                    }
+                    if after <= 0 {
+                        Section {
+                            Toggle("用完后加入购物清单", isOn: $addToList)
+                        }
+                    }
+                }
+                .paperBackground()
+                .navigationTitle("消耗")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("保存") {
+                            guard let v = parseNumber(amount), v > 0 else { error = "填一个大于 0 的数字"; return }
+                            guard v <= item.quantity + 0.0001 else { error = "最多只有 \(fmt(item.quantity))\(item.unit)"; return }
+                            let ok = store.commit("消耗", toast: "已记下：用掉 \(fmt(v))\(item.unit)") {
+                                store.consume(item.id, amount: v)
+                            }
+                            if ok, after <= 0, addToList {
+                                store.addToShopping(name: item.name, qty: item.restockQty, unit: item.unit, source: .restock, linkedItemID: item.id, silent: true)
+                            }
+                            if ok { dismiss() }
+                        }
+                        .fontWeight(.semibold)
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}

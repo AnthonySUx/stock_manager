@@ -21,6 +21,8 @@ The application has three parts:
 2. **FastAPI** reads and writes MySQL and exposes the `/api` endpoints.
 3. **Stock Manager for iOS** connects to FastAPI with a shared household token.
 
+> **November 2026:** the iOS client has been replaced by a redesigned app. It currently runs on demo data; reading and writing household data is being connected in stages. Until then, keep using the previously installed app. See [ios/README.md](ios/README.md).
+
 Keep MySQL and FastAPI running whenever the iOS app is in use. The iOS app does not contain an offline database.
 
 ### 1. Install the Prerequisites
@@ -254,12 +256,13 @@ In Xcode:
 1. Select the **StockManager** scheme in the toolbar.
 2. Select an iPhone or iPad Simulator with iOS 17 or later.
 3. Press **Run** or use `Command-R`.
-4. On the welcome screen, enter:
-   - Server address: `http://localhost:8000/api`
-   - Shared API token: the exact `API_TOKEN` value from `.env`
-5. Tap **测试并连接**.
+4. On the welcome screen, choose **先看看：进入演示家庭** to open the demo household.
+5. To test the server connection, open **设置 → 数据与隐私 → 服务器连接** and enter:
+   - Server address: `http://localhost:8000` (`/api` is added automatically)
+   - Household token: the exact `API_TOKEN` value from `.env`
+6. Tap **测试连接**, then **预览服务器上的数据**. The preview only reads; it writes nothing.
 
-The app first checks the public health endpoint and then uses the protected settings endpoint to verify the token. The address is stored in `UserDefaults`; the token is stored in the iOS Keychain and is not written to normal configuration files.
+The app first checks the public health endpoint, then uses the protected settings endpoint to verify the token, then reads the capabilities. The address is stored in `UserDefaults`; the token is stored in the iOS Keychain and is not written to normal configuration files. The redesigned app does not yet replace its demo data with the server's data.
 
 If `/api` is omitted from the server address, the app adds it automatically.
 
@@ -295,7 +298,7 @@ Stop the Simulator-only backend with `Control-C`, then restart it on the local n
 API_HOST=0.0.0.0 ./scripts/start_backend.sh
 ```
 
-In the iOS app, enter the Mac address, for example:
+In the iOS app (设置 → 服务器连接), enter the Mac address, for example:
 
 ```text
 http://192.168.1.25:8000/api

@@ -1,0 +1,251 @@
+import SwiftUI
+
+struct IngredientCheck: Identifiable {
+    enum State {
+        case enough
+        case partial(missing: Double)
+        case missing
+        case unitMismatch
+        case expiredOnly(InventoryItem)
+    }
+    var id: UUID { ingredient.id }
+    let ingredient: RecipeIngredient
+    let best: IngredientMatch?
+    let alternatives: [IngredientMatch]
+    let state: State
+    let usesExpiring: Bool
+
+    var satisfied: Bool {
+        switch state {
+        case .enough, .unitMismatch: return true
+        case .partial, .missing, .expiredOnly: return ingredient.optional
+        }
+    }
+    var countsAsMissing: Bool { !satisfied }
+
+    /// 给人看的状态：“有 · 鸡蛋 4枚” / “缺 200g” / “单位不同，做时确认”
+    var statusText: String {
+        switch state {
+        case .enough:
+            if let b = best { return "有 · \(b.item.name) \(fmt(b.item.quantity))\(b.item.unit)" }
+            return "有"
+        case .partial(let m): return "差 \(fmt(m))\(ingredient.unit)"
+        case .missing: return ingredient.optional ? "可选 · 家里没有" : (ingredient.amount.map { "缺 \(fmt($0))\(ingredient.unit)" } ?? "缺")
+        case .unitMismatch:
+            if let b = best { return "有 \(fmt(b.item.quantity))\(b.item.unit) · 单位不同，做时确认" }
+            return "单位不同"
+        case .expiredOnly(let item): return "\(item.name) 已过期，不算在内"
+        }
+    }
+
+    var missingQty: Double? {
+        switch state {
+        case .partial(let m): return m
+        case .missing, .expiredOnly: return ingredient.amount
+        default: return nil
+        }
+    }
+}
+
+struct ToolCheck: Identifiable {
+    var id: UUID { tool.id }
+    let tool: RecipeTool
+    /// nil = 用户还没设置厨具，不判断
+    let have: Bool?
+}
+
+struct RecipeEval: Identifiable {
+    var id: UUID { recipe.id }
+    let recipe: Recipe
+    let checks: [IngredientCheck]
+    let tools: [ToolCheck]
+    let reasons: [Reason]
+    let score: Int
+    let expiringNames: [String]
+
+    var missing: [IngredientCheck] { checks.filter(\.countsAsMissing) }
+    var missingKeyTools: [String] { tools.filter { $0.tool.isKey && $0.have == false }.map(\.tool.name) }
+    var canMake: Bool { missing.isEmpty && missingKeyTools.isEmpty }
+    var readyCount: Int { checks.filter { $0.satisfied && !$0.ingredient.optional }.count }
+    var requiredCount: Int { checks.filter { !$0.ingredient.optional }.count }
+
+    var tier: Int {
+        if canMake { return 0 }
+        if missingKeyTools.isEmpty && missing.count <= 2 { return 1 }
+        return 2
+    }
+
+    var headline: String {
+        if !missingKeyTools.isEmpty { return "缺\(missingKeyTools.joined(separator: "、"))" }
+        if missing.isEmpty { return "库存齐全" }
+        return "缺\(missing.count)样"
+    }
+}
+
+extension AppStore {
+
+    var cookwareConfigured: Bool { !cookware.isEmpty }
+
+    var foodItems: [InventoryItem] { items.filter { entersRecipes($0) && $0.quantity > 0 } }
+
+    func hasTool(_ name: String) -> Bool { cookware.contains { Matcher.sameTool($0.name, name) } }
+
+    // MARK: Ingredient matching
+
+    func ingredientMatches(_ ing: RecipeIngredient) -> [IngredientMatch] {
+        let want = Matcher.canonical(ing.name)
+        var res: [IngredientMatch] = []
+        for item in foodItems {
+            let have = Matcher.canonical(item.name, spec: item.spec)
+            if have.base == want.base {
+                let (fit, note) = Matcher.formFit(base: want.base, want: want.form, have: have.form, haveName: item.name)
+                res.append(IngredientMatch(item: item, fit: fit, note: note))
+            } else if let (fit, note) = Matcher.substitute(want: want.base, have: have.base) {
+                res.append(IngredientMatch(item: item, fit: fit, note: "用\(item.name)：\(note)"))
+            }
+        }
+        return res.sorted { a, b in
+            let ea = isExpired(a.item), eb = isExpired(b.item)
+            if ea != eb { return !ea }
+            if a.fit != b.fit { return a.fit > b.fit }
+            return (daysLeft(a.item) ?? 999) < (daysLeft(b.item) ?? 999)   // 先用快过期的
+        }
+    }
+
+    func check(_ ing: RecipeIngredient) -> IngredientCheck {
+        let all = ingredientMatches(ing)
+        let valid = all.filter { !isExpired($0.item) && $0.fit >= .ok }
+        let alternatives = all.filter { !isExpired($0.item) }
+        guard let best = valid.first else {
+            if let e = all.first(where: { isExpired($0.item) }) {
+                return IngredientCheck(ingredient: ing, best: nil, alternatives: alternatives, state: .expiredOnly(e.item), usesExpiring: false)
+            }
+            return IngredientCheck(ingredient: ing, best: alternatives.first, alternatives: alternatives, state: .missing, usesExpiring: false)
+        }
+        let expiring = valid.contains { isExpiringSoon($0.item) }
+        if let need = ing.amount, !Matcher.isVague(ing.unit) {
+            let same = valid.filter { Matcher.sameUnit($0.item.unit, ing.unit) }
+            if same.isEmpty {
+                return IngredientCheck(ingredient: ing, best: best, alternatives: valid, state: .unitMismatch, usesExpiring: expiring)
+            }
+            let have = same.reduce(0) { $0 + $1.item.quantity }
+            let state: IngredientCheck.State = have + 0.0001 >= need ? .enough : .partial(missing: need - have)
+            return IngredientCheck(ingredient: ing, best: same.first ?? best, alternatives: valid, state: state, usesExpiring: expiring)
+        }
+        return IngredientCheck(ingredient: ing, best: best, alternatives: valid, state: .enough, usesExpiring: expiring)
+    }
+
+    // MARK: Evaluation (rule-based, scores stay internal)
+
+    func evaluate(_ r: Recipe) -> RecipeEval {
+        let checks = r.ingredients.map(check)
+        let tools = r.tools.map { ToolCheck(tool: $0, have: cookwareConfigured ? hasTool($0.name) : nil) }
+        let expiringNames = checks.compactMap { c -> String? in
+            guard c.usesExpiring, let b = c.alternatives.first(where: { isExpiringSoon($0.item) }) else { return nil }
+            return b.item.name
+        }
+        let missing = checks.filter(\.countsAsMissing)
+        let missingTools = tools.filter { $0.tool.isKey && $0.have == false }
+        let substituted = checks.contains { c in
+            guard c.satisfied, let b = c.best else { return false }
+            return b.fit < .good || (b.fit == .good && Matcher.canonical(c.ingredient.name).form != nil)
+        }
+
+        var score = 0
+        var reasons: [Reason] = []
+        if !expiringNames.isEmpty {
+            score += 35 * min(2, expiringNames.count)
+            reasons.append(Reason(text: "优先消耗", kind: .priority))
+        }
+        if missing.isEmpty {
+            score += 40
+            reasons.append(Reason(text: "库存齐全", kind: .ready))
+        } else {
+            score -= 18 * missing.count
+            reasons.append(Reason(text: "缺\(missing.count)样", kind: .missing))
+        }
+        for t in missingTools {
+            score -= 60
+            reasons.append(Reason(text: "缺\(t.tool.name)", kind: .tool))
+        }
+        if substituted { reasons.append(Reason(text: "形态可替代", kind: .substitute)) }
+        if r.favorite { score += 6 }
+        if !Set(r.tastes).isDisjoint(with: tastePrefs) { score += 5 }
+        if let last = cookHistory[r.id], last.daysFromToday >= -3 {
+            score -= 15
+            reasons.append(Reason(text: "\(last.relativeDayName)刚做过", kind: .recent))
+        }
+        return RecipeEval(recipe: r, checks: checks, tools: tools, reasons: reasons, score: score, expiringNames: expiringNames)
+    }
+
+    /// 全 App 只有首页一处有完整推荐列表
+    var recommendations: [RecipeEval] {
+        recipes.map(evaluate).sorted { a, b in
+            if a.tier != b.tier { return a.tier < b.tier }
+            return a.score > b.score
+        }
+    }
+
+    func recipe(_ id: UUID) -> Recipe? { recipes.first { $0.id == id } }
+
+    var recipeCategories: [String] {
+        var seen: [String] = []
+        for r in recipes where !seen.contains(r.category) { seen.append(r.category) }
+        return seen
+    }
+
+    // MARK: CRUD
+
+    func saveRecipe(_ r: Recipe) {
+        if let i = recipes.firstIndex(where: { $0.id == r.id }) {
+            recipes[i] = r
+            log("修改了菜谱「\(r.name)」", symbol: "pencil")
+        } else {
+            recipes.insert(r, at: 0)
+            log("新建了菜谱「\(r.name)」", symbol: "book")
+        }
+    }
+
+    func deleteRecipe(_ id: UUID) {
+        guard let i = recipes.firstIndex(where: { $0.id == id }) else { return }
+        let r = recipes.remove(at: i)
+        log("删除了菜谱「\(r.name)」", symbol: "trash")
+        showToast("已删除「\(r.name)」", symbol: "trash", action: ToastAction(label: "撤销") { [weak self] in
+            self?.recipes.insert(r, at: min(i, self?.recipes.count ?? 0))
+        })
+    }
+
+    func toggleFavorite(_ id: UUID) {
+        guard let i = recipes.firstIndex(where: { $0.id == id }) else { return }
+        recipes[i].favorite.toggle()
+    }
+
+    func forkDraft(_ id: UUID) -> Recipe? {
+        guard var r = recipe(id) else { return nil }
+        let original = r.name
+        r.id = UUID()
+        r.name = "\(original)（我的版本）"
+        r.source = .user
+        r.forkedFrom = original
+        r.createdBy = meID
+        r.createdAt = .now
+        r.favorite = false
+        r.ingredients = r.ingredients.map { var x = $0; x.id = UUID(); return x }
+        r.steps = r.steps.map { RecipeStep(text: $0.text) }
+        r.tools = r.tools.map { RecipeTool(name: $0.name, isKey: $0.isKey) }
+        return r
+    }
+
+    // MARK: Cooking → deduct
+
+    struct Deduction { let itemID: UUID; let amount: Double }
+
+    /// 单做一道：扣库存 + 开烹饪进度；做完由用户点「完成」收尾
+    func cook(_ recipeID: UUID, deductions: [Deduction], addToShopping: [ShoppingItem], menuEntryID: UUID?) {
+        guard let r = recipe(recipeID) else { return }
+        applyDeductions(deductions)
+        for s in addToShopping { shopping.insert(s, at: 0) }
+        startCookSession(key: CookSession.key(recipeID), title: r.name, meal: nil, recipeIDs: [recipeID], entryIDs: [menuEntryID], deducted: !deductions.isEmpty)
+        log("开始做「\(r.name)」，扣减 \(deductions.count) 项家庭库存", symbol: "flame")
+    }
+}

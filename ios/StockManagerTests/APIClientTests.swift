@@ -1,0 +1,84 @@
+import XCTest
+@testable import StockManager
+
+/// 客户端的地址处理和错误映射。请求用 URLProtocol 打桩，不连真实服务器。
+final class APIClientTests: XCTestCase {
+
+    func testNormalizedURL() {
+        XCTAssertEqual(APIClient.normalizedURL("192.168.1.5:8000")?.absoluteString, "http://192.168.1.5:8000/api")
+        XCTAssertEqual(APIClient.normalizedURL(" http://host:8000/ ")?.absoluteString, "http://host:8000/api")
+        XCTAssertEqual(APIClient.normalizedURL("https://host/api")?.absoluteString, "https://host/api")
+        XCTAssertNil(APIClient.normalizedURL(""))
+        XCTAssertNil(APIClient.normalizedURL("ftp://host"))
+    }
+
+    private func client() -> APIClient {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        return APIClient(baseURL: URL(string: "http://stub.local/api")!, token: "t0ken", session: URLSession(configuration: config))
+    }
+
+    override func tearDown() {
+        StubProtocol.handler = nil
+        super.tearDown()
+    }
+
+    func testHealthIsSentWithoutTokenAndSettingsWithToken() async throws {
+        var seen: [String: String?] = [:]
+        StubProtocol.handler = { req in
+            seen[req.url!.path] = req.value(forHTTPHeaderField: "Authorization")
+            let body = req.url!.path.hasSuffix("health")
+                ? #"{"status":"ok","version":"0.9.0"}"#
+                : #"{"expiration_reminder_days":"2","default_locale":null,"default_timezone":null,"kitchen_equipment":[],"kitchen_equipment_configured":false}"#
+            return (200, body)
+        }
+        let c = client()
+        let health = try await c.health()
+        XCTAssertEqual(health.version, "0.9.0")
+        _ = try await c.settings()
+        XCTAssertEqual(seen["/api/health"] ?? "missing", nil)
+        XCTAssertEqual(seen["/api/settings"] ?? nil, "Bearer t0ken")
+    }
+
+    func testUnauthorizedAndServerErrors() async {
+        StubProtocol.handler = { _ in (401, #"{"code":"unauthorized","params":{},"detail":"Missing or invalid API token"}"#) }
+        do { _ = try await client().settings(); XCTFail("expected 401") }
+        catch { XCTAssertEqual(error as? APIError, .unauthorized) }
+
+        StubProtocol.handler = { _ in (404, #"{"code":"recipe_not_found","params":{},"detail":"Recipe not found"}"#) }
+        do { _ = try await client().recipe(1); XCTFail("expected 404") }
+        catch { XCTAssertEqual(error as? APIError, .server(status: 404, code: "recipe_not_found", message: "Recipe not found")) }
+    }
+
+    func testPhotoPathsResolveAgainstTheHost() async throws {
+        var path = ""
+        var query: String?
+        StubProtocol.handler = { req in
+            path = req.url!.path
+            query = req.url!.query
+            return (500, "")
+        }
+        _ = try? await client().image(path: "/api/photos/3/image?size=thumb")
+        XCTAssertEqual(path, "/api/photos/3/image")
+        XCTAssertEqual(query, "size=thumb")
+    }
+}
+
+/// 最小的请求打桩：handler 返回 (状态码, 响应体)
+final class StubProtocol: URLProtocol {
+    nonisolated(unsafe) static var handler: ((URLRequest) -> (Int, String))?
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let handler = Self.handler else { return }
+        let (status, body) = handler(request)
+        let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(body.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}

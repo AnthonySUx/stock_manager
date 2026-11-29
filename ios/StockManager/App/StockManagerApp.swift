@@ -2,79 +2,135 @@ import SwiftUI
 
 @main
 struct StockManagerApp: App {
-    @State private var session = AppSession()
-    @State private var theme = AppTheme()
+    @State private var store = AppStore.bootstrap()
+    @Environment(\.scenePhase) private var scenePhase
 
-    init() {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ui-testing-reset") {
-            let defaults = UserDefaults(suiteName: "com.stockmanager.native.uitests") ?? .standard
-            defaults.removePersistentDomain(forName: "com.stockmanager.native.uitests")
-            let tokenStore = KeychainTokenStore(service: "com.stockmanager.native.uitests", account: "test-token")
-            let clean = AppSession(defaults: defaults, tokenStore: tokenStore)
-            try? clean.disconnect()
-            _session = State(initialValue: clean)
-        }
-        #endif
-    }
+    init() { NavBarStyle.configure() }
+
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(session)
-                .environment(session.capabilities)
-                .environment(theme)
-                .tint(theme.accent)
-                .task { await session.restoreAndValidate() }
+                // 换色卡时整棵树重建一次，让每个颜色都重新取值（导航路径存在 store 里，不会丢）
+                .id(store.palette)
+                .environment(store)
+                .tint(store.palette.accent)
+                .preferredColorScheme(store.appearance.colorScheme)
+                // 回到前台：把在后台期间完成/失败的 AI 任务提示补上
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { store.flushPendingNotice() }
+                }
         }
     }
 }
 
-private struct RootView: View {
-    @Environment(AppSession.self) private var session
-    @Environment(\.scenePhase) private var scenePhase
+struct RootView: View {
+    @Environment(AppStore.self) private var store
 
     var body: some View {
-        content
-            .task(id: session.connectionID) { await session.refreshCapabilities() }
-            .onChange(of: scenePhase) { _, phase in
-                guard phase == .active else { return }
-                Task { await session.refreshCapabilities() }
+        ZStack {
+            Tone.paper.ignoresSafeArea()
+            switch store.phase {
+            case .auth: AuthFlowView().transition(.opacity)
+            case .familySetup: FamilySetupView().transition(.opacity)
+            case .profilePicker: ProfilePickerView(isOnboarding: true).transition(.opacity)
+            case .main: MainTabView().transition(.opacity)
             }
-    }
-
-    @ViewBuilder private var content: some View {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ui-testing-consume") {
-            ConsumeItemTestHost()
-        } else if ProcessInfo.processInfo.arguments.contains("-ui-testing-explore") {
-            ExploreUITestHost()
-        } else if ProcessInfo.processInfo.arguments.contains("-ui-testing-household-settings") {
-            HouseholdSettingsUITestHost()
-        } else if ProcessInfo.processInfo.arguments.contains("-ui-testing-intake") {
-            IntakeUITestHost()
-        } else {
-            sessionContent
         }
-        #else
-        sessionContent
-        #endif
+        .animation(Motion.smooth, value: store.phase)
+        .overlay(alignment: .bottom) { ToastOverlay().animation(Motion.snappy, value: store.toast?.id) }
+        .overlay(alignment: .top) { BannerOverlay().animation(Motion.snappy, value: store.banner?.id) }
     }
+}
 
-    @ViewBuilder private var sessionContent: some View {
-        switch session.state {
-        case .connected(let connection):
-            ConnectedAppView(client: connection.client).id(session.configuredURL)
-        case .connecting(let previous):
-            if let previous { ConnectedAppView(client: previous.client).id(session.configuredURL) }
-            else { connectionProgress("正在验证服务器…") }
-        case .restoring:
-            connectionProgress("正在恢复安全连接…")
-        case .disconnected:
-            ConnectionView(initialURL: session.configuredURL)
+struct MainTabView: View {
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        @Bindable var store = store
+        // 每个 Tab 有独立的导航栈，路径存在 store 里：iPad 切 Tab 不丢导航深度
+        TabView(selection: $store.selectedTab) {
+            NavigationStack(path: $store.homePath) { HomeView().withRoutes() }
+                .tabItem { Label("首页", systemImage: "sun.horizon") }
+                .tag(AppTab.home)
+            NavigationStack(path: $store.inventoryPath) { InventoryView().withRoutes() }
+                .tabItem { Label("库存", systemImage: "refrigerator") }
+                .tag(AppTab.inventory)
+            NavigationStack(path: $store.shoppingPath) { ShoppingView().withRoutes() }
+                .tabItem { Label("购物", systemImage: "basket") }
+                .badge(store.pendingShopping.count)
+                .tag(AppTab.shopping)
+            NavigationStack(path: $store.recipesPath) { RecipesView().withRoutes() }
+                .tabItem { Label("菜谱", systemImage: "book.closed") }
+                .tag(AppTab.recipes)
+            NavigationStack(path: $store.settingsPath) { SettingsView().withRoutes() }
+                .tabItem { Label("设置", systemImage: "gearshape") }
+                .tag(AppTab.settings)
+        }
+        .sheet(item: $store.sheet) { route in
+            SheetHost(route: route)
+                .environment(store)
+                .tint(store.palette.accent)
+                .preferredColorScheme(store.appearance.colorScheme)
         }
     }
+}
 
-    private func connectionProgress(_ message: String) -> some View {
-        ContentUnavailableView { ProgressView() } description: { Text(message) }
+struct SheetHost: View {
+    let route: SheetRoute
+    var body: some View {
+        switch route {
+        case .addItem(let draft): ItemFormView(mode: .add(draft))
+        case .editItem(let id): ItemFormView(mode: .edit(id))
+        case .consume(let id): ConsumeSheet(itemID: id)
+        case .fixExpiry(let id): FixExpirySheet(itemID: id)
+        case .aiIntake: AIIntakeView()
+        case .addShopping(let d): ShoppingFormView(mode: .add(d))
+        case .editShopping(let id): ShoppingFormView(mode: .edit(id))
+        case .stockIn(let ids): StockInSheet(shoppingIDs: ids)
+        case .partialBuy(let id): PartialBuySheet(shoppingID: id)
+        case .adjustBought(let id): AdjustBoughtSheet(shoppingID: id)
+        case .recipeEditor(let mode): RecipeEditorView(mode: mode)
+        case .cook(let id, let entry): CookFlowView(recipeID: id, menuEntryID: entry)
+        case .cookMeal(let meal): MealCookView(meal: meal)
+        case .addToMenu(let id, let origin): AddToMenuSheet(recipeID: id, origin: origin)
+        case .reject(let id): RejectMenuSheet(entryID: id)
+        case .menuPicker: MenuPickerSheet()
+        case .memberPicker: NavigationStack { ProfilePickerView(isOnboarding: false) }
+        case .enableAI: NavigationStack { AISettingsView(asSheet: true) }
+        case .addCookware: AddCookwareSheet()
+        case .editCookware(let id): EditCookwareSheet(cookwareID: id)
+        }
+    }
+}
+
+extension View {
+    func withRoutes() -> some View {
+        navigationDestination(for: Route.self) { RouteView(route: $0) }
+    }
+}
+
+struct RouteView: View {
+    let route: Route
+    var body: some View {
+        switch route {
+        case .item(let id): ItemDetailView(itemID: id)
+        case .inventoryList(let s): InventoryView(preset: s)
+        case .recipe(let id): RecipeDetailView(recipeID: id)
+        case .recommendations: RecommendationsView()
+        case .cookware: CookwareListView()
+        case .family: FamilyView()
+        case .account: AccountView()
+        case .reminders: RemindersView()
+        case .categories: CategoriesView()
+        case .timezone: TimezoneView()
+        case .theme: ThemeView()
+        case .aiSettings: AISettingsView(asSheet: false)
+        case .privacy: PrivacyView()
+        case .export: ExportView()
+        case .rejectedMenu: RejectedMenuView()
+        case .activity: ActivityView()
+        case .server: ServerConnectionView()
+        case .locations: LocationsView()
+        }
     }
 }

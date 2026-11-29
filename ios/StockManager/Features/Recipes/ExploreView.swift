@@ -1,224 +1,333 @@
 import SwiftUI
 
-private enum ExploreInputMode: String, CaseIterable, Identifiable {
-    case naturalLanguage = "natural_language"
-    case structured
-    var id: String { rawValue }
-    var title: String { self == .naturalLanguage ? "自然语言" : "结构化条件" }
+struct ExploreIdea: Identifiable, Hashable {
+    let id = UUID()
+    let title: String
+    let pitch: String
+    let ingredients: [(String, Double?, String)]
+    let tools: [String]
+    let minutes: Int
+
+    static func == (a: ExploreIdea, b: ExploreIdea) -> Bool { a.id == b.id }
+    func hash(into h: inout Hasher) { h.combine(id) }
 }
 
+/// 描述想法 → AI 流式生成创意 → 展开成菜谱草稿 → 存为自建
 struct ExploreView: View {
-    @Environment(AppTheme.self) private var theme
-    @Environment(InventoryStore.self) private var inventory
-    private let client: any APIClientProtocol
-    private let capabilities: CapabilitiesStore
-    @State private var store: ExploreStore
-    @State private var voice = VoiceInputStore()
-    @State private var inputMode: ExploreInputMode = .naturalLanguage
-    @State private var prompt = ""
-    @FocusState private var promptFocused: Bool
-    @State private var selectedInventory: Set<Int> = []
-    @State private var flavors = ""
-    @State private var methods = ""
-    @State private var maxMinutes: Int?
-    @State private var expandedDraft: IdentifiedDraft?
-    @State private var operationTask: Task<Void, Never>?
+    @Environment(AppStore.self) private var store
+    @State private var showPicker = false
 
-    init(client: any APIClientProtocol, capabilities: CapabilitiesStore) {
-        self.client = client
-        self.capabilities = capabilities
-        _store = State(initialValue: ExploreStore(client: client, capabilities: capabilities))
-    }
+    // 生成状态放在 store.explore：离开这一页、退到后台都不取消，回来接着看
+    private var x: ExploreSession { store.explore }
+    private var streamText: String { x.streamText }
+    private var ideas: [ExploreIdea] { x.ideas }
+    private var ideaEnds: [Int] { x.ideaEnds }
+    private var streaming: Bool { x.streaming }
+    private var stopped: Bool { x.stopped }
+    private var draftText: String { x.draftText }
+    private var draft: Recipe? { x.draft }
+    private var draftStreaming: Bool { x.draftStreaming }
+    private var tastes: [String] { x.tastes }
+    private var selected: [String] { x.selected }
 
     var body: some View {
-        Form {
-            Section {
-                Picker("输入方式", selection: $inputMode) {
-                    ForEach(ExploreInputMode.allCases) { Text($0.title).tag($0) }
-                }.pickerStyle(.segmented).disabled(voice.action.isRunning)
+        @Bindable var x = store.explore
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if !store.aiReady { AIOffCard() }
+                inputCard
+                generateButton
+                if !streamText.isEmpty { streamCard }
+                if !draftText.isEmpty || draft != nil { draftCard }
             }
-            if inputMode == .naturalLanguage {
-                Section("告诉我想吃什么") {
-                    TextField("例如：想做清淡、30 分钟内的晚餐", text: $prompt, axis: .vertical)
-                        .lineLimit(3...6)
-                        .focused($promptFocused)
-                        .accessibilityIdentifier("explore.prompt")
-                        .disabled(voice.action.isRunning)
-                    VoiceInputControl(voice: voice, isAvailable: capabilities.value.ai.asr,
-                                      isDisabled: store.state.isLoading) {
-                        promptFocused = false
-                        voice.start(client: client, capabilities: capabilities, feature: .recipeExplore) { prompt.appendVoiceTranscript($0) }
-                    }
+            .padding(16)
+            .padding(.bottom, 30)
+            .readableWidth(680)
+        }
+        .background(Tone.paper)
+        .scrollDismissesKeyboard(.interactively)
+        .sheet(isPresented: $showPicker) { IngredientPickerSheet(selected: $x.selected) }
+        .onDisappear { store.exploreVisible = false }
+        .onAppear {
+            store.exploreVisible = true
+            x.unseen = false
+            // 截图/演示用：-autogen 自动带上快过期食材并生成
+            if ProcessInfo.processInfo.arguments.contains("-autogen"), streamText.isEmpty {
+                x.selected = store.urgentItems.filter { !store.isExpired($0) && store.entersRecipes($0) }.map(\.name)
+                x.tasteText = "微辣，下饭、少油"
+                generate()
+                if ProcessInfo.processInfo.arguments.contains("-autoexpand") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 6) { if let i = ideas.first { expand(i) } }
                 }
-            } else {
-                preferencesSection
-                inventorySection
             }
-            Section {
-                if store.state.isGenerating {
+        }
+    }
+
+    // MARK: Inputs
+
+    private var inputCard: some View {
+        @Bindable var x = store.explore
+        return Card {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("想吃点什么？").font(.title(.title3)).foregroundStyle(Tone.ink)
+                    TextField("比如：想吃点酸甜开胃的，15 分钟能搞定", text: $x.idea, axis: .vertical)
+                        .lineLimit(2...5)
+                        .padding(12)
+                        .background(Tone.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        ProgressView()
-                        Text("正在生成创意")
+                        Text("用这些食材").font(.headline)
                         Spacer()
-                        Button("停止") { operationTask?.cancel() }
-                            .accessibilityIdentifier("explore.stop")
+                        Button("选择") { showPicker = true }.buttonStyle(SmallPillButtonStyle())
                     }
-                } else {
-                    Button {
-                        promptFocused = false
-                        start(.generate(request))
-                    } label: {
-                        Label("生成创意", systemImage: "sparkles").frame(maxWidth: .infinity)
-                    }
-                    .disabled(!store.isAvailable || store.state.isLoading || voice.action.isRunning || (inputMode == .naturalLanguage && prompt.trimmed.isEmpty))
-                    .accessibilityIdentifier("explore.generate")
-                }
-                if !store.isAvailable {
-                    Label(DisplayText.aiUnavailable, systemImage: "sparkles")
-                        .foregroundStyle(.secondary)
-                }
-            }
-            if case .failed(_, let message, let retry) = store.state {
-                Section {
-                    Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(theme.statusExpiring)
-                    if let retry {
-                        Button("重试") { start(retry) }.disabled(!store.isAvailable || voice.action.isRunning)
-                    }
-                }
-            }
-            if let results = store.state.results {
-                if !store.state.isGenerating, !results.warnings.isEmpty {
-                    Section { ExploreWarnings(warnings: results.warnings) }
-                }
-                if !results.ideas.isEmpty {
-                    Section("创意结果") {
-                        ForEach(results.ideas) { idea in
-                            ideaRow(idea)
+                    if selected.isEmpty {
+                        Button {
+                            x.selected = store.urgentItems.filter { !store.isExpired($0) && store.entersRecipes($0) }.map(\.name)
+                        } label: {
+                            Label("一键带上快过期的食材", systemImage: "hourglass")
+                        }
+                        .buttonStyle(SmallPillButtonStyle(tone: Tone.urgent))
+                    } else {
+                        FlowLayout(spacing: 6) {
+                            ForEach(selected, id: \.self) { n in FilterChip(text: n) { x.selected.removeAll { $0 == n } } }
                         }
                     }
-                } else if case .loaded = store.state, results.warnings.isEmpty {
-                    Section {
-                        ContentUnavailableView("没有生成创意", systemImage: "sparkles",
-                                               description: Text("请换一种描述后重试。"))
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("口味").font(.headline)
+                    TextField("用逗号或顿号分开：微辣，下饭、少油", text: $x.tasteText)
+                        .padding(10)
+                        .background(Tone.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    if !tastes.isEmpty {
+                        FlowLayout(spacing: 6) { ForEach(tastes, id: \.self) { StatusBadge(text: $0, tone: Tone.soon) } }
+                    }
+                }
+                Toggle(isOn: $x.onlyMyTools) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("只用我现有的厨具").font(.headline)
+                        Text(store.cookwareConfigured ? "家里的 \(store.cookware.count) 件厨具" : "还没设置厨具，暂不限制")
+                            .font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
+                    }
+                }
+                .disabled(!store.cookwareConfigured)
+            }
+        }
+    }
+
+    private var generateButton: some View {
+        Group {
+            if streaming || draftStreaming {
+                Button { store.stopExplore() } label: { Label("停止生成", systemImage: "stop.circle.fill") }
+                .buttonStyle(SoftButtonStyle(fullWidth: true))
+            } else {
+                Button(action: generate) { Label(streamText.isEmpty ? "生成灵感" : "换一批", systemImage: "sparkles") }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(!store.aiReady || (x.idea.trimmingCharacters(in: .whitespaces).isEmpty && selected.isEmpty))
+            }
+        }
+    }
+
+    // MARK: Stream output
+
+    private var streamCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Label("AI 灵感", systemImage: "sparkles").font(.headline).foregroundStyle(.tint)
+                    Spacer()
+                    if streaming { ProgressView().controlSize(.small) }
+                    if stopped && !streaming { Text("已停止").font(.caption).foregroundStyle(Tone.inkSoft) }
+                }
+                Text(streamText + (streaming ? "▍" : ""))
+                    .font(.body)
+                    .foregroundStyle(Tone.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .animation(nil, value: streamText)
+                let ready = ideas.enumerated().filter { $0.offset < ideaEnds.count && streamText.count >= ideaEnds[$0.offset] }.map(\.element)
+                if !ready.isEmpty {
+                    Divider()
+                    ForEach(ready) { i in
+                        HStack(spacing: Space.s) {
+                            DishCover(name: i.title, category: "灵感", cornerRadius: Radius.tile)
+                                .frame(width: 64, height: 48)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(i.title).font(.title(.headline))
+                                Text("\(i.minutes) 分钟 · " + i.tools.joined(separator: "、")).font(.caption).foregroundStyle(Tone.inkSoft)
+                            }
+                            Spacer()
+                            Button("展开") { expand(i) }
+                                .buttonStyle(SmallPillButtonStyle())
+                                .disabled(draftStreaming)
+                        }
                     }
                 }
             }
         }
-        .task { if inventory.items.isEmpty { await inventory.load() } }
-        .onDisappear {
-            operationTask?.cancel()
-            voice.cancel()
-        }
-        .refreshableWithCapabilities { await inventory.load() }
-        .sheet(item: $expandedDraft) { draft in
-            NavigationStack {
-                RecipeEditorView(recipe: nil, draft: draft.response.recipeDraft, warnings: draft.response.warnings)
-            }
-        }
     }
 
-    @ViewBuilder private func ideaRow(_ idea: ExploreIdea) -> some View {
-        switch idea.action {
-        case .openRecipe(let id):
-            NavigationLink {
-                RecipeDetailView(recipeID: id)
-            } label: {
-                VStack(alignment: .leading, spacing: AppSpacing.small) {
-                    ExploreIdeaSummary(idea: idea)
-                    Label("菜谱库已有", systemImage: "book").font(.caption.weight(.semibold))
+    private var draftCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Label("菜谱草稿", systemImage: "doc.text").font(.headline).foregroundStyle(.tint)
+                    Spacer()
+                    if draftStreaming { ProgressView().controlSize(.small) }
+                }
+                Text(draftText + (draftStreaming ? "▍" : ""))
+                    .font(.callout)
+                    .foregroundStyle(Tone.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let d = draft, !draftStreaming {
+                    let e = store.evaluate(d)
+                    ReasonChips(reasons: e.reasons)
+                    Button {
+                        var saved = d
+                        saved.source = .user
+                        if store.commit("保存菜谱", toast: "已存为自建菜谱", { store.saveRecipe(saved) }) {
+                            store.recipeSegment = .library
+                            store.recipesPath = [.recipe(saved.id)]
+                            store.discardExploreDraft()
+                        }
+                    } label: { Label("存为自建菜谱", systemImage: "square.and.arrow.down") }
+                    .buttonStyle(PrimaryButtonStyle())
+                    AdaptiveStack(spacing: 10) {
+                        Button { store.sheet = .recipeEditor(.draft(d)) } label: { Label("先编辑再保存", systemImage: "pencil").frame(maxWidth: .infinity) }
+                            .buttonStyle(SoftButtonStyle(fullWidth: true))
+                        Button {
+                            var saved = d; saved.source = .user
+                            store.saveRecipe(saved)
+                            store.discardExploreDraft()
+                            store.requestAddToMenu(saved.id, origin: .explore)
+                        } label: { Label("存好并加入今日菜单", systemImage: "fork.knife").frame(maxWidth: .infinity) }
+                            .buttonStyle(SoftButtonStyle(fullWidth: true))
+                    }
+                } else if stopped && draft == nil && !draftStreaming {
+                    Text("已停止，草稿不完整").font(.footnote).foregroundStyle(Tone.inkSoft)
                 }
             }
-        case .expand:
-            VStack(alignment: .leading, spacing: AppSpacing.small) {
-                ExploreIdeaSummary(idea: idea)
-                Button("展开为菜谱草稿") { start(.expand(idea)) }
-                    .disabled(store.state.isLoading || !store.isAvailable || voice.action.isRunning)
-            }
-        case .none:
-            ExploreIdeaSummary(idea: idea)
         }
     }
 
-    private var preferencesSection: some View {
-        Section("偏好") {
-            TextField("口味（逗号分隔）", text: $flavors)
-            TextField("做法（逗号分隔）", text: $methods)
-            TextField("最多分钟", value: $maxMinutes, format: .number).keyboardType(.numberPad)
-        }
+    // MARK: Generation：交给 store 跑，不绑这一页
+
+    private func generate() { store.startExploreIdeas() }
+    private func expand(_ i: ExploreIdea) { store.expandExploreIdea(i) }
+}
+
+// MARK: - Mock idea engine（带厨具约束）
+
+enum IdeaEngine {
+    static func preface(ingredients: [String], tastes: [String], tools: [String]) -> String {
+        var parts: [String] = []
+        if !ingredients.isEmpty { parts.append("用上 \(ingredients.joined(separator: "、"))") }
+        if !tastes.isEmpty { parts.append("口味偏 \(tastes.joined(separator: "、"))") }
+        if !tools.isEmpty { parts.append("只用 \(tools.prefix(4).joined(separator: "、"))\(tools.count > 4 ? " 等" : "")") }
+        return parts.isEmpty ? "给你三个今晚可以试试的想法：" : "好的，\(parts.joined(separator: "，"))，给你三个想法："
     }
 
-    private var inventorySection: some View {
-        Section("选择库存（不选表示全部）") {
-            ForEach(inventory.items.filter { [.active, .expiringSoon].contains($0.status) && $0.category.recipeUsage != .never }) { item in
-                Toggle("\(item.name) · \(item.quantityText)", isOn: inventoryBinding(item.id))
-            }
-        }
+    static func ideas(idea: String, ingredients: [String], tastes: [String], store: AppStore, onlyMyTools: Bool) -> [ExploreIdea] {
+        let bases = Set(ingredients.map { Matcher.canonical($0).base })
+        var pool: [ExploreIdea] = []
+        func add(_ cond: Bool, _ i: ExploreIdea) { if cond { pool.append(i) } }
+        let sweet = idea.contains("甜") || tastes.contains { $0.contains("甜") }
+        let spicy = idea.contains("辣") || tastes.contains { $0.contains("辣") }
+        add(bases.contains("菠菜") || bases.contains("鸡蛋"), ExploreIdea(title: "蒜香菠菜鸡蛋饼", pitch: "菠菜切碎和蛋液一起煎，外脆里嫩，顺手把快过期的菠菜用掉。", ingredients: [("菠菜", 150, "g"), ("鸡蛋", 2, "个"), ("面粉", 50, "g"), ("蒜", 2, "瓣")], tools: ["平底锅"], minutes: 15))
+        add(bases.contains("番茄"), ExploreIdea(title: sweet ? "番茄滑蛋盖饭" : "番茄肥牛汤饭", pitch: sweet ? "番茄炒出沙，蛋液滑进去，酸甜盖在米饭上。" : "番茄熬汤底，酸香开胃，一锅出。", ingredients: [("番茄", 2, "个"), ("鸡蛋", 2, "个"), ("米饭", 1, "碗")], tools: ["炒锅"], minutes: 15))
+        add(bases.contains("猪肉"), ExploreIdea(title: spicy ? "小炒黄牛风味里脊" : "糖醋小里脊", pitch: spicy ? "里脊切丝大火爆炒，配青椒，香辣下饭。" : "里脊裹薄浆煎脆，糖醋汁一裹，酸甜开胃。", ingredients: [("里脊", 250, "g"), ("青椒", 1, "个"), ("淀粉", nil, "适量")], tools: ["炒锅"], minutes: 20))
+        add(bases.contains("吐司"), onlyMyTools && !store.hasTool("烤箱")
+            ? ExploreIdea(title: "平底锅吐司布丁", pitch: "没有烤箱也行：吐司泡蛋奶液，盖上锅盖小火焖熟。", ingredients: [("吐司", 3, "片"), ("鸡蛋", 2, "个"), ("牛奶", 150, "ml")], tools: ["平底锅"], minutes: 15)
+            : ExploreIdea(title: "烤箱芝士吐司布丁", pitch: "吐司块泡蛋奶液，撒芝士进烤箱，表面焦脆。", ingredients: [("吐司", 3, "片"), ("鸡蛋", 2, "个"), ("牛奶", 150, "ml"), ("芝士", 30, "g")], tools: ["烤箱"], minutes: 25))
+        add(bases.contains("土豆"), onlyMyTools && !store.hasTool("空气炸锅")
+            ? ExploreIdea(title: "香煎土豆饼", pitch: "土豆擦丝加一点面粉，平底锅煎到金黄。", ingredients: [("土豆", 2, "个"), ("面粉", 30, "g")], tools: ["平底锅"], minutes: 20)
+            : ExploreIdea(title: "空气炸锅孜然小土豆", pitch: "小土豆煮软压扁，撒孜然进空气炸锅。", ingredients: [("土豆", 3, "个")], tools: ["空气炸锅"], minutes: 25))
+        add(bases.contains("西兰花"), ExploreIdea(title: "西兰花虾仁炒蛋", pitch: "三样一起翻炒，清爽有蛋白质，十分钟上桌。", ingredients: [("西兰花", 1, "颗"), ("虾仁", 100, "g"), ("鸡蛋", 2, "个")], tools: ["炒锅"], minutes: 12))
+        let fallback = [
+            ExploreIdea(title: "葱香厚蛋烧", pitch: "鸡蛋加葱花分三次卷起来，早餐晚餐都合适。", ingredients: [("鸡蛋", 3, "个"), ("葱", 2, "根")], tools: ["平底锅"], minutes: 10),
+            ExploreIdea(title: spicy ? "酸辣汤面" : "家常青菜汤面", pitch: spicy ? "醋和胡椒提味，一碗暖到胃里。" : "清汤打底，卧个蛋，最朴素的安慰。", ingredients: [("面条", 1, "把"), ("鸡蛋", 1, "个"), ("小葱", 2, "根")], tools: ["汤锅"], minutes: 12),
+            ExploreIdea(title: "电饭煲腊味焖饭", pitch: "米和配菜一起按下煮饭键，懒人也能吃好。", ingredients: [("大米", 200, "g"), ("土豆", 1, "个"), ("香肠", 2, "根")], tools: ["电饭煲"], minutes: 40),
+        ]
+        var result = pool
+        for f in fallback where result.count < 3 { result.append(f) }
+        if onlyMyTools { result = result.filter { $0.tools.allSatisfy { store.hasTool($0) } } }
+        for f in fallback where result.count < 3 && !result.contains(where: { $0.title == f.title }) && (!onlyMyTools || f.tools.allSatisfy { store.hasTool($0) }) { result.append(f) }
+        return Array(result.prefix(3))
     }
 
-    private var request: ExploreRequest {
-        switch inputMode {
-        case .naturalLanguage:
-            return .init(mode: inputMode.rawValue, structured: nil, naturalLanguage: prompt.trimmed)
-        case .structured:
-            let preferences = ExplorePreferences(inventoryItemIds: selectedInventory.sorted(),
-                                                 flavors: parts(flavors), cookingMethods: parts(methods), maxTimeMinutes: maxMinutes)
-            return .init(mode: inputMode.rawValue, structured: preferences, naturalLanguage: nil)
-        }
+    static func draft(from i: ExploreIdea, store: AppStore, tastes: [String]) -> Recipe {
+        Recipe(name: i.title, emoji: "", category: "AI 灵感", source: .user, minutes: i.minutes, servings: 2, difficulty: "简单",
+               ingredients: i.ingredients.map { RecipeIngredient(name: $0.0, amount: $0.1, unit: $0.2, optional: $0.2 == "适量") },
+               tools: i.tools.map { RecipeTool(name: $0) },
+               steps: [
+                RecipeStep(text: "把 \(i.ingredients.map(\.0).prefix(3).joined(separator: "、")) 洗净备好，需要切的切好。"),
+                RecipeStep(text: "\(i.tools.first ?? "锅")烧热，少许油，先处理最耐火的食材。"),
+                RecipeStep(text: "依次下其余食材，按口味调味\(tastes.isEmpty ? "" : "（\(tastes.joined(separator: "、"))）")。"),
+                RecipeStep(text: "尝一下咸淡，出锅装盘。"),
+               ],
+               tastes: tastes, createdBy: store.meID, createdAt: .now, note: i.pitch, fromAIDraft: true)
     }
 
-    private func inventoryBinding(_ id: Int) -> Binding<Bool> {
-        Binding(get: { selectedInventory.contains(id) }, set: { value in
-            if value { selectedInventory.insert(id) } else { selectedInventory.remove(id) }
-        })
-    }
-
-    private func parts(_ text: String) -> [String] {
-        text.split(separator: ",").map { String($0).trimmed }.filter { !$0.isEmpty }
-    }
-
-    private func start(_ operation: ExploreOperation) {
-        guard operationTask == nil, !voice.action.isRunning else { return }
-        operationTask = Task {
-            defer { operationTask = nil }
-            if let response = await store.perform(operation), !Task.isCancelled {
-                expandedDraft = IdentifiedDraft(response: response)
-            }
-        }
+    static func draftText(_ r: Recipe) -> String {
+        var s = "\(r.name) · \(r.minutes) 分钟\n\n食材："
+        s += r.ingredients.map { "\($0.name)\($0.amount.map(fmt) ?? "")\($0.unit)" }.joined(separator: "、")
+        s += "\n厨具：" + r.tools.map(\.name).joined(separator: "、") + "\n\n"
+        s += r.steps.enumerated().map { "\($0.offset + 1). \($0.element.text)" }.joined(separator: "\n")
+        return s
     }
 }
 
-private struct ExploreIdeaSummary: View {
-    let idea: ExploreIdea
+// MARK: - 选食材：搜索 + 分类分组
+
+struct IngredientPickerSheet: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @Binding var selected: [String]
+    @State private var search = ""
+    @State private var draft: [String] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.small) {
-            Text(idea.title).font(.headline)
-            if let description = idea.description { Text(description).foregroundStyle(.secondary) }
-            if let reason = idea.reason { Text(reason).font(.caption).foregroundStyle(.secondary) }
-            let metadata = [
-                idea.cookingMethod.map(DisplayText.cookingMethod),
-                idea.cuisine ?? idea.cuisineGroup.map(DisplayText.cuisineGroup),
-                idea.estimatedTimeMinutes.map { "\($0) 分钟" }
-            ].compactMap { $0 }
-            if !metadata.isEmpty {
-                Text(metadata.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+        NavigationStack {
+            List {
+                ForEach(groups, id: \.0) { g in
+                    Section(g.0) {
+                        ForEach(g.1) { item in
+                            Button {
+                                if draft.contains(item.name) { draft.removeAll { $0 == item.name } } else { draft.append(item.name) }
+                            } label: {
+                                HStack {
+                                    Image(systemName: draft.contains(item.name) ? "checkmark.circle.fill" : "circle")
+                                        .foregroundStyle(draft.contains(item.name) ? AnyShapeStyle(.tint) : AnyShapeStyle(Tone.inkFaint))
+                                    Text(item.name).foregroundStyle(Tone.ink)
+                                    Text("\(fmt(item.quantity))\(item.unit)").font(.caption).foregroundStyle(Tone.inkSoft)
+                                    Spacer()
+                                    if store.isExpiringSoon(item) { StatusBadge(text: store.expiryLabel(item) ?? "", tone: store.expiryTone(item)) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .paperBackground()
+            .searchable(text: $search, prompt: "搜索食材")
+            .navigationTitle("选择食材（\(draft.count)）")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("完成") { selected = draft; dismiss() }.fontWeight(.semibold) }
             }
         }
+        .onAppear { draft = selected }
     }
-}
 
-struct ExploreWarnings: View {
-    let warnings: [AIWarning]
-
-    var body: some View {
-        ForEach(Array(warnings.enumerated()), id: \.offset) { _, warning in
-            Label(DisplayText.aiWarning(warning), systemImage: "exclamationmark.triangle")
-                .foregroundStyle(.secondary)
-        }
+    private var groups: [(String, [InventoryItem])] {
+        let food = store.items.filter { store.entersRecipes($0) && !store.isExpired($0) && $0.quantity > 0 }
+            .filter { search.isEmpty || $0.name.contains(search) || Matcher.sameIngredient($0.name, search) }
+        var out: [(String, [InventoryItem])] = []
+        for g in store.categories { for s in g.subs {
+            let its = food.filter { $0.subcategoryID == s.id }.sorted { (store.daysLeft($0) ?? 999) < (store.daysLeft($1) ?? 999) }
+            if !its.isEmpty { out.append((s.name, its)) }
+        } }
+        return out
     }
-}
-
-private struct IdentifiedDraft: Identifiable {
-    let id = UUID()
-    let response: ExpandResponse
 }
