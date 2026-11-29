@@ -154,3 +154,10 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 404 | `wish_not_found` | Wish is missing | |
 | 409 | `wish_not_open` | The requested action requires an open wish | |
 | 422 | `wish_entry_invalid` | Wish content is invalid or its recipe is missing | `recipe_id` (when missing) |
+
+## Household activity
+
+| HTTP | Code | When |
+|---|---|---|
+| 422 | `activity_cursor_invalid` | Cursor is malformed |
+| 422 | `activity_date_range_invalid` | Household date range is reversed or out of range |

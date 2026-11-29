@@ -12,7 +12,7 @@ from sqlalchemy import case, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from stock_manager.api import media
+from stock_manager.api import activity, media
 from stock_manager.api.photo_services import delete_recipe_photos, move_orphaned_step_photos
 from stock_manager.api.category_services import RECIPE_USAGE_NEVER
 from stock_manager.api.equipment_services import (
@@ -27,6 +27,7 @@ from stock_manager.api.models import (
     Item,
     Meal,
     MealEntry,
+    MealEntryVote,
     MealWish,
     Recipe,
     RecipeFavorite,
@@ -320,7 +321,8 @@ def is_user_editable(recipe: Recipe) -> bool:
     return recipe.source_type in ("user", "ai_saved")
 
 
-def create_recipe(db: Session, data: RecipeCreate, source_type: str = "user") -> Recipe:
+@activity.audited()
+def create_recipe(db: Session, data: RecipeCreate, source_type: str = "user", *, member=None, operation_id=None) -> Recipe:
     """Create a new recipe (user-created or AI-saved)."""
     recipe = Recipe(
         source_type=source_type,
@@ -365,7 +367,8 @@ def create_recipe(db: Session, data: RecipeCreate, source_type: str = "user") ->
 
 
 @media.file_transaction()
-def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate) -> Optional[Recipe]:
+@activity.audited()
+def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=None, operation_id=None) -> Optional[Recipe]:
     """Update an editable recipe and mark edited AI drafts as user recipes."""
     recipe = db.query(Recipe).filter(Recipe.id == recipe_id).with_for_update().first()
     if recipe is None:
@@ -378,7 +381,9 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate) -> Optional[R
         setattr(recipe, key, value)
 
     if data.ingredients is not None:
-        db.query(RecipeIngredient).filter(RecipeIngredient.recipe_id == recipe_id).delete()
+        previous = db.query(RecipeIngredient).filter(RecipeIngredient.recipe_id == recipe_id)
+        activity.note_deleted(db, previous.all())
+        previous.delete()
         for ing in data.ingredients:
             normalized = _normalize_name(ing.ingredient_name)
             db.add(RecipeIngredient(
@@ -394,7 +399,9 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate) -> Optional[R
 
     if data.steps is not None:
         move_orphaned_step_photos(db, recipe_id, {step.step_number for step in data.steps})
-        db.query(RecipeStep).filter(RecipeStep.recipe_id == recipe_id).delete()
+        previous = db.query(RecipeStep).filter(RecipeStep.recipe_id == recipe_id)
+        activity.note_deleted(db, previous.all())
+        previous.delete()
         for step in data.steps:
             db.add(RecipeStep(
                 recipe_id=recipe.id,
@@ -420,20 +427,30 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate) -> Optional[R
 def release_recipe_references(db: Session, recipe_ids: list[int]) -> None:
     """Release meal entries and wishes before either recipe deletion path."""
     planned_meals = select(Meal.id).where(Meal.status == "planned")
-    db.execute(delete(MealEntry).where(
-        MealEntry.recipe_id.in_(recipe_ids), MealEntry.meal_id.in_(planned_meals),
-    ))
+    planned_entries = (MealEntry.recipe_id.in_(recipe_ids), MealEntry.meal_id.in_(planned_meals))
+    if activity.active(db):
+        entry_ids = select(MealEntry.id).where(*planned_entries)
+        activity.note_deleted(db, db.scalars(select(MealEntryVote).where(MealEntryVote.entry_id.in_(entry_ids))))
+        activity.note_deleted(db, db.scalars(select(MealEntry).where(*planned_entries)))
+    db.execute(delete(MealEntry).where(*planned_entries))
     for model in (MealEntry, MealWish):
         title = select(func.substr(Recipe.title, 1, 100)).where(
             Recipe.id == model.recipe_id,
         ).scalar_subquery()
+        if activity.active(db):
+            for row, recipe_title in db.execute(
+                select(model, Recipe.title).join(Recipe, model.recipe_id == Recipe.id)
+                .where(model.recipe_id.in_(recipe_ids)),
+            ):
+                activity.note_bulk_change(db, [row], {"recipe_id": None, "text": recipe_title[:100]})
         db.execute(update(model).where(model.recipe_id.in_(recipe_ids)).ordered_values(
             (model.text, title), (model.recipe_id, None),
         ).execution_options(synchronize_session=False))
 
 
 @media.file_transaction()
-def delete_recipe(db: Session, recipe_id: int) -> bool:
+@activity.audited()
+def delete_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None) -> bool:
     """Delete a user-created recipe."""
     recipe = db.query(Recipe).filter(Recipe.id == recipe_id).with_for_update().first()
     if recipe is None:
@@ -446,12 +463,13 @@ def delete_recipe(db: Session, recipe_id: int) -> bool:
     release_recipe_references(db, [recipe_id])
     delete_recipe_equipment(db, [recipe_id])
     hashes = delete_recipe_photos(db, [recipe_id])
-    db.query(RecipeFavorite).filter(RecipeFavorite.recipe_id == recipe_id).delete(
-        synchronize_session=False
-    )
-    db.query(RecipeUsageHistory).filter(
-        RecipeUsageHistory.recipe_id == recipe_id
-    ).delete(synchronize_session=False)
+    favorites = db.query(RecipeFavorite).filter(RecipeFavorite.recipe_id == recipe_id)
+    activity.note_deleted(db, favorites.all())
+    favorites.delete(synchronize_session=False)
+    history = db.query(RecipeUsageHistory).filter(RecipeUsageHistory.recipe_id == recipe_id)
+    activity.note_deleted(db, history.all())
+    history.delete(synchronize_session=False)
+    activity.note_bulk_change(db, recipe.forks, {"base_recipe_id": None})
     db.delete(recipe)
     db.commit()
     for photo_hash in hashes:
@@ -460,7 +478,8 @@ def delete_recipe(db: Session, recipe_id: int) -> bool:
 
 
 @media.file_transaction()
-def fork_recipe(db: Session, recipe_id: int) -> Optional[Recipe]:
+@activity.audited(recipe="recipe.fork")
+def fork_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None) -> Optional[Recipe]:
     """Fork a recipe into a user-editable copy."""
     original = db.query(Recipe).filter(Recipe.id == recipe_id).with_for_update().first()
     if original is None:
@@ -529,7 +548,8 @@ def fork_recipe(db: Session, recipe_id: int) -> Optional[Recipe]:
 # ─── Favorites ────────────────────────────────────────────────────
 
 
-def add_favorite(db: Session, recipe_id: int) -> RecipeFavorite | None:
+@activity.audited()
+def add_favorite(db: Session, recipe_id: int, *, member=None, operation_id=None) -> RecipeFavorite | None:
     """Return the favorite, creating it and its history entry when needed."""
     if db.get(Recipe, recipe_id) is None:
         return None
@@ -552,7 +572,8 @@ def add_favorite(db: Session, recipe_id: int) -> RecipeFavorite | None:
     return favorite
 
 
-def remove_favorite(db: Session, recipe_id: int) -> bool:
+@activity.audited()
+def remove_favorite(db: Session, recipe_id: int, *, member=None, operation_id=None) -> bool:
     """Remove a recipe from favorites."""
     fav = db.query(RecipeFavorite).filter(
         RecipeFavorite.recipe_id == recipe_id
@@ -904,7 +925,8 @@ def _restock_recipe_ingredient(db: Session, ingredient: RecipeIngredient) -> Res
     return entry
 
 
-def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool = False) -> dict | None:
+@activity.audited()
+def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool = False, member=None, operation_id=None) -> dict | None:
     """Queue missing required ingredients using the recommendation match rules."""
     from stock_manager.api.category_services import query_recipe_candidate_items
 
@@ -1188,6 +1210,7 @@ def _cook_line(db: Session, entry: dict, *, add_depleted_to_restock: bool) -> tu
     }, None
 
 
+@activity.audited()
 def cook_recipe_and_consume(
     db: Session,
     recipe_id: int,
@@ -1196,6 +1219,7 @@ def cook_recipe_and_consume(
     *,
     add_depleted_to_restock: bool = False,
     meal_id: int | None = None,
+    member=None, operation_id=None,
 ) -> Optional[dict]:
     """Record a cook and its successful deductions in a single transaction."""
     entries = {}
@@ -1238,6 +1262,10 @@ def cook_recipe_and_consume(
         db.flush()
         if meal_context is not None:
             finish_meal_if_cooked(db, *meal_context)
+        activity.note(
+            db, "recipe", recipe_id, before={}, after={}, action="recipe.cook",
+            extra={"usage_history_id": history.id, "consumed_lines": lines, "notes": notes, "meal_id": meal_id},
+        )
         result = {
             "recipe_id": recipe_id,
             "usage_history_id": history.id,

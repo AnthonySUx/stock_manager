@@ -10,9 +10,11 @@ from pydantic import ValidationError, WithJsonSchema
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from stock_manager.api import activity
 from stock_manager.api import media
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
+from stock_manager.api.members import ActivityActor
 from stock_manager.api.models import RecipePhoto, RecipeUsageHistory
 from stock_manager.api.photo_schemas import (
     CookHistoryEntry, CoverUpdate, PhotoUpdate, RecipeCover, RecipePhotoResponse, RecipePhotosResponse,
@@ -70,7 +72,9 @@ def list_photos(recipe_id: int, db: Session = Depends(get_session)):
     }}}}},
 )
 @media.file_transaction()
+@activity.audited()
 def add_photo(
+    actor: ActivityActor,
     recipe_id: int, upload: PhotoUpload = Depends(read_photo_upload), db: Session = Depends(get_session),
 ):
     get_photo_recipe(db, recipe_id, lock=True)
@@ -104,7 +108,8 @@ def add_photo(
 
 @router.patch("/recipes/{recipe_id}/photos/{photo_id}", response_model=RecipePhotoResponse)
 @media.file_transaction()
-def patch_photo(recipe_id: int, photo_id: int, data: PhotoPatchBody, db: Session = Depends(get_session)):
+@activity.audited()
+def patch_photo(actor: ActivityActor, recipe_id: int, photo_id: int, data: PhotoPatchBody, db: Session = Depends(get_session)):
     get_photo_recipe(db, recipe_id, lock=True)
     media.require_media()
     photo = _get_photo(db, recipe_id, photo_id)
@@ -140,7 +145,8 @@ def patch_photo(recipe_id: int, photo_id: int, data: PhotoPatchBody, db: Session
 
 @router.delete("/recipes/{recipe_id}/photos/{photo_id}", status_code=204)
 @media.file_transaction()
-def delete_photo(recipe_id: int, photo_id: int, db: Session = Depends(get_session)):
+@activity.audited()
+def delete_photo(actor: ActivityActor, recipe_id: int, photo_id: int, db: Session = Depends(get_session)):
     get_photo_recipe(db, recipe_id, lock=True)
     media.require_media()
     photo = _get_photo(db, recipe_id, photo_id)
@@ -153,14 +159,17 @@ def delete_photo(recipe_id: int, photo_id: int, db: Session = Depends(get_sessio
 
 
 def _clear_cover(db: Session, recipe_id: int) -> None:
-    db.execute(update(RecipePhoto).where(
-        RecipePhoto.recipe_id == recipe_id, RecipePhoto.is_cover.is_(True),
-    ).values(is_cover=False))
+    selected = (RecipePhoto.recipe_id == recipe_id, RecipePhoto.is_cover.is_(True))
+    activity.note_bulk_change(
+        db, db.scalars(select(RecipePhoto).where(*selected)), {"is_cover": False},
+    )
+    db.execute(update(RecipePhoto).where(*selected).values(is_cover=False))
 
 
 @router.put("/recipes/{recipe_id}/cover", response_model=RecipeCover)
 @media.file_transaction()
-def set_cover(recipe_id: int, data: CoverUpdate, db: Session = Depends(get_session)):
+@activity.audited(recipe_photo="recipe_photo.cover")
+def set_cover(actor: ActivityActor, recipe_id: int, data: CoverUpdate, db: Session = Depends(get_session)):
     get_photo_recipe(db, recipe_id, lock=True)
     media.require_media()
     photo = db.scalar(select(RecipePhoto).where(
@@ -177,7 +186,8 @@ def set_cover(recipe_id: int, data: CoverUpdate, db: Session = Depends(get_sessi
 
 @router.delete("/recipes/{recipe_id}/cover", response_model=RecipeCover)
 @media.file_transaction()
-def clear_cover(recipe_id: int, db: Session = Depends(get_session)):
+@activity.audited(recipe_photo="recipe_photo.cover")
+def clear_cover(actor: ActivityActor, recipe_id: int, db: Session = Depends(get_session)):
     get_photo_recipe(db, recipe_id, lock=True)
     media.require_media()
     _clear_cover(db, recipe_id)
@@ -225,6 +235,7 @@ def cook_history(
             grouped.setdefault(photo.usage_history_id, []).append(photo_response(photo))
     return [
         CookHistoryEntry(id=r.id, created_at=r.created_at, notes=_cook_notes(r.metadata_json),
+                         cooked_by_member_id=r.cooked_by_member_id, cooked_by=r.cooked_by,
                          photos=grouped.get(r.id, []))
         for r in records
     ]

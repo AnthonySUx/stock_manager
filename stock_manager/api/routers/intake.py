@@ -11,6 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import ai_client
 from stock_manager.api.rate_limit import require_ai_quota
+from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
 from stock_manager.api.intake_schemas import (
     MAX_IMAGES,
@@ -145,5 +146,5 @@ async def parse(
 
 
 @router.post("/confirm", response_model=ConfirmResponse, status_code=201)
-async def confirm(payload: ConfirmRequest, db: Session = Depends(get_session)):
-    return await run_in_threadpool(confirm_intake, db, payload)
+async def confirm(payload: ConfirmRequest, actor: ActivityActor, db: Session = Depends(get_session)):
+    return await run_in_threadpool(confirm_intake, db, payload, member=actor.member, operation_id=actor.operation_id)

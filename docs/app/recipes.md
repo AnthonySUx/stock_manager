@@ -20,6 +20,10 @@ Users can:
 - Delete personal and AI-saved recipes. This removes their favorites and cooking history.
   Forks remain available.
 
+Recipe and recipe photo responses include `created_by_member_id` and
+`created_by`. The cook response and cook history include `cooked_by_member_id`
+and `cooked_by`. See [household activity](family.md#activity-log).
+
 ### Step timers
 
 Recipe detail, create, update, and fork responses include a `timers` array on

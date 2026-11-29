@@ -91,3 +91,31 @@ three values. Votes from archived members still count. Closing a wish or meal
 keeps its votes readable. Deleting a meal or entry removes the affected entry
 votes. Deleting a recipe turns a linked wish into a text wish with its title,
 truncated to 100 characters.
+
+## Activity log
+
+`GET /api/activity` lists household changes newest first. The response has
+`items` and a nullable `next_cursor`. Send that cursor with the same filters
+to get the next page. `limit` defaults to 50 and accepts 1–100. Filter by
+`from` and `to` in household dates, or by `member_id`, `entity_type`,
+`entity_id`, `action`, and `operation_id`.
+
+Each entry includes its acting member and a UTC timestamp. Rows from the
+same request share an operation ID, including a cook and each stock
+deduction. Updates show changed fields as pairs of old and new values.
+Member references use IDs and responses show the current member profile,
+including its archive flag. Free-text notes are shortened to 200 characters.
+Photos are represented by ID and hash. PINs, tokens, and AI input and output
+are excluded.
+
+Stock, restock items, recipes, and recipe photos expose
+`created_by_member_id` and `created_by`. Cook responses and history expose
+`cooked_by_member_id` and `cooked_by`. The objects show the member's current
+name, color, and archive flag. Existing records and writes without a member
+header have null attribution.
+
+Activity is household information. The shared API token does not verify
+which member supplied `X-Member-Id`, so the log is not a tamper-proof audit
+trail. Reads, previews, unsaved AI requests, PIN checks, automatic
+stock status refreshes, recommendations, and built-in HowToCook imports
+are excluded. Activity has no automatic retention limit.

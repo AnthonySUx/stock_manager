@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from stock_manager.api import activity
 from stock_manager.api import media
 from stock_manager.api.errors import APIError
 from stock_manager.api.models import Recipe, RecipePhoto, RecipeStep
@@ -34,6 +35,7 @@ def photo_response(photo: RecipePhoto) -> RecipePhotoResponse:
     image_url = f"/api/photos/{photo.id}/image"
     return RecipePhotoResponse(
         id=photo.id,
+        created_by_member_id=photo.created_by_member_id, created_by=photo.created_by,
         recipe_id=photo.recipe_id,
         origin=photo.origin,
         group=photo_group(photo.step_number, photo.usage_history_id),
@@ -145,6 +147,8 @@ def move_orphaned_step_photos(db: Session, recipe_id: int, step_numbers: set[int
 
 def delete_recipe_photos(db: Session, recipe_ids: list[int]) -> set[str]:
     match = RecipePhoto.recipe_id.in_(recipe_ids)
+    if activity.active(db):
+        activity.note_deleted(db, db.scalars(select(RecipePhoto).where(match)))
     hashes = set(db.scalars(select(RecipePhoto.sha256).where(match)))
     db.execute(delete(RecipePhoto).where(match))
     return hashes

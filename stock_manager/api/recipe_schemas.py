@@ -7,7 +7,7 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, field_va
 from stock_manager.api.equipment import EquipmentCode, catalog_order, validate_equipment_codes
 
 from stock_manager.api.photo_schemas import RecipeCover
-from stock_manager.api.schemas import ItemStatus, PositiveStockQuantity, RestockItemResponse
+from stock_manager.api.schemas import ItemOwnerMember, ItemStatus, PositiveStockQuantity, RestockItemResponse
 
 # Dish categories = HowToCook `dishes/<dir>` names (template excluded), so user
 # recipes and imported ones share one vocabulary (#46).
@@ -127,6 +127,8 @@ class RecipeUpdate(BaseModel):
 
 
 class RecipeResponse(RecipeCover):
+    created_by_member_id: int | None = None
+    created_by: ItemOwnerMember | None = None
     id: int
     source_type: str
     source_name: str
@@ -155,6 +157,8 @@ class RecipeResponse(RecipeCover):
 
 
 class RecipeSummary(RecipeCover):
+    created_by_member_id: int | None = None
+    created_by: ItemOwnerMember | None = None
     id: int
     source_type: str
     source_name: str
@@ -294,6 +298,8 @@ class CookLine(BaseModel):
 
 
 class CookRecipeResponse(BaseModel):
+    cooked_by_member_id: int | None = None
+    cooked_by: ItemOwnerMember | None = None
     """Response after cooking a recipe and consuming inventory."""
     usage_history_id: int
     message: str

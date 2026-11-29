@@ -5,7 +5,8 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from stock_manager.api import media, schemas
+from stock_manager.api import activity, media, schemas
+from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
@@ -105,6 +106,7 @@ def get_restock_endpoint(
 @router.post("", response_model=schemas.RestockItemResponse, status_code=201)
 def add_restock(
     payload: schemas.RestockItemCreate,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     """Add a new item to the restock list."""
@@ -113,13 +115,14 @@ def add_restock(
     if source is not None and "label" not in payload.model_fields_set:
         item_data["label"] = source.label
     item_data["status"] = "pending"
-    return restock_response(db, create_restock_item(db, item_data))
+    return restock_response(db, create_restock_item(db, item_data, member=actor.member, operation_id=actor.operation_id))
 
 
 @router.patch("/{item_id}", response_model=schemas.RestockItemResponse)
 def edit_restock(
     item_id: int,
     payload: schemas.RestockItemUpdate,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     """Update one or more fields of a restock item."""
@@ -129,12 +132,12 @@ def edit_restock(
         raise APIError(400, "no_fields_to_update", "No fields to update")
 
     _validate_references(db, item_data.get("category_id"))
-    return _update_restock(db, item_id, item_data)
+    return _update_restock(db, item_id, item_data, actor)
 
 
-def _update_restock(db: Session, item_id: int, item_data: dict):
+def _update_restock(db: Session, item_id: int, item_data: dict, actor: activity.Actor):
     try:
-        result = update_restock_item(db, item_id, item_data)
+        result = update_restock_item(db, item_id, item_data, member=actor.member, operation_id=actor.operation_id)
     except RestockAlreadyDoneError:
         raise APIError(409, "restock_already_done", RESTOCK_ALREADY_DONE_DETAIL)
     if result is None:
@@ -143,13 +146,13 @@ def _update_restock(db: Session, item_id: int, item_data: dict):
 
 
 @router.post("/{item_id}/needed-now", response_model=schemas.RestockItemResponse)
-def mark_needed_now(item_id: int, db: Session = Depends(get_session)):
-    return _update_restock(db, item_id, {"needed_now": True})
+def mark_needed_now(item_id: int, actor: ActivityActor, db: Session = Depends(get_session)):
+    return _update_restock(db, item_id, {"needed_now": True}, actor)
 
 
 @router.post("/{item_id}/not-needed-now", response_model=schemas.RestockItemResponse)
-def clear_needed_now(item_id: int, db: Session = Depends(get_session)):
-    return _update_restock(db, item_id, {"needed_now": False})
+def clear_needed_now(item_id: int, actor: ActivityActor, db: Session = Depends(get_session)):
+    return _update_restock(db, item_id, {"needed_now": False}, actor)
 
 
 def _pending_restock(db: Session, item_id: int):
@@ -171,6 +174,7 @@ def stock_draft(item_id: int, db: Session = Depends(get_session)):
 def done_restock(
     item_id: int,
     payload: schemas.RestockDoneRequest,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     """Stock the reviewed quantity and keep or drop any shortfall."""
@@ -222,6 +226,7 @@ def done_restock(
     try:
         stock = complete_restock_purchase(
             db, item, purchased_qty, stock_data, drop_remaining=drop_remaining,
+            member=actor.member, operation_id=actor.operation_id,
         )
     except RestockAlreadyDoneError:
         raise APIError(409, "restock_already_done", RESTOCK_ALREADY_DONE_DETAIL)
@@ -235,9 +240,9 @@ def done_restock(
     )
 
 
-def _set_shopping_checked(db: Session, item_id: int, checked: bool):
+def _set_shopping_checked(db: Session, item_id: int, checked: bool, actor: activity.Actor):
     try:
-        item = set_restock_shopping_checked(db, item_id, checked)
+        item = set_restock_shopping_checked(db, item_id, checked, member=actor.member, operation_id=actor.operation_id)
     except RestockAlreadyDoneError:
         raise APIError(409, "restock_already_done", RESTOCK_ALREADY_DONE_DETAIL)
     if item is None:
@@ -246,30 +251,32 @@ def _set_shopping_checked(db: Session, item_id: int, checked: bool):
 
 
 @router.post("/{item_id}/shopping-check", response_model=schemas.RestockItemResponse)
-def shopping_check(item_id: int, db: Session = Depends(get_session)):
+def shopping_check(item_id: int, actor: ActivityActor, db: Session = Depends(get_session)):
     """Mark a pending item as in the cart. It stays pending and nothing is stocked."""
-    return _set_shopping_checked(db, item_id, True)
+    return _set_shopping_checked(db, item_id, True, actor)
 
 
 @router.post("/{item_id}/shopping-uncheck", response_model=schemas.RestockItemResponse)
-def shopping_uncheck(item_id: int, db: Session = Depends(get_session)):
+def shopping_uncheck(item_id: int, actor: ActivityActor, db: Session = Depends(get_session)):
     """Put a checked pending item back on the shopping list."""
-    return _set_shopping_checked(db, item_id, False)
+    return _set_shopping_checked(db, item_id, False, actor)
 
 
 @router.delete("/{item_id}", response_model=schemas.MessageResponse)
 def delete_restock_endpoint(
     item_id: int,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     """Delete a restock item."""
-    if not delete_restock_item(db, item_id):
+    if not delete_restock_item(db, item_id, member=actor.member, operation_id=actor.operation_id):
         raise APIError(404, "restock_not_found", "Restock item not found")
     return {"message": "Restock item deleted"}
 
 
 @router.post("/clean", response_model=schemas.MessageResponse)
 def clean_restock(
+    actor: ActivityActor,
     status: str = Query(default="done"),
     db: Session = Depends(get_session),
 ):
@@ -282,5 +289,5 @@ def clean_restock(
             400, "invalid_restock_clean_status",
             f"Cannot clean restock items with status '{status}'. Allowed: ['done']",
         )
-    count = delete_restock_items_by_status(db, status)
+    count = delete_restock_items_by_status(db, status, member=actor.member, operation_id=actor.operation_id)
     return {"message": f"{count} restock item(s) deleted"}

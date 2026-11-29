@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
-from stock_manager.api import ai_client, localization, receipt_lookup
+from stock_manager.api import activity, ai_client, localization, receipt_lookup
 from stock_manager.api.ai_output import dedupe_warnings, warning
 from stock_manager.api.category_services import get_categories_flat, get_category
 from stock_manager.api.errors import APIError
@@ -327,7 +327,8 @@ def after_confirm(db: Session, created: list[tuple[ConfirmItem, Item]]) -> None:
         learn_receipt_alias(db, key, reviewed.raw_name, reviewed.store_name, reviewed.specificity, stock)
 
 
-def confirm_intake(db: Session, request: ConfirmRequest) -> dict:
+@activity.audited()
+def confirm_intake(db: Session, request: ConfirmRequest, *, member=None, operation_id=None) -> dict:
     """Validate the entire draft, then persist it with one commit."""
     _check_unique_ids(request.items)
     created: list[tuple[ConfirmItem, Item]] = []

@@ -6,10 +6,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
+from stock_manager.api import activity
 from stock_manager.api import localization, wish_services as service
 from stock_manager.api.db import get_session
 from stock_manager.api.meal_schemas import VoteInput
-from stock_manager.api.members import optional_member, require_member
+from stock_manager.api.members import ActivityActor, require_member
 from stock_manager.api.models import HouseholdMember, MealWish, MealWishVote
 from stock_manager.api.wish_schemas import WishCreate, WishPlan, WishResponse, WishStatus
 
@@ -30,7 +31,8 @@ def list_wishes(db: DBSession, status: WishStatus = "open"):
 
 
 @router.post("", response_model=WishResponse, status_code=201)
-def create_wish(data: WishCreate, db: DBSession, member: ActingMember):
+@activity.audited()
+def create_wish(actor: ActivityActor, data: WishCreate, db: DBSession, member: ActingMember):
     wish = service.create_wish(db, data, member.id)
     wish_id = wish.id
     db.commit()
@@ -38,18 +40,20 @@ def create_wish(data: WishCreate, db: DBSession, member: ActingMember):
 
 
 @router.post("/{wish_id}/plan", response_model=WishResponse)
+@activity.audited()
 def plan_wish(
     wish_id: int, data: WishPlan, db: DBSession,
-    member: Annotated[HouseholdMember | None, Depends(optional_member)],
+    actor: ActivityActor,
 ):
     wish = service.get_wish(db, wish_id, for_update=True)
-    service.plan_wish(db, wish, data, member.id if member else None)
+    service.plan_wish(db, wish, data, activity.actor_member_id(actor.member))
     db.commit()
     return _response(service.get_wish(db, wish_id), localization.today(db))
 
 
 @router.post("/{wish_id}/dismiss", response_model=WishResponse)
-def dismiss_wish(wish_id: int, db: DBSession):
+@activity.audited()
+def dismiss_wish(actor: ActivityActor, wish_id: int, db: DBSession):
     wish = service.get_wish(db, wish_id, for_update=True)
     service.require_open(wish)
     wish.status = "dismissed"
@@ -58,7 +62,8 @@ def dismiss_wish(wish_id: int, db: DBSession):
 
 
 @router.put("/{wish_id}/vote", response_model=WishResponse)
-def put_vote(wish_id: int, data: VoteInput, db: DBSession, member: ActingMember):
+@activity.audited()
+def put_vote(actor: ActivityActor, wish_id: int, data: VoteInput, db: DBSession, member: ActingMember):
     service.require_open(service.get_wish(db, wish_id, for_update=True))
     service.change_vote(db, MealWishVote, {"wish_id": wish_id}, member.id, data.value)
     db.commit()
@@ -66,7 +71,8 @@ def put_vote(wish_id: int, data: VoteInput, db: DBSession, member: ActingMember)
 
 
 @router.delete("/{wish_id}/vote", status_code=204)
-def delete_vote(wish_id: int, db: DBSession, member: ActingMember) -> Response:
+@activity.audited()
+def delete_vote(actor: ActivityActor, wish_id: int, db: DBSession, member: ActingMember) -> Response:
     service.require_open(service.get_wish(db, wish_id, for_update=True))
     service.change_vote(db, MealWishVote, {"wish_id": wish_id}, member.id, None)
     db.commit()

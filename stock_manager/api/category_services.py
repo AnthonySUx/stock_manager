@@ -5,6 +5,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
+from stock_manager.api import activity
 from stock_manager.api.models import Category
 
 # ─── Constants ─────────────────────────────────────────────────────
@@ -223,7 +224,8 @@ def _has_children(db: Session, category_id: int) -> bool:
 
 # ─── CRUD ───────────────────────────────────────────────────────────
 
-def create_category(db: Session, data: dict) -> Category:
+@activity.audited()
+def create_category(db: Session, data: dict, *, member=None, operation_id=None) -> Category:
     """Create a new category. Validates hierarchy (max 2 levels)."""
     name = data.get("name", "").strip()
     if not name:
@@ -282,7 +284,8 @@ def _name_taken_under_parent(
     ).first() is not None
 
 
-def update_category(db: Session, category_id: int, data: dict) -> Optional[Category]:
+@activity.audited()
+def update_category(db: Session, category_id: int, data: dict, *, member=None, operation_id=None) -> Optional[Category]:
     """Update a category. System categories cannot change name or parent_id."""
     cat = get_category(db, category_id)
     if cat is None:
@@ -338,7 +341,8 @@ def update_category(db: Session, category_id: int, data: dict) -> Optional[Categ
     return cat
 
 
-def delete_category(db: Session, category_id: int) -> bool:
+@activity.audited()
+def delete_category(db: Session, category_id: int, *, member=None, operation_id=None) -> bool:
     """Delete a category if it is not system, has no children, and is not in use."""
     cat = get_category(db, category_id)
     if cat is None:

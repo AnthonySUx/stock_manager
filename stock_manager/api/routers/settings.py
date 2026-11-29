@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from stock_manager.api import schemas
+from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
 from stock_manager.api.equipment import catalog_order
 from stock_manager.api.equipment_services import EQUIPMENT_CONFIGURED_KEY
@@ -32,9 +33,10 @@ def read_settings(
 @router.patch("", response_model=schemas.SettingResponse)
 def patch_settings(
     payload: schemas.SettingUpdate,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     """Update one or more settings."""
     settings_data = payload.model_dump(exclude={"kitchen_equipment"}, exclude_none=True)
-    values = update_settings(db, settings_data, kitchen_equipment=payload.kitchen_equipment)
+    values = update_settings(db, settings_data, kitchen_equipment=payload.kitchen_equipment, member=actor.member, operation_id=actor.operation_id)
     return _settings_response(db, values)

@@ -321,6 +321,8 @@ def test_cook_history_returns_notes_without_media(photo_client, monkeypatch):
     assert response.status_code == 200
     assert response.json() == [{
         "id": record["usage_history_id"],
+        "cooked_by_member_id": None,
+        "cooked_by": None,
         "created_at": with_media[0]["created_at"],
         "notes": "Dinner",
         "photos": [],

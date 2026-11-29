@@ -1660,3 +1660,14 @@ def test_pruning_releases_wish_recipe_reference(importer, repo, db, monkeypatch)
     assert importer.import_howtocook(str(repo), url, prune_non_recipes=True)["pruned"] == 1
     session.refresh(wish)
     assert (wish.recipe_id, wish.text, wish.status) == (None, "Rice Tip", "open")
+
+
+def test_howtocook_import_and_prune_do_not_write_activity(importer, repo, db):
+    from stock_manager.api.models import ActivityLog
+
+    url, session = db
+    session.add(Recipe(title="Old Tip", source_type="howtocook", source_path="tips/old.md"))
+    session.commit()
+    result = importer.import_howtocook(str(repo), url, prune_non_recipes=True)
+    assert result["imported"] == 4 and result["pruned"] == 1
+    assert session.query(ActivityLog).count() == 0

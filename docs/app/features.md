@@ -55,6 +55,10 @@ entries and order each group by ID.
   `owner_member_id` for a member, `owner=none` for shared items, and `owner` for free text
   on items without a linked member.
 
+Stock and restock responses include `created_by_member_id` and `created_by`
+for the member who added the record, independently of its owner. See
+[household activity](family.md#activity-log).
+
 ### Product labels
 
 Keep the generic product type in `name` and put the printed brand, variant, or

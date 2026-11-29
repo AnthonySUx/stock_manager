@@ -5,12 +5,16 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from stock_manager.api.schemas import ItemOwnerMember
+
 
 CoverMode = Literal["chosen", "auto", "none"]
 
 
 class RecipePhotoResponse(BaseModel):
     id: int
+    created_by_member_id: int | None = None
+    created_by: ItemOwnerMember | None = None
     recipe_id: int
     origin: Literal["howtocook", "user"]
     group: Literal["gallery", "step", "cooked"]
@@ -58,6 +62,8 @@ class CoverUpdate(BaseModel):
 
 class CookHistoryEntry(BaseModel):
     id: int
+    cooked_by_member_id: int | None = None
+    cooked_by: ItemOwnerMember | None = None
     created_at: datetime
     notes: str | None
     photos: list[RecipePhotoResponse]

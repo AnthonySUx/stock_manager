@@ -5,6 +5,7 @@ from collections import defaultdict
 from sqlalchemy import delete, select, true
 from sqlalchemy.orm import Session, aliased
 
+from stock_manager.api import activity
 from stock_manager.api.equipment import catalog_order
 from stock_manager.api.models import HouseholdEquipment, Recipe, RecipeEquipment, Setting
 
@@ -75,6 +76,8 @@ def meets_equipment_requirements():
 
 
 def delete_recipe_equipment(db: Session, recipe_ids: list[int]) -> None:
+    if activity.active(db):
+        activity.note_deleted(db, db.scalars(select(RecipeEquipment).where(RecipeEquipment.recipe_id.in_(recipe_ids))))
     db.execute(delete(RecipeEquipment).where(RecipeEquipment.recipe_id.in_(recipe_ids)))
 
 

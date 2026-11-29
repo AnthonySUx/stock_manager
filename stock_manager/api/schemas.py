@@ -203,6 +203,8 @@ class ItemOwnerMember(BaseModel):
 
 class ItemResponse(BaseModel):
     id: int
+    created_by_member_id: int | None = None
+    created_by: ItemOwnerMember | None = None
     name: str
     label: ProductLabel = None
     category_id: int
@@ -302,6 +304,8 @@ class StockDraftResponse(BaseModel):
 
 class RestockItemResponse(BaseModel):
     id: int
+    created_by_member_id: int | None = None
+    created_by: ItemOwnerMember | None = None
     name: str
     label: ProductLabel = None
     category_id: Optional[int] = None
