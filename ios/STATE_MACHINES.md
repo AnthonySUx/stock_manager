@@ -7,17 +7,23 @@
 ## 数据来源
 
 - **唯一数据源：** `AppStore`（`@Observable`，`Store/AppStore.swift` 和 `Store+*.swift`）。页面只读它、只通过它的方法改数据。
-- **当前是演示数据：** 启动时从 `MockData` 生成，内存里保存，重启复原。
-- **后端读写正在接入：**
-  - `Networking/` 里已经有客户端（`APIClient`）、后端结构（`API.*`）、到 App 模型的转换（`RemoteMapper`）和连接状态（`ServerConnection`）；
-  - 设置 → 服务器连接可以测试连接、只读预览服务器上的数据；
-  - 还没有替换演示数据。
+- **两种数据来源**，由 `AppStore.server` 区分：
+  - `nil`：演示家庭，启动时从 `MockData` 生成，内存里保存，重启复原；
+  - 非 `nil`：家里的服务器（`Store+Server.swift`）。连接时拉成员、分类、库存、购物清单、菜谱摘要和设置，用 `RemoteMapper` 转成 App 模型放进同一个 `AppStore`，页面不用区分。
+- **服务器模式的加载：**
+  - `connectServer` → `reloadFromServer`：六个请求并发；`syncing` 期间启动页显示「正在连接」。
+  - 菜谱列表只有摘要，`loadRecipeDetailsInBackground` 在后台每批 6 个补齐食材和步骤；打开详情时 `loadRecipeDetail` 立即补齐这一道。`recipeDetailsLoaded` 记录已补齐的。
+  - 刷新：首页下拉、设置里「立即刷新」、回到前台且距上次超过一分钟。已补齐的菜谱详情保留。
+  - 已归档的成员不显示；当前成员被归档时回选人页。
+  - 内置菜品图只在演示模式用（`DishPhotos.bundledPhotosEnabled`）。
+- **服务器模式的写入（读取阶段）：** `commit` 只放行 `localOnlyWrites` 里只存在本机的操作，其余提示「这一步还在接入」并不保存。已接上的写入：收藏（先改界面，失败恢复）、添加第一个成员。
 
 ## App 壳层
 
 | 状态 | 取值 | 说明 |
 |---|---|---|
-| `AppStore.phase` (`AppPhase`) | `auth → familySetup → profilePicker → main` | 未登录 → 新家庭设置 → 选成员（可要 4 位进入密码）→ 主界面 |
+| `AppStore.phase` (`AppPhase`) | `auth → familySetup → profilePicker → main` | 未连接 → 新家庭设置（只有演示模式）→ 选成员（可要 4 位进入密码；服务器模式由 `verify-pin` 校验，错太多次显示等待时间）→ 主界面 |
+| 记住的成员 | UserDefaults `server.memberID` | 服务器模式下选过的成员，下次启动直接进；成员不在了就回选人页 |
 | `selectedTab` (`AppTab`) | 5 个 Tab | 每个 Tab 的导航路径单独存（`homePath` 等），切 Tab 不丢深度 |
 | `sheet` (`SheetRoute?`) | 同一时间最多一个弹窗 | 所有弹窗都从 `SheetHost` 出来 |
 | `toast` / `banner` | 有或无 | 操作结果 / 后台任务完成提醒，自动消失 |

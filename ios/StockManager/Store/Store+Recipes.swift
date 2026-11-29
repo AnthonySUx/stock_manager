@@ -216,6 +216,7 @@ extension AppStore {
     }
 
     func toggleFavorite(_ id: UUID) {
+        if isServerMode { Task { @MainActor in toggleFavoriteOnServer(id) }; return }
         guard let i = recipes.firstIndex(where: { $0.id == id }) else { return }
         recipes[i].favorite.toggle()
     }

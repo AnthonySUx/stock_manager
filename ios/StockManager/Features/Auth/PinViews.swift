@@ -5,7 +5,10 @@ struct PinPad: View {
     let title: String
     var subtitle: String? = nil
     var member: Member? = nil
-    let onComplete: (String) -> Bool
+    /// 输错时的提示；不传就是「密码不对，再试一次」（服务器锁定时传等待时间）
+    var failureText: String? = nil
+    /// 连服务器时要等校验结果，所以是 async
+    let onComplete: (String) async -> Bool
 
     @State private var digits = ""
     @State private var shake: CGFloat = 0
@@ -18,7 +21,7 @@ struct PinPad: View {
             }
             VStack(spacing: 6) {
                 Text(title).font(.title(.title3)).foregroundStyle(Tone.ink)
-                Text(wrong ? "密码不对，再试一次" : (subtitle ?? " "))
+                Text(wrong ? (failureText ?? "密码不对，再试一次") : (subtitle ?? " "))
                     .font(.footnote).foregroundStyle(wrong ? Tone.expired : Tone.inkSoft)
                     .contentTransition(.opacity)
             }
@@ -69,8 +72,9 @@ struct PinPad: View {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         guard digits.count == 4 else { return }
         let entered = digits
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-            if onComplete(entered) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            if await onComplete(entered) {
                 digits = ""
             } else {
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
@@ -99,11 +103,22 @@ struct PinEntrySheet: View {
     @Environment(\.dismiss) private var dismiss
     let member: Member
     let onSuccess: () -> Void
+    @State private var failure: String?
 
     var body: some View {
         NavigationStack {
-            PinPad(title: "\(member.name) 的进入密码", subtitle: "输入 4 位数字", member: member) { pin in
-                guard store.checkPin(member.id, pin) else { return false }
+            PinPad(title: "\(member.name) 的进入密码", subtitle: "输入 4 位数字", member: member, failureText: failure) { pin in
+                if store.isServerMode {
+                    // 服务器校验：对了 204，错了 pin_incorrect，错太多次 pin_locked
+                    do {
+                        guard try await store.verifyServerPin(member.id, pin) else { failure = nil; return false }
+                    } catch {
+                        failure = error.localizedDescription
+                        return false
+                    }
+                } else {
+                    guard store.checkPin(member.id, pin) else { return false }
+                }
                 dismiss()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { onSuccess() }
                 return true

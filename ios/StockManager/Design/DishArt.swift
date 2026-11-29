@@ -28,7 +28,11 @@ enum DishPhotos {
         "法式吐司": "dish_tusi",
     ]
 
+    /// 内置菜品图只给演示家庭用；连服务器时关掉，免得把别人的照片当成自家菜的封面
+    nonisolated(unsafe) static var bundledPhotosEnabled = true
+
     static func asset(for name: String) -> String? {
+        guard bundledPhotosEnabled else { return nil }
         if let a = map[name], UIImage(named: a) != nil { return a }
         // 复刻版本「XX（我的版本）」沿用原菜的照片
         if let base = name.components(separatedBy: "（").first, base != name, let a = map[base], UIImage(named: a) != nil { return a }

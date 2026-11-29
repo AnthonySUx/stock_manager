@@ -3,7 +3,7 @@ import Observation
 import Security
 
 // 服务器连接：地址存 UserDefaults，家庭令牌存 Keychain（仅本机、首次解锁后可读），界面上不回显令牌。
-// 这一步只做「连得上、看得懂」：测试连接 + 只读预览后端数据能否映射到App模型。
+// 这一步只做「连得上、看得懂」：测试连接 + 只读预览后端数据能否映射到App 模型。
 // 不替换演示数据，也不往后端写任何东西。
 
 struct KeychainToken {
@@ -39,7 +39,7 @@ struct KeychainToken {
     func remove() { SecItemDelete(base as CFDictionary) }
 }
 
-/// 只读预览的结果：后端有多少数据、映射成App模型后是什么样、哪些地方对不上
+/// 只读预览的结果：后端有多少数据、映射成App 模型后是什么样、哪些地方对不上
 struct RemotePreview: Hashable {
     var items = 0, expired = 0, expiringSoon = 0
     var restockPending = 0, restockChecked = 0
@@ -72,6 +72,18 @@ final class ServerConnection {
 
     var urlText: String = UserDefaults.standard.string(forKey: ServerConnection.urlKey) ?? ""
     var hasSavedToken: Bool { keychain.read()?.isEmpty == false }
+
+    /// 已保存的地址 + 令牌（启动时自动连接用）
+    static func savedClient() -> APIClient? {
+        guard let text = UserDefaults.standard.string(forKey: urlKey), let url = APIClient.normalizedURL(text),
+              let token = KeychainToken().read(), !token.isEmpty else { return nil }
+        return APIClient(baseURL: url, token: token)
+    }
+
+    static func clearSaved() {
+        KeychainToken().remove()
+        UserDefaults.standard.removeObject(forKey: urlKey)
+    }
 
     var client: APIClient? {
         guard let url = APIClient.normalizedURL(urlText), let token = keychain.read(), !token.isEmpty else { return nil }

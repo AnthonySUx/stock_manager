@@ -1,9 +1,9 @@
 import Foundation
 
-// 后端结构 ↔ App模型。只做纯转换，不读写 AppStore，方便以后单独测。
+// 后端结构 ↔ App 模型。只做纯转换，不读写 AppStore，方便以后单独测。
 //
 // 几个口径（详见 docs/后端对接准备.md）：
-//   · id：后端是 Int，App是 UUID。用 RemoteID 做确定性转换（同一个后端 id 永远得到同一个 UUID），
+//   · id：后端是 Int，App 是 UUID。用 RemoteID 做确定性转换（同一个后端 id 永远得到同一个 UUID），
 //     不需要额外存映射表，也能从 UUID 反查回 Int。
 //   · 成员：后端没有成员表，库存的 owner 是自由文本。按成员名字对上；"全家"/"家庭"/空 → 全家共用。
 //   · 日期：后端 "YYYY-MM-DD" / "infinite"（不过期 → expiry = nil）。
@@ -12,7 +12,7 @@ import Foundation
 // MARK: - ID
 
 enum RemoteID {
-    enum Kind: UInt16 { case item = 1, restock, recipe, category, ingredient, step, tool }
+    enum Kind: UInt16 { case item = 1, restock, recipe, category, ingredient, step, tool, member }
 
     /// 5A0B1E00-KKKK-SSSS-0000-IIIIIIIIIIII：K=类型，S=子序号（食材/步骤的下标），I=后端 id
     static func uuid(_ kind: Kind, _ id: Int, sub: Int = 0) -> UUID {
@@ -70,7 +70,7 @@ enum RecipeCategoryCode {
         guard let code else { return "未分类" }
         return titles.first { $0.code == code }?.title ?? code
     }
-    /// 中文 → 编码。App原有的「家常菜 / 川菜 / 烤箱菜」后端没有，返回 nil，保存前要让人选
+    /// 中文 → 编码。App 原有的「家常菜 / 川菜 / 烤箱菜」后端没有，返回 nil，保存前要让人选
     static func code(_ title: String) -> String? {
         titles.first { $0.title == title || $0.code == title }?.code
     }
@@ -88,7 +88,7 @@ enum EquipmentCatalog {
         ("kitchen_scale", ["电子秤", "厨房秤"]),
     ]
     static func name(_ code: String) -> String { terms.first { $0.code == code }?.names.first ?? code }
-    /// App厨具名 → 后端编码；炒锅、平底锅这类基础锅具后端不记录，返回 nil
+    /// App 厨具名 → 后端编码；炒锅、平底锅这类基础锅具后端不记录，返回 nil
     static func code(forName name: String) -> String? {
         terms.first { $0.names.contains { name.contains($0) } }?.code
     }
@@ -115,7 +115,7 @@ struct RemoteMapper {
     }
 
     /// 后端两级分类树 → App CategoryGroup / Subcategory。
-    /// 后端允许库存直接挂在大类上（如「食品」），App库存只挂小类：所以每个大类都多带一个「未细分」小类，
+    /// 后端允许库存直接挂在大类上（如「食品」），App 库存只挂小类：所以每个大类都多带一个「未细分」小类，
     /// 它的 id 就是大类自己的 id，挂在大类上的库存会落到这里。
     func categories(_ tree: [API.Category]) -> [CategoryGroup] {
         tree.sorted { $0.sortOrder < $1.sortOrder }.map { top in
@@ -130,7 +130,7 @@ struct RemoteMapper {
 
     func item(_ i: API.Item) -> InventoryItem {
         let opened = APIDate.date(i.openedDate)
-        // App用「开封后 N 天」：由开封日和开封后到期日反推
+        // App 用「开封后 N 天」：由开封日和开封后到期日反推
         let daysAfterOpen: Int? = {
             guard let o = opened, let e = APIDate.date(i.openedExpirationDate) else { return nil }
             return Calendar.current.dateComponents([.day], from: o, to: e).day
@@ -145,7 +145,8 @@ struct RemoteMapper {
             openedAt: opened,
             daysAfterOpen: daysAfterOpen,
             location: i.location,
-            ownerID: memberID(forOwner: i.owner),
+            // #140：先看成员 id，再按名字对；都对不上 = 全家共用
+            ownerID: i.ownerMemberId.map { RemoteID.uuid(.member, $0) } ?? memberID(forOwner: i.owner),
             createdAt: APIDate.timestamp(i.createdAt) ?? APIDate.date(i.purchaseDate) ?? .now,
             createdBy: actingMemberID,
             updatedAt: APIDate.timestamp(i.updatedAt),
@@ -214,7 +215,21 @@ struct RemoteMapper {
                steps: [], favorite: r.isFavorite, createdAt: APIDate.timestamp(r.createdAt) ?? .now, fromAIDraft: r.sourceType == "ai_saved")
     }
 
-    /// 后端厨具编码 → App厨具
+    /// 后端成员 → App 成员。PIN 本身从不下发，只知道有没有设；校验走服务器
+    static func member(_ m: API.Member) -> Member {
+        Member(id: RemoteID.uuid(.member, m.id), name: m.name, emoji: "", colorHex: colorHex(m.color) ?? 0x7A7067,
+               email: "", pin: m.hasPin ? Member.serverPin : nil)
+    }
+
+    static func colorHex(_ s: String) -> UInt32? {
+        let hex = s.hasPrefix("#") ? String(s.dropFirst()) : s
+        guard hex.count == 6 else { return nil }
+        return UInt32(hex, radix: 16)
+    }
+
+    static func colorString(_ hex: UInt32) -> String { String(format: "#%06X", hex) }
+
+    /// 后端厨具编码 → App 的厨具
     func cookware(_ codes: [String]) -> [Cookware] {
         codes.enumerated().map { Cookware(id: RemoteID.uuid(.tool, 0, sub: $0.offset), name: EquipmentCatalog.name($0.element), addedBy: actingMemberID) }
     }
@@ -305,7 +320,7 @@ extension RemoteMapper {
         )
     }
 
-    /// App厨具 → 后端设置里的 kitchen_equipment 编码（去重、丢掉后端不记录的基础锅具）
+    /// App 厨具 → 后端设置里的 kitchen_equipment 编码（去重、丢掉后端不记录的基础锅具）
     func equipmentCodes(_ cookware: [Cookware]) -> [String] {
         var seen = Set<String>()
         return cookware.compactMap { EquipmentCatalog.code(forName: $0.name) }.filter { seen.insert($0).inserted }

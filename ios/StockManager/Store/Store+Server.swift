@@ -1,0 +1,229 @@
+import SwiftUI
+
+// 连家里的服务器时的数据来源。
+//
+// 这一步只读：成员、分类、库存、购物清单（补货）、菜谱、设置、厨具都从服务器加载，
+// 用 RemoteMapper 转成 App 模型放进 AppStore；页面不用改。
+// 写回服务器在下一步接入，在那之前 commit() 会拦下改服务器数据的操作（见 localOnlyWrites）。
+// 服务器上还没有的功能（今日菜单、表态、做饭进度、购物分类、存放位置管理）照常存在本机。
+
+extension AppStore {
+
+    /// 连服务器时照常放行的写操作：只改本机数据，服务器上没有对应的东西
+    static let localOnlyWrites: Set<String> = [
+        "加入今日菜单", "取消加入", "表态", "确认菜单", "驳回菜单", "撤回提议", "重新提议",
+        "这道做好了", "完成这顿饭", "做完了",
+        "新建分类", "移分类", "删除分类",
+        "购物计划优先", "家庭名称",
+    ]
+
+    var isServerMode: Bool { server != nil }
+
+    private static let memberKey = "server.memberID"
+
+    // MARK: 连接与恢复
+
+    /// 首次连接：拉全部数据，进入选成员页
+    @MainActor
+    func connectServer(_ client: APIClient) async throws {
+        server = client
+        DishPhotos.bundledPhotosEnabled = false
+        do {
+            try await reloadFromServer(client)
+        } catch {
+            server = nil
+            DishPhotos.bundledPhotosEnabled = true
+            throw error
+        }
+        account = Account(email: client.baseURL.host ?? "家里的服务器")
+        familyAccountEmail = nil
+        // 记住的成员还在就直接进；不在了就去选人页
+        if let saved = UserDefaults.standard.object(forKey: Self.memberKey) as? Int,
+           members.contains(where: { $0.id == RemoteID.uuid(.member, saved) }) {
+            currentMemberID = RemoteID.uuid(.member, saved)
+        } else {
+            currentMemberID = nil
+        }
+        loadRecipeDetailsInBackground()
+    }
+
+    /// 启动时：钥匙串里有令牌就自动连
+    @MainActor
+    func restoreServerIfSaved() async {
+        guard server == nil, account == nil, let client = ServerConnection.savedClient() else { return }
+        do {
+            try await connectServer(client)
+        } catch {
+            showToast("连不上家里的服务器：\(error.localizedDescription)", symbol: "wifi.exclamationmark", error: true)
+        }
+    }
+
+    /// 断开：清掉令牌和记住的成员，回到欢迎页
+    @MainActor
+    func disconnectServer() {
+        ServerConnection.clearSaved()
+        UserDefaults.standard.removeObject(forKey: Self.memberKey)
+        server = nil
+        DishPhotos.bundledPhotosEnabled = true
+        lastSync = nil
+        recipeDetailsLoaded = []
+        members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
+        menu = []; activities = []; cookHistory = [:]; cookSessions = []
+        logout()
+    }
+
+    /// 选了成员：服务器模式下记住是谁（只存在这台设备上）
+    func rememberServerMember(_ id: UUID) {
+        guard isServerMode, let backendID = RemoteID.backendID(id, as: .member) else { return }
+        UserDefaults.standard.set(backendID, forKey: Self.memberKey)
+    }
+
+    // MARK: 加载
+
+    /// 刷新：重新拉一遍服务器数据（已拉过详情的菜谱保留详情）
+    @MainActor
+    func refreshFromServer() async {
+        guard let client = server, !syncing else { return }
+        do {
+            try await reloadFromServer(client)
+            loadRecipeDetailsInBackground()
+        } catch is CancellationError {
+        } catch {
+            showToast("刷新失败：\(error.localizedDescription)", symbol: "wifi.exclamationmark", error: true)
+        }
+    }
+
+    @MainActor
+    private func reloadFromServer(_ client: APIClient) async throws {
+        syncing = true
+        defer { syncing = false }
+
+        async let membersReq = client.members()
+        async let treeReq = client.categoryTree()
+        async let itemsReq = client.items()
+        async let restockReq = client.restock(status: "pending")
+        async let recipesReq = client.allRecipes()
+        async let settingsReq = client.settings()
+        let (apiMembers, tree, apiItems, restock, summaries, settings) =
+            try await (membersReq, treeReq, itemsReq, restockReq, recipesReq, settingsReq)
+
+        let active = apiMembers.filter { !$0.archived }.sorted { $0.position < $1.position }
+        let newMembers = active.map(RemoteMapper.member)
+        let me = currentMemberID ?? newMembers.first?.id ?? UUID()
+        let mapper = RemoteMapper(members: newMembers, actingMemberID: me)
+
+        members = newMembers
+        family = Family(id: family?.id ?? UUID(), name: family?.name ?? "我家",
+                        creatorID: newMembers.first?.id ?? me, memberIDs: newMembers.map(\.id), inviteCode: "")
+        if let cur = currentMemberID, !newMembers.contains(where: { $0.id == cur }) {
+            currentMemberID = nil   // 成员被归档了：回选人页
+        }
+
+        categories = mapper.categories(tree)
+        items = apiItems.filter { $0.status != .consumed }.map(mapper.item)
+        shopping = restock.map(mapper.shopping)
+
+        // 菜谱：先用摘要，已经拉过详情的保留详情
+        let previous = Dictionary(uniqueKeysWithValues: recipes.map { ($0.id, $0) })
+        recipes = summaries.map { s in
+            let id = RemoteID.uuid(.recipe, s.id)
+            if recipeDetailsLoaded.contains(id), var kept = previous[id] {
+                kept.favorite = s.isFavorite
+                return kept
+            }
+            return mapper.recipe(summary: s)
+        }
+        recipeDetailsLoaded.formIntersection(Set(recipes.map(\.id)))
+
+        expiringDays = Int(settings.expirationReminderDays) ?? expiringDays
+        cookware = mapper.cookware(settings.kitchenEquipment)
+
+        // 存放位置：服务器上是自由文本，把用到的都列出来
+        managedLocations = []
+        for l in items.map(\.location) { ensureLocation(l) }
+        history = items.prefix(12).map { HistoryEntry(name: $0.name, unit: $0.unit, subcategoryID: $0.subcategoryID, location: $0.location, lastQty: $0.quantity) }
+
+        loadedKeys.removeAll()
+        lastSync = .now
+    }
+
+    /// 列表接口只有摘要（没有食材和步骤）。在后台把详情补齐，「今天能做什么」和缺料判断才准
+    @MainActor
+    func loadRecipeDetailsInBackground() {
+        guard let client = server else { return }
+        let pending = recipes.map(\.id).filter { !recipeDetailsLoaded.contains($0) }
+        guard !pending.isEmpty else { return }
+        Task { @MainActor in
+            // 每批 6 个并发，局域网里几百道菜几秒就完
+            for batch in stride(from: 0, to: pending.count, by: 6).map({ Array(pending[$0..<min($0 + 6, pending.count)]) }) {
+                guard server != nil else { return }
+                let fetched: [API.Recipe] = await withTaskGroup(of: API.Recipe?.self) { group in
+                    for id in batch {
+                        guard let backendID = RemoteID.backendID(id, as: .recipe) else { continue }
+                        group.addTask { try? await client.recipe(backendID) }
+                    }
+                    var out: [API.Recipe] = []
+                    for await r in group { if let r { out.append(r) } }
+                    return out
+                }
+                applyRecipeDetails(fetched)
+            }
+        }
+    }
+
+    /// 打开某道菜时立刻补齐它的详情（不等后台）
+    @MainActor
+    func loadRecipeDetail(_ id: UUID) async {
+        guard let client = server, !recipeDetailsLoaded.contains(id), let backendID = RemoteID.backendID(id, as: .recipe) else { return }
+        if let r = try? await client.recipe(backendID) { applyRecipeDetails([r]) }
+    }
+
+    @MainActor
+    private func applyRecipeDetails(_ fetched: [API.Recipe]) {
+        let mapper = RemoteMapper(members: members, actingMemberID: meID)
+        for r in fetched {
+            let mapped = mapper.recipe(r)
+            if let i = recipes.firstIndex(where: { $0.id == mapped.id }) { recipes[i] = mapped }
+            recipeDetailsLoaded.insert(mapped.id)
+        }
+    }
+
+    // MARK: 只读阶段就接上的两个写操作（各一个请求，失败就恢复原样）
+
+    /// 收藏：先改界面，服务器失败再改回来
+    @MainActor
+    func toggleFavoriteOnServer(_ id: UUID) {
+        guard let client = server, let backendID = RemoteID.backendID(id, as: .recipe),
+              let i = recipes.firstIndex(where: { $0.id == id }) else { return }
+        let on = !recipes[i].favorite
+        recipes[i].favorite = on
+        Task { @MainActor in
+            do { try await client.setFavorite(backendID, on) }
+            catch {
+                if let j = recipes.firstIndex(where: { $0.id == id }) { recipes[j].favorite = !on }
+                showToast("收藏没保存：\(error.localizedDescription)", symbol: "wifi.exclamationmark", error: true)
+            }
+        }
+    }
+
+    /// 服务器上一个成员都没有时，先建一个
+    @MainActor
+    func createServerMember(name: String, colorHex: UInt32) async throws {
+        guard let client = server else { return }
+        let m = try await client.createMember(API.MemberCreate(name: name, color: RemoteMapper.colorString(colorHex)))
+        let member = RemoteMapper.member(m)
+        members.append(member)
+        if family == nil {
+            family = Family(name: "我家", creatorID: member.id, memberIDs: [member.id], inviteCode: "")
+        } else {
+            family?.memberIDs.append(member.id)
+        }
+    }
+
+    /// 服务器模式下校验成员的 4 位密码
+    @MainActor
+    func verifyServerPin(_ memberID: UUID, _ pin: String) async throws -> Bool {
+        guard let client = server, let backendID = RemoteID.backendID(memberID, as: .member) else { return false }
+        return try await client.verifyPin(memberID: backendID, pin: pin)
+    }
+}

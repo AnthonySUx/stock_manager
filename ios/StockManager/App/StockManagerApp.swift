@@ -17,7 +17,13 @@ struct StockManagerApp: App {
                 .preferredColorScheme(store.appearance.colorScheme)
                 // 回到前台：把在后台期间完成/失败的 AI 任务提示补上
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { store.flushPendingNotice() }
+                    if phase == .active {
+                        store.flushPendingNotice()
+                        // 回到前台：距上次同步超过一分钟就刷新一次服务器数据
+                        if store.isServerMode, (store.lastSync.map { Date().timeIntervalSince($0) > 60 } ?? true) {
+                            Task { await store.refreshFromServer() }
+                        }
+                    }
                 }
         }
     }
@@ -30,6 +36,13 @@ struct RootView: View {
         ZStack {
             Tone.paper.ignoresSafeArea()
             switch store.phase {
+            case .auth where store.syncing:
+                // 启动时自动连服务器、拉数据
+                VStack(spacing: Space.s) {
+                    ProgressView()
+                    Text("正在连接家里的服务器…").font(.subheadline).foregroundStyle(Tone.inkSoft)
+                }
+                .transition(.opacity)
             case .auth: AuthFlowView().transition(.opacity)
             case .familySetup: FamilySetupView().transition(.opacity)
             case .profilePicker: ProfilePickerView(isOnboarding: true).transition(.opacity)
@@ -37,6 +50,7 @@ struct RootView: View {
             }
         }
         .animation(Motion.smooth, value: store.phase)
+        .task { await store.restoreServerIfSaved() }
         .overlay(alignment: .bottom) { ToastOverlay().animation(Motion.snappy, value: store.toast?.id) }
         .overlay(alignment: .top) { BannerOverlay().animation(Motion.snappy, value: store.banner?.id) }
     }

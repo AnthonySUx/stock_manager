@@ -2,7 +2,7 @@ import SwiftUI
 
 struct AuthFlowView: View {
     @Environment(AppStore.self) private var store
-    enum Step: Hashable { case login, register }
+    enum Step: Hashable { case login, register, server }
     @State private var path: [Step] = []
 
     var body: some View {
@@ -12,6 +12,7 @@ struct AuthFlowView: View {
                     switch s {
                     case .login: LoginView()
                     case .register: RegisterView()
+                    case .server: ServerLoginView()
                     }
                 }
         }
@@ -40,9 +41,9 @@ private struct WelcomeView: View {
                         .multilineTextAlignment(.center)
                 }
                 VStack(spacing: 12) {
-                    Button("注册家庭账号") { path.append(.register) }.buttonStyle(PrimaryButtonStyle())
-                    Button("用家庭账号登录") { path.append(.login) }.buttonStyle(SoftButtonStyle(fullWidth: true))
-                    Text("一个家庭一个账号，登进来再选自己是谁").font(.footnote).foregroundStyle(Tone.inkSoft)
+                    // 一个家庭一个账号 = 家里服务器的地址 + 家庭令牌（GitHub #117）
+                    Button("连接家里的服务器") { path.append(.server) }.buttonStyle(PrimaryButtonStyle())
+                    Text("一个家庭一个令牌，连上后再选自己是谁").font(.footnote).foregroundStyle(Tone.inkSoft)
                     Button {
                         store.loginDemo()
                     } label: {
@@ -192,6 +193,65 @@ struct FamilySetupView: View {
             }
             .paperBackground()
             .navigationTitle("建一个家")
+        }
+    }
+}
+
+
+/// 连接家里的服务器：地址 + 家庭令牌。验证通过后拉数据，进入选成员页
+private struct ServerLoginView: View {
+    @Environment(AppStore.self) private var store
+    @State private var conn = ServerConnection()
+    @State private var url = ""
+    @State private var token = ""
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("服务器地址", text: $url, prompt: Text(verbatim: "http://192.168.1.5:8000").foregroundStyle(Tone.inkFaint))
+                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                SecureField("家庭令牌", text: $token)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+            } footer: {
+                Text("地址填运行后端的电脑，只写主机和端口也行。令牌是后端 .env 里的 API_TOKEN，只存在这台设备的钥匙串里。")
+            }
+            if let error {
+                Section { Label(error, systemImage: "xmark.circle.fill").foregroundStyle(Tone.expired) }
+            }
+            Section {
+                Button {
+                    Task { await connect() }
+                } label: {
+                    HStack {
+                        Text(working ? "正在连接…" : "连接")
+                        Spacer()
+                        if working { ProgressView() }
+                    }
+                }
+                .disabled(working || url.trimmingCharacters(in: .whitespaces).isEmpty || token.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .paperBackground()
+        .navigationTitle("连接服务器")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if url.isEmpty { url = conn.urlText } }
+    }
+
+    @MainActor
+    private func connect() async {
+        working = true
+        error = nil
+        defer { working = false }
+        await conn.connect(urlText: url, token: token)
+        switch conn.state {
+        case .connected:
+            guard let client = conn.client else { error = "令牌没存进钥匙串，请再试一次"; return }
+            do { try await store.connectServer(client) }
+            catch { self.error = "连上了，但读取数据失败：\(error.localizedDescription)" }
+        case .failed(let why): error = why
+        default: break
         }
     }
 }

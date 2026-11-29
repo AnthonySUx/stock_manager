@@ -1,0 +1,169 @@
+import XCTest
+@testable import StockManager
+
+/// 连服务器时的加载、成员 PIN 校验和写入拦截。服务器用 StubProtocol 按路径回放真实格式的 JSON。
+@MainActor
+final class ServerModeTests: XCTestCase {
+
+    private func client() -> APIClient {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        return APIClient(baseURL: URL(string: "http://stub.local/api")!, token: "t0ken", session: URLSession(configuration: config))
+    }
+
+    override func tearDown() {
+        StubProtocol.handler = nil
+        UserDefaults.standard.removeObject(forKey: "server.memberID")
+        super.tearDown()
+    }
+
+    private static let category = #"{"id": 9, "name": "蔬菜", "slug": "veg", "parent_id": 1, "recipe_usage": "always", "is_system": true, "sort_order": 0}"#
+
+    /// 一个最小的家庭服务器：2 个成员（一个归档）、1 件库存、1 条待买、2 道菜
+    private func household(_ req: URLRequest) -> (Int, String) {
+        let path = req.url!.path
+        switch path {
+        case "/api/members":
+            return (200, #"""
+            [{"id": 1, "name": "妈妈", "color": "#C0532E", "archived": false, "position": 0, "has_pin": true,
+              "created_at": "2026-11-29T00:00:00", "updated_at": "2026-11-29T00:00:00", "archived_at": null},
+             {"id": 2, "name": "旧成员", "color": "#3F7AA6", "archived": true, "position": 1, "has_pin": false,
+              "created_at": "2026-11-29T00:00:00", "updated_at": "2026-11-29T00:00:00", "archived_at": "2026-11-29T00:00:00"}]
+            """#)
+        case "/api/categories":
+            return (200, #"[{"id": 1, "name": "食品", "slug": "food", "parent_id": null, "recipe_usage": "conditional", "is_system": true, "sort_order": 0, "children": ["# + Self.category + "]}]")
+        case "/api/items":
+            return (200, #"""
+            [{"id": 7, "name": "鸡蛋", "category_id": 9, "category": \#(Self.category), "owner": "妈妈", "owner_member_id": 1,
+              "purchase_date": "2026-11-27", "quantity_value": 6, "quantity_unit": "个", "location": "冰箱",
+              "unopened_expiration_date": "2026-12-10", "opened_expiration_date": null, "opened_date": null,
+              "current_expiration_date": "2026-12-10", "status": "active", "notes": null, "created_at": null, "updated_at": null},
+             {"id": 8, "name": "用完的牛奶", "category_id": 9, "category": \#(Self.category), "owner": "", "owner_member_id": null,
+              "purchase_date": "2026-11-20", "quantity_value": 1, "quantity_unit": "盒", "location": "冰箱",
+              "unopened_expiration_date": "2026-11-25", "opened_expiration_date": null, "opened_date": null,
+              "current_expiration_date": "2026-11-25", "status": "consumed", "notes": null, "created_at": null, "updated_at": null}]
+            """#)
+        case "/api/restock":
+            return (200, #"[{"id": 3, "name": "番茄", "category_id": null, "category": null, "quantity_value": 2, "quantity_unit": "个", "source_item_id": null, "status": "pending", "notes": null, "created_at": null, "done_at": null, "shopping_checked_at": null, "shopping_checked": false}]"#)
+        case "/api/recipes":
+            return (200, #"""
+            [{"id": 359, "source_type": "howtocook", "source_name": "HowToCook", "title": "西红柿炒鸡蛋的做法", "category": "vegetable_dish",
+              "difficulty": null, "cook_time_minutes": null, "is_user_created": false, "base_recipe_id": null, "is_favorite": true,
+              "has_been_cooked": false, "equipment": [], "missing_equipment": [], "cover_mode": "none", "cover": null, "created_at": null}]
+            """#)
+        case "/api/settings":
+            return (200, #"{"expiration_reminder_days": "3", "default_locale": null, "default_timezone": null, "kitchen_equipment": ["oven"], "kitchen_equipment_configured": true}"#)
+        case "/api/recipes/359":
+            return (200, #"""
+            {"id": 359, "source_type": "howtocook", "source_name": "HowToCook", "source_url": null, "license_name": null,
+             "title": "西红柿炒鸡蛋的做法", "category": "vegetable_dish", "description": null, "difficulty": null, "servings": null,
+             "cook_time_minutes": null, "is_user_created": false, "base_recipe_id": null, "is_favorite": true, "has_been_cooked": false,
+             "ingredients": [{"ingredient_name": "鸡蛋", "quantity": "3", "unit": "个", "is_optional": false, "is_seasoning": false, "sort_order": 0}],
+             "steps": [{"step_number": 1, "instruction": "打蛋"}], "equipment": [], "missing_equipment": [], "created_at": null}
+            """#)
+        case "/api/members/1/verify-pin":
+            let body = String(data: req.bodyStreamData ?? req.httpBody ?? Data(), encoding: .utf8) ?? ""
+            if body.contains("1234") { return (204, "") }
+            if body.contains("9999") { return (429, #"{"code": "pin_locked", "params": {"retry_after": 240}, "detail": "locked"}"#) }
+            return (422, #"{"code": "pin_incorrect", "params": {}, "detail": "wrong"}"#)
+        default:
+            return (404, #"{"code": "not_found", "params": {}, "detail": "\#(path)"}"#)
+        }
+    }
+
+    func testConnectLoadsAndMapsTheHousehold() async throws {
+        StubProtocol.handler = household
+        let store = AppStore()
+        try await store.connectServer(client())
+
+        XCTAssertTrue(store.isServerMode)
+        XCTAssertEqual(store.phase, .profilePicker, "connected, nobody picked yet")
+        XCTAssertEqual(store.members.map(\.name), ["妈妈"], "archived members are hidden")
+        XCTAssertTrue(store.members[0].hasPin)
+        XCTAssertEqual(store.items.map(\.name), ["鸡蛋"], "consumed items are not shown")
+        XCTAssertEqual(store.items[0].ownerID, RemoteID.uuid(.member, 1))
+        XCTAssertEqual(store.shopping.map(\.name), ["番茄"])
+        XCTAssertEqual(store.recipes.map(\.name), ["西红柿炒鸡蛋"])
+        XCTAssertEqual(store.expiringDays, 3)
+        XCTAssertEqual(store.cookware.map(\.name), ["烤箱"])
+        XCTAssertEqual(store.categories.first?.subs.map(\.name), ["蔬菜", "未细分"])
+        XCTAssertNotNil(store.lastSync)
+
+        await store.loadRecipeDetail(store.recipes[0].id)
+        XCTAssertEqual(store.recipes[0].ingredients.map(\.name), ["鸡蛋"])
+        XCTAssertTrue(store.recipeDetailsLoaded.contains(store.recipes[0].id))
+    }
+
+    func testRememberedMemberSkipsThePicker() async throws {
+        StubProtocol.handler = household
+        UserDefaults.standard.set(1, forKey: "server.memberID")
+        let store = AppStore()
+        try await store.connectServer(client())
+        XCTAssertEqual(store.phase, .main)
+        XCTAssertEqual(store.me?.name, "妈妈")
+    }
+
+    func testPinVerification() async throws {
+        StubProtocol.handler = household
+        let store = AppStore()
+        try await store.connectServer(client())
+        let mom = store.members[0].id
+        let right = try await store.verifyServerPin(mom, "1234")
+        XCTAssertTrue(right)
+        let wrong = try await store.verifyServerPin(mom, "0000")
+        XCTAssertFalse(wrong)
+        do {
+            _ = try await store.verifyServerPin(mom, "9999")
+            XCTFail("expected pin_locked")
+        } catch {
+            XCTAssertEqual(error as? APIError, .pinLocked(retryAfter: 240))
+            XCTAssertEqual(error.localizedDescription, "密码错太多次，请 4 分钟后再试")
+        }
+    }
+
+    func testServerWritesAreBlockedButLocalOnesAreNot() async throws {
+        StubProtocol.handler = household
+        let store = AppStore()
+        try await store.connectServer(client())
+        var changed = false
+        XCTAssertFalse(store.commit("删除") { changed = true })
+        XCTAssertFalse(changed)
+        XCTAssertNotNil(store.banner)
+        XCTAssertTrue(store.commit("表态", toast: nil) { changed = true }, "reactions only live on this device")
+        XCTAssertTrue(changed)
+    }
+
+    func testFailedConnectLeavesDemoModeUntouched() async {
+        StubProtocol.handler = { _ in (401, #"{"code":"unauthorized","params":{},"detail":"Missing or invalid API token"}"#) }
+        let store = AppStore()
+        do { try await store.connectServer(client()); XCTFail("expected 401") }
+        catch { XCTAssertEqual(error as? APIError, .unauthorized) }
+        XCTAssertFalse(store.isServerMode)
+        XCTAssertEqual(store.phase, .auth)
+    }
+
+    func testCancelledRequestsAreCancellationNotErrors() async {
+        StubProtocol.handler = nil
+        StubProtocol.failure = URLError(.cancelled)
+        defer { StubProtocol.failure = nil }
+        do { _ = try await client().settings(); XCTFail("expected cancellation") }
+        catch { XCTAssertTrue(error is CancellationError, "got \(error)") }
+    }
+}
+
+private extension URLRequest {
+    /// URLProtocol 里 httpBody 会被换成流，读回来
+    var bodyStreamData: Data? {
+        guard let stream = httpBodyStream else { return nil }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 1024)
+        while stream.hasBytesAvailable {
+            let n = stream.read(&buffer, maxLength: buffer.count)
+            if n <= 0 { break }
+            data.append(buffer, count: n)
+        }
+        return data
+    }
+}
