@@ -3,11 +3,15 @@ import asyncio
 import contextlib
 import json
 import logging
+import re
+from tempfile import SpooledTemporaryFile
 from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+from starlette.background import BackgroundTask
+from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import activity, ai_client
 from stock_manager.api.ai_job_schemas import JobAccepted
@@ -25,6 +29,7 @@ from stock_manager.api.equipment_services import (
 from stock_manager.api.errors import APIError
 from stock_manager.api.photo_schemas import RecipeCover
 from stock_manager.api.photo_services import load_covers
+from stock_manager.api import recipe_archive
 from stock_manager.api.recipe_schemas import (
     AIWarning,
     ConsumePreviewResponse,
@@ -70,6 +75,7 @@ from stock_manager.api.restock_responses import restock_responses
 from stock_manager.api.recipe_text_services import RecipeTextRequest
 from stock_manager.api.routers.ai_jobs import JobRunner
 from stock_manager.api.step_timers import parse_step_timers
+from stock_manager.api.uploads import read_recipe_archive
 
 router = APIRouter(tags=["Recipes"])
 logger = logging.getLogger(__name__)
@@ -443,6 +449,55 @@ def cook_recipe_endpoint(
         notes=result.get("notes"),
         cooked_by_member_id=activity.actor_member_id(actor.member), cooked_by=actor.member,
     )
+
+
+@router.get("/export", response_class=StreamingResponse, responses={200: {"content": {"application/zip": {}}}})
+def export_recipes_endpoint(
+    ids: str | None = Query(None), include_photos: bool = True, db: Session = Depends(get_session),
+):
+    selected = None
+    if ids is not None:
+        tokens = [token.strip() for token in ids.split(",")]
+        if any(not re.fullmatch(r"[0-9]{1,19}", token) or not 0 < int(token) <= 2**63 - 1 for token in tokens):
+            raise APIError(422, "validation_error", "ids must be a comma-separated list of positive integers")
+        selected = list(dict.fromkeys(map(int, tokens)))
+    output = SpooledTemporaryFile(max_size=1024 * 1024)
+    try:
+        recipe_archive.export_recipes(db, output, selected, include_photos)
+        output.seek(0)
+    except BaseException:
+        output.close()
+        raise
+    return StreamingResponse(
+        iter(lambda: output.read(64 * 1024), b""), media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="recipes.zip"'},
+        background=BackgroundTask(output.close),
+    )
+
+
+@router.post("/import", response_model=recipe_archive.ImportResult)
+async def import_recipes_endpoint(
+    request: Request, actor: ActivityActor, dry_run: bool = False,
+    on_duplicate: Literal["skip", "create"] = "skip", db: Session = Depends(get_session),
+):
+    media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+    packed = media_type == "multipart/form-data"
+    if not packed and media_type != "application/json":
+        raise APIError(415, "unsupported_media_type", "Expected JSON or a multipart ZIP upload")
+    with SpooledTemporaryFile(max_size=1024 * 1024) as upload:
+        if packed:
+            limit = recipe_archive.MAX_ARCHIVE_BYTES
+            await read_recipe_archive(request, upload, limit, lambda: recipe_archive.too_large(limit))
+        else:
+            async for chunk in request.stream():
+                if upload.tell() + len(chunk) > recipe_archive.MAX_JSON_BYTES:
+                    raise recipe_archive.too_large(recipe_archive.MAX_JSON_BYTES)
+                upload.write(chunk)
+        upload.seek(0)
+        return await run_in_threadpool(
+            recipe_archive.import_recipes, db, upload, packed=packed, dry_run=dry_run, on_duplicate=on_duplicate,
+            member=actor.member, operation_id=actor.operation_id,
+        )
 
 
 @router.get("/{recipe_id}", response_model=RecipeResponse)

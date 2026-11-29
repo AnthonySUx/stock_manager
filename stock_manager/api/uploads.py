@@ -333,3 +333,39 @@ async def _read_multipart(
         raise form.invalid() from None
     if not form.complete:
         raise form.invalid()
+
+
+class _RecipeArchiveForm(_MultipartForm):
+    """Write exactly one archive field to a bounded temporary stream."""
+
+    def __init__(self, output, limit: int, too_large: Callable[[], APIError]):
+        super().__init__()
+        self.output = output
+        self.limit = limit
+        self.too_large = too_large
+        self.received_file = False
+
+    @staticmethod
+    def invalid() -> APIError:
+        return APIError(422, "import_invalid", "Invalid recipe import", errors=[
+            {"index": None, "field": "file", "code": "multipart_invalid"},
+        ])
+
+    def start_field(self, name: str | None, is_file: bool) -> None:
+        if name != "file" or not is_file or self.received_file:
+            raise self.invalid()
+
+    def on_part_data(self, data: bytes, start: int, end: int) -> None:
+        if self.output.tell() + end - start > self.limit:
+            raise self.too_large()
+        self.output.write(memoryview(data)[start:end])
+
+    def on_part_end(self) -> None:
+        self.received_file = True
+
+
+async def read_recipe_archive(request: Request, output, limit: int, too_large: Callable[[], APIError]) -> None:
+    form = _RecipeArchiveForm(output, limit, too_large)
+    await _read_multipart(request, form, limit + 64 * 1024, too_large)
+    if not form.received_file:
+        raise form.invalid()
