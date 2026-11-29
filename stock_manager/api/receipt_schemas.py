@@ -2,7 +2,9 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_serializer
+
+from stock_manager.api.schemas import ProductLabel
 
 
 ReceiptSpecificity = Literal["specific_product", "specific_receipt_label", "generic_category", "unknown"]
@@ -17,6 +19,14 @@ class ReceiptSuggestion(BaseModel):
     name: str
     source: Literal["user_alias_history"] = "user_alias_history"
     confirmed_count: int = Field(gt=0)
+    label: ProductLabel = None
+
+    @model_serializer(mode="wrap")
+    def serialize_label(self, serialize):
+        result = serialize(self)
+        if self.label is None:
+            result.pop("label", None)
+        return result
 
 
 class ReceiptCandidateFields(BaseModel):

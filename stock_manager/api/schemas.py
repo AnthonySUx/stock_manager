@@ -40,6 +40,15 @@ def _strip_text(value):
     return value.strip() if isinstance(value, str) else value
 
 
+def _normalize_product_label(value):
+    return (value.strip() or None) if isinstance(value, str) else value
+
+
+ProductLabel = Annotated[
+    Annotated[str, Field(max_length=100)] | None, BeforeValidator(_normalize_product_label)
+]
+
+
 StrippedNonEmpty = Annotated[str, BeforeValidator(_strip_text), Field(min_length=1)]
 OwnerText = Annotated[str, BeforeValidator(_strip_text), Field(max_length=100)]
 
@@ -122,6 +131,7 @@ class CategoryTreeResponse(CategoryResponse):
 
 class ItemCreate(BaseModel):
     name: StrippedNonEmpty = Field(..., max_length=255)
+    label: ProductLabel = None
     category_id: int = Field(..., gt=0)
     owner: OwnerText = ""
     owner_member_id: int | None = None
@@ -141,6 +151,7 @@ class ItemCreate(BaseModel):
 
 class ItemUpdate(BaseModel):
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
+    label: ProductLabel = None
     category_id: Optional[int] = Field(None, gt=0)
     owner: OwnerText | None = None
     owner_member_id: int | None = None
@@ -193,6 +204,7 @@ class ItemOwnerMember(BaseModel):
 class ItemResponse(BaseModel):
     id: int
     name: str
+    label: ProductLabel = None
     category_id: int
     category: CategoryResponse
     owner: str = Field(validation_alias=AliasChoices("display_owner", "owner"))
@@ -219,6 +231,7 @@ class ItemResponse(BaseModel):
 
 class RestockItemCreate(BaseModel):
     name: StrippedNonEmpty = Field(..., max_length=255)
+    label: ProductLabel = None
     category_id: Optional[int] = Field(None, gt=0)
     quantity_value: Optional[PositiveStockQuantity] = None
     quantity_unit: Optional[str] = Field(None, max_length=50)
@@ -230,6 +243,7 @@ class RestockItemCreate(BaseModel):
 class RestockItemUpdate(BaseModel):
     needed_now: bool = False
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
+    label: ProductLabel = None
     category_id: Optional[int] = Field(None, gt=0)
     quantity_value: Optional[PositiveStockQuantity] = None
     quantity_unit: Optional[str] = Field(None, max_length=50)
@@ -289,6 +303,7 @@ class StockDraftResponse(BaseModel):
 class RestockItemResponse(BaseModel):
     id: int
     name: str
+    label: ProductLabel = None
     category_id: Optional[int] = None
     category: Optional[CategoryResponse] = None
     quantity_value: Optional[float] = None

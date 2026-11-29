@@ -9,6 +9,7 @@ from stock_manager.api import schemas
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
+from stock_manager.api.models import Item
 from stock_manager.api.restock_draft import build_stock_draft
 from stock_manager.api.restock_responses import restock_response, restock_responses
 from stock_manager.api.services import (
@@ -35,7 +36,7 @@ def _validate_references(
     db: Session,
     category_id: Optional[int] = None,
     source_item_id: Optional[int] = None,
-) -> None:
+) -> Item | None:
     """Return 400 for a category or source item that does not exist (issue #43)."""
     from stock_manager.api.category_services import validate_category_exists
     if category_id is not None:
@@ -43,10 +44,12 @@ def _validate_references(
             validate_category_exists(db, category_id)
         except ValueError as e:
             raise APIError(400, "invalid_category", str(e))
-    if source_item_id is not None and get_item(db, source_item_id) is None:
+    source = get_item(db, source_item_id) if source_item_id is not None else None
+    if source_item_id is not None and source is None:
         raise APIError(
             400, "source_item_not_found", f"Source item id={source_item_id} not found"
         )
+    return source
 
 
 @router.get("", response_model=list[schemas.RestockItemResponse])
@@ -104,8 +107,10 @@ def add_restock(
     db: Session = Depends(get_session),
 ):
     """Add a new item to the restock list."""
-    _validate_references(db, payload.category_id, payload.source_item_id)
+    source = _validate_references(db, payload.category_id, payload.source_item_id)
     item_data = payload.model_dump()
+    if source is not None and "label" not in payload.model_fields_set:
+        item_data["label"] = source.label
     item_data["status"] = "pending"
     return restock_response(db, create_restock_item(db, item_data))
 
@@ -199,6 +204,7 @@ def done_restock(
 
     stock_data = prepare_item_data(db, {
         "name": item.name,
+        "label": item.label,
         "category_id": final_category_id,
         **stock_owner,
         "location": location,

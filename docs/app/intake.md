@@ -182,6 +182,20 @@ Check `GET /api/capabilities` for `ai.vision` before offering image intake.
 It requires a configured AI provider and `AI_VISION_ENABLED=true`.
 The switch defaults to off pending provider validation. See [backend setup](setup.md).
 
+### Product names and labels
+
+The parser returns a generic product type as `name` and the packaging's
+brand, variant, or size as `label`. An unidentified product can have a label
+while its name is null. Review both before confirming. Receipt aliases
+remember the confirmed label for future autofills and suggestions.
+
+When one upload contains a receipt and a matching product photo, the parser
+can return a single receipt candidate with packaging identification and the
+receipt's quantity, price, and `raw_name`. Its optional
+`source.product_image_index` identifies the other photo. An invalid index
+is dropped with `field_value_dropped`. Printed date evidence continues to
+use `printed.image_index`.
+
 ### Product photos and printed dates
 
 A close-up can add a product or update a matching item already in the draft,

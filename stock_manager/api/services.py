@@ -192,6 +192,7 @@ def search_items(
         .options(contains_eager(Item.owner_member))
         .filter(
             contains_ci(Item.name, keyword)
+            | contains_ci(Item.label, keyword)
             | contains_ci(Category.name, keyword)
             | contains_ci(Item.owner, keyword)
             | contains_ci(HouseholdMember.name, keyword)
@@ -334,6 +335,7 @@ def _add_stock_to_restock(
     """Queue a restock row for the caller to commit."""
     restock = RestockItem(
         name=item.name,
+        label=item.label,
         category_id=item.category_id,
         quantity_value=quantize_stock_quantity(quantity),
         quantity_unit=item.quantity_unit,

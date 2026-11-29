@@ -71,28 +71,33 @@ def receipt_line(raw: dict, source: dict) -> ReceiptLine:
 
 def apply_receipt_line(
     line: ReceiptLine, history: AliasHistory | None, fields: dict, confidence: float,
-    warnings: list[dict],
+    warnings: list[dict], *, product_identified: bool = False,
 ) -> dict:
     """Apply a confirmed alias or expose reviewable suggestions."""
     generic = line.specificity == "generic_category"
     auto = bool(
-        history and history.mode == "auto" and history.category_id is not None
+        not product_identified and history and history.mode == "auto" and history.category_id is not None
         and may_auto_apply(history.specificity, history.confirmed_count, history.distinct_names)
         and may_auto_apply(line.specificity, history.confirmed_count, history.distinct_names)
     )
     first_seen = history is None
     # A first-seen label the model could not identify gets no guessed name (#84).
     # Without raw_name there is nothing to review instead, so the name stays.
-    unidentified = first_seen and line.specificity == "unknown" and line.raw_name is not None
-    if generic or unidentified:
+    unidentified = (
+        first_seen and line.specificity == "unknown" and line.raw_name is not None
+        and line.generic_name is None
+    )
+    if (generic or unidentified) and not product_identified:
         fields["name"] = None
     if first_seen:
         confidence = min(confidence, FIRST_SEEN_MAX_CONFIDENCE)
     if auto:
         fields.update(
             name=history.confirmed_name,
+            label=history.confirmed_label,
             category_id=history.category_id,
             quantity_unit=history.quantity_unit,
+            location=history.location,
         )
     for field in line.inferred_fields:
         if field != "quantity_unit" or not auto:
@@ -104,7 +109,10 @@ def apply_receipt_line(
         "auto_apply_allowed": auto,
         "requires_user_review": not auto,
         "suggestions": [
-            {"name": name, "source": "user_alias_history", "confirmed_count": count}
+            {
+                "name": name, "source": "user_alias_history", "confirmed_count": count,
+                "label": history.confirmed_label if name == history.confirmed_name else None,
+            }
             for name, count in history.names
         ] if history and not auto else [],
         "price": line.price,

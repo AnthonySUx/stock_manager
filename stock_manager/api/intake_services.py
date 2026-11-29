@@ -126,13 +126,14 @@ _RECEIPT_RULES = """
 - For receipts, use input_kind receipt. Return one add per distinct product line, including
   separate lines that repeat a generic label. Do not merge separate lines. Do not re-add
   the same printed row visible in overlapping photos.
-- In each receipt candidate, include raw_name as printed, name, generic_name, quantity_value,
+- In each receipt candidate, include raw_name as printed, name, label, generic_name, quantity_value,
   quantity_unit, numeric price, store_name and specificity. Specificity is specific_product,
   specific_receipt_label, generic_category or unknown. Preserve generic labels as raw_name.
-- Fill name only when the label clearly identifies the product. Do not expand unfamiliar
-  abbreviations, store codes or brand fragments. If unsure, set name to null and specificity
-  to unknown. Set generic_name only for a clear product type, otherwise null. Keep raw_name
-  exactly as printed.
+- Fill name only when the label clearly identifies the product. Use the generic product type
+  in the reply language as name. Put the printed brand, variant and size in label. Do not
+  expand unfamiliar abbreviations, store codes or brand fragments. If unsure, set name to null and specificity
+  to unknown, and put the printed text in label. Set generic_name only for a clear product
+  type, otherwise null. Keep raw_name exactly as printed.
   Set purchase_date only if a receipt date is visible. If available, use the same receipt_group
   for photos from one receipt and a different group for unrelated receipts.
 - Use inferred_fields to flag inferred quantity_unit, location or unopened_expiration_date.
@@ -244,7 +245,10 @@ unreadable text in unparsed_fragments. Never return an empty reply. For example:
   Use delete with temporary_id and reason_code (user_requested, duplicate, non_product_line).
   For ambiguity use clarify with temporary_ids, question_code (ambiguous_target, ambiguous_quantity,
   ambiguous_date), and a question. Do not guess or assign temporary IDs.
-- Write item names and questions in {language}. Keep brand names exactly as printed on the packaging.
+- Write item names and questions in {language}. Use the generic product type for name.
+  Keep brand names exactly as printed on the packaging and put them in label with the variant
+  and size. When unsure what a product is, set name to null, specificity to unknown and
+  label to the printed text.
 - Mark dates read from an image as printed. Never use stated for image dates.
 - For a product_closeup, put printed inside candidate for a new item or inside changes
   for an existing draft item. Use update with the existing temporary_id if the close-up
@@ -252,6 +256,10 @@ unreadable text in unparsed_fragments. Never return an empty reply. For example:
 - If a close-up matches a new receipt row in the same batch, use the receipt's single add.
   Put printed in that receipt candidate and set printed.image_index to the close-up's
   zero-based image index. Do not emit a separate add or update for that close-up.
+- When a product_closeup or product_overview shows the same product as a receipt row,
+  emit one receipt add. Use the packaging for name and label, the receipt for quantity and
+  price, and keep raw_name from the receipt. Set source.product_image_index to the matching
+  product photo's zero-based index. Do not emit a separate add for the product photo.
 - The printed object has kind (best_before, use_by or production_plus_shelf_life), raw
   (verbatim label), date (YYYY-MM-DD) and readable (boolean). For production_plus_shelf_life,
   date is the production date. Add shelf_life with a positive integer value and unit
