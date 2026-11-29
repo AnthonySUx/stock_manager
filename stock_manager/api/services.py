@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import case, delete, func
-from sqlalchemy.orm import Query, Session, contains_eager, selectinload
+from sqlalchemy.orm import Query, Session, contains_eager, joinedload, selectinload
 
 from stock_manager.api.category_services import RECIPE_USAGE_NEVER
 from stock_manager.api.equipment import catalog_order, validate_equipment_codes
@@ -439,9 +439,12 @@ def get_restock_items(
     needed_now: bool | None = None,
     limit: Optional[int] = None,
     offset: int = 0,
+    load_source_names: bool = False,
 ) -> list[RestockItem]:
     """Return restock items that match the optional status and shopping filters."""
     query = db.query(RestockItem).options(selectinload(RestockItem.category))
+    if load_source_names:
+        query = query.options(joinedload(RestockItem.source_item).load_only(Item.name))
     if status is not None:
         query = query.filter(RestockItem.status == status)
     if shopping_checked is not None:
@@ -473,7 +476,7 @@ def find_restock_duplicates(db: Session, name: str) -> dict:
     key = _normalize_name(query).lower()
     pending = (
         db.query(RestockItem)
-        .options(selectinload(RestockItem.category))
+        .options(selectinload(RestockItem.category), joinedload(RestockItem.source_item).load_only(Item.name))
         .filter(RestockItem.status == "pending")
         .order_by(RestockItem.id)
     )

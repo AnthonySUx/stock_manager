@@ -222,6 +222,29 @@ The list returns needed-now pending items first. Filter with `needed_now=true`
 or `needed_now=false`. A partial purchase preserves the mark, which stays
 active until cleared or the item is completed.
 
+### Product note photos
+
+Upload one JPEG, PNG, or WebP as multipart `file` to
+`POST /api/restock/{id}/photos`. The server stores a JPEG and thumbnail,
+strips image metadata, and allows up to three photos per product. An optional
+`X-Member-Id` records the uploader. Uploads to done entries return 409.
+
+`GET /api/restock/{id}/photos` returns photos ordered by position. Photos from
+a source item with a different product key follow the entry's own photos and
+carry `via_source_item: true`. The product key lowercases the name and removes
+whitespace. Spelling variants share a key only when those rules produce the
+same result. Photos stay available across purchases and list cleanup.
+
+Use `GET /api/note-photos/products` to list saved products and counts, or
+`GET /api/note-photos/products/{product_key}` to list one product's photos.
+`PATCH /api/note-photos/{id}` sets `position`, and `DELETE` removes the photo.
+`GET /api/note-photos/{id}/image` serves the JPEG, with `?size=thumb` for the
+thumbnail and the same ETag behavior as recipe photos.
+
+Restock responses include `note_photo_count`, including visible source photos.
+Without configured photo storage the count is zero and the photo endpoints
+return `503 media_unavailable`.
+
 ### Duplicate check
 
 `GET /api/restock/duplicates?name=<name>` lists pending restock items that look

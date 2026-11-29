@@ -6,7 +6,6 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, Query
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import Response
 from pydantic import ValidationError, WithJsonSchema
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -195,20 +194,7 @@ def get_image(
     photo = db.get(RecipePhoto, photo_id)
     if photo is None:
         raise APIError(404, "photo_not_found", "Recipe photo not found")
-    path = media.image_path(photo.sha256, size)
-    if not path.is_file():
-        raise APIError(404, "photo_not_found", "Recipe photo not found")
-    etag = f'"{photo.sha256}-{size}"'
-    headers = {"ETag": etag, "Cache-Control": "private, max-age=31536000, immutable"}
-    if if_none_match and any(
-        value.strip().removeprefix("W/") in {etag, "*"} for value in if_none_match.split(",")
-    ):
-        return Response(status_code=304, headers=headers)
-    try:
-        content = path.read_bytes()
-    except FileNotFoundError:
-        raise APIError(404, "photo_not_found", "Recipe photo not found") from None
-    return Response(content, media_type="image/jpeg", headers=headers)
+    return media.image_response(photo.sha256, size, if_none_match, not_found_detail="Recipe photo not found")
 
 
 def _cook_notes(metadata: str | None) -> str | None:

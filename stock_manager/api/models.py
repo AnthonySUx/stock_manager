@@ -462,6 +462,23 @@ class RecipeUsageHistory(Base):
     recipe = relationship("Recipe")
 
 
+class ProductNotePhoto(Base):
+    """A reusable shopping note photo attached to a product name."""
+    __tablename__ = "product_note_photos"
+    __table_args__ = {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_bin"}
+
+    id = Column(Integer, primary_key=True)
+    product_key = Column(String(510), nullable=False, index=True)
+    display_name = Column(String(255), nullable=False)
+    sha256 = Column(String(64), nullable=False, index=True)
+    width = Column(Integer, nullable=False)
+    height = Column(Integer, nullable=False)
+    byte_size = Column(Integer, nullable=False)
+    position = Column(Integer, nullable=False)
+    created_by_member_id = Column(Integer, ForeignKey("household_members.id", ondelete="SET NULL"))
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
+
+
 class RecipePhoto(Base):
     """Metadata for a recipe JPEG and its thumbnail."""
 
