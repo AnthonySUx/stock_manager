@@ -554,3 +554,26 @@ class ActivityLog(Base):
     changes = Column(JSON, nullable=False)
 
     member = relationship("HouseholdMember", lazy="joined")
+
+
+class AIJob(Base):
+    __tablename__ = "ai_jobs"
+    __table_args__ = (
+        CheckConstraint("HEX(kind) IN (HEX('intake_parse'))", name="ck_ai_jobs_kind"),
+        CheckConstraint(
+            "HEX(status) IN (HEX('queued'), HEX('running'), HEX('succeeded'), HEX('failed'), HEX('cancelled'))",
+            name="ck_ai_jobs_status",
+        ),
+    )
+
+    id = Column(String(36), primary_key=True)
+    kind = Column(String(32), nullable=False)
+    status = Column(String(16), nullable=False)
+    error_code = Column(String(80))
+    member_id = Column(Integer, ForeignKey("household_members.id", ondelete="SET NULL"))
+    request = Column(JSON, nullable=False)
+    result = Column(JSON(none_as_null=True))
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now(), index=True)
+    started_at = Column(DateTime)
+    finished_at = Column(DateTime)
+    expires_at = Column(DateTime, index=True)

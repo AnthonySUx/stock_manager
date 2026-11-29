@@ -3,6 +3,7 @@
 import os
 from collections import deque
 from collections.abc import Callable
+from contextlib import contextmanager
 from hashlib import sha256
 from math import ceil
 from threading import Lock
@@ -44,6 +45,9 @@ class AIRateLimiter:
         )
 
     def check(self, token: str | None) -> None:
+        self._charge(token)
+
+    def _charge(self, token: str | None) -> tuple[bytes | None, float]:
         # Authentication-disabled development shares a single anonymous bucket.
         key = sha256(token.encode()).digest() if token is not None else None
         with self._lock:
@@ -58,6 +62,20 @@ class AIRateLimiter:
                     retry_after=max(1, ceil(timestamps[0] + self.window_seconds - now)),
                 )
             timestamps.append(now)
+            return key, now
+
+    @contextmanager
+    def accept(self, token: str | None):
+        """Count an accepted job, releasing its slot if persistence fails."""
+        key, timestamp = self._charge(token)
+        try:
+            yield
+        except Exception:
+            with self._lock:
+                timestamps = self._requests[key]
+                if timestamp in timestamps:
+                    timestamps.remove(timestamp)
+            raise
 
 
 def require_ai_quota(request: Request, token: str | None = Depends(require_api_token)) -> None:

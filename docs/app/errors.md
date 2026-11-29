@@ -161,3 +161,11 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 |---|---|---|
 | 422 | `activity_cursor_invalid` | Cursor is malformed |
 | 422 | `activity_date_range_invalid` | Household date range is reversed or out of range |
+
+### Background AI jobs
+
+- `ai_job_not_found` (404) indicates an unknown, deleted, or expired job.
+- `job_interrupted` indicates a job was running when the server stopped.
+  It is returned in the failed job's `error_code` field.
+- A failed job can also report `internal_error` or the AI error code that
+  the equivalent synchronous request would return.

@@ -20,6 +20,7 @@ class AICapabilities(BaseModel):
 
 class CapabilitiesResponse(BaseModel):
     ai: AICapabilities
+    push: bool = False
 
 
 @router.get("", response_model=CapabilitiesResponse)

@@ -14,6 +14,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from stock_manager import __version__
 from stock_manager.api import ai_client, media
+from stock_manager.api.ai_job_runner import AIJobRunner
+from stock_manager.api.ai_job_services import job_directory
 from stock_manager.api.auth import check_auth_config, require_api_token
 from stock_manager.api.schema_version import check_schema_current
 from stock_manager.api.db import engine
@@ -21,7 +23,7 @@ from stock_manager.api.errors import APIError
 from stock_manager.api.members import MemberPinAttempts
 from stock_manager.api.rate_limit import AIRateLimiter
 from stock_manager.api.routers import (
-    activity_log, capabilities, categories, equipment, intake, items, meals, members, note_photos,
+    activity_log, ai_jobs, capabilities, categories, equipment, intake, items, meals, members, note_photos,
     photos, recipes, restock, settings, speech, wishes,
 )
 
@@ -70,7 +72,12 @@ async def lifespan(app: FastAPI):
     SeedSession = sessionmaker(bind=engine)
     with SeedSession() as session:
         seed_default_categories(session)
-    yield
+    runner = app.state.ai_jobs = AIJobRunner(engine, job_directory())
+    runner.start()
+    try:
+        yield
+    finally:
+        await runner.stop()
 
 # CORS — only browser clients (e.g. Expo web) are affected; native iOS/Android
 # requests do not use CORS. Origins come from CORS_ALLOW_ORIGINS (comma-separated).
@@ -171,6 +178,7 @@ def create_app() -> FastAPI:
     # Routers — all require the shared API token (issue #41); /api/health stays public.
     _auth = [Depends(require_api_token)]
     app.include_router(activity_log.router, prefix="/api/activity", tags=["Activity"], dependencies=_auth)
+    app.include_router(ai_jobs.router, prefix="/api/ai-jobs", tags=["AI jobs"], dependencies=_auth)
     app.include_router(wishes.router, prefix="/api/wishes", tags=["Wishes"], dependencies=_auth)
     app.include_router(meals.router, prefix="/api/meals", tags=["Meals"], dependencies=_auth)
     app.include_router(members.router, prefix="/api/members", tags=["Members"], dependencies=_auth)

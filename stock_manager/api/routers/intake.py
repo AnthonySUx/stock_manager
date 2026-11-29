@@ -2,6 +2,7 @@
 
 from email.message import Message
 from json import JSONDecodeError
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -10,6 +11,9 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import ai_client
+from stock_manager.api.ai_job_schemas import JobAccepted
+from stock_manager.api.ai_job_services import submit_job
+from stock_manager.api.auth import require_api_token
 from stock_manager.api.rate_limit import require_ai_quota
 from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
@@ -24,6 +28,7 @@ from stock_manager.api.intake_schemas import (
     TextInput,
 )
 from stock_manager.api.intake_services import confirm_intake, parse_images, parse_intake, prepare_parse
+from stock_manager.api.routers.ai_jobs import JobRunner
 from stock_manager.api.uploads import read_image_upload
 
 router = APIRouter()
@@ -119,6 +124,18 @@ async def _read_text_request(request: Request) -> ParseRequest:
     return _validate_payload(ParseRequest, body, ("body",))
 
 
+async def _read_parse_request(request: Request) -> tuple[ParseDraftRequest, list[dict]]:
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type == "multipart/form-data":
+        config = ai_client.get_config()
+        if not config.vision_available:
+            raise ai_client.AIVisionUnavailableError("AI vision is not configured")
+        data, images = await read_image_upload(request)
+        payload = _validate_payload(ParseDraftRequest, data, ("body", "payload"))
+        return payload, [{**image, "detail": config.image_detail} for image in images]
+    return await _read_text_request(request), []
+
+
 @router.post(
     "/parse", response_model=ParseResponse, openapi_extra=_PARSE_REQUEST_BODY,
     dependencies=[Depends(require_ai_quota)],
@@ -128,21 +145,31 @@ async def parse(
     db: Session = Depends(get_session),
     accept_language: str | None = Header(None),
 ):
-    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-    if content_type == "multipart/form-data":
-        config = ai_client.get_config()
-        if not config.vision_available:
-            raise ai_client.AIVisionUnavailableError("AI vision is not configured")
-        data, images = await read_image_upload(request)
-        payload = _validate_payload(ParseDraftRequest, data, ("body", "payload"))
-        prepared = await run_in_threadpool(prepare_parse, db, payload, accept_language)
-        return await parse_images(
-            db, payload, prepared, [{**image, "detail": config.image_detail} for image in images],
-        )
-
-    payload = await _read_text_request(request)
+    payload, images = await _read_parse_request(request)
     prepared = await run_in_threadpool(prepare_parse, db, payload, accept_language)
+    if images:
+        return await parse_images(
+            db, payload, prepared, images,
+        )
     return await parse_intake(db, payload, prepared)
+
+
+@router.post("/parse-jobs", response_model=JobAccepted, status_code=202, openapi_extra=_PARSE_REQUEST_BODY)
+async def submit_parse_job(
+    request: Request, actor: ActivityActor, runner: JobRunner, token: Annotated[str | None, Depends(require_api_token)],
+    db: Session = Depends(get_session), accept_language: str | None = Header(None),
+):
+    payload, images = await _read_parse_request(request)
+    await run_in_threadpool(prepare_parse, db, payload, accept_language)
+    if not ai_client.get_config().available:
+        raise ai_client.AIUnavailableError("AI is not configured")
+    # JSON mode retains the existing request serializers, including draft candidate fields.
+    data = {"payload": payload.model_dump(mode="json"), "language": accept_language}
+    with request.app.state.ai_rate_limiter.accept(token):
+        job_id = submit_job(db, "intake_parse", data, member=actor.member, operation_id=actor.operation_id,
+                            upload_root=runner.upload_root, images=images)
+    runner.schedule(job_id)
+    return JobAccepted(job_id=job_id)
 
 
 @router.post("/confirm", response_model=ConfirmResponse, status_code=201)
