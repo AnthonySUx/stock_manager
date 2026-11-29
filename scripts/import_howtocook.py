@@ -1442,7 +1442,10 @@ def _handle_non_recipe_rows(session, prune: bool) -> tuple[int, int]:
     from stock_manager.api.equipment_services import delete_recipe_equipment
     from stock_manager.api.photo_services import delete_recipe_photos
 
+    from stock_manager.api.recipe_services import release_recipe_references
+
     ids = [r.id for r in rows]
+    release_recipe_references(session, ids)
     delete_recipe_equipment(session, ids)
     hashes = delete_recipe_photos(session, ids)
     session.query(RecipeFavorite).filter(RecipeFavorite.recipe_id.in_(ids)).delete(synchronize_session=False)

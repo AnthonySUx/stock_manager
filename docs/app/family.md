@@ -33,3 +33,33 @@ still use the shared household token, and the PIN does not authenticate
 After five wrong attempts in five minutes, verification and PIN changes
 return `429 pin_locked` with `params.retry_after` in seconds. Forced clearing
 remains available.
+
+## Meal plans
+
+List household meals with `GET /api/meals?from=YYYY-MM-DD&to=YYYY-MM-DD`.
+With no bounds, the list includes today through seven days ahead and earlier
+meals still marked `planned`. Explicit ranges include both dates and cover
+up to 62 days. A single bound opens a 62-day window in the corresponding
+direction. Results are sorted by date, slot, and ID. Several meals can share
+one date and slot.
+
+- `POST /api/meals` accepts a date, slot, optional note, and up to 20 initial
+  entries. Slots are `breakfast`, `lunch`, `afternoon_tea`, `dinner`, and
+  `late_night`. A supplied `X-Member-Id` records the creator.
+- `GET /api/meals/{id}` returns the meal with its ordered entries.
+- `PATCH /api/meals/{id}` moves the meal or edits its note (up to 200 characters).
+  `DELETE /api/meals/{id}` deletes it.
+- `POST /api/meals/{id}/entries` appends either a `recipe_id` or free `text`
+  (1–100 characters). `DELETE /api/meals/{id}/entries/{entry_id}` removes it.
+  `PUT /api/meals/{id}/entries/order` accepts all `entry_ids` in the new order,
+  once each.
+- `POST /api/meals/{id}/status` accepts `planned`, `done`, or `skipped`.
+
+Send `meal_id` when [recording a cook](recipes.md#consume-preview-and-cook)
+for a recipe in a planned meal. The meal becomes `done` once each recipe
+entry has a linked cook. Repeated recipes count separately, and text entries
+have no cook requirement. A meal containing only text entries uses manual
+status changes.
+
+When a recipe is deleted, its entries are removed from planned meals.
+Historical entries keep the recipe title as text, truncated to 100 characters.

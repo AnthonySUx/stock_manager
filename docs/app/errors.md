@@ -132,3 +132,15 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 422 | `pin_incorrect` | PIN is incorrect or the current PIN is missing on a change | |
 | 409 | `pin_not_set` | The member has no PIN to verify or clear | |
 | 429 | `pin_locked` | The member has reached the failed PIN attempt limit | `retry_after` (seconds) |
+
+## Meals
+
+| HTTP | Code | When | Parameters |
+|---|---|---|---|
+| 404 | `meal_not_found` | Meal is missing | |
+| 404 | `meal_entry_not_found` | Entry is missing from the specified meal | |
+| 409 | `meal_not_planned` | The requested action requires a planned meal | |
+| 422 | `meal_date_range_invalid` | Date range is reversed or exceeds 62 days | |
+| 422 | `meal_entry_invalid` | Entry content is invalid or its recipe is missing | `recipe_id` (when missing) |
+| 422 | `meal_entry_order_invalid` | Entry ordering does not include each meal entry once | |
+| 422 | `meal_recipe_mismatch` | Recipe being cooked is absent from the meal | |

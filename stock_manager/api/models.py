@@ -6,6 +6,7 @@ from sqlalchemy import (
     CheckConstraint,
     Column,
     Boolean,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -319,6 +320,53 @@ class RecipeFavorite(Base):
     recipe = relationship("Recipe")
 
 
+class Meal(Base):
+    __tablename__ = "meals"
+    __table_args__ = (
+        CheckConstraint(
+            "HEX(slot) IN (HEX('breakfast'), HEX('lunch'), HEX('afternoon_tea'), "
+            "HEX('dinner'), HEX('late_night'))", name="ck_meals_slot",
+        ),
+        CheckConstraint(
+            "HEX(status) IN (HEX('planned'), HEX('done'), HEX('skipped'))", name="ck_meals_status",
+        ),
+    )
+
+    id = Column(Integer, primary_key=True)
+    date = Column(Date, nullable=False, index=True)
+    slot = Column(String(20), nullable=False)
+    status = Column(String(10), nullable=False, default="planned", server_default="planned")
+    note = Column(String(200), nullable=True)
+    created_by_member_id = Column(Integer, ForeignKey("household_members.id", ondelete="SET NULL"))
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
+    updated_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now(), onupdate=utcnow)
+
+    entries = relationship(
+        "MealEntry", order_by="(MealEntry.position, MealEntry.id)",
+        back_populates="meal", cascade="all, delete-orphan", passive_deletes=True,
+    )
+
+
+class MealEntry(Base):
+    __tablename__ = "meal_entries"
+    __table_args__ = (
+        CheckConstraint("(recipe_id IS NULL) <> (text IS NULL)", name="ck_meal_entries_content"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    meal_id = Column(Integer, ForeignKey("meals.id", ondelete="CASCADE"), nullable=False, index=True)
+    position = Column(Integer, nullable=False)
+    recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="RESTRICT"), index=True)
+    text = Column(String(100), nullable=True)
+
+    meal = relationship("Meal", back_populates="entries")
+    recipe = relationship("Recipe")
+
+    @property
+    def title(self) -> str:
+        return self.recipe.title if self.recipe is not None else self.text
+
+
 class RecipeUsageHistory(Base):
     """History of recommendations or cooking events."""
     __tablename__ = "recipe_usage_history"
@@ -328,6 +376,10 @@ class RecipeUsageHistory(Base):
     event_type = Column(String(20), nullable=False)
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
     metadata_json = Column(Text, nullable=True)
+    meal_id = Column(
+        Integer, ForeignKey("meals.id", name="fk_recipe_usage_history_meal_id", ondelete="SET NULL"),
+        nullable=True, index=True,
+    )
 
     recipe = relationship("Recipe")
 

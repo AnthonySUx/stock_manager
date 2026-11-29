@@ -8,7 +8,7 @@ from hashlib import sha256
 from math import isfinite
 from typing import Optional
 
-from sqlalchemy import case, func, select
+from sqlalchemy import case, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -22,8 +22,11 @@ from stock_manager.api.equipment_services import (
     replace_recipe_equipment,
 )
 from stock_manager.api.errors import APIError
+from stock_manager.api.meal_services import finish_meal_if_cooked, meal_for_cook
 from stock_manager.api.models import (
     Item,
+    Meal,
+    MealEntry,
     Recipe,
     RecipeFavorite,
     RecipeIngredient,
@@ -413,6 +416,20 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate) -> Optional[R
     return recipe
 
 
+def release_recipe_references(db: Session, recipe_ids: list[int]) -> None:
+    """Release meal entries before either recipe deletion path removes a recipe."""
+    planned_meals = select(Meal.id).where(Meal.status == "planned")
+    db.execute(delete(MealEntry).where(
+        MealEntry.recipe_id.in_(recipe_ids), MealEntry.meal_id.in_(planned_meals),
+    ))
+    title = select(func.substr(Recipe.title, 1, 100)).where(
+        Recipe.id == MealEntry.recipe_id,
+    ).scalar_subquery()
+    db.execute(update(MealEntry).where(MealEntry.recipe_id.in_(recipe_ids)).ordered_values(
+        (MealEntry.text, title), (MealEntry.recipe_id, None),
+    ).execution_options(synchronize_session=False))
+
+
 @media.file_transaction()
 def delete_recipe(db: Session, recipe_id: int) -> bool:
     """Delete a user-created recipe."""
@@ -424,6 +441,7 @@ def delete_recipe(db: Session, recipe_id: int) -> bool:
     # Remove rows that reference this recipe so the delete does not violate
     # foreign keys (issue #43). Forks are kept: the `forks` backref sets their
     # base_recipe_id to NULL when the recipe is deleted.
+    release_recipe_references(db, [recipe_id])
     delete_recipe_equipment(db, [recipe_id])
     hashes = delete_recipe_photos(db, [recipe_id])
     db.query(RecipeFavorite).filter(RecipeFavorite.recipe_id == recipe_id).delete(
@@ -1166,6 +1184,7 @@ def cook_recipe_and_consume(
     notes: Optional[str] = None,
     *,
     add_depleted_to_restock: bool = False,
+    meal_id: int | None = None,
 ) -> Optional[dict]:
     """Record a cook and its successful deductions in a single transaction."""
     entries = {}
@@ -1180,6 +1199,7 @@ def cook_recipe_and_consume(
         return None
 
     try:
+        meal_context = meal_for_cook(db, meal_id, recipe_id) if meal_id is not None else None
         # Acquire stock locks in the same order across requests.
         outcomes = {
             item_id: _cook_line(db, entries[item_id], add_depleted_to_restock=add_depleted_to_restock)
@@ -1200,10 +1220,13 @@ def cook_recipe_and_consume(
         history = RecipeUsageHistory(
             recipe_id=recipe_id,
             event_type="cooked",
+            meal_id=meal_id,
             metadata_json=json.dumps({"consumed_items": consumed, "notes": notes}, ensure_ascii=False),
         )
         db.add(history)
         db.flush()
+        if meal_context is not None:
+            finish_meal_if_cooked(db, *meal_context)
         result = {
             "recipe_id": recipe_id,
             "usage_history_id": history.id,
