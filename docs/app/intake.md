@@ -293,6 +293,8 @@ The backend derives the effective expiration and status using the regular item
 creation rules. It commits the whole batch together. A bad item rejects the
 batch with HTTP 422. `intake_item_invalid` includes the zero-based `index`,
 `temporary_id` and `field` of the invalid value.
+Ownership errors `item_owner_conflict` and `member_invalid` also include
+`index` and `temporary_id`. For `member_invalid`, `field` is `owner_member_id`.
 
 For a pending restock match, `done` completes the entry, `partial` applies the
 stock quantity against the remaining quantity, and `none` or an omitted action

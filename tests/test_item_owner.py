@@ -83,6 +83,47 @@ def test_conflicting_unknown_and_archived_owners(client, db_session):
     assert client.patch(path, json={"owner_member_id": alice}).json()["code"] == "member_invalid"
 
 
+def test_search_matches_member_name_and_applies_owner_filters(client, db_session):
+    alice = _member(client, "Alice")
+    member_item = _create_stock(client, db_session, owner_member_id=alice).json()
+    text_item = _create_stock(client, db_session, owner="Alice").json()
+    shared_item = _create_stock(client, db_session).json()
+
+    response = client.get("/api/items/search", params={"keyword": "aLIc"})
+    assert response.status_code == 200
+    assert response.json() == [member_item, text_item]
+
+    for owner_filter, expected in (
+        ({"owner_member_id": alice}, member_item),
+        ({"owner": "alice"}, text_item),
+        ({"owner": "none"}, shared_item),
+    ):
+        response = client.get("/api/items/search", params={"keyword": "牛奶", **owner_filter})
+        assert response.status_code == 200
+        assert response.json() == [expected]
+
+
+@pytest.mark.parametrize("fields, code, extra_params", [
+    ({"owner": "Alice", "owner_member_id": 9999}, "item_owner_conflict", {}),
+    ({"owner_member_id": 9999}, "member_invalid", {"field": "owner_member_id"}),
+])
+def test_intake_owner_errors_include_row_index(client, db_session, fields, code, extra_params):
+    item = {
+        "temporary_id": "cand_00000001", "name": "Milk",
+        "category_id": get_category_by_slug(db_session, "dairy").id,
+        "quantity_value": 1, "quantity_unit": "bottle",
+        "unopened_expiration_date": "infinite", "location": "Fridge",
+    }
+    response = client.post("/api/intake/confirm", json={
+        "items": [item, {**item, "temporary_id": "cand_00000002", **fields}],
+    })
+    assert (response.status_code, response.json()["code"]) == (422, code)
+    assert response.json()["params"] == {
+        "index": 1, "temporary_id": "cand_00000002", **extra_params,
+    }
+    assert db_session.query(Item).count() == 0
+
+
 @pytest.mark.parametrize("flow", ["restock", "intake"])
 @pytest.mark.parametrize("owner_type", ["member", "text", "none"])
 def test_purchase_inherits_owner_or_creates_shared_stock(client, db_session, flow, owner_type):
