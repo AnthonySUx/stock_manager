@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal, get_args
 
-from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
+from pydantic import BaseModel, Field, StringConstraints, computed_field, field_validator, model_validator
 
 from stock_manager.api.errors import APIError
 from stock_manager.api.schemas import DateStr
@@ -54,7 +54,35 @@ class MealStatusUpdate(BaseModel):
     status: MealStatus
 
 
-class MealEntryResponse(BaseModel):
+VoteValue = Literal["want", "neutral", "not_want"]
+
+
+class VoteInput(BaseModel):
+    value: VoteValue
+
+
+class VoteResponse(BaseModel):
+    member_id: int
+    value: VoteValue
+    updated_at: datetime
+    member_archived: bool
+
+    model_config = {"from_attributes": True}
+
+
+class VotedResponse(BaseModel):
+    votes: list[VoteResponse]
+
+    @computed_field
+    @property
+    def vote_counts(self) -> dict[VoteValue, int]:
+        counts = dict.fromkeys(get_args(VoteValue), 0)
+        for vote in self.votes:
+            counts[vote.value] += 1
+        return counts
+
+
+class MealEntryResponse(VotedResponse):
     id: int
     position: int
     recipe_id: int | None

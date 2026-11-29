@@ -144,3 +144,11 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 422 | `meal_entry_invalid` | Entry content is invalid or its recipe is missing | `recipe_id` (when missing) |
 | 422 | `meal_entry_order_invalid` | Entry ordering does not include each meal entry once | |
 | 422 | `meal_recipe_mismatch` | Recipe being cooked is absent from the meal | |
+
+## Wishes and votes
+
+| HTTP | Code | When | Parameters |
+|---|---|---|---|
+| 404 | `wish_not_found` | Wish is missing | |
+| 409 | `wish_not_open` | The requested action requires an open wish | |
+| 422 | `wish_entry_invalid` | Wish content is invalid or its recipe is missing | `recipe_id` (when missing) |

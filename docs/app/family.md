@@ -63,3 +63,28 @@ status changes.
 
 When a recipe is deleted, its entries are removed from planned meals.
 Historical entries keep the recipe title as text, truncated to 100 characters.
+
+## Wishes and votes
+
+- `GET /api/wishes` lists open wishes. Set `status=planned` or
+  `status=dismissed` for the other lists. Open wishes with earlier target dates
+  remain visible with `past_target: true`.
+- `POST /api/wishes` requires `X-Member-Id` and accepts either `recipe_id` or
+  free `text` (1–100 characters). Both `target_date` and `target_slot` are optional.
+- `POST /api/wishes/{id}/plan` accepts either `meal_id` for an existing planned
+  meal or `date` and `slot` for a new one. It adds an entry and copies the
+  wish's votes to it.
+- `POST /api/wishes/{id}/dismiss` dismisses an open wish.
+
+Use `PUT` with `{"value": "want"}` to set or replace a vote, or `DELETE` to
+remove it, on either of these paths. Both operations require `X-Member-Id`.
+
+- `/api/wishes/{id}/vote` for an open wish
+- `/api/meals/{meal_id}/entries/{entry_id}/vote` for an entry in a planned meal
+
+The other vote values are `neutral` and `not_want`. Every wish and meal entry
+includes its votes with each member's archive flag, and `vote_counts` for all
+three values. Votes from archived members still count. Closing a wish or meal
+keeps its votes readable. Deleting a meal or entry removes the affected entry
+votes. Deleting a recipe turns a linked wish into a text wish with its title,
+truncated to 100 characters.

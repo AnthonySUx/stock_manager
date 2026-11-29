@@ -12,16 +12,20 @@ from stock_manager.api.meal_schemas import (
     MealCreate,
     MealEntryInput,
     MealEntryOrder,
+    MealEntryResponse,
     MealResponse,
     MealStatusUpdate,
     MealUpdate,
+    VoteInput,
 )
-from stock_manager.api.members import optional_member
-from stock_manager.api.models import HouseholdMember
+from stock_manager.api.members import optional_member, require_member
+from stock_manager.api.models import HouseholdMember, MealEntryVote
 from stock_manager.api.schemas import DateStr
+from stock_manager.api.wish_services import change_vote
 
 router = APIRouter()
 DBSession = Annotated[Session, Depends(get_session)]
+ActingMember = Annotated[HouseholdMember, Depends(require_member)]
 
 
 @router.get("", response_model=list[MealResponse])
@@ -100,3 +104,25 @@ def set_status(meal_id: int, data: MealStatusUpdate, db: DBSession):
     meal.status = data.status
     db.commit()
     return service.get_meal(db, meal_id)
+
+
+
+def _set_entry_vote(db: Session, meal_id: int, entry_id: int, member_id: int, vote: VoteInput | None):
+    meal = service.get_meal(db, meal_id, for_update=True)
+    service.get_meal_entry(db, meal, entry_id)
+    service.require_planned(meal)
+    change_vote(db, MealEntryVote, {"entry_id": entry_id}, member_id, vote.value if vote else None)
+    db.commit()
+    return meal
+
+
+@router.put("/{meal_id}/entries/{entry_id}/vote", response_model=MealEntryResponse)
+def put_entry_vote(meal_id: int, entry_id: int, data: VoteInput, db: DBSession, member: ActingMember):
+    meal = _set_entry_vote(db, meal_id, entry_id, member.id, data)
+    return service.get_meal_entry(db, meal, entry_id, for_update=False)
+
+
+@router.delete("/{meal_id}/entries/{entry_id}/vote", status_code=204)
+def delete_entry_vote(meal_id: int, entry_id: int, db: DBSession, member: ActingMember) -> Response:
+    _set_entry_vote(db, meal_id, entry_id, member.id, None)
+    return Response(status_code=204)
