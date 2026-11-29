@@ -19,6 +19,8 @@ final class ServerWriteTests: XCTestCase {
         #"{"id": \#(id), "name": "\#(name)", "category_id": null, "category": null, "quantity_value": 2, "quantity_unit": "个", "source_item_id": null, "status": "pending", "notes": null, "created_at": null, "done_at": null, "shopping_checked_at": null, "shopping_checked": false}"#
     }
 
+    private static let userRecipeJSON = #"{"id": 400, "source_type": "user", "source_name": "User", "source_url": null, "license_name": null, "title": "我的番茄炒蛋", "category": "meat_dish", "description": null, "difficulty": "简单", "servings": "2", "cook_time_minutes": 15, "is_user_created": true, "base_recipe_id": null, "is_favorite": false, "has_been_cooked": false, "ingredients": [], "steps": [], "equipment": [], "missing_equipment": [], "created_at": null}"#
+
     /// 读请求交给 ServerModeTests 的家庭；写请求记下来，按接口回一个合法的响应
     static func handler(_ req: URLRequest) -> (Int, String) {
         let method = req.httpMethod ?? "GET"
@@ -34,6 +36,9 @@ final class ServerWriteTests: XCTestCase {
         case ("POST", let p) where p.hasSuffix("/shopping-check") || p.hasSuffix("/shopping-uncheck"): return (200, restockJSON(id: 3, name: "番茄"))
         case ("PATCH", let p) where p.hasPrefix("/api/items/"): return (200, itemJSON(id: 7, name: "鸡蛋", qty: 6))
         case ("PATCH", let p) where p.hasPrefix("/api/restock/"): return (200, restockJSON(id: 3, name: "番茄"))
+        case ("POST", let p) where p.hasSuffix("/cook"):
+            return (200, #"{"usage_history_id": 1, "message": "Recipe marked as cooked", "recipe_id": 359, "title": "西红柿炒鸡蛋的做法", "lines": []}"#)
+        case ("POST", "/api/recipes"), ("PATCH", "/api/recipes/400"): return (200, userRecipeJSON)
         default: return (200, #"{"message": "ok"}"#)
         }
     }
@@ -193,5 +198,78 @@ final class ServerWriteTests: XCTestCase {
         store.toast?.action?.run()
         let w = await writes()
         XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["DELETE /api/items/7", "POST /api/items"])
+    }
+
+    // MARK: 做饭
+
+    func testCookingSendsOneCookCallInsteadOfConsumes() async {
+        let rid = store.recipes[0].id
+        let eggID = egg.id
+        store.commit("扣库存", toast: nil) {
+            self.store.cook(rid, deductions: [AppStore.Deduction(itemID: eggID, amount: 3)], addToShopping: [], menuEntryID: nil)
+        }
+        let w = await writes()
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["POST /api/recipes/359/cook"], "no separate consume calls")
+        guard w.count == 1 else { return }
+        XCTAssertTrue(w[0].body.contains("\"item_id\":7"), w[0].body)
+        XCTAssertTrue(w[0].body.contains("\"quantity\":3"), w[0].body)
+        XCTAssertEqual(store.cookSessions.count, 1, "the cooking progress still starts on the phone")
+    }
+
+    func testCookingWithoutDeductionStillRecordsTheCook() async {
+        let rid = store.recipes[0].id
+        store.cook(rid, deductions: [], addToShopping: [], menuEntryID: nil)
+        let w = await writes()
+        XCTAssertEqual(w.map(\.path), ["/api/recipes/359/cook"])
+        XCTAssertTrue(w.first?.body.contains("\"consume_items\":[]") == true, w.first?.body ?? "")
+    }
+
+    // MARK: 菜谱
+
+    private func myRecipe(category: String) -> Recipe {
+        Recipe(name: "我的番茄炒蛋", emoji: "", category: category, source: .user, minutes: 15, servings: 2, difficulty: "简单",
+               ingredients: [RecipeIngredient(name: "鸡蛋", amount: 3, unit: "个")], tools: [], steps: [RecipeStep(text: "炒")])
+    }
+
+    func testCreatingThenEditingAUserRecipe() async {
+        var r = myRecipe(category: "荤菜")
+        XCTAssertTrue(store.commit("菜谱") { self.store.saveRecipe(r) })
+        r.minutes = 20
+        XCTAssertTrue(store.commit("菜谱") { self.store.saveRecipe(r) }, "editing right after creating is allowed")
+        let w = await writes()
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["POST /api/recipes", "PATCH /api/recipes/400"])
+        XCTAssertTrue(w[0].body.contains("\"category\":\"meat_dish\""), w[0].body)
+    }
+
+    func testAnUnknownRecipeCategoryIsStoppedBeforeAnythingChanges() async {
+        let count = store.recipes.count
+        XCTAssertFalse(store.commit("菜谱") { self.store.saveRecipe(self.myRecipe(category: "家常菜")) })
+        XCTAssertEqual(store.recipes.count, count, "the phone is not changed, so the form can stay open")
+        XCTAssertNotNil(store.banner)
+        let w = await writes()
+        XCTAssertTrue(w.isEmpty)
+    }
+
+    func testImportedRecipesCannotBeEditedOrDeleted() async {
+        var r = store.recipes[0]
+        await store.loadRecipeDetail(r.id)
+        r = store.recipes[0]
+        r.minutes = 99
+        XCTAssertFalse(store.commit("菜谱") { self.store.saveRecipe(r) })
+        XCTAssertNotEqual(store.recipes[0].minutes, 99)
+        XCTAssertTrue(store.banner?.message.contains("复刻") == true, store.banner?.message ?? "")
+        let id = r.id
+        XCTAssertFalse(store.commit("删除菜谱", toast: nil) { self.store.deleteRecipe(id) })
+        XCTAssertEqual(store.recipes.first?.id, id)
+        let w = await writes()
+        XCTAssertTrue(w.isEmpty)
+    }
+
+    func testANewItemWithoutCategoryIsStopped() async {
+        let new = InventoryItem(name: "神秘物品", quantity: 1, unit: "个", subcategoryID: nil, location: "冰箱", createdBy: store.meID)
+        XCTAssertFalse(store.commit("添加库存") { self.store.addItem(new) })
+        XCTAssertFalse(store.items.contains { $0.name == "神秘物品" })
+        let w = await writes()
+        XCTAssertTrue(w.isEmpty)
     }
 }

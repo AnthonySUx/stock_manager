@@ -225,6 +225,10 @@ extension AppStore {
     /// 一顿饭扣完库存、开始做：只扣库存、开一个烹饪进度。菜不在这里标「做好了」——
     /// 每道菜做好时单独标，或者最后点「完成这顿饭」一起收尾。中途退出 = 暂停，不算完成。
     func cookMeal(_ meal: MealSlot, entryIDs: [UUID], deductions: [Deduction], addToShopping: [ShoppingItem]) {
+        if isServerMode {
+            let rids = entryIDs.compactMap { id in menu.first { $0.id == id }?.recipeID }
+            MainActor.assumeIsolated { pushCook(recipeIDs: rids, deductions: deductions) }
+        }
         applyDeductions(deductions)
         for s in addToShopping { shopping.insert(s, at: 0) }
         let names = entryIDs.compactMap { id in menu.first { $0.id == id }.flatMap { recipe($0.recipeID)?.name } }

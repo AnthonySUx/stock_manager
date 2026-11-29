@@ -135,7 +135,7 @@ final class ServerModeTests: XCTestCase {
         let store = AppStore()
         try await store.connectServer(Self.client())
         var changed = false
-        XCTAssertFalse(store.commit("保存菜谱") { changed = true }, "recipe edits are not wired to the server yet")
+        XCTAssertFalse(store.commit("提醒设置") { changed = true }, "settings are not wired to the server yet")
         XCTAssertFalse(changed)
         XCTAssertNotNil(store.banner)
         XCTAssertTrue(store.commit("表态", toast: nil) { changed = true }, "reactions only live on this device")

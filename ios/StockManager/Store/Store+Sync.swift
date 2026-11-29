@@ -6,8 +6,11 @@ import SwiftUI
 // 把差异变成一串 API 请求，按顺序排队发出。某个请求失败：横幅说明原因、可以重试，
 // 并从服务器重新拉一遍，让本机和服务器重新一致，不会悄悄分叉。
 //
-// 这一步接上的是库存和购物清单（#122 的库存、补货部分，#142 的差额处理）。
-// 做饭扣库存、改菜谱、改设置、改成员在后面的步骤接。
+// 接上的：库存和购物清单（#122 的库存、补货部分，#142 的差额处理）、做饭扣库存（/recipes/{id}/cook）、
+// 自建菜谱的新建 / 修改 / 删除。改设置、改成员在后面的步骤接。
+//
+// 发之前先检查（preflight）：分类不对、详情没加载、导入的菜谱不能改等问题，在本机改动生效前就拦下，
+// 表单保持打开并说明原因，不会出现「本机改了、服务器拒了、刷新后又没了」。
 
 extension AppStore {
 
@@ -15,7 +18,7 @@ extension AppStore {
     static let syncedWrites: Set<String> = [
         "添加库存", "修改库存", "删除", "改保质期", "消耗", "合并库存", "AI 入库",
         "加入购物清单", "加购物项", "购物项", "勾选", "移回待买", "入库", "补登", "调整数量", "部分购买",
-        "撤销",
+        "撤销", "扣库存", "菜谱", "保存菜谱", "删除菜谱",
     ]
 
     static func isSyncedWrite(_ what: String) -> Bool {
@@ -25,9 +28,17 @@ extension AppStore {
     struct SyncSnapshot {
         let items: [InventoryItem]
         let shopping: [ShoppingItem]
+        let recipes: [Recipe]
     }
 
-    func syncSnapshot() -> SyncSnapshot { SyncSnapshot(items: items, shopping: shopping) }
+    func syncSnapshot() -> SyncSnapshot { SyncSnapshot(items: items, shopping: shopping, recipes: recipes) }
+
+    /// preflight 没通过时把本机改动撤回
+    func restore(_ s: SyncSnapshot) {
+        items = s.items
+        shopping = s.shopping
+        recipes = s.recipes
+    }
 
     /// 本机 id → 后端 id：服务器来的用 RemoteID 反查；这台设备新建的，建好后记在 createdIDs 里
     func backendID(_ id: UUID, _ kind: RemoteID.Kind) -> Int? {
@@ -36,12 +47,16 @@ extension AppStore {
 
     // MARK: 比较改动 → 请求
 
-    /// commit 改完之后调用：算出差异，排队写回服务器
+    /// commit 改完之后调用：先检查能不能写，能写就算出差异排队写回服务器。
+    /// 返回 nil = 已排队；返回一句话 = 写不了的原因（调用方撤回本机改动并提示）
     @MainActor
-    func pushChanges(since before: SyncSnapshot, what: String) {
-        guard server != nil else { return }
+    func pushChanges(since before: SyncSnapshot, what: String) -> String? {
+        guard server != nil else { return nil }
         let mapper = RemoteMapper(members: members, actingMemberID: meID)
+        if let problem = preflight(since: before, mapper: mapper) { return problem }
         var needsRefresh = false
+        // 做饭扣库存：库存的减少由 /recipes/{id}/cook 一起完成（cook() / cookMeal() 里已排队），这里不再逐件 consume
+        let itemsHandledByCook = what == "扣库存"
 
         let oldItems = Dictionary(uniqueKeysWithValues: before.items.map { ($0.id, $0) })
         let newItems = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
@@ -90,13 +105,13 @@ extension AppStore {
         }
 
         // 2. 库存
-        for (id, old) in oldItems where newItems[id] == nil {
+        for (id, old) in oldItems where newItems[id] == nil && !itemsHandledByCook {
             enqueue("删除 \(old.name)") { client, store in
                 guard let bid = store.backendID(id, .item) else { return }   // 还没上传过：服务器上本来就没有
                 try await client.deleteItem(bid)
             }
         }
-        for it in items {
+        for it in items where !itemsHandledByCook {
             if let old = oldItems[it.id] {
                 guard old != it else { continue }
                 // 入库合并带来的数量增加，已经由 /done 处理
@@ -163,9 +178,106 @@ extension AppStore {
             }
         }
 
+        // 4. 菜谱（收藏另有 toggleFavoriteOnServer，这里不比较 favorite）
+        let oldRecipes = Dictionary(uniqueKeysWithValues: before.recipes.map { ($0.id, $0) })
+        let newRecipes = Dictionary(uniqueKeysWithValues: recipes.map { ($0.id, $0) })
+        for (id, old) in oldRecipes where newRecipes[id] == nil {
+            enqueue("删除菜谱「\(old.name)」") { client, store in
+                guard let bid = store.backendID(id, .recipe) else { return }
+                try await client.deleteRecipe(bid)
+            }
+        }
+        for r in recipes {
+            let localID = r.id
+            if let old = oldRecipes[r.id] {
+                guard Self.recipeContentChanged(old, r) else { continue }
+                let body = try! mapper.recipeWrite(r)   // preflight 已检查过
+                enqueue("修改菜谱「\(r.name)」") { client, store in
+                    guard let bid = store.backendID(localID, .recipe) else { throw SyncError.notSynced(r.name) }
+                    _ = try await client.updateRecipe(bid, body)
+                }
+            } else {
+                let body = try! mapper.recipeWrite(r)
+                enqueue("保存菜谱「\(r.name)」") { client, store in
+                    let created = try await client.createRecipe(body)
+                    store.createdIDs[localID] = created.id
+                    store.recipeDetailsLoaded.insert(localID)
+                }
+            }
+        }
+
         if needsRefresh {
             enqueue("刷新") { _, store in await store.refreshFromServer() }
         }
+        return nil
+    }
+
+    /// 写之前的检查：能在本机发现的问题，不等服务器拒
+    @MainActor
+    private func preflight(since before: SyncSnapshot, mapper: RemoteMapper) -> String? {
+        let oldItems = Dictionary(uniqueKeysWithValues: before.items.map { ($0.id, $0) })
+        for it in items where oldItems[it.id] == nil {
+            // 新库存要有服务器认识的分类（入库由 /done 处理分类，这里只管直接新建的）
+            let stockedIn = shopping.contains { s in
+                s.name == it.name && s.stockedQty > (before.shopping.first { $0.id == s.id }?.stockedQty ?? 0)
+            }
+            if it.subcategoryID.flatMap({ backendID($0, .category) }) == nil, !stockedIn {
+                return "「\(it.name)」还没选分类，服务器要求每件库存都有分类"
+            }
+        }
+        let oldRecipes = Dictionary(uniqueKeysWithValues: before.recipes.map { ($0.id, $0) })
+        let newIDs = Set(recipes.map(\.id))
+        for old in before.recipes where !newIDs.contains(old.id) && old.source == .howToCook {
+            return "「\(old.name)」是导入的菜谱，不能删除"
+        }
+        for r in recipes {
+            if let old = oldRecipes[r.id] {
+                guard Self.recipeContentChanged(old, r) else { continue }
+                if old.source == .howToCook { return "「\(r.name)」是导入的菜谱，不能直接改。可以「复刻一份我的版本」再改" }
+                if backendID(r.id, .recipe) != nil, !recipeDetailsLoaded.contains(r.id), createdIDs[r.id] == nil {
+                    return "「\(r.name)」的食材和步骤还没从服务器加载完，稍等再改"
+                }
+            }
+            if oldRecipes[r.id] == nil || Self.recipeContentChanged(oldRecipes[r.id]!, r) {
+                do { _ = try mapper.recipeWrite(r) } catch { return error.localizedDescription }
+            }
+        }
+        return nil
+    }
+
+    /// 菜谱里会写到服务器的内容有没有变（收藏、封面照片、封面颜色只在本机或另有接口）
+    static func recipeContentChanged(_ a: Recipe, _ b: Recipe) -> Bool {
+        var x = a, y = b
+        x.favorite = false; y.favorite = false
+        x.photoFile = nil; y.photoFile = nil
+        x.emoji = ""; y.emoji = ""
+        return x != y
+    }
+
+    // MARK: 做饭
+
+    /// 开始做饭（扣库存）：每道菜一个 POST /recipes/{id}/cook。
+    /// App 里一餐的扣减是合在一起算的，不知道每样归哪道菜：全部扣减挂在第一道，其余几道只记「做过」。
+    @MainActor
+    func pushCook(recipeIDs: [UUID], deductions: [Deduction]) {
+        guard server != nil, !recipeIDs.isEmpty else { return }
+        let lines: [(local: UUID, amount: Double, name: String)] = deductions.map { d in
+            (d.itemID, d.amount, item(d.itemID)?.name ?? "")
+        }
+        for (index, rid) in recipeIDs.enumerated() {
+            let name = recipe(rid)?.name ?? ""
+            let mine = index == 0 ? lines : []
+            enqueue("做「\(name)」扣库存") { client, store in
+                guard let bid = store.backendID(rid, .recipe) else { throw SyncError.notSynced(name) }
+                let consume = mine.compactMap { l -> API.CookConsumeItem? in
+                    guard let item = store.backendID(l.local, .item) else { return nil }
+                    return API.CookConsumeItem(itemId: item, quantity: l.amount, ingredientName: l.name)
+                }
+                _ = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume))
+            }
+        }
+        // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
+        enqueue("刷新") { _, store in await store.refreshFromServer() }
     }
 
     private func sameExceptQuantity(_ a: InventoryItem, _ b: InventoryItem) -> Bool {

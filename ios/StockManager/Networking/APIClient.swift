@@ -44,6 +44,10 @@ enum APIErrorText {
         case "too_many_requests": return "AI 用得太频繁，稍等一会儿"
         case "conflict": return "这条已经被别人处理过了"
         case "member_invalid": return "这个成员已经不在了，请重新选一次"
+        case "cook_nothing_consumed": return "选的食材一样都没扣成功，可能已经被别人用掉了"
+        case "consume_exceeds_stock": return "要扣的比家里剩的多"
+        case "recipe_not_deletable": return "这道菜谱不能删除（导入的菜谱只能隐藏，不能删）"
+        case "category_required": return "要先给它选一个分类"
         case "member_name_taken": return "已经有同名的成员了"
         default: return fallback.isEmpty ? "请求失败（\(status)）" : fallback
         }
