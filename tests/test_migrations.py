@@ -766,3 +766,25 @@ def test_0010_kitchen_equipment_upgrade_constraints_and_downgrade(fresh_db):
     assert not inspect(engine).has_table("household_equipment")
     with engine.connect() as conn:
         assert [_numbers(row) for row in conn.execute(recipe_select)] == before
+
+
+def test_0012_owner_migration_preserves_stock_and_source_links(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0011")
+    _seed_status_rows(engine)
+    command.upgrade(config, "0012")
+
+    foreign_key = next(
+        fk for fk in inspect(engine).get_foreign_keys("items")
+        if fk["constrained_columns"] == ["owner_member_id"]
+    )
+    assert foreign_key["referred_table"] == "household_members"
+    assert foreign_key["options"]["ondelete"] == "SET NULL"
+    with engine.connect() as connection:
+        assert connection.execute(text(
+            "SELECT owner, owner_member_id FROM items WHERE id = 1"
+        )).one() == ("Alex", None)
+    command.downgrade(config, "0011")
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT source_item_id FROM restock_items WHERE id = 1")).scalar() == 1

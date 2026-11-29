@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from stock_manager.api import schemas
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
+from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
 from stock_manager.api.services import (
     RestockAlreadyDoneError,
     complete_restock_purchase,
@@ -155,18 +156,19 @@ def done_restock(
         raise APIError(400, "invalid_category", str(e))
 
     source = get_item(db, item.source_item_id) if item.source_item_id is not None else None
-    stock_context = {}
-    for field in ("owner", "location"):
-        requested = (getattr(payload, field) or "").strip()
-        fallback = (getattr(source, field, "") or "").strip()
-        stock_context[field] = requested or fallback
-        if not stock_context[field]:
-            raise APIError(422, "restock_item_invalid", "Invalid restock item", field=field)
+    owner_fields = payload.model_dump(include=OWNER_FIELDS, exclude_unset=True)
+    if owner_fields == {"owner": None}:
+        owner_fields = {}
+    stock_owner = resolve_item_owner(db, owner_fields, source=source)
+    location = (payload.location or "").strip() or (getattr(source, "location", "") or "").strip()
+    if not location:
+        raise APIError(422, "restock_item_invalid", "Invalid restock item", field="location")
 
     stock_data = prepare_item_data(db, {
         "name": item.name,
         "category_id": final_category_id,
-        **stock_context,
+        **stock_owner,
+        "location": location,
         "purchase_date": payload.purchase_date,
         "quantity_value": purchased_qty,
         "quantity_unit": item.quantity_unit or "pcs",

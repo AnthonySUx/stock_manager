@@ -6,6 +6,7 @@ from typing import Annotated, Literal, Optional
 
 from pydantic import (
     AfterValidator,
+    AliasChoices,
     BaseModel,
     BeforeValidator,
     Field,
@@ -40,6 +41,7 @@ def _strip_text(value):
 
 
 StrippedNonEmpty = Annotated[str, BeforeValidator(_strip_text), Field(min_length=1)]
+OwnerText = Annotated[str, BeforeValidator(_strip_text), Field(max_length=100)]
 
 
 # ─── Date fields (issue #43) ──────────────────────────────────────
@@ -121,7 +123,8 @@ class CategoryTreeResponse(CategoryResponse):
 class ItemCreate(BaseModel):
     name: StrippedNonEmpty = Field(..., max_length=255)
     category_id: int = Field(..., gt=0)
-    owner: StrippedNonEmpty = Field(..., max_length=100)
+    owner: OwnerText = ""
+    owner_member_id: int | None = None
     # Defaults to today in the household timezone; filled in by the router
     # because a schema default cannot read settings (#65).
     purchase_date: Optional[DateStr] = None
@@ -139,7 +142,8 @@ class ItemCreate(BaseModel):
 class ItemUpdate(BaseModel):
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
     category_id: Optional[int] = Field(None, gt=0)
-    owner: Optional[StrippedNonEmpty] = Field(None, max_length=100)
+    owner: OwnerText | None = None
+    owner_member_id: int | None = None
     purchase_date: Optional[DateStr] = None
     quantity_value: Optional[PositiveStockQuantity] = None
     quantity_unit: Optional[str] = Field(None, min_length=1, max_length=50)
@@ -177,12 +181,23 @@ class ConsumeRequest(BaseModel):
     add_to_restock: bool = False
 
 
+class ItemOwnerMember(BaseModel):
+    id: int
+    name: str
+    color: str
+    archived: bool
+
+    model_config = {"from_attributes": True}
+
+
 class ItemResponse(BaseModel):
     id: int
     name: str
     category_id: int
     category: CategoryResponse
-    owner: str
+    owner: str = Field(validation_alias=AliasChoices("display_owner", "owner"))
+    owner_member_id: int | None = None
+    owner_member: ItemOwnerMember | None = None
     purchase_date: str
     quantity_value: float
     quantity_unit: str
@@ -237,7 +252,8 @@ class RestockDoneRequest(BaseModel):
     purchased_quantity: PositiveStockQuantity
     # Fields for adding to stock
     category_id: Optional[int] = Field(None, gt=0)
-    owner: Optional[str] = None
+    owner: OwnerText | None = None
+    owner_member_id: int | None = None
     purchase_date: Optional[DateStr] = None
     location: Optional[str] = None
     unopened_expiration_date: Optional[ExpirationStr] = None

@@ -56,8 +56,9 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 409 | `restock_already_done` | Restock was completed or changed concurrently | |
 | 409 | `item_already_consumed` | Stock has been used up | |
 | 422 | `item_status_readonly` | Stock PATCH included a status key | |
+| 422 | `item_owner_conflict` | Stock write supplies both owner fields | |
 | 422 | `restock_status_readonly` | Restock PATCH included a status key | |
-| 422 | `restock_item_invalid` | Completing restock needs an owner or location | `field` |
+| 422 | `restock_item_invalid` | Completing restock needs a location | `field` |
 | 422 | `expiration_before_purchase` | Unopened expiration precedes purchase | |
 | 422 | `opened_expiration_before_opened` | Opened expiration precedes opening | |
 | 422 | `consume_exceeds_stock` | Consumption exceeds available stock | `available` |

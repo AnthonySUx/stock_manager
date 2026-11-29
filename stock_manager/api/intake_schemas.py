@@ -146,6 +146,7 @@ class ParseResponse(BaseModel):
 
 class ConfirmDefaults(BaseModel):
     owner: str | None = None
+    owner_member_id: int | None = None
     location: str | None = None
 
 
@@ -160,6 +161,7 @@ class ConfirmItem(BaseModel):
     opened_expiration_date: str | None = None
     opened_date: str | None = None
     owner: str | None = None
+    owner_member_id: int | None = None
     location: str | None = None
     notes: str | None = None
     raw_name: str | None = Field(None, max_length=255)

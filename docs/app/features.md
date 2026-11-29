@@ -49,9 +49,11 @@ entries and order each group by ID.
 
 ### Search and Filter
 
-- **Search**: by name, category, owner, location, notes. Case-insensitive, and the keyword
+- **Search**: by name, category, member name or free-text owner, location, and notes. Case-insensitive, and the keyword
   is matched literally: `%` and `_` are ordinary characters (recipe search works the same way).
-- **Filters**: by category, owner, location, status
+- **Filters**: by category, owner, location, status. Both list and search accept
+  `owner_member_id` for a member, `owner=none` for shared items, and `owner` for free text
+  on items without a linked member.
 
 ### Edit
 
@@ -60,13 +62,23 @@ Current expiration date and status are calculated automatically. A supplied
 `current_expiration_date` is accepted as a legacy input and automatically replaced.
 
 On `POST /api/items` and `PATCH /api/items/{id}`, the backend trims `name`, `owner`
-and `location`. Blank values return `422`. Stock write quantities, including
+and `location`. Blank names and locations return `422`. Stock write quantities, including
 `quantity_value` and `POST /api/items/{id}/consume`'s `quantity`, must be positive
 and finite. NaN and Infinity return `422`.
 Stored quantities use up to nine integer digits and three fractional digits. Write
 amounts round to the nearest thousandth, with midpoint values rounded up. Values
 that round to zero or exceed the storage range return `422`. Response quantities
 remain JSON numbers.
+
+A stock item can belong to a [household member](family.md#members), have a
+free-text owner, or be shared. Use either `owner_member_id` or `owner` in a
+write. Set `owner_member_id` to null to clear a member assignment. A nonempty
+`owner` switches the item to free text. A blank `owner` clears free text.
+
+Item responses include `owner_member_id` and, when linked, `owner_member`
+with the member's ID, current name, color, and archive flag. The `owner` string
+shows the member's current name, free text, or an empty string for shared stock.
+Archived members can remain linked to existing stock.
 
 Validation (returns `422`):
 
@@ -161,12 +173,12 @@ On `PATCH /api/restock/{id}`, send `null` to clear `notes`, `category_id`,
 Responses use `pending` and `done`. Use `/done` to complete a purchase.
 Any `status` key in a PATCH request returns `422 restock_status_readonly`.
 
-On `POST /api/restock/{id}/done`, the backend resolves `owner` and `location`
-independently. It trims the request value and uses it if nonempty. Otherwise it
-uses the corresponding value from the source stock item, if available. If
-neither provides a value, the request returns `422 restock_item_invalid` with
-`params.field` set to the missing field. The backend derives the stock item's
-effective expiration date and status using the same rules as item creation.
+On `POST /api/restock/{id}/done`, the location comes from the request or the
+source stock item. If neither provides it, the request returns
+`422 restock_item_invalid` with `params.field: "location"`. Ownership is
+optional. Omit both owner fields to inherit the source item's active member
+or free-text owner, if available. The backend derives expiration and status
+using the same rules as item creation.
 
 ### Duplicate check
 

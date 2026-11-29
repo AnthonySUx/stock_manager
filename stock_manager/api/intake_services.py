@@ -16,6 +16,7 @@ from stock_manager.api.ai_output import dedupe_warnings, warning
 from stock_manager.api.category_services import get_categories_flat, get_category
 from stock_manager.api.errors import APIError
 from stock_manager.api.intake_output import clean_parse_output, find_receipt_lines
+from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
 from stock_manager.api.intake_schemas import (
     MAX_DRAFT_ITEMS,
     MAX_TEXT_LENGTH,
@@ -34,6 +35,7 @@ from stock_manager.api.services import (
     RestockAlreadyDoneError,
     apply_restock_purchase,
     create_item,
+    get_item,
     get_restock_item,
     get_restock_items,
     prepare_item_data,
@@ -275,19 +277,29 @@ def _item_invalid(index: int, item: ConfirmItem, field: str) -> APIError:
     )
 
 
-def _confirm_item_data(item: ConfirmItem, defaults: ConfirmDefaults, index: int) -> dict:
-    data = item.model_dump(exclude={
+def _intake_owner_fields(item: ConfirmItem, defaults: ConfirmDefaults) -> dict:
+    supplied = item.model_dump(include=OWNER_FIELDS, exclude_unset=True)
+    if supplied and supplied != {"owner": None}:
+        return supplied
+    fallback = defaults.model_dump(include=OWNER_FIELDS, exclude_unset=True)
+    return {} if fallback == {"owner": None} else fallback
+
+
+def _confirm_item_data(
+    item: ConfirmItem, defaults: ConfirmDefaults, owner_fields: dict, index: int,
+) -> dict:
+    data = item.model_dump(exclude=OWNER_FIELDS | {
         "temporary_id", "raw_name", "store_name", "specificity", "matched_restock_id", "restock_action",
     })
-    for field in ("owner", "location"):
-        value = data[field] if data[field] is not None else getattr(defaults, field)
-        if not value or not value.strip():
-            raise _item_invalid(index, item, field)
-        data[field] = value
+    location = item.location if item.location is not None else defaults.location
+    if not location or not location.strip():
+        raise _item_invalid(index, item, "location")
+    data["location"] = location
+    data["owner"] = owner_fields.get("owner") or ""
     if item.quantity_value is not None and not isfinite(item.quantity_value):
         raise _item_invalid(index, item, "quantity_value")
     try:
-        return ItemCreate.model_validate(data).model_dump()
+        return ItemCreate.model_validate(data).model_dump(exclude=OWNER_FIELDS)
     except ValidationError as exc:
         raise _item_invalid(index, item, exc.errors()[0]["loc"][0]) from None
 
@@ -316,7 +328,8 @@ def confirm_intake(db: Session, request: ConfirmRequest) -> dict:
     try:
         prepared: list[tuple[ConfirmItem, dict, RestockItem | None]] = []
         for index, item in enumerate(request.items):
-            data = _confirm_item_data(item, request.defaults, index)
+            owner_fields = _intake_owner_fields(item, request.defaults)
+            data = _confirm_item_data(item, request.defaults, owner_fields, index)
             category_id = data["category_id"]
             if category_id > 2**63 - 1 or get_category(db, category_id) is None:
                 raise _item_invalid(index, item, "category_id")
@@ -327,6 +340,17 @@ def confirm_intake(db: Session, request: ConfirmRequest) -> dict:
                 restock = get_restock_item(db, item.matched_restock_id)
                 if restock is None:
                     raise _item_invalid(index, item, "matched_restock_id")
+            source = None
+            if not owner_fields and restock is not None and restock.source_item_id is not None:
+                source = get_item(db, restock.source_item_id)
+            try:
+                data.update(resolve_item_owner(db, owner_fields, source=source))
+            except APIError as exc:
+                if exc.code in ("item_owner_conflict", "member_invalid"):
+                    exc.params.update(index=index, temporary_id=item.temporary_id)
+                    if exc.code == "member_invalid":
+                        exc.params["field"] = "owner_member_id"
+                raise
             prepared.append((item, prepare_item_data(db, data), restock))
 
         for item, data, restock in prepared:

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from stock_manager.api import schemas
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
+from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
 from stock_manager.api.services import (
     consume_item,
     create_item,
@@ -32,6 +33,7 @@ CLEANABLE_ITEM_STATUSES = {"consumed", "expired"}
 def list_items(
     category: Optional[int] = Query(None),
     owner: Optional[str] = Query(None),
+    owner_member_id: int | None = Query(None, gt=0, le=2**63 - 1),
     location: Optional[str] = Query(None),
     status: Optional[str] = Query(None),
     limit: Optional[int] = Query(None, ge=1, le=100),
@@ -43,6 +45,7 @@ def list_items(
         db,
         category=category,
         owner=owner,
+        owner_member_id=owner_member_id,
         location=location,
         status=status,
         limit=limit,
@@ -55,6 +58,7 @@ def search_items(
     keyword: str = Query(..., min_length=1),
     category: Optional[int] = Query(None),
     owner: Optional[str] = Query(None),
+    owner_member_id: int | None = Query(None, gt=0, le=2**63 - 1),
     location: Optional[str] = Query(None),
     status: Optional[str] = Query(None),
     db: Session = Depends(get_session),
@@ -65,6 +69,7 @@ def search_items(
         keyword,
         category=category,
         owner=owner,
+        owner_member_id=owner_member_id,
         location=location,
         status=status,
     )
@@ -102,7 +107,10 @@ def create_item_endpoint(
     except ValueError as e:
         raise APIError(400, "invalid_category", str(e))
 
-    item_data = prepare_item_data(db, payload.model_dump())
+    owner_fields = payload.model_dump(include=OWNER_FIELDS, exclude_unset=True)
+    item_data = payload.model_dump(exclude=OWNER_FIELDS)
+    item_data.update(resolve_item_owner(db, owner_fields))
+    item_data = prepare_item_data(db, item_data)
     return create_item(db, item_data)
 
 
@@ -128,6 +136,11 @@ def update_item_endpoint(
     existing = get_item(db, item_id)
     if existing is None:
         raise APIError(404, "item_not_found", "Item not found")
+
+    owner_fields = item_data.keys() & OWNER_FIELDS
+    item_data.update(resolve_item_owner(
+        db, {field: item_data.pop(field) for field in owner_fields}, existing=existing,
+    ))
 
     if "opened_date" in item_data and item_data["opened_date"] is None:
         item_data["opened_expiration_date"] = None

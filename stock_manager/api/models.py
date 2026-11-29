@@ -132,6 +132,10 @@ class Item(Base):
     name = Column(String(255), nullable=False)
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=False)
     owner = Column(String(100), nullable=False)
+    owner_member_id = Column(
+        Integer, ForeignKey("household_members.id", name="fk_items_owner_member_id", ondelete="SET NULL"),
+        nullable=True, index=True,
+    )
     purchase_date = Column(String(10), nullable=False)
     quantity_value = Column(Numeric(12, 3), nullable=False)
     quantity_unit = Column(String(50), nullable=False)
@@ -162,6 +166,12 @@ class Item(Base):
 
     # Relationship
     category = relationship("Category")
+    owner_member = relationship("HouseholdMember")
+
+    @property
+    def display_owner(self) -> str:
+        return self.owner_member.name if self.owner_member is not None else self.owner
+
 
 class RestockItem(Base):
     __tablename__ = "restock_items"
