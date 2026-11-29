@@ -306,6 +306,11 @@ class CookRecipeResponse(BaseModel):
 class SkippedRestockIngredient(BaseModel):
     name: str
     reason: Literal["already_pending"]
+    marked_needed_now: bool | None = None
+
+
+class MissingToRestockRequest(BaseModel):
+    needed_now: bool = False
 
 
 class MissingToRestockResponse(BaseModel):
