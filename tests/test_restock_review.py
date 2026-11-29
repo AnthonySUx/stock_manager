@@ -1,11 +1,12 @@
 """Shortfall decisions and read-only restock purchase drafts."""
 
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 
 from stock_manager.api.models import Item
-from tests.helpers import make_item_create_payload, make_restock_create_payload
+from tests.helpers import make_item_create_payload, make_item_model_data, make_restock_create_payload
+from tests.test_performance_reads import count_sql
 
 
 def _restock(client, **overrides):
@@ -110,3 +111,31 @@ def test_stock_draft_without_source_or_matching_name(client):
         if key != "purchase_date":
             assert value == "none"
             assert result[key] is None
+
+
+def test_stock_draft_streams_names_and_excludes_the_linked_source(client, db_session):
+    category_id = client.get("/api/categories").json()[0]["id"]
+    items = [
+        Item(**make_item_model_data(category_id=category_id, name=name, owner=owner, location=location),
+             created_at=datetime(2026, 1, day))
+        for name, owner, location, day in (
+            (" mixed CASE ", "Older", "Fridge", 1),
+            ("MIXED case ", "Newest match", "Pantry", 2),
+            ("Mixed Case", "", "", 3),
+        )
+    ]
+    db_session.add_all(items)
+    db_session.commit()
+    restock = _restock(client, name=" mixed case ", source_item_id=items[-1].id)
+    db_session.expunge_all()
+
+    with count_sql() as queries:
+        response = client.get(f"/api/restock/{restock['id']}/stock-draft")
+    assert response.status_code == 200, response.text
+    assert response.json()["owner"] == "Newest match"
+    assert response.json()["location"] == "Pantry"
+    assert response.json()["basis"]["location"] == "last_same_name"
+    stock = [sql for sql in queries if " from items " in sql]
+    scan, = [sql for sql in stock if "order by items.created_at desc, items.id desc" in sql]
+    assert scan.startswith("select items.id, items.name from items where items.id !=")
+    assert all("where items.id =" in sql for sql in stock if sql != scan)

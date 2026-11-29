@@ -36,15 +36,18 @@ def build_stock_draft(db: Session, restock: RestockItem) -> StockDraftResponse:
     current = today(db)
     source = restock.source_item
     normalized_name = _normalize_name(restock.name).lower()
-    items = select(Item).options(joinedload(Item.owner_member)).order_by(
+    items = select(Item.id, Item.name).order_by(
         Item.created_at.desc(), Item.id.desc(),
-    )
+    ).execution_options(yield_per=500)
     if source is not None:
         items = items.where(Item.id != source.id)
-    last_same_name = next((
-        item for item in db.scalars(items)
-        if _normalize_name(item.name).lower() == normalized_name
-    ), None)
+    candidates = db.execute(items)
+    try:
+        match = next((item_id for item_id, name in candidates
+                      if _normalize_name(name).lower() == normalized_name), None)
+    finally:
+        candidates.close()
+    last_same_name = db.get(Item, match, options=(joinedload(Item.owner_member),)) if match is not None else None
 
     values = dict.fromkeys(StockDraftResponse.model_fields.keys() - {"basis"})
     basis = dict.fromkeys(values, "none")
