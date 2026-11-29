@@ -72,6 +72,7 @@ class ReceiptItemAlias(Base):
     raw_name_normalized = Column(String(255), nullable=False)
     raw_name_original = Column(String(255), nullable=False)
     confirmed_item_name = Column(String(255), nullable=False)
+    confirmed_label = Column(String(100), nullable=True)
     confirmed_category_id = Column(Integer, ForeignKey("categories.id", ondelete="SET NULL"), nullable=True)
     confirmed_quantity_unit = Column(String(50), nullable=False)
     confirmed_location = Column(String(100), nullable=False)
@@ -131,6 +132,7 @@ class Item(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String(255), nullable=False)
+    label = Column(String(100), nullable=True)
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=False)
     owner = Column(String(100), nullable=False)
     owner_member_id = Column(
@@ -183,6 +185,7 @@ class RestockItem(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String(255), nullable=False)
+    label = Column(String(100), nullable=True)
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=True)
     quantity_value = Column(Numeric(12, 3), nullable=True)
     quantity_unit = Column(String(50), nullable=True)

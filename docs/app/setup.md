@@ -240,6 +240,9 @@ such as Pillow. Migrations preserve existing data. Restart the backend after the
 .venv/bin/python -m alembic current        # shows the database's revision, e.g. "0005 (head)"
 ```
 
+Revision `0016` adds nullable product labels to inventory, restock entries,
+and confirmed receipt aliases. Existing records start without a label.
+
 **Databases created before Alembic** (by older versions, which ran `create_all` at startup) have
 the tables but no revision. Run `.venv/bin/python -m alembic upgrade head` once: the baseline migration `0001`
 skips tables that already exist and records the revision, without touching the data. This only

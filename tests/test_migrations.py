@@ -98,8 +98,10 @@ def _alembic(url):
     return config
 
 
-def _schema_diff(engine, tables=None):
+def _schema_diff(engine, tables=None, *, future_columns=()):
     def include_object(obj, name, type_, reflected, compare_to):
+        if type_ == "column" and not reflected and (obj.table.name, name) in future_columns:
+            return False
         if tables is None:
             return True
         return (name if type_ == "table" else obj.table.name) in tables
@@ -441,8 +443,13 @@ def test_0005_receipt_alias_schema_upgrades_and_downgrades(fresh_db):
     command.upgrade(config, "0005")
     inspector = inspect(engine)
     assert _revision(engine) == "0005"
-    assert _schema_diff(engine, tables={"receipt_item_aliases", "receipt_alias_names"}) == []
-    assert "family_id" not in {column["name"] for column in inspector.get_columns("receipt_item_aliases")}
+    assert _schema_diff(
+        engine, tables={"receipt_item_aliases", "receipt_alias_names"},
+        future_columns={("receipt_item_aliases", "confirmed_label")},
+    ) == []
+    columns = {column["name"] for column in inspector.get_columns("receipt_item_aliases")}
+    assert "family_id" not in columns
+    assert "confirmed_label" not in columns  # Introduced in revision 0016.
     assert {tuple(constraint["column_names"]) for constraint in inspector.get_unique_constraints("receipt_item_aliases")} == {
         ("store_key", "raw_name_normalized"),
     }
@@ -788,3 +795,24 @@ def test_0012_owner_migration_preserves_stock_and_source_links(fresh_db):
     command.downgrade(config, "0011")
     with engine.connect() as connection:
         assert connection.execute(text("SELECT source_item_id FROM restock_items WHERE id = 1")).scalar() == 1
+
+
+def test_0016_product_labels_are_nullable_and_preserve_existing_stock(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0015")
+    _seed_status_rows(engine)
+
+    command.upgrade(config, "0016")
+    columns = {"items": "label", "restock_items": "label", "receipt_item_aliases": "confirmed_label"}
+    inspector = inspect(engine)
+    for table, name in columns.items():
+        column = next(column for column in inspector.get_columns(table) if column["name"] == name)
+        assert column["nullable"]
+        assert column["type"].length == 100
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT name, label FROM items WHERE id = 1")).one() == ("Tomato", None)
+        assert connection.execute(text("SELECT label FROM restock_items WHERE id = 1")).scalar_one() is None
+    command.downgrade(config, "0015")
+    for table, name in columns.items():
+        assert name not in {column["name"] for column in inspect(engine).get_columns(table)}

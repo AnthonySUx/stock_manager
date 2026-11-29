@@ -37,7 +37,7 @@ _EXPIRATION_SOURCES = get_args(ExpirationSource)
 _DELETE_REASONS = get_args(DeleteReason)
 _QUESTION_CODES = get_args(QuestionCode)
 _IMAGE_KINDS = get_args(ImageKind)
-_TEXT_LIMITS = {"name": 255, "quantity_unit": 50, "owner": 100, "location": 100, "notes": None}
+_TEXT_LIMITS = {"name": 255, "label": 100, "quantity_unit": 50, "owner": 100, "location": 100, "notes": None}
 _DATE_FIELDS = {"purchase_date", "unopened_expiration_date", "suggested_unopened_expiration_date"}
 _EXPIRATION_VALUES = {"unopened_expiration_date", "suggested_unopened_expiration_date", "expiration_source"}
 _EXPIRATION_FIELDS = _DATE_FIELDS | {"category_id", "expiration_source"}
@@ -206,6 +206,8 @@ def _add_candidate(
         {key: value for key, value in raw.items() if key in EDITABLE_FIELDS},
         context, warnings,
     )
+    if not fields.get("name"):
+        fields["name"] = _text(raw.get("generic_name"), 255)
     confidence = _confidence(raw.get("confidence"))
     metadata = {}
     if receipt is not None:
@@ -214,9 +216,22 @@ def _add_candidate(
             fields["purchase_date"] = context.purchase_date.isoformat()
         elif fields.get("purchase_date"):
             warnings.append(warning("purchase_date_from_receipt"))
-        metadata = apply_receipt_line(line, history, fields, confidence, warnings)
-    # Generic and unidentified receipt lines keep raw_name for review without a name.
-    unnamed_ok = metadata.get("specificity") in ("generic_category", "unknown") and metadata.get("raw_name")
+        product_identified = (
+            source is not None and "product_image_index" in source and bool(fields.get("name"))
+        )
+        metadata = apply_receipt_line(
+            line, history, fields, confidence, warnings, product_identified=product_identified,
+        )
+        if not fields.get("name") and not fields.get("label") and line.raw_name:
+            fields["label"] = _text(line.raw_name, 100)
+    elif source is not None and not fields.get("name"):
+        fields["label"] = fields.get("label") or _text(raw.get("raw_name"), 100)
+        if fields["label"]:
+            metadata["specificity"] = "unknown"
+    # Unidentified products can be reviewed by their printed label.
+    unnamed_ok = metadata.get("specificity") in ("generic_category", "unknown") and (
+        fields.get("label") or metadata.get("raw_name")
+    )
     if not fields.get("name") and not unnamed_ok:
         return None
     if fields.get("purchase_date") is None:
@@ -434,6 +449,13 @@ def _prepare_operations(
             continue
         if source is not None:
             operation = {**operation, "source": source}
+            raw_source = row["source"]
+            if "product_image_index" in raw_source and "product_image_index" not in source:
+                dropped = warning("field_value_dropped", field="product_image_index")
+                if operation["op"] == "add":
+                    operation["source_warning"] = dropped
+                else:
+                    warnings.append(dropped)
         if operation["op"] == "delete":
             deletes.add(operation["temporary_id"])
         valid.append((index, operation))
@@ -454,7 +476,11 @@ def _image_source(raw, image_count: int) -> dict | None:
     kind = raw.get("input_kind")
     if type(index) is not int or not 0 <= index < image_count or kind not in _IMAGE_KINDS:
         return None
-    return {"image_index": index, "input_kind": kind, "span": _text(raw.get("span"), 200)}
+    source = {"image_index": index, "input_kind": kind, "span": _text(raw.get("span"), 200)}
+    product = raw.get("product_image_index")
+    if type(product) is int and 0 <= product < image_count and product != index:
+        source["product_image_index"] = product
+    return source
 
 
 def find_receipt_lines(reply: dict, image_count: int) -> dict[int, ReceiptLine]:
@@ -514,6 +540,8 @@ def clean_parse_output(
                 if candidate is None:
                     warnings.append(warning("op_invalid", index=index))
                     continue
+                if "source_warning" in operation:
+                    candidate["warnings"].append(operation["source_warning"])
                 if receipt and receipt[0].specificity == "generic_category" and receipt[0].key:
                     line = receipt[0]
                     duplicate_key = (line.group, line.key)

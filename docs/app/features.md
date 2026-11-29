@@ -55,6 +55,14 @@ entries and order each group by ID.
   `owner_member_id` for a member, `owner=none` for shared items, and `owner` for free text
   on items without a linked member.
 
+### Product labels
+
+Keep the generic product type in `name` and put the printed brand, variant, or
+size in the optional `label`. Item and restock writes trim labels, accept up
+to 100 characters, and clear the label for a blank or null value. Inventory
+keyword search includes labels. Recipe and restock matching use product names.
+A restock entry created from stock copies its label by default.
+
 ### Edit
 
 Edit one or more fields: name, category, owner, purchase date, quantity, location, expiration dates, notes.

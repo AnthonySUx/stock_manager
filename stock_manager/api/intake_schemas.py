@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, model_serializer
 
 from stock_manager.api.recipe_schemas import AIWarning
 from stock_manager.api.receipt_schemas import ReceiptCandidateFields, ReceiptSpecificity
-from stock_manager.api.schemas import DateStr, ExpirationStr, PositiveQuantity
+from stock_manager.api.schemas import DateStr, ExpirationStr, PositiveQuantity, ProductLabel
 
 MAX_DRAFT_ITEMS = 100
 MAX_TEXT_LENGTH = 4000
@@ -21,7 +21,7 @@ RestockAction = Literal["done", "partial", "none"]
 DeleteReason = Literal["user_requested", "duplicate", "non_product_line"]
 QuestionCode = Literal["ambiguous_target", "ambiguous_quantity", "ambiguous_date"]
 EditableField = Literal[
-    "name", "quantity_value", "quantity_unit", "category_id", "owner", "location",
+    "name", "label", "quantity_value", "quantity_unit", "category_id", "owner", "location",
     "purchase_date", "unopened_expiration_date", "suggested_unopened_expiration_date",
     "expiration_source", "notes", "matched_restock_id",
 ]
@@ -32,12 +32,21 @@ Confidence = Annotated[float, Field(ge=0, le=1)]
 class CandidateSource(BaseModel):
     input_kind: InputKind
     image_index: int | None = Field(None, ge=0)
+    product_image_index: int | None = Field(None, ge=0, strict=True)
     span: str | None = Field(None, max_length=200)
+
+    @model_serializer(mode="wrap")
+    def serialize_product_image(self, serialize):
+        result = serialize(self)
+        if self.product_image_index is None:
+            result.pop("product_image_index", None)
+        return result
 
 
 class IntakeCandidate(ReceiptCandidateFields):
     temporary_id: TemporaryId
     name: str | None = Field(None, max_length=255)
+    label: ProductLabel = None
     raw_name: str | None = Field(None, max_length=255)
     quantity_value: PositiveQuantity | None = None
     quantity_unit: str | None = Field(None, max_length=50)
@@ -161,6 +170,7 @@ class ConfirmDefaults(BaseModel):
 class ConfirmItem(BaseModel):
     temporary_id: TemporaryId
     name: str | None = None
+    label: ProductLabel = None
     category_id: int | None = None
     quantity_value: float | None = None
     quantity_unit: str | None = None
