@@ -96,6 +96,27 @@ class ReceiptAliasName(Base):
     count = Column(Integer, nullable=False, server_default="0")
 
 
+class HouseholdMember(Base):
+    __tablename__ = "household_members"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(30), nullable=False)
+    color = Column(String(7), nullable=False)
+    position = Column(Integer, nullable=False)
+    pin_hash = Column(String(128), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
+    updated_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now(), onupdate=utcnow)
+    archived_at = Column(DateTime, nullable=True)
+
+    @property
+    def archived(self) -> bool:
+        return self.archived_at is not None
+
+    @property
+    def has_pin(self) -> bool:
+        return self.pin_hash is not None
+
+
 class Item(Base):
     __tablename__ = "items"
     __table_args__ = (
