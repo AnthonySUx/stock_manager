@@ -25,6 +25,7 @@ from stock_manager.api.errors import APIError
 from stock_manager.api.localization import household_locale
 from stock_manager.api.meal_services import finish_meal_if_cooked, meal_for_cook
 from stock_manager.api.models import (
+    DiningNote,
     Item,
     Meal,
     MealEntry,
@@ -453,7 +454,7 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
 
 
 def release_recipe_references(db: Session, recipe_ids: list[int]) -> None:
-    """Release meal entries and wishes before either recipe deletion path."""
+    """Release household references before either recipe deletion path."""
     planned_meals = select(Meal.id).where(Meal.status == "planned")
     planned_entries = (MealEntry.recipe_id.in_(recipe_ids), MealEntry.meal_id.in_(planned_meals))
     if activity.active(db):
@@ -474,6 +475,12 @@ def release_recipe_references(db: Session, recipe_ids: list[int]) -> None:
         db.execute(update(model).where(model.recipe_id.in_(recipe_ids)).ordered_values(
             (model.text, title), (model.recipe_id, None),
         ).execution_options(synchronize_session=False))
+    dining_refs = DiningNote.recipe_id.in_(recipe_ids)
+    if activity.active(db):
+        activity.note_bulk_change(
+            db, db.scalars(select(DiningNote).where(dining_refs).with_for_update()), {"recipe_id": None},
+        )
+    db.execute(update(DiningNote).where(dining_refs).values(recipe_id=None))
 
 
 @media.file_transaction()

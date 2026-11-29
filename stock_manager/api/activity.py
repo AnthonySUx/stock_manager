@@ -15,6 +15,8 @@ from stock_manager.api.models import ActivityLog, HouseholdMember, RecipeEquipme
 
 _ENTITIES = {
     "ai_jobs": "ai_job",
+    "dining_notes": "dining_note",
+    "dining_note_photos": "dining_note_photo",
     "items": "item",
     "restock_items": "restock",
     "recipes": "recipe",
@@ -35,7 +37,7 @@ _ENTITIES = {
     "settings": "setting",
     "household_equipment": "household_equipment",
 }
-_PHOTOS = {"recipe_photo", "note_photo"}
+_PHOTOS = {"recipe_photo", "note_photo", "dining_note_photo"}
 _AI_JOB_FIELDS = ("id", "kind", "status")
 _RECIPE_CHILDREN = {
     "recipe_ingredient": ("ingredients", RecipeIngredient, "sort_order"),
@@ -44,7 +46,7 @@ _RECIPE_CHILDREN = {
 }
 _RECIPE_CHILD_INTERNAL_FIELDS = {"id", "recipe_id", "created_at", "updated_at"}
 _PRIVATE_FIELDS = {"pin", "pin_hash", "current_pin", "token", "api_token", "bytes", "metadata_json"}
-_TEXT_FIELDS = {"note", "notes", "text", "caption", "description", "instruction", "raw_markdown"}
+_TEXT_FIELDS = {"note", "notes", "text", "caption", "description", "instruction", "raw_markdown", "taste_notes"}
 _SCOPE = "household_activity"
 
 

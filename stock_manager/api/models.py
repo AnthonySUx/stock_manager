@@ -559,7 +559,10 @@ class ActivityLog(Base):
 class AIJob(Base):
     __tablename__ = "ai_jobs"
     __table_args__ = (
-        CheckConstraint("HEX(kind) IN (HEX('intake_parse'), HEX('recipe_parse'))", name="ck_ai_jobs_kind"),
+        CheckConstraint(
+            "HEX(kind) IN (HEX('intake_parse'), HEX('recipe_parse'), HEX('recipe_guess'))",
+            name="ck_ai_jobs_kind",
+        ),
         CheckConstraint(
             "HEX(status) IN (HEX('queued'), HEX('running'), HEX('succeeded'), HEX('failed'), HEX('cancelled'))",
             name="ck_ai_jobs_status",
@@ -577,3 +580,31 @@ class AIJob(Base):
     started_at = Column(DateTime)
     finished_at = Column(DateTime)
     expires_at = Column(DateTime, index=True)
+
+
+class DiningNote(Base):
+    __tablename__ = "dining_notes"
+    __table_args__ = (
+        CheckConstraint("rating BETWEEN 1 AND 5", name="ck_dining_notes_rating"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    title = Column(String(100), nullable=False)
+    place = Column(String(100))
+    eaten_on = Column(Date, nullable=False, index=True)
+    taste_notes = Column(Text)
+    rating = Column(Integer)
+    member_id = Column(Integer, ForeignKey("household_members.id", ondelete="SET NULL"))
+    recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="SET NULL"), index=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
+    updated_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now(), onupdate=utcnow)
+
+
+class DiningNotePhoto(Base):
+    __tablename__ = "dining_note_photos"
+
+    id = Column(Integer, primary_key=True)
+    note_id = Column(Integer, ForeignKey("dining_notes.id", ondelete="CASCADE"), nullable=False, index=True)
+    sha256 = Column(String(64), nullable=False, index=True)
+    position = Column(Integer, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
