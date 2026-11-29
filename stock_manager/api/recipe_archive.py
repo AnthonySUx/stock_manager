@@ -187,8 +187,11 @@ def _inspect_archive(archive: ZipFile) -> None:
 
 
 def _read_manifest(stream: BinaryIO) -> list[ArchiveRecipe]:
+    encoded = stream.read(MAX_JSON_BYTES + 1)
+    if len(encoded) > MAX_JSON_BYTES:
+        raise too_large(MAX_JSON_BYTES)
     try:
-        data = json.load(stream)
+        data = json.loads(encoded.decode("utf-8"))
     except (ValueError, RecursionError):
         raise _invalid([_issue(None, "recipes", "json_invalid")]) from None
     if isinstance(data, dict) and type(data.get("version")) is int and data["version"] > 1:

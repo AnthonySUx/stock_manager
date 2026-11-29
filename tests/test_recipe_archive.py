@@ -177,6 +177,19 @@ def test_limit_checks_apply_to_uploads_and_before_inflation(archive_client, monk
     assert _upload(client, bomb_fixture).json()["params"]["max_bytes"] == len(bomb_fixture) - 1
 
 
+def test_manifest_decode_caps_the_actual_read(monkeypatch):
+    monkeypatch.setattr(recipe_archive, "MAX_JSON_BYTES", 8)
+
+    class BoundedInput(BytesIO):
+        def read(self, size=-1):
+            assert size == 9
+            return super().read(size)
+
+    with pytest.raises(recipe_archive.APIError) as caught:
+        recipe_archive._read_manifest(BoundedInput(b"1234567890"))
+    assert caught.value.code == "import_too_large"
+
+
 def test_validation_reports_indexes_and_unsupported_version(client, db_session):
     response = client.post(IMPORT, json=_manifest(_recipe(), {"title": "No category"}, _recipe(equipment=[["no"]])))
     assert response.status_code == 422 and response.json()["code"] == "import_invalid"
