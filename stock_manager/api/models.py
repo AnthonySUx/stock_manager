@@ -398,10 +398,15 @@ class MealWish(Base):
     meal_id = Column(Integer, ForeignKey("meals.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
 
+    recipe = relationship("Recipe")
     votes = relationship(
         "MealWishVote", order_by="MealWishVote.member_id",
         cascade="all, delete-orphan", passive_deletes=True,
     )
+
+    @property
+    def title(self) -> str:
+        return self.recipe.title if self.recipe is not None else self.text
 
 
 class _MemberVote:

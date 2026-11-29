@@ -76,6 +76,9 @@ Historical entries keep the recipe title as text, truncated to 100 characters.
   wish's votes to it.
 - `POST /api/wishes/{id}/dismiss` dismisses an open wish.
 
+Each wish response includes a `title` with the linked recipe's current title
+or the wish's own text.
+
 Use `PUT` with `{"value": "want"}` to set or replace a vote, or `DELETE` to
 remove it, on either of these paths. Both operations require `X-Member-Id`.
 

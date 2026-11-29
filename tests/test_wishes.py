@@ -2,8 +2,6 @@
 
 from datetime import date
 
-import pytest
-
 from stock_manager.api.models import MealEntryVote
 
 
@@ -57,6 +55,23 @@ def test_wishes_require_actor_and_list_past_targets(client, monkeypatch):
     assert response.json()["status"] == "dismissed"
     assert client.get("/api/wishes").json() == [current]
     assert client.get("/api/wishes?status=dismissed").json() == [response.json()]
+
+
+def test_wish_titles_follow_recipe_names_or_use_text(client):
+    _, headers = _member(client, "Alice")
+    recipe = _recipe(client, "Soup")
+    recipe_wish = _wish(client, headers, recipe_id=recipe)
+    text_wish = _wish(client, headers, text="Takeout")
+    assert (recipe_wish["title"], text_wish["title"]) == ("Soup", "Takeout")
+
+    updated = client.patch(f"/api/recipes/{recipe}", json={"title": "Tomato soup"})
+    assert updated.status_code == 200, updated.text
+    response = client.get("/api/wishes")
+    assert response.status_code == 200
+    assert {wish["id"]: wish["title"] for wish in response.json()} == {
+        recipe_wish["id"]: "Tomato soup",
+        text_wish["id"]: "Takeout",
+    }
 
 
 def test_wish_vote_replace_remove_and_archive(client):

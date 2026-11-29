@@ -3,7 +3,7 @@
 from datetime import date
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from stock_manager.api import meal_services
 from stock_manager.api.errors import APIError
@@ -12,13 +12,16 @@ from stock_manager.api.models import MealEntryVote, MealWish, MealWishVote, Reci
 from stock_manager.api.wish_schemas import WishCreate, WishPlan, WishStatus
 
 
-def _with_votes():
-    return selectinload(MealWish.votes).joinedload(MealWishVote.member)
+def _wish_details():
+    return (
+        joinedload(MealWish.recipe),
+        selectinload(MealWish.votes).joinedload(MealWishVote.member),
+    )
 
 
 def list_wishes(db: Session, status: WishStatus) -> list[MealWish]:
     return list(db.scalars(
-        select(MealWish).options(_with_votes()).where(MealWish.status == status)
+        select(MealWish).options(*_wish_details()).where(MealWish.status == status)
         .order_by(MealWish.created_at, MealWish.id),
     ))
 
@@ -30,7 +33,7 @@ def get_wish(db: Session, wish_id: int, *, for_update: bool = False) -> MealWish
         if for_update:
             statement = statement.with_for_update()
         else:
-            statement = statement.options(_with_votes())
+            statement = statement.options(*_wish_details())
         wish = db.scalar(statement)
     if wish is None:
         raise APIError(404, "wish_not_found", "Wish not found")
