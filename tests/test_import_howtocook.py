@@ -1600,10 +1600,25 @@ def test_recipe_nonseasoning_audit(
         assert f"{error}  scripts/seasonings.json  {path}: {detail}\n" in output
 
 
+def _enable_import_foreign_keys(importer, monkeypatch):
+    from sqlalchemy import event
+
+    original = importer._get_db_session
+
+    def enforced_session(db_url):
+        imported = original(db_url)
+
+        @event.listens_for(imported.get_bind(), "connect")
+        def enable_foreign_keys(connection, record):
+            connection.execute("PRAGMA foreign_keys = ON")
+
+        return imported
+
+    monkeypatch.setattr(importer, "_get_db_session", enforced_session)
+
+
 def test_pruning_releases_planned_and_historical_meal_references(importer, repo, db, monkeypatch):
     from datetime import date
-
-    from sqlalchemy import event
 
     from stock_manager.api.models import Meal, MealEntry
 
@@ -1619,21 +1634,29 @@ def test_pruning_releases_planned_and_historical_meal_references(importer, repo,
     session.add_all(meals)
     session.commit()
 
-    original = importer._get_db_session
-
-    def enforced_session(db_url):
-        imported = original(db_url)
-
-        @event.listens_for(imported.get_bind(), "connect")
-        def enable_foreign_keys(connection, record):
-            connection.execute("PRAGMA foreign_keys = ON")
-
-        return imported
-
-    monkeypatch.setattr(importer, "_get_db_session", enforced_session)
+    _enable_import_foreign_keys(importer, monkeypatch)
     assert importer.import_howtocook(str(repo), url, prune_non_recipes=True)["pruned"] == 1
     session.expire_all()
     assert meals[0].entries == []
     for meal in meals[1:]:
         entry, = meal.entries
         assert (entry.recipe_id, entry.text) == (None, "Rice Tip")
+
+
+
+def test_pruning_releases_wish_recipe_reference(importer, repo, db, monkeypatch):
+    from stock_manager.api.models import HouseholdMember, MealWish
+
+    url, session = db
+    recipe = Recipe(title="Rice Tip", source_type="howtocook", source_path="tips/rice.md")
+    member = HouseholdMember(name="Alice", color="#123456", position=0)
+    session.add_all([recipe, member])
+    session.flush()
+    wish = MealWish(recipe_id=recipe.id, proposed_by_member_id=member.id)
+    session.add(wish)
+    session.commit()
+
+    _enable_import_foreign_keys(importer, monkeypatch)
+    assert importer.import_howtocook(str(repo), url, prune_non_recipes=True)["pruned"] == 1
+    session.refresh(wish)
+    assert (wish.recipe_id, wish.text, wish.status) == (None, "Rice Tip", "open")

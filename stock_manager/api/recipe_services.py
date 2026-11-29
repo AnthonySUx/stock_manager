@@ -27,6 +27,7 @@ from stock_manager.api.models import (
     Item,
     Meal,
     MealEntry,
+    MealWish,
     Recipe,
     RecipeFavorite,
     RecipeIngredient,
@@ -417,17 +418,18 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate) -> Optional[R
 
 
 def release_recipe_references(db: Session, recipe_ids: list[int]) -> None:
-    """Release meal entries before either recipe deletion path removes a recipe."""
+    """Release meal entries and wishes before either recipe deletion path."""
     planned_meals = select(Meal.id).where(Meal.status == "planned")
     db.execute(delete(MealEntry).where(
         MealEntry.recipe_id.in_(recipe_ids), MealEntry.meal_id.in_(planned_meals),
     ))
-    title = select(func.substr(Recipe.title, 1, 100)).where(
-        Recipe.id == MealEntry.recipe_id,
-    ).scalar_subquery()
-    db.execute(update(MealEntry).where(MealEntry.recipe_id.in_(recipe_ids)).ordered_values(
-        (MealEntry.text, title), (MealEntry.recipe_id, None),
-    ).execution_options(synchronize_session=False))
+    for model in (MealEntry, MealWish):
+        title = select(func.substr(Recipe.title, 1, 100)).where(
+            Recipe.id == model.recipe_id,
+        ).scalar_subquery()
+        db.execute(update(model).where(model.recipe_id.in_(recipe_ids)).ordered_values(
+            (model.text, title), (model.recipe_id, None),
+        ).execution_options(synchronize_session=False))
 
 
 @media.file_transaction()

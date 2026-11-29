@@ -4,18 +4,25 @@ from collections import Counter
 from datetime import date, timedelta
 
 from sqlalchemy import case, or_, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from stock_manager.api.errors import APIError
 from stock_manager.api.localization import today
 from stock_manager.api.meal_schemas import MEAL_SLOTS, MealCreate, MealEntryInput
-from stock_manager.api.models import Meal, MealEntry, Recipe, RecipeUsageHistory
+from stock_manager.api.models import Meal, MealEntry, MealEntryVote, Recipe, RecipeUsageHistory
 
 _MAX_DATE_SPAN = 61
 
 
+def _entry_details():
+    return (
+        joinedload(MealEntry.recipe),
+        selectinload(MealEntry.votes).joinedload(MealEntryVote.member),
+    )
+
+
 def _with_entries():
-    return selectinload(Meal.entries).joinedload(MealEntry.recipe)
+    return selectinload(Meal.entries).options(*_entry_details())
 
 
 def list_meals(db: Session, start: date | None, end: date | None) -> list[Meal]:
@@ -59,12 +66,17 @@ def require_planned(meal: Meal) -> None:
         raise APIError(409, "meal_not_planned", "Meal is not planned")
 
 
-def get_meal_entry(db: Session, meal: Meal, entry_id: int) -> MealEntry:
+def get_meal_entry(
+    db: Session, meal: Meal, entry_id: int, *, for_update: bool = True,
+) -> MealEntry:
     entry = None
     if 0 < entry_id <= 2**63 - 1:
-        entry = db.scalar(select(MealEntry).where(
-            MealEntry.meal_id == meal.id, MealEntry.id == entry_id,
-        ).with_for_update())
+        statement = select(MealEntry).where(MealEntry.meal_id == meal.id, MealEntry.id == entry_id)
+        if for_update:
+            statement = statement.with_for_update()
+        else:
+            statement = statement.options(*_entry_details())
+        entry = db.scalar(statement)
     if entry is None:
         raise APIError(404, "meal_entry_not_found", "Meal entry not found")
     return entry

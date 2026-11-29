@@ -17,7 +17,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.orm import DeclarativeBase, relationship
+from sqlalchemy.orm import DeclarativeBase, declared_attr, relationship
 
 
 def utcnow() -> datetime:
@@ -361,10 +361,84 @@ class MealEntry(Base):
 
     meal = relationship("Meal", back_populates="entries")
     recipe = relationship("Recipe")
+    votes = relationship(
+        "MealEntryVote", order_by="MealEntryVote.member_id",
+        cascade="all, delete-orphan", passive_deletes=True,
+    )
 
     @property
     def title(self) -> str:
         return self.recipe.title if self.recipe is not None else self.text
+
+
+class MealWish(Base):
+    __tablename__ = "meal_wishes"
+    __table_args__ = (
+        CheckConstraint("(recipe_id IS NULL) <> (text IS NULL)", name="ck_meal_wishes_content"),
+        CheckConstraint(
+            "HEX(target_slot) IN (HEX('breakfast'), HEX('lunch'), HEX('afternoon_tea'), "
+            "HEX('dinner'), HEX('late_night')) OR target_slot IS NULL",
+            name="ck_meal_wishes_target_slot",
+        ),
+        CheckConstraint(
+            "HEX(status) IN (HEX('open'), HEX('planned'), HEX('dismissed'))",
+            name="ck_meal_wishes_status",
+        ),
+    )
+
+    id = Column(Integer, primary_key=True)
+    recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="RESTRICT"), index=True)
+    text = Column(String(100), nullable=True)
+    target_date = Column(Date, nullable=True)
+    target_slot = Column(String(20), nullable=True)
+    proposed_by_member_id = Column(
+        Integer, ForeignKey("household_members.id", ondelete="RESTRICT"), nullable=False,
+    )
+    status = Column(String(10), nullable=False, default="open", server_default="open", index=True)
+    meal_id = Column(Integer, ForeignKey("meals.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
+
+    recipe = relationship("Recipe")
+    votes = relationship(
+        "MealWishVote", order_by="MealWishVote.member_id",
+        cascade="all, delete-orphan", passive_deletes=True,
+    )
+
+    @property
+    def title(self) -> str:
+        return self.recipe.title if self.recipe is not None else self.text
+
+
+class _MemberVote:
+    member_id = Column(Integer, ForeignKey("household_members.id", ondelete="RESTRICT"), primary_key=True)
+    value = Column(String(8), nullable=False)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now(), onupdate=utcnow)
+
+    @declared_attr
+    def member(cls):
+        return relationship("HouseholdMember")
+
+    @property
+    def member_archived(self) -> bool:
+        return self.member.archived
+
+
+class MealWishVote(_MemberVote, Base):
+    __tablename__ = "meal_wish_votes"
+    __table_args__ = (CheckConstraint(
+        "HEX(value) IN (HEX('want'), HEX('neutral'), HEX('not_want'))", name="ck_meal_wish_votes_value",
+    ),)
+
+    wish_id = Column(Integer, ForeignKey("meal_wishes.id", ondelete="CASCADE"), primary_key=True)
+
+
+class MealEntryVote(_MemberVote, Base):
+    __tablename__ = "meal_entry_votes"
+    __table_args__ = (CheckConstraint(
+        "HEX(value) IN (HEX('want'), HEX('neutral'), HEX('not_want'))", name="ck_meal_entry_votes_value",
+    ),)
+
+    entry_id = Column(Integer, ForeignKey("meal_entries.id", ondelete="CASCADE"), primary_key=True)
 
 
 class RecipeUsageHistory(Base):
