@@ -212,19 +212,25 @@ def photo_too_large() -> APIError:
 
 
 class _PhotoForm(_MultipartForm):
-    def __init__(self):
+    def __init__(self, *, allow_associations: bool = True):
         super().__init__()
+        self.allow_associations = allow_associations
         self.photo: bytes | None = None
         self.associations: dict[str, int | None] = {}
 
-    @staticmethod
-    def invalid() -> APIError:
-        return APIError(422, "photo_upload_invalid", "Expected one photo file and optional association")
+    def invalid(self) -> APIError:
+        detail = "Expected one photo file"
+        if self.allow_associations:
+            detail += " and optional association"
+        return APIError(422, "photo_upload_invalid", detail)
 
     def start_field(self, name: str | None, is_file: bool) -> None:
         if name == "file" and is_file and self.photo is None:
             self.field = name
-        elif name in ("step_number", "usage_history_id") and not is_file and name not in self.associations:
+        elif (
+            self.allow_associations and name in ("step_number", "usage_history_id")
+            and not is_file and name not in self.associations
+        ):
             self.field = name
         else:
             raise self.invalid()
@@ -258,10 +264,18 @@ class _PhotoForm(_MultipartForm):
                            self.associations.get("usage_history_id"))
 
 
-async def read_photo_upload(request: Request) -> PhotoUpload:
-    form = _PhotoForm()
+async def _read_photo_form(request: Request, *, allow_associations: bool) -> PhotoUpload:
+    form = _PhotoForm(allow_associations=allow_associations)
     await _read_multipart(request, form, MAX_IMAGE_BYTES + 64 * 1024, photo_too_large)
     return form.result()
+
+
+async def read_photo_upload(request: Request) -> PhotoUpload:
+    return await _read_photo_form(request, allow_associations=True)
+
+
+async def read_note_photo_file(request: Request) -> bytes:
+    return (await _read_photo_form(request, allow_associations=False)).data
 
 
 async def read_image_upload(request: Request) -> tuple[dict, list[dict]]:

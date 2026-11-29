@@ -1,4 +1,4 @@
-"""Configure and store content-addressed recipe photos."""
+"""Configure and store content-addressed household photos."""
 
 import fcntl
 import hashlib
@@ -10,18 +10,20 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryFile
 
+from fastapi.responses import Response
 from PIL import Image, ImageOps
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import RecipePhoto
+from stock_manager.api.models import ProductNotePhoto, RecipePhoto
 from stock_manager.api.uploads import MAX_IMAGE_BYTES, image_mime, photo_too_large
 
 
 Image.MAX_IMAGE_PIXELS = 40_000_000
 _directory: Path | None = None
 FORMATS = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
+PHOTO_REFERENCE_MODELS = (RecipePhoto, ProductNotePhoto)
 
 
 @dataclass(frozen=True)
@@ -55,7 +57,7 @@ def available() -> bool:
 
 def require_media() -> Path:
     if _directory is None:
-        raise APIError(503, "media_unavailable", "Recipe photo storage is not configured")
+        raise APIError(503, "media_unavailable", "Photo storage is not configured")
     return _directory
 
 
@@ -135,9 +137,31 @@ def store_image(data: bytes) -> StoredImage:
     return StoredImage(sha256, width, height, len(full))
 
 
+def image_response(
+    sha256: str, size: str, if_none_match: str | None, *, not_found_detail: str,
+) -> Response:
+    """Serve the same image representation and cache headers for all photo types."""
+    path = image_path(sha256, size)
+    if not path.is_file():
+        raise APIError(404, "photo_not_found", not_found_detail)
+    etag = f'"{sha256}-{size}"'
+    headers = {"ETag": etag, "Cache-Control": "private, max-age=31536000, immutable"}
+    if if_none_match and any(
+        value.strip().removeprefix("W/") in {etag, "*"} for value in if_none_match.split(",")
+    ):
+        return Response(status_code=304, headers=headers)
+    try:
+        content = path.read_bytes()
+    except FileNotFoundError:
+        raise APIError(404, "photo_not_found", not_found_detail) from None
+    return Response(content, media_type="image/jpeg", headers=headers)
+
+
 def delete_files_if_unused(db: Session, sha256: str) -> None:
-    if available() and db.scalar(
-        select(RecipePhoto.id).where(RecipePhoto.sha256 == sha256).limit(1)
-    ) is None:
-        for size in ("full", "thumb"):
-            image_path(sha256, size).unlink(missing_ok=True)
+    if not available():
+        return
+    for model in PHOTO_REFERENCE_MODELS:
+        if db.scalar(select(model.id).where(model.sha256 == sha256).limit(1)) is not None:
+            return
+    for size in ("full", "thumb"):
+        image_path(sha256, size).unlink(missing_ok=True)

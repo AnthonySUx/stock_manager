@@ -5,7 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from stock_manager.api import schemas
+from stock_manager.api import media, schemas
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
@@ -63,7 +63,8 @@ def list_restock(
 ):
     """List restock items, optionally filtered by status and shopping check state."""
     items = get_restock_items(
-        db, status=status, shopping_checked=shopping_checked, needed_now=needed_now, limit=limit, offset=offset,
+        db, status=status, shopping_checked=shopping_checked, needed_now=needed_now,
+        limit=limit, offset=offset, load_source_names=media.available(),
     )
     return restock_responses(db, items)
 
