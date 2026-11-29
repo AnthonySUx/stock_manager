@@ -7,55 +7,29 @@
 	objects = {
 
 /* Begin PBXContainerItemProxy section */
-		A10000000000000000000002 /* PBXContainerItemProxy */ = {
+		B20000000000000000000025 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = A10000000000000000000020 /* Project object */;
+			containerPortal = B20000000000000000000030 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = A10000000000000000000030;
-			remoteInfo = StockManager;
-		};
-		A10000000000000000000005 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A10000000000000000000020 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A10000000000000000000030;
+			remoteGlobalIDString = B20000000000000000000010;
 			remoteInfo = StockManager;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000010 /* StockManagerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StockManagerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A10000000000000000000011 /* StockManager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StockManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A10000000000000000000012 /* StockManagerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StockManagerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A10000000000000000000013 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
-		A10000000000000000000014 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		B20000000000000000000001 /* StockManager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StockManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000002 /* StockManagerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StockManagerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000003 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		B20000000000000000000004 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		A10000000000000000000004 /* Exceptions for "StockManager" folder in "StockManager" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Supporting/Info.plist,
-			);
-			target = A10000000000000000000030 /* StockManager */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A10000000000000000000009 /* StockManagerUITests */ = {
+		B20000000000000000000005 /* StockManager */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = StockManagerUITests;
-			sourceTree = "<group>";
-		};
-		A10000000000000000000015 /* StockManager */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				A10000000000000000000004 /* Exceptions for "StockManager" folder in "StockManager" target */,
-			);
 			path = StockManager;
 			sourceTree = "<group>";
 		};
-		A10000000000000000000016 /* StockManagerTests */ = {
+		B20000000000000000000006 /* StockManagerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = StockManagerTests;
 			sourceTree = "<group>";
@@ -63,21 +37,14 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		A10000000000000000000040 /* Frameworks */ = {
+		B20000000000000000000012 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A10000000000000000000041 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A10000000000000000000042 /* Frameworks */ = {
+		B20000000000000000000022 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -87,32 +54,30 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		A10000000000000000000017 = {
+		B20000000000000000000007 /* Config */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000015 /* StockManager */,
-				A10000000000000000000016 /* StockManagerTests */,
-				A10000000000000000000009 /* StockManagerUITests */,
-				A10000000000000000000018 /* Config */,
-				A10000000000000000000019 /* Products */,
-			);
-			sourceTree = "<group>";
-		};
-		A10000000000000000000018 /* Config */ = {
-			isa = PBXGroup;
-			children = (
-				A10000000000000000000013 /* Debug.xcconfig */,
-				A10000000000000000000014 /* Release.xcconfig */,
+				B20000000000000000000003 /* Debug.xcconfig */,
+				B20000000000000000000004 /* Release.xcconfig */,
 			);
 			path = Config;
 			sourceTree = "<group>";
 		};
-		A10000000000000000000019 /* Products */ = {
+		B20000000000000000000008 = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000011 /* StockManager.app */,
-				A10000000000000000000012 /* StockManagerTests.xctest */,
-				A10000000000000000000010 /* StockManagerUITests.xctest */,
+				B20000000000000000000005 /* StockManager */,
+				B20000000000000000000006 /* StockManagerTests */,
+				B20000000000000000000007 /* Config */,
+				B20000000000000000000009 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B20000000000000000000009 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B20000000000000000000001 /* StockManager.app */,
+				B20000000000000000000002 /* StockManagerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -120,134 +85,96 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A10000000000000000000030 /* StockManager */ = {
+		B20000000000000000000010 /* StockManager */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A10000000000000000000050 /* Build configuration list for PBXNativeTarget "StockManager" */;
+			buildConfigurationList = B20000000000000000000014 /* Build configuration list for PBXNativeTarget "StockManager" */;
 			buildPhases = (
-				A10000000000000000000060 /* Sources */,
-				A10000000000000000000040 /* Frameworks */,
-				A10000000000000000000070 /* Resources */,
+				B20000000000000000000011 /* Sources */,
+				B20000000000000000000012 /* Frameworks */,
+				B20000000000000000000013 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000015 /* StockManager */,
+				B20000000000000000000005 /* StockManager */,
 			);
 			name = StockManager;
-			packageProductDependencies = (
-			);
 			productName = StockManager;
-			productReference = A10000000000000000000011 /* StockManager.app */;
+			productReference = B20000000000000000000001 /* StockManager.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A10000000000000000000031 /* StockManagerTests */ = {
+		B20000000000000000000020 /* StockManagerTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A10000000000000000000051 /* Build configuration list for PBXNativeTarget "StockManagerTests" */;
+			buildConfigurationList = B20000000000000000000026 /* Build configuration list for PBXNativeTarget "StockManagerTests" */;
 			buildPhases = (
-				A10000000000000000000061 /* Sources */,
-				A10000000000000000000041 /* Frameworks */,
-				A10000000000000000000071 /* Resources */,
+				B20000000000000000000021 /* Sources */,
+				B20000000000000000000022 /* Frameworks */,
+				B20000000000000000000023 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				A10000000000000000000003 /* PBXTargetDependency */,
+				B20000000000000000000024 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000016 /* StockManagerTests */,
+				B20000000000000000000006 /* StockManagerTests */,
 			);
 			name = StockManagerTests;
-			packageProductDependencies = (
-			);
 			productName = StockManagerTests;
-			productReference = A10000000000000000000012 /* StockManagerTests.xctest */;
+			productReference = B20000000000000000000002 /* StockManagerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		A10000000000000000000032 /* StockManagerUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A10000000000000000000053 /* Build configuration list for PBXNativeTarget "StockManagerUITests" */;
-			buildPhases = (
-				A10000000000000000000062 /* Sources */,
-				A10000000000000000000042 /* Frameworks */,
-				A10000000000000000000072 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				A10000000000000000000006 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				A10000000000000000000009 /* StockManagerUITests */,
-			);
-			name = StockManagerUITests;
-			packageProductDependencies = (
-			);
-			productName = StockManagerUITests;
-			productReference = A10000000000000000000010 /* StockManagerUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		A10000000000000000000020 /* Project object */ = {
+		B20000000000000000000030 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2660;
+				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
-					A10000000000000000000030 = {
+					B20000000000000000000010 = {
 						CreatedOnToolsVersion = 26.0;
 					};
-					A10000000000000000000031 = {
+					B20000000000000000000020 = {
 						CreatedOnToolsVersion = 26.0;
-						TestTargetID = A10000000000000000000030;
-					};
-					A10000000000000000000032 = {
-						CreatedOnToolsVersion = 26.0;
-						TestTargetID = A10000000000000000000030;
+						TestTargetID = B20000000000000000000010;
 					};
 				};
 			};
-			buildConfigurationList = A10000000000000000000052 /* Build configuration list for PBXProject "StockManager" */;
+			buildConfigurationList = B20000000000000000000031 /* Build configuration list for PBXProject "StockManager" */;
 			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				"zh-Hans",
 				en,
 				Base,
-				"zh-Hans",
 			);
-			mainGroup = A10000000000000000000017;
+			mainGroup = B20000000000000000000008;
+			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = A10000000000000000000019 /* Products */;
+			productRefGroup = B20000000000000000000009 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A10000000000000000000030 /* StockManager */,
-				A10000000000000000000031 /* StockManagerTests */,
-				A10000000000000000000032 /* StockManagerUITests */,
+				B20000000000000000000010 /* StockManager */,
+				B20000000000000000000020 /* StockManagerTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A10000000000000000000070 /* Resources */ = {
+		B20000000000000000000013 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A10000000000000000000071 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A10000000000000000000072 /* Resources */ = {
+		B20000000000000000000023 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -257,21 +184,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A10000000000000000000060 /* Sources */ = {
+		B20000000000000000000011 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A10000000000000000000061 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A10000000000000000000062 /* Sources */ = {
+		B20000000000000000000021 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -281,25 +201,22 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		A10000000000000000000003 /* PBXTargetDependency */ = {
+		B20000000000000000000024 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = A10000000000000000000030 /* StockManager */;
-			targetProxy = A10000000000000000000002 /* PBXContainerItemProxy */;
-		};
-		A10000000000000000000006 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = A10000000000000000000030 /* StockManager */;
-			targetProxy = A10000000000000000000005 /* PBXContainerItemProxy */;
+			target = B20000000000000000000010 /* StockManager */;
+			targetProxy = B20000000000000000000025 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		A10000000000000000000080 /* Debug */ = {
+		B20000000000000000000040 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
@@ -318,9 +235,8 @@
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				DEBUG_INFORMATION_FORMAT = dwarf;
+				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -330,19 +246,29 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
-		A10000000000000000000081 /* Release */ = {
+		B20000000000000000000041 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
 				CLANG_WARN_COMMA = YES;
@@ -361,7 +287,7 @@
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -374,24 +300,40 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
-		A10000000000000000000082 /* Debug */ = {
+		B20000000000000000000042 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = A10000000000000000000013 /* Debug.xcconfig */;
+			baseConfigurationReference = B20000000000000000000003 /* Debug.xcconfig */;
 			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = StockManager/Supporting/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Supporting/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Stock Manager";
+				INFOPLIST_KEY_NSCameraUsageDescription = "拍摄小票或商品，用于 AI 入库识别。";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "连接家里的 Stock Manager 服务器。";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用语音说出买了什么，用于 AI 入库识别。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "从相册选择小票或商品照片，用于 AI 入库识别。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stockmanager.native;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stockmanager.native.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -399,17 +341,31 @@
 			};
 			name = Debug;
 		};
-		A10000000000000000000083 /* Release */ = {
+		B20000000000000000000043 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = A10000000000000000000014 /* Release.xcconfig */;
+			baseConfigurationReference = B20000000000000000000004 /* Release.xcconfig */;
 			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = StockManager/Supporting/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Supporting/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Stock Manager";
+				INFOPLIST_KEY_NSCameraUsageDescription = "拍摄小票或商品，用于 AI 入库识别。";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "连接家里的 Stock Manager 服务器。";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用语音说出买了什么，用于 AI 入库识别。";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "从相册选择小票或商品照片，用于 AI 入库识别。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stockmanager.native;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -419,12 +375,11 @@
 			};
 			name = Release;
 		};
-		A10000000000000000000084 /* Debug */ = {
+		B20000000000000000000044 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = A10000000000000000000013 /* Debug.xcconfig */;
+			baseConfigurationReference = B20000000000000000000003 /* Debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -436,12 +391,11 @@
 			};
 			name = Debug;
 		};
-		A10000000000000000000085 /* Release */ = {
+		B20000000000000000000045 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = A10000000000000000000014 /* Release.xcconfig */;
+			baseConfigurationReference = B20000000000000000000004 /* Release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -450,81 +404,40 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/StockManager.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/StockManager";
-			};
-			name = Release;
-		};
-		A10000000000000000000086 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = A10000000000000000000013 /* Debug.xcconfig */;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stockmanager.native.uitests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = StockManager;
-			};
-			name = Debug;
-		};
-		A10000000000000000000087 /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = A10000000000000000000014 /* Release.xcconfig */;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stockmanager.native.uitests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = StockManager;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A10000000000000000000050 /* Build configuration list for PBXNativeTarget "StockManager" */ = {
+		B20000000000000000000014 /* Build configuration list for PBXNativeTarget "StockManager" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A10000000000000000000082 /* Debug */,
-				A10000000000000000000083 /* Release */,
+				B20000000000000000000042 /* Debug */,
+				B20000000000000000000043 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A10000000000000000000051 /* Build configuration list for PBXNativeTarget "StockManagerTests" */ = {
+		B20000000000000000000026 /* Build configuration list for PBXNativeTarget "StockManagerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A10000000000000000000084 /* Debug */,
-				A10000000000000000000085 /* Release */,
+				B20000000000000000000044 /* Debug */,
+				B20000000000000000000045 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A10000000000000000000052 /* Build configuration list for PBXProject "StockManager" */ = {
+		B20000000000000000000031 /* Build configuration list for PBXProject "StockManager" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A10000000000000000000080 /* Debug */,
-				A10000000000000000000081 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		A10000000000000000000053 /* Build configuration list for PBXNativeTarget "StockManagerUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A10000000000000000000086 /* Debug */,
-				A10000000000000000000087 /* Release */,
+				B20000000000000000000040 /* Debug */,
+				B20000000000000000000041 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = A10000000000000000000020 /* Project object */;
+	rootObject = B20000000000000000000030 /* Project object */;
 }

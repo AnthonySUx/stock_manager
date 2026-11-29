@@ -1,0 +1,415 @@
+import SwiftUI
+
+// MARK: - Family & members
+
+struct Member: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var emoji: String
+    var colorHex: UInt32
+    /// 旧版每人一个账号时的邮箱；第八轮起改为家庭共用账号，这里只保留不再使用
+    var email: String
+    /// 成员自己的进入密码（4 位数字）。nil = 没设，点选直接进
+    var pin: String? = nil
+    var color: Color { Color(uiColor: UIColor(hex: colorHex)) }
+    var hasPin: Bool { pin != nil }
+}
+
+struct Family: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var creatorID: UUID
+    var memberIDs: [UUID]
+    var inviteCode: String
+    var inviteLink: String { "stockmanager://join/\(inviteCode)" }
+}
+
+/// 家庭账号：一个家庭一组账号密码。登进来以后在成员选择页选「以谁的身份用」
+struct Account: Hashable {
+    var email: String
+}
+
+// MARK: - Categories (two levels)
+
+struct Subcategory: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var emoji: String
+    var entersRecipes: Bool
+}
+
+struct CategoryGroup: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var emoji: String
+    var subs: [Subcategory]
+    var entersRecipes: Bool { subs.contains { $0.entersRecipes } }
+}
+
+// MARK: - Inventory
+
+struct InventoryItem: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var spec: String = ""
+    var quantity: Double
+    var unit: String
+    var subcategoryID: UUID?
+    var expiry: Date?
+    var openedAt: Date?
+    var daysAfterOpen: Int?
+    var location: String = ""
+    var ownerID: UUID?            // nil = 全家共用
+    var createdAt: Date = .now
+    var createdBy: UUID
+    var updatedBy: UUID?
+    var updatedAt: Date?
+    var note: String = ""
+    var dailyUsage: Double?
+    var thresholdDays: Int?
+    var restockQty: Double?
+    var planPriority: Bool = false
+}
+
+/// 库存状态：四类互斥、合起来正好是全部库存。每件物品按 已过期 → 即将过期 → 待补货 → 正常 的顺序只落进第一个符合的类。
+enum StatusFilter: String, CaseIterable, Hashable, Identifiable {
+    case expired = "已过期"
+    case expiringSoon = "即将过期"
+    case lowStock = "待补货"
+    case normal = "正常"
+    var id: String { rawValue }
+    var tone: Color {
+        switch self {
+        case .normal: return Tone.fresh
+        case .expiringSoon: return Tone.urgent
+        case .expired: return Tone.expired
+        case .lowStock: return Tone.restock
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .normal: return "checkmark.seal"
+        case .expiringSoon: return "hourglass"
+        case .expired: return "exclamationmark.triangle"
+        case .lowStock: return "arrow.down.to.line"
+        }
+    }
+}
+
+struct HistoryEntry: Hashable {
+    var name: String
+    var unit: String
+    var subcategoryID: UUID?
+    var location: String
+    var lastQty: Double
+}
+
+// MARK: - Recipes
+
+enum RecipeSource: String, CaseIterable, Hashable, Identifiable {
+    case howToCook = "HowToCook 导入"
+    case user = "自建"
+    var id: String { rawValue }
+}
+
+struct RecipeIngredient: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var amount: Double?
+    var unit: String
+    var optional = false
+}
+
+struct RecipeTool: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var isKey = true
+}
+
+struct RecipeStep: Identifiable, Hashable {
+    var id = UUID()
+    var text: String
+}
+
+struct Recipe: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var emoji: String
+    var category: String
+    var source: RecipeSource
+    var minutes: Int
+    var servings: Int
+    var difficulty: String
+    var ingredients: [RecipeIngredient]
+    var tools: [RecipeTool]
+    var steps: [RecipeStep]
+    var tastes: [String] = []
+    var favorite = false
+    var createdBy: UUID?
+    var createdAt: Date = .now
+    var note = ""
+    var forkedFrom: String?
+    /// 由 AI 草稿保存而来——只作内部记录，筛选里不暴露“AI保存”
+    var fromAIDraft = false
+    /// 用户拍的封面照片：本地文件的相对路径（PhotoStore），不上传
+    var photoFile: String?
+}
+
+// MARK: - Cookware
+
+struct Cookware: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var quantity: Int?
+    var note = ""
+    var addedBy: UUID
+}
+
+// MARK: - Shopping
+
+enum ShoppingSource: Hashable {
+    case manual
+    case recipeGap(String)
+    case restock
+
+    var label: String {
+        switch self {
+        case .manual: return "手动"
+        case .recipeGap(let n): return "缺口 · \(n)"
+        case .restock: return "补货建议"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .manual: return "pencil"
+        case .recipeGap: return "fork.knife"
+        case .restock: return "chart.line.downtrend.xyaxis"
+        }
+    }
+    var tone: Color {
+        switch self {
+        case .manual: return Tone.inkSoft
+        case .recipeGap: return Tone.urgent
+        case .restock: return Tone.restock
+        }
+    }
+}
+
+/// 购物清单的分类：用户自建（像提醒事项的列表），可以按品类，也可以按店
+struct ShoppingCategory: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+
+    /// 预置的常用分类，用户可改可删
+    static func presets() -> [ShoppingCategory] {
+        ["蔬菜水果", "肉蛋水产", "粮油调味", "日用品"].map { ShoppingCategory(name: $0) }
+    }
+}
+
+struct ShoppingItem: Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var quantity: Double?
+    var unit: String
+    var source: ShoppingSource = .manual
+    var boughtQty: Double = 0
+    var stockedQty: Double = 0
+    var isDone = false
+    var addedBy: UUID
+    var addedAt: Date = .now
+    var note = ""
+    var linkedItemID: UUID?
+    var doneBy: UUID?
+    /// 「现在就要买」：为今天要做的菜临时加购（菜谱缺料、备菜缺口），加入时就打上
+    var forToday = false
+    /// 备注图：本地文件相对路径（PhotoStore），只在点开备注时看到
+    var notePhotos: [String] = []
+    /// 已买区里对过账：差额已经决定（放回待买或不要了）
+    var reconciled = false
+    /// 用户自建的购物分类（nil = 未分类）
+    var categoryID: UUID?
+    /// 清单外补登：买的时候顺手买的，直接记在已买里
+    var offList = false
+
+    /// 打上「现在就要买」（为今天这顿饭临时加购的入口用）
+    func forTodayMeal() -> ShoppingItem { var c = self; c.forToday = true; return c }
+
+    var remaining: Double? { quantity.map { max(0, $0 - boughtQty) } }
+    /// 已买但还没入库的数量（防重复入库）。已买的数量以 boughtQty 为准（已买区可调）
+    var unstockedQty: Double { max(0, boughtQty - stockedQty) }
+    var fullyStocked: Bool { isDone && unstockedQty <= 0.0001 && stockedQty > 0 }
+}
+
+// MARK: - Today's menu
+
+enum MenuStatus: Hashable {
+    case proposed
+    case confirmed(by: UUID)
+    case rejected(by: UUID, reason: String, at: Date)
+    case cooked(by: UUID, at: Date)
+}
+
+enum MenuOrigin: String, Hashable {
+    case recommendation = "来自推荐"
+    case library = "来自菜谱库"
+    case explore = "来自探索"
+}
+
+/// 餐次
+enum MealSlot: String, CaseIterable, Hashable, Identifiable, Comparable {
+    case breakfast = "早餐", lunch = "午餐", dinner = "晚餐"
+    var id: String { rawValue }
+    var order: Int { switch self { case .breakfast: 0; case .lunch: 1; case .dinner: 2 } }
+    static func < (a: MealSlot, b: MealSlot) -> Bool { a.order < b.order }
+    var symbol: String {
+        switch self {
+        case .breakfast: return "sunrise"
+        case .lunch: return "sun.max"
+        case .dinner: return "moon.stars"
+        }
+    }
+    /// 按当前时间给一个默认餐次：
+    ///   00:00–10:29 早餐（凌晨也算早餐：今日菜单按自然日走，这时最近的一顿就是早餐）
+    ///   10:30–15:59 午餐
+    ///   16:00–23:59 晚餐
+    static func suggested(at date: Date = .now) -> MealSlot {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+        let m = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        if m < 10 * 60 + 30 { return .breakfast }
+        if m < 16 * 60 { return .lunch }
+        return .dinner
+    }
+}
+
+/// 家人对一道菜的态度：只是意见，不影响能不能做
+enum MenuReaction: String, CaseIterable, Hashable, Identifiable {
+    case want, fine, pass
+    var id: String { rawValue }
+    /// 只用于无障碍朗读和明细标题；界面上的标记本身是表情图形
+    var label: String {
+        switch self {
+        case .want: return "想吃"
+        case .fine: return "都行"
+        case .pass: return "不想吃"
+        }
+    }
+}
+
+struct MenuEntry: Identifiable, Hashable {
+    var id = UUID()
+    var recipeID: UUID
+    var meal: MealSlot = .dinner
+    var proposedBy: UUID
+    var proposedAt: Date
+    var origin: MenuOrigin
+    var status: MenuStatus = .proposed
+    /// 成员 → 态度。每人最多一个，可改可撤
+    var reactions: [UUID: MenuReaction] = [:]
+
+    func members(_ r: MenuReaction) -> [UUID] { reactions.filter { $0.value == r }.map(\.key) }
+
+    var isRejected: Bool { if case .rejected = status { return true } else { return false } }
+    var isConfirmed: Bool { if case .confirmed = status { return true } else { return false } }
+    var isCooked: Bool { if case .cooked = status { return true } else { return false } }
+}
+
+// MARK: - Activity (who did what)
+
+struct Activity: Identifiable, Hashable {
+    var id = UUID()
+    var memberID: UUID
+    var text: String
+    var symbol: String
+    var date: Date
+}
+
+// MARK: - Recommendation reasons (human words, no scores)
+
+struct Reason: Hashable {
+    enum Kind: Hashable { case priority, ready, missing, tool, substitute, recent, favorite }
+    let text: String
+    let kind: Kind
+}
+
+extension Reason.Kind {
+    var tone: Color {
+        switch self {
+        case .priority: return Tone.urgent
+        case .ready: return Tone.fresh
+        case .missing: return Tone.restock
+        case .tool: return Tone.expired
+        case .substitute: return Tone.soon
+        case .recent: return Tone.inkSoft
+        case .favorite: return Tone.expired
+        }
+    }
+    var symbol: String? {
+        switch self {
+        case .priority: return "hourglass"
+        case .ready: return "checkmark"
+        case .missing: return "cart"
+        case .tool: return "frying.pan"
+        case .substitute: return "arrow.triangle.swap"
+        case .recent: return "clock.arrow.circlepath"
+        case .favorite: return "heart.fill"
+        }
+    }
+}
+
+// MARK: - Date helpers
+
+extension Date {
+    static func day(_ offset: Int, hour: Int = 9) -> Date {
+        let cal = Calendar.current
+        let start = cal.startOfDay(for: .now)
+        let d = cal.date(byAdding: .day, value: offset, to: start) ?? start
+        return cal.date(byAdding: .hour, value: hour, to: d) ?? d
+    }
+
+    static func ago(minutes: Int) -> Date { Date().addingTimeInterval(TimeInterval(-minutes * 60)) }
+
+    var monthDay: String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "zh_CN"); f.dateFormat = "M月d日"
+        return f.string(from: self)
+    }
+
+    var monthDayWeek: String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "zh_CN"); f.dateFormat = "M月d日 EEE"
+        return f.string(from: self)
+    }
+
+    /// “刚刚 / 12分钟前 / 3小时前 / 昨天 / 3天前”
+    var humanAgo: String {
+        let s = Date().timeIntervalSince(self)
+        if s < 60 { return "刚刚" }
+        if s < 3600 { return "\(Int(s / 60))分钟前" }
+        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: self), to: Calendar.current.startOfDay(for: .now)).day ?? 0
+        if days == 0 { return "\(Int(s / 3600))小时前" }
+        if days == 1 { return "昨天" }
+        if days < 30 { return "\(days)天前" }
+        return monthDay
+    }
+
+    /// 相对今天的天数（按自然日）
+    var daysFromToday: Int {
+        let cal = Calendar.current
+        return cal.dateComponents([.day], from: cal.startOfDay(for: .now), to: cal.startOfDay(for: self)).day ?? 0
+    }
+
+    var relativeDayName: String {
+        switch daysFromToday {
+        case 0: return "今天"
+        case 1: return "明天"
+        case 2: return "后天"
+        case -1: return "昨天"
+        default: return monthDay
+        }
+    }
+}
+
+func expiryText(days: Int) -> String {
+    if days < 0 { return "已逾期\(-days)天" }
+    if days == 0 { return "今天到期" }
+    if days == 1 { return "明天到期" }
+    return "剩\(days)天"
+}

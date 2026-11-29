@@ -1,0 +1,246 @@
+import Foundation
+
+// 做饭前的两件事：
+//   1. 备菜清单——这一餐（一道或几道菜）要从家里拿什么、在哪、缺什么。同一样食材合并。
+//   2. 扣减方案——每样库存扣多少。能算的全部算好；算不了的给候选量点选，不给空白输入框。
+
+/// 某道菜对某样食材的用量
+struct PrepUse: Identifiable, Hashable {
+    let id = UUID()
+    let recipeName: String
+    let amount: Double?
+    let unit: String
+    let optional: Bool
+
+    var isVague: Bool { amount == nil || Matcher.isVague(unit) }
+    var text: String { isVague ? (unit.isEmpty ? "适量" : unit) : "\(fmt(amount!))\(unit)" }
+}
+
+/// 备菜清单的一行：一样家里的库存（或一样家里没有的食材）
+struct PrepLine: Identifiable {
+    let id: String
+    let name: String
+    let item: InventoryItem?
+    let options: [IngredientMatch]
+    var uses: [PrepUse]
+
+    var isMissing: Bool { item == nil }
+    var optionalOnly: Bool { uses.allSatisfy(\.optional) }
+    var location: String { item?.location ?? "" }
+
+    /// 合并后的总量：同单位相加，不同单位并列（“3个 + 适量”）
+    var totalText: String {
+        var parts: [(key: String, unit: String, sum: Double)] = []
+        var vague = false
+        for u in uses {
+            guard !u.isVague, let a = u.amount else { vague = true; continue }
+            let k = Matcher.unitKey(u.unit)
+            if let i = parts.firstIndex(where: { $0.key == k }) { parts[i].sum += a } else { parts.append((k, u.unit, a)) }
+        }
+        var out = parts.map { "\(fmt($0.sum))\($0.unit)" }
+        if vague && out.isEmpty { out.append("适量") }
+        return out.joined(separator: " + ")
+    }
+
+    /// 同单位能算出来的缺口（库存单位）
+    var shortage: Double? {
+        guard let item else { return nil }
+        let need = uses.filter { !$0.isVague && !$0.optional }.compactMap { u in Matcher.convert(u.amount ?? 0, from: u.unit, to: item.unit) }.reduce(0, +)
+        return need > item.quantity + 0.0001 ? need - item.quantity : nil
+    }
+
+    /// 家里没有时，要买多少
+    var buyQty: (qty: Double?, unit: String) {
+        let real = uses.filter { !$0.isVague }
+        guard let first = real.first else { return (nil, "") }
+        let same = real.filter { Matcher.sameUnit($0.unit, first.unit) }
+        return (same.compactMap(\.amount).reduce(0, +), first.unit)
+    }
+}
+
+struct DeductCandidate: Hashable, Identifiable {
+    var id: String { "\(label)-\(amount)" }
+    let label: String
+    let amount: Double
+}
+
+/// 扣减方案的一行
+struct DeductLine: Identifiable {
+    let id: String
+    let name: String
+    var itemID: UUID
+    let options: [IngredientMatch]
+    let uses: [PrepUse]
+    /// 自动算出的量（库存单位）；nil = 算不了
+    var auto: Double?
+    /// 怎么算出来的，一句话
+    var basis: String
+    var approximate: Bool
+    var candidates: [DeductCandidate]
+    var amount: Double?
+    var include: Bool
+    var vagueOnly: Bool
+
+    var needsChoice: Bool { include && amount == nil }
+}
+
+enum CookPlanner {
+
+    static func prep(_ recipes: [Recipe], store: AppStore) -> [PrepLine] {
+        var lines: [PrepLine] = []
+        for r in recipes {
+            for ing in r.ingredients {
+                let opts = store.ingredientMatches(ing).filter { !store.isExpired($0.item) && $0.fit >= .ok }
+                let use = PrepUse(recipeName: r.name, amount: ing.amount, unit: ing.unit, optional: ing.optional)
+                let key = opts.first.map { $0.item.id.uuidString } ?? "missing:" + Matcher.canonical(ing.name).base
+                if let i = lines.firstIndex(where: { $0.id == key }) {
+                    lines[i].uses.append(use)
+                } else {
+                    lines.append(PrepLine(id: key, name: opts.first?.item.name ?? ing.name, item: opts.first?.item, options: opts, uses: [use]))
+                }
+            }
+        }
+        return lines
+    }
+
+    static func deductions(_ prep: [PrepLine], store: AppStore) -> [DeductLine] {
+        prep.compactMap { p in
+            guard let item = p.item else { return nil }
+            return line(for: item, prep: p)
+        }
+    }
+
+    /// 换一份库存（比如两盒鸡蛋选另一盒）时重新算
+    static func line(for item: InventoryItem, prep p: PrepLine) -> DeductLine {
+        let base = Matcher.canonical(item.name, spec: item.spec).base
+        let real = p.uses.filter { !$0.isVague }
+        let vagueOnly = real.isEmpty
+        var sum = 0.0
+        var exact = true
+        var unknown = false
+        for u in real {
+            if let v = Matcher.convert(u.amount ?? 0, from: u.unit, to: item.unit) { sum += v }
+            else if let v = Matcher.viaPack(u.amount ?? 0, from: u.unit, spec: item.spec) { sum += v; exact = false }
+            else if let v = Matcher.estimate(base: base, amount: u.amount ?? 0, from: u.unit, to: item.unit) { sum += v; exact = false }
+            else { unknown = true }
+        }
+        var auto: Double? = nil
+        var basis: String
+        let useText = real.map { p.uses.count > 1 ? "\($0.recipeName) \($0.text)" : "菜谱 \($0.text)" }.joined(separator: " + ")
+        if vagueOnly {
+            basis = "适量，默认不扣"
+        } else if unknown {
+            basis = "\(useText)，和库存单位「\(item.unit)」对不上"
+        } else {
+            let v = Matcher.roundFor(unit: item.unit, sum)
+            if v > item.quantity + 0.0001 {
+                auto = item.quantity
+                basis = "\(useText)，不够，先用掉全部"
+            } else {
+                auto = v
+                basis = exact ? useText : "\(useText)，约合 \(fmt(v))\(item.unit)"
+            }
+        }
+
+        var cands: [DeductCandidate] = []
+        func add(_ label: String, _ v: Double) {
+            let v = min(v, item.quantity)
+            guard v > 0, !cands.contains(where: { abs($0.amount - v) < 0.0001 }) else { return }
+            cands.append(DeductCandidate(label: label, amount: v))
+        }
+        let q = item.quantity
+        if let auto { add("按菜谱 \(fmt(auto))\(item.unit)", auto) }
+        if auto == nil, q > 0 { add("一小份 \(fmt(Matcher.roundFor(unit: "份", q * 0.2)))\(item.unit)", Matcher.roundFor(unit: "份", q * 0.2)) }
+        if q > 0 {
+            let half = q >= 2 ? Matcher.roundFor(unit: item.unit, q / 2) : Matcher.roundFor(unit: "份", q / 2)
+            add("一半 \(fmt(half))\(item.unit)", half)
+        }
+        add(q <= 1 ? "用完这包 \(fmt(q))\(item.unit)" : "用完 \(fmt(q))\(item.unit)", q)
+        if q > 1 { add("\(fmt(1))\(item.unit)", 1) }
+
+        return DeductLine(id: p.id, name: item.name, itemID: item.id, options: p.options, uses: p.uses,
+                          auto: auto, basis: basis, approximate: !exact, candidates: cands,
+                          amount: auto, include: !vagueOnly, vagueOnly: vagueOnly)
+    }
+}
+
+// MARK: - 单位：同量纲换算 + 少量常识估算（仅用于给出建议值）
+
+extension Matcher {
+    private static let mass: [String: Double] = ["g": 1, "kg": 1000, "斤": 500, "两": 50]
+    private static let volume: [String: Double] = ["ml": 1, "l": 1000]
+    private static let pieceUnits: Set<String> = ["个", "根"]
+
+    /// 同量纲精确换算（个=枚、g=克 也在这里：别名单位直接 1:1）
+    static func convert(_ v: Double, from: String, to: String) -> Double? {
+        let a = unitKey(from), b = unitKey(to)
+        if a == b { return v }
+        if let x = mass[a], let y = mass[b] { return v * x / y }
+        if let x = volume[a], let y = volume[b] { return v * x / y }
+        return nil
+    }
+
+    /// 规格里写了每份多少（“1L/盒”“500g/袋”）：菜谱 100ml → 0.1 盒
+    static func viaPack(_ v: Double, from: String, spec: String) -> Double? {
+        guard let m = spec.firstMatch(of: /([0-9]+(?:\.[0-9]+)?)\s*(ml|mL|L|l|g|kg|毫升|升|克|千克)/),
+              let size = Double(m.1), size > 0,
+              let inPack = convert(v, from: from, to: String(m.2)) else { return nil }
+        return inPack / size
+    }
+
+    /// 一个大概多重（克）
+    private static let gramsPerPiece: [String: Double] = [
+        "番茄": 150, "土豆": 200, "鸡蛋": 50, "茄子": 250, "青椒": 100, "胡萝卜": 150, "西兰花": 300,
+        "苹果": 200, "洋葱": 200, "姜": 50, "黄瓜": 200,
+    ]
+    /// 小单位 → 大单位的大概比例
+    private static let ratios: [String: [String: (String, Double)]] = [
+        "蒜": ["瓣": ("头", 1.0 / 10)],
+        "葱": ["根": ("把", 1.0 / 8)],
+    ]
+
+    /// 跨量纲的大概估算（菜谱写 g、库存是“个”这种）
+    static func estimate(base: String, amount: Double, from: String, to: String) -> Double? {
+        let a = unitKey(from), b = unitKey(to)
+        if let (target, f) = ratios[base]?[a], target == unitKey(b) { return amount * f }
+        if let (target, f) = ratios[base]?[b], target == a { return amount / f }
+        if let w = gramsPerPiece[base] {
+            if let x = mass[a], pieceUnits.contains(b) || b == "块" || b == "颗" { return amount * x / w }
+            if let y = mass[b], pieceUnits.contains(a) || a == "块" || a == "颗" { return amount * w / y }
+        }
+        return nil
+    }
+
+    /// 个/只/根 这种按整数扣，其余保留一位小数
+    static func roundFor(unit: String, _ v: Double) -> Double {
+        let k = unitKey(unit)
+        if ["个", "根", "瓶", "盒", "包", "罐", "片", "支", "节", "卷", "提", "颗"].contains(k) && v >= 1 { return v.rounded(.up) }
+        if mass[k] != nil || volume[k] != nil { return (v * 10).rounded() / 10 }
+        return max(0.1, (v * 10).rounded() / 10)
+    }
+}
+
+extension AppStore {
+    /// 一顿饭做完：一次扣完全部库存，所有菜标成“做好了”
+    /// 一顿饭扣完库存、开始做：只扣库存、开一个烹饪进度。菜不在这里标「做好了」——
+    /// 每道菜做好时单独标，或者最后点「完成这顿饭」一起收尾。中途退出 = 暂停，不算完成。
+    func cookMeal(_ meal: MealSlot, entryIDs: [UUID], deductions: [Deduction], addToShopping: [ShoppingItem]) {
+        applyDeductions(deductions)
+        for s in addToShopping { shopping.insert(s, at: 0) }
+        let names = entryIDs.compactMap { id in menu.first { $0.id == id }.flatMap { recipe($0.recipeID)?.name } }
+        startCookSession(key: CookSession.key(meal), title: meal.rawValue, meal: meal,
+                         recipeIDs: entryIDs.compactMap { id in menu.first { $0.id == id }?.recipeID }, entryIDs: entryIDs,
+                         deducted: !deductions.isEmpty)
+        log("开始做\(meal.rawValue)：\(names.joined(separator: "、"))，一次扣减 \(deductions.count) 项家庭库存", symbol: "flame")
+    }
+
+    func applyDeductions(_ deductions: [Deduction]) {
+        for d in deductions {
+            if let i = items.firstIndex(where: { $0.id == d.itemID }) {
+                items[i].quantity = max(0, items[i].quantity - d.amount)
+                items[i].updatedBy = meID
+                items[i].updatedAt = .now
+            }
+        }
+    }
+}

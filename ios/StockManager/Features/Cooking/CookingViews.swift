@@ -1,0 +1,612 @@
+import SwiftUI
+
+// MARK: - 一顿饭：备菜清单 → 一次扣库存 → 逐道做
+
+struct MealCookView: View {
+    enum Stage { case prep, deduct, cooking }
+
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let meal: MealSlot
+
+    @State private var stage: Stage = .prep
+    @State private var entries: [MenuEntry] = []
+    @State private var prep: [PrepLine] = []
+    @State private var lines: [DeductLine] = []
+    @State private var taken: Set<String> = []
+    @State private var carted: Set<String> = []
+    @State private var built = false
+    @State private var confirmFinish = false
+
+    private var recipes: [Recipe] { entries.compactMap { store.recipe($0.recipeID) } }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                switch stage {
+                case .prep: prepStage
+                case .deduct: deductStage
+                case .cooking: CookStepsView(recipes: recipes, sessionKey: CookSession.key(meal)) { confirmFinish = true }
+                }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if stage == .cooking {
+                    // 中断和完成分开：左边「先停下」= 暂停；右边「完成这顿饭」= 收尾
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { pause() } label: { Text("先停下") }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("完成这顿饭") { confirmFinish = true }.fontWeight(.semibold)
+                    }
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) { Button("取消") { dismiss() } }
+                }
+                if stage == .deduct {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { withAnimation(Motion.smooth) { stage = .prep } } label: { Image(systemName: "chevron.left") }
+                            .accessibilityLabel("回到备菜清单")
+                    }
+                }
+            }
+        }
+        .interactiveDismissDisabled(stage == .cooking)
+        .onAppear(perform: build)
+        .confirmationDialog(finishTitle, isPresented: $confirmFinish, titleVisibility: .visible) {
+            Button("完成这顿饭") {
+                store.commit("完成这顿饭", toast: "\(meal.rawValue)做完了") { store.finishCook(CookSession.key(meal)) }
+                dismiss()
+            }
+            Button("还没，接着做", role: .cancel) {}
+        } message: { Text(finishMessage) }
+    }
+
+    private var finishTitle: String { "\(meal.rawValue)做完了？" }
+    private var finishMessage: String {
+        let s = store.cookSession(for: meal)
+        let left = s.map { sess in sess.recipeIDs.filter { !sess.done.contains($0) }.count } ?? 0
+        return left > 0 ? "还有 \(left) 道没标做好，确认后也一起算做好，这一餐结束。" : "确认后这一餐结束，首页不再显示它。"
+    }
+
+    /// 暂停：保留进度，首页「接着做」里可以回来
+    private func pause() {
+        dismiss()
+        store.showToast("已暂停，首页「接着做」里可以继续", symbol: "pause.circle")
+    }
+
+    private func build() {
+        guard !built else { return }
+        built = true
+        // 做到一半回来：直接回到烹饪，用当时那几道菜
+        if let s = store.cookSession(for: meal) {
+            entries = s.entryIDs.compactMap { id in id.flatMap { i in store.menu.first { $0.id == i } } }
+            stage = .cooking
+            return
+        }
+        entries = store.cookableEntries(meal)
+        prep = CookPlanner.prep(recipes, store: store)
+        lines = CookPlanner.deductions(prep, store: store)
+        if store.demoMealStage == 1 { stage = .deduct; store.demoMealStage = 0 }
+        if store.demoMealStage == 2 {
+            store.startCookSession(key: CookSession.key(meal), title: meal.rawValue, meal: meal, recipeIDs: entries.map(\.recipeID), entryIDs: entries.map(\.id), deducted: false)
+            stage = .cooking; store.demoMealStage = 0
+        }
+    }
+
+    // MARK: 备菜清单
+
+    private var prepStage: some View {
+        let have = prep.filter { !$0.isMissing }
+        let missing = prep.filter { $0.isMissing && !$0.optionalOnly }
+        let optionalMissing = prep.filter { $0.isMissing && $0.optionalOnly }
+        let short = have.filter { $0.shortage != nil }
+        let groups = Dictionary(grouping: have) { $0.location.isEmpty ? "未填位置" : $0.location }
+        let order = (store.locations + ["未填位置"]).filter { groups[$0] != nil }
+        let toBuy = missing.filter { !carted.contains($0.id) && store.pendingShopping(named: $0.name) == nil }
+            + short.filter { !carted.contains($0.id) && store.pendingShopping(named: $0.name) == nil }
+
+        return ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                MealHeader(meal: meal, recipes: recipes, title: "备菜清单")
+
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(taken.count)").font(.data(.title2)).foregroundStyle(Tone.ink)
+                            .contentTransition(.numericText(value: Double(taken.count)))
+                        Text("/ \(have.count) 样拿齐").font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft)
+                        Spacer()
+                    }
+                    SegmentBar(total: max(have.count, 1), filled: taken.count, tone: Tone.accent2, height: 6, spacing: 3)
+                }
+
+                ForEach(order, id: \.self) { loc in
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "mappin").font(.caption.weight(.bold)).foregroundStyle(Tone.accent)
+                            Text(loc).font(.title(.headline)).foregroundStyle(Tone.ink)
+                        }
+                        Card(padding: 0) {
+                            VStack(spacing: 0) {
+                                let rows = groups[loc] ?? []
+                                ForEach(Array(rows.enumerated()), id: \.element.id) { idx, p in
+                                    PrepRow(line: p, taken: taken.contains(p.id)) {
+                                        withAnimation(Motion.snappy) {
+                                            if taken.contains(p.id) { taken.remove(p.id) } else { taken.insert(p.id) }
+                                        }
+                                        UISelectionFeedbackGenerator().selectionChanged()
+                                    }
+                                    if idx < rows.count - 1 { RowDivider(inset: 56) }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if !missing.isEmpty || !optionalMissing.isEmpty {
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        HStack {
+                            Text("家里没有").font(.title(.headline)).foregroundStyle(Tone.restock)
+                            Spacer()
+                            if !toBuy.isEmpty {
+                                Button { addAll(toBuy) } label: {
+                                    HStack(spacing: 4) { Image(systemName: "cart.badge.plus"); Text("缺的都加入清单") }.fixedSize()
+                                }
+                                .buttonStyle(SmallPillButtonStyle(tone: Tone.restock))
+                            }
+                        }
+                        Card(padding: 0) {
+                            VStack(spacing: 0) {
+                                let rows = missing + optionalMissing
+                                ForEach(Array(rows.enumerated()), id: \.element.id) { idx, p in
+                                    MissingRow(line: p, added: carted.contains(p.id) || store.pendingShopping(named: p.name) != nil) { addAll([p]) }
+                                    if idx < rows.count - 1 { RowDivider(inset: Space.m) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(Space.page)
+            .padding(.bottom, 96)
+            .readableWidth()
+        }
+        .background(Tone.paper)
+        .safeAreaInset(edge: .bottom) {
+            BottomBar {
+                Button {
+                    withAnimation(Motion.smooth) { stage = .deduct }
+                } label: { Text(taken.count == have.count ? "材料拿齐了，确认扣减" : "下一步：确认扣减") }
+                    .buttonStyle(PrimaryButtonStyle())
+            }
+        }
+        // 餐次和道数已经在页内眉题里，导航栏不再重复
+        .navigationTitle("")
+    }
+
+    private func addAll(_ list: [PrepLine]) {
+        var new: [ShoppingItem] = []
+        for p in list where store.pendingShopping(named: p.name) == nil {
+            let dish = p.uses.first?.recipeName ?? ""
+            if let item = p.item, let s = p.shortage {
+                new.append(ShoppingItem(name: item.name, quantity: Matcher.roundFor(unit: item.unit, s), unit: item.unit, source: .recipeGap(dish), addedBy: store.meID, linkedItemID: item.id).forTodayMeal())
+            } else {
+                let q = p.buyQty
+                new.append(ShoppingItem(name: p.name, quantity: q.qty, unit: q.unit, source: .recipeGap(dish), addedBy: store.meID).forTodayMeal())
+            }
+        }
+        guard !new.isEmpty else { return }
+        if store.commit("加入购物清单", toast: "\(new.count) 样进了购物清单", {
+            for s in new { store.shopping.insert(s, at: 0) }
+            store.log("把 \(new.map(\.name).joined(separator: "、")) 加入了购物清单", symbol: "cart.badge.plus")
+        }) {
+            withAnimation(Motion.snappy) { for p in list { carted.insert(p.id) } }
+        }
+    }
+
+    // MARK: 一次扣完
+
+    private var deductStage: some View {
+        DeductionPage(eyebrow: "\(meal.rawValue) · \(recipes.count) 道菜", lines: $lines,
+                      confirmTitle: "确认扣库存，开始做") { deductions in
+            let ok = store.commit("扣库存", toast: "已扣减 \(deductions.count) 项家庭库存") {
+                store.cookMeal(meal, entryIDs: entries.map(\.id), deductions: deductions, addToShopping: [])
+            }
+            if ok { withAnimation(Motion.smooth) { stage = .cooking } }
+        } skip: {
+            store.cookMeal(meal, entryIDs: entries.map(\.id), deductions: [], addToShopping: [])
+            withAnimation(Motion.smooth) { stage = .cooking }
+        }
+        .navigationTitle("扣减确认")
+    }
+}
+
+// MARK: - 顶部：餐次 + 几道菜
+
+struct MealHeader: View {
+    let meal: MealSlot
+    let recipes: [Recipe]
+    let title: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(meal.rawValue) · \(recipes.count) 道菜").eyebrow()
+                Text(title).font(.display(.largeTitle)).foregroundStyle(Tone.ink)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Space.s) {
+                    ForEach(recipes) { r in
+                        VStack(alignment: .leading, spacing: 6) {
+                            DishThumb(recipe: r, width: 92)
+                            Text(r.name).font(.caption.weight(.semibold)).foregroundStyle(Tone.ink).lineLimit(1).frame(width: 92, alignment: .leading)
+                        }
+                    }
+                }
+            }
+            .scrollClipDisabled()
+        }
+    }
+}
+
+private struct PrepRow: View {
+    @Environment(AppStore.self) private var store
+    let line: PrepLine
+    let taken: Bool
+    let toggle: () -> Void
+    var body: some View {
+        Button(action: toggle) {
+            HStack(alignment: .top, spacing: Space.s) {
+                Image(systemName: taken ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(taken ? AnyShapeStyle(Tone.accent2) : AnyShapeStyle(Tone.inkFaint))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(line.name).font(.body.weight(.semibold)).foregroundStyle(taken ? Tone.inkSoft : Tone.ink)
+                            .strikethrough(taken, color: Tone.inkFaint)
+                        Spacer(minLength: 4)
+                        Text(line.totalText).font(.data(.headline)).foregroundStyle(taken ? Tone.inkFaint : Tone.ink)
+                    }
+                    if line.uses.count > 1 {
+                        Text(line.uses.map { "\($0.recipeName) \($0.text)" }.joined(separator: " · "))
+                            .font(.caption).foregroundStyle(Tone.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if let u = line.uses.first {
+                        Text(u.recipeName).font(.caption).foregroundStyle(Tone.inkSoft)
+                    }
+                    HStack(spacing: 6) {
+                        if let item = line.item {
+                            Text("家里 \(fmt(item.quantity))\(item.unit)").font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
+                        }
+                        if let s = line.shortage, let item = line.item {
+                            StatusBadge(text: "差 \(fmt(Matcher.roundFor(unit: item.unit, s)))\(item.unit)", tone: Tone.restock)
+                        }
+                        if let item = line.item, store.isExpiringSoon(item), let l = store.expiryLabel(item) {
+                            StatusBadge(text: l, tone: store.expiryTone(item))
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, Space.m).padding(.vertical, Space.s)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(taken ? .isSelected : [])
+    }
+}
+
+private struct MissingRow: View {
+    let line: PrepLine
+    let added: Bool
+    let add: () -> Void
+    var body: some View {
+        HStack(spacing: Space.s) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(line.name).font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
+                    if line.optionalOnly { Text("可选").font(.caption2.weight(.semibold)).foregroundStyle(Tone.inkFaint) }
+                }
+                Text(line.uses.map { "\($0.recipeName) \($0.text)" }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(Tone.inkSoft)
+            }
+            Spacer(minLength: 4)
+            Button(action: add) {
+                Image(systemName: added ? "checkmark" : "cart.badge.plus")
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .buttonStyle(SmallPillButtonStyle(tone: added ? Tone.inkFaint : Tone.restock))
+            .disabled(added)
+            .accessibilityLabel(added ? "已在购物清单" : "把\(line.name)加入购物清单")
+        }
+        .padding(.horizontal, Space.m).padding(.vertical, Space.s)
+    }
+}
+
+// MARK: - 扣减确认页（单道菜 / 一顿饭共用）
+
+struct DeductionPage<Extra: View>: View {
+    @Environment(AppStore.self) private var store
+    let eyebrow: String
+    @Binding var lines: [DeductLine]
+    var confirmTitle: String = "确认扣库存"
+    let confirm: ([AppStore.Deduction]) -> Void
+    let skip: () -> Void
+    @ViewBuilder var extra: Extra
+
+    init(eyebrow: String, lines: Binding<[DeductLine]>, confirmTitle: String = "确认扣库存",
+         confirm: @escaping ([AppStore.Deduction]) -> Void, skip: @escaping () -> Void,
+         @ViewBuilder extra: () -> Extra = { EmptyView() }) {
+        self.eyebrow = eyebrow; self._lines = lines; self.confirmTitle = confirmTitle
+        self.confirm = confirm; self.skip = skip; self.extra = extra()
+    }
+
+    var body: some View {
+        let pending = lines.filter(\.needsChoice).count
+        // 标题数字 = 页面上列出的行数；待选量由底部按钮提醒
+        let counted = lines.count
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(eyebrow).eyebrow()
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("核对").font(.display(.largeTitle)).foregroundStyle(Tone.ink)
+                        Text("\(counted)").font(.data(.largeTitle, weight: .heavy)).foregroundStyle(Tone.accent)
+                            .contentTransition(.numericText(value: Double(counted)))
+                        Text("样库存").font(.display(.largeTitle)).foregroundStyle(Tone.ink)
+                    }
+                }
+                Card(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(lines.enumerated()), id: \.element.id) { idx, _ in
+                            DeductRow(line: $lines[idx])
+                            if idx < lines.count - 1 { RowDivider(inset: 56) }
+                        }
+                    }
+                }
+                extra
+            }
+            .padding(Space.page)
+            .padding(.bottom, 120)
+            .readableWidth()
+            .animation(Motion.snappy, value: lines.map { "\($0.include)\($0.amount ?? -1)\($0.itemID)" })
+        }
+        .background(Tone.paper)
+        .safeAreaInset(edge: .bottom) {
+            BottomBar {
+                VStack(spacing: Space.xs) {
+                    Button {
+                        let ds = lines.compactMap { l -> AppStore.Deduction? in
+                            guard l.include, let a = l.amount, a > 0 else { return nil }
+                            return .init(itemID: l.itemID, amount: a)
+                        }
+                        confirm(ds)
+                    } label: { Text(pending > 0 ? "还有 \(pending) 样要选量" : confirmTitle) }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(pending > 0)
+                    Button("不扣库存，只看步骤", action: skip)
+                        .font(.footnote.weight(.medium)).foregroundStyle(Tone.inkSoft)
+                }
+            }
+        }
+    }
+}
+
+struct DeductRow: View {
+    @Environment(AppStore.self) private var store
+    @Binding var line: DeductLine
+    @State private var switching = false
+
+    /// 行内步进：0 = 不扣这一项
+    private var amount: Binding<Double?> {
+        Binding(get: { line.include ? line.amount : 0 },
+                set: { v in
+                    if let v, v > 0.0001 { line.amount = v; line.include = true }
+                    else { line.include = false }
+                })
+    }
+
+    var body: some View {
+        let item = store.item(line.itemID)
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(alignment: .top, spacing: Space.s) {
+                Button {
+                    line.include.toggle()
+                    if line.include && line.amount == nil { line.amount = line.auto }
+                } label: {
+                    Image(systemName: line.include ? "checkmark.circle.fill" : "circle")
+                        .font(.title2)
+                        .foregroundStyle(line.include ? AnyShapeStyle(.tint) : AnyShapeStyle(Tone.inkFaint))
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: 28)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(line.include ? "扣这一项" : "不扣这一项")
+
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .center, spacing: Space.xs) {
+                        Text(line.name).font(.body.weight(.semibold)).foregroundStyle(line.include ? Tone.ink : Tone.inkSoft)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        if line.needsChoice {
+                            Text("选量").font(.subheadline.weight(.semibold)).foregroundStyle(Tone.soon)
+                        } else if let item {
+                            QtyStepper(value: amount, unit: item.unit, context: .use, min: 0, max: item.quantity,
+                                       zeroLabel: "不扣", title: "扣多少\(line.name)")
+                        }
+                    }
+                    Text(line.basis).font(.caption)
+                        .foregroundStyle(line.needsChoice ? Tone.soon : Tone.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 6) {
+                        if let item {
+                            Text(line.include && line.amount != nil ? "扣完剩 \(fmt(max(0, item.quantity - (line.amount ?? 0))))\(item.unit)" : "现有 \(fmt(item.quantity))\(item.unit)")
+                                .font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
+                                .contentTransition(.numericText())
+                        }
+                        Spacer(minLength: 0)
+                        if line.options.count > 1 {
+                            Button(switching ? "收起" : "换一份") { withAnimation(Motion.snappy) { switching.toggle() } }
+                                .font(.caption.weight(.semibold)).foregroundStyle(Tone.inkSoft).buttonStyle(.plain)
+                        }
+                    }
+                    if line.needsChoice { candidates.transition(.opacity) }
+                    if switching { itemChoices.transition(.opacity.combined(with: .move(edge: .top))) }
+                }
+            }
+        }
+        .padding(.horizontal, Space.m).padding(.vertical, Space.s)
+    }
+
+    /// 单位对不上时：先点一个候选量，之后同样用加减号微调
+    private var candidates: some View {
+        FlowLayout(spacing: Space.xs) {
+            ForEach(line.candidates) { c in
+                SelectChip(text: c.label, selected: false) {
+                    withAnimation(Motion.snappy) { line.include = true; line.amount = c.amount }
+                }
+            }
+        }
+    }
+
+    private var itemChoices: some View {
+        FlowLayout(spacing: Space.xs) {
+            ForEach(line.options, id: \.item.id) { m in
+                SelectChip(text: "\(m.item.name) \(fmt(m.item.quantity))\(m.item.unit)", selected: m.item.id == line.itemID) {
+                    let prep = PrepLine(id: line.id, name: m.item.name, item: m.item, options: line.options, uses: line.uses)
+                    var l = CookPlanner.line(for: m.item, prep: prep)
+                    l.include = line.include || l.auto != nil
+                    line = l
+                }
+            }
+        }
+    }
+}
+
+/// 底部固定操作区：材质底 + 一条细线
+struct BottomBar<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        content
+            .padding(.horizontal, Space.page)
+            .padding(.top, Space.s)
+            .padding(.bottom, Space.xs)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
+            .background(.bar)
+    }
+}
+
+// MARK: - 跟着步骤做（一道或几道）
+
+struct CookStepsView: View {
+    @Environment(AppStore.self) private var store
+    let recipes: [Recipe]
+    /// 对应 store.cookSessions 里的进度；进度随翻页存下来，退出再进回到原处
+    let sessionKey: String
+    /// 「完成这顿饭 / 完成」：明确收尾
+    let finish: () -> Void
+    @State private var dish = 0
+    @State private var step = 0
+    @State private var loaded = false
+
+    private var session: CookSession? { store.cookSession(sessionKey) }
+    private func isDone(_ r: Recipe) -> Bool { session?.done.contains(r.id) == true }
+
+    var body: some View {
+        let r = recipes[min(dish, recipes.count - 1)]
+        VStack(spacing: 0) {
+            if recipes.count > 1 {
+                CapsuleSegment(selection: Binding(get: { dish }, set: { dish = $0; step = 0 }),
+                               options: Array(recipes.indices)) { (isDone(recipes[$0]) ? "✓ " : "") + recipes[$0].name }
+                    .padding(.horizontal, Space.page).padding(.vertical, Space.xs)
+            }
+            // 步骤进度：和备菜「拿齐」同一种分段格，翻页时一格一格亮起来
+            SegmentBar(total: r.steps.count, filled: isDone(r) ? r.steps.count : step + 1, tone: isDone(r) ? Tone.fresh : Tone.accent, height: 5, spacing: 4)
+                .id("bar\(r.id)")
+                .padding(.horizontal, Space.page).padding(.top, Space.s)
+            TabView(selection: $step) {
+                ForEach(Array(r.steps.enumerated()), id: \.element.id) { idx, s in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 18) {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(String(format: "%02d", idx + 1)).font(.data(.largeTitle, weight: .heavy)).foregroundStyle(Tone.accent)
+                                Text("/ \(r.steps.count)").font(.data(.headline)).foregroundStyle(Tone.inkFaint)
+                                Spacer()
+                                if isDone(r) { StatusBadge(text: "这道做好了", tone: Tone.fresh, symbol: "checkmark") }
+                            }
+                            Text(s.text).font(.system(.title, weight: .medium)).foregroundStyle(Tone.ink)
+                                .lineSpacing(6)
+                                .fixedSize(horizontal: false, vertical: true)
+                            // 接下来做什么：弱化预告，让人心里有数
+                            if idx + 1 < r.steps.count {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Rectangle().fill(Tone.hairline).frame(width: 40, height: 1.5)
+                                    Text("接下来").eyebrow(Tone.inkFaint)
+                                    Text(r.steps[idx + 1].text).font(.body).foregroundStyle(Tone.inkFaint)
+                                        .lineLimit(3)
+                                }
+                                .padding(.top, Space.l)
+                            }
+                        }
+                        .padding(24)
+                        .frame(maxWidth: 640, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .tag(idx)
+                }
+            }
+            .id(r.id)
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .transition(.opacity)
+            bottomBar(r)
+        }
+        .background(Tone.paper)
+        .navigationTitle(recipes.count > 1 ? "开始做" : r.name)
+        .onAppear {
+            guard !loaded else { return }
+            loaded = true
+            if let s = session { dish = min(s.dish, recipes.count - 1); step = s.step }
+        }
+        .onChange(of: dish) { _, d in store.saveCookProgress(sessionKey, dish: d, step: step) }
+        .onChange(of: step) { _, st in store.saveCookProgress(sessionKey, dish: dish, step: st) }
+    }
+
+    @ViewBuilder
+    private func bottomBar(_ r: Recipe) -> some View {
+        let allDone = session?.allDone ?? false
+        VStack(spacing: Space.xs) {
+            HStack(spacing: 12) {
+                if step > 0 && !(allDone) {
+                    Button("上一步") { withAnimation(Motion.smooth) { step -= 1 } }.buttonStyle(SoftButtonStyle(fullWidth: true))
+                }
+                if allDone {
+                    // 全部做好：唯一的主动作就是收尾
+                    Button { finish() } label: { Label(recipes.count > 1 ? "完成这顿饭" : "完成", systemImage: "checkmark.circle.fill") }
+                        .buttonStyle(PrimaryButtonStyle())
+                } else if step < r.steps.count - 1 && !isDone(r) {
+                    Button("下一步") { withAnimation(Motion.smooth) { step += 1 } }.buttonStyle(PrimaryButtonStyle())
+                } else if !isDone(r) {
+                    Button { markDone(r) } label: { Label("这道做好了", systemImage: "checkmark") }
+                        .buttonStyle(PrimaryButtonStyle())
+                } else if let next = nextUndone() {
+                    Button("做下一道：\(recipes[next].name)") { withAnimation(Motion.smooth) { dish = next; step = 0 } }
+                        .buttonStyle(PrimaryButtonStyle())
+                }
+            }
+        }
+        .padding(16)
+    }
+
+    private func nextUndone() -> Int? {
+        let order = Array(recipes.indices[(dish + 1)...]) + Array(recipes.indices[..<dish])
+        return order.first { !isDone(recipes[$0]) }
+    }
+
+    private func markDone(_ r: Recipe) {
+        store.commit("这道做好了", toast: recipes.count > 1 ? "「\(r.name)」做好了" : nil) { store.markDishDone(sessionKey, recipeID: r.id) }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        if let next = nextUndone() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { withAnimation(Motion.smooth) { dish = next; step = 0 } }
+        }
+    }
+}

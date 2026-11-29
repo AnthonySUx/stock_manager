@@ -1,0 +1,370 @@
+import SwiftUI
+import Observation
+
+enum AppPhase: Hashable { case auth, familySetup, profilePicker, main }
+enum AppTab: Hashable { case home, inventory, shopping, recipes, settings }
+enum RecipeSegment: String, CaseIterable, Hashable { case library = "菜谱库", explore = "探索" }
+
+struct ToastAction { let label: String; let run: () -> Void }
+
+struct Toast: Identifiable {
+    let id = UUID()
+    var text: String
+    var symbol: String
+    var isError = false
+    var action: ToastAction?
+}
+
+struct NetworkBanner: Identifiable {
+    let id = UUID()
+    var message: String
+    var retry: (() -> Void)?
+}
+
+enum AppError: LocalizedError {
+    case offline, server
+    var errorDescription: String? {
+        switch self {
+        case .offline: return "网络好像断开了。检查一下 Wi‑Fi 或蜂窝数据，然后点重试。"
+        case .server: return "服务器暂时不可用，不是你的问题。稍等一会儿再试。"
+        }
+    }
+}
+
+enum Route: Hashable {
+    case item(UUID)
+    case inventoryList(StatusFilter)
+    case recipe(UUID)
+    case recommendations
+    case cookware
+    case family
+    case account
+    case reminders
+    case categories
+    case timezone
+    case theme
+    case aiSettings
+    case privacy
+    case export
+    case rejectedMenu
+    case locations
+    case activity
+    case server
+}
+
+enum RecipeEditorMode: Hashable {
+    case new
+    case edit(UUID)
+    case fork(UUID)
+    case draft(Recipe)
+}
+
+enum SheetRoute: Identifiable {
+    case addItem(ItemDraft?)
+    case editItem(UUID)
+    case consume(UUID)
+    case fixExpiry(UUID)
+    case aiIntake
+    case addShopping(ShoppingDraft?)
+    case editShopping(UUID)
+    case stockIn([UUID])
+    case partialBuy(UUID)
+    case adjustBought(UUID)
+    case recipeEditor(RecipeEditorMode)
+    case cook(UUID, UUID?)
+    case cookMeal(MealSlot)
+    case addToMenu(UUID, MenuOrigin)
+    case reject(UUID)
+    case menuPicker
+    case memberPicker
+    case enableAI
+    case addCookware
+    case editCookware(UUID)
+
+    var id: String {
+        switch self {
+        case .addItem: return "addItem"
+        case .editItem(let id): return "editItem\(id)"
+        case .consume(let id): return "consume\(id)"
+        case .fixExpiry(let id): return "fixExpiry\(id)"
+        case .aiIntake: return "ai"
+        case .addShopping: return "addShopping"
+        case .editShopping(let id): return "editShopping\(id)"
+        case .stockIn(let ids): return "stockIn\(ids.map(\.uuidString).joined())"
+        case .partialBuy(let id): return "partial\(id)"
+        case .adjustBought(let id): return "adjustBought\(id)"
+        case .recipeEditor(let m): return "editor\(m.hashValue)"
+        case .cook(let id, _): return "cook\(id)"
+        case .cookMeal(let m): return "cookMeal\(m.rawValue)"
+        case .addToMenu(let id, _): return "addToMenu\(id)"
+        case .reject(let id): return "reject\(id)"
+        case .menuPicker: return "menuPicker"
+        case .memberPicker: return "memberPicker"
+        case .enableAI: return "enableAI"
+        case .addCookware: return "addCookware"
+        case .editCookware(let id): return "editCookware\(id)"
+        }
+    }
+}
+
+@Observable
+final class AppStore {
+
+    // MARK: Session
+    /// 家庭账号 → 密码（本地模拟，没有后端）
+    var accounts: [String: String] = [:]
+    /// 内存里这份家庭数据属于哪个家庭账号（退出登录后再登同一个账号能接着用）
+    var familyAccountEmail: String?
+    var account: Account?
+    var family: Family?
+    var currentMemberID: UUID?
+    var members: [Member] = []
+
+    var phase: AppPhase {
+        if account == nil { return .auth }
+        if family == nil { return .familySetup }
+        if currentMemberID == nil { return .profilePicker }
+        return .main
+    }
+
+    // MARK: Shared family data
+    var categories: [CategoryGroup] = []
+    var items: [InventoryItem] = []
+    var recipes: [Recipe] = []
+    var cookware: [Cookware] = []
+    var shopping: [ShoppingItem] = []
+    /// 购物分类（预置几个常用的，可改可删）
+    var shoppingCategories: [ShoppingCategory] = ShoppingCategory.presets()
+    var menu: [MenuEntry] = []
+    var activities: [Activity] = []
+    var cookHistory: [UUID: Date] = [:]
+    var dismissedSuggestions: Set<UUID> = []
+    /// 家里管理的存放位置（可增删改，改名联动所有物品）
+    var managedLocations: [String] = AppStore.defaultLocations
+    static let defaultLocations = ["冰箱冷藏", "冰箱冷冻", "厨房吊柜", "调料架", "储物间", "卫生间", "药箱", "玄关柜"]
+
+    // MARK: Settings
+    var expiringDays = 2
+    var defaultThresholdDays = 3
+    var nextShoppingDate: Date = .day(1)
+    var shoppingIntervalDays = 7
+    var timezoneCity = "上海"
+    var palette: Palette = .terracotta {
+        didSet { ThemeRuntime.palette = palette }
+    }
+    var appearance: AppearanceMode = .system
+    var aiEnabled = true
+    var aiConsent = true
+    var simulateOffline = false {
+        didSet { if simulateOffline { loadedKeys.removeAll() } }
+    }
+    var tastePrefs: [String] = ["家常", "下饭"]
+
+    // MARK: Form memory
+    var lastSubcategoryID: UUID?
+    var lastUnit = "个"
+    var lastLocation = "冰箱冷藏"
+    var history: [HistoryEntry] = []
+
+    // MARK: Navigation
+    var selectedTab: AppTab = .home
+    var homePath: [Route] = []
+    var inventoryPath: [Route] = []
+    var shoppingPath: [Route] = []
+    var recipesPath: [Route] = []
+    var settingsPath: [Route] = []
+    var recipeSegment: RecipeSegment = .library
+    var demoGrouping: String?
+    var demoHomeAnchor: String?
+    /// 首页今日菜单正在看的餐次（默认是当前时间对应的那一餐）
+    var viewingMeal: MealSlot = .suggested()
+    var sheet: SheetRoute?
+    /// 仅用于截图演示：直接打开统一烹饪的第几步
+    var demoMealStage = 0
+
+    // MARK: 没做完的事（主页「继续」）和 AI 任务
+    /// 加库存填到一半被关掉的草稿
+    var itemDraft: (draft: ItemDraft, at: Date)?
+    var intake = IntakeSession()
+    /// 做到一半的饭（中途暂停的烹饪）
+    var cookSessions: [CookSession] = []
+    var explore = ExploreSession()
+    /// AI 入库弹窗 / 探索页是否正开着：开着就不用再弹「好了」的提示
+    var intakeVisible = false
+    var exploreVisible = false
+    /// 在后台期间完成/失败的任务提示，回到前台再弹
+    var pendingNotice: PendingNotice?
+
+    // MARK: Feedback
+    var toast: Toast?
+    var banner: NetworkBanner?
+    var loadedKeys: Set<String> = []
+
+    var aiReady: Bool { aiEnabled && aiConsent }
+
+    // MARK: - Bootstrap (launch arguments for demo / screenshots)
+
+    static func bootstrap() -> AppStore {
+        let s = AppStore()
+        s.accounts = MockData.accounts()
+        let args = ProcessInfo.processInfo.arguments
+        func arg(_ k: String) -> String? {
+            guard let i = args.firstIndex(of: k), i + 1 < args.count else { return nil }
+            return args[i + 1]
+        }
+        if args.contains("-demo") {
+            s.loginDemo()
+            if !args.contains("-picker") { s.currentMemberID = s.members.first?.id }
+        }
+        if args.contains("-noCookware") { s.cookware = [] }
+        if args.contains("-offline") { s.simulateOffline = true }
+        if let t = arg("-tab") {
+            s.selectedTab = ["home": .home, "inventory": .inventory, "shopping": .shopping, "recipes": .recipes, "settings": .settings][t] ?? .home
+        }
+        if let p = arg("-palette"), let pal = Palette(rawValue: p) { s.palette = pal }
+        if let screen = arg("-screen") { s.openDemoScreen(screen) }
+        if let g = arg("-group") { s.demoGrouping = g }
+        if let a = arg("-homeAnchor") { s.demoHomeAnchor = a }
+        if let m = arg("-meal"), let v = ["breakfast": MealSlot.breakfast, "lunch": .lunch, "dinner": .dinner][m] { s.viewingMeal = v }
+        return s
+    }
+
+    func openDemoScreen(_ screen: String) {
+        switch screen {
+        case "recipe":
+            selectedTab = .recipes
+            if let r = recipes.first(where: { $0.name == "青椒肉丝" }) { recipesPath = [.recipe(r.id)] }
+        case "recipe2":
+            selectedTab = .recipes
+            if let r = recipes.first(where: { $0.name == "烤箱蜜汁鸡翅" }) { recipesPath = [.recipe(r.id)] }
+        case "item":
+            selectedTab = .inventory
+            if let i = items.first(where: { $0.name == "土鸡蛋" }) { inventoryPath = [.item(i.id)] }
+        case "recs": selectedTab = .home; homePath = [.recommendations]
+        case "expiring": selectedTab = .home; homePath = [.inventoryList(.expiringSoon)]
+        case "explore": selectedTab = .recipes; recipeSegment = .explore
+        case "family": selectedTab = .settings; settingsPath = [.family]
+        case "cookware": selectedTab = .settings; settingsPath = [.cookware]
+        case "locations": selectedTab = .settings; settingsPath = [.locations]
+        case "server": selectedTab = .settings; settingsPath = [.server]
+        case "mealPrep":
+            if let m = menu.first(where: { !$0.isRejected && !$0.isCooked })?.meal { sheet = .cookMeal(m) }
+        case "mealCook":
+            if let m = menu.first(where: { !$0.isRejected && !$0.isCooked })?.meal { sheet = .cookMeal(m); demoMealStage = 2 }
+        case "menuPicker": selectedTab = .home; sheet = .menuPicker
+        case "mealDeduct":
+            if let m = menu.first(where: { !$0.isRejected && !$0.isCooked })?.meal { sheet = .cookMeal(m); demoMealStage = 1 }
+        case "categories": selectedTab = .settings; settingsPath = [.categories]
+        case "theme": selectedTab = .settings; settingsPath = [.theme]
+        case "reminders": selectedTab = .settings; settingsPath = [.reminders]
+        case "rejected": selectedTab = .home; homePath = [.rejectedMenu]
+        case "ai": sheet = .aiIntake
+        case "addItem": sheet = .addItem(nil)
+        case "editItem":
+            if let i = items.first(where: { $0.name == "土鸡蛋" }) { sheet = .editItem(i.id) }
+        case "noteEdit":
+            selectedTab = .shopping
+            if let it = shopping.first(where: { $0.name == "香菜" }) { sheet = .editShopping(it.id) }
+        case "fixExpiry":
+            if let it = expiredItems.first { sheet = .fixExpiry(it.id) }
+        case "consume":
+            if let i = items.first(where: { $0.name == "土鸡蛋" }) { sheet = .consume(i.id) }
+        case "cookOats":
+            if let r = recipes.first(where: { $0.name == "周屿的燕麦早餐碗" }) { sheet = .cook(r.id, nil) }
+        case "cook":
+            if let r = recipes.first(where: { $0.name == "青椒肉丝" }) { sheet = .cook(r.id, nil) }
+        case "reject":
+            if let m = menu.first(where: { !$0.isRejected && !$0.isCooked && $0.proposedBy != meID }) { sheet = .reject(m.id) }
+        case "editor":
+            if let r = recipes.first(where: { $0.name == "番茄炒蛋" }) { sheet = .recipeEditor(.edit(r.id)) }
+        case "editorText":
+            if let r = recipes.first(where: { $0.name == "周屿的燕麦早餐碗" }) { sheet = .recipeEditor(.edit(r.id)) }
+        case "recipeText":
+            if let r = recipes.first(where: { $0.name == "周屿的燕麦早餐碗" }) { selectedTab = .recipes; recipesPath = [.recipe(r.id)] }
+        default: break
+        }
+    }
+
+    // MARK: - Feedback helpers
+
+    func showToast(_ text: String, symbol: String = "checkmark.circle.fill", error: Bool = false, action: ToastAction? = nil) {
+        let t = Toast(text: text, symbol: symbol, isError: error, action: action)
+        withAnimation(Motion.snappy) { toast = t }
+        UINotificationFeedbackGenerator().notificationOccurred(error ? .error : .success)
+        DispatchQueue.main.asyncAfter(deadline: .now() + (action == nil ? 2 : 4)) { [weak self] in
+            if self?.toast?.id == t.id { withAnimation(Motion.snappy) { self?.toast = nil } }
+        }
+    }
+
+    /// 所有写操作都走这里：断网时不丢输入，给人话 + 重试。返回 true 表示已保存。
+    @discardableResult
+    func commit(_ what: String, toast success: String? = "已保存", _ change: @escaping () -> Void) -> Bool {
+        if simulateOffline {
+            withAnimation(Motion.snappy) {
+                banner = NetworkBanner(message: "网络连接不上，「\(what)」还没保存。你填的内容都还在，恢复网络后点重试。", retry: { [weak self] in
+                    guard let self else { return }
+                    if self.commit(what, toast: success, change) { self.banner = nil }
+                })
+            }
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            return false
+        }
+        withAnimation(Motion.snappy) { change() }
+        if let success { showToast(success) }
+        return true
+    }
+
+    func load(_ key: String) async throws {
+        try await Task.sleep(nanoseconds: 350_000_000)
+        if simulateOffline { throw AppError.offline }
+        _ = await MainActor.run { loadedKeys.insert(key) }
+    }
+
+    // MARK: - Members
+
+    var meID: UUID { currentMemberID ?? family?.creatorID ?? members.first?.id ?? UUID() }
+    var me: Member? { member(meID) }
+    var familyMembers: [Member] {
+        guard let family else { return [] }
+        return family.memberIDs.compactMap { member($0) }
+    }
+    var isCreator: Bool { family?.creatorID == meID }
+
+    func member(_ id: UUID?) -> Member? {
+        guard let id else { return nil }
+        return members.first { $0.id == id }
+    }
+    func memberName(_ id: UUID?) -> String { member(id)?.name ?? "全家" }
+
+    func log(_ text: String, symbol: String) {
+        activities.insert(Activity(memberID: meID, text: text, symbol: symbol, date: .now), at: 0)
+    }
+
+    // MARK: - Categories
+
+    func sub(_ id: UUID?) -> (group: CategoryGroup, sub: Subcategory)? {
+        guard let id else { return nil }
+        for g in categories { if let s = g.subs.first(where: { $0.id == id }) { return (g, s) } }
+        return nil
+    }
+
+    func subID(named name: String) -> UUID? {
+        for g in categories { if let s = g.subs.first(where: { $0.name == name }) { return s.id } }
+        return nil
+    }
+
+    func categoryPath(_ id: UUID?) -> String {
+        guard let p = sub(id) else { return "未分类" }
+        return "\(p.group.name) › \(p.sub.name)"
+    }
+
+
+    func entersRecipes(_ item: InventoryItem) -> Bool { sub(item.subcategoryID)?.sub.entersRecipes ?? false }
+
+    /// 可选的位置：管理列表在前；万一有物品用着列表外的位置，也补在后面，不会凭空消失
+    var locations: [String] {
+        var seen = managedLocations
+        for l in items.map(\.location) where !l.isEmpty && !seen.contains(l) { seen.append(l) }
+        return seen
+    }
+}
