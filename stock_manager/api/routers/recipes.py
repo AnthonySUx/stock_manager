@@ -3,13 +3,16 @@ import asyncio
 import contextlib
 import json
 import logging
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity, ai_client
+from stock_manager.api.ai_job_schemas import JobAccepted
+from stock_manager.api.ai_job_services import submit_job
+from stock_manager.api.auth import require_api_token
 
 from stock_manager.api.rate_limit import require_ai_quota
 from stock_manager.api.members import ActivityActor
@@ -58,11 +61,14 @@ from stock_manager.api.recipe_services import (
     get_recommendations,
     has_been_cooked,
     is_favorite,
+    load_explore_inventory as _load_explore_inventory,
     recipe_draft_hash,
     remove_favorite,
     update_recipe,
 )
 from stock_manager.api.restock_responses import restock_responses
+from stock_manager.api.recipe_text_services import RecipeTextRequest
+from stock_manager.api.routers.ai_jobs import JobRunner
 from stock_manager.api.step_timers import parse_step_timers
 
 router = APIRouter(tags=["Recipes"])
@@ -331,32 +337,6 @@ async def explore_stream_endpoint(
     )
 
 
-def _load_explore_inventory(
-    db: Session, selected_ids: list[int]
-) -> tuple[list[dict], list[int], Optional[str]]:
-    """Return recipe-eligible, usable inventory (optionally only `selected_ids`),
-    the selected ids that are unknown or not eligible, and the household
-    `default_locale` setting (None when not set)."""
-    from stock_manager.api.category_services import query_recipe_candidate_items
-    from stock_manager.api.localization import household_locale
-    from stock_manager.api.models import Item
-
-    query = query_recipe_candidate_items(db)
-    wanted = list(dict.fromkeys(selected_ids))  # dedupe, keep order
-    if wanted:
-        query = query.filter(Item.id.in_(wanted))
-    items = query.all()
-
-    found = {i.id for i in items}
-    bad_ids = [i for i in wanted if i not in found]
-    inv_dicts = [
-        {"name": i.name, "quantity": float(i.quantity_value), "unit": i.quantity_unit,
-         "status": i.status, "recipe_usage": i.category.recipe_usage}
-        for i in items
-    ]
-    return inv_dicts, bad_ids, household_locale(db)
-
-
 @router.post("/explore/expand", response_model=ExpandResponse, dependencies=[Depends(require_ai_quota)])
 async def explore_expand_endpoint(
     data: ExpandRequest,
@@ -379,6 +359,21 @@ async def explore_expand_endpoint(
     )
     draft = RecipeDraft.model_validate(result["recipe_draft"])
     return {**result, "recipe_draft": draft, "draft_hash": recipe_draft_hash(draft)}
+
+
+@router.post("/parse-text-jobs", response_model=JobAccepted, status_code=202)
+async def submit_recipe_text_job(
+    data: RecipeTextRequest, request: Request, actor: ActivityActor, runner: JobRunner,
+    token: Annotated[str | None, Depends(require_api_token)],
+    db: Session = Depends(get_session), accept_language: str | None = Header(None),
+):
+    if not ai_client.get_config().available:
+        raise ai_client.AIUnavailableError("AI is not configured")
+    payload = {"payload": data.model_dump(mode="json"), "language": accept_language}
+    with request.app.state.ai_rate_limiter.accept(token):
+        job_id = submit_job(db, "recipe_parse", payload, member=actor.member, operation_id=actor.operation_id)
+    runner.schedule(job_id)
+    return JobAccepted(job_id=job_id)
 
 
 @router.post("/cook-preview", response_model=CookPreviewResponse)

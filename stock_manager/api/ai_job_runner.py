@@ -16,6 +16,7 @@ from stock_manager.api.errors import APIError
 from stock_manager.api.intake_schemas import ParseDraftRequest, ParseRequest, ParseResponse
 from stock_manager.api.intake_services import parse_images, parse_intake, prepare_parse
 from stock_manager.api.models import AIJob, utcnow
+from stock_manager.api.recipe_text_services import run_recipe_text_job
 from stock_manager.api.uploads import image_mime
 
 logger = logging.getLogger(__name__)
@@ -42,7 +43,10 @@ async def run_intake_job(db: Session, payload: dict, uploads: Path) -> dict:
     return ParseResponse.model_validate(result).model_dump(mode="json")
 
 
-_HANDLERS: dict[str, Callable[[Session, dict, Path], Awaitable[dict]]] = {"intake_parse": run_intake_job}
+_HANDLERS: dict[str, Callable[[Session, dict, Path], Awaitable[dict]]] = {
+    "intake_parse": run_intake_job,
+    "recipe_parse": run_recipe_text_job,
+}
 
 
 class AIJobRunner:

@@ -221,6 +221,17 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     assert removed.operation_id != submitted.operation_id
     assert set(removed.changes) == set(submitted.changes) == {"id", "kind", "status"}
     assert marker not in json.dumps([row.changes for row in _rows(db)])
+    source_url = "https://example.invalid/private-screen-link"
+    fake_ai.reply = json.dumps({"title": "Soup", "steps": ["Simmer."]})
+    recipe_job = hit("POST", "/api/recipes/parse-text-jobs", body={
+        "pages": [{"text": marker}], "locale": "en", "source_url": source_url,
+    })
+    client.portal.call(client.app.state.ai_jobs.drain)
+    recipe_log = _rows(db)[-1]
+    assert recipe_log.action == "ai_job.create"
+    assert recipe_log.changes == {"id": recipe_job["job_id"], "kind": "recipe_parse", "status": "queued"}
+    serialized = json.dumps([row.changes for row in _rows(db)])
+    assert marker not in serialized and source_url not in serialized
     assert checked.isdisjoint(_NOT_LOGGED)
     assert checked | set(_NOT_LOGGED) == set(_write_routes(client.app.routes))
     assert not (_RECIPE_CHILD_TYPES & {row.entity_type for row in _rows(db)})

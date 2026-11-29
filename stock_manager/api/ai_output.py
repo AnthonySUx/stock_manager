@@ -329,7 +329,7 @@ class DraftResult:
     problems: list[str] = dc_field(default_factory=list)
 
 
-def clean_draft(data, idea: dict, locale: str, inventory: Inventory) -> DraftResult:
+def clean_draft(data, idea: dict, locale: str, inventory: Inventory, *, from_text: bool = False) -> DraftResult:
     """Validate one Expand reply (see DraftResult)."""
     language = LANGUAGE_NAMES[locale]
     units = ", ".join(UNITS[locale])
@@ -366,16 +366,32 @@ def clean_draft(data, idea: dict, locale: str, inventory: Inventory) -> DraftRes
             name = item["name"]  # the exact stock name, so cooking matches it
         else:
             check_language(f"ingredients[{position}].ingredient_name", name)
-        quantity, unit, ok = clean_quantity(
-            raw.get("quantity"), raw.get("unit"), locale, item.get("unit") if item else None
-        )
+        if from_text:
+            quantity = text_or_none(raw.get("quantity"))
+            unit = text_or_none(raw.get("unit"))
+            ok = all(
+                raw.get(field) is None or (value is not None and len(value) <= limit)
+                for field, value, limit in (("quantity", quantity, 100), ("unit", unit, 50))
+            )
+            if not ok:
+                quantity = quantity if quantity is not None and len(quantity) <= 100 else None
+                unit = unit if unit is not None and len(unit) <= 50 else None
+            if quantity is None:
+                warnings.append(warning("quantity_missing", ingredient=name))
+        else:
+            quantity, unit, ok = clean_quantity(
+                raw.get("quantity"), raw.get("unit"), locale, item.get("unit") if item else None
+            )
         if not ok:
             warnings.append(warning("quantity_dropped", ingredient=name))
-            problems.append(
-                f"ingredients[{position}] {_quote(name)}: quantity {_quote(str(raw.get('quantity')))} "
-                f"with unit {_quote(str(raw.get('unit')))} is not allowed. Use one number and one of: "
-                f"{units}; or exactly {to_taste} with no unit."
-            )
+            if from_text:
+                problems.append(f"ingredients[{position}] {_quote(name)}: use short text or null for quantity and unit.")
+            else:
+                problems.append(
+                    f"ingredients[{position}] {_quote(name)}: quantity {_quote(str(raw.get('quantity')))} "
+                    f"with unit {_quote(str(raw.get('unit')))} is not allowed. Use one number and one of: "
+                    f"{units}; or exactly {to_taste} with no unit."
+                )
         ingredients.append({
             "ingredient_name": name,
             "normalized_name": None,
@@ -399,8 +415,11 @@ def clean_draft(data, idea: dict, locale: str, inventory: Inventory) -> DraftRes
         check_language(f"steps[{position}].instruction", instruction)
         steps.append({"step_number": len(steps) + 1, "instruction": instruction})
     if not steps:
-        fatal = True
-        problems.append('steps is empty: give at least one {"step_number", "instruction"}.')
+        if from_text and ingredients:
+            warnings.append(warning("steps_incomplete"))
+        else:
+            fatal = True
+            problems.append('steps is empty: give at least one {"step_number", "instruction"}.')
 
     category = text_or_none(data.get("category"))
     if category is not None and category not in RECIPE_CATEGORIES:

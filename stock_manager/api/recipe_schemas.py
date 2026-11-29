@@ -1,8 +1,9 @@
 """Pydantic schemas for recipe features."""
 from datetime import datetime
 from typing import Annotated, Literal, Optional
+from urllib.parse import urlsplit
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, field_validator, model_serializer, model_validator
 
 from stock_manager.api.equipment import EquipmentCode, catalog_order, validate_equipment_codes
 
@@ -87,6 +88,16 @@ RecipeEquipmentInput = Annotated[
 ]
 
 
+def _http_source(value: str) -> str:
+    url = urlsplit(value)
+    if url.scheme not in {"http", "https"} or not url.hostname or any(char.isspace() for char in value):
+        raise ValueError("source_url must be an HTTP or HTTPS URL")
+    return value
+
+
+SourceURL = Annotated[str, Field(max_length=500), AfterValidator(_http_source)]
+
+
 class RecipeCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=255)
     # Required for new recipes so Today Recommendations can place them in a scene.
@@ -96,6 +107,7 @@ class RecipeCreate(BaseModel):
     servings: Optional[str] = Field(None, max_length=50)
     cook_time_minutes: Optional[int] = None
     raw_markdown: Optional[str] = None
+    source_url: SourceURL | None = None
     ingredients: list[IngredientSchema] = []
     steps: list[StepSchema] = []
 
@@ -112,6 +124,7 @@ class RecipeUpdate(BaseModel):
     servings: Optional[str] = Field(None, max_length=50)
     cook_time_minutes: Optional[int] = None
     raw_markdown: Optional[str] = None
+    source_url: SourceURL | None = None
     ingredients: Optional[list[IngredientSchema]] = None
     steps: Optional[list[StepSchema]] = None
 
@@ -421,9 +434,17 @@ class RecipeDraft(BaseModel):
     servings: Optional[str] = None
     cook_time_minutes: Optional[int] = None
     raw_markdown: Optional[str] = None
+    source_url: SourceURL | None = None
     ingredients: list[IngredientSchema] = []
     steps: list[StepSchema] = []
     equipment: list[list[str]] = []
+
+    @model_serializer(mode="wrap")
+    def serialize_source(self, serialize):
+        draft = serialize(self)
+        if self.source_url is None:
+            draft.pop("source_url", None)
+        return draft
 
 
 class ExpandResponse(BaseModel):
