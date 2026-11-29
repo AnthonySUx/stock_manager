@@ -78,6 +78,7 @@ struct ShoppingView: View {
                 }
             }
             .paperBackground()
+            .readableListWidth()
             .animation(Motion.snappy, value: store.shopping.map(\.id))
             .animation(Motion.snappy, value: store.shopping.map(\.isDone))
             .animation(Motion.snappy, value: store.suggestions.map(\.id))

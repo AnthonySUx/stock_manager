@@ -87,6 +87,7 @@ struct InventoryView: View {
             }
         }
         .paperBackground()
+        .readableListWidth()
         .animation(Motion.snappy, value: list.map(\.id))
         .animation(Motion.snappy, value: list.map(\.quantity))
     }

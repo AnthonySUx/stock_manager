@@ -105,6 +105,7 @@ struct RecipeLibraryView: View {
                 }
             }
             .paperBackground()
+            .readableListWidth()
             .animation(Motion.snappy, value: list.map(\.id))
         }
         .searchable(text: $search, prompt: "菜名或食材")
