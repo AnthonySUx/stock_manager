@@ -216,12 +216,12 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(store.cookSessions.count, 1, "the cooking progress still starts on the phone")
     }
 
-    func testCookingWithoutDeductionStillRecordsTheCook() async {
+    func testJustViewingTheStepsIsNotACook() async {
         let rid = store.recipes[0].id
         store.cook(rid, deductions: [], addToShopping: [], menuEntryID: nil)
         let w = await writes()
-        XCTAssertEqual(w.map(\.path), ["/api/recipes/359/cook"])
-        XCTAssertTrue(w.first?.body.contains("\"consume_items\":[]") == true, w.first?.body ?? "")
+        XCTAssertTrue(w.isEmpty, "「不扣库存，只看步骤」 sends nothing: it is not recorded as cooked")
+        XCTAssertEqual(store.cookSessions.count, 1, "the steps still open on the phone")
     }
 
     // MARK: 菜谱

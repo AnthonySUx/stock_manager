@@ -258,9 +258,10 @@ extension AppStore {
 
     /// 开始做饭（扣库存）：每道菜一个 POST /recipes/{id}/cook。
     /// App 里一餐的扣减是合在一起算的，不知道每样归哪道菜：全部扣减挂在第一道，其余几道只记「做过」。
+    /// 「不扣库存，只看步骤」不算做过：没有扣减就什么都不发。
     @MainActor
     func pushCook(recipeIDs: [UUID], deductions: [Deduction]) {
-        guard server != nil, !recipeIDs.isEmpty else { return }
+        guard server != nil, !recipeIDs.isEmpty, !deductions.isEmpty else { return }
         let lines: [(local: UUID, amount: Double, name: String)] = deductions.map { d in
             (d.itemID, d.amount, item(d.itemID)?.name ?? "")
         }
