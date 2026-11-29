@@ -400,8 +400,8 @@ enum Clearable<T: Encodable>: Encodable {
     }
 }
 
-/// 后端错误里的 params / detail 是任意 JSON
-enum JSONValue: Decodable, Hashable {
+/// 后端错误里的 params / detail、AI 入库草稿里的候选项：任意 JSON
+enum JSONValue: Codable, Hashable {
     case string(String), number(Double), bool(Bool), array([JSONValue]), object([String: JSONValue]), null
 
     init(from decoder: Decoder) throws {
@@ -413,6 +413,23 @@ enum JSONValue: Decodable, Hashable {
         else if let v = try? c.decode([JSONValue].self) { self = .array(v) }
         else { self = .object(try c.decode([String: JSONValue].self)) }
     }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .string(let v): try c.encode(v)
+        case .number(let v): try c.encode(v)
+        case .bool(let v): try c.encode(v)
+        case .array(let v): try c.encode(v)
+        case .object(let v): try c.encode(v)
+        case .null: try c.encodeNil()
+        }
+    }
+
+    var string: String? { if case .string(let s) = self { return s } else { return nil } }
+    var number: Double? { if case .number(let n) = self { return n } else { return nil } }
+    var int: Int? { number.map { Int($0) } }
+    var isNull: Bool { self == .null }
 
     var text: String? {
         switch self {

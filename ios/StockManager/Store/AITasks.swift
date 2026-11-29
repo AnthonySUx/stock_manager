@@ -3,7 +3,7 @@ import SwiftUI
 // AI 任务不绑页面：状态放在 AppStore 里，任务由 AppStore 跑。
 // 切到别的页、关掉弹窗、退到后台，任务都不取消；回来能看到 进行中 / 完成了 / 失败了，
 // 完成或失败用消息提示通知（人不在那一页时）。
-// 现在识别和生成都是本地模拟的；真接口要后端提供「提交任务 → 查状态 → 取结果」，见交付说明。
+// 演示家庭里识别和生成都是本地模拟的。连服务器时，AI 入库走真接口（Store+Intake.swift），AI 探索还是本地示例。
 
 enum AITaskState: Equatable {
     case idle, running, done, failed(String)
@@ -27,6 +27,12 @@ final class IntakeSession {
     var candidates: [AICandidate] = []
     var updatedAt: Date = .now
     @ObservationIgnored var task: Task<Void, Never>?
+    // 连服务器时
+    var draft = IntakeDraftBook()
+    let recorder = MainActor.assumeIsolated { VoiceRecorder() }
+    var transcribing = false
+    var voiceError: String?
+    @ObservationIgnored var voiceTask: Task<Void, Never>?
 
     var hasInput: Bool {
         switch mode {
@@ -88,7 +94,7 @@ extension AppStore {
 
     // MARK: 后台时间：退到后台时向系统要一点时间把任务跑完
 
-    private func withBackgroundTime(_ name: String) -> () -> Void {
+    func withBackgroundTime(_ name: String) -> () -> Void {
         var id = UIBackgroundTaskIdentifier.invalid
         id = UIApplication.shared.beginBackgroundTask(withName: name) { UIApplication.shared.endBackgroundTask(id); id = .invalid }
         return { if id != .invalid { UIApplication.shared.endBackgroundTask(id); id = .invalid } }
@@ -97,6 +103,10 @@ extension AppStore {
     // MARK: AI 入库
 
     func startIntakeParse() {
+        if let client = server {
+            startServerIntakeParse(client)
+            return
+        }
         let s = intake
         s.task?.cancel()
         let source = intakeSource(s)
@@ -158,6 +168,7 @@ extension AppStore {
     /// 放弃整个 AI 入库（入口随之消失）
     func discardIntake() {
         intake.task?.cancel()
+        intake.voiceTask?.cancel()
         intake = IntakeSession()
     }
 

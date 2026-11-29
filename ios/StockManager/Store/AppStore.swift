@@ -123,6 +123,8 @@ final class AppStore {
     // MARK: Server（连家里的服务器时）
     /// 非 nil = 数据来自家庭服务器；nil = 演示数据
     var server: APIClient?
+    /// 服务器开了哪些 AI（/api/capabilities）：文字识别、看图、语音转文字
+    var serverAI: API.Capabilities.AI?
     /// 正在从服务器加载（首次连接、启动恢复、刷新）
     var syncing = false
     /// 上次从服务器拉完数据的时间
