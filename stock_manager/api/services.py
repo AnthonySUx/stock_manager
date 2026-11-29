@@ -564,6 +564,8 @@ def apply_restock_purchase(
     restock_item: RestockItem,
     purchased_quantity: Decimal | float,
     stock_data: dict,
+    *,
+    drop_remaining: bool = False,
 ) -> Item:
     """Add a purchase to stock and update restock in the caller's transaction.
 
@@ -588,7 +590,7 @@ def apply_restock_purchase(
     else:
         guard = guard.filter(RestockItem.quantity_value == observed_qty)
 
-    if remaining > 0:
+    if remaining > 0 and not drop_remaining:
         # The rest still has to be bought, so it goes back on the shopping list.
         values = {RestockItem.quantity_value: remaining, RestockItem.shopping_checked_at: None}
     else:
@@ -608,10 +610,14 @@ def complete_restock_purchase(
     restock_item: RestockItem,
     purchased_quantity: Decimal | float,
     stock_data: dict,
+    *,
+    drop_remaining: bool = False,
 ) -> Item:
     """Commit a standalone restock purchase or roll back both writes."""
     try:
-        stock_item = apply_restock_purchase(db, restock_item, purchased_quantity, stock_data)
+        stock_item = apply_restock_purchase(
+            db, restock_item, purchased_quantity, stock_data, drop_remaining=drop_remaining,
+        )
         db.commit()
     except Exception:
         db.rollback()

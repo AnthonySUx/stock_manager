@@ -65,7 +65,8 @@ class TestDoneIsIdempotent:
         created = _create_restock(client)
         url = f"/api/restock/{created['id']}/done"
 
-        assert client.post(url, json=_done_payload(db_session, 5)).status_code == 200
+        purchase = {**_done_payload(db_session, 5), "remaining_action": "keep"}
+        assert client.post(url, json=purchase).status_code == 200
         pending = client.get(f"/api/restock/{created['id']}").json()
         assert (pending["status"], pending["quantity_value"]) == ("pending", 7)
 

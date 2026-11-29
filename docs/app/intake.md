@@ -297,8 +297,11 @@ Ownership errors `item_owner_conflict` and `member_invalid` also include
 `index` and `temporary_id`. For `member_invalid`, `field` is `owner_member_id`.
 
 For a pending restock match, `done` completes the entry, `partial` applies the
-stock quantity against the remaining quantity, and `none` or an omitted action
-leaves the restock entry as it was. An entry already completed, changed
+stock quantity against the remaining quantity, and `none` leaves the restock
+entry as it was. If the purchase is smaller than the listed amount, send one
+of those actions explicitly. An omitted or null action rejects the entire
+batch with `422 restock_action_required`. Unknown restock quantities need no
+choice. An entry already completed, changed
 concurrently, or already acted on in the same request produces
 `restock_already_done` with `restock_id`. The reviewed stock item is still saved.
 

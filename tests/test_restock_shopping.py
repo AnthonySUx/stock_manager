@@ -19,7 +19,7 @@ def _check(client, item_id, action="check"):
 
 def _done(client, item_id, quantity):
     response = client.post(f"/api/restock/{item_id}/done", json={
-        "purchased_quantity": quantity, "owner": "me", "location": "Fridge",
+        "purchased_quantity": quantity, "owner": "me", "remaining_action": "keep", "location": "Fridge",
         "unopened_expiration_date": "infinite",
     })
     assert response.status_code == 200, response.text

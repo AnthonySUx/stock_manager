@@ -31,7 +31,7 @@ def test_mark_clear_repeat_and_keep_through_purchases(client):
 
     marked = _action(client, entry, "needed-now")
     path = f"/api/restock/{entry['id']}"
-    data = {"purchased_quantity": 5, "location": "Fridge"}
+    data = {"purchased_quantity": 5, "location": "Fridge", "remaining_action": "keep"}
     assert client.post(f"{path}/done", json=data).status_code == 200
     pending = client.get(path).json()
     assert (pending["quantity_value"], pending["needed_now_at"]) == (7, marked["needed_now_at"])
