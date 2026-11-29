@@ -5,14 +5,16 @@ from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import case, delete, func
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Query, Session, contains_eager, selectinload
 
 from stock_manager.api.category_services import RECIPE_USAGE_NEVER
 from stock_manager.api.equipment import catalog_order, validate_equipment_codes
 from stock_manager.api.equipment_services import EQUIPMENT_CONFIGURED_KEY
 from stock_manager.api.errors import APIError
 from stock_manager.api.localization import today as household_today
-from stock_manager.api.models import Category, HouseholdEquipment, Item, RestockItem, Setting, utcnow
+from stock_manager.api.models import (
+    Category, HouseholdEquipment, HouseholdMember, Item, RestockItem, Setting, utcnow,
+)
 from stock_manager.api.quantity import quantize_stock_quantity
 
 
@@ -107,6 +109,20 @@ def calculate_item_status(
 # ─── Stock Items ─────────────────────────────────────────────────
 
 
+def _filter_item_owners(
+    query: Query[Item], owner: str | None, owner_member_id: int | None,
+) -> Query[Item]:
+    if owner_member_id is not None:
+        query = query.filter(Item.owner_member_id == owner_member_id)
+    if owner is not None:
+        text_owner = owner.lower()
+        query = query.filter(
+            Item.owner_member_id.is_(None),
+            func.lower(Item.owner) == ("" if text_owner == "none" else text_owner),
+        )
+    return query
+
+
 def get_items(
     db: Session,
     *,
@@ -124,11 +140,7 @@ def get_items(
     query = db.query(Item).options(selectinload(Item.category), selectinload(Item.owner_member))
     if category is not None:
         query = query.filter(Item.category_id == category)
-    if owner_member_id is not None:
-        query = query.filter(Item.owner_member_id == owner_member_id)
-    if owner is not None:
-        query = query.filter(Item.owner_member_id.is_(None))
-        query = query.filter(func.lower(Item.owner) == ("" if owner.lower() == "none" else owner.lower()))
+    query = _filter_item_owners(query, owner, owner_member_id)
     if location is not None:
         query = query.filter(func.lower(Item.location) == location.lower())
     if status is not None:
@@ -164,25 +176,31 @@ def search_items(
     *,
     category: Optional[int] = None,
     owner: Optional[str] = None,
+    owner_member_id: int | None = None,
     location: Optional[str] = None,
     status: Optional[str] = None,
 ) -> list[Item]:
     """Return stock items matching a keyword and optional filters."""
     ensure_fresh_statuses(db)
 
-    from stock_manager.api.models import Category
     from stock_manager.api.text_search import contains_ci
 
-    query = db.query(Item).options(selectinload(Item.owner_member)).outerjoin(Category).filter(
-        contains_ci(Item.name, keyword)
-        | contains_ci(Category.name, keyword)
-        | contains_ci(Item.owner, keyword)
-        | contains_ci(Item.location, keyword)
-        | contains_ci(func.coalesce(Item.notes, ""), keyword)
+    query = (
+        db.query(Item)
+        .outerjoin(Item.category)
+        .outerjoin(Item.owner_member)
+        .options(contains_eager(Item.owner_member))
+        .filter(
+            contains_ci(Item.name, keyword)
+            | contains_ci(Category.name, keyword)
+            | contains_ci(Item.owner, keyword)
+            | contains_ci(HouseholdMember.name, keyword)
+            | contains_ci(Item.location, keyword)
+            | contains_ci(func.coalesce(Item.notes, ""), keyword)
+        )
     )
 
-    if owner is not None:
-        query = query.filter(func.lower(Item.owner) == owner.lower())
+    query = _filter_item_owners(query, owner, owner_member_id)
     if location is not None:
         query = query.filter(func.lower(Item.location) == location.lower())
     if category is not None:
