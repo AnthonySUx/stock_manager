@@ -144,6 +144,12 @@ A cleared link yields `null`. A quantity or unit change on an unlinked
 candidate omits the action. Other updates keep the current action. Apply
 all returned changes normally, including fields written by the backend.
 
+Text and image parsing also suggest a restock link when a new candidate has
+exactly one pending name or synonym match and the entry is unclaimed. A
+suggested candidate carries the warning `restock_match_suggested` and a
+derived `restock_action`. The response includes `unmatched_restock` for
+pending entries still without a link after applying the operations.
+
 ## Parse images
 
 Use the same `POST /api/intake/parse` endpoint with `multipart/form-data`.
@@ -349,6 +355,7 @@ are zero-based positions in the model reply.
 | `printed_date_unclear` | | A close-up label lacks usable evidence or yields an out-of-range date. A calculable date is kept as a suggestion. |
 | `printed_evidence_dropped` | | The label was attached to an unsupported operation or referenced an ineligible image index. |
 | `quantity_value_inferred` | | An overview photo did not establish the exact quantity. |
+| `restock_match_suggested` | `restock_id` | The candidate has a unique pending name match. |
 | `restock_match_dropped` | `field` | The referenced restock item was unavailable or no longer pending. |
 | `restock_already_done` | `restock_id` | Confirmation saved stock and skipped the restock action. |
 | `duplicate_generic_line` | | This generic label occurs on more than one row of the receipt. |

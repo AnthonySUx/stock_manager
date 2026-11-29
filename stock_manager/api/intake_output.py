@@ -568,3 +568,44 @@ def clean_parse_output(
         "locale": context.locale,
         "warnings": dedupe_warnings(warnings),
     }
+
+
+
+def match_parsed_restock(
+    result: dict, items: list[IntakeCandidate], restock: dict[int, dict],
+) -> dict:
+    """Suggest unique name matches and report links left open by these operations."""
+    from stock_manager.api.recipe_services import _name_keys
+
+    draft_links = {item.temporary_id: item.matched_restock_id for item in items}
+    added = []
+    for operation in result["operations"]:
+        match operation["op"]:
+            case "add":
+                added.append(operation["candidate"])
+            case "update" if "matched_restock_id" in operation["changes"]:
+                draft_links[operation["temporary_id"]] = operation["changes"]["matched_restock_id"]
+            case "delete":
+                draft_links.pop(operation["temporary_id"], None)
+
+    claimed = set(draft_links.values()) | {candidate.get("matched_restock_id") for candidate in added}
+    by_name = {}
+    for item_id, item in restock.items():
+        for key in _name_keys(item["name"]):
+            by_name.setdefault(key, set()).add(item_id)
+
+    for candidate in added:
+        if candidate.get("matched_restock_id") is not None:
+            continue
+        matches = {item_id for key in _name_keys(candidate.get("name")) for item_id in by_name.get(key, ())}
+        if len(matches) != 1:
+            continue
+        item_id, = matches
+        if item_id in claimed:
+            continue
+        claimed.add(item_id)
+        candidate["matched_restock_id"] = item_id
+        candidate["restock_action"] = _restock_action(candidate, restock)
+        candidate["warnings"].append(warning("restock_match_suggested", restock_id=item_id))
+
+    return {**result, "unmatched_restock": [row for item_id, row in restock.items() if item_id not in claimed]}

@@ -9,6 +9,7 @@ from stock_manager.api import schemas
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
+from stock_manager.api.restock_responses import restock_response
 from stock_manager.api.services import (
     consume_item,
     create_item,
@@ -177,7 +178,8 @@ def consume_item_endpoint(
     if result is None:
         raise APIError(404, "item_not_found", "Item not found")
     data = schemas.ItemResponse.model_validate(result["item"]).model_dump()
-    return schemas.ConsumeResponse(**data, restock_item=result["restock_item"])
+    restock = result["restock_item"]
+    return schemas.ConsumeResponse(**data, restock_item=restock_response(db, restock) if restock else None)
 
 
 @router.delete("/{item_id}", response_model=schemas.MessageResponse)

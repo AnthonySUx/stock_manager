@@ -9,7 +9,7 @@
 - Timezone decides what "today" is. The whole household shares
   `default_timezone`; when it is not set, the server's local date is used.
 """
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -119,16 +119,34 @@ def household_locale(db: Session) -> Optional[str]:
     return normalize_locale(_setting_value(db, "default_locale"))
 
 
-def today(db: Session) -> date:
-    """Today's date in the household timezone (#65).
-
-    Without a valid `default_timezone` setting this is the server's local
-    date, as before.
-    """
+def _household_timezone(db: Session) -> ZoneInfo | None:
     name = _setting_value(db, "default_timezone")
     if name:
         try:
-            return datetime.now(ZoneInfo(name)).date()
+            return ZoneInfo(name)
         except (ZoneInfoNotFoundError, ValueError):
             pass
-    return date.today()
+    return None
+
+
+def household_date(db: Session, dt_utc: datetime) -> date:
+    """Convert a stored UTC timestamp to the household's calendar date."""
+    if dt_utc.tzinfo is None:
+        dt_utc = dt_utc.replace(tzinfo=timezone.utc)
+    return dt_utc.astimezone(_household_timezone(db)).date()
+
+
+def today(db: Session) -> date:
+    """Today's date in the household timezone, falling back to server local time."""
+    return household_date(db, datetime.now(timezone.utc))
+
+
+def household_day_utc_bounds(db: Session, day: date) -> tuple[datetime, datetime]:
+    """Return naive UTC bounds for a day in the household timezone."""
+    zone = _household_timezone(db)
+    start, end = (datetime.combine(bound, time.min, tzinfo=zone)
+                  for bound in (day, day + timedelta(days=1)))
+    return (
+        start.astimezone(timezone.utc).replace(tzinfo=None),
+        end.astimezone(timezone.utc).replace(tzinfo=None),
+    )

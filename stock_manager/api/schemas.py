@@ -300,6 +300,7 @@ class RestockItemResponse(BaseModel):
     done_at: Optional[datetime] = None
     shopping_checked_at: Optional[datetime] = None
     needed_now_at: datetime | None = None
+    stocked_today_item_ids: list[int] = Field(default_factory=list)
 
     model_config = {"from_attributes": True}
 

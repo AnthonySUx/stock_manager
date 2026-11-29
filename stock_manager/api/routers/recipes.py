@@ -61,6 +61,7 @@ from stock_manager.api.recipe_services import (
     remove_favorite,
     update_recipe,
 )
+from stock_manager.api.restock_responses import restock_responses
 from stock_manager.api.step_timers import parse_step_timers
 
 router = APIRouter(tags=["Recipes"])
@@ -407,7 +408,7 @@ def missing_to_restock_endpoint(
     result = add_recipe_gaps_to_restock(db, recipe_id, needed_now=data.needed_now if data else False)
     if result is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
-    return result
+    return {**result, "created": restock_responses(db, result["created"])}
 
 
 @router.post(

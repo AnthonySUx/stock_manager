@@ -137,11 +137,19 @@ IntakeOperation = Annotated[
 ]
 
 
+class UnmatchedRestockItem(BaseModel):
+    id: int
+    name: str
+    quantity_value: float | None
+    quantity_unit: str | None
+
+
 class ParseResponse(BaseModel):
     operations: list[IntakeOperation]
     unparsed_fragments: list[str]
     locale: str
     warnings: list[AIWarning]
+    unmatched_restock: list[UnmatchedRestockItem]
 
 
 class ConfirmDefaults(BaseModel):
