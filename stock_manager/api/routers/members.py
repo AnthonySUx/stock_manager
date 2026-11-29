@@ -10,9 +10,10 @@ from pydantic import BaseModel, StringConstraints, field_validator, model_valida
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from stock_manager.api import activity
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
-from stock_manager.api.members import get_active_member, hash_pin
+from stock_manager.api.members import ActivityActor, get_active_member, hash_pin
 from stock_manager.api.models import HouseholdMember, utcnow
 
 router = APIRouter()
@@ -101,7 +102,8 @@ def list_members(db: DBSession, include_archived: bool = False):
 
 
 @router.post("", response_model=MemberResponse, status_code=201)
-def create_member(data: MemberCreate, db: DBSession):
+@activity.audited()
+def create_member(actor: ActivityActor, data: MemberCreate, db: DBSession):
     with _profile_lock:
         members = list(db.scalars(select(HouseholdMember).with_for_update()))
         _check_name(members, data.name)
@@ -114,7 +116,8 @@ def create_member(data: MemberCreate, db: DBSession):
 
 
 @router.patch("/{member_id}", response_model=MemberResponse)
-def update_member(member_id: int, data: MemberUpdate, db: DBSession):
+@activity.audited()
+def update_member(actor: ActivityActor, member_id: int, data: MemberUpdate, db: DBSession):
     with _profile_lock:
         changes = data.model_dump(exclude_unset=True)
         if "name" in changes:
@@ -131,7 +134,8 @@ def update_member(member_id: int, data: MemberUpdate, db: DBSession):
 
 
 @router.post("/{member_id}/archive", response_model=MemberResponse)
-def archive_member(member_id: int, db: DBSession):
+@activity.audited(member="member.archive")
+def archive_member(actor: ActivityActor, member_id: int, db: DBSession):
     with _profile_lock:
         member = db.scalar(
             select(HouseholdMember).where(HouseholdMember.id == member_id).with_for_update(),
@@ -146,7 +150,8 @@ def archive_member(member_id: int, db: DBSession):
 
 
 @router.put("/{member_id}/pin", response_model=MemberResponse)
-def set_pin(member_id: int, data: PinSet, request: Request, db: DBSession):
+@activity.audited()
+def set_pin(actor: ActivityActor, member_id: int, data: PinSet, request: Request, db: DBSession):
     member = get_active_member(db, member_id, for_update=True)
     if member.has_pin:
         request.app.state.member_pin_attempts.verify(member, data.current_pin)
@@ -157,7 +162,8 @@ def set_pin(member_id: int, data: PinSet, request: Request, db: DBSession):
 
 
 @router.delete("/{member_id}/pin", response_model=MemberResponse)
-def clear_pin(member_id: int, data: PinClear, request: Request, db: DBSession):
+@activity.audited()
+def clear_pin(actor: ActivityActor, member_id: int, data: PinClear, request: Request, db: DBSession):
     member = get_active_member(db, member_id, for_update=True)
     attempts = request.app.state.member_pin_attempts
     if not member.has_pin:

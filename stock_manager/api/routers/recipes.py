@@ -9,9 +9,10 @@ from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from stock_manager.api import ai_client
+from stock_manager.api import activity, ai_client
 
 from stock_manager.api.rate_limit import require_ai_quota
+from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
 from stock_manager.api.equipment_services import (
     get_household_equipment,
@@ -85,6 +86,7 @@ def _recipe_to_summary(
     equipment: list[list[str]], owned: set[str] | None,
 ) -> RecipeSummary:
     return RecipeSummary(
+        created_by_member_id=recipe.created_by_member_id, created_by=recipe.created_by,
         id=recipe.id, source_type=recipe.source_type, source_name=recipe.source_name,
         title=recipe.title, category=recipe.category, difficulty=recipe.difficulty,
         cook_time_minutes=recipe.cook_time_minutes, is_user_created=recipe.is_user_created,
@@ -100,6 +102,7 @@ def _recipe_to_response(recipe, db: Session) -> RecipeResponse:
     equipment = load_recipe_equipment(db, [recipe.id]).get(recipe.id, [])
     codes, configured = get_household_equipment(db)
     return RecipeResponse(
+        created_by_member_id=recipe.created_by_member_id, created_by=recipe.created_by,
         equipment=equipment, missing_equipment=missing_equipment(equipment, set(codes) if configured else None),
         id=recipe.id, source_type=recipe.source_type, source_name=recipe.source_name,
         source_url=recipe.source_url, source_path=recipe.source_path,
@@ -402,10 +405,12 @@ def consume_preview_endpoint(
     response_model_exclude_unset=True,
 )
 def missing_to_restock_endpoint(
-    recipe_id: int, data: MissingToRestockRequest | None = None, db: Session = Depends(get_session),
+    recipe_id: int, actor: ActivityActor, data: MissingToRestockRequest | None = None, db: Session = Depends(get_session),
 ):
     """Queue missing ingredients and optionally mark them needed now."""
-    result = add_recipe_gaps_to_restock(db, recipe_id, needed_now=data.needed_now if data else False)
+    result = add_recipe_gaps_to_restock(
+        db, recipe_id, needed_now=data.needed_now if data else False, member=actor.member, operation_id=actor.operation_id,
+    )
     if result is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
     return {**result, "created": restock_responses(db, result["created"])}
@@ -417,6 +422,7 @@ def missing_to_restock_endpoint(
 def cook_recipe_endpoint(
     recipe_id: int,
     data: CookRecipeRequest,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     """Mark a recipe as cooked and optionally consume inventory items."""
@@ -428,6 +434,7 @@ def cook_recipe_endpoint(
     result = _cook(
         db, recipe_id, consume_dicts, notes=data.notes,
         add_depleted_to_restock=data.add_depleted_to_restock, meal_id=data.meal_id,
+        member=actor.member, operation_id=actor.operation_id,
     )
     if result is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
@@ -439,6 +446,7 @@ def cook_recipe_endpoint(
         consumed_items=result["consumed_items"],
         lines=result["lines"],
         notes=result.get("notes"),
+        cooked_by_member_id=activity.actor_member_id(actor.member), cooked_by=actor.member,
     )
 
 
@@ -451,45 +459,45 @@ def get_recipe_endpoint(recipe_id: int, db: Session = Depends(get_session)):
 
 
 @router.post("", response_model=RecipeResponse, status_code=201)
-def create_recipe_endpoint(data: RecipeCreate, db: Session = Depends(get_session)):
+def create_recipe_endpoint(data: RecipeCreate, actor: ActivityActor, db: Session = Depends(get_session)):
     source_type = "user"
     if data.ai_draft_hash is not None and data.ai_draft_hash == recipe_draft_hash(data):
         source_type = "ai_saved"
-    return _recipe_to_response(create_recipe(db, data, source_type=source_type), db)
+    return _recipe_to_response(create_recipe(db, data, source_type=source_type, member=actor.member, operation_id=actor.operation_id), db)
 
 
 @router.patch("/{recipe_id}", response_model=RecipeResponse)
-def update_recipe_endpoint(recipe_id: int, data: RecipeUpdate, db: Session = Depends(get_session)):
-    recipe = update_recipe(db, recipe_id, data)
+def update_recipe_endpoint(recipe_id: int, data: RecipeUpdate, actor: ActivityActor, db: Session = Depends(get_session)):
+    recipe = update_recipe(db, recipe_id, data, member=actor.member, operation_id=actor.operation_id)
     if recipe is None:
         raise APIError(404, "recipe_not_editable", "Recipe not found or not editable")
     return _recipe_to_response(recipe, db)
 
 
 @router.delete("/{recipe_id}")
-def delete_recipe_endpoint(recipe_id: int, db: Session = Depends(get_session)):
-    if not delete_recipe(db, recipe_id):
+def delete_recipe_endpoint(recipe_id: int, actor: ActivityActor, db: Session = Depends(get_session)):
+    if not delete_recipe(db, recipe_id, member=actor.member, operation_id=actor.operation_id):
         raise APIError(404, "recipe_not_deletable", "Recipe not found or not deletable")
     return {"message": "Recipe deleted"}
 
 
 @router.post("/{recipe_id}/fork", response_model=RecipeResponse)
-def fork_recipe_endpoint(recipe_id: int, db: Session = Depends(get_session)):
-    recipe = fork_recipe(db, recipe_id)
+def fork_recipe_endpoint(recipe_id: int, actor: ActivityActor, db: Session = Depends(get_session)):
+    recipe = fork_recipe(db, recipe_id, member=actor.member, operation_id=actor.operation_id)
     if recipe is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
     return _recipe_to_response(recipe, db)
 
 
 @router.post("/{recipe_id}/favorite")
-def add_favorite_endpoint(recipe_id: int, db: Session = Depends(get_session)):
-    if not add_favorite(db, recipe_id):
+def add_favorite_endpoint(recipe_id: int, actor: ActivityActor, db: Session = Depends(get_session)):
+    if not add_favorite(db, recipe_id, member=actor.member, operation_id=actor.operation_id):
         raise APIError(404, "recipe_not_found", "Recipe not found")
     return {"message": "Recipe favorited"}
 
 
 @router.delete("/{recipe_id}/favorite")
-def remove_favorite_endpoint(recipe_id: int, db: Session = Depends(get_session)):
-    if not remove_favorite(db, recipe_id):
+def remove_favorite_endpoint(recipe_id: int, actor: ActivityActor, db: Session = Depends(get_session)):
+    if not remove_favorite(db, recipe_id, member=actor.member, operation_id=actor.operation_id):
         raise APIError(404, "favorite_not_found", "Favorite not found")
     return {"message": "Favorite removed"}

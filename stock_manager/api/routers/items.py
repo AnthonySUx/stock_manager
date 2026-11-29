@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from stock_manager.api import schemas
+from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
@@ -99,6 +100,7 @@ def get_item_endpoint(
 @router.post("", response_model=schemas.ItemResponse, status_code=201)
 def create_item_endpoint(
     payload: schemas.ItemCreate,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     """Create a new stock item."""
@@ -112,13 +114,14 @@ def create_item_endpoint(
     item_data = payload.model_dump(exclude=OWNER_FIELDS)
     item_data.update(resolve_item_owner(db, owner_fields))
     item_data = prepare_item_data(db, item_data)
-    return create_item(db, item_data)
+    return create_item(db, item_data, member=actor.member, operation_id=actor.operation_id)
 
 
 @router.patch("/{item_id}", response_model=schemas.ItemResponse)
 def update_item_endpoint(
     item_id: int,
     payload: schemas.ItemUpdate,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     """Update one or more fields of a stock item."""
@@ -156,7 +159,7 @@ def update_item_endpoint(
         validate_purchase_date=bool({"purchase_date", "unopened_expiration_date"} & item_data.keys()),
     ))
 
-    result = update_item(db, item_id, item_data)
+    result = update_item(db, item_id, item_data, member=actor.member, operation_id=actor.operation_id)
     if result is None:
         raise APIError(404, "item_not_found", "Item not found")
     return result
@@ -166,6 +169,7 @@ def update_item_endpoint(
 def consume_item_endpoint(
     item_id: int,
     payload: schemas.ConsumeRequest,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     """Consume a portion of a stock item."""
@@ -173,7 +177,7 @@ def consume_item_endpoint(
         db,
         item_id,
         quantity=payload.quantity,
-        add_to_restock=payload.add_to_restock,
+        add_to_restock=payload.add_to_restock, member=actor.member, operation_id=actor.operation_id,
     )
     if result is None:
         raise APIError(404, "item_not_found", "Item not found")
@@ -185,17 +189,19 @@ def consume_item_endpoint(
 @router.delete("/{item_id}", response_model=schemas.MessageResponse)
 def delete_item_endpoint(
     item_id: int,
+    actor: ActivityActor,
     add_to_restock: bool = Query(False),
     db: Session = Depends(get_session),
 ):
     """Delete a stock item and optionally queue its remaining amount for restock."""
-    if not delete_item(db, item_id, add_to_restock=add_to_restock):
+    if not delete_item(db, item_id, add_to_restock=add_to_restock, member=actor.member, operation_id=actor.operation_id):
         raise APIError(404, "item_not_found", "Item not found")
     return {"message": "Item deleted"}
 
 
 @router.post("/clean", response_model=schemas.MessageResponse)
 def clean_items(
+    actor: ActivityActor,
     statuses: list[str] = Query(default=["consumed"]),
     db: Session = Depends(get_session),
 ):
@@ -210,5 +216,5 @@ def clean_items(
             400, "invalid_item_clean_status",
             f"Cannot clean items with status {disallowed}. Allowed: {sorted(CLEANABLE_ITEM_STATUSES)}",
         )
-    count = delete_items_by_statuses(db, statuses)
+    count = delete_items_by_statuses(db, statuses, member=actor.member, operation_id=actor.operation_id)
     return {"message": f"{count} item(s) deleted"}

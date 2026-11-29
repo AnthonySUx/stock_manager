@@ -4,8 +4,10 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from stock_manager.api import activity
 from stock_manager.api import meal_services as service
 from stock_manager.api.db import get_session
 from stock_manager.api.meal_schemas import (
@@ -18,8 +20,8 @@ from stock_manager.api.meal_schemas import (
     MealUpdate,
     VoteInput,
 )
-from stock_manager.api.members import optional_member, require_member
-from stock_manager.api.models import HouseholdMember, MealEntryVote
+from stock_manager.api.members import ActivityActor, require_member
+from stock_manager.api.models import HouseholdMember, MealEntry, MealEntryVote, MealWish, RecipeUsageHistory
 from stock_manager.api.schemas import DateStr
 from stock_manager.api.wish_services import change_vote
 
@@ -45,18 +47,20 @@ def get_meal(meal_id: int, db: DBSession):
 
 
 @router.post("", response_model=MealResponse, status_code=201)
+@activity.audited()
 def create_meal(
     data: MealCreate, db: DBSession,
-    member: Annotated[HouseholdMember | None, Depends(optional_member)],
+    actor: ActivityActor,
 ):
-    meal = service.create_meal(db, data, member.id if member else None)
+    meal = service.create_meal(db, data, activity.actor_member_id(actor.member))
     meal_id = meal.id
     db.commit()
     return service.get_meal(db, meal_id)
 
 
 @router.patch("/{meal_id}", response_model=MealResponse)
-def update_meal(meal_id: int, data: MealUpdate, db: DBSession):
+@activity.audited()
+def update_meal(actor: ActivityActor, meal_id: int, data: MealUpdate, db: DBSession):
     meal = service.get_meal(db, meal_id, for_update=True)
     changes = data.model_dump(exclude_unset=True)
     if "date" in changes:
@@ -68,14 +72,23 @@ def update_meal(meal_id: int, data: MealUpdate, db: DBSession):
 
 
 @router.delete("/{meal_id}", status_code=204)
-def delete_meal(meal_id: int, db: DBSession) -> Response:
-    db.delete(service.get_meal(db, meal_id, for_update=True))
+@activity.audited()
+def delete_meal(actor: ActivityActor, meal_id: int, db: DBSession) -> Response:
+    meal = service.get_meal(db, meal_id, for_update=True)
+    entries = select(MealEntry).where(MealEntry.meal_id == meal_id)
+    entry_ids = select(MealEntry.id).where(MealEntry.meal_id == meal_id)
+    activity.note_deleted(db, db.scalars(select(MealEntryVote).where(MealEntryVote.entry_id.in_(entry_ids))))
+    activity.note_deleted(db, db.scalars(entries))
+    for model in (MealWish, RecipeUsageHistory):
+        activity.note_bulk_change(db, db.scalars(select(model).where(model.meal_id == meal_id)), {"meal_id": None})
+    db.delete(meal)
     db.commit()
     return Response(status_code=204)
 
 
 @router.post("/{meal_id}/entries", response_model=MealResponse, status_code=201)
-def add_entry(meal_id: int, data: MealEntryInput, db: DBSession):
+@activity.audited()
+def add_entry(actor: ActivityActor, meal_id: int, data: MealEntryInput, db: DBSession):
     meal = service.get_meal(db, meal_id, for_update=True)
     service.append_entry(db, meal, data)
     db.commit()
@@ -83,15 +96,19 @@ def add_entry(meal_id: int, data: MealEntryInput, db: DBSession):
 
 
 @router.delete("/{meal_id}/entries/{entry_id}", status_code=204)
-def delete_entry(meal_id: int, entry_id: int, db: DBSession) -> Response:
+@activity.audited()
+def delete_entry(actor: ActivityActor, meal_id: int, entry_id: int, db: DBSession) -> Response:
     meal = service.get_meal(db, meal_id, for_update=True)
-    db.delete(service.get_meal_entry(db, meal, entry_id))
+    entry = service.get_meal_entry(db, meal, entry_id)
+    activity.note_deleted(db, entry.votes)
+    db.delete(entry)
     db.commit()
     return Response(status_code=204)
 
 
 @router.put("/{meal_id}/entries/order", response_model=MealResponse)
-def order_entries(meal_id: int, data: MealEntryOrder, db: DBSession):
+@activity.audited()
+def order_entries(actor: ActivityActor, meal_id: int, data: MealEntryOrder, db: DBSession):
     meal = service.get_meal(db, meal_id, for_update=True)
     service.reorder_entries(db, meal, data.entry_ids)
     db.commit()
@@ -99,7 +116,8 @@ def order_entries(meal_id: int, data: MealEntryOrder, db: DBSession):
 
 
 @router.post("/{meal_id}/status", response_model=MealResponse)
-def set_status(meal_id: int, data: MealStatusUpdate, db: DBSession):
+@activity.audited()
+def set_status(actor: ActivityActor, meal_id: int, data: MealStatusUpdate, db: DBSession):
     meal = service.get_meal(db, meal_id, for_update=True)
     meal.status = data.status
     db.commit()
@@ -117,12 +135,14 @@ def _set_entry_vote(db: Session, meal_id: int, entry_id: int, member_id: int, vo
 
 
 @router.put("/{meal_id}/entries/{entry_id}/vote", response_model=MealEntryResponse)
-def put_entry_vote(meal_id: int, entry_id: int, data: VoteInput, db: DBSession, member: ActingMember):
+@activity.audited()
+def put_entry_vote(actor: ActivityActor, meal_id: int, entry_id: int, data: VoteInput, db: DBSession, member: ActingMember):
     meal = _set_entry_vote(db, meal_id, entry_id, member.id, data)
     return service.get_meal_entry(db, meal, entry_id, for_update=False)
 
 
 @router.delete("/{meal_id}/entries/{entry_id}/vote", status_code=204)
-def delete_entry_vote(meal_id: int, entry_id: int, db: DBSession, member: ActingMember) -> Response:
+@activity.audited()
+def delete_entry_vote(actor: ActivityActor, meal_id: int, entry_id: int, db: DBSession, member: ActingMember) -> Response:
     _set_entry_vote(db, meal_id, entry_id, member.id, None)
     return Response(status_code=204)

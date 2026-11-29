@@ -14,6 +14,7 @@ from fastapi import Depends, Header
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from stock_manager.api.activity import Actor, new_operation_id
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.models import HouseholdMember
@@ -39,13 +40,13 @@ def get_active_member(db: Session, member_id: int, *, for_update: bool = False) 
 
 def optional_member(
     db: Annotated[Session, Depends(get_session)],
-    member_id: Annotated[str | None, Header(alias="X-Member-Id")] = None,
+    actor_header: Annotated[str | None, Header(alias="X-Member-Id")] = None,
 ) -> HouseholdMember | None:
-    if member_id is None:
+    if actor_header is None:
         return None
-    if not member_id.isascii() or not member_id.isdecimal() or len(member_id.lstrip("0")) > 19:
+    if not actor_header.isascii() or not actor_header.isdecimal() or len(actor_header.lstrip("0")) > 19:
         raise APIError(422, "member_invalid", "Member ID must be a positive integer")
-    return get_active_member(db, int(member_id.lstrip("0") or "0"))
+    return get_active_member(db, int(actor_header.lstrip("0") or "0"))
 
 
 def require_member(
@@ -96,3 +97,11 @@ class MemberPinAttempts:
                 failures.append(now)
                 raise APIError(422, "pin_incorrect", "PIN is incorrect")
             self._failures.pop(member.id, None)
+
+
+
+def request_activity_actor(member: Annotated[HouseholdMember | None, Depends(optional_member)]) -> Actor:
+    return Actor(member, new_operation_id())
+
+
+ActivityActor = Annotated[Actor, Depends(request_activity_actor)]

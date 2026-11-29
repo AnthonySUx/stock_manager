@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    JSON,
     Integer,
     Numeric,
     String,
@@ -131,6 +132,10 @@ class Item(Base):
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    created_by_member_id = Column(
+        Integer, ForeignKey("household_members.id", name="fk_items_created_by_member_id", ondelete="SET NULL"),
+    )
+    created_by = relationship("HouseholdMember", foreign_keys=[created_by_member_id], lazy="selectin")
     name = Column(String(255), nullable=False)
     label = Column(String(100), nullable=True)
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=False)
@@ -169,7 +174,7 @@ class Item(Base):
 
     # Relationship
     category = relationship("Category")
-    owner_member = relationship("HouseholdMember")
+    owner_member = relationship("HouseholdMember", foreign_keys=[owner_member_id])
 
     @property
     def display_owner(self) -> str:
@@ -184,6 +189,10 @@ class RestockItem(Base):
     )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    created_by_member_id = Column(
+        Integer, ForeignKey("household_members.id", name="fk_restock_items_created_by_member_id", ondelete="SET NULL"),
+    )
+    created_by = relationship("HouseholdMember", foreign_keys=[created_by_member_id], lazy="selectin")
     name = Column(String(255), nullable=False)
     label = Column(String(100), nullable=True)
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=True)
@@ -238,6 +247,10 @@ class Recipe(Base):
     __table_args__ = (Index("ix_recipes_source_type", "source_type"),)
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    created_by_member_id = Column(
+        Integer, ForeignKey("household_members.id", name="fk_recipes_created_by_member_id", ondelete="SET NULL"),
+    )
+    created_by = relationship("HouseholdMember", foreign_keys=[created_by_member_id], lazy="selectin")
     source_type = Column(String(20), nullable=False, default="howtocook")
     source_name = Column(String(100), nullable=False, default="HowToCook")
     source_url = Column(String(500), nullable=True)
@@ -450,6 +463,10 @@ class RecipeUsageHistory(Base):
     __tablename__ = "recipe_usage_history"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    cooked_by_member_id = Column(
+        Integer, ForeignKey("household_members.id", name="fk_recipe_usage_history_cooked_by_member_id", ondelete="SET NULL"),
+    )
+    cooked_by = relationship("HouseholdMember", foreign_keys=[cooked_by_member_id], lazy="selectin")
     recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=False)
     event_type = Column(String(20), nullable=False)
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
@@ -498,6 +515,10 @@ class RecipePhoto(Base):
     )
 
     id = Column(Integer, primary_key=True)
+    created_by_member_id = Column(
+        Integer, ForeignKey("household_members.id", name="fk_recipe_photos_created_by_member_id", ondelete="SET NULL"),
+    )
+    created_by = relationship("HouseholdMember", foreign_keys=[created_by_member_id], lazy="selectin")
     recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=False, index=True)
     origin = Column(String(20), nullable=False)
     step_number = Column(Integer)
@@ -512,3 +533,24 @@ class RecipePhoto(Base):
     caption = Column(String(255))
     source_path = Column(String(500))
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
+
+
+
+class ActivityLog(Base):
+    __tablename__ = "activity_log"
+    __table_args__ = (
+        CheckConstraint("HEX(source) IN (HEX('app'), HEX('system'))", name="ck_activity_log_source"),
+        Index("ix_activity_log_entity", "entity_type", "entity_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    occurred_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now(), index=True)
+    operation_id = Column(String(36), nullable=False)
+    member_id = Column(Integer, ForeignKey("household_members.id", ondelete="SET NULL"), index=True)
+    source = Column(String(8), nullable=False)
+    action = Column(String(80), nullable=False)
+    entity_type = Column(String(50), nullable=False)
+    entity_id = Column(String(255), nullable=False)
+    changes = Column(JSON, nullable=False)
+
+    member = relationship("HouseholdMember", lazy="joined")

@@ -309,6 +309,9 @@ Successful confirmation returns HTTP 201.
 }
 ```
 
+When confirmation includes `X-Member-Id`, each new stock item records that
+member in `created_by_member_id` and `created_by`.
+
 The backend derives the effective expiration and status using the regular item
 creation rules. It commits the whole batch together. A bad item rejects the
 batch with HTTP 422. `intake_item_invalid` includes the zero-based `index`,

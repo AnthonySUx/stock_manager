@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from stock_manager.api import schemas
+from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.category_services import (
@@ -39,10 +40,11 @@ def get_category_endpoint(category_id: int, db: Session = Depends(get_session)):
 @router.post('', response_model=schemas.CategoryResponse, status_code=201)
 def create_category_endpoint(
     payload: schemas.CategoryCreate,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     try:
-        return create_category(db, payload.model_dump())
+        return create_category(db, payload.model_dump(), member=actor.member, operation_id=actor.operation_id)
     except ValueError as e:
         raise APIError(400, "invalid_category", str(e))
 
@@ -51,10 +53,11 @@ def create_category_endpoint(
 def update_category_endpoint(
     category_id: int,
     payload: schemas.CategoryUpdate,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     try:
-        result = update_category(db, category_id, payload.model_dump(exclude_unset=True))
+        result = update_category(db, category_id, payload.model_dump(exclude_unset=True), member=actor.member, operation_id=actor.operation_id)
     except ValueError as e:
         raise APIError(400, "invalid_category", str(e))
     if result is None:
@@ -65,10 +68,11 @@ def update_category_endpoint(
 @router.delete('/{category_id}', response_model=schemas.MessageResponse)
 def delete_category_endpoint(
     category_id: int,
+    actor: ActivityActor,
     db: Session = Depends(get_session),
 ):
     try:
-        ok = delete_category(db, category_id)
+        ok = delete_category(db, category_id, member=actor.member, operation_id=actor.operation_id)
     except ValueError as e:
         raise APIError(409, "category_delete_conflict", str(e))
     if not ok:

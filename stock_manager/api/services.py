@@ -4,9 +4,10 @@ from datetime import date, timedelta
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import case, delete, func
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Query, Session, contains_eager, joinedload, selectinload
 
+from stock_manager.api import activity
 from stock_manager.api.category_services import RECIPE_USAGE_NEVER
 from stock_manager.api.equipment import catalog_order, validate_equipment_codes
 from stock_manager.api.equipment_services import EQUIPMENT_CONFIGURED_KEY
@@ -275,7 +276,8 @@ def _with_stock_quantity(data: dict) -> dict:
     return {**data, "quantity_value": quantize_stock_quantity(quantity)}
 
 
-def create_item(db: Session, item_data: dict, *, commit: bool = True) -> Item:
+@activity.audited()
+def create_item(db: Session, item_data: dict, *, commit: bool = True, member=None, operation_id=None) -> Item:
     """Create a stock item, leaving the transaction open when requested."""
     item = Item(**_with_stock_quantity(item_data))
     db.add(item)
@@ -287,7 +289,8 @@ def create_item(db: Session, item_data: dict, *, commit: bool = True) -> Item:
     return item
 
 
-def update_item(db: Session, item_id: int, item_data: dict) -> Optional[Item]:
+@activity.audited()
+def update_item(db: Session, item_id: int, item_data: dict, *, member=None, operation_id=None) -> Optional[Item]:
     """Update an existing stock item."""
     item = db.query(Item).filter(Item.id == item_id).first()
     if item is None:
@@ -325,7 +328,13 @@ def deduct_item_quantity(
     # Read the current row even if the session already held a stale snapshot.
     item = db.query(Item).filter(Item.id == item_id).populate_existing().with_for_update().first()
     if deducted:
+        previous = activity.snapshot(item)
+        previous["quantity_value"] += quantity
         item.status = calculate_item_status(item.quantity_value, item.current_expiration_date, db)
+        activity.note(
+            db, "item", item.id, before=previous, after=activity.snapshot(item), action="item.consume",
+            extra={"quantity": quantity, "remaining_quantity": item.quantity_value},
+        )
     return item, deducted
 
 
@@ -347,11 +356,14 @@ def _add_stock_to_restock(
     return restock
 
 
+@activity.audited()
 def consume_item(
     db: Session,
     item_id: int,
     quantity: Decimal | float,
     add_to_restock: bool = False,
+    *,
+    member=None, operation_id=None,
 ) -> Optional[dict]:
     """Deduct stock and optionally queue the consumed amount for restock."""
     try:
@@ -379,7 +391,8 @@ def consume_item(
     return {"item": item, "restock_item": restock}
 
 
-def delete_item(db: Session, item_id: int, *, add_to_restock: bool = False) -> bool:
+@activity.audited()
+def delete_item(db: Session, item_id: int, *, add_to_restock: bool = False, member=None, operation_id=None) -> bool:
     """Delete stock, clear references, and optionally queue restock atomically."""
     try:
         stock = db.query(Item).filter(Item.id == item_id)
@@ -388,9 +401,10 @@ def delete_item(db: Session, item_id: int, *, add_to_restock: bool = False) -> b
             db.rollback()
             return False
 
-        db.query(RestockItem).filter(RestockItem.source_item_id == item_id).update(
-            {RestockItem.source_item_id: None}
-        )
+        references = db.query(RestockItem).filter(RestockItem.source_item_id == item_id)
+        activity.note_bulk_change(db, references.all(), {"source_item_id": None})
+        references.update({RestockItem.source_item_id: None})
+        activity.note_deleted(db, [item])
         if stock.delete(synchronize_session="fetch") != 1:
             db.rollback()
             return False
@@ -403,23 +417,25 @@ def delete_item(db: Session, item_id: int, *, add_to_restock: bool = False) -> b
     return True
 
 
-def delete_items_by_statuses(db: Session, statuses: list[str]) -> int:
+@activity.audited()
+def delete_items_by_statuses(db: Session, statuses: list[str], *, member=None, operation_id=None) -> int:
     """Delete items matching the given statuses."""
     if not statuses:
         return 0
 
     ensure_fresh_statuses(db)
 
-    items = db.query(Item).filter(Item.status.in_(statuses)).all()
+    items = db.query(Item).filter(Item.status.in_(statuses)).with_for_update().all()
     item_ids = [item.id for item in items]
 
     if not item_ids:
         return 0
 
-    # Clear foreign key references
-    db.query(RestockItem).filter(
-        RestockItem.source_item_id.in_(item_ids)
-    ).update({RestockItem.source_item_id: None}, synchronize_session=False)
+    # Clear foreign key references.
+    references = db.query(RestockItem).filter(RestockItem.source_item_id.in_(item_ids))
+    activity.note_bulk_change(db, references.all(), {"source_item_id": None})
+    references.update({RestockItem.source_item_id: None}, synchronize_session=False)
+    activity.note_deleted(db, items)
 
     deleted = db.query(Item).filter(Item.id.in_(item_ids)).delete(
         synchronize_session=False
@@ -494,7 +510,8 @@ def get_restock_item(db: Session, item_id: int) -> Optional[RestockItem]:
     return db.query(RestockItem).filter(RestockItem.id == item_id).first()
 
 
-def create_restock_item(db: Session, item_data: dict) -> RestockItem:
+@activity.audited()
+def create_restock_item(db: Session, item_data: dict, *, member=None, operation_id=None) -> RestockItem:
     """Create a new restock item."""
     fields = _with_stock_quantity(item_data).copy()
     if fields.pop("needed_now", False):
@@ -506,9 +523,10 @@ def create_restock_item(db: Session, item_data: dict) -> RestockItem:
     return item
 
 
+@activity.audited()
 def update_restock_item(
     db: Session, item_id: int, item_data: dict
-) -> Optional[RestockItem]:
+, *, member=None, operation_id=None) -> Optional[RestockItem]:
     """Update a restock item."""
     item = db.query(RestockItem).filter(RestockItem.id == item_id).with_for_update().first()
     if item is None:
@@ -605,11 +623,19 @@ def apply_restock_purchase(
     if updated != 1:
         raise RestockAlreadyDoneError(restock_item.id)
 
+    if activity.active(db):
+        previous = activity.snapshot(restock_item)
+        activity.note(
+            db, "restock", restock_item.id, before=previous,
+            after={**previous, **{column.key: value for column, value in values.items()}},
+            action="restock.done",
+        )
     stock_item = create_item(db, stock_data, commit=False)
     db.expire(restock_item)
     return stock_item
 
 
+@activity.audited()
 def complete_restock_purchase(
     db: Session,
     restock_item: RestockItem,
@@ -617,6 +643,7 @@ def complete_restock_purchase(
     stock_data: dict,
     *,
     drop_remaining: bool = False,
+    member=None, operation_id=None,
 ) -> Item:
     """Commit a standalone restock purchase or roll back both writes."""
     try:
@@ -632,7 +659,8 @@ def complete_restock_purchase(
     return stock_item
 
 
-def set_restock_shopping_checked(db: Session, item_id: int, checked: bool) -> Optional[RestockItem]:
+@activity.audited()
+def set_restock_shopping_checked(db: Session, item_id: int, checked: bool, *, member=None, operation_id=None) -> Optional[RestockItem]:
     """Check or uncheck a pending restock item while shopping (#22).
 
     Checking keeps the first check time; repeating either call changes nothing.
@@ -656,7 +684,8 @@ def set_restock_shopping_checked(db: Session, item_id: int, checked: bool) -> Op
     return item
 
 
-def delete_restock_item(db: Session, item_id: int) -> bool:
+@activity.audited()
+def delete_restock_item(db: Session, item_id: int, *, member=None, operation_id=None) -> bool:
     """Delete a restock item."""
     item = db.query(RestockItem).filter(RestockItem.id == item_id).first()
     if item is None:
@@ -667,13 +696,12 @@ def delete_restock_item(db: Session, item_id: int) -> bool:
     return True
 
 
-def delete_restock_items_by_status(db: Session, status: str) -> int:
+@activity.audited()
+def delete_restock_items_by_status(db: Session, status: str, *, member=None, operation_id=None) -> int:
     """Delete restock items by status."""
-    deleted = (
-        db.query(RestockItem)
-        .filter(RestockItem.status == status)
-        .delete(synchronize_session=False)
-    )
+    rows = db.query(RestockItem).filter(RestockItem.status == status)
+    activity.note_deleted(db, rows.with_for_update().all())
+    deleted = rows.delete(synchronize_session=False)
     db.commit()
     return deleted
 
@@ -693,15 +721,20 @@ def get_settings(db: Session) -> dict[str, str]:
     return settings
 
 
+@activity.audited()
 def update_settings(
     db: Session, settings: dict[str, str], *, kitchen_equipment: list[str] | None = None,
+    member=None, operation_id=None,
 ) -> dict[str, str]:
     """Update settings and return the current state."""
     if kitchen_equipment is not None:
         validate_equipment_codes(kitchen_equipment)
         settings = {**settings, EQUIPMENT_CONFIGURED_KEY: "1"}
-        db.execute(delete(HouseholdEquipment))
-        db.add_all(HouseholdEquipment(code=code) for code in catalog_order(kitchen_equipment))
+        current_codes = {row.code: row for row in db.scalars(select(HouseholdEquipment))}
+        wanted = set(kitchen_equipment)
+        for code in current_codes.keys() - wanted:
+            db.delete(current_codes[code])
+        db.add_all(HouseholdEquipment(code=code) for code in catalog_order(list(wanted - current_codes.keys())))
 
     now = utcnow()
 

@@ -8,11 +8,12 @@ from pydantic import BaseModel, Field, computed_field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from stock_manager.api import activity
 from stock_manager.api import media, note_photos
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
-from stock_manager.api.members import optional_member
-from stock_manager.api.models import HouseholdMember, ProductNotePhoto, RestockItem
+from stock_manager.api.members import ActivityActor
+from stock_manager.api.models import ProductNotePhoto, RestockItem
 from stock_manager.api.uploads import read_note_photo_file
 
 router = APIRouter(tags=["Note Photos"], dependencies=[Depends(media.require_media)])
@@ -88,10 +89,11 @@ def list_restock_photos(item_id: int, db: DBSession):
     }}}}},
 )
 @media.file_transaction()
+@activity.audited()
 def add_restock_photo(
     item_id: int, db: DBSession,
     data: Annotated[bytes, Depends(read_note_photo_file)],
-    member: Annotated[HouseholdMember | None, Depends(optional_member)],
+    actor: ActivityActor,
 ):
     item = _restock(db, item_id, lock=True)
     if item.status == "done":
@@ -110,7 +112,7 @@ def add_restock_photo(
             product_key=key,
             display_name=photos[0].display_name if photos else item.name,
             position=photos[-1].position + 1 if photos else 0,
-            created_by_member_id=member.id if member else None,
+            created_by_member_id=activity.actor_member_id(actor.member),
             sha256=stored.sha256, width=stored.width, height=stored.height, byte_size=stored.bytes,
         )
         db.add(photo)
@@ -124,7 +126,8 @@ def add_restock_photo(
 
 @router.patch("/note-photos/{photo_id}", response_model=NotePhotoResponse)
 @media.file_transaction()
-def reorder_photo(photo_id: int, data: NotePhotoUpdate, db: DBSession):
+@activity.audited()
+def reorder_photo(actor: ActivityActor, photo_id: int, data: NotePhotoUpdate, db: DBSession):
     photo = _photo(db, photo_id)
     photo.position = data.position
     db.commit()
@@ -133,7 +136,8 @@ def reorder_photo(photo_id: int, data: NotePhotoUpdate, db: DBSession):
 
 @router.delete("/note-photos/{photo_id}", status_code=204)
 @media.file_transaction()
-def delete_photo(photo_id: int, db: DBSession) -> Response:
+@activity.audited()
+def delete_photo(actor: ActivityActor, photo_id: int, db: DBSession) -> Response:
     photo = _photo(db, photo_id)
     sha256 = photo.sha256
     db.delete(photo)
