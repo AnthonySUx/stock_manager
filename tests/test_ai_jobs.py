@@ -1,0 +1,224 @@
+"""AI job lifecycle tests with SQLite, synthetic uploads, and stub providers."""
+
+import asyncio
+import json
+from datetime import timedelta
+from threading import Event
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import select
+
+from stock_manager.api import ai_client, ai_job_runner, uploads
+from stock_manager.api.intake_schemas import MAX_DRAFT_ITEMS, MAX_IMAGES, MAX_TEXT_LENGTH
+from stock_manager.api.models import ActivityLog, AIJob, utcnow
+from stock_manager.api.routers import ai_jobs
+from tests.test_intake_images import JPEG
+
+SUBMIT = "/api/intake/parse-jobs"
+JOBS = "/api/ai-jobs"
+EMPTY_REPLY = {"operations": [], "unparsed_fragments": ["example"]}
+
+
+def _payload(text="Milk"):
+    return {"input": {"type": "text", "text": text}, "draft": {"items": []}}
+
+
+def _images(count=1):
+    return [("payload", (None, '{"draft":{"items":[]}}'))] + [
+        ("images", ("test.jpg", JPEG, "image/jpeg")) for _ in range(count)
+    ]
+
+
+def _submit(client, **kwargs):
+    response = client.post(SUBMIT, **kwargs)
+    assert response.status_code == 202, response.text
+    assert response.json()["status"] == "queued"
+    return response.json()["job_id"]
+
+
+@pytest.fixture
+def job_client(monkeypatch, tmp_path, request, fake_ai):
+    monkeypatch.setenv("AI_JOB_TMP_DIR", str(tmp_path / "uploads"))
+    monkeypatch.setattr(ai_jobs, "POLL_WAIT", 0.2)
+    fake_ai.reply = json.dumps(EMPTY_REPLY)
+    return request.getfixturevalue("client")
+
+
+@pytest.fixture
+def pause_jobs(job_client, monkeypatch):
+    runner = job_client.app.state.ai_jobs
+    schedule = runner.schedule
+    monkeypatch.setattr(runner, "schedule", lambda job_id: None)
+    return schedule
+
+
+def test_text_validation_quota_and_parse_result(job_client, fake_ai, monkeypatch):
+    client = job_client
+    client.app.state.ai_rate_limiter.per_window = 2
+    for payload, code in [
+        (_payload(" "), "intake_text_empty"),
+        (_payload("x" * (MAX_TEXT_LENGTH + 1)), "intake_text_too_long"),
+        ({**_payload(), "draft": {"items": [{
+            "temporary_id": "cand_12345678", "confidence": 1, "source": {"input_kind": "text"},
+        }] * (MAX_DRAFT_ITEMS + 1)}}, "intake_draft_too_large"),
+    ]:
+        response = client.post(SUBMIT, json=payload)
+        assert response.status_code == 422 and response.json()["code"] == code
+    with monkeypatch.context() as patch:
+        patch.setattr(ai_client, "get_config", lambda: ai_client.AIConfig())
+        assert client.post(SUBMIT, json=_payload()).json()["code"] == "ai_unavailable"
+    assert fake_ai.requests == []
+    sync = client.post("/api/intake/parse", json=_payload())
+    assert sync.status_code == 200, sync.text
+    job_id = _submit(client, json=_payload())
+    assert client.post(SUBMIT, json=_payload()).json()["code"] == "rate_limited"
+    assert client.get(f"{JOBS}/{job_id}?wait=25").json()["result"] == sync.json()
+    assert len(fake_ai.requests) == 2
+    assert "result" not in client.get(JOBS).json()[0]
+
+
+def test_image_validation_no_quota_until_acceptance(job_client, pause_jobs, monkeypatch):
+    client = job_client
+    client.app.state.ai_rate_limiter.per_window = 1
+    monkeypatch.setenv("AI_VISION_ENABLED", "true")
+    ai_client.reload_config()
+    assert client.post(SUBMIT, files=_images(MAX_IMAGES + 1)).json()["code"] == "intake_images_too_many"
+    files = _images()
+    files[-1] = ("images", ("bad.jpg", b"not an image", "image/jpeg"))
+    assert client.post(SUBMIT, files=files).json()["code"] == "intake_image_type_unsupported"
+    with monkeypatch.context() as patch:
+        patch.setattr(uploads, "MAX_IMAGE_BYTES", len(JPEG) - 1)
+        assert client.post(SUBMIT, files=_images()).json()["code"] == "intake_image_too_large"
+    job_id = _submit(client, files=_images())
+    assert client.post(SUBMIT, files=_images()).json()["code"] == "rate_limited"
+    client.portal.call(pause_jobs, job_id)
+    assert client.get(f"{JOBS}/{job_id}?wait=25").json()["status"] == "succeeded"
+
+
+@pytest.mark.parametrize("outcome", ["succeeded", "failed", "cancelled"])
+def test_image_cleanup_after_terminal_state(job_client, pause_jobs, fake_ai, db_session, monkeypatch, outcome):
+    client = job_client
+    runner = client.app.state.ai_jobs
+    monkeypatch.setenv("AI_VISION_ENABLED", "true")
+    ai_client.reload_config()
+    if outcome == "failed":
+        fake_ai.reply = '{"not_operations":[]}'
+    job_id = _submit(client, files=_images())
+    assert (runner.upload_root / job_id / "0.jpg").read_bytes() == JPEG
+    assert db_session.get(AIJob, job_id).request["images"] == ["0.jpg"]
+    db_session.rollback()
+    if outcome == "cancelled":
+        assert client.delete(f"{JOBS}/{job_id}").status_code == 204
+    else:
+        client.portal.call(pause_jobs, job_id)
+        client.portal.call(runner.drain)
+    detail = client.get(f"{JOBS}/{job_id}").json()
+    assert detail["status"] == outcome
+    if outcome == "failed":
+        assert detail["error_code"] == "ai_upstream_error"
+    assert not (runner.upload_root / job_id).exists()
+    assert client.delete(f"{JOBS}/{job_id}").status_code == 204
+    assert client.get(f"{JOBS}/{job_id}").json()["code"] == "ai_job_not_found"
+
+
+def test_concurrency_limit_running_cancel_and_job_audits(job_client, db_session, monkeypatch):
+    client = job_client
+    runner = client.app.state.ai_jobs
+    two_running = Event()
+    calls = []
+    cancelled = []
+    release = asyncio.Event()
+
+    async def hold(db, payload, uploads):
+        assert db is not db_session
+        entered = payload["payload"]["input"]["text"]
+        calls.append(entered)
+        if len(calls) == 2:
+            two_running.set()
+        try:
+            await release.wait()
+        except asyncio.CancelledError:
+            cancelled.append(entered)
+            raise
+        return EMPTY_REPLY
+
+    monkeypatch.setitem(ai_job_runner._HANDLERS, "intake_parse", hold)
+    jobs = [_submit(client, json=_payload(text)) for text in ("one", "two", "three")]
+    assert two_running.wait(1)
+    listing = client.get(JOBS).json()
+    assert [job["job_id"] for job in listing] == jobs[::-1]
+    assert [job["status"] for job in listing] == ["queued", "running", "running"]
+    assert client.delete(f"{JOBS}/{jobs[0]}").status_code == 204
+    client.portal.call(release.set)
+    client.portal.call(runner.drain)
+    assert cancelled == ["one"] and calls == ["one", "two", "three"]
+    assert client.get(f"{JOBS}/{jobs[0]}").json()["status"] == "cancelled"
+    assert client.get(f"{JOBS}/{jobs[2]}").json()["status"] == "succeeded"
+    logs = db_session.scalars(select(ActivityLog).where(ActivityLog.entity_id == jobs[0]).order_by(ActivityLog.id)).all()
+    assert [row.action for row in logs] == ["ai_job.create", "ai_job.cancel"]
+    assert len({row.operation_id for row in logs}) == 1
+
+
+def test_startup_recovers_jobs_and_cleans_expired_and_orphan_uploads(job_client, db_session, pause_jobs):
+    client = job_client
+    runner = client.app.state.ai_jobs
+    queued = _submit(client, json=_payload())
+    now = utcnow()
+    ids = [str(uuid4()) for _ in range(3)]
+    interrupted, expired, orphan = ids
+    db_session.add_all([
+        AIJob(id=interrupted, kind="intake_parse", status="running", request={}, started_at=now),
+        AIJob(id=expired, kind="intake_parse", status="failed", request={}, finished_at=now - timedelta(days=2),
+              expires_at=now - timedelta(days=1)),
+    ])
+    db_session.commit()
+    for job_id in ids:
+        (runner.upload_root / job_id).mkdir(parents=True)
+
+    async def restart():
+        await runner.stop()
+        runner.schedule = pause_jobs
+        runner.start()
+        await runner.drain()
+
+    client.portal.call(restart)
+    assert client.get(f"{JOBS}/{queued}").json()["status"] == "succeeded"
+    failed = client.get(f"{JOBS}/{interrupted}").json()
+    assert (failed["status"], failed["error_code"]) == ("failed", "job_interrupted")
+    assert client.get(f"{JOBS}/{expired}").status_code == 404
+    assert all(not (runner.upload_root / job_id).exists() for job_id in ids)
+    assert [row.action for row in db_session.scalars(select(ActivityLog))] == ["ai_job.create"]
+
+
+def test_wait_timeout_and_download_keepalives(job_client, monkeypatch):
+    client = job_client
+    runner = client.app.state.ai_jobs
+    release = asyncio.Event()
+    monkeypatch.setattr(ai_jobs, "POLL_WAIT", 0.003)
+    monkeypatch.setattr(ai_jobs, "DOWNLOAD_KEEPALIVE", 0.002)
+    monkeypatch.setattr(ai_jobs, "DOWNLOAD_WAIT", 0.015)
+
+    async def hold(db, payload, uploads):
+        await release.wait()
+        return EMPTY_REPLY
+
+    monkeypatch.setitem(ai_job_runner._HANDLERS, "intake_parse", hold)
+    job_id = _submit(client, json=_payload())
+    path = f"{JOBS}/{job_id}"
+    assert client.get(f"{path}?wait=25").json()["status"] == "running"
+    download = client.get(f"{path}/result-download")
+    assert download.headers["content-type"] == "application/json"
+    assert download.content.startswith(b" ")
+    assert download.json()["status"] == "running"
+
+    original_wait = runner.wait
+
+    async def release_during_wait(key, seconds):
+        release.set()
+        return await original_wait(key, seconds)
+
+    monkeypatch.setattr(runner, "wait", release_during_wait)
+    monkeypatch.setattr(ai_jobs, "POLL_WAIT", 0.1)
+    assert client.get(f"{path}?wait=25").json()["status"] == "succeeded"
+    assert client.get(f"{path}/result-download").json() == client.get(path).json()

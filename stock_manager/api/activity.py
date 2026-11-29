@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from stock_manager.api.models import ActivityLog, HouseholdMember, RecipeEquipment, RecipeIngredient, RecipeStep, utcnow
 
 _ENTITIES = {
+    "ai_jobs": "ai_job",
     "items": "item",
     "restock_items": "restock",
     "recipes": "recipe",
@@ -35,6 +36,7 @@ _ENTITIES = {
     "household_equipment": "household_equipment",
 }
 _PHOTOS = {"recipe_photo", "note_photo"}
+_AI_JOB_FIELDS = ("id", "kind", "status")
 _RECIPE_CHILDREN = {
     "recipe_ingredient": ("ingredients", RecipeIngredient, "sort_order"),
     "recipe_step": ("steps", RecipeStep, "step_number"),
@@ -139,6 +141,8 @@ def active(db: Session) -> bool:
 
 
 def snapshot(row) -> dict:
+    if getattr(row, "__tablename__", None) == "ai_jobs":
+        return {key: getattr(row, key) for key in _AI_JOB_FIELDS}
     return {column.key: getattr(row, column.key) for column in inspect(row).mapper.column_attrs
             if column.key not in _PRIVATE_FIELDS}
 
@@ -304,6 +308,9 @@ def _write_activity(db, operation):
         if entity_type in _PHOTOS:
             fields = change.after if change.after is not None else change.before
             fields = {"id": fields["id"], "sha256": fields["sha256"]}
+        elif entity_type == "ai_job":
+            state = change.after if change.after is not None else change.before
+            fields = {key: state[key] for key in _AI_JOB_FIELDS}
         record(
             db, member=operation.member, operation_id=operation.operation_id, source=operation.source,
             action=change.action or operation.actions.get(entity_type, f"{entity_type}.{verb}"),

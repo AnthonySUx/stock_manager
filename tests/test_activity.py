@@ -59,7 +59,7 @@ def activity_client(tmp_path, monkeypatch, request):
     return request.getfixturevalue("client")
 
 
-def test_every_write_route_has_a_transactional_activity_row(activity_client, db_session):
+def test_every_write_route_has_a_transactional_activity_row(activity_client, db_session, fake_ai):
     client, db = activity_client, db_session
     actor_id = _member(client, "Actor")
     headers = {"X-Member-Id": str(actor_id)}
@@ -206,6 +206,21 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
         "unopened_expiration_date": "infinite",
     }]})
     assert client.get(f"/api/items/{intake['created'][0]['item_id']}").json()["created_by"]["id"] == actor_id
+    marker = "activity-must-not-contain-this-intake-text"
+    fake_ai.reply = json.dumps({"operations": [], "unparsed_fragments": [marker]})
+    job = hit("POST", "/api/intake/parse-jobs", body={
+        "input": {"type": "text", "text": marker}, "draft": {"items": []},
+    })
+    submitted = _rows(db)[-1]
+    assert submitted.action == "ai_job.create"
+    client.portal.call(client.app.state.ai_jobs.drain)
+    assert client.get(f"/api/ai-jobs/{job['job_id']}").json()["result"]["unparsed_fragments"] == [marker]
+    case("DELETE", "/api/ai-jobs/{job_id}", job_id=job["job_id"])
+    removed = _rows(db)[-1]
+    assert removed.action == "ai_job.delete"
+    assert removed.operation_id == submitted.operation_id
+    assert set(removed.changes) == set(submitted.changes) == {"id", "kind", "status"}
+    assert marker not in json.dumps([row.changes for row in _rows(db)])
     assert checked.isdisjoint(_NOT_LOGGED)
     assert checked | set(_NOT_LOGGED) == set(_write_routes(client.app.routes))
     assert not (_RECIPE_CHILD_TYPES & {row.entity_type for row in _rows(db)})

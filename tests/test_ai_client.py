@@ -355,7 +355,7 @@ class TestCapabilities:
     def test_ai_on(self, client, fake_ai):
         response = client.get("/api/capabilities")
         assert response.status_code == 200
-        assert response.json() == {"ai": {"text": True, "vision": False, "asr": False}}
+        assert response.json() == {"ai": {"text": True, "vision": False, "asr": False}, "push": False}
 
     def test_ai_off(self, client, monkeypatch):
         monkeypatch.setenv("AI_RECIPE_ENABLED", "false")

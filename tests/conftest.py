@@ -78,6 +78,13 @@ def db_session():
 TEST_API_TOKEN = "test-api-token"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def isolate_job_uploads(tmp_path_factory):
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("AI_JOB_TMP_DIR", str(tmp_path_factory.mktemp("job-uploads") / "jobs"))
+        yield
+
+
 def _test_client(app, db_session, monkeypatch):
     """Use an isolated SQLite database and the test bearer token."""
     # Must patch before TestClient enters startup lifespan

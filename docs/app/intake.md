@@ -402,3 +402,34 @@ PATCH request to keep the current value, or send `null` to clear it.
 | `baby_food` | 30 | `formula` | 365 |
 | `pet_food` | 180 | `pet_treats` | 180 |
 | `medicine` and `supplements` | `null` | All other categories | `null` |
+
+## Background intake parsing
+
+Send the same JSON or multipart body as `/api/intake/parse` to
+`POST /api/intake/parse-jobs`. Validation, AI availability, and the shared
+AI quota are checked before acceptance. A successful submission counts
+once and returns HTTP 202 with `job_id` and `status: "queued"`.
+The synchronous parse endpoint remains available.
+
+- `GET /api/ai-jobs/{id}` returns the job status, the intake parse response
+  under `result` on success, or `error_code` on failure. Set `wait=25` to
+  wait up to 25 seconds for completion.
+- `GET /api/ai-jobs` lists active jobs and jobs finished in the last 24
+  hours, newest first. Use the detail endpoint for a result.
+- `DELETE /api/ai-jobs/{id}` cancels active work or deletes a finished job.
+- `GET /api/ai-jobs/{id}/result-download` streams the same JSON as the
+  detail endpoint. While waiting it sends a space every 10 seconds. After
+  10 minutes it sends the current status so the client can reconnect.
+  Disconnecting leaves the job running. iOS can use a background URLSession
+  to report completion when the app is suspended. After a force quit the
+  app can find the result the next time it opens. Capabilities report
+  `push: false`.
+
+Run the backend with **one Uvicorn worker**. The server runs up to two AI
+jobs at once. Queued jobs resume on startup. Previously running jobs become
+failed with `job_interrupted`. Results expire 24 hours after completion.
+Uploads are stored in a job-specific subdirectory of `AI_JOB_TMP_DIR`
+(default `stock_manager_ai_jobs` under the system temp directory) and
+removed after the job finishes or is cancelled. The activity log records
+job ID, kind, and status. Input and results stay in the job, and uploaded
+image bytes stay out of the database.

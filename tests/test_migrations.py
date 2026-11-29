@@ -816,3 +816,22 @@ def test_0016_product_labels_are_nullable_and_preserve_existing_stock(fresh_db):
     command.downgrade(config, "0015")
     for table, name in columns.items():
         assert name not in {column["name"] for column in inspect(engine).get_columns(table)}
+
+
+def test_0019_ai_job_constraints_and_downgrade(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0018")
+    assert not inspect(engine).has_table("ai_jobs")
+    command.upgrade(config, "0019")
+    table = sa.Table("ai_jobs", sa.MetaData(), autoload_with=engine)
+    assert _named_indexes(inspect(engine), "ai_jobs") == {
+        "ix_ai_jobs_created_at": ["created_at"], "ix_ai_jobs_expires_at": ["expires_at"],
+    }
+    with engine.begin() as connection:
+        connection.execute(table.insert().values(id="valid", kind="intake_parse", status="queued", request={}))
+    for kind, status in [("recipe_parse", "queued"), ("INTAKE_PARSE", "queued"), ("intake_parse", "unknown")]:
+        with _rejected(), engine.begin() as connection:
+            connection.execute(table.insert().values(id="invalid", kind=kind, status=status, request={}))
+    command.downgrade(config, "0018")
+    assert not inspect(engine).has_table("ai_jobs")
