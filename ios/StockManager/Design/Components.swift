@@ -330,7 +330,8 @@ struct LoadGate<Content: View>: View {
                 LoadingSkeleton()
                     .transition(.opacity)
                     .task(id: attempt) {
-                        do { try await store.load(key) } catch let e as AppError { failed = e } catch { failed = .server }
+                        // 视图刷新时任务被取消不算失败（否则会误报「服务器暂时不可用」）
+                        do { try await store.load(key) } catch is CancellationError { } catch let e as AppError { failed = e } catch { failed = .server }
                     }
             }
         }

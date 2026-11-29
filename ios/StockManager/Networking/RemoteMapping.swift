@@ -289,7 +289,8 @@ extension RemoteMapper {
             guard let o = i.openedAt, let d = i.daysAfterOpen else { return nil }
             return APIDate.string(Calendar.current.date(byAdding: .day, value: d, to: o))
         }()
-        return API.ItemCreate(name: i.name, categoryId: cat, owner: ownerText(for: i.ownerID),
+        return API.ItemCreate(name: i.name, categoryId: cat,
+                              ownerMemberId: i.ownerID.flatMap { RemoteID.backendID($0, as: .member) },
                               purchaseDate: APIDate.formatter.string(from: i.createdAt),
                               quantityValue: i.quantity, quantityUnit: i.unit,
                               location: i.location.isEmpty ? "未指定" : i.location,
@@ -297,6 +298,28 @@ extension RemoteMapper {
                               openedExpirationDate: openedExpiry,
                               openedDate: i.openedAt.map { APIDate.formatter.string(from: $0) },
                               notes: i.note.isEmpty ? nil : i.note)
+    }
+
+    /// 编辑库存：把 App 里能改的字段都带上（PATCH，不改的字段后端保持原值）
+    func itemUpdate(_ i: InventoryItem, categoryID: Int?) -> API.ItemUpdate {
+        let openedExpiry: String? = {
+            guard let o = i.openedAt, let d = i.daysAfterOpen else { return nil }
+            return APIDate.string(Calendar.current.date(byAdding: .day, value: d, to: o))
+        }()
+        return API.ItemUpdate(
+            name: i.name, categoryId: categoryID,
+            quantityValue: i.quantity > 0 ? i.quantity : nil, quantityUnit: i.unit,
+            location: i.location.isEmpty ? nil : i.location,
+            unopenedExpirationDate: APIDate.string(i.expiry),
+            openedExpirationDate: openedExpiry.map { .value($0) } ?? .null,
+            openedDate: i.openedAt.map { .value(APIDate.formatter.string(from: $0)) } ?? .null,
+            notes: i.note.isEmpty ? .null : .value(i.note),
+            ownerMemberId: i.ownerID.flatMap { RemoteID.backendID($0, as: .member) }.map { .value($0) } ?? .null)
+    }
+
+    func restockUpdate(_ s: ShoppingItem) -> API.RestockUpdate {
+        API.RestockUpdate(name: s.name, quantityValue: s.quantity, quantityUnit: s.unit.isEmpty ? nil : s.unit,
+                          notes: s.note.isEmpty ? nil : s.note)
     }
 
     func restockCreate(_ s: ShoppingItem) -> API.RestockCreate {

@@ -1,0 +1,197 @@
+import XCTest
+@testable import StockManager
+
+/// 连服务器时，库存和购物清单的改动按差异写回服务器。记录每个写请求，检查发了什么。
+@MainActor
+final class ServerWriteTests: XCTestCase {
+
+    struct Sent: Equatable { let method: String; let path: String; let body: String }
+    nonisolated(unsafe) static var sent: [Sent] = []
+    nonisolated(unsafe) static var failPaths: Set<String> = []
+
+    private static let category = #"{"id": 9, "name": "蔬菜", "slug": "veg", "parent_id": 1, "recipe_usage": "always", "is_system": true, "sort_order": 0}"#
+
+    private static func itemJSON(id: Int, name: String, qty: Double) -> String {
+        #"{"id": \#(id), "name": "\#(name)", "category_id": 9, "category": \#(category), "owner": "", "owner_member_id": null, "purchase_date": "2026-11-29", "quantity_value": \#(qty), "quantity_unit": "个", "location": "冰箱", "unopened_expiration_date": "infinite", "opened_expiration_date": null, "opened_date": null, "current_expiration_date": "infinite", "status": "active", "notes": null, "created_at": null, "updated_at": null}"#
+    }
+
+    private static func restockJSON(id: Int, name: String) -> String {
+        #"{"id": \#(id), "name": "\#(name)", "category_id": null, "category": null, "quantity_value": 2, "quantity_unit": "个", "source_item_id": null, "status": "pending", "notes": null, "created_at": null, "done_at": null, "shopping_checked_at": null, "shopping_checked": false}"#
+    }
+
+    /// 读请求交给 ServerModeTests 的家庭；写请求记下来，按接口回一个合法的响应
+    static func handler(_ req: URLRequest) -> (Int, String) {
+        let method = req.httpMethod ?? "GET"
+        let path = req.url!.path
+        if method == "GET" { return ServerModeTests.household(req) }
+        let body = String(data: Self.body(of: req), encoding: .utf8) ?? ""
+        sent.append(Sent(method: method, path: path, body: body))
+        if failPaths.contains(path) { return (500, #"{"code": "internal_error", "params": {}, "detail": "boom"}"#) }
+        switch (method, path) {
+        case ("POST", "/api/items"): return (201, itemJSON(id: 50, name: "新买的", qty: 1))
+        case ("POST", "/api/restock"): return (201, restockJSON(id: 60, name: "新加的"))
+        case ("POST", let p) where p.hasSuffix("/consume"): return (200, itemJSON(id: 7, name: "鸡蛋", qty: 4))
+        case ("POST", let p) where p.hasSuffix("/shopping-check") || p.hasSuffix("/shopping-uncheck"): return (200, restockJSON(id: 3, name: "番茄"))
+        case ("PATCH", let p) where p.hasPrefix("/api/items/"): return (200, itemJSON(id: 7, name: "鸡蛋", qty: 6))
+        case ("PATCH", let p) where p.hasPrefix("/api/restock/"): return (200, restockJSON(id: 3, name: "番茄"))
+        default: return (200, #"{"message": "ok"}"#)
+        }
+    }
+
+    private static func body(of req: URLRequest) -> Data {
+        if let b = req.httpBody { return b }
+        guard let stream = req.httpBodyStream else { return Data() }
+        stream.open(); defer { stream.close() }
+        var data = Data()
+        var buf = [UInt8](repeating: 0, count: 1024)
+        while stream.hasBytesAvailable {
+            let n = stream.read(&buf, maxLength: buf.count)
+            if n <= 0 { break }
+            data.append(buf, count: n)
+        }
+        return data
+    }
+
+    private var store: AppStore!
+    private var savedMember: Any?
+
+    override func setUp() async throws {
+        savedMember = UserDefaults.standard.object(forKey: "server.memberID")
+        Self.sent = []
+        Self.failPaths = []
+        StubProtocol.handler = Self.handler
+        UserDefaults.standard.set(1, forKey: "server.memberID")
+        store = AppStore()
+        try await store.connectServer(ServerModeTests.client())
+    }
+
+    override func tearDown() {
+        StubProtocol.handler = nil
+        UserDefaults.standard.set(savedMember, forKey: "server.memberID")
+        super.tearDown()
+    }
+
+    private var egg: InventoryItem { store.items.first { $0.name == "鸡蛋" }! }
+    private var tomato: ShoppingItem { store.shopping.first { $0.name == "番茄" }! }
+
+    private func writes() async -> [Sent] {
+        await store.waitForPendingWrites()
+        return Self.sent
+    }
+
+    // MARK: 库存
+
+    func testConsumingSendsConsume() async {
+        let id = egg.id
+        XCTAssertTrue(store.commit("消耗") { self.store.consume(id, amount: 2) })
+        let w = await writes()
+        XCTAssertEqual(w.map(\.path), ["/api/items/7/consume"])
+        XCTAssertTrue(w[0].body.contains("\"quantity\":2"), w[0].body)
+    }
+
+    func testEditingSendsPatchWithOwnerMember() async {
+        var e = egg
+        e.location = "冰箱冷冻"
+        store.commit("修改库存") { self.store.updateItem(e) }
+        let w = await writes()
+        XCTAssertEqual(w.map(\.method), ["PATCH"])
+        XCTAssertEqual(w[0].path, "/api/items/7")
+        XCTAssertTrue(w[0].body.contains("\"location\":\"冰箱冷冻\""), w[0].body)
+        XCTAssertTrue(w[0].body.contains("\"owner_member_id\":1"), w[0].body)
+    }
+
+    func testAddingThenEditingUsesTheNewServerID() async {
+        let veg = store.categories.first!.subs.first!.id
+        let new = InventoryItem(name: "新买的", quantity: 1, unit: "个", subcategoryID: veg, location: "冰箱", createdBy: store.meID)
+        store.commit("添加库存") { self.store.addItem(new) }
+        var edited = new
+        edited.quantity = 3
+        edited.unit = "袋"
+        store.commit("修改库存") { self.store.updateItem(edited) }
+        let w = await writes()
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["POST /api/items", "PATCH /api/items/50"])
+        XCTAssertTrue(w[0].body.contains("\"category_id\":9"), w[0].body)
+        XCTAssertEqual(store.createdIDs[new.id], 50)
+    }
+
+    func testDeletingAndDiscarding() async {
+        let id = egg.id
+        store.commit("扔掉 鸡蛋") { self.store.discardExpired(id) }
+        let w = await writes()
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["DELETE /api/items/7"])
+    }
+
+    // MARK: 购物清单
+
+    func testCheckingAndUncheckingAShoppingItem() async {
+        let id = tomato.id
+        store.markBought(id)
+        store.commit("移回待买") { self.store.markDone(id, done: false) }
+        let w = await writes()
+        XCTAssertEqual(w.map(\.path), ["/api/restock/3/shopping-check", "/api/restock/3/shopping-uncheck"])
+    }
+
+    func testAddingAShoppingItem() async {
+        store.addToShopping(name: "小葱", qty: 1, unit: "把", source: .manual)
+        let w = await writes()
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["POST /api/restock"])
+        XCTAssertTrue(w[0].body.contains("\"name\":\"小葱\""), w[0].body)
+    }
+
+    /// 在店里勾掉（买到了），清掉记录，只看入库发了什么
+    private func boughtTomato() async -> UUID {
+        let id = tomato.id   // 清单上 2 个
+        store.markBought(id)
+        await store.waitForPendingWrites()
+        Self.sent = []
+        return id
+    }
+
+    func testStockInWithShortfallKeptSendsOneDoneCall() async {
+        let id = await boughtTomato()
+        store.commit("入库") {
+            _ = self.store.stockIn([AppStore.StockInEntry(shoppingID: id, name: "番茄", qty: 1, unit: "个", location: "冰箱", expiry: nil, mergeTargetID: nil)], reviewed: true)
+            self.store.settleShortfall(id, keepRest: true, shortfall: 1)
+        }
+        let w = await writes().filter { $0.method != "GET" }
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["POST /api/restock/3/done"],
+                       "the stock item and the leftover are created by the server, not posted separately")
+        guard w.count == 1 else { return }
+        XCTAssertTrue(w[0].body.contains("\"purchased_quantity\":1"), w[0].body)
+        XCTAssertTrue(w[0].body.contains("\"remaining_action\":\"keep\""), w[0].body)
+        XCTAssertTrue(w[0].body.contains("\"location\":\"冰箱\""), w[0].body)
+    }
+
+    func testStockInWithShortfallDroppedSendsDrop() async {
+        let id = await boughtTomato()
+        store.commit("入库") {
+            _ = self.store.stockIn([AppStore.StockInEntry(shoppingID: id, name: "番茄", qty: 1, unit: "个", location: "冰箱", expiry: nil, mergeTargetID: nil)], reviewed: true)
+            self.store.settleShortfall(id, keepRest: false, shortfall: 1)
+        }
+        let w = await writes()
+        XCTAssertEqual(w.count, 1)
+        guard w.count == 1 else { return }
+        XCTAssertTrue(w[0].body.contains("\"remaining_action\":\"drop\""), w[0].body)
+    }
+
+    // MARK: 失败
+
+    func testAFailedWriteShowsABannerWithRetry() async {
+        Self.failPaths = ["/api/items/7/consume"]
+        let id = egg.id
+        store.commit("消耗") { self.store.consume(id, amount: 1) }
+        await store.waitForPendingWrites()
+        XCTAssertNotNil(store.banner)
+        XCTAssertTrue(store.banner?.message.contains("没写进服务器") == true, store.banner?.message ?? "")
+        XCTAssertNotNil(store.banner?.retry)
+        XCTAssertEqual(egg.quantity, 6, "after the failure the app re-reads the server's quantity")
+    }
+
+    func testUndoingADeleteRecreatesTheItem() async {
+        let id = egg.id
+        store.commit("删除", toast: nil) { self.store.deleteItem(id) }
+        store.toast?.action?.run()
+        let w = await writes()
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["DELETE /api/items/7", "POST /api/items"])
+    }
+}
