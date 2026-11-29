@@ -220,6 +220,33 @@ class ConsumePreviewResponse(BaseModel):
     unmatched_ingredients: list[str] = []
 
 
+class CookPreviewRequest(BaseModel):
+    recipe_ids: list[int] = Field(..., min_length=1, max_length=10)
+
+    @field_validator("recipe_ids")
+    @classmethod
+    def validate_recipe_ids(cls, ids: list[int]) -> list[int]:
+        if any(recipe_id <= 0 for recipe_id in ids):
+            raise ValueError("recipe_ids must be positive")
+        if len(set(ids)) != len(ids):
+            raise ValueError("recipe_ids must be unique")
+        return ids
+
+
+class CookPreviewShortage(BaseModel):
+    name: str
+    unit: Optional[str] = None
+    total_needed: Optional[float] = None
+    total_available: float
+    total_missing: Optional[float] = None
+    recipe_ids: list[int]
+
+
+class CookPreviewResponse(BaseModel):
+    recipes: list[ConsumePreviewResponse]
+    shortages: list[CookPreviewShortage] = Field(default_factory=list)
+
+
 class CookConsumeItem(BaseModel):
     """User-confirmed inventory consumption for a cooked recipe."""
     item_id: int

@@ -188,6 +188,26 @@ When `needs_user_input` is `true`, the app must ask the user how much to deduct 
 `high` when an amount is suggested and `low` otherwise.
 
 
+#### Combined cook preview
+
+Send `POST /api/recipes/cook-preview` with `{"recipe_ids": [12, 34]}` and 1–10
+unique positive IDs. `recipes` returns a consume preview per recipe in request
+order. A batch can supply later recipes from its remaining quantity and can
+appear only once per recipe. The preview refreshes derived stock statuses.
+Inventory quantities and cook history stay unchanged.
+
+`shortages` groups required ingredients by normalized name and unit in order
+of first occurrence. Each entry includes `name`, `unit`, `total_needed`,
+`total_available` (matching stock at the start), `total_missing` (required
+quantity left after allocation), and `recipe_ids`. When a required quantity
+is unknown and there is no name match in stock, both `total_needed` and
+`total_missing` are null. If stock matches the name but only in different
+units, the ingredient is omitted from `shortages` and the per-recipe
+suggestion can request user input.
+
+An unknown recipe returns `404 recipe_not_found` with the first missing ID in
+`params.recipe_id`. Invalid ID lists return `422 validation_error`.
+
 #### Add missing ingredients to restock
 
 `POST /api/recipes/{id}/missing-to-restock` returns `{created, skipped}`. It uses the same

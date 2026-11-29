@@ -67,7 +67,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | HTTP | Code | When | Parameters |
 |---|---|---|---|
 | 400 | `recipe_inventory_invalid` | Explore referenced unknown or unusable stock | |
-| 404 | `recipe_not_found` | Recipe is missing | |
+| 404 | `recipe_not_found` | Recipe is missing | `recipe_id` (combined cook preview) |
 | 404 | `recipe_not_editable` | Recipe is missing or cannot be edited directly | |
 | 404 | `recipe_not_deletable` | Recipe is missing or cannot be deleted directly | |
 | 404 | `favorite_not_found` | Favorite is missing | |

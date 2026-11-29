@@ -24,6 +24,8 @@ from stock_manager.api.photo_services import load_covers
 from stock_manager.api.recipe_schemas import (
     AIWarning,
     ConsumePreviewResponse,
+    CookPreviewRequest,
+    CookPreviewResponse,
     CookRecipeRequest,
     CookRecipeResponse,
     ExploreIdea,
@@ -47,6 +49,7 @@ from stock_manager.api.recipe_services import (
     create_recipe,
     delete_recipe,
     fork_recipe,
+    get_cook_preview,
     get_recipe,
     get_recipe_flags,
     get_recipes,
@@ -369,6 +372,12 @@ async def explore_expand_endpoint(
     )
     draft = RecipeDraft.model_validate(result["recipe_draft"])
     return {**result, "recipe_draft": draft, "draft_hash": recipe_draft_hash(draft)}
+
+
+@router.post("/cook-preview", response_model=CookPreviewResponse)
+def cook_preview_endpoint(data: CookPreviewRequest, db: Session = Depends(get_session)):
+    """Preview several recipes against the same stock pool."""
+    return get_cook_preview(db, data.recipe_ids)
 
 
 @router.get("/{recipe_id}/consume-preview", response_model=ConsumePreviewResponse)
