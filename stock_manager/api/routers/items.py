@@ -58,6 +58,7 @@ def search_items(
     keyword: str = Query(..., min_length=1),
     category: Optional[int] = Query(None),
     owner: Optional[str] = Query(None),
+    owner_member_id: int | None = Query(None, gt=0, le=2**63 - 1),
     location: Optional[str] = Query(None),
     status: Optional[str] = Query(None),
     db: Session = Depends(get_session),
@@ -68,6 +69,7 @@ def search_items(
         keyword,
         category=category,
         owner=owner,
+        owner_member_id=owner_member_id,
         location=location,
         status=status,
     )

@@ -49,10 +49,11 @@ entries and order each group by ID.
 
 ### Search and Filter
 
-- **Search**: by name, category, owner, location, notes. Case-insensitive, and the keyword
+- **Search**: by name, category, member name or free-text owner, location, and notes. Case-insensitive, and the keyword
   is matched literally: `%` and `_` are ordinary characters (recipe search works the same way).
-- **Filters**: by category, owner, location, status. The stock list accepts
-  `owner_member_id` for a member, `owner=none` for shared items, and `owner` for free text.
+- **Filters**: by category, owner, location, status. Both list and search accept
+  `owner_member_id` for a member, `owner=none` for shared items, and `owner` for free text
+  on items without a linked member.
 
 ### Edit
 

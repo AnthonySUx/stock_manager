@@ -303,6 +303,7 @@ def _confirm_item_data(
     except ValidationError as exc:
         raise _item_invalid(index, item, exc.errors()[0]["loc"][0]) from None
 
+
 def after_confirm(db: Session, created: list[tuple[ConfirmItem, Item]]) -> None:
     """Learn confirmed receipt mappings inside the intake transaction."""
     receipts = []
@@ -342,7 +343,14 @@ def confirm_intake(db: Session, request: ConfirmRequest) -> dict:
             source = None
             if not owner_fields and restock is not None and restock.source_item_id is not None:
                 source = get_item(db, restock.source_item_id)
-            data.update(resolve_item_owner(db, owner_fields, source=source))
+            try:
+                data.update(resolve_item_owner(db, owner_fields, source=source))
+            except APIError as exc:
+                if exc.code in ("item_owner_conflict", "member_invalid"):
+                    exc.params.update(index=index, temporary_id=item.temporary_id)
+                    if exc.code == "member_invalid":
+                        exc.params["field"] = "owner_member_id"
+                raise
             prepared.append((item, prepare_item_data(db, data), restock))
 
         for item, data, restock in prepared:
