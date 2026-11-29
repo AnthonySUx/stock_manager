@@ -15,7 +15,7 @@ from stock_manager.api import ai_client, localization, receipt_lookup
 from stock_manager.api.ai_output import dedupe_warnings, warning
 from stock_manager.api.category_services import get_categories_flat, get_category
 from stock_manager.api.errors import APIError
-from stock_manager.api.intake_output import clean_parse_output, find_receipt_lines
+from stock_manager.api.intake_output import clean_parse_output, find_receipt_lines, match_parsed_restock
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
 from stock_manager.api.intake_schemas import (
     MAX_DRAFT_ITEMS,
@@ -221,7 +221,8 @@ async def _sanitize_parse(
 
 async def parse_intake(db: Session, request: ParseRequest, prepared: PreparedParse) -> dict:
     reply = await request_parse_reply(request, prepared)
-    return await _sanitize_parse(db, request, prepared, reply)
+    result = await _sanitize_parse(db, request, prepared, reply)
+    return match_parsed_restock(result, request.draft.items, prepared.restock)
 
 
 async def parse_images(db: Session, request: ParseDraftRequest, prepared: PreparedParse, images: list[dict]) -> dict:
@@ -267,7 +268,8 @@ unreadable text in unparsed_fragments. Never return an empty reply. For example:
     user = json.dumps({"image_count": len(images), **_prompt_context(request, prepared)}, ensure_ascii=False)
     logger.info("Intake image upload count=%d total_bytes=%d", len(images), sum(len(i["data"]) for i in images))
     reply = _parse_reply(await ai_client.chat_json(system, user, images=images, label="intake/images"))
-    return await _sanitize_parse(db, request, prepared, reply, image_count=len(images))
+    result = await _sanitize_parse(db, request, prepared, reply, image_count=len(images))
+    return match_parsed_restock(result, request.draft.items, prepared.restock)
 
 
 def _item_invalid(index: int, item: ConfirmItem, field: str) -> APIError:

@@ -25,7 +25,8 @@ def test_parse_accepts_user_opening_dates_without_a_draft_response(client, fake_
     response = _parse(client)
 
     assert response.status_code == 200, response.text
-    assert set(response.json()) == {"operations", "unparsed_fragments", "locale", "warnings"}
+    assert set(response.json()) == {"operations", "unparsed_fragments", "locale", "warnings", "unmatched_restock"}
+    assert response.json()["unmatched_restock"] == []
     assert len(fake_ai.requests) == 1
     prompt = json.loads(fake_ai.requests[0]["messages"][-1]["content"])
     assert OPENED_DATES.keys().isdisjoint(prompt["draft"][0])

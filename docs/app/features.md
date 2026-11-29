@@ -198,6 +198,11 @@ purchase against an entry with unknown quantity needs no choice. The response
 includes `message`, `status`, `remaining_quantity` (zero when done), and
 `stock_item_id`.
 
+Restock responses include `stocked_today_item_ids` for pending entries. The
+IDs match by name or synonym and refer to stock created on the household's
+current date. The app can warn about a possible duplicate purchase before
+completing the entry. Done entries return an empty list.
+
 ### Needed-now shopping items
 
 Mark a pending item with `POST /api/restock/{id}/needed-now` or clear it with

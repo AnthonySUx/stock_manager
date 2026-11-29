@@ -10,6 +10,7 @@ from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
 from stock_manager.api.restock_draft import build_stock_draft
+from stock_manager.api.restock_responses import restock_response, restock_responses
 from stock_manager.api.services import (
     RestockAlreadyDoneError,
     complete_restock_purchase,
@@ -58,9 +59,10 @@ def list_restock(
     db: Session = Depends(get_session),
 ):
     """List restock items, optionally filtered by status and shopping check state."""
-    return get_restock_items(
+    items = get_restock_items(
         db, status=status, shopping_checked=shopping_checked, needed_now=needed_now, limit=limit, offset=offset,
     )
+    return restock_responses(db, items)
 
 
 @router.get("/duplicates", response_model=schemas.RestockDuplicatesResponse)
@@ -73,11 +75,13 @@ def restock_duplicates(
     Read-only. Done items are ignored, so buying something again is never blocked.
     """
     result = find_restock_duplicates(db, name)
+    entries = result["candidates"]
+    responses = restock_responses(db, [entry["item"] for entry in entries])
     return {
         **result,
         "candidates": [
-            {**schemas.RestockItemResponse.model_validate(c["item"]).model_dump(), "match_reason": c["match_reason"]}
-            for c in result["candidates"]
+            {**response.model_dump(), "match_reason": entry["match_reason"]}
+            for response, entry in zip(responses, entries)
         ],
     }
 
@@ -91,7 +95,7 @@ def get_restock_endpoint(
     item = get_restock_item(db, item_id)
     if item is None:
         raise APIError(404, "restock_not_found", "Restock item not found")
-    return item
+    return restock_response(db, item)
 
 
 @router.post("", response_model=schemas.RestockItemResponse, status_code=201)
@@ -103,7 +107,7 @@ def add_restock(
     _validate_references(db, payload.category_id, payload.source_item_id)
     item_data = payload.model_dump()
     item_data["status"] = "pending"
-    return create_restock_item(db, item_data)
+    return restock_response(db, create_restock_item(db, item_data))
 
 
 @router.patch("/{item_id}", response_model=schemas.RestockItemResponse)
@@ -129,7 +133,7 @@ def _update_restock(db: Session, item_id: int, item_data: dict):
         raise APIError(409, "restock_already_done", RESTOCK_ALREADY_DONE_DETAIL)
     if result is None:
         raise APIError(404, "restock_not_found", "Restock item not found")
-    return result
+    return restock_response(db, result)
 
 
 @router.post("/{item_id}/needed-now", response_model=schemas.RestockItemResponse)
@@ -231,7 +235,7 @@ def _set_shopping_checked(db: Session, item_id: int, checked: bool):
         raise APIError(409, "restock_already_done", RESTOCK_ALREADY_DONE_DETAIL)
     if item is None:
         raise APIError(404, "restock_not_found", "Restock item not found")
-    return item
+    return restock_response(db, item)
 
 
 @router.post("/{item_id}/shopping-check", response_model=schemas.RestockItemResponse)
