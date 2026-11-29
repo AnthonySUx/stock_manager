@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import ActivityLog, AIJob, utcnow
+from stock_manager.api.models import AIJob, utcnow
 
 logger = logging.getLogger(__name__)
 ACTIVE_STATUSES = ("queued", "running")
@@ -90,14 +90,11 @@ def _delete_job(db: Session, job: AIJob, *, member=None, operation_id=None) -> N
 
 
 def remove_job(db: Session, job_id: str, *, member, operation_id: str) -> bool:
-    """Cancel active work or remove a finished job, keeping its submission operation ID."""
+    """Cancel active work or remove a finished job under the current request's operation ID."""
     job = db.scalar(select(AIJob).where(AIJob.id == job_id).with_for_update())
     if job is None or (job.expires_at is not None and job.expires_at <= utcnow()):
         raise job_not_found()
-    submission = db.scalar(select(ActivityLog.operation_id).where(
-        ActivityLog.entity_type == "ai_job", ActivityLog.entity_id == job_id, ActivityLog.action == "ai_job.create",
-    ))
     cancelled = job.status in ACTIVE_STATUSES
     write = _cancel_job if cancelled else _delete_job
-    write(db, job, member=member, operation_id=submission or operation_id)
+    write(db, job, member=member, operation_id=operation_id)
     return cancelled

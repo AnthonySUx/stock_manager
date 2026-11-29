@@ -218,7 +218,7 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     case("DELETE", "/api/ai-jobs/{job_id}", job_id=job["job_id"])
     removed = _rows(db)[-1]
     assert removed.action == "ai_job.delete"
-    assert removed.operation_id == submitted.operation_id
+    assert removed.operation_id != submitted.operation_id
     assert set(removed.changes) == set(submitted.changes) == {"id", "kind", "status"}
     assert marker not in json.dumps([row.changes for row in _rows(db)])
     assert checked.isdisjoint(_NOT_LOGGED)

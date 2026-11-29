@@ -125,6 +125,14 @@ def test_image_cleanup_after_terminal_state(job_client, pause_jobs, fake_ai, db_
 def test_concurrency_limit_running_cancel_and_job_audits(job_client, db_session, monkeypatch):
     client = job_client
     runner = client.app.state.ai_jobs
+    member_ids = []
+    for name in ("Submitter", "Remover"):
+        response = client.post("/api/members", json={"name": name, "color": "#123456"})
+        assert response.status_code == 201, response.text
+        member_ids.append(response.json()["id"])
+    submitter, remover = member_ids
+    submit_headers = {"X-Member-Id": str(submitter)}
+    remove_headers = {"X-Member-Id": str(remover)}
     two_running = Event()
     calls = []
     cancelled = []
@@ -144,20 +152,29 @@ def test_concurrency_limit_running_cancel_and_job_audits(job_client, db_session,
         return EMPTY_REPLY
 
     monkeypatch.setitem(ai_job_runner._HANDLERS, "intake_parse", hold)
-    jobs = [_submit(client, json=_payload(text)) for text in ("one", "two", "three")]
+    jobs = [_submit(client, json=_payload(text), headers=submit_headers) for text in ("one", "two", "three")]
     assert two_running.wait(1)
     listing = client.get(JOBS).json()
     assert [job["job_id"] for job in listing] == jobs[::-1]
     assert [job["status"] for job in listing] == ["queued", "running", "running"]
-    assert client.delete(f"{JOBS}/{jobs[0]}").status_code == 204
+    assert client.delete(f"{JOBS}/{jobs[0]}", headers=remove_headers).status_code == 204
     client.portal.call(release.set)
     client.portal.call(runner.drain)
     assert cancelled == ["one"] and calls == ["one", "two", "three"]
     assert client.get(f"{JOBS}/{jobs[0]}").json()["status"] == "cancelled"
     assert client.get(f"{JOBS}/{jobs[2]}").json()["status"] == "succeeded"
-    logs = db_session.scalars(select(ActivityLog).where(ActivityLog.entity_id == jobs[0]).order_by(ActivityLog.id)).all()
-    assert [row.action for row in logs] == ["ai_job.create", "ai_job.cancel"]
-    assert len({row.operation_id for row in logs}) == 1
+    filters = {"entity_type": "ai_job", "entity_id": jobs[0]}
+    response = client.get("/api/activity", params=filters)
+    assert response.status_code == 200, response.text
+    cancel_log, create_log = response.json()["items"]
+    assert (cancel_log["action"], cancel_log["member_id"]) == ("ai_job.cancel", remover)
+    assert (create_log["action"], create_log["member_id"]) == ("ai_job.create", submitter)
+    assert cancel_log["operation_id"] != create_log["operation_id"]
+
+    assert client.delete(f"{JOBS}/{jobs[0]}", headers=remove_headers).status_code == 204
+    delete_log, _, _ = client.get("/api/activity", params=filters).json()["items"]
+    assert (delete_log["action"], delete_log["member_id"]) == ("ai_job.delete", remover)
+    assert delete_log["operation_id"] not in {create_log["operation_id"], cancel_log["operation_id"]}
 
 
 def test_startup_recovers_jobs_and_cleans_expired_and_orphan_uploads(job_client, db_session, pause_jobs):
