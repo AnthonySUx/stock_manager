@@ -8,6 +8,7 @@ from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, defer, sessionmaker
+from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import ai_client
 from stock_manager.api.ai_job_schemas import JobDetail, JobSummary
@@ -15,7 +16,7 @@ from stock_manager.api.ai_job_services import ACTIVE_STATUSES, clean_uploads, fi
 from stock_manager.api.dining_guess import run_recipe_guess
 from stock_manager.api.errors import APIError
 from stock_manager.api.intake_schemas import ParseDraftRequest, ParseRequest, ParseResponse
-from stock_manager.api.intake_services import parse_images, parse_intake, prepare_parse
+from stock_manager.api.intake_services import PreparedParse, parse_images, parse_intake, prepare_parse
 from stock_manager.api.models import AIJob, utcnow
 from stock_manager.api.recipe_text_services import run_recipe_text_job
 from stock_manager.api.uploads import image_mime
@@ -24,27 +25,35 @@ logger = logging.getLogger(__name__)
 CLEANUP_INTERVAL = 3600
 
 
-async def run_intake_job(db: Session, payload: dict, uploads: Path) -> dict:
+def _prepare_intake_job(
+    sessions: sessionmaker[Session], payload: dict, uploads: Path,
+) -> tuple[ParseDraftRequest, PreparedParse, list[dict]]:
     filenames = payload.get("images")
     model = ParseDraftRequest if filenames else ParseRequest
     request = model.model_validate(payload["payload"])
-    prepared = prepare_parse(db, request, payload.get("language"))
-    db.rollback()  # The provider call should not hold a database connection.
+    with sessions() as db:
+        prepared = prepare_parse(db, request, payload.get("language"))
+    images = []
     if filenames:
         config = ai_client.get_config()
         if not config.vision_available:
             raise ai_client.AIVisionUnavailableError("AI vision is not configured")
-        images = []
         for index, filename in enumerate(filenames):
             data = (uploads / filename).read_bytes()
             images.append({"data": data, "mime": image_mime(data, index), "detail": config.image_detail})
-        result = await parse_images(db, request, prepared, images)
+    return request, prepared, images
+
+
+async def run_intake_job(sessions: sessionmaker[Session], payload: dict, uploads: Path) -> dict:
+    request, prepared, images = await run_in_threadpool(_prepare_intake_job, sessions, payload, uploads)
+    if isinstance(request, ParseRequest):
+        result = await parse_intake(sessions, request, prepared)
     else:
-        result = await parse_intake(db, request, prepared)
+        result = await parse_images(sessions, request, prepared, images)
     return ParseResponse.model_validate(result).model_dump(mode="json")
 
 
-_HANDLERS: dict[str, Callable[[Session, dict, Path], Awaitable[dict]]] = {
+_HANDLERS: dict[str, Callable[[sessionmaker[Session], dict, Path], Awaitable[dict]]] = {
     "intake_parse": run_intake_job,
     "recipe_parse": run_recipe_text_job,
     "recipe_guess": run_recipe_guess,
@@ -100,39 +109,45 @@ class AIJobRunner:
     def cancel(self, job_id: str) -> None:
         if task := self._tasks.get(job_id):
             task.cancel()
-        clean_uploads(self.upload_root, job_id)
 
     async def drain(self) -> None:
         """Wait for currently scheduled work, including queued jobs."""
         await asyncio.gather(*tuple(self._tasks.values()), return_exceptions=True)
 
+    def _claim_job(self, job_id: str) -> tuple[str, dict] | None:
+        with self.sessions.begin() as db:
+            job = db.get(AIJob, job_id, with_for_update=True)
+            if job is None or job.status != "queued":
+                return None
+            if job.error_code is not None:
+                finish_job(job, "failed", error_code=job.error_code)
+                return None
+            job.status = "running"
+            job.started_at = utcnow()
+            return job.kind, job.request
+
+    def _finish_job(self, job_id: str, status: str, result: dict | None, error_code: str | None) -> None:
+        with self.sessions.begin() as db:
+            job = db.get(AIJob, job_id, with_for_update=True)
+            if job is not None and job.status == "running":
+                finish_job(job, status, result=result, error_code=error_code)
+        clean_uploads(self.upload_root, job_id)
+
     async def _run(self, job_id: str) -> None:
         async with self._slots:
-            with self.sessions() as db:
-                job = db.get(AIJob, job_id, with_for_update=True)
-                if job is None or job.status != "queued":
-                    return
-                if job.error_code is not None:
-                    finish_job(job, "failed", error_code=job.error_code)
-                    db.commit()
-                    return
-                job.status = "running"
-                job.started_at = utcnow()
-                db.commit()
-                try:
-                    result = await _HANDLERS[job.kind](db, job.request, self.upload_root / job_id)
-                    status, error_code = "succeeded", None
-                except (ai_client.AIError, APIError) as error:
-                    status, result, error_code = "failed", None, error.code
-                except Exception:
-                    logger.error("AI job %s failed unexpectedly", job_id)
-                    status, result, error_code = "failed", None, "internal_error"
-
-            with self.sessions.begin() as db:
-                job = db.get(AIJob, job_id)
-                if job is not None and job.status == "running":
-                    finish_job(job, status, result=result, error_code=error_code)
-            clean_uploads(self.upload_root, job_id)
+            claimed = await run_in_threadpool(self._claim_job, job_id)
+            if claimed is None:
+                return
+            kind, request = claimed
+            try:
+                result = await _HANDLERS[kind](self.sessions, request, self.upload_root / job_id)
+                status, error_code = "succeeded", None
+            except (ai_client.AIError, APIError) as error:
+                status, result, error_code = "failed", None, error.code
+            except Exception:
+                logger.error("AI job %s failed unexpectedly", job_id)
+                status, result, error_code = "failed", None, "internal_error"
+            await run_in_threadpool(self._finish_job, job_id, status, result, error_code)
 
     def prune(self) -> None:
         with self.sessions.begin() as db:
@@ -146,7 +161,7 @@ class AIJobRunner:
         while True:
             await asyncio.sleep(CLEANUP_INTERVAL)
             try:
-                self.prune()
+                await run_in_threadpool(self.prune)
             except Exception:
                 logger.error("Could not prune expired AI jobs")
 

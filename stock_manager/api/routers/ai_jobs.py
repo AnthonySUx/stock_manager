@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api.ai_job_runner import AIJobRunner
 from stock_manager.api.ai_job_schemas import JobDetail, JobSummary
@@ -30,16 +31,16 @@ JobRunner = Annotated[AIJobRunner, Depends(get_runner)]
 
 @router.get("", response_model=list[JobSummary])
 async def list_jobs(runner: JobRunner):
-    return runner.list_jobs()
+    return await run_in_threadpool(runner.list_jobs)
 
 
 @router.get("/{job_id}", response_model=JobDetail)
 async def get_job(job_id: UUID, runner: JobRunner, wait: Annotated[int, Query(ge=0, le=25)] = 0):
     key = str(job_id)
-    job = runner.get_job(key)
+    job = await run_in_threadpool(runner.get_job, key)
     if wait and job.status in ACTIVE_STATUSES:
         await runner.wait(key, min(wait, POLL_WAIT))
-        job = runner.get_job(key)
+        job = await run_in_threadpool(runner.get_job, key)
     return job
 
 
@@ -53,7 +54,7 @@ async def _download(runner: AIJobRunner, job: JobDetail):
             break
         completed = await runner.wait(key, min(DOWNLOAD_KEEPALIVE, remaining))
         try:
-            job = runner.get_job(key)
+            job = await run_in_threadpool(runner.get_job, key)
         except APIError:
             # The row can be removed after it reaches a terminal status.
             break
@@ -65,7 +66,7 @@ async def _download(runner: AIJobRunner, job: JobDetail):
 
 @router.get("/{job_id}/result-download")
 async def download_result(job_id: UUID, runner: JobRunner):
-    job = runner.get_job(str(job_id))
+    job = await run_in_threadpool(runner.get_job, str(job_id))
     return StreamingResponse(_download(runner, job), media_type="application/json")
 
 
@@ -74,8 +75,7 @@ async def cancel_or_delete_job(
     job_id: UUID, runner: JobRunner, actor: ActivityActor, db: Annotated[Session, Depends(get_session)],
 ) -> Response:
     key = str(job_id)
-    if remove_job(db, key, member=actor.member, operation_id=actor.operation_id):
+    if await run_in_threadpool(remove_job, db, key, member=actor.member, operation_id=actor.operation_id):
         runner.cancel(key)
-    else:
-        clean_uploads(runner.upload_root, key)
+    await run_in_threadpool(clean_uploads, runner.upload_root, key)
     return Response(status_code=204)

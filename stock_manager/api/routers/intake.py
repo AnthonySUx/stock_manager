@@ -166,8 +166,10 @@ async def submit_parse_job(
     # JSON mode retains the existing request serializers, including draft candidate fields.
     data = {"payload": payload.model_dump(mode="json"), "language": accept_language}
     with request.app.state.ai_rate_limiter.accept(token):
-        job_id = submit_job(db, "intake_parse", data, member=actor.member, operation_id=actor.operation_id,
-                            upload_root=runner.upload_root, images=images)
+        job_id = await run_in_threadpool(
+            submit_job, db, "intake_parse", data, member=actor.member, operation_id=actor.operation_id,
+            upload_root=runner.upload_root, images=images,
+        )
     runner.schedule(job_id)
     return JobAccepted(job_id=job_id)
 
