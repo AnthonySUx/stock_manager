@@ -232,6 +232,11 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     assert recipe_log.changes == {"id": recipe_job["job_id"], "kind": "recipe_parse", "status": "queued"}
     serialized = json.dumps([row.changes for row in _rows(db)])
     assert marker not in serialized and source_url not in serialized
+    hit("POST", "/api/recipes/import", body={
+        "format": "stock_manager.recipes", "version": 1,
+        "recipes": [{"title": "Imported soup", "category": "soup", "ingredients": [{"ingredient_name": "rice"}]}],
+    })
+    assert _rows(db)[-1].action == "recipe.create"
     assert checked.isdisjoint(_NOT_LOGGED)
     assert checked | set(_NOT_LOGGED) == set(_write_routes(client.app.routes))
     assert not (_RECIPE_CHILD_TYPES & {row.entity_type for row in _rows(db)})

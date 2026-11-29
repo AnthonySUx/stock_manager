@@ -345,6 +345,14 @@ def is_user_editable(recipe: Recipe) -> bool:
 @activity.audited()
 def create_recipe(db: Session, data: RecipeCreate, source_type: str = "user", *, member=None, operation_id=None) -> Recipe:
     """Create a new recipe (user-created or AI-saved)."""
+    recipe = add_recipe(db, data, source_type)
+    db.commit()
+    db.refresh(recipe)
+    return recipe
+
+
+def add_recipe(db: Session, data: RecipeCreate, source_type: str = "user") -> Recipe:
+    """Add a recipe to the caller's transaction."""
     recipe = Recipe(
         source_type=source_type,
         source_name="User" if source_type == "user" else "AI",
@@ -383,8 +391,6 @@ def create_recipe(db: Session, data: RecipeCreate, source_type: str = "user", *,
 
     if data.equipment:
         replace_recipe_equipment(db, recipe.id, data.equipment)
-    db.commit()
-    db.refresh(recipe)
     return recipe
 
 

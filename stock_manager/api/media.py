@@ -5,6 +5,7 @@ import hashlib
 import os
 import warnings
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
@@ -24,6 +25,7 @@ Image.MAX_IMAGE_PIXELS = 40_000_000
 _directory: Path | None = None
 FORMATS = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 PHOTO_REFERENCE_MODELS = (RecipePhoto, ProductNotePhoto)
+_created_files: ContextVar[list[Path] | None] = ContextVar("created_photo_files", default=None)
 
 
 @dataclass(frozen=True)
@@ -62,17 +64,25 @@ def require_media() -> Path:
 
 
 @contextmanager
-def file_transaction(enabled: bool = True):
+def file_transaction(enabled: bool = True, *, rollback_files: bool = False):
     """Serialize file reference changes across workers and the local importer."""
     directory = _directory if enabled else None
     if directory is None:
         yield
         return
     descriptor = os.open(directory, os.O_RDONLY)
+    paths: list[Path] = []
+    token = _created_files.set(paths) if rollback_files else None
     try:
         fcntl.flock(descriptor, fcntl.LOCK_EX)
         yield
+    except BaseException:
+        for path in reversed(paths):
+            path.unlink(missing_ok=True)
+        raise
     finally:
+        if token is not None:
+            _created_files.reset(token)
         os.close(descriptor)
 
 
@@ -91,6 +101,8 @@ def _write_atomic(path: Path, data: bytes) -> bool:
             temp.write(data)
             temp.close()
             os.replace(temporary_path, path)
+            if (paths := _created_files.get()) is not None:
+                paths.append(path)
         finally:
             temporary_path.unlink(missing_ok=True)
     return True
@@ -103,8 +115,7 @@ def _encode(image: Image.Image, size: int, quality: int) -> bytes:
     return buffer.getvalue()
 
 
-def store_image(data: bytes) -> StoredImage:
-    require_media()
+def _prepare_image(data: bytes, *, preserve_jpeg: bool = False) -> tuple[bytes, bytes, int, int]:
     if len(data) > MAX_IMAGE_BYTES:
         raise photo_too_large()
     try:
@@ -116,15 +127,30 @@ def store_image(data: bytes) -> StoredImage:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(BytesIO(data), formats=[image_format]) as source:
+                # Archive photos are already full-size JPEGs. Keep their storage key
+                # when the file is in the same size and metadata envelope as ours.
+                keep = (preserve_jpeg and image_format == "JPEG" and source.mode == "RGB"
+                        and max(source.size) <= 1600 and set(source.info) <= {
+                            "jfif", "jfif_version", "jfif_unit", "jfif_density",
+                        } and data.endswith(b"\xff\xd9"))
                 image = ImageOps.exif_transpose(source).convert("RGB")
-        full = _encode(image, 1600, 85)
+        full = data if keep else _encode(image, 1600, 85)
         width, height = image.size
         # Derive the thumbnail from the bytes used as the storage key.
         with Image.open(BytesIO(full)) as reduced:
             thumb = _encode(reduced, 400, 80)
     except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
         raise APIError(422, "photo_invalid", "The photo could not be decoded") from exc
+    return full, thumb, width, height
 
+
+def validate_image(data: bytes) -> None:
+    _prepare_image(data)
+
+
+def store_image(data: bytes, *, preserve_jpeg: bool = False) -> StoredImage:
+    require_media()
+    full, thumb, width, height = _prepare_image(data, preserve_jpeg=preserve_jpeg)
     sha256 = hashlib.sha256(full).hexdigest()
     thumb_path = image_path(sha256, "thumb")
     created_thumb = _write_atomic(thumb_path, thumb)

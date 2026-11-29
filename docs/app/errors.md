@@ -171,3 +171,13 @@ code. Authentication errors retain the `WWW-Authenticate` header.
   the equivalent synchronous request would return.
 - `recipe_text_not_recipe` indicates that the screenshot text did not contain
   a recipe. It appears in the failed job's `error_code` field.
+
+### Recipe archives
+
+- `recipe_export_not_allowed` (422) identifies the built-in recipe ID that
+  cannot be exported.
+- `import_version_unsupported` (422) reports an unsupported archive version.
+- `import_too_large` (413 or 422) reports an upload, unpacked data, or recipe count limit.
+- `import_invalid` (422) includes `params.errors` with `index`, `field`,
+  and `code` for each validation problem. An archive-level problem has a
+  null `index`.

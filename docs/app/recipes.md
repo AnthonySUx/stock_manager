@@ -669,3 +669,31 @@ Review the draft before saving via `POST /api/recipes` with its
 may be edited or removed without changing the draft hash. Recipe create
 and update accept HTTP and HTTPS URLs up to 500 characters. In an update,
 omit `source_url` to keep it or send `null` to clear it.
+
+## Exporting and importing recipes
+
+`GET /api/recipes/export` downloads a version 1 ZIP of user-created and
+AI-saved recipes. Use `ids=1,2,3` to select recipes and
+`include_photos=false` to omit images. The archive contains UTF-8
+`recipes.json` and, when included, full-size user gallery and step
+photos. Its manifest includes `source_url` and lists photos in the order
+they were added, with each photo's display `position` preserved.
+`is_cover` marks a manually selected cover. If every flag is false,
+the imported recipe keeps automatic cover selection.
+HowToCook photos, including those carried by a fork, and cook-history
+photos are excluded. Without media storage the manifest includes a
+`media_unavailable` warning when photos were requested.
+
+`POST /api/recipes/import` accepts that ZIP as multipart field `file` or
+the manifest as an `application/json` body. The limits are 200 recipes,
+2 MiB of JSON, and 100 MiB of ZIP data. Imported recipes and photos are
+created together. A validation failure leaves no recipes or photos
+from the upload.
+
+Use `on_duplicate=skip` (default) to skip titles that are already in
+the household's user or AI-saved recipes. Matching ignores whitespace
+and case. Both titles in the same file can be imported if neither
+already existed. Use `on_duplicate=create` to keep all titles.
+`dry_run=true` runs the same validation and returns a preview with null
+`recipe_id` values. Results include `created` and `skipped` lists with
+zero-based indices into the uploaded recipes.
