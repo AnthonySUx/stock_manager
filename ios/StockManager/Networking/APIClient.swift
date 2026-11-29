@@ -40,6 +40,7 @@ enum APIErrorText {
         case "recipe_not_found", "not_found": return "这条记录已经不在了"
         case "invalid_category": return "分类不存在"
         case "ai_unavailable": return "服务器还没开 AI"
+        case "recipe_inventory_invalid": return "选的食材有的已经用完或不能做菜了，重新选一下"
         case "ai_upstream_error": return "AI 服务暂时出错，稍后再试"
         case "too_many_requests": return "AI 用得太频繁，稍等一会儿"
         case "conflict": return "这条已经被别人处理过了"

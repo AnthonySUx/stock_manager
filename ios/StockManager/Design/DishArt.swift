@@ -99,13 +99,16 @@ struct DishCover: View {
     var photoFile: String? = nil
     /// 编辑器里刚拍、还没保存的封面
     var pendingPhoto: UIImage? = nil
+    /// 服务器上的封面（取图路径）；缩略图用小图
+    var serverCover: String? = nil
 
-    init(recipe: Recipe, cornerRadius: CGFloat = Radius.card) {
+    init(recipe: Recipe, cornerRadius: CGFloat = Radius.card, thumbnail: Bool = false) {
         self.name = recipe.name
         self.category = recipe.category
         self.style = recipe.emoji
         self.cornerRadius = cornerRadius
         self.photoFile = recipe.photoFile
+        self.serverCover = thumbnail ? (recipe.serverCoverThumb ?? recipe.serverCover) : recipe.serverCover
     }
 
     init(name: String, category: String = "", style: String = "", cornerRadius: CGFloat = Radius.card, photo: UIImage?) {
@@ -127,14 +130,15 @@ struct DishCover: View {
     var body: some View {
         Color.clear
             .aspectRatio(4.0 / 3.0, contentMode: .fit)
-            .overlay { DishArtwork(name: name, category: category, style: style, forceType: forceType, photoFile: photoFile, pendingPhoto: pendingPhoto) }
+            .overlay { DishArtwork(name: name, category: category, style: style, forceType: forceType, photoFile: photoFile, pendingPhoto: pendingPhoto, serverCover: serverCover) }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .accessibilityHidden(true)
     }
 }
 
 /// 封面内容本身（铺满给定框，不管比例和圆角）：详情页的通栏大图也用它，保证与封面同一来源。
-/// 顺序：本地拍的封面 > 内置菜品图 > 文字封面
+/// 顺序：本地拍的封面 > 服务器上的封面 > 内置菜品图 > 文字封面。
+/// 服务器封面取到之前先显示后面的，取到后换上。
 struct DishArtwork: View {
     let name: String
     var category: String = ""
@@ -142,27 +146,39 @@ struct DishArtwork: View {
     var forceType = false
     var photoFile: String? = nil
     var pendingPhoto: UIImage? = nil
+    var serverCover: String? = nil
 
-    init(name: String, category: String = "", style: String = "", forceType: Bool = false, photoFile: String? = nil, pendingPhoto: UIImage? = nil) {
+    init(name: String, category: String = "", style: String = "", forceType: Bool = false, photoFile: String? = nil,
+         pendingPhoto: UIImage? = nil, serverCover: String? = nil) {
         self.name = name; self.category = category; self.style = style
         self.forceType = forceType; self.photoFile = photoFile; self.pendingPhoto = pendingPhoto
+        self.serverCover = forceType ? nil : serverCover
     }
 
     init(recipe: Recipe) {
-        self.init(name: recipe.name, category: recipe.category, style: recipe.emoji, photoFile: recipe.photoFile)
+        self.init(name: recipe.name, category: recipe.category, style: recipe.emoji, photoFile: recipe.photoFile, serverCover: recipe.serverCover)
     }
 
+    private var remote: UIImage? { serverCover.flatMap { RemotePhotos.shared.image($0) } }
+
     var hasPhoto: Bool {
-        pendingPhoto != nil || photoFile.flatMap(PhotoStore.load) != nil || (!forceType && DishPhotos.asset(for: name) != nil)
+        pendingPhoto != nil || photoFile.flatMap(PhotoStore.load) != nil || remote != nil || (!forceType && DishPhotos.asset(for: name) != nil)
     }
 
     var body: some View {
-        if let local = pendingPhoto ?? photoFile.flatMap(PhotoStore.load) {
-            Image(uiImage: local).resizable().scaledToFill()
-        } else if !forceType, let asset = DishPhotos.asset(for: name) {
-            Image(asset).resizable().scaledToFill().overlay(Tone.ink.opacity(0.02))
-        } else {
-            TypeCover(name: name, category: category, tone: CoverTone.of(style: style, name: name))
+        Group {
+            if let local = pendingPhoto ?? photoFile.flatMap(PhotoStore.load) {
+                Image(uiImage: local).resizable().scaledToFill()
+            } else if let remote {
+                Image(uiImage: remote).resizable().scaledToFill()
+            } else if !forceType, let asset = DishPhotos.asset(for: name) {
+                Image(asset).resizable().scaledToFill().overlay(Tone.ink.opacity(0.02))
+            } else {
+                TypeCover(name: name, category: category, tone: CoverTone.of(style: style, name: name))
+            }
+        }
+        .task(id: serverCover) {
+            if let serverCover { await RemotePhotos.shared.load(serverCover) }
         }
     }
 }
@@ -233,7 +249,7 @@ struct DishThumb: View {
     let recipe: Recipe
     var width: CGFloat = 76
     var body: some View {
-        DishCover(recipe: recipe, cornerRadius: Radius.tile + 2)
+        DishCover(recipe: recipe, cornerRadius: Radius.tile + 2, thumbnail: true)
             .frame(width: width, height: width * 3 / 4)
     }
 }

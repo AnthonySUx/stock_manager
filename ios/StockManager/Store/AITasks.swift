@@ -3,7 +3,7 @@ import SwiftUI
 // AI 任务不绑页面：状态放在 AppStore 里，任务由 AppStore 跑。
 // 切到别的页、关掉弹窗、退到后台，任务都不取消；回来能看到 进行中 / 完成了 / 失败了，
 // 完成或失败用消息提示通知（人不在那一页时）。
-// 演示家庭里识别和生成都是本地模拟的。连服务器时，AI 入库走真接口（Store+Intake.swift），AI 探索还是本地示例。
+// 演示家庭里识别和生成都是本地模拟的。连服务器时走真接口：AI 入库见 Store+Intake.swift，AI 探索见 Store+Explore.swift。
 
 enum AITaskState: Equatable {
     case idle, running, done, failed(String)
@@ -186,6 +186,10 @@ extension AppStore {
     // MARK: AI 探索
 
     func startExploreIdeas() {
+        if let client = server {
+            startServerExplore(client)
+            return
+        }
         let s = explore
         s.task?.cancel()
         s.stopped = false
@@ -223,6 +227,10 @@ extension AppStore {
     }
 
     func expandExploreIdea(_ i: ExploreIdea) {
+        if let client = server {
+            expandServerIdea(i, client: client)
+            return
+        }
         let s = explore
         s.task?.cancel()
         s.stopped = false
@@ -260,7 +268,7 @@ extension AppStore {
         explore.state = .idle
     }
 
-    private func exploreFinished(_ text: String) {
+    func exploreFinished(_ text: String) {
         let away = UIApplication.shared.applicationState != .active
         guard !exploreVisible || away else { return }
         explore.unseen = true

@@ -69,6 +69,8 @@ final class StubProtocol: URLProtocol {
     nonisolated(unsafe) static var handler: ((URLRequest) -> (Int, String))?
     /// 设了就直接以这个错误失败（模拟取消、断网）
     nonisolated(unsafe) static var failure: URLError?
+    /// 设了就用它回二进制内容（图片）
+    nonisolated(unsafe) static var dataHandler: ((URLRequest) -> (Int, Data))?
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -76,6 +78,14 @@ final class StubProtocol: URLProtocol {
     override func startLoading() {
         if let failure = Self.failure {
             client?.urlProtocol(self, didFailWithError: failure)
+            return
+        }
+        if let dataHandler = Self.dataHandler {
+            let (status, data) = dataHandler(request)
+            let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: ["Content-Type": "image/png"])!
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: data)
+            client?.urlProtocolDidFinishLoading(self)
             return
         }
         guard let handler = Self.handler else { return }

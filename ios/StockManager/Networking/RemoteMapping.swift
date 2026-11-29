@@ -223,8 +223,36 @@ struct RemoteMapper {
             createdAt: APIDate.timestamp(r.createdAt) ?? .now,
             note: r.description ?? "",
             forkedFrom: r.baseRecipeId.map { "#\($0)" },
-            fromAIDraft: r.sourceType == "ai_saved"
+            fromAIDraft: r.sourceType == "ai_saved",
+            serverCover: Self.cover(r.coverMode, r.cover)?.imageUrl,
+            serverCoverThumb: Self.cover(r.coverMode, r.cover)?.thumbUrl
         )
+    }
+
+    /// 封面：cover_mode 为 none 时不显示（即使菜谱有照片）
+    static func cover(_ mode: String?, _ photo: API.Photo?) -> API.Photo? {
+        mode == "none" ? nil : photo
+    }
+
+    /// AI 草稿 → 菜谱（还没保存）。分类为空时留「未分类」，保存前要人选
+    func recipe(draft d: API.RecipeDraft, hash: String, createdBy: UUID) -> Recipe {
+        let id = UUID()
+        let ingredients = d.ingredients.sorted { $0.sortOrder < $1.sortOrder }.map { g in
+            RecipeIngredient(name: g.ingredientName, amount: g.quantity.flatMap(Self.number),
+                             unit: g.unit ?? (g.quantity.flatMap(Self.number) == nil ? (g.quantity ?? "适量") : ""),
+                             optional: g.isOptional || g.isSeasoning)
+        }
+        let tools = d.equipment.map { group in RecipeTool(name: group.map(EquipmentCatalog.name).joined(separator: "或"), isKey: true) }
+        let steps = d.steps.sorted { $0.stepNumber < $1.stepNumber }.map { RecipeStep(text: $0.instruction) }
+        var r = Recipe(id: id, name: d.title, emoji: "", category: RecipeCategoryCode.title(d.category), source: .user,
+                       minutes: d.cookTimeMinutes ?? 0, servings: Self.leadingInt(d.servings) ?? 2,
+                       difficulty: Self.difficulty(d.difficulty), ingredients: ingredients, tools: tools, steps: steps,
+                       createdBy: createdBy, createdAt: .now, note: d.description ?? "", fromAIDraft: true)
+        let write = API.RecipeWrite(title: d.title, category: d.category ?? "", description: d.description, difficulty: d.difficulty,
+                                    servings: d.servings, cookTimeMinutes: d.cookTimeMinutes, rawMarkdown: d.rawMarkdown,
+                                    ingredients: d.ingredients, steps: d.steps, equipment: d.equipment, aiDraftHash: hash)
+        r.aiDraft = AIDraftOrigin(hash: hash, write: write, content: r.content)
+        return r
     }
 
     /// 列表页只有摘要：先用摘要占位，打开详情时再拉全量
@@ -233,7 +261,8 @@ struct RemoteMapper {
                source: r.sourceType == "howtocook" ? .howToCook : .user, minutes: r.cookTimeMinutes ?? 0, servings: 2,
                difficulty: Self.difficulty(r.difficulty), ingredients: [],
                tools: r.equipment.enumerated().map { RecipeTool(id: RemoteID.uuid(.tool, r.id, sub: $0.offset), name: $0.element.map(EquipmentCatalog.name).joined(separator: "或")) },
-               steps: [], favorite: r.isFavorite, createdAt: APIDate.timestamp(r.createdAt) ?? .now, fromAIDraft: r.sourceType == "ai_saved")
+               steps: [], favorite: r.isFavorite, createdAt: APIDate.timestamp(r.createdAt) ?? .now, fromAIDraft: r.sourceType == "ai_saved",
+               serverCover: Self.cover(r.coverMode, r.cover)?.imageUrl, serverCoverThumb: Self.cover(r.coverMode, r.cover)?.thumbUrl)
     }
 
     /// 后端成员 → App 成员。PIN 本身从不下发，只知道有没有设；校验走服务器

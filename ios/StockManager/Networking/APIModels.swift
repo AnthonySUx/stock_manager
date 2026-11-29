@@ -293,17 +293,41 @@ enum API {
         let createdAt: String?
     }
 
-    struct RecipeWrite: Encodable {
-        let title: String
+    struct RecipeWrite: Encodable, Hashable {
+        var title: String
         /// breakfast / meat_dish / vegetable_dish / aquatic / soup / staple / semi-finished / dessert / drink / condiment
-        let category: String
+        var category: String
         var description: String?
         var difficulty: String?
         var servings: String?
         var cookTimeMinutes: Int?
+        var rawMarkdown: String?
         var ingredients: [Ingredient] = []
         var steps: [Step] = []
         var equipment: [[String]] = []
+        /// 原样保存 AI 草稿时带上 /explore/expand 给的 draft_hash，后端据此记成 ai_saved
+        var aiDraftHash: String?
+    }
+
+    // MARK: - AI 探索 /api/recipes/explore/stream、/explore/expand
+
+    /// AI 草稿：和新建菜谱字段一样，只是分类可能为空（保存前要人选）
+    struct RecipeDraft: Decodable, Hashable {
+        let title: String
+        var category: String?
+        var description: String?
+        var difficulty: String?
+        var servings: String?
+        var cookTimeMinutes: Int?
+        var rawMarkdown: String?
+        var ingredients: [Ingredient] = []
+        var steps: [Step] = []
+        var equipment: [[String]] = []
+    }
+
+    struct ExpandResponse: Decodable {
+        let recipeDraft: RecipeDraft
+        let draftHash: String
     }
 
     struct Recommendation: Decodable, Hashable, Identifiable {

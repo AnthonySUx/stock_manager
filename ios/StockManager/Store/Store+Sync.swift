@@ -213,7 +213,13 @@ extension AppStore {
                     _ = try await client.updateRecipe(bid, body)
                 }
             } else {
-                let body = try! mapper.recipeWrite(r)
+                var body = try! mapper.recipeWrite(r)
+                // AI 草稿没改过（分类可以选）：照草稿原文保存，带上 hash，后端记成 AI 草稿保存的
+                if let d = r.aiDraft, Self.sameExceptCategory(d.content, r.content) {
+                    var original = d.write
+                    original.category = body.category
+                    body = original
+                }
                 enqueue("保存菜谱「\(r.name)」") { client, store in
                     let created = try await client.createRecipe(body)
                     store.createdIDs[localID] = created.id
@@ -313,7 +319,12 @@ extension AppStore {
         x.favorite = false; y.favorite = false
         x.photoFile = nil; y.photoFile = nil
         x.emoji = ""; y.emoji = ""
-        return x != y
+        return x.content != y.content
+    }
+
+    static func sameExceptCategory(_ a: RecipeContent, _ b: RecipeContent) -> Bool {
+        a.name == b.name && a.minutes == b.minutes && a.servings == b.servings && a.difficulty == b.difficulty
+            && a.ingredients == b.ingredients && a.tools == b.tools && a.steps == b.steps && a.note == b.note
     }
 
     // MARK: 做饭

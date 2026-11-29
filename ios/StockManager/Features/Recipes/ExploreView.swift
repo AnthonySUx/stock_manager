@@ -7,6 +7,10 @@ struct ExploreIdea: Identifiable, Hashable {
     let ingredients: [(String, Double?, String)]
     let tools: [String]
     let minutes: Int
+    /// 连服务器时：后端灵感原文（展开时原样送回）、指向已有菜谱时的菜谱
+    var server: API.ExploreIdeaJSON? = nil
+    var existingRecipe: UUID? = nil
+    var missing: [String] = []
 
     static func == (a: ExploreIdea, b: ExploreIdea) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }
@@ -30,11 +34,14 @@ struct ExploreView: View {
     private var tastes: [String] { x.tastes }
     private var selected: [String] { x.selected }
 
+    /// 连服务器时还要服务器开了 AI
+    private var aiOn: Bool { store.aiReady && (!store.isServerMode || store.serverAIText) }
+
     var body: some View {
         @Bindable var x = store.explore
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if !store.aiReady { AIOffCard() }
+                if !aiOn { AIOffCard() }
                 inputCard
                 generateButton
                 if !streamText.isEmpty { streamCard }
@@ -104,6 +111,8 @@ struct ExploreView: View {
                         FlowLayout(spacing: 6) { ForEach(tastes, id: \.self) { StatusBadge(text: $0, tone: Tone.soon) } }
                     }
                 }
+                // 服务器生成灵感时不按厨具筛（展开成菜谱时会写出要用的特殊厨具），连服务器时不显示这个开关
+                if !store.isServerMode {
                 Toggle(isOn: $x.onlyMyTools) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("只用我现有的厨具").font(.headline)
@@ -112,6 +121,7 @@ struct ExploreView: View {
                     }
                 }
                 .disabled(!store.cookwareConfigured)
+                }
             }
         }
     }
@@ -124,7 +134,7 @@ struct ExploreView: View {
             } else {
                 Button(action: generate) { Label(streamText.isEmpty ? "生成灵感" : "换一批", systemImage: "sparkles") }
                     .buttonStyle(PrimaryButtonStyle())
-                    .disabled(!store.aiReady || (x.idea.trimmingCharacters(in: .whitespaces).isEmpty && selected.isEmpty))
+                    .disabled(!aiOn || (x.idea.trimmingCharacters(in: .whitespaces).isEmpty && selected.isEmpty))
             }
         }
     }
@@ -154,12 +164,21 @@ struct ExploreView: View {
                                 .frame(width: 64, height: 48)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(i.title).font(.title(.headline))
-                                Text("\(i.minutes) 分钟 · " + i.tools.joined(separator: "、")).font(.caption).foregroundStyle(Tone.inkSoft)
+                                Text(ideaDetail(i)).font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(2)
                             }
                             Spacer()
-                            Button("展开") { expand(i) }
+                            if let rid = i.existingRecipe {
+                                // AI 想到的是家里已有的菜谱：直接打开
+                                Button("看菜谱") {
+                                    store.recipeSegment = .library
+                                    store.recipesPath = [.recipe(rid)]
+                                }
                                 .buttonStyle(SmallPillButtonStyle())
-                                .disabled(draftStreaming)
+                            } else {
+                                Button("展开") { expand(i) }
+                                    .buttonStyle(SmallPillButtonStyle())
+                                    .disabled(draftStreaming)
+                            }
                         }
                     }
                 }
@@ -185,6 +204,8 @@ struct ExploreView: View {
                     Button {
                         var saved = d
                         saved.source = .user
+                        // 服务器要分类：AI 没给分类时先去编辑器选
+                        if needsCategory(saved) { store.sheet = .recipeEditor(.draft(saved)); return }
                         if store.commit("保存菜谱", toast: "已存为自建菜谱", { store.saveRecipe(saved) }) {
                             store.recipeSegment = .library
                             store.recipesPath = [.recipe(saved.id)]
@@ -197,7 +218,8 @@ struct ExploreView: View {
                             .buttonStyle(SoftButtonStyle(fullWidth: true))
                         Button {
                             var saved = d; saved.source = .user
-                            store.saveRecipe(saved)
+                            if needsCategory(saved) { store.sheet = .recipeEditor(.draft(saved)); return }
+                            guard store.commit("保存菜谱", toast: nil, { store.saveRecipe(saved) }) else { return }
                             store.discardExploreDraft()
                             store.requestAddToMenu(saved.id, origin: .explore)
                         } label: { Label("存好并加入今日菜单", systemImage: "fork.knife").frame(maxWidth: .infinity) }
@@ -208,6 +230,19 @@ struct ExploreView: View {
                 }
             }
         }
+    }
+
+    private func ideaDetail(_ i: ExploreIdea) -> String {
+        var parts: [String] = []
+        if i.minutes > 0 { parts.append("\(i.minutes) 分钟") }
+        if !i.tools.isEmpty { parts.append(i.tools.joined(separator: "、")) }
+        if i.existingRecipe != nil { parts.append("家里的菜谱") }
+        if !i.missing.isEmpty { parts.append("缺 " + i.missing.prefix(3).joined(separator: "、")) }
+        return parts.joined(separator: " · ")
+    }
+
+    private func needsCategory(_ r: Recipe) -> Bool {
+        store.isServerMode && RecipeCategoryCode.code(r.category) == nil
     }
 
     // MARK: Generation：交给 store 跑，不绑这一页
@@ -271,7 +306,8 @@ enum IdeaEngine {
     static func draftText(_ r: Recipe) -> String {
         var s = "\(r.name) · \(r.minutes) 分钟\n\n食材："
         s += r.ingredients.map { "\($0.name)\($0.amount.map(fmt) ?? "")\($0.unit)" }.joined(separator: "、")
-        s += "\n厨具：" + r.tools.map(\.name).joined(separator: "、") + "\n\n"
+        if !r.tools.isEmpty { s += "\n厨具：" + r.tools.map(\.name).joined(separator: "、") }
+        s += "\n\n"
         s += r.steps.enumerated().map { "\($0.offset + 1). \($0.element.text)" }.joined(separator: "\n")
         return s
     }
