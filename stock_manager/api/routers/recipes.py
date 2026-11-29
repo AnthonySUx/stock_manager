@@ -420,7 +420,7 @@ def cook_recipe_endpoint(
     ]
     result = _cook(
         db, recipe_id, consume_dicts, notes=data.notes,
-        add_depleted_to_restock=data.add_depleted_to_restock,
+        add_depleted_to_restock=data.add_depleted_to_restock, meal_id=data.meal_id,
     )
     if result is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")

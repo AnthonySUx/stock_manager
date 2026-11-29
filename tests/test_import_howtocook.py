@@ -1598,3 +1598,42 @@ def test_recipe_nonseasoning_audit(
     assert f"seasoning_conflict: {int(error == 'seasoning_conflict')}\n" in output
     if error:
         assert f"{error}  scripts/seasonings.json  {path}: {detail}\n" in output
+
+
+def test_pruning_releases_planned_and_historical_meal_references(importer, repo, db, monkeypatch):
+    from datetime import date
+
+    from sqlalchemy import event
+
+    from stock_manager.api.models import Meal, MealEntry
+
+    url, session = db
+    recipe = Recipe(title="Rice Tip", source_type="howtocook", source_path="tips/rice.md")
+    session.add(recipe)
+    session.flush()
+    meals = [
+        Meal(date=date(2026, 11, 29), slot="dinner", status=status,
+             entries=[MealEntry(position=0, recipe_id=recipe.id)])
+        for status in ("planned", "done", "skipped")
+    ]
+    session.add_all(meals)
+    session.commit()
+
+    original = importer._get_db_session
+
+    def enforced_session(db_url):
+        imported = original(db_url)
+
+        @event.listens_for(imported.get_bind(), "connect")
+        def enable_foreign_keys(connection, record):
+            connection.execute("PRAGMA foreign_keys = ON")
+
+        return imported
+
+    monkeypatch.setattr(importer, "_get_db_session", enforced_session)
+    assert importer.import_howtocook(str(repo), url, prune_non_recipes=True)["pruned"] == 1
+    session.expire_all()
+    assert meals[0].entries == []
+    for meal in meals[1:]:
+        entry, = meal.entries
+        assert (entry.recipe_id, entry.text) == (None, "Rice Tip")

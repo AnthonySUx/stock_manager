@@ -21,7 +21,7 @@ from stock_manager.api.errors import APIError
 from stock_manager.api.members import MemberPinAttempts
 from stock_manager.api.rate_limit import AIRateLimiter
 from stock_manager.api.routers import (
-    capabilities, categories, equipment, intake, items, members, photos, recipes, restock, settings, speech,
+    capabilities, categories, equipment, intake, items, meals, members, photos, recipes, restock, settings, speech,
 )
 
 
@@ -169,6 +169,7 @@ def create_app() -> FastAPI:
 
     # Routers — all require the shared API token (issue #41); /api/health stays public.
     _auth = [Depends(require_api_token)]
+    app.include_router(meals.router, prefix="/api/meals", tags=["Meals"], dependencies=_auth)
     app.include_router(members.router, prefix="/api/members", tags=["Members"], dependencies=_auth)
     app.include_router(items.router, prefix="/api/items", tags=["Stock Items"], dependencies=_auth)
     app.include_router(restock.router, prefix="/api/restock", tags=["Restock Items"], dependencies=_auth)

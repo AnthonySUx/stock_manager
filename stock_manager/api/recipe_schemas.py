@@ -268,6 +268,7 @@ class CookRecipeRequest(BaseModel):
     """Request body for marking a recipe as cooked and consuming inventory."""
     consume_items: list[CookConsumeItem] = []
     add_depleted_to_restock: bool = False
+    meal_id: int | None = None
     notes: Optional[str] = None
 
 

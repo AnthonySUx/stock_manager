@@ -181,6 +181,10 @@ line fails, the endpoint returns `409 cook_nothing_consumed` with the outcomes i
 `params.lines`. It leaves stock and cook history unchanged. Send an empty `consume_items`
 list to record a cook without deducting any stock.
 
+Optionally send `meal_id` to link the cook to a [planned meal](family.md#meal-plans)
+that contains the recipe. The meal becomes done when all its recipe entries
+have linked cooks.
+
 #### Suggested amounts and units
 
 Each suggestion includes `allocations`, a list of `{item_id, quantity}` entries for matching
