@@ -133,6 +133,51 @@ struct RecipeTool: Identifiable, Hashable {
 struct RecipeStep: Identifiable, Hashable {
     var id = UUID()
     var text: String
+    /// 服务器给的建议计时（#150）。nil = 没问过服务器（演示、本机新建），按文字现算
+    var timers: [StepTimer]? = nil
+
+    /// 这一步可以一键开始的计时
+    var suggestedTimers: [StepTimer] { timers ?? StepTimer.parse(text) }
+
+    // 计时是从文字推出来的，不算菜谱内容：比较和哈希只看 id 和文字
+    static func == (a: RecipeStep, b: RecipeStep) -> Bool { a.id == b.id && a.text == b.text }
+    func hash(into h: inout Hasher) { h.combine(id); h.combine(text) }
+}
+
+/// 步骤里的一个时长，例如「焖 20～30分钟」→ seconds 1800、minSeconds 1200、text「20～30分钟」
+struct StepTimer: Hashable, Codable {
+    var seconds: Int
+    var minSeconds: Int?
+    var text: String
+
+    /// 一键开始用的时长：有范围时先按短的算，到点看一眼，不够再加
+    var startSeconds: Int { minSeconds ?? seconds }
+
+    /// 演示菜谱和本机新建的菜谱没有服务器的计时，用同样的规则粗略认一遍：
+    /// 「20分钟」「20～30分钟」「1小时」「1小时20分钟」「30秒」，最多三个，10 秒到 12 小时
+    static func parse(_ text: String) -> [StepTimer] {
+        let unit = #"(小时|分钟|分|秒)"#
+        let num = #"(\d+(?:\.\d+)?)"#
+        let pattern = "\(num)\\s*(?:[~～\\-－到至]\\s*\(num)\\s*)?\(unit)(?:\\s*\(num)\\s*(分钟|分|秒))?"
+        guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let ns = text as NSString
+        func g(_ m: NSTextCheckingResult, _ i: Int) -> String? {
+            let r = m.range(at: i); return r.location == NSNotFound ? nil : ns.substring(with: r)
+        }
+        func factor(_ u: String) -> Double { u == "小时" ? 3600 : (u == "秒" ? 1 : 60) }
+        var out: [StepTimer] = []
+        for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            guard let a = g(m, 1).flatMap(Double.init), let u = g(m, 3) else { continue }
+            let extra = (g(m, 4).flatMap(Double.init) ?? 0) * (g(m, 5).map(factor) ?? 0)
+            let hi = (g(m, 2).flatMap(Double.init) ?? a) * factor(u) + extra
+            let lo = g(m, 2) == nil ? nil : a * factor(u) + extra
+            let secs = Int(hi.rounded())
+            guard (10...43_200).contains(secs) else { continue }
+            out.append(StepTimer(seconds: secs, minSeconds: lo.map { Int($0.rounded()) }, text: ns.substring(with: m.range)))
+            if out.count == 3 { break }
+        }
+        return out
+    }
 }
 
 struct Recipe: Identifiable, Hashable {
@@ -301,7 +346,7 @@ enum MenuOrigin: String, Hashable {
 }
 
 /// 餐次
-enum MealSlot: String, CaseIterable, Hashable, Identifiable, Comparable {
+enum MealSlot: String, CaseIterable, Hashable, Identifiable, Comparable, Codable {
     case breakfast = "早餐", lunch = "午餐", dinner = "晚餐"
     var id: String { rawValue }
     var order: Int { switch self { case .breakfast: 0; case .lunch: 1; case .dinner: 2 } }

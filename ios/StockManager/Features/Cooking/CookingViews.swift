@@ -65,7 +65,9 @@ struct MealCookView: View {
     private var finishMessage: String {
         let s = store.cookSession(for: meal)
         let left = s.map { sess in sess.recipeIDs.filter { !sess.done.contains($0) }.count } ?? 0
-        return left > 0 ? "还有 \(left) 道没标做好，确认后也一起算做好，这一餐结束。" : "确认后这一餐结束，首页不再显示它。"
+        let timers = store.cookTimers(in: CookSession.key(meal)).count
+        let timerNote = timers > 0 ? "还在跑的 \(timers) 个计时会一起取消。" : ""
+        return (left > 0 ? "还有 \(left) 道没标做好，确认后也一起算做好，这一餐结束。" : "确认后这一餐结束，首页不再显示它。") + timerNote
     }
 
     /// 暂停：保留进度，首页「接着做」里可以回来
@@ -514,6 +516,7 @@ struct BottomBar<Content: View>: View {
 
 struct CookStepsView: View {
     @Environment(AppStore.self) private var store
+    /// 开始时的菜；有进度后以进度里的为准（做着做着可以再加一道）
     let recipes: [Recipe]
     /// 对应 store.cookSessions 里的进度；进度随翻页存下来，退出再进回到原处
     let sessionKey: String
@@ -522,71 +525,144 @@ struct CookStepsView: View {
     @State private var dish = 0
     @State private var step = 0
     @State private var loaded = false
+    @State private var showIngredients = false
+    @State private var addingDish = false
 
     private var session: CookSession? { store.cookSession(sessionKey) }
+    private var dishes: [Recipe] {
+        let fromSession = store.sessionRecipes(sessionKey)
+        return fromSession.isEmpty ? recipes : fromSession
+    }
     private func isDone(_ r: Recipe) -> Bool { session?.done.contains(r.id) == true }
 
     var body: some View {
-        let r = recipes[min(dish, recipes.count - 1)]
-        VStack(spacing: 0) {
-            if recipes.count > 1 {
-                CapsuleSegment(selection: Binding(get: { dish }, set: { dish = $0; step = 0 }),
-                               options: Array(recipes.indices)) { (isDone(recipes[$0]) ? "✓ " : "") + recipes[$0].name }
+        let dishes = dishes
+        if dishes.isEmpty {
+            ContentUnavailableView("这次做饭的菜找不到了", systemImage: "fork.knife", description: Text("可能已经被删掉了。点「完成」结束这次做饭。"))
+        } else {
+            steps(dishes)
+        }
+    }
+
+    private func steps(_ dishes: [Recipe]) -> some View {
+        let r = dishes[min(dish, dishes.count - 1)]
+        return VStack(spacing: 0) {
+            if dishes.count > 1 {
+                CapsuleSegment(selection: Binding(get: { min(dish, dishes.count - 1) }, set: { dish = $0; step = 0 }),
+                               options: Array(dishes.indices)) { (isDone(dishes[$0]) ? "✓ " : "") + dishes[$0].name }
                     .padding(.horizontal, Space.page).padding(.vertical, Space.xs)
             }
+            CookTimerBar(sessionKey: sessionKey) { t in jump(to: t) }
             // 步骤进度：和备菜「拿齐」同一种分段格，翻页时一格一格亮起来
-            SegmentBar(total: r.steps.count, filled: isDone(r) ? r.steps.count : step + 1, tone: isDone(r) ? Tone.fresh : Tone.accent, height: 5, spacing: 4)
+            SegmentBar(total: max(r.steps.count, 1), filled: isDone(r) ? r.steps.count : min(step + 1, r.steps.count), tone: isDone(r) ? Tone.fresh : Tone.accent, height: 5, spacing: 4)
                 .id("bar\(r.id)")
                 .padding(.horizontal, Space.page).padding(.top, Space.s)
-            TabView(selection: $step) {
-                ForEach(Array(r.steps.enumerated()), id: \.element.id) { idx, s in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 18) {
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text(String(format: "%02d", idx + 1)).font(.data(.largeTitle, weight: .heavy)).foregroundStyle(Tone.accent)
-                                Text("/ \(r.steps.count)").font(.data(.headline)).foregroundStyle(Tone.inkFaint)
-                                Spacer()
-                                if isDone(r) { StatusBadge(text: "这道做好了", tone: Tone.fresh, symbol: "checkmark") }
-                            }
-                            Text(s.text).font(.system(.title, weight: .medium)).foregroundStyle(Tone.ink)
-                                .lineSpacing(6)
-                                .fixedSize(horizontal: false, vertical: true)
-                            // 接下来做什么：弱化预告，让人心里有数
-                            if idx + 1 < r.steps.count {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Rectangle().fill(Tone.hairline).frame(width: 40, height: 1.5)
-                                    Text("接下来").eyebrow(Tone.inkFaint)
-                                    Text(r.steps[idx + 1].text).font(.body).foregroundStyle(Tone.inkFaint)
-                                        .lineLimit(3)
-                                }
-                                .padding(.top, Space.l)
-                            }
-                        }
-                        .padding(24)
-                        .frame(maxWidth: 640, alignment: .leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .tag(idx)
+            toolsRow(r)
+            if r.steps.isEmpty {
+                VStack(spacing: Space.s) {
+                    Spacer()
+                    ProgressView()
+                    Text("正在取这道菜的步骤…").font(.subheadline).foregroundStyle(Tone.inkSoft)
+                    Spacer()
                 }
+                .frame(maxWidth: .infinity)
+            } else {
+                TabView(selection: $step) {
+                    ForEach(Array(r.steps.enumerated()), id: \.element.id) { idx, s in
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 18) {
+                                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                    Text(String(format: "%02d", idx + 1)).font(.data(.largeTitle, weight: .heavy)).foregroundStyle(Tone.accent)
+                                    Text("/ \(r.steps.count)").font(.data(.headline)).foregroundStyle(Tone.inkFaint)
+                                    Spacer()
+                                    if isDone(r) { StatusBadge(text: "这道做好了", tone: Tone.fresh, symbol: "checkmark") }
+                                }
+                                Text(s.text).font(.system(.title, weight: .medium)).foregroundStyle(Tone.ink)
+                                    .lineSpacing(6)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                StepTimerButtons(sessionKey: sessionKey, recipe: r, stepIndex: idx)
+                                // 接下来做什么：弱化预告，让人心里有数
+                                if idx + 1 < r.steps.count {
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Rectangle().fill(Tone.hairline).frame(width: 40, height: 1.5)
+                                        Text("接下来").eyebrow(Tone.inkFaint)
+                                        Text(r.steps[idx + 1].text).font(.body).foregroundStyle(Tone.inkFaint)
+                                            .lineLimit(3)
+                                    }
+                                    .padding(.top, Space.l)
+                                }
+                            }
+                            .padding(24)
+                            .frame(maxWidth: 640, alignment: .leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .tag(idx)
+                    }
+                }
+                .id(r.id)
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .transition(.opacity)
             }
-            .id(r.id)
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .transition(.opacity)
-            bottomBar(r)
+            bottomBar(r, dishes: dishes)
         }
         .background(Tone.paper)
-        .navigationTitle(recipes.count > 1 ? "开始做" : r.name)
+        .navigationTitle(dishes.count > 1 ? "开始做" : r.name)
         .onAppear {
+            // 做饭时屏幕不灭
+            UIApplication.shared.isIdleTimerDisabled = true
             guard !loaded else { return }
             loaded = true
-            if let s = session { dish = min(s.dish, recipes.count - 1); step = s.step }
+            if let s = session { dish = min(s.dish, dishes.count - 1); step = s.step }
+        }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        // 重开 App 接回来的进度：菜谱详情可能还没取，先补齐步骤
+        .task(id: dishes.map(\.id)) {
+            for d in dishes where d.steps.isEmpty { await store.loadRecipeDetail(d.id) }
         }
         .onChange(of: dish) { _, d in store.saveCookProgress(sessionKey, dish: d, step: step) }
         .onChange(of: step) { _, st in store.saveCookProgress(sessionKey, dish: dish, step: st) }
+        .sheet(isPresented: $showIngredients) { CookIngredientsSheet(sessionKey: sessionKey, recipe: r) }
+        .sheet(isPresented: $addingDish) {
+            AddDishToCookSheet(sessionKey: sessionKey) { id in
+                if let i = store.sessionRecipes(sessionKey).firstIndex(where: { $0.id == id }) {
+                    withAnimation(Motion.smooth) { dish = i; step = 0 }
+                }
+            }
+        }
+    }
+
+    /// 食材清单 + 加一道菜
+    private func toolsRow(_ r: Recipe) -> some View {
+        let checked = session?.checkedIngredients[r.id]?.count ?? 0
+        return HStack(spacing: Space.xs) {
+            if !r.ingredients.isEmpty {
+                Button { showIngredients = true } label: {
+                    Label("食材 \(checked)/\(r.ingredients.count)", systemImage: "checklist")
+                }
+                .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
+            }
+            Spacer()
+            if session != nil {
+                Button { addingDish = true } label: { Label("加一道菜", systemImage: "plus") }
+                    .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
+            }
+        }
+        .padding(.horizontal, Space.page).padding(.top, Space.s)
+    }
+
+    /// 点计时条：回到那道菜的那一步
+    private func jump(to t: CookTimer) {
+        guard let i = dishes.firstIndex(where: { $0.id == t.recipeID }) else { return }
+        withAnimation(Motion.smooth) {
+            if dish != i { dish = i }
+            step = t.step
+        }
+        // 换菜时分段控件会把步骤归零：下一轮再设一次
+        DispatchQueue.main.async { step = t.step }
     }
 
     @ViewBuilder
-    private func bottomBar(_ r: Recipe) -> some View {
+    private func bottomBar(_ r: Recipe, dishes: [Recipe]) -> some View {
         let allDone = session?.allDone ?? false
         VStack(spacing: Space.xs) {
             HStack(spacing: 12) {
@@ -595,15 +671,16 @@ struct CookStepsView: View {
                 }
                 if allDone {
                     // 全部做好：唯一的主动作就是收尾
-                    Button { finish() } label: { Label(recipes.count > 1 ? "完成这顿饭" : "完成", systemImage: "checkmark.circle.fill") }
+                    Button { finish() } label: { Label(dishes.count > 1 ? "完成这顿饭" : "完成", systemImage: "checkmark.circle.fill") }
                         .buttonStyle(PrimaryButtonStyle())
                 } else if step < r.steps.count - 1 && !isDone(r) {
                     Button("下一步") { withAnimation(Motion.smooth) { step += 1 } }.buttonStyle(PrimaryButtonStyle())
                 } else if !isDone(r) {
                     Button { markDone(r) } label: { Label("这道做好了", systemImage: "checkmark") }
                         .buttonStyle(PrimaryButtonStyle())
-                } else if let next = nextUndone() {
-                    Button("做下一道：\(recipes[next].name)") { withAnimation(Motion.smooth) { dish = next; step = 0 } }
+                        .disabled(r.steps.isEmpty)
+                } else if let next = nextUndone(dishes) {
+                    Button("做下一道：\(dishes[next].name)") { withAnimation(Motion.smooth) { dish = next; step = 0 } }
                         .buttonStyle(PrimaryButtonStyle())
                 }
             }
@@ -611,15 +688,17 @@ struct CookStepsView: View {
         .padding(16)
     }
 
-    private func nextUndone() -> Int? {
-        let order = Array(recipes.indices[(dish + 1)...]) + Array(recipes.indices[..<dish])
-        return order.first { !isDone(recipes[$0]) }
+    private func nextUndone(_ dishes: [Recipe]) -> Int? {
+        let cur = min(dish, dishes.count - 1)
+        let order = Array(dishes.indices[(cur + 1)...]) + Array(dishes.indices[..<cur])
+        return order.first { !isDone(dishes[$0]) }
     }
 
     private func markDone(_ r: Recipe) {
-        store.commit("这道做好了", toast: recipes.count > 1 ? "「\(r.name)」做好了" : nil) { store.markDishDone(sessionKey, recipeID: r.id) }
+        let dishes = dishes
+        store.commit("这道做好了", toast: dishes.count > 1 ? "「\(r.name)」做好了" : nil) { store.markDishDone(sessionKey, recipeID: r.id) }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        if let next = nextUndone() {
+        if let next = nextUndone(dishes) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { withAnimation(Motion.smooth) { dish = next; step = 0 } }
         }
     }

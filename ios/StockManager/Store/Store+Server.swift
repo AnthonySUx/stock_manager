@@ -75,6 +75,7 @@ extension AppStore {
         syncChain?.cancel(); syncChain = nil
         members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
         menu = []; activities = []; cookHistory = [:]; cookSessions = []
+        clearCookState()
         logout()
     }
 
@@ -156,6 +157,7 @@ extension AppStore {
 
         // 只有首次连接才让各页重新走一遍加载；后台刷新时页面保持原样，数据原地更新
         if firstLoad { loadedKeys.removeAll() }
+        if firstLoad { restoreCookState() }
         lastSync = .now
     }
 

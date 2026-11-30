@@ -14,6 +14,7 @@ struct CookFlowView: View {
     @State private var missing: [PrepLine] = []
     @State private var addMissing: Set<String> = []
     @State private var built = false
+    @State private var confirmFinish = false
 
     var body: some View {
         NavigationStack {
@@ -21,7 +22,7 @@ struct CookFlowView: View {
                 if let r = store.recipe(recipeID) {
                     switch stage {
                     case .preview: preview(r)
-                    case .cooking: CookStepsView(recipes: [r], sessionKey: CookSession.key(recipeID)) { finish(r) }
+                    case .cooking: CookStepsView(recipes: [r], sessionKey: CookSession.key(recipeID)) { requestFinish(r) }
                     }
                 }
             }
@@ -34,7 +35,7 @@ struct CookFlowView: View {
                         }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("完成") { if let r = store.recipe(recipeID) { finish(r) } }.fontWeight(.semibold)
+                        Button("完成") { if let r = store.recipe(recipeID) { requestFinish(r) } }.fontWeight(.semibold)
                     }
                 } else {
                     ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
@@ -43,6 +44,17 @@ struct CookFlowView: View {
         }
         .interactiveDismissDisabled(stage == .cooking)
         .onAppear(perform: build)
+        .confirmationDialog("还有计时在跑", isPresented: $confirmFinish, titleVisibility: .visible) {
+            Button("完成，取消计时") { if let r = store.recipe(recipeID) { finish(r) } }
+            Button("还没，接着做", role: .cancel) {}
+        } message: {
+            Text("完成后这次做饭结束，\(store.cookTimers(in: CookSession.key(recipeID)).count) 个计时会一起取消。")
+        }
+    }
+
+    /// 有计时在跑时先问一句
+    private func requestFinish(_ r: Recipe) {
+        if store.cookTimers(in: CookSession.key(recipeID)).contains(where: { !$0.finished }) { confirmFinish = true } else { finish(r) }
     }
 
     /// 明确收尾：这道菜做完，入口消失

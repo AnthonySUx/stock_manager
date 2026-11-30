@@ -19,6 +19,7 @@ struct StockManagerApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         store.flushPendingNotice()
+                        store.checkCookTimers()
                         // 回到前台：距上次同步超过一分钟就刷新一次服务器数据
                         if store.isServerMode, (store.lastSync.map { Date().timeIntervalSince($0) > 60 } ?? true) {
                             Task { await store.refreshFromServer() }
@@ -51,6 +52,16 @@ struct RootView: View {
         }
         .animation(Motion.smooth, value: store.phase)
         .task { await store.restoreServerIfSaved() }
+        // 做饭计时：App 在前台时每秒查一次，到点就提醒；点通知回到那次做饭
+        .task(id: store.cookTimers.contains(where: \.isRunning)) {
+            AppStore.systemTimerNotifier.onOpen = { [store] key in
+                if store.sheet == nil, let s = store.cookSession(key) { store.resumeCook(s) }
+            }
+            while store.cookTimers.contains(where: \.isRunning), !Task.isCancelled {
+                store.checkCookTimers()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
         .overlay(alignment: .bottom) { ToastOverlay().animation(Motion.snappy, value: store.toast?.id) }
         .overlay(alignment: .top) { BannerOverlay().animation(Motion.snappy, value: store.banner?.id) }
     }
