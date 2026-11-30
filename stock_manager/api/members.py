@@ -20,6 +20,7 @@ from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.models import HouseholdMember, Space
 
+MEMBER_NAME_MAX_LENGTH = 30
 _PIN_ITERATIONS = 200_000
 _PIN_WINDOW_SECONDS = 300
 _PIN_ATTEMPTS = 5
@@ -33,10 +34,14 @@ def legacy_members():
     return select(HouseholdMember).where(HouseholdMember.space_id == legacy_space_id().scalar_subquery())
 
 
+def member_name_key(name: str) -> str:
+    return normalize("NFKC", name).casefold()
+
+
 def check_member_name(members, name: str, member_id: int | None = None) -> None:
-    key = normalize("NFKC", name).casefold()
+    key = member_name_key(name)
     if any(
-        member.id != member_id and not member.archived and normalize("NFKC", member.name).casefold() == key
+        member.id != member_id and not member.archived and member_name_key(member.name) == key
         for member in members
     ):
         raise APIError(422, "member_name_taken", "Member name is already in use")

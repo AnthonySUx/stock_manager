@@ -126,10 +126,13 @@ Use your session token for these endpoints.
 - Any shared-space member can create an invitation with
   `POST /api/spaces/{space_id}/invites`. Copy the eight-character `code` to
   share it. The recipient uses `POST /api/spaces/join` with that code. An
-  invitation expires after seven days or after one successful join.
+  invitation expires after seven days or after one successful join. If the
+  display name is taken in that space, joining adds a suffix such as （2）.
 - Leave a shared space with `POST /api/spaces/{space_id}/leave`. The removal
   right passes to the remaining member with the earliest join time, with
-  member ID breaking ties. A space is deleted when its last member leaves.
+  member ID breaking ties. An ordinary shared space is deleted when its last
+  member leaves. The legacy space and its data are preserved. When its last
+  linked member leaves, the next member to claim a profile gets the removal right.
 - The removal-right holder can remove another member with
   `DELETE /api/spaces/{space_id}/members/{member_id}` and their current
   `auth_key`. The removed member's profile remains archived for history.

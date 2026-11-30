@@ -3,6 +3,7 @@
 import hmac
 import secrets
 from datetime import timedelta
+from itertools import count
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
@@ -10,7 +11,7 @@ from sqlalchemy.orm import Session
 from stock_manager.api import activity
 from stock_manager.api.auth import auth_secret
 from stock_manager.api.errors import APIError
-from stock_manager.api.members import check_member_name
+from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH, member_name_key
 from stock_manager.api.models import Account, HouseholdMember, Space, SpaceInvite, utcnow
 
 DEFAULT_MEMBER_COLOR = "#007AFF"
@@ -56,12 +57,23 @@ def member_space(db: Session, space_id: int, account_id: int) -> tuple[Space, Ho
     return space, member
 
 
+def _available_member_name(members: list[HouseholdMember], preferred: str) -> str:
+    used = {member_name_key(member.name) for member in members if not member.archived}
+    if member_name_key(preferred) not in used:
+        return preferred
+
+    for number in count(2):
+        suffix = f"（{number}）"
+        name = preferred[:MEMBER_NAME_MAX_LENGTH - len(suffix)] + suffix
+        if member_name_key(name) not in used:
+            return name
+
+
 def _add_member(db: Session, space: Space, account: Account) -> HouseholdMember:
     members = list(db.scalars(select(HouseholdMember).where(HouseholdMember.space_id == space.id).with_for_update()))
-    check_member_name(members, account.display_name)
     member = HouseholdMember(
         space_id=space.id, account_id=account.id, joined_at=utcnow(),
-        name=account.display_name, color=DEFAULT_MEMBER_COLOR,
+        name=_available_member_name(members, account.display_name), color=DEFAULT_MEMBER_COLOR,
         position=max((row.position for row in members), default=-1) + 1,
     )
     db.add(member)
@@ -163,7 +175,10 @@ def leave(db: Session, space: Space, member: HouseholdMember) -> None:
         HouseholdMember.joined_at, HouseholdMember.id,
     ).limit(1).with_for_update())
     if successor is None:
-        delete_space(db, space)
+        if space.legacy:
+            space.remover_account_id = None
+        else:
+            delete_space(db, space)
     elif space.remover_account_id == account_id:
         space.remover_account_id = successor.account_id
 

@@ -12,14 +12,14 @@ from stock_manager.api import activity
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import (
-    ActivityActor, check_member_name, get_active_member, hash_pin, legacy_members, legacy_space_id,
+    MEMBER_NAME_MAX_LENGTH, ActivityActor, check_member_name, get_active_member, hash_pin, legacy_members, legacy_space_id,
 )
 from stock_manager.api.models import HouseholdMember, utcnow
 
 router = APIRouter()
 _profile_lock = Lock()
 
-MemberName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]
+MemberName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MEMBER_NAME_MAX_LENGTH)]
 MemberColor = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
 Pin = Annotated[str, StringConstraints(pattern=r"^[0-9]{4}$")]
 DBSession = Annotated[Session, Depends(get_session)]

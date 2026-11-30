@@ -6,7 +6,10 @@ import pytest
 from sqlalchemy import select
 
 from stock_manager.api import space_services
+from stock_manager.api.category_services import get_category_by_slug
+from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH
 from stock_manager.api.models import ActivityLog, HouseholdMember, Space, SpaceInvite, utcnow
+from tests.helpers import make_item_create_payload
 from tests.test_accounts import bearer, credentials, register
 
 
@@ -85,8 +88,10 @@ def test_invitation_join_expiry_and_nonmember_denial(client, db_session, people,
     duplicate = _join(client, profiles["First"], spare)
     assert duplicate.status_code == 409 and duplicate.json()["code"] == "already_member"
     assert client.patch("/api/account", headers=outsider, json={"display_name": "Ｆｉｒｓｔ"}).status_code == 200
-    collision = _join(client, outsider, spare)
-    assert collision.status_code == 422 and collision.json()["code"] == "member_name_taken"
+    collision = _join(client, outsider, _invite(client, owner, space_id))
+    assert collision.status_code == 200
+    names = db_session.scalars(space_services.active_members(space_id).execution_options(space_bypass=True)).all()
+    assert "Ｆｉｒｓｔ（2）" in {row.name for row in names}
     assert _create(client, outsider) != space_id
 
     now = utcnow() + timedelta(days=7, seconds=1)
@@ -135,3 +140,63 @@ def test_shared_space_transfers_removal_right_and_deletes_last_membership(client
     assert not list(db_session.scalars(select(SpaceInvite).where(SpaceInvite.space_id == space_id)))
     assert db_session.scalar(select(ActivityLog).where(ActivityLog.action == "space.remove")).entity_id == str(space_id)
     assert not client.get("/api/activity", params={"entity_type": "space"}).json()["items"]
+
+
+@pytest.mark.parametrize("display_name", ["妈妈", "名" * MEMBER_NAME_MAX_LENGTH])
+def test_join_suffix_is_unique_and_fits_member_name_limit(client, db_session, display_name):
+    keys = credentials()
+    owner = bearer(register(client, "owner@example.test", display_name=display_name, **keys).json()["token"])
+    space_id = _create(client, owner)
+    for index in range(2):
+        guest = bearer(register(
+            client, f"guest{index}@example.test", display_name=display_name, **keys,
+        ).json()["token"])
+        assert _join(client, guest, _invite(client, owner, space_id)).status_code == 200
+
+    members = list(db_session.scalars(
+        space_services.active_members(space_id).order_by(HouseholdMember.position)
+        .execution_options(space_bypass=True),
+    ))
+    assert [member.name for member in members] == [
+        display_name,
+        display_name[:MEMBER_NAME_MAX_LENGTH - len("（2）")] + "（2）",
+        display_name[:MEMBER_NAME_MAX_LENGTH - len("（3）")] + "（3）",
+    ]
+    assert all(len(member.name) <= MEMBER_NAME_MAX_LENGTH for member in members)
+
+
+@pytest.mark.parametrize("delete_account", [False, True])
+def test_last_linked_legacy_member_does_not_delete_space(client, db_session, delete_account):
+    keys = credentials()
+    owner = bearer(register(client, **keys).json()["token"])
+    owner_id = client.get("/api/account", headers=owner).json()["id"]
+    legacy = db_session.scalar(select(Space).where(Space.legacy.is_(True)))
+    space_id = legacy.id
+    member_ids = []
+    for name in ("Linked profile", "Unclaimed profile"):
+        member = client.post("/api/members", json={"name": name, "color": "#007AFF"})
+        assert member.status_code == 201
+        member_ids.append(member.json()["id"])
+    linked = db_session.get(HouseholdMember, member_ids[0])
+    linked.account_id = owner_id
+    linked.joined_at = utcnow()
+    legacy.remover_account_id = owner_id
+    db_session.commit()
+
+    old_headers = {"X-Member-Id": str(member_ids[1])}
+    category = get_category_by_slug(db_session, "vegetables")
+    data = make_item_create_payload(name="Preserved legacy stock", category_id=category.id)
+    item = client.post("/api/items", headers=old_headers, json=data)
+    assert item.status_code == 201
+    item_id = item.json()["id"]
+
+    if delete_account:
+        result = client.request("DELETE", "/api/account", headers=owner, json={"auth_key": keys["auth_key"]})
+    else:
+        result = client.post(f"/api/spaces/{space_id}/leave", headers=owner)
+    assert result.status_code == 204
+    assert db_session.get(Space, space_id).remover_account_id is None
+    assert db_session.get(HouseholdMember, member_ids[0]).archived
+    assert [member["id"] for member in client.get("/api/members", headers=old_headers).json()] == [member_ids[1]]
+    stock = client.get(f"/api/items/{item_id}", headers=old_headers)
+    assert stock.status_code == 200 and stock.json()["name"] == "Preserved legacy stock"
