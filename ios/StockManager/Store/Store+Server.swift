@@ -28,11 +28,13 @@ extension AppStore {
     func connectServer(_ client: APIClient) async throws {
         server = client
         DishPhotos.bundledPhotosEnabled = false
+        RemotePhotos.client = client
         do {
             try await reloadFromServer(client, firstLoad: true)
         } catch {
             server = nil
             DishPhotos.bundledPhotosEnabled = true
+            RemotePhotos.client = nil
             throw error
         }
         account = Account(email: client.baseURL.host ?? "家里的服务器")
@@ -66,6 +68,7 @@ extension AppStore {
         server = nil
         serverAI = nil
         DishPhotos.bundledPhotosEnabled = true
+        RemotePhotos.client = nil
         lastSync = nil
         recipeDetailsLoaded = []
         createdIDs = [:]
@@ -134,6 +137,8 @@ extension AppStore {
             let id = RemoteID.uuid(.recipe, s.id)
             if recipeDetailsLoaded.contains(id), var kept = previous[id] {
                 kept.favorite = s.isFavorite
+                kept.serverCover = RemoteMapper.cover(s.coverMode, s.cover)?.imageUrl
+                kept.serverCoverThumb = RemoteMapper.cover(s.coverMode, s.cover)?.thumbUrl
                 return kept
             }
             return mapper.recipe(summary: s)

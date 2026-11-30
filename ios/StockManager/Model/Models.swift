@@ -155,6 +155,37 @@ struct Recipe: Identifiable, Hashable {
     var fromAIDraft = false
     /// 用户拍的封面照片：本地文件的相对路径（PhotoStore），不上传
     var photoFile: String?
+    /// 连服务器时服务器上的封面：取图路径（"/api/photos/{id}/image"），要带令牌
+    var serverCover: String?
+    var serverCoverThumb: String?
+    /// 从服务器 AI 草稿来的：原样保存时要把草稿原文和 hash 一起送回去
+    var aiDraft: AIDraftOrigin?
+
+    /// 会写到服务器的内容（不含收藏、封面、来源记录），用来判断「改没改」
+    var content: RecipeContent {
+        RecipeContent(name: name, category: category, minutes: minutes, servings: servings, difficulty: difficulty,
+                      ingredients: ingredients, tools: tools, steps: steps, note: note)
+    }
+}
+
+struct RecipeContent: Hashable {
+    let name: String
+    let category: String
+    let minutes: Int
+    let servings: Int
+    let difficulty: String
+    let ingredients: [RecipeIngredient]
+    let tools: [RecipeTool]
+    let steps: [RecipeStep]
+    let note: String
+}
+
+/// AI 草稿的原样内容：人没改过就照原文保存，后端才认得出是 AI 草稿
+struct AIDraftOrigin: Hashable {
+    let hash: String
+    let write: API.RecipeWrite
+    /// 刚从草稿转出来时的内容（分类除外——草稿的分类可能要人选）
+    let content: RecipeContent
 }
 
 // MARK: - Cookware
