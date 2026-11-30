@@ -52,7 +52,7 @@
         }
       }
     },
-    " · 好了%1$lld/%2$lld道": {
+    " · 好了%lld/%lld道": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -72,7 +72,7 @@
         }
       }
     },
-    "%1$@ %2$lld 人%3$@": {
+    "%@ %lld 人%@": {
       "localizations": {
         "en": {
           "variations": {
@@ -94,7 +94,7 @@
         }
       }
     },
-    "%1$@ %2$lld 项": {
+    "%@ %lld 项": {
       "localizations": {
         "en": {
           "variations": {
@@ -116,7 +116,7 @@
         }
       }
     },
-    "%1$@ · %2$lld 人": {
+    "%@ · %lld 人": {
       "localizations": {
         "en": {
           "variations": {
@@ -138,7 +138,7 @@
         }
       }
     },
-    "%1$@ · %2$lld 分钟\n\n食材：": {
+    "%@ · %lld 分钟\n\n食材：": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -148,7 +148,7 @@
         }
       }
     },
-    "%1$@ · %2$lld 道菜": {
+    "%@ · %lld 道菜": {
       "localizations": {
         "en": {
           "variations": {
@@ -170,262 +170,6 @@
         }
       }
     },
-    "%1$@ · 食材 %2$lld/%3$lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · Ingredients %2$lld/%3$lld"
-          }
-        }
-      }
-    },
-    "%1$@ 字段类型不符：%2$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ has a field of the wrong type: %2$@"
-          }
-        }
-      }
-    },
-    "%1$@ 提议 · %2$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suggested by %1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%1$@ 第%2$lld步": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ step %2$lld"
-          }
-        }
-      }
-    },
-    "%1$@ 缺少字段 %2$@（%3$@）": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ is missing field %2$@ (%3$@)"
-          }
-        }
-      }
-    },
-    "%1$@%2$@/天": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%2$@/day"
-          }
-        }
-      }
-    },
-    "%1$@去买；错过要等到 %2$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shop %1$@; after that, not until %2$@"
-          }
-        }
-      }
-    },
-    "%1$@导出-%2$@.txt": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ export-%2$@.txt"
-          }
-        }
-      }
-    },
-    "%1$@（先计 %2$@）": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ (timing %2$@ first)"
-          }
-        }
-      }
-    },
-    "%1$@，%2$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, %2$@"
-          }
-        }
-      }
-    },
-    "%1$@，%2$@%3$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, %2$@%3$@"
-          }
-        }
-      }
-    },
-    "%1$@，%2$lld 道": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@, %2$lld dish"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@, %2$lld dishes"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%1$@，和库存单位「%2$@」对不上": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@; the stock unit “%2$@” doesn't match"
-          }
-        }
-      }
-    },
-    "%1$@，约合 %2$@%3$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, about %2$@%3$@"
-          }
-        }
-      }
-    },
-    "%1$@，过期 %2$lld 天": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@, expired %2$lld day ago"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$@, expired %2$lld days ago"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%1$@：%2$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@: %2$@"
-          }
-        }
-      }
-    },
-    "%1$@：%2$@，%3$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@: %2$@, %3$@"
-          }
-        }
-      }
-    },
-    "%1$@：%2$@，点按输入": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@: %2$@, tap to enter"
-          }
-        }
-      }
-    },
-    "%1$lld 件 · 过期 %2$lld · 快过期 %3$lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld items · %2$lld expired · %3$lld expiring"
-          }
-        }
-      }
-    },
-    "%1$lld 道 · 收藏 %2$lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld recipes · %2$lld favorites"
-          }
-        }
-      }
-    },
-    "%1$lld 项 · %2$@": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$lld item · %2$@"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%1$lld items · %2$@"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%1$lld/%2$lld 道已加载": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld/%2$lld recipes loaded"
-          }
-        }
-      }
-    },
     "%@ · 数据导出": {
       "localizations": {
         "en": {
@@ -436,12 +180,32 @@
         }
       }
     },
+    "%@ · 食材 %lld/%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Ingredients %2$lld/%3$lld"
+          }
+        }
+      }
+    },
     "%@ 加的": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Added by %@"
+          }
+        }
+      }
+    },
+    "%@ 字段类型不符：%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has a field of the wrong type: %2$@"
           }
         }
       }
@@ -496,6 +260,16 @@
         }
       }
     },
+    "%@ 提议 · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested by %1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%@ 改保质期": {
       "localizations": {
         "en": {
@@ -532,6 +306,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Default shelf life for %@"
+          }
+        }
+      }
+    },
+    "%@ 第%lld步": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ step %2$lld"
+          }
+        }
+      }
+    },
+    "%@ 缺少字段 %@（%@）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is missing field %2$@ (%3$@)"
+          }
+        }
+      }
+    },
+    "%@%@/天": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@%2$@/day"
           }
         }
       }
@@ -586,6 +390,26 @@
         }
       }
     },
+    "%@去买；错过要等到 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shop %1$@; after that, not until %2$@"
+          }
+        }
+      }
+    },
+    "%@导出-%@.txt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ export-%2$@.txt"
+          }
+        }
+      }
+    },
     "%@开封": {
       "localizations": {
         "en": {
@@ -636,6 +460,16 @@
         }
       }
     },
+    "%@（先计 %@）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (timing %2$@ first)"
+          }
+        }
+      }
+    },
     "%@（我的版本）": {
       "localizations": {
         "en": {
@@ -656,6 +490,48 @@
         }
       }
     },
+    "%@，%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@，%@%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@%3$@"
+          }
+        }
+      }
+    },
+    "%@，%lld 道": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@, %2$lld dish"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@, %2$lld dishes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%@，不够，先用掉全部": {
       "localizations": {
         "en": {
@@ -666,12 +542,84 @@
         }
       }
     },
+    "%@，和库存单位「%@」对不上": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@; the stock unit “%2$@” doesn't match"
+          }
+        }
+      }
+    },
     "%@，已经有了": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@, already have it"
+          }
+        }
+      }
+    },
+    "%@，约合 %@%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, about %2$@%3$@"
+          }
+        }
+      }
+    },
+    "%@，过期 %lld 天": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@, expired %2$lld day ago"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$@, expired %2$lld days ago"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@：%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@：%@，%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "%@：%@，点按输入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@, tap to enter"
           }
         }
       }
@@ -790,6 +738,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld 件 · 过期 %lld · 快过期 %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld items · %2$lld expired · %3$lld expiring"
           }
         }
       }
@@ -1010,6 +968,16 @@
         }
       }
     },
+    "%lld 道 · 收藏 %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld recipes · %2$lld favorites"
+          }
+        }
+      }
+    },
     "%lld 道菜谱没有分类": {
       "localizations": {
         "en": {
@@ -1050,6 +1018,38 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld 项 · %@": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld item · %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld items · %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld/%lld 道已加载": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld recipes loaded"
           }
         }
       }
@@ -1484,7 +1484,7 @@
         }
       }
     },
-    "AI：文字%1$@ · 识图%2$@ · 语音%3$@": {
+    "AI：文字%@ · 识图%@ · 语音%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1536,7 +1536,7 @@
         }
       }
     },
-    "· 做好 %1$lld/%2$lld 道": {
+    "· 做好 %lld/%lld 道": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1552,48 +1552,6 @@
           "stringUnit": {
             "state": "translated",
             "value": ", "
-          }
-        }
-      }
-    },
-    "「%1$@」是%2$@加的，要拿下请在今日菜单里驳回": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ added “%1$@”. To take it off, reject it in today's menu"
-          }
-        }
-      }
-    },
-    "「%1$@」没写进服务器：%2$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%1$@” wasn't saved to the server: %2$@"
-          }
-        }
-      }
-    },
-    "「%1$@」里还有 %2$lld 件": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "“%1$@” still has %2$lld item"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "“%1$@” still has %2$lld items"
-                }
-              }
-            }
           }
         }
       }
@@ -1648,6 +1606,16 @@
         }
       }
     },
+    "「%@」是%@加的，要拿下请在今日菜单里驳回": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ added “%1$@”. To take it off, reject it in today's menu"
+          }
+        }
+      }
+    },
     "「%@」是基础锅具，服务器默认每家都有，不用添加。服务器只记录烤箱、空气炸锅、蒸锅这类特殊厨具": {
       "localizations": {
         "en": {
@@ -1674,6 +1642,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” is an imported recipe and can't be edited directly. Use “Fork my version” and edit that"
+          }
+        }
+      }
+    },
+    "「%@」没写进服务器：%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” wasn't saved to the server: %2$@"
           }
         }
       }
@@ -1768,6 +1746,28 @@
         }
       }
     },
+    "「%@」里还有 %lld 件": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "“%1$@” still has %2$lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "“%1$@” still has %2$lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "「删除全部数据」会清空家庭数据，需要二次确认。": {
       "localizations": {
         "en": {
@@ -1852,7 +1852,7 @@
         }
       }
     },
-    "一半 %1$@%2$@": {
+    "一半 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1862,7 +1862,7 @@
         }
       }
     },
-    "一小份 %1$@%2$@": {
+    "一小份 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2047,7 +2047,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Less than 1 day"
+            "value": "less than 1 day"
           }
         }
       }
@@ -2302,7 +2302,7 @@
         }
       }
     },
-    "买到了部分 %1$@（%2$@%3$@）": {
+    "买到了部分 %@（%@%@）": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2462,7 +2462,7 @@
         }
       }
     },
-    "以 %1$@ 的身份使用%2$@": {
+    "以 %@ 的身份使用%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2772,22 +2772,22 @@
         }
       }
     },
-    "做「%1$@」：%2$@ 没扣成功": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cooking “%1$@”: %2$@ not deducted"
-          }
-        }
-      }
-    },
     "做「%@」扣库存": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Deduct stock for “%@”"
+          }
+        }
+      }
+    },
+    "做「%@」：%@ 没扣成功": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cooking “%1$@”: %2$@ not deducted"
           }
         }
       }
@@ -3864,7 +3864,17 @@
         }
       }
     },
-    "加了「%1$@」，已扣减 %2$lld 项家庭库存": {
+    "加了「%@」": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added “%@”"
+          }
+        }
+      }
+    },
+    "加了「%@」，已扣减 %lld 项家庭库存": {
       "localizations": {
         "en": {
           "variations": {
@@ -3882,16 +3892,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "加了「%@」": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Added “%@”"
           }
         }
       }
@@ -4388,7 +4388,7 @@
         }
       }
     },
-    "只有%1$@ · %2$@": {
+    "只有%@ · %@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4398,7 +4398,7 @@
         }
       }
     },
-    "只用 %1$@%2$@": {
+    "只用 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4763,7 +4763,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back to the member screen"
+            "value": "Pick again"
           }
         }
       }
@@ -4778,7 +4778,7 @@
         }
       }
     },
-    "在%1$@里加了「%2$@」，扣减 %3$lld 项家庭库存": {
+    "在%@里加了「%@」，扣减 %lld 项家庭库存": {
       "localizations": {
         "en": {
           "variations": {
@@ -5027,7 +5027,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Appearance & colors"
+            "value": "Appearance"
           }
         }
       }
@@ -5424,7 +5424,7 @@
         }
       }
     },
-    "家里 %1$@%2$@": {
+    "家里 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5656,7 +5656,7 @@
         }
       }
     },
-    "将删除：%1$lld 件库存、%2$lld 条购物项、%3$lld 道自建菜谱、%4$lld 件厨具和今日菜单。建议先导出备份。": {
+    "将删除：%lld 件库存、%lld 条购物项、%lld 道自建菜谱、%lld 件厨具和今日菜单。建议先导出备份。": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5726,7 +5726,7 @@
         }
       }
     },
-    "差 %1$@%2$@": {
+    "差 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5756,7 +5756,7 @@
         }
       }
     },
-    "已买 %1$lld 项，共 %2$lld 项": {
+    "已买 %lld 项，共 %lld 项": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5848,7 +5848,7 @@
         }
       }
     },
-    "已入库%1$@%2$@": {
+    "已入库%@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5918,28 +5918,6 @@
         }
       }
     },
-    "已删除，%1$lld 件物品移到了「%2$@」": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Deleted; %1$lld item moved to “%2$@”"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Deleted; %1$lld items moved to “%2$@”"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "已删除，%lld 件物品的位置已清空": {
       "localizations": {
         "en": {
@@ -5955,6 +5933,28 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Deleted; %lld items no longer have a location"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "已删除，%lld 件物品移到了「%@」": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deleted; %1$lld item moved to “%2$@”"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deleted; %1$lld items moved to “%2$@”"
                 }
               }
             }
@@ -6044,7 +6044,7 @@
         }
       }
     },
-    "已合并：%1$@ +%2$@%3$@": {
+    "已合并：%@ +%@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6248,7 +6248,7 @@
         }
       }
     },
-    "已有 %1$@ %2$@%3$@": {
+    "已有 %@ %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6258,7 +6258,7 @@
         }
       }
     },
-    "已有「%1$@ %2$@%3$@」，避免重复": {
+    "已有「%@ %@%@」，避免重复": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6420,7 +6420,7 @@
         }
       }
     },
-    "已经用完了，每天约用%1$@%2$@": {
+    "已经用完了，每天约用%@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6440,7 +6440,17 @@
         }
       }
     },
-    "已结束「%1$@」，没做的 %2$lld 道还在菜单里": {
+    "已结束「%@」": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ended “%@”"
+          }
+        }
+      }
+    },
+    "已结束「%@」，没做的 %lld 道还在菜单里": {
       "localizations": {
         "en": {
           "variations": {
@@ -6462,17 +6472,7 @@
         }
       }
     },
-    "已结束「%@」": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ended “%@”"
-          }
-        }
-      }
-    },
-    "已记下买到 %1$@%2$@": {
+    "已记下买到 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6482,7 +6482,7 @@
         }
       }
     },
-    "已记下：用掉 %1$@%2$@": {
+    "已记下：用掉 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6698,7 +6698,7 @@
         }
       }
     },
-    "库存 %1$lld · 购物 %2$lld · 菜谱 %3$lld": {
+    "库存 %lld · 购物 %lld · 菜谱 %lld": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6758,7 +6758,7 @@
         }
       }
     },
-    "库存里已有「%1$@ %2$@%3$@」": {
+    "库存里已有「%@ %@%@」": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -6828,7 +6828,7 @@
         }
       }
     },
-    "开始做%1$@：%2$@，一次扣减 %3$lld 项家庭库存": {
+    "开始做%@：%@，一次扣减 %lld 项家庭库存": {
       "localizations": {
         "en": {
           "variations": {
@@ -6850,7 +6850,7 @@
         }
       }
     },
-    "开始做「%1$@」，扣减 %2$lld 项家庭库存": {
+    "开始做「%@」，扣减 %lld 项家庭库存": {
       "localizations": {
         "en": {
           "variations": {
@@ -7084,7 +7084,7 @@
         }
       }
     },
-    "待买 %1$lld · 已勾 %2$lld": {
+    "待买 %lld · 已勾 %lld": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7444,7 +7444,7 @@
         }
       }
     },
-    "扣完剩 %1$@%2$@": {
+    "扣完剩 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7474,32 +7474,12 @@
         }
       }
     },
-    "把 %1$@ %2$@%3$@ 加入购物清单": {
+    "把 %@ %@%@ 加入购物清单": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Add %1$@ %2$@%3$@ to the shopping list"
-          }
-        }
-      }
-    },
-    "把 %1$@ 还差的 %2$@%3$@ 放回了待买": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Put the remaining %2$@%3$@ of %1$@ back on the list"
-          }
-        }
-      }
-    },
-    "把 %1$@%2$@ 加入购物清单": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add %1$@%2$@ to the shopping list"
           }
         }
       }
@@ -7534,6 +7514,26 @@
         }
       }
     },
+    "把 %@ 还差的 %@%@ 放回了待买": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put the remaining %2$@%3$@ of %1$@ back on the list"
+          }
+        }
+      }
+    },
+    "把 %@%@ 加入购物清单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %1$@%2$@ to the shopping list"
+          }
+        }
+      }
+    },
     "把%@加入购物清单": {
       "localizations": {
         "en": {
@@ -7564,7 +7564,7 @@
         }
       }
     },
-    "把位置「%1$@」改名为「%2$@」": {
+    "把位置「%@」改名为「%@」": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7726,7 +7726,7 @@
         }
       }
     },
-    "按%1$@一般放 %2$lld 天推算，核对一下包装": {
+    "按%@一般放 %lld 天推算，核对一下包装": {
       "localizations": {
         "en": {
           "variations": {
@@ -7748,7 +7748,7 @@
         }
       }
     },
-    "按「%1$@」的默认保质期 %2$lld 天填的，核对一下包装": {
+    "按「%@」的默认保质期 %lld 天填的，核对一下包装": {
       "localizations": {
         "en": {
           "variations": {
@@ -7770,7 +7770,7 @@
         }
       }
     },
-    "按「%1$@」的默认保质期 %2$lld 天推算，核对一下包装": {
+    "按「%@」的默认保质期 %lld 天推算，核对一下包装": {
       "localizations": {
         "en": {
           "variations": {
@@ -7792,7 +7792,7 @@
         }
       }
     },
-    "按上次买的%1$@能放 %2$lld 天推算，核对一下包装": {
+    "按上次买的%@能放 %lld 天推算，核对一下包装": {
       "localizations": {
         "en": {
           "variations": {
@@ -7854,7 +7854,7 @@
         }
       }
     },
-    "按菜谱 %1$@%2$@": {
+    "按菜谱 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7996,7 +7996,7 @@
         }
       }
     },
-    "提议%1$@吃「%2$@」": {
+    "提议%@吃「%@」": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -8826,7 +8826,7 @@
         }
       }
     },
-    "最多 %1$@%2$@": {
+    "最多 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -8836,7 +8836,7 @@
         }
       }
     },
-    "最多只有 %1$@%2$@": {
+    "最多只有 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -8896,7 +8896,7 @@
         }
       }
     },
-    "有 %1$@%2$@ · 单位不同，做时确认": {
+    "有 %@%@ · 单位不同，做时确认": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -8906,7 +8906,7 @@
         }
       }
     },
-    "有 · %1$@ %2$@%3$@": {
+    "有 · %@ %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -9086,7 +9086,7 @@
         }
       }
     },
-    "服务器还没开%1$@，现在只能用%2$@。": {
+    "服务器还没开%@，现在只能用%@。": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -9446,7 +9446,7 @@
         }
       }
     },
-    "模拟拍摄 %1$lld\n%2$@": {
+    "模拟拍摄 %lld\n%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -9656,7 +9656,7 @@
         }
       }
     },
-    "每天约用%1$@%2$@，还剩%3$@%4$@，%5$@用完": {
+    "每天约用%@%@，还剩%@%@，%@用完": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -9806,7 +9806,7 @@
         }
       }
     },
-    "比清单少 %1$@%2$@，还要吗？": {
+    "比清单少 %@%@，还要吗？": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10206,7 +10206,7 @@
         }
       }
     },
-    "添加了 %1$@ %2$@%3$@": {
+    "添加了 %@ %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10316,7 +10316,7 @@
         }
       }
     },
-    "清单上 %1$@%2$@": {
+    "清单上 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10336,7 +10336,7 @@
         }
       }
     },
-    "清单上是 %1$@%2$@。少买的部分，入库时再决定要不要放回待买。": {
+    "清单上是 %@%@。少买的部分，入库时再决定要不要放回待买。": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10696,7 +10696,7 @@
         }
       }
     },
-    "现有 %1$@%2$@": {
+    "现有 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10766,7 +10766,7 @@
         }
       }
     },
-    "用%1$@ · %2$@": {
+    "用%@ · %@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10776,7 +10776,7 @@
         }
       }
     },
-    "用%1$@：%2$@": {
+    "用%@：%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10796,7 +10796,7 @@
         }
       }
     },
-    "用完 %1$@%2$@": {
+    "用完 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10806,7 +10806,7 @@
         }
       }
     },
-    "用完后剩 %1$@%2$@": {
+    "用完后剩 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10826,7 +10826,7 @@
         }
       }
     },
-    "用完这包 %1$@%2$@": {
+    "用完这包 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -10866,7 +10866,7 @@
         }
       }
     },
-    "用掉了 %1$@ %2$@%3$@": {
+    "用掉了 %@ %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11068,7 +11068,7 @@
         }
       }
     },
-    "登录后选自己是谁。演示家庭账号：%1$@ / %2$@": {
+    "登录后选自己是谁。演示家庭账号：%@ / %@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11138,7 +11138,7 @@
         }
       }
     },
-    "确认了%1$@吃「%2$@」": {
+    "确认了%@吃「%@」": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11318,26 +11318,6 @@
         }
       }
     },
-    "第 %1$lld 张，%2$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photo %1$lld, %2$@"
-          }
-        }
-      }
-    },
-    "第 %1$lld 步 · %2$@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step %1$lld · %2$@"
-          }
-        }
-      }
-    },
     "第 %lld 张备注图，点开看大图": {
       "localizations": {
         "en": {
@@ -11348,12 +11328,32 @@
         }
       }
     },
+    "第 %lld 张，%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo %1$lld, %2$@"
+          }
+        }
+      }
+    },
     "第 %lld 张，点开看大图": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Photo %lld; tap to enlarge"
+          }
+        }
+      }
+    },
+    "第 %lld 步 · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$lld · %2$@"
           }
         }
       }
@@ -11500,13 +11500,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "About %lld day"
+                  "value": "about %lld day"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "About %lld days"
+                  "value": "about %lld days"
                 }
               }
             }
@@ -11524,7 +11524,7 @@
         }
       }
     },
-    "给 %1$@ 补了 %2$@%3$@": {
+    "给 %@ 补了 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11704,7 +11704,7 @@
         }
       }
     },
-    "缺 %1$@%2$@": {
+    "缺 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -11839,7 +11839,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uses up something expiring"
+            "value": "Uses expiring food"
           }
         }
       }
@@ -12094,7 +12094,7 @@
         }
       }
     },
-    "补登了清单外买的 %1$@ %2$@%3$@": {
+    "补登了清单外买的 %@ %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -12456,7 +12456,7 @@
         }
       }
     },
-    "识别第 %1$lld/%2$lld 批照片": {
+    "识别第 %lld/%lld 批照片": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -12586,7 +12586,7 @@
         }
       }
     },
-    "调整数量，现在是 %1$@%2$@": {
+    "调整数量，现在是 %@%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -12860,7 +12860,7 @@
         }
       }
     },
-    "还剩 %1$@%2$@ 留在清单里。": {
+    "还剩 %@%@ 留在清单里。": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -12892,7 +12892,7 @@
         }
       }
     },
-    "还够%1$@，%2$@去购物；错过这次要等到%3$@，那时早已用完": {
+    "还够%@，%@去购物；错过这次要等到%@，那时早已用完": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -13866,7 +13866,7 @@
         }
       }
     },
-    "食材 %1$lld/%2$lld": {
+    "食材 %lld/%lld": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -13946,7 +13946,7 @@
         }
       }
     },
-    "驳回了「%1$@」：%2$@": {
+    "驳回了「%@」：%@": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -14078,28 +14078,6 @@
         }
       }
     },
-    "，%1$lld 件物品移到了「%2$@」": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "; %1$lld item moved to “%2$@”"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "; %1$lld items moved to “%2$@”"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "，%lld 件物品已跟着改": {
       "localizations": {
         "en": {
@@ -14137,6 +14115,28 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "; %lld items no longer have a location"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "，%lld 件物品移到了「%@」": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "; %1$lld item moved to “%2$@”"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "; %1$lld items moved to “%2$@”"
                 }
               }
             }

@@ -40,7 +40,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
     /// 当前选择（各处都可以读，包括网络层）
     static var current: AppLanguage {
         // 单元测试断言的是中文文案：测试里固定用中文，不跟模拟器的系统语言走
-        if NSClassFromString("XCTestCase") != nil { return .chinese }
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return .chinese }
         return UserDefaults.standard.string(forKey: storageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
     }
 
