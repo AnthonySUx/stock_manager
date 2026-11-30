@@ -218,8 +218,8 @@ private struct TodayHero: View {
                     LazyHStack(alignment: .top, spacing: Space.s) {
                         ForEach(recs) { e in
                             RecCard(eval: e)
-                                // 卡宽 = 区块宽的 86%：停稳时一张完整居左，右边露出下一张
-                                .containerRelativeFrame(.horizontal) { w, _ in w * 0.86 }
+                                // 卡宽 = 区块宽的 86%：停稳时一张完整居左，右边露出下一张。宽屏（iPad）上一次放两张
+                                .containerRelativeFrame(.horizontal) { w, _ in w > 600 ? (w - Space.s) * 0.47 : w * 0.86 }
                                 .scrollTransition(axis: .horizontal) { c, phase in
                                     c.opacity(phase.isIdentity ? 1 : 0.75).scaleEffect(phase.isIdentity ? 1 : 0.97)
                                 }
@@ -230,6 +230,7 @@ private struct TodayHero: View {
                 }
                 .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
                 .scrollClipDisabled()
+                .clipsToColumn()
             }
         }
     }

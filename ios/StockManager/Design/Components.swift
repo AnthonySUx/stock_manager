@@ -503,6 +503,16 @@ extension View {
     func readableWidth(_ max: CGFloat = 760) -> some View {
         self.frame(maxWidth: max).frame(maxWidth: .infinity)
     }
+
+    /// 列表在宽屏（iPad）上也收成和首页一样宽的一栏；手机上不变
+    func readableListWidth(_ max: CGFloat = 760) -> some View {
+        modifier(ReadableListWidth(maxWidth: max))
+    }
+
+    /// 横向翻页的内容不画出栏外：左右只留一个页边距（手机上正好是屏幕边），上下不裁，阴影照常
+    func clipsToColumn() -> some View {
+        self.mask { Rectangle().padding(.horizontal, -Space.page).padding(.vertical, -400) }
+    }
 }
 
 func fmt(_ d: Double) -> String {
@@ -515,4 +525,19 @@ func parseNumber(_ s: String) -> Double? {
     let t = s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "，", with: ".").replacingOccurrences(of: ",", with: ".")
     if t.isEmpty { return nil }
     return Double(t)
+}
+
+struct ReadableListWidth: ViewModifier {
+    let maxWidth: CGFloat
+    func body(content: Content) -> some View {
+        GeometryReader { geo in
+            let extra = (geo.size.width - maxWidth) / 2
+            // 只在宽屏上加：设成 0 会把列表自带的左右缩进（圆角卡片的边距）也一起抹掉
+            if extra > 0 {
+                content.contentMargins(.horizontal, extra, for: .scrollContent)
+            } else {
+                content
+            }
+        }
+    }
 }

@@ -74,6 +74,7 @@ struct SettingsView: View {
             }
         }
         .paperBackground()
+        .readableListWidth()
         .navigationTitle("设置")
         .confirmationDialog("删除全部数据？", isPresented: $confirmDelete1, titleVisibility: .visible) {
             Button("继续", role: .destructive) { showDeleteFinal = true }

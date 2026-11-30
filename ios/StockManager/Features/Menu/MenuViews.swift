@@ -36,6 +36,7 @@ struct TodayMenuSection: View {
                 }
                 .scrollTargetBehavior(.viewAligned)
                 .scrollClipDisabled()
+                .clipsToColumn()
                 .scrollPosition(id: Binding(get: { Optional(store.viewingMeal) },
                                             set: { if let v = $0, v != store.viewingMeal { store.viewingMeal = v; UISelectionFeedbackGenerator().selectionChanged() } }))
                 .frame(height: heights[meal])
