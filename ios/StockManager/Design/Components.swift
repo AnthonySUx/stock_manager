@@ -463,7 +463,7 @@ struct BannerOverlay: View {
                         .fixedSize(horizontal: false, vertical: true)
                     HStack {
                         if let retry = banner.retry {
-                            Button("重试") { retry() }.buttonStyle(SmallPillButtonStyle())
+                            Button(banner.actionTitle) { retry() }.buttonStyle(SmallPillButtonStyle())
                         }
                         Button("知道了") { store.banner = nil }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
                     }

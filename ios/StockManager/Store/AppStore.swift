@@ -19,6 +19,8 @@ struct NetworkBanner: Identifiable {
     let id = UUID()
     var message: String
     var retry: (() -> Void)?
+    /// 按钮上的字，默认「重试」
+    var actionTitle = "重试"
 }
 
 enum AppError: LocalizedError {

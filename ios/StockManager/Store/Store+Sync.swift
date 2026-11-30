@@ -366,11 +366,40 @@ extension AppStore {
                     guard let item = store.backendID(l.local, .item) else { return nil }
                     return API.CookConsumeItem(itemId: item, quantity: l.amount, ingredientName: l.name)
                 }
-                _ = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote))
+                do {
+                    let result = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote))
+                    store.reportCookShortfalls(name, result.lines ?? [])
+                } catch APIError.server(status: 409, code: "cook_nothing_consumed", _) {
+                    // 选的食材一样都没扣成功（多半被别人先用掉了）：问一句要不要不扣库存、只记做过（#122）
+                    store.offerCookWithoutDeducting(recipeID: bid, name: name, note: myNote)
+                }
             }
         }
         // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
         enqueue("刷新") { _, store in await store.refreshFromServer() }
+    }
+
+    /// 服务器按批次扣，有的没扣成（库存不够、已经用完）：告诉一声
+    @MainActor
+    func reportCookShortfalls(_ dish: String, _ lines: [API.CookLine]) {
+        let missed = lines.filter { $0.result != "consumed" }
+        guard !missed.isEmpty else { return }
+        let names = missed.map { l in l.result == "insufficient" ? "\(l.ingredientName)（不够）" : l.ingredientName }
+        showToast("做「\(dish)」：\(names.joined(separator: "、")) 没扣成功", symbol: "exclamationmark.circle")
+    }
+
+    @MainActor
+    func offerCookWithoutDeducting(recipeID: Int, name: String, note: String?) {
+        withAnimation(Motion.snappy) {
+            banner = NetworkBanner(message: "做「\(name)」：选的食材都没有扣成功，可能已经被用掉了。仍然记为做过（不扣库存）吗？",
+                                   retry: { [weak self] in
+                                       self?.banner = nil
+                                       self?.enqueue("记为做过「\(name)」") { client, _ in
+                                           _ = try await client.cook(recipeID: recipeID, API.CookRequest(consumeItems: [], notes: note))
+                                       }
+                                   },
+                                   actionTitle: "记为做过")
+        }
     }
 
     private func sameExceptQuantity(_ a: InventoryItem, _ b: InventoryItem) -> Bool {
