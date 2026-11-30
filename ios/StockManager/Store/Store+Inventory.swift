@@ -238,11 +238,14 @@ extension AppStore {
         }
     }
 
-    /// 入库时保质期的推算值：同名库存上次的保鲜天数 > 按分类的常见天数。给人确认，不是定论
-    func estimatedExpiry(for name: String, existing: InventoryItem?) -> (date: Date, hint: String)? {
+    /// 入库时保质期的推算值：同名库存上次的保鲜天数 > 分类设的默认保质期 > 按分类的常见天数。给人确认，不是定论
+    func estimatedExpiry(for name: String, existing: InventoryItem?, subcategoryID: UUID? = nil) -> (date: Date, hint: String)? {
         if let e = existing, let exp = e.expiry {
             let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: e.createdAt), to: exp).day ?? 0
             if days > 0 { return (Date.day(days), "按上次买的\(e.name)能放 \(days) 天推算，核对一下包装") }
+        }
+        if let id = subcategoryID ?? existing?.subcategoryID ?? guessSubcategory(for: name), let s = sub(id)?.sub, let d = s.shelfDays {
+            return (Date.day(d), "按「\(s.name)」的默认保质期 \(d) 天推算，核对一下包装")
         }
         if let d = AIParser.defaultDays(name) {
             return (Date.day(d), "按\(Matcher.guessSubcategoryName(name) ?? "同类")一般放 \(d) 天推算，核对一下包装")

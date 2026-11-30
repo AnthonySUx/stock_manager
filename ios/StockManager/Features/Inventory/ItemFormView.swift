@@ -46,6 +46,8 @@ struct ItemFormView: View {
     @State private var errors: [Field: String] = [:]
     @State private var showMore = false
     @State private var guessedCategory = false
+    /// 按分类默认保质期自动填的日期；人改过日期或关掉开关后就不再自动改
+    @State private var autoExpiry: Date?
     @State private var confirmDiscard = false
     @State private var loaded = false
     /// 保存了或明确放弃了：不再留草稿
@@ -209,7 +211,7 @@ struct ItemFormView: View {
                     if guessedCategory, draft.subcategoryID != nil { Text("根据名称猜的，可以改").font(.caption2).foregroundStyle(Tone.inkSoft) }
                 }
             }
-            .onChange(of: draft.subcategoryID) { _, _ in guessedCategory = false }
+            .onChange(of: draft.subcategoryID) { _, _ in guessedCategory = false; applyShelfDays() }
             LabeledContent("位置") { LocationPicker(selection: $draft.location) }
             Picker("所有者", selection: $draft.ownerID) {
                 Text("全家").tag(UUID?.none)
@@ -224,6 +226,9 @@ struct ItemFormView: View {
             Toggle("有过期日", isOn: $draft.hasExpiry.animation())
             if draft.hasExpiry {
                 DatePicker("过期日", selection: $draft.expiry, displayedComponents: .date)
+                if let auto = autoExpiry, auto == draft.expiry, let s = draft.subcategoryID.flatMap({ store.sub($0)?.sub }), let d = s.shelfDays {
+                    Text("按「\(s.name)」的默认保质期 \(d) 天填的，核对一下包装").font(.caption).foregroundStyle(Tone.inkSoft)
+                }
                 HStack {
                     ForEach([3, 7, 30, 180], id: \.self) { d in
                         Button(d >= 30 ? "\(d / 30)个月" : "\(d)天") { draft.expiry = .day(d) }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
@@ -286,14 +291,33 @@ struct ItemFormView: View {
             if d.location.isEmpty { d.location = store.lastLocation }
             if d.subcategoryID == nil { d.subcategoryID = store.lastSubcategoryID }
             draft = d
+            applyShelfDays()
             // 和空白表单比：带着内容进来（包括从首页「继续」回来的）也算填过
             var blank = ItemDraft()
             blank.unit = store.lastUnit; blank.location = store.lastLocation; blank.subcategoryID = store.lastSubcategoryID
+            // 按分类自动填的日期不算「填过」
+            if autoExpiry != nil { blank.hasExpiry = draft.hasExpiry; blank.expiry = draft.expiry }
             original = blank
             if prefill == nil { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { focus = .name } }
         case .edit(let id):
             if let item = store.item(id) { draft = ItemDraft(item: item); original = draft }
             showMore = true
+        }
+    }
+
+    /// 新增时：分类设了默认保质期，且人还没自己定过期日，就按它预填
+    private func applyShelfDays() {
+        guard !isEdit else { return }
+        let untouched = autoExpiry == nil ? !draft.hasExpiry : (draft.hasExpiry && draft.expiry == autoExpiry)
+        guard untouched else { return }
+        if let d = draft.subcategoryID.flatMap({ store.sub($0)?.sub.shelfDays }) {
+            let date = Date.day(d)
+            draft.hasExpiry = true
+            draft.expiry = date
+            autoExpiry = date
+        } else if autoExpiry != nil {
+            draft.hasExpiry = false
+            autoExpiry = nil
         }
     }
 

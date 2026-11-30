@@ -38,6 +38,8 @@ struct Subcategory: Identifiable, Hashable {
     var name: String
     var emoji: String
     var entersRecipes: Bool
+    /// 默认保质期（天）：新增库存时按它预填过期日。服务器的 default_shelf_life_days
+    var shelfDays: Int? = nil
 }
 
 struct CategoryGroup: Identifiable, Hashable {
@@ -151,6 +153,10 @@ struct Recipe: Identifiable, Hashable {
     var createdAt: Date = .now
     var note = ""
     var forkedFrom: String?
+    /// 从哪道菜谱复刻来的（连服务器时用服务器的复刻接口，保留来源关联）
+    var forkOf: UUID?
+    /// 导入菜谱的出处（服务器的 source_name / source_url / license_name）
+    var origin: RecipeOrigin?
     /// 由 AI 草稿保存而来——只作内部记录，筛选里不暴露“AI保存”
     var fromAIDraft = false
     /// 用户拍的封面照片：本地文件的相对路径（PhotoStore），不上传
@@ -166,6 +172,12 @@ struct Recipe: Identifiable, Hashable {
         RecipeContent(name: name, category: category, minutes: minutes, servings: servings, difficulty: difficulty,
                       ingredients: ingredients, tools: tools, steps: steps, note: note)
     }
+}
+
+struct RecipeOrigin: Hashable {
+    let name: String
+    var url: String?
+    var license: String?
 }
 
 struct RecipeContent: Hashable {

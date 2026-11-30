@@ -261,6 +261,19 @@ struct CategoriesView: View {
     /// 进页面时的分类：连服务器时保存要和它比，发增删改
     @State private var original: [CategoryGroup] = []
 
+
+    /// 默认保质期的可选天数；服务器上设了别的天数也放进去
+    static func shelfChoices(_ current: Int?) -> [Int] {
+        var all = [3, 7, 14, 30, 90, 180, 365, 730]
+        if let c = current, !all.contains(c) { all.append(c); all.sort() }
+        return all
+    }
+    static func shelfText(_ d: Int) -> String {
+        if d >= 365 && d % 365 == 0 { return "\(d / 365) 年" }
+        if d >= 30 && d % 30 == 0 { return "\(d / 30) 个月" }
+        return "\(d) 天"
+    }
+
     var body: some View {
         @Bindable var store = store
         List {
@@ -283,7 +296,20 @@ struct CategoriesView: View {
                 Section {
                     ForEach($g.subs) { $s in
                         Toggle(isOn: $s.entersRecipes) {
-                            Label(s.name, systemImage: s.symbol)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label(s.name, systemImage: s.symbol)
+                                // 默认保质期：新增这类库存时按它预填过期日
+                                Menu {
+                                    Picker("默认保质期", selection: $s.shelfDays) {
+                                        Text("不设").tag(Int?.none)
+                                        ForEach(Self.shelfChoices(s.shelfDays), id: \.self) { d in Text(Self.shelfText(d)).tag(Optional(d)) }
+                                    }
+                                } label: {
+                                    Text(s.shelfDays.map { "默认保质期 \(Self.shelfText($0))" } ?? "默认保质期：不设")
+                                        .font(.caption).foregroundStyle(.tint)
+                                }
+                                .accessibilityLabel("\(s.name) 的默认保质期")
+                            }
                         }
                     }
                     .onMove { g.subs.move(fromOffsets: $0, toOffset: $1) }

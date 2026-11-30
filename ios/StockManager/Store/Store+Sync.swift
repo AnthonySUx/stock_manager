@@ -220,8 +220,16 @@ extension AppStore {
                     original.category = body.category
                     body = original
                 }
+                let forkOf = r.forkOf
                 enqueue("保存菜谱「\(r.name)」") { client, store in
-                    let created = try await client.createRecipe(body)
+                    let created: API.Recipe
+                    if let src = forkOf, let srcID = store.backendID(src, .recipe) {
+                        // 复刻：先让服务器复刻（记下 base_recipe_id），再把编辑过的内容写上去
+                        let forked = try await client.forkRecipe(srcID)
+                        created = try await client.updateRecipe(forked.id, body)
+                    } else {
+                        created = try await client.createRecipe(body)
+                    }
                     store.createdIDs[localID] = created.id
                     store.recipeDetailsLoaded.insert(localID)
                 }
@@ -334,6 +342,8 @@ extension AppStore {
     /// 「不扣库存，只看步骤」不算做过：没有扣减就什么都不发。
     @MainActor
     func pushCook(recipeIDs: [UUID], deductions: [Deduction]) {
+        let note = cookNote
+        cookNote = ""
         guard server != nil, !recipeIDs.isEmpty, !deductions.isEmpty else { return }
         let lines: [(local: UUID, amount: Double, name: String)] = deductions.map { d in
             (d.itemID, d.amount, item(d.itemID)?.name ?? "")
@@ -341,13 +351,15 @@ extension AppStore {
         for (index, rid) in recipeIDs.enumerated() {
             let name = recipe(rid)?.name ?? ""
             let mine = index == 0 ? lines : []
+            // 笔记记在第一道菜的做饭记录上（和扣库存放在同一条）
+            let myNote = index == 0 && !note.isEmpty ? note : nil
             enqueue("做「\(name)」扣库存") { client, store in
                 guard let bid = store.backendID(rid, .recipe) else { throw SyncError.notSynced(name) }
                 let consume = mine.compactMap { l -> API.CookConsumeItem? in
                     guard let item = store.backendID(l.local, .item) else { return nil }
                     return API.CookConsumeItem(itemId: item, quantity: l.amount, ingredientName: l.name)
                 }
-                _ = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume))
+                _ = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote))
             }
         }
         // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
@@ -437,7 +449,7 @@ extension AppStore {
                     let top = try await client.createCategory(API.CategoryCreate(name: g.name, recipeUsage: g.entersRecipes ? "always" : "never"))
                     store.createdIDs[groupID] = top.id
                     for s in subs {
-                        let child = try await client.createCategory(API.CategoryCreate(name: s.name, parentId: top.id, recipeUsage: s.entersRecipes ? "always" : "never"))
+                        let child = try await client.createCategory(API.CategoryCreate(name: s.name, parentId: top.id, recipeUsage: s.entersRecipes ? "always" : "never", defaultShelfLifeDays: s.shelfDays))
                         store.createdIDs[s.id] = child.id
                     }
                 }
@@ -446,9 +458,10 @@ extension AppStore {
             for s in g.subs {
                 let subID = s.id
                 if let old = oldSubs[s.id] {
-                    guard old.entersRecipes != s.entersRecipes || old.name != s.name else { continue }
+                    guard old.entersRecipes != s.entersRecipes || old.name != s.name || old.shelfDays != s.shelfDays else { continue }
                     let body = API.CategoryUpdate(name: old.name != s.name ? s.name : nil,
-                                                  recipeUsage: old.entersRecipes != s.entersRecipes ? (s.entersRecipes ? "always" : "never") : nil)
+                                                  recipeUsage: old.entersRecipes != s.entersRecipes ? (s.entersRecipes ? "always" : "never") : nil,
+                                                  defaultShelfLifeDays: old.shelfDays == s.shelfDays ? nil : (s.shelfDays.map { .value($0) } ?? .null))
                     enqueue("修改分类「\(s.name)」") { client, store in
                         guard let bid = store.backendID(subID, .category) else { throw SyncError.notSynced(s.name) }
                         _ = try await client.updateCategory(bid, body)
@@ -456,7 +469,7 @@ extension AppStore {
                 } else {
                     enqueue("新建分类「\(s.name)」") { client, store in
                         guard let parent = store.backendID(groupID, .category) else { throw SyncError.notSynced(g.name) }
-                        let child = try await client.createCategory(API.CategoryCreate(name: s.name, parentId: parent, recipeUsage: s.entersRecipes ? "always" : "never"))
+                        let child = try await client.createCategory(API.CategoryCreate(name: s.name, parentId: parent, recipeUsage: s.entersRecipes ? "always" : "never", defaultShelfLifeDays: s.shelfDays))
                         store.createdIDs[subID] = child.id
                     }
                 }
