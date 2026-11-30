@@ -34,6 +34,8 @@ struct HomeView: View {
                 .readableWidth()
             }
             .background(Tone.paper)
+            // 连服务器时下拉刷新
+            .refreshable { if store.isServerMode { await store.refreshFromServer() } }
             .animation(Motion.snappy, value: store.menu)
             .animation(Motion.smooth, value: store.activeMenu.contains(where: { $0.meal == store.viewingMeal }))
             .animation(Motion.snappy, value: store.suggestions.map(\.id))

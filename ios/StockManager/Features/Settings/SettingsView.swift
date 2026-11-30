@@ -45,7 +45,7 @@ struct SettingsView: View {
             }
 
             Section("数据与隐私") {
-                NavigationLink(value: Route.server) { row("server.rack", "服务器连接", detail: "演示数据") }
+                NavigationLink(value: Route.server) { row("server.rack", "服务器连接", detail: store.isServerMode ? "已连接" : "演示数据") }
                 NavigationLink(value: Route.privacy) { row("hand.raised", "隐私说明", detail: nil) }
                 NavigationLink(value: Route.export) { row("square.and.arrow.up", "导出数据", detail: nil) }
                 Button(role: .destructive) { confirmDelete1 = true } label: {
@@ -53,6 +53,7 @@ struct SettingsView: View {
                 }
             }
 
+            if !store.isServerMode {
             Section {
                 Toggle(isOn: $store.simulateOffline) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -61,9 +62,10 @@ struct SettingsView: View {
                 }
                 Button("恢复演示数据") { store.resetDemo() }
             } header: { Text("演示工具") }
+            }
 
             Section {
-                Button("退出家庭账号", role: .destructive) { confirmLogout = true }
+                Button(store.isServerMode ? "断开服务器" : "退出家庭账号", role: .destructive) { confirmLogout = true }
             } footer: {
                 Text("\(AppInfo.displayName) \(AppInfo.version)").frame(maxWidth: .infinity).padding(.top, 12)
             }
@@ -77,7 +79,7 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showDeleteFinal) { DeleteAllSheet() }
         .confirmationDialog("退出家庭账号？", isPresented: $confirmLogout, titleVisibility: .visible) {
-            Button("退出", role: .destructive) { store.logout() }
+            Button("退出", role: .destructive) { if store.isServerMode { store.disconnectServer() } else { store.logout() } }
         } message: { Text("这台设备会回到登录页。家庭数据会保留，重新登录后还在。只想换个人用，点「切换成员」就行。") }
     }
 

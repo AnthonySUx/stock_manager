@@ -1,10 +1,10 @@
 import Foundation
 
 // 后端（stock_manager FastAPI）的请求 / 响应结构，逐字段对应 stock_manager/api/schemas.py、
-// recipe_schemas.py、photo_schemas.py。全部放在 `API` 命名空间里，避免和App自己的
+// recipe_schemas.py、photo_schemas.py。全部放在 `API` 命名空间里，避免和App 自己的
 // Recipe、RecipeStep、Category 等模型重名。JSON 用 snake_case，编解码器统一转换。
 //
-// 注意：后端 id 是 Int，App模型 id 是 UUID —— 转换在 RemoteMapping.swift 里做。
+// 注意：后端 id 是 Int，App 模型 id 是 UUID —— 转换在 RemoteMapping.swift 里做。
 
 enum API {
 
@@ -42,6 +42,22 @@ enum API {
         /// 厨具：后端只认固定的编码（oven、air_fryer …），见 EquipmentCatalog
         var kitchenEquipment: [String]?
     }
+
+    // MARK: - 家庭成员 /api/members（#109）
+
+    /// 成员只是家庭账号里的档案，不是单独的登录。PIN 只防选错人，不是鉴权
+    struct Member: Decodable, Hashable, Identifiable {
+        let id: Int
+        let name: String
+        /// "#RRGGBB"
+        let color: String
+        let archived: Bool
+        let position: Int
+        let hasPin: Bool
+    }
+
+    struct MemberCreate: Encodable { let name: String; let color: String }
+    struct PinVerify: Encodable { let pin: String }
 
     // MARK: - 分类 /api/categories（两级树）
 
@@ -94,6 +110,8 @@ enum API {
         let notes: String?
         let createdAt: String?
         let updatedAt: String?
+        /// #140：主人可以是家庭成员（优先），也可以是一段文字；都没有 = 全家共用
+        var ownerMemberId: Int?
     }
 
     struct ItemCreate: Encodable {

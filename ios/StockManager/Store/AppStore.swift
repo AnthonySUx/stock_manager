@@ -120,6 +120,16 @@ final class AppStore {
     var currentMemberID: UUID?
     var members: [Member] = []
 
+    // MARK: Server（连家里的服务器时）
+    /// 非 nil = 数据来自家庭服务器；nil = 演示数据
+    var server: APIClient?
+    /// 正在从服务器加载（首次连接、启动恢复、刷新）
+    var syncing = false
+    /// 上次从服务器拉完数据的时间
+    var lastSync: Date?
+    /// 已经拉过详情（食材、步骤）的菜谱；列表接口只给摘要
+    var recipeDetailsLoaded: Set<UUID> = []
+
     var phase: AppPhase {
         if account == nil { return .auth }
         if family == nil { return .familySetup }
@@ -299,6 +309,14 @@ final class AppStore {
     /// 所有写操作都走这里：断网时不丢输入，给人话 + 重试。返回 true 表示已保存。
     @discardableResult
     func commit(_ what: String, toast success: String? = "已保存", _ change: @escaping () -> Void) -> Bool {
+        // 连服务器时：写回服务器还在接入。改服务器上的数据先拦下，只存在本机的（菜单、做饭进度等）照常
+        if server != nil && !Self.localOnlyWrites.contains(what) {
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            withAnimation(Motion.snappy) {
+                banner = NetworkBanner(message: "「\(what)」要写回家里的服务器，这一步还在接入，这次没有保存。", retry: nil)
+            }
+            return false
+        }
         if simulateOffline {
             withAnimation(Motion.snappy) {
                 banner = NetworkBanner(message: "网络连接不上，「\(what)」还没保存。你填的内容都还在，恢复网络后点重试。", retry: { [weak self] in

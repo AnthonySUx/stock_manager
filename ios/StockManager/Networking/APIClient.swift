@@ -16,6 +16,8 @@ enum APIError: LocalizedError, Equatable {
     case offline
     case server(status: Int, code: String?, message: String)
     case decoding(String)
+    /// PIN 错太多次，服务器锁了 retryAfter 秒（#109）
+    case pinLocked(retryAfter: Int)
 
     var errorDescription: String? {
         switch self {
@@ -25,6 +27,7 @@ enum APIError: LocalizedError, Equatable {
         case .offline: return "连不上服务器，检查一下网络和地址"
         case .server(let status, let code, let message): return APIErrorText.text(code: code, status: status, fallback: message)
         case .decoding(let m): return "服务器数据和 App 对不上：\(m)"
+        case .pinLocked(let s): return "密码错太多次，请 \(max(1, Int((Double(s) / 60).rounded(.up)))) 分钟后再试"
         }
     }
 }
@@ -40,6 +43,8 @@ enum APIErrorText {
         case "ai_upstream_error": return "AI 服务暂时出错，稍后再试"
         case "too_many_requests": return "AI 用得太频繁，稍等一会儿"
         case "conflict": return "这条已经被别人处理过了"
+        case "member_invalid": return "这个成员已经不在了，请重新选一次"
+        case "member_name_taken": return "已经有同名的成员了"
         default: return fallback.isEmpty ? "请求失败（\(status)）" : fallback
         }
     }
@@ -57,6 +62,31 @@ struct APIClient: Sendable {
     func settings() async throws -> API.Settings { try await get("settings") }
     func updateSettings(_ body: API.SettingsUpdate) async throws -> API.Settings { try await send("settings", method: "PATCH", body: body) }
     func equipmentCatalog() async throws -> API.EquipmentCatalogResponse { try await get("equipment") }
+
+    // MARK: 成员
+
+    func members() async throws -> [API.Member] { try await get("members") }
+    func createMember(_ body: API.MemberCreate) async throws -> API.Member { try await send("members", method: "POST", body: body) }
+
+    /// true = 密码对；false = 不对。错太多次抛 .pinLocked
+    func verifyPin(memberID: Int, pin: String) async throws -> Bool {
+        let encoder = JSONEncoder()
+        let request = try makeRequest("members/\(memberID)/verify-pin", method: "POST", query: [], authenticated: true,
+                                      body: try encoder.encode(API.PinVerify(pin: pin)), accept: "application/json", timeout: 15)
+        let (data, response) = try await perform(request)
+        guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
+        if http.statusCode == 204 { return true }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let body = try? decoder.decode(API.ErrorBody.self, from: data)
+        if body?.code == "pin_incorrect" { return false }
+        if body?.code == "pin_locked" {
+            let retry = body?.params?["retry_after"]?.text.flatMap { Double($0) }.map { Int($0) } ?? 300
+            throw APIError.pinLocked(retryAfter: retry)
+        }
+        try check(response, data: data, method: "POST", path: "verify-pin")
+        throw APIError.invalidResponse
+    }
 
     // MARK: 分类
 
@@ -169,6 +199,8 @@ struct APIClient: Sendable {
 
     private func perform(_ request: URLRequest) async throws -> (Data, URLResponse) {
         do { return try await session.data(for: request) }
+        // 下拉刷新等场景里请求被取消：当作取消，不当作「加载失败」（同 #139）
+        catch let e as URLError where e.code == .cancelled { throw CancellationError() }
         catch let e as URLError where [.notConnectedToInternet, .cannotConnectToHost, .cannotFindHost, .timedOut, .networkConnectionLost].contains(e.code) {
             throw APIError.offline
         }

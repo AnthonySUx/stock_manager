@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 设置 → 服务器连接：填地址和家庭令牌，测试连接，只读预览后端数据。
-/// 现在 App 仍用演示数据；这里不会改动任何本地或后端数据。
+/// 演示模式下：测试连接 + 只读预览；已连服务器时：看状态、刷新、断开。
 struct ServerConnectionView: View {
     @Environment(AppStore.self) private var store
     @State private var conn = ServerConnection()
@@ -11,6 +11,40 @@ struct ServerConnectionView: View {
     private enum Field { case url, token }
 
     var body: some View {
+        if store.isServerMode { connectedBody } else { setupBody }
+    }
+
+    /// 已经连着服务器：看状态、刷新、断开
+    private var connectedBody: some View {
+        Form {
+            Section {
+                LabeledContent("服务器", value: store.server?.baseURL.absoluteString ?? "")
+                LabeledContent("上次同步", value: store.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "还没有")
+                LabeledContent("数据", value: "库存 \(store.items.count) · 购物 \(store.shopping.count) · 菜谱 \(store.recipes.count)")
+                LabeledContent("菜谱详情", value: "\(store.recipeDetailsLoaded.count)/\(store.recipes.count) 道已加载")
+            } footer: {
+                Text("库存、购物清单、菜谱、分类、成员和设置来自服务器。修改写回服务器的功能还在接入；今日菜单、做饭进度和购物分类暂时只存在这台设备上。")
+            }
+            Section {
+                Button {
+                    Task { await store.refreshFromServer() }
+                } label: {
+                    HStack {
+                        Text("立即刷新")
+                        Spacer()
+                        if store.syncing { ProgressView() }
+                    }
+                }
+                .disabled(store.syncing)
+                Button("断开服务器", role: .destructive) { store.disconnectServer() }
+            }
+        }
+        .paperBackground()
+        .navigationTitle("服务器连接")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var setupBody: some View {
         Form {
             Section {
                 // 占位符写成 URL 会被系统染成链接蓝，显式给灰色
@@ -60,7 +94,7 @@ struct ServerConnectionView: View {
                 } header: {
                     Text("只读预览")
                 } footer: {
-                    Text("只读取、不写入。App 现在仍在用演示数据，切换到服务器数据是下一步。")
+                    Text("只读取、不写入。要用服务器上的数据，先在设置底部退出演示家庭，再在欢迎页选「连接家里的服务器」。")
                 }
             }
 

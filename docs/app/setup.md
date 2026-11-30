@@ -359,7 +359,7 @@ There is one token per installation (one household). There are no per-member acc
    ```
 
 2. Restart the backend. If `API_TOKEN` is empty, the backend refuses to start with an explanatory error.
-3. Enter the same token in the iOS app's 服务器连接 screen (设置 → 数据与隐私).
+3. Enter the same token on the iOS app's 连接家里的服务器 screen.
 
 Missing or wrong tokens return `401` with `WWW-Authenticate: Bearer`.
 
@@ -405,9 +405,9 @@ In Xcode, select the `StockManager` scheme and an iPhone or iPad Simulator runni
 | iOS Simulator | `http://localhost:8000/api` |
 | Real device | `http://YOUR_MAC_IP:8000/api` |
 
-Open **设置 → 数据与隐私 → 服务器连接**, enter the shared `API_TOKEN` from `.env`, then tap **测试连接**. The app stores the token in Keychain.
+On the welcome screen, tap **连接家里的服务器**, enter the address and the shared `API_TOKEN` from `.env`, then tap **连接** and pick who you are. The app stores the token in Keychain and reconnects on later launches.
 
-The redesigned app (November 2026) runs on demo data and only previews the server's data for now; reading and writing household data is being connected in stages. Keep using the previously installed app until then. See [ios/README.md](../../ios/README.md). Find the Mac IP for a real device with:
+The redesigned app (November 2026) reads household data from the server; writing changes back is being connected next. Keep using the previously installed app for day-to-day changes until then. See [ios/README.md](../../ios/README.md). Find the Mac IP for a real device with:
 
 ```bash
 ipconfig getifaddr en0

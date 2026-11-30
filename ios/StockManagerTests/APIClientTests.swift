@@ -67,11 +67,17 @@ final class APIClientTests: XCTestCase {
 /// 最小的请求打桩：handler 返回 (状态码, 响应体)
 final class StubProtocol: URLProtocol {
     nonisolated(unsafe) static var handler: ((URLRequest) -> (Int, String))?
+    /// 设了就直接以这个错误失败（模拟取消、断网）
+    nonisolated(unsafe) static var failure: URLError?
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
+        if let failure = Self.failure {
+            client?.urlProtocol(self, didFailWithError: failure)
+            return
+        }
         guard let handler = Self.handler else { return }
         let (status, body) = handler(request)
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!
