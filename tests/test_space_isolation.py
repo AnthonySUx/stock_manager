@@ -545,6 +545,12 @@ def test_copy_builtin_maps_hidden_photos_and_forks(worlds):
     ]
     assert {p["id"] for p in images["photos"]}.isdisjoint({cover, hidden})
 
+    # Copying a fork keeps its global built-in base.
+    fork = _post(client, alpha, f"{url}/fork")
+    assert fork["base_recipe_id"] == recipe_id
+    fork_copy = _post(client, alpha, f"/api/recipes/{fork['id']}/copy", {"target_space_id": b})
+    assert fork_copy["base_recipe_id"] == recipe_id
+
 
 def test_copy_meal_keeps_builtin_links_and_drops_votes(worlds):
     client, db, personal_id, personal, _, _, beta = worlds

@@ -537,6 +537,14 @@ def delete_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None
 def _recipe_copy_rows(db: Session, original: Recipe, *, include_hidden: bool):
     # Materialize source data before switching the session to another space.
     builtin = not is_user_editable(original)
+    if builtin:
+        base_id = original.id
+    else:
+        # Built-in IDs are global, so a fork's copy can keep its built-in base.
+        # A link to another household recipe is dropped instead.
+        base_id = original.base_recipe_id and db.scalar(select(Recipe.id).where(
+            Recipe.id == original.base_recipe_id, Recipe.space_id.is_(None),
+        ))
     recipe = Recipe(
         source_type="user" if builtin else original.source_type,
         source_name="User" if builtin else original.source_name,
@@ -549,7 +557,7 @@ def _recipe_copy_rows(db: Session, original: Recipe, *, include_hidden: bool):
         cook_time_minutes=original.cook_time_minutes,
         raw_markdown=original.raw_markdown,
         is_user_created=True,
-        base_recipe_id=original.id if builtin else None,
+        base_recipe_id=base_id,
         ingredients=[RecipeIngredient(
             ingredient_name=ing.ingredient_name, normalized_name=ing.normalized_name,
             quantity=ing.quantity, unit=ing.unit, is_optional=ing.is_optional,
