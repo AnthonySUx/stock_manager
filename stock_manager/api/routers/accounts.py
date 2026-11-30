@@ -5,16 +5,19 @@ import os
 from ipaddress import ip_address
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from stock_manager.api import account_email as codes
 from stock_manager.api import account_services as service
-from stock_manager.api.auth import AuthContext, auth_secret, client_iterations, require_auth
+from stock_manager.api.auth import SESSION_LIFETIME, AuthContext, auth_secret, client_iterations, require_auth
 from stock_manager.api.auth_kdf import SALT_BYTES, encode_base64url
 from stock_manager.api.db import get_session
-from stock_manager.api.models import Account, AccountSession
+from stock_manager.api.email_delivery import AccountEmail, deliver
+from stock_manager.api.localization import normalize_locale
+from stock_manager.api.models import Account, AccountSession, EmailCode, utcnow
 
 auth_router = APIRouter()
 account_router = APIRouter()
@@ -54,6 +57,25 @@ class LoginInput(EmailInput):
 class RegisterInput(LoginInput):
     display_name: Name
     salt: str
+    email_code: str | None = None
+
+
+class EmailCodeRequest(EmailInput):
+    purpose: Literal["register", "reset"]
+
+
+class CodeInput(BaseModel):
+    email_code: str
+
+
+class ResetInput(EmailInput, CodeInput):
+    auth_key: str
+    salt: str
+    device_name: Name = "Password reset"
+
+
+class EmailChangeInput(EmailInput):
+    auth_key: str
 
 
 class AuthKeyInput(BaseModel):
@@ -110,9 +132,16 @@ def prelogin(body: EmailInput, db: DB):
 
 
 @auth_router.post("/register", response_model=SessionResponse, status_code=201)
-def register(body: RegisterInput, db: DB):
+def register(body: RegisterInput, request: Request, db: DB):
+    if request.app.state.email_delivery.mode != "disabled":
+        row = codes.current_code(db, "register", email=body.email)
+        codes.verify_code(
+            db, request.app.state.account_limits, client_ip(request), body.email_code, row,
+            subject=body.email, account_id=None,
+        )
     account = Account(
         email=body.email, display_name=body.display_name, ui_locale="zh-CN", client_iterations=client_iterations(),
+        email_verified_at=utcnow(),
     )
     service.set_credential(account, body.salt, body.auth_key)
     db.add(account)
@@ -124,13 +153,23 @@ def register(body: RegisterInput, db: DB):
 
 
 @auth_router.post("/login", response_model=SessionResponse)
-def login(body: LoginInput, request: Request, db: DB):
+def login(body: LoginInput, request: Request, background: BackgroundTasks, db: DB):
     key = service.parse_key(body.auth_key)
     with request.app.state.account_limits.login_attempt(body.email, client_ip(request)):
         account = service.authenticate(db, body.email, key)
+        known_device = db.scalar(
+            select(AccountSession.id).where(
+                AccountSession.account_id == account.id,
+                AccountSession.device_name == body.device_name,
+                AccountSession.last_used_at > utcnow() - SESSION_LIFETIME,
+            ).limit(1)
+        )
+        notice = AccountEmail("new_device", account.email, account.ui_locale) if known_device is None else None
         token = service.new_session(db, account, body.device_name)
         service.record_account(db, account, "login")
         db.commit()
+    if notice:
+        queue_email(request, background, notice)
     return SessionResponse(token=token)
 
 
@@ -159,13 +198,15 @@ def patch_account(body: AccountPatch, auth: CurrentAuth, db: DB):
 
 
 @account_router.post("/password", status_code=204)
-def change_password(body: PasswordInput, auth: CurrentAuth, request: Request, db: DB):
+def change_password(body: PasswordInput, auth: CurrentAuth, request: Request, background: BackgroundTasks, db: DB):
     account, session_id = service.lock_current_account(db, auth)
     service.confirm_key(account, body.current_auth_key, request.app.state.account_limits)
     service.set_credential(account, body.salt, body.auth_key)
     service.revoke_sessions(db, account.id, keep=session_id)
     service.record_account(db, account, "password_change")
+    notice = AccountEmail("password_changed", account.email, account.ui_locale)
     db.commit()
+    queue_email(request, background, notice)
 
 
 @account_router.post("/sessions/revoke-others", status_code=204)
@@ -182,6 +223,96 @@ def delete_account(body: AuthKeyInput, auth: CurrentAuth, request: Request, db: 
     account, _ = service.lock_current_account(db, auth)
     service.confirm_key(account, body.auth_key, request.app.state.account_limits)
     service.revoke_sessions(db, account.id)
+    db.execute(delete(EmailCode).where(EmailCode.account_id == account.id))
     service.record_account(db, account, "delete")
     db.delete(account)
     db.commit()
+
+
+
+def queue_email(request: Request, background: BackgroundTasks, email: AccountEmail) -> None:
+    delivery = request.app.state.email_delivery
+    if delivery.mode != "disabled":
+        background.add_task(deliver, delivery, email)
+
+
+@auth_router.post("/email-code", status_code=202, response_class=Response)
+def request_email_code(body: EmailCodeRequest, request: Request, background: BackgroundTasks, db: DB):
+    if request.app.state.email_delivery.mode == "disabled":
+        return
+    codes.limit_send(request.app.state.account_limits, body.email, client_ip(request))
+    account_id = db.scalar(select(Account.id).where(Account.email == body.email))
+    account = None
+    if account_id is not None:
+        # Acquire account locks before code locks, as in password reset.
+        account = service.lock_account(db, Account.id == account_id)
+        if account is not None and account.email != body.email:
+            account = None
+    locale = account.ui_locale if account is not None else normalize_locale(request.headers.get("Accept-Language"))
+    account_id = account.id if account is not None else None
+    # Issue a row for either account state so attempts and expiry have the same shape.
+    code = codes.issue_code(db, body.email, body.purpose, account_id)
+    db.commit()
+    if body.purpose == "register" and account_id is not None:
+        queue_email(request, background, AccountEmail("register_existing", body.email, locale or "zh-CN"))
+    elif body.purpose == "register" or account_id is not None:
+        queue_email(request, background, AccountEmail(body.purpose, body.email, locale or "zh-CN", code))
+
+
+@auth_router.post("/reset-password", response_model=SessionResponse)
+def reset_password(body: ResetInput, request: Request, background: BackgroundTasks, db: DB):
+    enabled = request.app.state.email_delivery.mode != "disabled"
+    account = service.lock_account(db, Account.email == body.email) if enabled else None
+    row = codes.current_code(db, "reset", email=body.email) if enabled else None
+    codes.verify_code(
+        db, request.app.state.account_limits, client_ip(request), body.email_code, row,
+        subject=body.email, account_id=account.id if account is not None else None, account_required=True,
+    )
+    service.set_credential(account, body.salt, body.auth_key)
+    account.email_verified_at = utcnow()
+    service.revoke_sessions(db, account.id)
+    token = service.new_session(db, account, body.device_name)
+    service.record_account(db, account, "password_reset")
+    notice = AccountEmail("password_reset", account.email, account.ui_locale)
+    db.commit()
+    queue_email(request, background, notice)
+    return SessionResponse(token=token)
+
+
+@account_router.post("/email", status_code=202, response_class=Response)
+def request_email_change(
+    body: EmailChangeInput, auth: CurrentAuth, request: Request, background: BackgroundTasks, db: DB,
+):
+    account, _ = service.lock_current_account(db, auth)
+    service.confirm_key(account, body.auth_key, request.app.state.account_limits)
+    if request.app.state.email_delivery.mode == "disabled":
+        db.rollback()
+        return
+    codes.limit_send(request.app.state.account_limits, body.email, client_ip(request))
+    code = codes.issue_code(db, body.email, "change_email", account.id)
+    email = AccountEmail("change_email", body.email, account.ui_locale, code)
+    db.commit()
+    queue_email(request, background, email)
+
+
+@account_router.post("/email/confirm", status_code=204)
+def confirm_email_change(
+    body: CodeInput, auth: CurrentAuth, request: Request, background: BackgroundTasks, db: DB,
+):
+    account, _ = service.lock_current_account(db, auth)
+    enabled = request.app.state.email_delivery.mode != "disabled"
+    row = codes.current_code(db, "change_email", account_id=account.id) if enabled else None
+    verified = codes.verify_code(
+        db, request.app.state.account_limits, client_ip(request), body.email_code, row,
+        subject=row.email if row is not None else account.email, account_id=account.id,
+    )
+    old_email = account.email
+    new_email = verified.email
+    account.email = new_email
+    account.email_verified_at = utcnow()
+    service.flush_unique_email(db)
+    service.record_account(db, account, "email_change")
+    notice = AccountEmail("email_changed", old_email, account.ui_locale)
+    db.commit()
+    if old_email != new_email:
+        queue_email(request, background, notice)

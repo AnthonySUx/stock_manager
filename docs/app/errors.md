@@ -208,3 +208,12 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | `session_invalid` | 401 | The device session is missing, invalid, revoked, or expired. |
 | `session_scope_unavailable` | 401 | A device session cannot access this business endpoint. |
 | `auth_key_invalid` | 422 | The key or salt is malformed, or re-authentication failed. |
+
+## Email verification
+
+Accepted verification-code requests return HTTP 202 with an empty body.
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `email_code_invalid` | 422 | The verification code is missing, wrong, used, or expired. |
+| `email_code_locked` | 429 | Too many send or verification attempts. Wait for `params.retry_after` seconds. |

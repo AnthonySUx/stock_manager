@@ -20,6 +20,7 @@ from stock_manager.api.account_limits import AccountLimits
 from stock_manager.api.auth import account_route, check_auth_config, require_auth
 from stock_manager.api.schema_version import check_schema_current
 from stock_manager.api.db import engine
+from stock_manager.api.email_delivery import EmailDelivery
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import MemberPinAttempts
 from stock_manager.api.rate_limit import AIRateLimiter
@@ -63,6 +64,7 @@ async def lifespan(app: FastAPI):
     here (#49).
     """
     check_auth_config()
+    app.state.email_delivery = EmailDelivery.from_env()
     check_schema_current(engine)
     ai_client.reload_config()  # read and validate AI settings once (#66)
     media.reload_config()

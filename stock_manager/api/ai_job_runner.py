@@ -18,7 +18,7 @@ from stock_manager.api.dining_guess import run_recipe_guess
 from stock_manager.api.errors import APIError
 from stock_manager.api.intake_schemas import ParseDraftRequest, ParseRequest, ParseResponse
 from stock_manager.api.intake_services import PreparedParse, parse_images, parse_intake, prepare_parse
-from stock_manager.api.models import AccountSession, AIJob, utcnow
+from stock_manager.api.models import AccountSession, AIJob, EmailCode, utcnow
 from stock_manager.api.recipe_text_services import run_recipe_text_job
 from stock_manager.api.uploads import image_mime
 
@@ -151,8 +151,12 @@ class AIJobRunner:
             await run_in_threadpool(self._finish_job, job_id, status, result, error_code)
 
     def prune(self) -> None:
+        now = utcnow()
         with self.sessions.begin() as db:
-            now = utcnow()
+            # Release code locks before pruning sessions so account resets can
+            # consume a code and revoke sessions in the same transaction.
+            db.execute(delete(EmailCode).where(EmailCode.expires_at <= now))
+        with self.sessions.begin() as db:
             db.execute(delete(AccountSession).where(AccountSession.last_used_at <= now - SESSION_LIFETIME))
             expired = list(db.scalars(select(AIJob).where(AIJob.expires_at <= now)))
             for job in expired:

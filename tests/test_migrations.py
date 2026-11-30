@@ -881,7 +881,7 @@ def test_0021_adds_dining_tables_and_preserves_other_jobs_on_downgrade(fresh_db)
     assert inspector.get_foreign_keys("dining_note_photos")[0]["options"]["ondelete"] == "CASCADE"
     with engine.begin() as connection:
         connection.execute(jobs.insert().values(id="guess", kind="recipe_guess", status="queued", request={}))
-    assert _schema_diff(engine, APP_TABLES - {"accounts", "account_sessions"}) == []
+    assert _schema_diff(engine, APP_TABLES - {"accounts", "account_sessions", "email_codes"}) == []
     command.downgrade(config, "0020")
     if IS_SQLITE:
         engine.dispose()
@@ -906,7 +906,9 @@ def test_0022_adds_accounts_and_sessions_and_preserves_business_data(fresh_db):
     engine.dispose()
     inspector = inspect(engine)
     assert set(inspector.get_table_names()) == before | {"accounts", "account_sessions"}
-    assert _schema_diff(engine, {"accounts", "account_sessions"}) == []
+    assert _schema_diff(
+        engine, {"accounts", "account_sessions"}, future_columns={("accounts", "email_verified_at")},
+    ) == []
     foreign_key, = inspector.get_foreign_keys("account_sessions")
     assert foreign_key["referred_table"] == "accounts"
     assert foreign_key["options"]["ondelete"] == "CASCADE"
@@ -919,3 +921,43 @@ def test_0022_adds_accounts_and_sessions_and_preserves_business_data(fresh_db):
     with engine.connect() as connection:
         query = sa.select(Base.metadata.tables["settings"].c.value).filter_by(key="test_0022")
         assert connection.scalar(query) == "preserve me"
+
+
+def test_0023_upgrade_and_downgrade_preserve_accounts_and_device_sessions(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0022")
+    accounts = sa.Table("accounts", sa.MetaData(), autoload_with=engine)
+    sessions = sa.Table("account_sessions", sa.MetaData(), autoload_with=engine)
+    with engine.begin() as connection:
+        account_id, = connection.execute(accounts.insert().values(
+            email="migration@example.test", display_name="Migration", ui_locale="en",
+            client_salt="test-salt", client_iterations=600_000, auth_hash="test-hash",
+        )).inserted_primary_key
+        connection.execute(sessions.insert().values(
+            account_id=account_id, token_hash="test-digest", device_name="Test device", last_used_at=sa.func.now(),
+        ))
+
+    command.upgrade(config, "0023")
+    engine.dispose()
+    assert _schema_diff(engine) == []
+    email_codes = Base.metadata.tables["email_codes"]
+    inspector = inspect(engine)
+    assert inspector.get_foreign_keys("email_codes")[0]["options"]["ondelete"] == "CASCADE"
+    with engine.begin() as connection:
+        account_table = Base.metadata.tables["accounts"]
+        assert connection.scalar(sa.select(account_table.c.email_verified_at)) is None
+        connection.execute(account_table.update().values(email_verified_at=sa.func.now()))
+        connection.execute(email_codes.insert().values(
+            id="test-code-id", purpose="reset", email="migration@example.test", account_id=account_id,
+            code_hash="test-code-hash", expires_at=sa.func.now(),
+        ))
+        assert connection.scalar(sa.select(email_codes.c.attempts)) == 0
+
+    command.downgrade(config, "0022")
+    engine.dispose()
+    assert not inspect(engine).has_table("email_codes")
+    assert {column["name"] for column in inspect(engine).get_columns("accounts")} == set(accounts.c.keys())
+    with engine.connect() as connection:
+        assert connection.scalar(sa.select(accounts.c.id)) == account_id
+        assert connection.scalar(sa.select(sessions.c.token_hash)) == "test-digest"
