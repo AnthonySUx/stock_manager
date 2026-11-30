@@ -319,9 +319,17 @@ final class AppStore {
         if server != nil && Self.isSyncedWrite(what) {
             let before = syncSnapshot()
             withAnimation(Motion.snappy) { change() }
+            // commit 总在主线程调用：当场检查并排进写入队列，紧接着的下一个改动一定排在它后面
+            if let problem = MainActor.assumeIsolated({ pushChanges(since: before, what: what) }) {
+                // 写不了：撤回本机改动，表单保持打开，说明原因
+                withAnimation(Motion.snappy) {
+                    restore(before)
+                    banner = NetworkBanner(message: problem, retry: nil)
+                }
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                return false
+            }
             if let success { showToast(success) }
-            // commit 总在主线程调用：当场排进写入队列，紧接着的下一个改动一定排在它后面
-            MainActor.assumeIsolated { pushChanges(since: before, what: what) }
             return true
         }
         // 还没接上的（做饭扣库存、改菜谱、改设置等）先拦下；只存在本机的（菜单、做饭进度等）照常

@@ -125,8 +125,15 @@ struct RecipeEditorView: View {
                 }
                 .padding(.vertical, Space.xxs)
             }
-            LabeledContent("分类") {
-                TextField("家常菜", text: $r.category).multilineTextAlignment(.trailing)
+            if store.isServerMode {
+                // 服务器只认 10 个固定分类
+                Picker("分类", selection: $r.category) {
+                    ForEach(RecipeCategoryCode.titles, id: \.title) { Text($0.title).tag($0.title) }
+                }
+            } else {
+                LabeledContent("分类") {
+                    TextField("家常菜", text: $r.category).multilineTextAlignment(.trailing)
+                }
             }
             Stepper("用时 \(r.minutes) 分钟", value: $r.minutes, in: 5...240, step: 5)
             Stepper("\(r.servings) 人份", value: $r.servings, in: 1...12)
@@ -215,6 +222,8 @@ struct RecipeEditorView: View {
         case .fork(let id): if let x = store.forkDraft(id) { r = x }
         case .draft(let d): r = d
         }
+        // 连服务器时分类必须是服务器认识的 10 个之一；不认识的（如 AI 草稿的「家常菜」）先换成「荤菜」，让人再确认
+        if store.isServerMode, RecipeCategoryCode.code(r.category) == nil { r.category = "荤菜" }
         tastesText = r.tastes.joined(separator: "、")
         coverPhoto = r.photoFile.flatMap(PhotoStore.load)
         // 复刻来的菜带着原菜的封面：保存时另存一份，免得两道菜共用一个文件
