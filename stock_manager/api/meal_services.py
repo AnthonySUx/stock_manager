@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from stock_manager.api.errors import APIError
 from stock_manager.api.localization import today
 from stock_manager.api.meal_schemas import MEAL_SLOTS, MealCreate, MealEntryInput
+from stock_manager.api.space_scope import missing_id_status
 from stock_manager.api.models import Meal, MealEntry, MealEntryVote, Recipe, RecipeUsageHistory
 
 _MAX_DATE_SPAN = 61
@@ -92,7 +93,7 @@ def _check_recipes(db: Session, entries: list[MealEntryInput]) -> None:
     for entry in entries:
         if entry.recipe_id is not None and entry.recipe_id not in found:
             raise APIError(
-                422, "meal_entry_invalid", "Recipe for meal entry not found",
+                missing_id_status(db), "meal_entry_invalid", "Recipe for meal entry not found",
                 recipe_id=entry.recipe_id,
             )
 
@@ -124,6 +125,8 @@ def reorder_entries(db: Session, meal: Meal, entry_ids: list[int]) -> None:
     entries = {entry.id: entry for entry in db.scalars(
         select(MealEntry).where(MealEntry.meal_id == meal.id).with_for_update(),
     )}
+    if db.info.get("session_account_id") is not None and set(entry_ids) - entries.keys():
+        raise APIError(404, "meal_entry_not_found", "Meal entry not found")
     if len(entry_ids) != len(entries) or set(entry_ids) != entries.keys():
         raise APIError(422, "meal_entry_order_invalid", "Supply each of the meal's entry IDs once")
     for position, entry_id in enumerate(entry_ids):

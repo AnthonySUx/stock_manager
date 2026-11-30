@@ -44,7 +44,7 @@ def test_personal_space_and_legacy_members_are_separate(client, db_session):
     session = bearer(register(client, display_name=name).json()["token"])
     personal, = client.get("/api/spaces", headers=session).json()
     assert personal == {"id": personal["id"], "kind": "personal", "name": name, "member_count": 1, "can_remove": False}
-    member = db_session.scalar(select(HouseholdMember).where(HouseholdMember.space_id == personal["id"]))
+    member = db_session.scalar(select(HouseholdMember).where(HouseholdMember.space_id == personal["id"]).execution_options(space_bypass=True))
     assert (member.name, member.color, member.joined_at is not None) == (name, "#007AFF", True)
 
     for suffix in ("invites", "leave"):
@@ -108,7 +108,7 @@ def test_shared_space_transfers_removal_right_and_deletes_last_membership(client
     for auth in (first, second):
         assert _join(client, auth, _invite(client, owner, space_id)).status_code == 200
 
-    by_name = {m.name: m.id for m in db_session.scalars(space_services.active_members(space_id))}
+    by_name = {m.name: m.id for m in db_session.scalars(space_services.active_members(space_id).execution_options(space_bypass=True))}
     remove_second = f"/api/spaces/{space_id}/members/{by_name['Second']}"
     key_body = {"auth_key": keys["auth_key"]}
     assert client.request("DELETE", remove_second, headers=first, json=key_body).json()["code"] == "removal_not_allowed"
@@ -129,16 +129,24 @@ def test_shared_space_transfers_removal_right_and_deletes_last_membership(client
     denied = client.request("DELETE", remove_second, headers=first, json={"auth_key": "malformed"})
     assert denied.status_code == 422 and denied.json()["code"] == "auth_key_invalid"
     assert client.request("DELETE", remove_second, headers=first, json=key_body).status_code == 204
-    archived = db_session.get(HouseholdMember, by_name["Second"])
+    archived = db_session.scalar(select(HouseholdMember).where(
+        HouseholdMember.id == by_name["Second"],
+    ).execution_options(space_bypass=True))
     assert archived.name == "Second" and archived.archived and archived.account_id is None
     assert client.post(f"/api/spaces/{space_id}/leave", headers=second).status_code == 404
 
+    removal = select(ActivityLog).execution_options(space_bypass=True).where(
+        ActivityLog.action == "space.remove", ActivityLog.space_id == space_id,
+    )
+    assert db_session.scalar(removal).entity_id == str(space_id)
     _invite(client, first, space_id)
     assert client.post(f"/api/spaces/{space_id}/leave", headers=first).status_code == 204
     assert db_session.get(Space, space_id) is None
-    assert not list(db_session.scalars(select(HouseholdMember).where(HouseholdMember.space_id == space_id)))
+    assert not list(db_session.scalars(select(HouseholdMember).where(HouseholdMember.space_id == space_id).execution_options(space_bypass=True)))
     assert not list(db_session.scalars(select(SpaceInvite).where(SpaceInvite.space_id == space_id)))
-    assert db_session.scalar(select(ActivityLog).where(ActivityLog.action == "space.remove")).entity_id == str(space_id)
+    assert not list(db_session.scalars(select(ActivityLog).where(
+        ActivityLog.space_id == space_id,
+    ).execution_options(space_bypass=True)))
     assert not client.get("/api/activity", params={"entity_type": "space"}).json()["items"]
 
 

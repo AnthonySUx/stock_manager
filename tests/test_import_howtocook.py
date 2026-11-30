@@ -104,7 +104,14 @@ def db(tmp_path):
     url = f"sqlite:///{tmp_path / 'import.db'}"
     engine = create_engine(url)
     Base.metadata.create_all(engine)
+    from stock_manager.api.models import Space
+
     session = sessionmaker(bind=engine)()
+    legacy = Space(kind="shared", name="我家", legacy=True)
+    session.add(legacy)
+    session.flush()
+    session.info["space_id"] = legacy.id
+    session.commit()
     yield url, session
     session.close()
     engine.dispose()
@@ -255,7 +262,15 @@ class TestImport:
         fork = Recipe(title="口水鸡的做法", source_type="user", base_recipe_id=recipe.id)
         user = Recipe(title="我的菜的做法", source_type="user", source_path=rel)
         session.add_all([fork, user])
-        session.commit()
+        from stock_manager.api.space_scope import bypass
+
+        # Flush seeded private rows in the normal scope, while permitting the
+        # test to simulate an old importer edit to the global recipe.
+        for row in session.new:
+            if isinstance(row, Recipe) and row.source_type != "howtocook":
+                row.space_id = session.info["space_id"]
+        with bypass(session):
+            session.commit()
 
         result = importer.import_howtocook(str(repo), url)
 
@@ -273,7 +288,15 @@ class TestImport:
         for recipe in session.query(Recipe).all():
             if recipe.source_path.count("/") == 3:
                 recipe.category = recipe.source_path.split("/")[2]
-        session.commit()
+        from stock_manager.api.space_scope import bypass
+
+        # Flush seeded private rows in the normal scope, while permitting the
+        # test to simulate an old importer edit to the global recipe.
+        for row in session.new:
+            if isinstance(row, Recipe) and row.source_type != "howtocook":
+                row.space_id = session.info["space_id"]
+        with bypass(session):
+            session.commit()
         assert _categories(session)["dishes/meat_dish/口水鸡/口水鸡.md"] == "口水鸡"
 
         result = importer.import_howtocook(str(repo), url)
@@ -442,8 +465,11 @@ def test_import_photos_and_align_on_rerun(importer, tmp_path, db, monkeypatch, c
         "first.png": (None, 0, "封面"), "step.png": (1, 0, "步骤"),
         "preview.png": (None, 1, "预览图"), "finished.png": (None, 2, "成品"),
     }
-    rows["first.png"].is_cover = True
-    rows["step.png"].hidden = True
+    from stock_manager.api.models import RecipeCoverChoice, RecipePhotoHidden
+
+    space_id = session.info["space_id"]
+    session.add(RecipeCoverChoice(space_id=space_id, recipe_id=rows["first.png"].recipe_id, photo_id=rows["first.png"].id))
+    session.add(RecipePhotoHidden(space_id=space_id, photo_id=rows["step.png"].id))
     first_id = rows["first.png"].id
     old_hash = rows["first.png"].sha256
     removed_hash = rows["finished.png"].sha256
@@ -1645,14 +1671,11 @@ def test_pruning_releases_planned_and_historical_meal_references(importer, repo,
 
 
 def test_pruning_releases_wish_recipe_reference(importer, repo, db, monkeypatch):
-    from stock_manager.api.models import HouseholdMember, MealWish, Space
+    from stock_manager.api.models import HouseholdMember, MealWish
 
     url, session = db
-    legacy = Space(kind="shared", name="我家", legacy=True)
-    session.add(legacy)
-    session.flush()
     recipe = Recipe(title="Rice Tip", source_type="howtocook", source_path="tips/rice.md")
-    member = HouseholdMember(space_id=legacy.id, name="Alice", color="#123456", position=0)
+    member = HouseholdMember(space_id=session.info["space_id"], name="Alice", color="#123456", position=0)
     session.add_all([recipe, member])
     session.flush()
     wish = MealWish(recipe_id=recipe.id, proposed_by_member_id=member.id)

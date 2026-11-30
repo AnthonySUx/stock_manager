@@ -83,7 +83,7 @@ async def submit_guess(note_id: ResourceID, request: Request, db: DBSession, act
                        data: GuessRequest | None = None, accept_language: Annotated[str | None, Header()] = None):
     job_id = await run_in_threadpool(
         dining_services.submit_guess, db, note_id, data.locale if data is not None else None, accept_language,
-        limiter=request.app.state.ai_rate_limiter, token=auth.legacy_token, member=actor.member, operation_id=actor.operation_id,
+        limiter=request.app.state.ai_rate_limiter, token=auth.quota_key, member=actor.member, operation_id=actor.operation_id,
     )
     runner.schedule(job_id)
     return JobAccepted(job_id=job_id)

@@ -57,6 +57,14 @@ TestingSessionLocal = sessionmaker(
 )
 
 
+def add_legacy_space(session):
+    legacy = Space(kind="shared", name="我家", legacy=True)
+    session.add(legacy)
+    session.flush()
+    session.info["space_id"] = legacy.id
+    return legacy.id
+
+
 @pytest.fixture()
 def db_session():
     """Provide a clean database session for each test."""
@@ -66,7 +74,7 @@ def db_session():
         # revision; the tables above match it (checked in test_migrations.py).
         stamp_head(connection)
     session = TestingSessionLocal()
-    session.add(Space(kind="shared", name="我家", legacy=True))
+    add_legacy_space(session)
     session.commit()
     from stock_manager.api.category_services import seed_default_categories
     seed_default_categories(session)
@@ -95,10 +103,15 @@ def _test_client(app, db_session, monkeypatch):
     monkeypatch.delenv("API_AUTH_DISABLED", raising=False)
 
     def override_get_session():
+        legacy_space = db_session.info.pop("space_id")
+        db_session.expire_all()
         try:
             yield db_session
         finally:
-            pass
+            db_session.rollback()
+            db_session.info.pop("session_account_id", None)
+            db_session.info["space_id"] = legacy_space
+            db_session.expire_all()
 
     app.dependency_overrides[get_session] = override_get_session
 

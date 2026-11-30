@@ -100,8 +100,8 @@ def test_combined_settings_update_commits_once(client, db_session, monkeypatch):
     assert response.status_code == 200, response.text
     assert response.json()["expiration_reminder_days"] == "4"
     assert response.json()["kitchen_equipment"] == ["grill"]
-    assert db_session.get(Setting, "kitchen_equipment_configured").value == "1"
-    assert db_session.get(HouseholdEquipment, "grill") is not None
+    assert db_session.get(Setting, (db_session.info["space_id"], "kitchen_equipment_configured")).value == "1"
+    assert db_session.get(HouseholdEquipment, (db_session.info["space_id"], "grill")) is not None
     assert commits == [1]
 
 

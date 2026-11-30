@@ -73,9 +73,20 @@ async def lifespan(app: FastAPI):
     app.state.member_pin_attempts = MemberPinAttempts()
     from sqlalchemy.orm import sessionmaker
     from stock_manager.api.category_services import seed_default_categories
+    from stock_manager.api.models import Space
+    from stock_manager.api.space_scope import legacy_id, use_space
+    from stock_manager.api.space_services import seed_space_settings
+    from sqlalchemy import select
     SeedSession = sessionmaker(bind=engine)
     with SeedSession() as session:
-        seed_default_categories(session)
+        app.state.legacy_space_id = legacy_id(session)
+        space_ids = list(session.scalars(select(Space.id)))
+        for space_id in space_ids:
+            with use_space(session, space_id):
+                seed_default_categories(session, commit=False)
+                if space_id != app.state.legacy_space_id:
+                    seed_space_settings(session)
+                session.commit()
     runner = app.state.ai_jobs = AIJobRunner(engine, job_directory())
     runner.start()
     try:

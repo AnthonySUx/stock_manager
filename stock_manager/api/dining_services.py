@@ -10,6 +10,7 @@ from stock_manager.api import activity, ai_client, localization, media
 from stock_manager.api.ai_job_services import submit_job
 from stock_manager.api.dining_schemas import DiningNoteCreate, DiningNoteResponse, DiningNoteUpdate, DiningPhotoResponse
 from stock_manager.api.errors import APIError
+from stock_manager.api.space_scope import current_space
 from stock_manager.api.models import AIJob, DiningNote, DiningNotePhoto, Recipe
 from stock_manager.api.text_search import contains_ci
 
@@ -72,7 +73,7 @@ def _note_fields(db: Session, data: DiningNoteCreate | DiningNoteUpdate) -> dict
     if "eaten_on" in fields:
         fields["eaten_on"] = date.fromisoformat(fields["eaten_on"])
     recipe_id = fields.get("recipe_id")
-    if recipe_id is not None and db.get(Recipe, recipe_id) is None:
+    if recipe_id is not None and db.scalar(select(Recipe).where(Recipe.id == recipe_id)) is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
     return fields
 
@@ -123,7 +124,9 @@ def delete_note(db: Session, note_id: int, *, member=None, operation_id=None) ->
     hashes = {photo.sha256 for photo in photos}
     activity.note_deleted(db, photos)
     _invalidate_guesses(db, note_id)
-    db.execute(delete(DiningNotePhoto).where(DiningNotePhoto.note_id == note_id))
+    db.execute(delete(DiningNotePhoto).where(DiningNotePhoto.note_id.in_(select(DiningNote.id).where(
+        DiningNote.id == note_id, DiningNote.space_id == current_space(db),
+    ))))
     db.delete(note)
     db.commit()
     for digest in hashes:

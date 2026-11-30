@@ -12,6 +12,7 @@ from stock_manager.api.errors import APIError
 from stock_manager.api.models import Base, Category, Item, Recipe, RecipeUsageHistory, RestockItem
 from stock_manager.api.recipe_services import cook_recipe_and_consume
 from stock_manager.api.services import consume_item
+from tests.conftest import add_legacy_space
 from tests.helpers import (
     make_item_create_payload,
     make_item_model_data,
@@ -221,6 +222,7 @@ def test_concurrent_deductions_with_stale_reads_cannot_overdraw_stock(
     try:
         Base.metadata.create_all(engine)
         with Session.begin() as db:
+            space_id = add_legacy_space(db)
             category = Category(name="Vegetables", slug="vegetables", recipe_usage="always")
             recipe = Recipe(title="Soup", source_type="user", source_name="User")
             db.add_all([category, recipe])
@@ -233,7 +235,7 @@ def test_concurrent_deductions_with_stale_reads_cannot_overdraw_stock(
         both_have_read = Barrier(2)
 
         def deduct():
-            with Session() as db:
+            with Session(info={"space_id": space_id}) as db:
                 stale = db.get(Item, item_id)
                 assert stale.quantity_value == 3
                 both_have_read.wait(timeout=5)
@@ -257,7 +259,7 @@ def test_concurrent_deductions_with_stale_reads_cannot_overdraw_stock(
             results = list(pool.map(lambda _: deduct(), range(2)))
 
         assert sorted(results) == sorted(["success", error_code])
-        with Session() as db:
+        with Session(info={"space_id": space_id}) as db:
             stored = db.get(Item, item_id)
             assert stored.quantity_value == 3 - quantity
             assert stored.status == ("consumed" if quantity == 3 else "active")

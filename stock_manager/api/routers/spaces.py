@@ -1,5 +1,6 @@
 """Session-only space and membership endpoints."""
 
+from hmac import compare_digest
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request
@@ -7,9 +8,11 @@ from pydantic import BaseModel, StringConstraints
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from stock_manager.api import account_services, space_services
-from stock_manager.api.auth import AuthContext, require_auth
+from stock_manager.api import account_services, media, space_services
+from stock_manager.api.auth import AuthContext, configured_token, legacy_enabled, require_auth
 from stock_manager.api.db import get_session
+from stock_manager.api.errors import APIError
+from stock_manager.api.space_scope import legacy_id
 from stock_manager.api.models import HouseholdMember, Space
 
 router = APIRouter()
@@ -106,11 +109,16 @@ def join(body: JoinInput, auth: CurrentAuth, db: DB):
 
 
 @router.post("/{space_id}/leave", status_code=204)
-def leave(space_id: int, auth: CurrentAuth, db: DB):
+@media.file_transaction()
+def leave(space_id: int, auth: CurrentAuth, db: DB, request: Request):
     account, _ = account_services.lock_current_account(db, auth)
     space, member = space_services.member_space(db, space_id, account.id)
-    space_services.leave(db, space, member)
+    hashes = space_services.leave(db, space, member)
     db.commit()
+    if space_id == request.app.state.legacy_space_id and db.get(Space, space_id) is None:
+        request.app.state.legacy_space_id = None
+    for digest in hashes:
+        media.delete_files_if_unused(db, digest)
 
 
 @router.delete("/{space_id}/members/{member_id}", status_code=204)
@@ -121,3 +129,45 @@ def remove_member(space_id: int, member_id: int, body: RemoveInput, auth: Curren
     account_services.confirm_key(account, body.auth_key, request.app.state.account_limits)
     space_services.remove(db, space, member, target)
     db.commit()
+
+
+
+class ClaimInput(BaseModel):
+    api_token: str
+    member_id: int
+
+
+@router.post("/claim-legacy", response_model=SpaceResponse)
+def claim_legacy(body: ClaimInput, auth: CurrentAuth, db: DB):
+    invalid = APIError(422, "legacy_claim_invalid", "Cannot claim this legacy member")
+    token = configured_token()
+    if not legacy_enabled() or not token or not compare_digest(token.encode(), body.api_token.encode()):
+        raise invalid
+    account, _ = account_services.lock_current_account(db, auth)
+    space_id = legacy_id(db)
+    if space_id is None or not 0 < body.member_id <= 2**31 - 1:
+        raise invalid
+    space = space_services.lock_space(db, space_id)
+    member = db.scalar(select(HouseholdMember).where(
+        HouseholdMember.id == body.member_id, HouseholdMember.space_id == space.id,
+        HouseholdMember.archived_at.is_(None), HouseholdMember.account_id.is_(None),
+    ).with_for_update())
+    if member is None or db.scalar(space_services.active_members(space.id).where(
+        HouseholdMember.account_id == account.id,
+    ).with_for_update()) is not None:
+        raise invalid
+    from stock_manager.api import activity
+    from stock_manager.api.models import utcnow
+
+    member.account_id = account.id
+    member.joined_at = utcnow()
+    if space.remover_account_id is None:
+        space.remover_account_id = account.id
+    activity.record(
+        db, member=member, entity_type="space", entity_id=space.id, action="space.claim_legacy",
+        changes={}, operation_id=activity.new_operation_id(), space_id=space.id,
+    )
+    db.flush()
+    result = _response(space, account.id, _member_count(db, space.id))
+    db.commit()
+    return result

@@ -403,10 +403,13 @@ def test_invalid_receipt_price_is_omitted(client, fake_ai, value):
 
 
 def test_parallel_confirms_keep_every_alias_count(tmp_path):
+    from tests.conftest import add_legacy_space
+
     engine = create_engine(f"sqlite:///{tmp_path / 'receipt-aliases.db'}")
     try:
         Base.metadata.create_all(engine)
         with Session(engine) as db:
+            space_id = add_legacy_space(db)
             db.add(Category(name="Dairy", slug="dairy"))
             db.commit()
             items = [_confirmed(db, name=name) for name in (DAIRY_NAME, "Skim Milk", DAIRY_NAME, DAIRY_NAME)]
@@ -417,7 +420,7 @@ def test_parallel_confirms_keep_every_alias_count(tmp_path):
             request = ConfirmRequest.model_validate({
                 "defaults": {"owner": "me", "location": "Fridge"}, "items": [item],
             })
-            with Session(engine) as db:
+            with Session(engine, info={"space_id": space_id}) as db:
                 barrier.wait()
                 return intake_services.confirm_intake(db, request)
 

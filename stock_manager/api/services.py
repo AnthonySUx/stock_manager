@@ -13,6 +13,7 @@ from stock_manager.api.equipment import catalog_order, validate_equipment_codes
 from stock_manager.api.equipment_services import EQUIPMENT_CONFIGURED_KEY
 from stock_manager.api.errors import APIError
 from stock_manager.api.localization import today as household_today
+from stock_manager.api.space_scope import current_space
 from stock_manager.api.models import (
     Category, HouseholdEquipment, HouseholdMember, Item, RestockItem, Setting, utcnow,
 )
@@ -78,7 +79,7 @@ def refresh_item_statuses(db: Session, *, commit: bool = True) -> int:
 
     changed = 0
     for status, condition in conditions:
-        changed += db.query(Item).filter(condition, Item.status != status).update(
+        changed += db.query(Item).filter(Item.space_id == current_space(db), condition, Item.status != status).update(
             {Item.status: status}, synchronize_session=False,
         )
 
@@ -314,6 +315,7 @@ def deduct_item_quantity(
 
     stock = db.query(Item).filter(
         Item.id == item_id,
+        Item.space_id == current_space(db),
         Item.quantity_value >= quantity,
         Item.status != "consumed",
     )
@@ -395,13 +397,13 @@ def consume_item(
 def delete_item(db: Session, item_id: int, *, add_to_restock: bool = False, member=None, operation_id=None) -> bool:
     """Delete stock, clear references, and optionally queue restock atomically."""
     try:
-        stock = db.query(Item).filter(Item.id == item_id)
+        stock = db.query(Item).filter(Item.space_id == current_space(db), Item.id == item_id)
         item = stock.populate_existing().with_for_update().first()
         if item is None:
             db.rollback()
             return False
 
-        references = db.query(RestockItem).filter(RestockItem.source_item_id == item_id)
+        references = db.query(RestockItem).filter(RestockItem.space_id == current_space(db), RestockItem.source_item_id == item_id)
         activity.note_bulk_change(db, references.all(), {"source_item_id": None})
         references.update({RestockItem.source_item_id: None})
         activity.note_deleted(db, [item])
@@ -432,12 +434,12 @@ def delete_items_by_statuses(db: Session, statuses: list[str], *, member=None, o
         return 0
 
     # Clear foreign key references.
-    references = db.query(RestockItem).filter(RestockItem.source_item_id.in_(item_ids))
+    references = db.query(RestockItem).filter(RestockItem.space_id == current_space(db), RestockItem.source_item_id.in_(item_ids))
     activity.note_bulk_change(db, references.all(), {"source_item_id": None})
     references.update({RestockItem.source_item_id: None}, synchronize_session=False)
     activity.note_deleted(db, items)
 
-    deleted = db.query(Item).filter(Item.id.in_(item_ids)).delete(
+    deleted = db.query(Item).filter(Item.space_id == current_space(db), Item.id.in_(item_ids)).delete(
         synchronize_session=False
     )
     db.commit()
@@ -606,6 +608,7 @@ def apply_restock_purchase(
 
     guard = db.query(RestockItem).filter(
         RestockItem.id == restock_item.id,
+        RestockItem.space_id == current_space(db),
         RestockItem.status == "pending",
     )
     if observed_qty is None:
@@ -699,7 +702,7 @@ def delete_restock_item(db: Session, item_id: int, *, member=None, operation_id=
 @activity.audited()
 def delete_restock_items_by_status(db: Session, status: str, *, member=None, operation_id=None) -> int:
     """Delete restock items by status."""
-    rows = db.query(RestockItem).filter(RestockItem.status == status)
+    rows = db.query(RestockItem).filter(RestockItem.space_id == current_space(db), RestockItem.status == status)
     activity.note_deleted(db, rows.with_for_update().all())
     deleted = rows.delete(synchronize_session=False)
     db.commit()

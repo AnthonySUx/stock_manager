@@ -1,4 +1,4 @@
-"""Per-token sliding-window limits for AI requests."""
+"""Per-account and per-token sliding-window limits for AI requests."""
 
 import os
 from collections import deque
@@ -34,7 +34,7 @@ class AIRateLimiter:
         self.per_window = per_window
         self.window_seconds = window_seconds
         self.clock = clock
-        self._requests: dict[bytes | None, deque[float]] = {}
+        self._requests: dict[int | bytes | None, deque[float]] = {}
         self._lock = Lock()
 
     @classmethod
@@ -44,12 +44,12 @@ class AIRateLimiter:
             _positive_setting("AI_RATE_LIMIT_WINDOW_SECONDS", 600),
         )
 
-    def check(self, token: str | None) -> None:
+    def check(self, token: str | int | None) -> None:
         self._charge(token)
 
-    def _charge(self, token: str | None) -> tuple[bytes | None, float]:
+    def _charge(self, token: str | int | None) -> tuple[int | bytes | None, float]:
         # Authentication-disabled development shares a single anonymous bucket.
-        key = sha256(token.encode()).digest() if token is not None else None
+        key = sha256(token.encode()).digest() if isinstance(token, str) else token
         with self._lock:
             now = self.clock()
             timestamps = self._requests.setdefault(key, deque())
@@ -65,7 +65,7 @@ class AIRateLimiter:
             return key, now
 
     @contextmanager
-    def accept(self, token: str | None):
+    def accept(self, token: str | int | None):
         """Count an accepted job, releasing its slot if persistence fails."""
         key, timestamp = self._charge(token)
         try:
@@ -79,4 +79,4 @@ class AIRateLimiter:
 
 
 def require_ai_quota(request: Request, auth: AuthContext = Depends(require_auth)) -> None:
-    request.app.state.ai_rate_limiter.check(auth.legacy_token)
+    request.app.state.ai_rate_limiter.check(auth.quota_key)

@@ -343,10 +343,14 @@ def test_recommendations_load_ingredients_once(
     client, db_session, recipe_library, tmp_path, monkeypatch,
 ):
     _item(client, db_session, "番茄", 1)
-    for recipe in db_session.query(Recipe):
-        recipe.source_type = "howtocook"
-        recipe.source_path = f"dishes/{recipe.category}/{recipe.id}.md"
-    db_session.commit()
+    from stock_manager.api.space_scope import bypass
+
+    with bypass(db_session):
+        for recipe in db_session.query(Recipe):
+            recipe.source_type = "howtocook"
+            recipe.space_id = None
+            recipe.source_path = f"dishes/{recipe.category}/{recipe.id}.md"
+        db_session.commit()
 
     from tests.test_recipe_photos import source_photo
 

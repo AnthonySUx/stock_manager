@@ -16,22 +16,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from stock_manager.api.activity import Actor, new_operation_id
+from stock_manager.api.auth import AuthContext, require_auth
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import HouseholdMember, Space
+from stock_manager.api.models import HouseholdMember
 
 MEMBER_NAME_MAX_LENGTH = 30
 _PIN_ITERATIONS = 200_000
 _PIN_WINDOW_SECONDS = 300
 _PIN_ATTEMPTS = 5
-
-
-def legacy_space_id():
-    return select(Space.id).where(Space.legacy.is_(True))
-
-
-def legacy_members():
-    return select(HouseholdMember).where(HouseholdMember.space_id == legacy_space_id().scalar_subquery())
 
 
 def member_name_key(name: str) -> str:
@@ -50,21 +43,28 @@ def check_member_name(members, name: str, member_id: int | None = None) -> None:
 def get_active_member(db: Session, member_id: int, *, for_update: bool = False) -> HouseholdMember:
     member = None
     if 0 < member_id <= 2**63 - 1:
-        statement = legacy_members().where(
+        statement = select(HouseholdMember).where(
             HouseholdMember.id == member_id, HouseholdMember.archived_at.is_(None),
         )
+        if db.info.get("session_account_id") is not None:
+            statement = statement.where(HouseholdMember.account_id.is_not(None))
         if for_update:
             statement = statement.with_for_update()
         member = db.scalar(statement)
     if member is None:
+        if db.info.get("session_account_id") is not None:
+            raise APIError(404, "member_invalid", "Member is unknown or archived")
         raise APIError(422, "member_invalid", "Member is unknown or archived")
     return member
 
 
 def optional_member(
     db: Annotated[Session, Depends(get_session)],
+    auth: Annotated[AuthContext, Depends(require_auth)],
     actor_header: Annotated[str | None, Header(alias="X-Member-Id")] = None,
 ) -> HouseholdMember | None:
+    if auth.kind == "session":
+        return auth.member
     if actor_header is None:
         return None
     if not actor_header.isascii() or not actor_header.isdecimal() or len(actor_header.lstrip("0")) > 19:

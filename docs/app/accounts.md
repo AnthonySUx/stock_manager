@@ -1,8 +1,9 @@
 # Personal accounts and device sessions
 
-Account sessions authorize `/api/auth/*` and `/api/account*`. Business endpoints
-still use the installation's shared bearer credential and `X-Member-Id`.
-`GET /api/health` is public.
+Use a session bearer token for account and space endpoints. Business requests
+using a session also include `X-Space-Id`. The server verifies membership and
+uses the account’s member profile. Legacy requests use the shared credential
+and `X-Member-Id` and are fixed to the legacy space. `GET /api/health` is public.
 
 ## Derive keys on the client
 
@@ -139,5 +140,14 @@ Use your session token for these endpoints.
 - Account deletion applies the same leaving rules to each shared space and
   deletes the personal space.
 
-Personal spaces prohibit invitations and leaving. The legacy business API
-continues using its existing household members during this rollout.
+Personal spaces prohibit invitations and leaving. To claim an existing member
+profile in the legacy space, send a session-authenticated
+`POST /api/spaces/claim-legacy` with `api_token` and `member_id` in the body.
+The first successful claimant holds the right to remove members. Existing
+profile PINs apply to legacy clients during the rollout.
+
+The activity endpoint shows events of the current space. Account activity
+is private to the account lifecycle. Deleting an account clears its account
+history and keeps one `account.delete` record with the account ID and
+timestamp. That record contains no profile data and is excluded from all
+space activity lists.

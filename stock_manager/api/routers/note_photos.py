@@ -68,7 +68,10 @@ def _restock(db: Session, item_id: int, *, lock: bool = False) -> RestockItem:
 
 
 def _photo(db: Session, photo_id: int, *, for_update: bool = False) -> ProductNotePhoto:
-    photo = db.get(ProductNotePhoto, photo_id, with_for_update=for_update, populate_existing=for_update)
+    statement = select(ProductNotePhoto).where(ProductNotePhoto.id == photo_id)
+    if for_update:
+        statement = statement.with_for_update().execution_options(populate_existing=True)
+    photo = db.scalar(statement)
     if photo is None:
         raise APIError(404, "photo_not_found", "Note photo not found")
     return photo

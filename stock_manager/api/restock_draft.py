@@ -47,7 +47,7 @@ def build_stock_draft(db: Session, restock: RestockItem) -> StockDraftResponse:
                       if _normalize_name(name).lower() == normalized_name), None)
     finally:
         candidates.close()
-    last_same_name = db.get(Item, match, options=(joinedload(Item.owner_member),)) if match is not None else None
+    last_same_name = db.scalar(select(Item).options(joinedload(Item.owner_member)).where(Item.id == match)) if match is not None else None
 
     values = dict.fromkeys(StockDraftResponse.model_fields.keys() - {"basis"})
     basis = dict.fromkeys(values, "none")

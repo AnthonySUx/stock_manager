@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Float, Numeric, create_engine, inspect, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
+from migrations.space_schema_0024 import tables as old_scope_tables
 from stock_manager.api import schema_version
 from stock_manager.api.models import Base
 from tests.conftest import IS_SQLITE, TEST_DATABASE_URL
@@ -99,6 +100,19 @@ def _alembic(url):
 
 
 def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False):
+    metadata = Base.metadata
+    revision = _revision(engine)
+    if revision is not None and revision < "0025":
+        old = old_scope_tables()
+        metadata = sa.MetaData()
+        for name, current in Base.metadata.tables.items():
+            if name in {"recipe_cover_choices", "recipe_photo_hidden"}:
+                continue
+            if name == "household_members" and before_spaces:
+                current.to_metadata(metadata)
+            else:
+                original = old.get(name, current)
+                (original if len(original.c) > 1 else current).to_metadata(metadata)
     if before_spaces:
         future_columns = (*future_columns, *(("household_members", key) for key in ("space_id", "account_id", "joined_at")))
 
@@ -112,7 +126,7 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
             return False
         if before_spaces and name in {
             "fk_members_space", "fk_members_account", "uq_household_members_space_account",
-            "ix_household_members_account_id",
+            "ix_household_members_account_id", "ix_household_members_space_position",
         }:
             return False
         if tables is None:
@@ -125,7 +139,7 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
             "compare_server_default": _compare_server_default,
             "include_object": include_object,
         })
-        return compare_metadata(context, Base.metadata)
+        return compare_metadata(context, metadata)
 
 
 def _revision(engine):
@@ -154,8 +168,11 @@ def test_upgrade_adopts_a_database_created_before_alembic(fresh_db):
     url, engine = fresh_db
     Base.metadata.create_all(engine)  # what startup used to do
     with engine.begin() as connection:
-        connection.execute(text(
-            "INSERT INTO settings (`key`, value, updated_at) VALUES ('expiration_reminder_days', '5', CURRENT_TIMESTAMP)"
+        space_id, = connection.execute(Base.metadata.tables["spaces"].insert().values(
+            kind="shared", name="我家", legacy=True,
+        )).inserted_primary_key
+        connection.execute(Base.metadata.tables["settings"].insert().values(
+            space_id=space_id, key="expiration_reminder_days", value="5", updated_at=sa.func.now(),
         ))
 
     command.upgrade(_alembic(url), "head")
@@ -914,7 +931,7 @@ def test_0022_adds_accounts_and_sessions_and_preserves_business_data(fresh_db):
     command.upgrade(config, "0021")
     before = set(inspect(engine).get_table_names())
     with engine.begin() as connection:
-        connection.execute(Base.metadata.tables["settings"].insert().values(
+        connection.execute(old_scope_tables()["settings"].insert().values(
             key="test_0022", value="preserve me", updated_at=sa.func.now(),
         ))
 
@@ -1026,3 +1043,70 @@ def test_0024_preserves_legacy_members_and_backfills_personal_spaces(fresh_db):
         assert connection.execute(sa.select(old_members.c.id, old_members.c.name)).all() == [
             (legacy_member_id, "Existing member"),
         ]
+
+
+def test_0025_moves_legacy_data_hidden_photos_and_manual_covers_and_round_trips(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0024")
+    old = sa.MetaData()
+    old.reflect(engine, only=("spaces", "settings", "recipes", "recipe_photos"))
+    spaces, settings, recipes, photos = (old.tables[name] for name in ("spaces", "settings", "recipes", "recipe_photos"))
+    with engine.begin() as connection:
+        legacy = connection.scalar(sa.select(spaces.c.id).where(spaces.c.legacy.is_(True)))
+        connection.execute(settings.insert().values(key="default_locale", value="en"))
+        original, = connection.execute(recipes.insert().values(
+            source_type="howtocook", source_name="HowToCook", title="Built-in", is_user_created=False,
+        )).inserted_primary_key
+        fork, = connection.execute(recipes.insert().values(
+            source_type="user", source_name="User", title="Fork", is_user_created=True, base_recipe_id=original,
+        )).inserted_primary_key
+        photo_values = {"origin": "howtocook", "position": 0, "sha256": "a" * 64, "width": 8, "height": 8, "bytes": 60}
+        cover, = connection.execute(photos.insert().values(
+            **photo_values, recipe_id=original, is_cover=True,
+        )).inserted_primary_key
+        hidden, = connection.execute(photos.insert().values(
+            **photo_values, recipe_id=original, hidden=True,
+        )).inserted_primary_key
+        copied, = connection.execute(photos.insert().values(
+            **photo_values, recipe_id=fork, is_cover=True,
+        )).inserted_primary_key
+
+    command.upgrade(config, "0025")
+    engine.dispose()
+    assert _schema_diff(engine) == []
+    metadata = Base.metadata.tables
+    with engine.connect() as connection:
+        recipe_rows = metadata["recipes"]
+        photo_rows = metadata["recipe_photos"]
+        assert dict(connection.execute(sa.select(recipe_rows.c.id, recipe_rows.c.space_id)).all()) == {
+            original: None, fork: legacy,
+        }
+        assert dict(connection.execute(sa.select(photo_rows.c.id, photo_rows.c.space_id)).all()) == {
+            cover: None, hidden: None, copied: legacy,
+        }
+        assert set(connection.execute(sa.select(metadata["recipe_cover_choices"]))) == {
+            (legacy, original, cover), (legacy, fork, copied),
+        }
+        assert set(connection.execute(sa.select(metadata["recipe_photo_hidden"]))) == {(legacy, hidden)}
+        assert connection.scalar(sa.select(metadata["settings"].c.space_id)) == legacy
+
+    command.downgrade(config, "0024")
+    engine.dispose()
+    with engine.connect() as connection:
+        assert connection.scalar(sa.select(settings.c.value)) == "en"
+        assert set(connection.scalars(sa.select(photos.c.id).where(photos.c.is_cover.is_(True)))) == {cover, copied}
+        assert set(connection.scalars(sa.select(photos.c.id).where(photos.c.hidden.is_(True)))) == {hidden}
+    assert _schema_diff(engine) == []
+
+
+def test_0025_rejects_multi_space_downgrade(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0025")
+    engine.dispose()
+    with engine.begin() as connection:
+        connection.execute(Base.metadata.tables["spaces"].insert().values(kind="shared", name="Another"))
+    with pytest.raises(RuntimeError, match="requires a single space"):
+        command.downgrade(config, "0024")
+    assert _revision(engine) == "0025"

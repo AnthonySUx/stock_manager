@@ -11,6 +11,7 @@ from stock_manager.api.category_services import get_category_by_slug
 from stock_manager.api.db import _set_mysql_utc, engine
 from stock_manager.api.models import Base, Item, Recipe, RecipeFavorite, RecipeUsageHistory
 from stock_manager.api.recipe_services import add_favorite
+from tests.conftest import add_legacy_space
 from tests.helpers import make_item_create_payload, make_restock_create_payload
 
 
@@ -93,6 +94,7 @@ def test_concurrent_favorites_return_the_same_row(tmp_path):
     try:
         Base.metadata.create_all(sqlite)
         with session_factory.begin() as db:
+            space_id = add_legacy_space(db)
             recipe = Recipe(title="Soup", source_type="user", source_name="User")
             db.add(recipe)
             db.flush()
@@ -101,7 +103,7 @@ def test_concurrent_favorites_return_the_same_row(tmp_path):
         both_ready = Barrier(2)
 
         def favorite():
-            with session_factory() as db:
+            with session_factory(info={"space_id": space_id}) as db:
                 def sync(_session):
                     both_ready.wait(timeout=5)
 
@@ -112,7 +114,7 @@ def test_concurrent_favorites_return_the_same_row(tmp_path):
             futures = [pool.submit(favorite) for _ in range(2)]
             assert [future.result(timeout=10) for future in futures] == [1, 1]
 
-        with session_factory() as db:
+        with session_factory(info={"space_id": space_id}) as db:
             assert db.query(RecipeFavorite).count() == 1
             assert db.query(RecipeUsageHistory).filter_by(event_type="favorited").count() == 1
     finally:

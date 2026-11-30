@@ -54,7 +54,10 @@ def submit_job(db: Session, kind: str, payload: dict, *, member=None, operation_
     try:
         if images and upload_root is not None:
             payload = {**payload, "images": _store_uploads(upload_root, job_id, images)}
-        job = AIJob(id=job_id, kind=kind, status="queued", member_id=activity.actor_member_id(member), request=payload)
+        job = AIJob(
+            id=job_id, kind=kind, status="queued", member_id=activity.actor_member_id(member),
+            account_id=db.info.get("session_account_id"), request=payload,
+        )
         db.add(job)
         db.commit()
     except Exception:

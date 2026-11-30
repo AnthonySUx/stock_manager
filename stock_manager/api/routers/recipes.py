@@ -75,6 +75,7 @@ from stock_manager.api.restock_responses import restock_responses
 from stock_manager.api.recipe_text_services import RecipeTextRequest
 from stock_manager.api.routers.ai_jobs import JobRunner
 from stock_manager.api.step_timers import parse_step_timers
+from stock_manager.api.space_scope import missing_id_status, require_visible_ids
 from stock_manager.api.uploads import read_recipe_archive
 
 router = APIRouter(tags=["Recipes"])
@@ -212,7 +213,7 @@ async def _prepare_explore(db: Session, data: ExploreRequest, accept_language: O
     recipes = await run_in_threadpool(_load_recipe_titles, db)
     if bad_ids:
         raise APIError(
-            400, "recipe_inventory_invalid",
+            missing_id_status(db, 400), "recipe_inventory_invalid",
             f"Inventory items not found or not usable for recipes: {bad_ids}",
         )
     locale, warnings = resolve_locale(data.locale, accept_language, setting_locale)
@@ -358,6 +359,11 @@ async def explore_expand_endpoint(
     from stock_manager.api.explore_services import expand_to_recipe_draft
     from stock_manager.api.localization import resolve_locale
 
+    from stock_manager.api.models import Recipe
+
+    await run_in_threadpool(
+        require_visible_ids, db, Recipe, [data.idea.recipe_id], code="recipe_not_found", detail="Recipe not found",
+    )
     inv_dicts, _, setting_locale = await run_in_threadpool(_load_explore_inventory, db, [])
     locale, warnings = resolve_locale(data.locale, accept_language, setting_locale)
     result = await expand_to_recipe_draft(
@@ -376,7 +382,7 @@ async def submit_recipe_text_job(
     if not ai_client.get_config().available:
         raise ai_client.AIUnavailableError("AI is not configured")
     payload = {"payload": data.model_dump(mode="json"), "language": accept_language}
-    with request.app.state.ai_rate_limiter.accept(auth.legacy_token):
+    with request.app.state.ai_rate_limiter.accept(auth.quota_key):
         job_id = await run_in_threadpool(
             submit_job, db, "recipe_parse", payload, member=actor.member, operation_id=actor.operation_id,
         )

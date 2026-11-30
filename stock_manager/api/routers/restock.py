@@ -13,6 +13,7 @@ from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
 from stock_manager.api.models import Item
 from stock_manager.api.restock_draft import build_stock_draft
 from stock_manager.api.restock_responses import restock_response, restock_responses
+from stock_manager.api.space_scope import missing_id_status
 from stock_manager.api.services import (
     RestockAlreadyDoneError,
     complete_restock_purchase,
@@ -48,7 +49,7 @@ def _validate_references(
     source = get_item(db, source_item_id) if source_item_id is not None else None
     if source_item_id is not None and source is None:
         raise APIError(
-            400, "source_item_not_found", f"Source item id={source_item_id} not found"
+            missing_id_status(db, 400), "source_item_not_found", f"Source item id={source_item_id} not found"
         )
     return source
 

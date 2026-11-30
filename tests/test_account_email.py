@@ -60,7 +60,7 @@ def test_register_code_and_registered_notice(mail_app, db_session, monkeypatch):
     absent_code = register(client, email)
     assert absent_code.status_code == 422
     assert absent_code.json()["code"] == "email_code_invalid"
-    assert not list(db_session.scalars(select(ActivityLog)))
+    assert not list(db_session.scalars(select(ActivityLog).execution_options(space_bypass=True)))
 
     pending = request_code(client, "  OWNER@EXAMPLE.TEST  ")
     assert (pending.status_code, pending.content) == (202, b"")
@@ -85,7 +85,7 @@ def test_register_code_and_registered_notice(mail_app, db_session, monkeypatch):
     assert mail.messages[-1].kind == "register_existing"
     assert mail.messages[-1].code is None
     assert all(name.startswith("AnyIO worker") for name in mail.threads)
-    assert [row.action for row in db_session.scalars(select(ActivityLog))] == ["account.register"]
+    assert [row.action for row in db_session.scalars(select(ActivityLog).execution_options(space_bypass=True))] == ["account.register"]
 
 
 def test_email_codes_expire_lock_and_get_replaced(mail_app, db_session, monkeypatch):
@@ -157,7 +157,7 @@ def test_reset_requests_are_opaque_and_reset_revokes_all_previous_sessions(mail_
     assert login(client).json()["code"] == "login_invalid"
     assert login(client, key=new_keys["auth_key"]).status_code == 200
     assert client.post("/api/auth/reset-password", json=payload).json()["code"] == "email_code_invalid"
-    logged = [row for row in db_session.scalars(select(ActivityLog)) if row.action == "account.password_reset"]
+    logged = [row for row in db_session.scalars(select(ActivityLog).execution_options(space_bypass=True)) if row.action == "account.password_reset"]
     assert len(logged) == 1 and logged[0].changes == {}
     for secret in (*new_keys.values(), message.code, payload["email"]):
         assert secret not in (known.text + unknown.text + unknown_reset.text + reset.text)
@@ -279,7 +279,7 @@ def test_disabled_registration_and_shell_reset(client, db_session, monkeypatch, 
     assert salt != bytes(range(16)) and encoded not in output and params["salt"] not in output
     assert login(client).json()["code"] == "login_invalid"
     assert login(client, key=encoded).status_code == 200
-    entry = db_session.scalar(select(ActivityLog).where(ActivityLog.action == "account.password_reset"))
+    entry = db_session.scalar(select(ActivityLog).execution_options(space_bypass=True).where(ActivityLog.action == "account.password_reset"))
     assert entry.source == "system" and entry.changes == {}
 
 

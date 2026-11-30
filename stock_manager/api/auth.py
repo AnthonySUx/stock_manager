@@ -2,7 +2,7 @@
 
 import os
 import secrets
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from hashlib import sha256
 from typing import Annotated, Literal
@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from stock_manager.api.auth_kdf import DEFAULT_CLIENT_ITERATIONS, KEY_BYTES, decode_base64url
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import Account, AccountSession, utcnow
+from stock_manager.api.models import Account, AccountSession, HouseholdMember, utcnow
 
 _bearer = HTTPBearer(auto_error=False, description="Device session or legacy household API token")
 SESSION_LIFETIME = timedelta(days=90)
@@ -28,6 +28,12 @@ class AuthContext:
     account: Account | None = field(default=None, repr=False)
     session: AccountSession | None = field(default=None, repr=False)
     legacy_token: str | None = field(default=None, repr=False)
+    space_id: int | None = None
+    member: HouseholdMember | None = field(default=None, repr=False)
+
+    @property
+    def quota_key(self) -> str | int | None:
+        return self.account.id if self.kind == "session" else self.legacy_token
 
 
 def auth_disabled() -> bool:
@@ -88,6 +94,33 @@ def invalid_session() -> APIError:
     return APIError(401, "session_invalid", "Missing, invalid or expired session")
 
 
+def _legacy_context(request: Request, db: Session, token: str | None = None) -> AuthContext:
+    space_id = request.app.state.legacy_space_id
+    if space_id is None:
+        raise APIError(404, "space_not_found", "Space not found")
+    db.info["space_id"] = space_id
+    return AuthContext("legacy", legacy_token=token, space_id=space_id)
+
+
+def _in_space(request: Request, db: Session, auth: AuthContext) -> AuthContext:
+    header = request.headers.get("X-Space-Id")
+    if header is None:
+        raise APIError(422, "space_required", "X-Space-Id is required")
+    value = header.lstrip("0")
+    if not value.isascii() or not value.isdecimal() or len(value) > 10 or int(value) > 2**31 - 1:
+        raise APIError(404, "space_not_found", "Space not found")
+    space_id = int(value)
+    member = db.scalar(select(HouseholdMember).where(
+        HouseholdMember.space_id == space_id, HouseholdMember.account_id == auth.account.id,
+        HouseholdMember.archived_at.is_(None),
+    ))
+    if member is None:
+        raise APIError(404, "space_not_found", "Space not found")
+    db.info["space_id"] = space_id
+    db.info["session_account_id"] = auth.account.id
+    return replace(auth, space_id=space_id, member=member)
+
+
 def require_auth(
     request: Request,
     db: Annotated[Session, Depends(get_session)],
@@ -97,11 +130,11 @@ def require_auth(
     provided = credentials.credentials if credentials else ""
     expected = configured_token()
     if not account_only and auth_disabled() and not provided:
-        return AuthContext("legacy")
+        return _legacy_context(request, db)
     if legacy_enabled() and expected and secrets.compare_digest(provided.encode(), expected.encode()):
         if account_only:
             raise invalid_session()
-        return AuthContext("legacy", legacy_token=None if auth_disabled() else provided)
+        return _legacy_context(request, db, None if auth_disabled() else provided)
 
     # Only query the database for credentials with the shape of a session token.
     try:
@@ -119,8 +152,6 @@ def require_auth(
             now = utcnow()
             if session.last_used_at <= now - SESSION_LIFETIME:
                 raise invalid_session()
-            if not account_only:
-                raise APIError(401, "session_scope_unavailable", "Sessions cannot access business routes")
             refresh_before = now - SESSION_REFRESH
             if session.last_used_at <= refresh_before:
                 db.execute(
@@ -132,10 +163,11 @@ def require_auth(
                 db.expunge(account)
                 db.expunge(session)
                 db.commit()
-            return AuthContext("session", account, session)
+            auth = AuthContext("session", account, session)
+            return auth if account_only else _in_space(request, db, auth)
 
     if account_only:
         raise invalid_session()
     if auth_disabled():
-        return AuthContext("legacy")
+        return _legacy_context(request, db)
     raise HTTPException(401, "Missing or invalid API token", headers={"WWW-Authenticate": "Bearer"})

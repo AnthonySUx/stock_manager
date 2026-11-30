@@ -104,7 +104,7 @@ def _generate_slug(name: str) -> str:
 
 # ─── Seed ──────────────────────────────────────────────────────────
 
-def seed_default_categories(db: Session) -> None:
+def seed_default_categories(db: Session, *, commit: bool = True) -> None:
     """Create default system categories if they do not exist. Idempotent."""
     existing = {c.slug for c in db.query(Category).all()}
 
@@ -133,7 +133,7 @@ def seed_default_categories(db: Session) -> None:
         db.flush()
         cats[slug] = cat
 
-    if cats:
+    if cats and commit:
         db.commit()
 
 
@@ -210,6 +210,10 @@ def validate_category_exists(db: Session, category_id: int) -> Category:
     """Raise ValueError if category does not exist."""
     cat = get_category(db, category_id)
     if cat is None:
+        if db.info.get("session_account_id") is not None:
+            from stock_manager.api.errors import APIError
+
+            raise APIError(404, "category_not_found", "Category not found")
         raise ValueError(f"Category id={category_id} not found")
     return cat
 

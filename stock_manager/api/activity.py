@@ -11,7 +11,7 @@ from uuid import uuid4
 from sqlalchemy import event, inspect, select
 from sqlalchemy.orm import Session
 
-from stock_manager.api.models import ActivityLog, HouseholdMember, RecipeEquipment, RecipeIngredient, RecipeStep, utcnow
+from stock_manager.api.models import ActivityLog, HouseholdMember, Recipe, RecipeEquipment, RecipeIngredient, RecipeStep, utcnow
 
 _ENTITIES = {
     "ai_jobs": "ai_job",
@@ -80,10 +80,13 @@ def _json_value(value, key: str = ""):
 
 def record(
     db: Session, *, member: HouseholdMember | None = None, action: str, entity_type: str,
-    entity_id: int | str, changes: dict, operation_id: str, source: str = "app",
+    entity_id: int | str, changes: dict, operation_id: str, source: str = "app", space_id: int | None = None,
 ) -> None:
     """Append a log row as part of the caller's transaction."""
+    if entity_type != "account" and space_id is None:
+        space_id = db.info["space_id"]
     db.add(ActivityLog(
+        space_id=space_id,
         member_id=actor_member_id(member), action=action, entity_type=entity_type,
         entity_id=str(entity_id), changes=_json_value(changes), operation_id=operation_id,
         source=source, occurred_at=utcnow(),
@@ -150,7 +153,7 @@ def snapshot(row) -> dict:
 
 
 def entity_key(row) -> str:
-    return ":".join(str(getattr(row, column.key)) for column in inspect(row).mapper.primary_key)
+    return ":".join(str(getattr(row, column.key)) for column in inspect(row).mapper.primary_key if column.key != "space_id")
 
 
 def note(
@@ -269,7 +272,10 @@ def _merge_recipe_children(db, changes):
         # The final rows include unchanged siblings. Reverse the captured edits to get
         # the original list, including rows captured before a bulk delete.
         stored = defaultdict(dict)
-        statement = select(model.__table__).where(model.recipe_id.in_(by_recipe)).with_for_update()
+        visible = select(Recipe.id).where(Recipe.id.in_(by_recipe))
+        if db.info.get("space_id") is not None:
+            visible = visible.where(Recipe.space_id == db.info["space_id"])
+        statement = select(model.__table__).where(model.recipe_id.in_(visible)).with_for_update()
         for row in db.execute(statement).mappings():
             stored[row["recipe_id"]][row["id"]] = row
         for recipe_id, child_changes in by_recipe.items():
