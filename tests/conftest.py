@@ -118,6 +118,13 @@ def docs_client(db_session, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _isolated_auth_config(monkeypatch):
+    monkeypatch.setenv("AUTH_SECRET", "test-auth-secret")
+    monkeypatch.delenv("AUTH_CLIENT_ITERATIONS", raising=False)
+    monkeypatch.delenv("LEGACY_API_TOKEN_ENABLED", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _isolated_media_config(monkeypatch):
     """Only photo tests configure storage, always inside a temporary directory."""
     from stock_manager.api import media

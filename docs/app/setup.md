@@ -86,9 +86,14 @@ DATABASE_URL=mysql+pymysql://stock_user:stock_password@127.0.0.1:3307/stock_mana
 MYSQL_ROOT_PASSWORD=root_password
 MYSQL_PASSWORD=stock_password
 
-# Shared API token (required). See 3.7.
+# Shared API token (required while legacy authentication is enabled). See 3.7.
 API_TOKEN=paste-a-generated-token-here
 # API_AUTH_DISABLED=true   # local development only
+
+# Required account secret. Generate a separate value before starting the server.
+AUTH_SECRET=
+# AUTH_CLIENT_ITERATIONS: client PBKDF2 iteration count (default 600000).
+# LEGACY_API_TOKEN_ENABLED: enable the shared business token (default true).
 
 # 127.0.0.1 = only this machine. See 3.6 for testing on a real phone.
 API_HOST=127.0.0.1
@@ -136,6 +141,11 @@ AI_RATE_LIMIT_WINDOW_SECONDS=600
 `DATABASE_URL` is mandatory. The backend has no localhost fallback. When
 `MYSQL_HOST_PORT` is present, the backend verifies that the URL uses the same
 port and exits with a configuration error if they differ.
+
+Generate `AUTH_SECRET` with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`
+and set it before starting the API, including in local development. Keep it
+stable across restarts. Use one API worker for in-memory authentication limits.
+See [Personal accounts and device sessions](accounts.md).
 
 Intake parse, Explore (including streaming), Expand, and speech transcription share an
 in-process rolling quota per API token. The default is 30 requests in 600 seconds. Change

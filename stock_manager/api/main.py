@@ -16,14 +16,15 @@ from stock_manager import __version__
 from stock_manager.api import ai_client, media
 from stock_manager.api.ai_job_runner import AIJobRunner
 from stock_manager.api.ai_job_services import job_directory
-from stock_manager.api.auth import check_auth_config, require_api_token
+from stock_manager.api.account_limits import AccountLimits
+from stock_manager.api.auth import account_route, check_auth_config, require_auth
 from stock_manager.api.schema_version import check_schema_current
 from stock_manager.api.db import engine
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import MemberPinAttempts
 from stock_manager.api.rate_limit import AIRateLimiter
 from stock_manager.api.routers import (
-    activity_log, ai_jobs, calendar, capabilities, categories, dining_notes, equipment, intake, items, meals, members,
+    accounts, activity_log, ai_jobs, calendar, capabilities, categories, dining_notes, equipment, intake, items, meals, members,
     note_photos, photos, recipes, restock, settings, speech, wishes,
 )
 
@@ -66,6 +67,7 @@ async def lifespan(app: FastAPI):
     ai_client.reload_config()  # read and validate AI settings once (#66)
     media.reload_config()
     app.state.ai_rate_limiter = AIRateLimiter.from_env()
+    app.state.account_limits = AccountLimits()
     app.state.member_pin_attempts = MemberPinAttempts()
     from sqlalchemy.orm import sessionmaker
     from stock_manager.api.category_services import seed_default_categories
@@ -131,6 +133,9 @@ async def request_validation_error_handler(request: Request, exc: RequestValidat
     # Invalid numeric input may contain a non-finite float that JSON cannot echo.
     errors = exc.errors()
     path = request.url.path
+    if account_route(path):
+        # Both validation inputs and location paths can contain user-supplied secrets.
+        return _error_response(422, "validation_error", {}, "Invalid account request")
     if "/api/members/" in path and path.endswith(("/pin", "/verify-pin")):
         # Validation errors can echo the original request body.
         errors = [{key: value for key, value in error.items() if key != "input"} for error in errors]
@@ -175,8 +180,11 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # Routers — all require the shared API token (issue #41); /api/health stays public.
-    _auth = [Depends(require_api_token)]
+    app.include_router(accounts.auth_router, prefix="/api/auth", tags=["Authentication"])
+    app.include_router(accounts.account_router, prefix="/api/account", tags=["Account"])
+
+    # Business routes retain the shared API token. Health is public.
+    _auth = [Depends(require_auth)]
     app.include_router(activity_log.router, prefix="/api/activity", tags=["Activity"], dependencies=_auth)
     app.include_router(ai_jobs.router, prefix="/api/ai-jobs", tags=["AI jobs"], dependencies=_auth)
     app.include_router(dining_notes.router, prefix="/api/dining-notes", tags=["Dining notes"], dependencies=_auth)

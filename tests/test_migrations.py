@@ -881,7 +881,7 @@ def test_0021_adds_dining_tables_and_preserves_other_jobs_on_downgrade(fresh_db)
     assert inspector.get_foreign_keys("dining_note_photos")[0]["options"]["ondelete"] == "CASCADE"
     with engine.begin() as connection:
         connection.execute(jobs.insert().values(id="guess", kind="recipe_guess", status="queued", request={}))
-    assert _schema_diff(engine) == []
+    assert _schema_diff(engine, APP_TABLES - {"accounts", "account_sessions"}) == []
     command.downgrade(config, "0020")
     if IS_SQLITE:
         engine.dispose()
@@ -890,3 +890,32 @@ def test_0021_adds_dining_tables_and_preserves_other_jobs_on_downgrade(fresh_db)
         assert set(connection.scalars(sa.select(jobs.c.kind))) == {"intake_parse", "recipe_parse"}
     with _rejected(), engine.begin() as connection:
         connection.execute(jobs.insert().values(id="guess", kind="recipe_guess", status="queued", request={}))
+
+
+def test_0022_adds_accounts_and_sessions_and_preserves_business_data(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0021")
+    before = set(inspect(engine).get_table_names())
+    with engine.begin() as connection:
+        connection.execute(Base.metadata.tables["settings"].insert().values(
+            key="test_0022", value="preserve me", updated_at=sa.func.now(),
+        ))
+
+    command.upgrade(config, "0022")
+    engine.dispose()
+    inspector = inspect(engine)
+    assert set(inspector.get_table_names()) == before | {"accounts", "account_sessions"}
+    assert _schema_diff(engine, {"accounts", "account_sessions"}) == []
+    foreign_key, = inspector.get_foreign_keys("account_sessions")
+    assert foreign_key["referred_table"] == "accounts"
+    assert foreign_key["options"]["ondelete"] == "CASCADE"
+    for table, column in (("accounts", "email"), ("account_sessions", "token_hash")):
+        assert [column] in [entry["column_names"] for entry in inspector.get_unique_constraints(table)]
+
+    command.downgrade(config, "0021")
+    engine.dispose()
+    assert set(inspect(engine).get_table_names()) == before
+    with engine.connect() as connection:
+        query = sa.select(Base.metadata.tables["settings"].c.value).filter_by(key="test_0022")
+        assert connection.scalar(query) == "preserve me"

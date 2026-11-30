@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from stock_manager.api import activity, ai_client
 from stock_manager.api.ai_job_schemas import JobAccepted
 from stock_manager.api.ai_job_services import submit_job
-from stock_manager.api.auth import require_api_token
+from stock_manager.api.auth import AuthContext, require_auth
 
 from stock_manager.api.rate_limit import require_ai_quota
 from stock_manager.api.members import ActivityActor
@@ -370,13 +370,13 @@ async def explore_expand_endpoint(
 @router.post("/parse-text-jobs", response_model=JobAccepted, status_code=202)
 async def submit_recipe_text_job(
     data: RecipeTextRequest, request: Request, actor: ActivityActor, runner: JobRunner,
-    token: Annotated[str | None, Depends(require_api_token)],
+    auth: Annotated[AuthContext, Depends(require_auth)],
     db: Session = Depends(get_session), accept_language: str | None = Header(None),
 ):
     if not ai_client.get_config().available:
         raise ai_client.AIUnavailableError("AI is not configured")
     payload = {"payload": data.model_dump(mode="json"), "language": accept_language}
-    with request.app.state.ai_rate_limiter.accept(token):
+    with request.app.state.ai_rate_limiter.accept(auth.legacy_token):
         job_id = await run_in_threadpool(
             submit_job, db, "recipe_parse", payload, member=actor.member, operation_id=actor.operation_id,
         )

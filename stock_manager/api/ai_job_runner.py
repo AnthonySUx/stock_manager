@@ -6,18 +6,19 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, defer, sessionmaker
 from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import ai_client
 from stock_manager.api.ai_job_schemas import JobDetail, JobSummary
 from stock_manager.api.ai_job_services import ACTIVE_STATUSES, clean_uploads, finish_job, job_not_found
+from stock_manager.api.auth import SESSION_LIFETIME
 from stock_manager.api.dining_guess import run_recipe_guess
 from stock_manager.api.errors import APIError
 from stock_manager.api.intake_schemas import ParseDraftRequest, ParseRequest, ParseResponse
 from stock_manager.api.intake_services import PreparedParse, parse_images, parse_intake, prepare_parse
-from stock_manager.api.models import AIJob, utcnow
+from stock_manager.api.models import AccountSession, AIJob, utcnow
 from stock_manager.api.recipe_text_services import run_recipe_text_job
 from stock_manager.api.uploads import image_mime
 
@@ -151,7 +152,9 @@ class AIJobRunner:
 
     def prune(self) -> None:
         with self.sessions.begin() as db:
-            expired = list(db.scalars(select(AIJob).where(AIJob.expires_at <= utcnow())))
+            now = utcnow()
+            db.execute(delete(AccountSession).where(AccountSession.last_used_at <= now - SESSION_LIFETIME))
+            expired = list(db.scalars(select(AIJob).where(AIJob.expires_at <= now)))
             for job in expired:
                 db.delete(job)
         for job in expired:
@@ -163,7 +166,7 @@ class AIJobRunner:
             try:
                 await run_in_threadpool(self.prune)
             except Exception:
-                logger.error("Could not prune expired AI jobs")
+                logger.error("Could not prune expired records")
 
     def list_jobs(self) -> list[JobSummary]:
         with self.sessions() as db:

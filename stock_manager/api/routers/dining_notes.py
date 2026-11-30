@@ -9,7 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import dining_services, media
 from stock_manager.api.ai_job_schemas import JobAccepted
-from stock_manager.api.auth import require_api_token
+from stock_manager.api.auth import AuthContext, require_auth
 from stock_manager.api.db import get_session
 from stock_manager.api.dining_schemas import DiningNoteCreate, DiningNoteResponse, DiningNoteUpdate, DiningPhotoResponse, GuessRequest
 from stock_manager.api.members import ActivityActor
@@ -79,11 +79,11 @@ def delete_photo(note_id: ResourceID, photo_id: ResourceID, db: DBSession, actor
 
 @router.post("/{note_id}/guess-recipe", response_model=JobAccepted, status_code=202)
 async def submit_guess(note_id: ResourceID, request: Request, db: DBSession, actor: ActivityActor,
-                       runner: JobRunner, token: Annotated[str | None, Depends(require_api_token)],
+                       runner: JobRunner, auth: Annotated[AuthContext, Depends(require_auth)],
                        data: GuessRequest | None = None, accept_language: Annotated[str | None, Header()] = None):
     job_id = await run_in_threadpool(
         dining_services.submit_guess, db, note_id, data.locale if data is not None else None, accept_language,
-        limiter=request.app.state.ai_rate_limiter, token=token, member=actor.member, operation_id=actor.operation_id,
+        limiter=request.app.state.ai_rate_limiter, token=auth.legacy_token, member=actor.member, operation_id=actor.operation_id,
     )
     runner.schedule(job_id)
     return JobAccepted(job_id=job_id)
