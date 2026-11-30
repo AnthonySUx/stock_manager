@@ -53,6 +53,10 @@ final class RemoteMappingTests: XCTestCase {
         XCTAssertEqual(APIDate.string(d), "2026-11-24")
         XCTAssertNotNil(APIDate.timestamp("2026-11-16T16:15:12"), "MySQL timestamps carry no time zone")
         XCTAssertNotNil(APIDate.timestamp("2026-11-16T16:15:12.123Z"))
+        // 不带时区的是 UTC：和带 Z 的同一个时刻（不随手机所在时区变）
+        XCTAssertEqual(APIDate.timestamp("2026-11-30T14:50:49"), APIDate.timestamp("2026-11-30T14:50:49Z"))
+        XCTAssertEqual(APIDate.timestamp("2026-11-30T14:50:49.910680")?.timeIntervalSince1970,
+                       APIDate.timestamp("2026-11-30T14:50:49Z")?.timeIntervalSince1970)
     }
 
     // MARK: Codes

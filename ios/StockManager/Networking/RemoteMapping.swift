@@ -50,9 +50,11 @@ enum APIDate {
         if let d = iso.date(from: s) { return d }
         iso.formatOptions = [.withInternetDateTime]
         if let d = iso.date(from: s) { return d }
-        // 后端 MySQL 时间戳不带时区："2026-11-29T03:47:36"
+        // 后端时间戳不带时区（"2026-11-29T03:47:36"），存的是 UTC（models.utcnow）：
+        // 按手机本地时间读会差一个时区，例如在日本刚加的显示成「9小时前」
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
         f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
         return f.date(from: String(s.prefix(19)))
     }
