@@ -410,3 +410,63 @@ def test_ai_quota_follows_the_account_across_sessions_and_spaces(worlds, fake_ai
     assert (locked.status_code, locked.json()["code"]) == (429, "rate_limited")
     assert client.post(path, headers=beta, json=_payload()).status_code == 200
     assert client.get("/api/items", headers={"X-Space-Id": alpha["X-Space-Id"]}).json() == []
+
+
+@pytest.mark.parametrize("delete_account", [False, True])
+def test_legacy_data_survives_last_claimant_and_next_claimant_gets_removal_right(worlds, delete_account):
+    client, db, _, first, _, _, next_claimant = worlds
+    claim_path = "/api/spaces/claim-legacy"
+    first_member = _post(client, {}, "/api/members", {"name": "First legacy profile", "color": "#123456"})
+    next_member = _post(client, {}, "/api/members", {"name": "Unclaimed legacy profile", "color": "#654321"})
+    first_claim = _post(client, first, claim_path, {"api_token": TEST_API_TOKEN, "member_id": first_member["id"]})
+    assert first_claim["can_remove"] and first_claim["member_count"] == 1
+    legacy_space_id = first_claim["id"]
+
+    legacy_headers = {"X-Member-Id": str(next_member["id"])}
+    categories = client.get("/api/categories/flat", headers=legacy_headers).json()
+    preserved_item = _post(client, legacy_headers, "/api/items", make_item_create_payload(
+        category_id=categories[0]["id"], name="Legacy stock to keep",
+    ))
+    recipe = _post(client, legacy_headers, "/api/recipes", {"title": "Legacy recipe to keep", "category": "soup"})
+    photo = _post(client, legacy_headers, f"/api/recipes/{recipe['id']}/photos", files=_photo("orange"))
+    original_image = client.get(photo["image_url"], headers=legacy_headers)
+    assert original_image.status_code == 200
+
+    if delete_account:
+        result = client.request("DELETE", "/api/account", headers=first, json={"auth_key": credentials()["auth_key"]})
+        assert client.get("/api/account", headers=first).status_code == 401
+    else:
+        result = client.post(f"/api/spaces/{legacy_space_id}/leave", headers=first)
+        assert client.get("/api/items", headers={**first, "X-Space-Id": str(legacy_space_id)}).status_code == 404
+    assert result.status_code == 204
+
+    spaces = Base.metadata.tables["spaces"]
+    stored = db.execute(select(spaces.c.legacy, spaces.c.remover_account_id).where(spaces.c.id == legacy_space_id)).one()
+    assert stored == (True, None)
+    assert [member["id"] for member in client.get("/api/members", headers=legacy_headers).json()] == [next_member["id"]]
+    stock = client.get(f"/api/items/{preserved_item['id']}", headers=legacy_headers)
+    assert (stock.status_code, stock.json()["name"]) == (200, preserved_item["name"])
+    image = client.get(photo["image_url"], headers=legacy_headers)
+    assert (image.status_code, image.content) == (200, original_image.content)
+
+    new_claim = _post(client, next_claimant, claim_path, {"api_token": TEST_API_TOKEN, "member_id": next_member["id"]})
+    assert new_claim["id"] == legacy_space_id
+    assert new_claim["can_remove"] and new_claim["member_count"] == 1
+    scoped = {**next_claimant, "X-Space-Id": str(legacy_space_id)}
+    assert client.get(f"/api/items/{preserved_item['id']}", headers=scoped).status_code == 200
+
+
+def test_member_can_edit_a_name_generated_on_join(worlds):
+    client, _, _, owner, _, _, newcomer = worlds
+    for auth in (owner, newcomer):
+        assert client.patch("/api/account", headers=auth, json={"display_name": "妈妈"}).status_code == 200
+    room = _post(client, owner, "/api/spaces", {"name": "Shared names"})
+    invite = _post(client, owner, f"/api/spaces/{room['id']}/invites")
+    _post(client, newcomer, "/api/spaces/join", invite)
+
+    scoped = {**newcomer, "X-Space-Id": str(room["id"])}
+    listed = client.get("/api/members", headers=scoped).json()
+    member = next(row for row in listed if row["name"] == "妈妈（2）")
+    changed = client.patch(f"/api/members/{member['id']}", headers=scoped, json={"name": "妈妈在这里"})
+    assert changed.status_code == 200
+    assert changed.json()["name"] == "妈妈在这里"
