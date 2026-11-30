@@ -65,6 +65,13 @@ enum APIErrorText {
         case "audio_too_long": return "录音太长了，最多 2 分钟"
         case "audio_too_large", "audio_upload_invalid": return "录音没传上去，再录一次"
         case "item_owner_conflict": return "归属人对不上，请重新选一次"
+        case "photo_limit_reached": return "这样东西最多 3 张备注图，先删一张再加"
+        case "photo_upload_busy": return "家里有人正在改这样东西的照片，稍后再试"
+        case "photo_type_unsupported": return "只能传 JPEG、PNG 或 WebP 照片"
+        case "photo_too_large": return "照片太大了，最大 5 MB"
+        case "photo_not_found": return "这张照片已经不在了"
+        case "media_unavailable": return "服务器没开照片存储"
+        case "restock_not_found": return "这条购物项已经不在了"
         default: return fallback.isEmpty ? "请求失败（\(status)）" : fallback
         }
     }

@@ -148,7 +148,7 @@ extension APIClient {
 
     // MARK: Plumbing
 
-    private func multipartRequest(_ path: String, form: MultipartForm, timeout: TimeInterval) throws -> URLRequest {
+    func multipartRequest(_ path: String, form: MultipartForm, timeout: TimeInterval) throws -> URLRequest {
         var r = try makeRequest(path, method: "POST", query: [], authenticated: true, body: nil, accept: "application/json", timeout: timeout)
         r.setValue("multipart/form-data; boundary=\(form.boundary)", forHTTPHeaderField: "Content-Type")
         r.httpBody = form.finish()

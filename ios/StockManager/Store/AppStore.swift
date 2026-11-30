@@ -50,6 +50,7 @@ enum Route: Hashable {
     case locations
     case activity
     case server
+    case notePhotos
 }
 
 enum RecipeEditorMode: Hashable {
@@ -212,6 +213,8 @@ final class AppStore {
     var cookTimers: [CookTimer] = []
     /// 连服务器时：家里是否已经设置过厨具（settings.kitchen_equipment_configured）。设置过、一件都没选也算
     var serverEquipmentConfigured = false
+    /// 服务器没开照片存储（503 media_unavailable）：购物备注照片的入口都藏起来
+    var notePhotoStorageOff = false
     @ObservationIgnored var timerNotifier: CookTimerNotifier = AppStore.systemTimerNotifier
     @ObservationIgnored static let systemTimerNotifier = SystemCookTimerNotifier()
     var explore = ExploreSession()

@@ -315,12 +315,14 @@ struct ShoppingRow: View {
             item.fullyStocked ? "已入库" : (item.stockedQty > 0 ? "已入库\(fmt(item.stockedQty))\(item.unit)" : nil),
             item.note.isEmpty ? nil : item.note,
         ].compactMap { $0 }
-        if !parts.isEmpty || !item.notePhotos.isEmpty {
+        // 连服务器时图在服务器上，这里只有张数
+        let photoCount = store.isServerMode ? (store.notePhotoStorageOff ? 0 : item.notePhotoCount) : item.notePhotos.count
+        if !parts.isEmpty || photoCount > 0 {
             HStack(spacing: 4) {
                 // 有备注图只标一个小记号，图本身点开备注才看
-                if !item.notePhotos.isEmpty {
+                if photoCount > 0 {
                     Image(systemName: "photo").font(.caption2)
-                    Text("\(item.notePhotos.count)").font(.caption2.weight(.semibold)).monospacedDigit()
+                    Text("\(photoCount)").font(.caption2.weight(.semibold)).monospacedDigit()
                     if !parts.isEmpty { Text("·") }
                 }
                 Text(parts.joined(separator: " · ")).lineLimit(1)
@@ -346,6 +348,9 @@ struct ShoppingFormView: View {
     @State private var photos: [UIImage] = []
     @State private var photosChanged = false
     @State private var showCapture = false
+    /// 连服务器时：服务器上的照片和这次的改动，保存后才发
+    @State private var serverPhotos = NotePhotoEdits()
+    @State private var serverPhotosLoading = false
 
     private var editingID: UUID? { if case .edit(let id) = mode { return id } else { return nil } }
 
@@ -371,7 +376,11 @@ struct ShoppingFormView: View {
                 } header: { Text("要买什么") }
                 Section {
                     LabeledContent("备注") { TextField("比如：要小包装的", text: $draft.note).multilineTextAlignment(.trailing) }
-                    notePhotosRow
+                    if store.isServerMode {
+                        if !store.notePhotoStorageOff { ServerNotePhotosRow(edits: $serverPhotos, loading: serverPhotosLoading) }
+                    } else {
+                        notePhotosRow
+                    }
                     LabeledContent("来源") {
                         Label(draft.source.label, systemImage: draft.source.symbol).foregroundStyle(draft.source.tone)
                     }
@@ -418,6 +427,13 @@ struct ShoppingFormView: View {
                 if let s = store.shoppingItem(id) {
                     draft = ShoppingDraft(name: s.name, quantity: s.quantity.map(fmt) ?? "", unit: s.unit, note: s.note, source: s.source, linkedItemID: s.linkedItemID, forToday: s.forToday, categoryID: s.categoryID)
                     photos = s.notePhotos.compactMap(PhotoStore.load)
+                    if store.isServerMode && s.notePhotoCount > 0 {
+                        serverPhotosLoading = true
+                        Task {
+                            if let loaded = await store.loadNotePhotos(id) { serverPhotos = NotePhotoEdits(loaded: loaded) }
+                            serverPhotosLoading = false
+                        }
+                    }
                 }
             }
         }
@@ -507,7 +523,7 @@ struct ShoppingFormView: View {
                     store.shopping[i].notePhotos = persistPhotos(for: id, old: store.shopping[i].notePhotos)
                 }
             }
-            if ok { dismiss() }
+            if ok { store.pushNotePhotoEdits(serverPhotos, shoppingID: id, name: name); dismiss() }
         } else {
             if store.pendingShopping(named: name) != nil {
                 nameError = "清单里已经有「\(name)」了"
@@ -523,7 +539,8 @@ struct ShoppingFormView: View {
                 store.shopping.insert(item, at: 0)
                 store.log("把 \(name) 加入了购物清单", symbol: "cart.badge.plus")
             }
-            if ok { dismiss() }
+            // 新加的：建好以后再传照片（同一条队，排在新建后面）
+            if ok { store.pushNotePhotoEdits(serverPhotos, shoppingID: item.id, name: name); dismiss() }
         }
     }
 }

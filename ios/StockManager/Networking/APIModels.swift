@@ -180,6 +180,8 @@ enum API {
         let doneAt: String?
         let shoppingCheckedAt: String?
         var shoppingChecked = false
+        /// 这样东西在服务器上有几张备注图（含来源库存物品的，#146）；旧服务器没有这个字段
+        var notePhotoCount: Int? = nil
     }
 
     struct RestockCreate: Encodable {

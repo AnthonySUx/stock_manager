@@ -314,6 +314,8 @@ struct ShoppingItem: Identifiable, Hashable {
     var forToday = false
     /// 备注图：本地文件相对路径（PhotoStore），只在点开备注时看到
     var notePhotos: [String] = []
+    /// 连服务器时：服务器上这样东西有几张备注图（图本身点开才取）
+    var notePhotoCount = 0
     /// 已买区里对过账：差额已经决定（放回待买或不要了）
     var reconciled = false
     /// 用户自建的购物分类（nil = 未分类）
