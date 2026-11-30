@@ -218,7 +218,7 @@ class Item(Base):
         Index("ix_items_space_status_expiration", "space_id", "status", "current_expiration_date", "id"),
         # Compare exact bytes even with a case-insensitive MySQL collation.
         CheckConstraint(
-            "HEX(status) IN (HEX('active'), HEX('expiring soon'), HEX('expired'), HEX('consumed'))",
+            "HEX(status) IN (HEX('active'), HEX('expiring soon'), HEX('expired'), HEX('consumed'), HEX('moved'))",
             name="ck_items_status",
         ),
         Index("ix_items_status", "status"),

@@ -44,7 +44,8 @@ direction. Results are sorted by date, slot, and ID. Several meals can share
 one date and slot.
 
 - `POST /api/meals` accepts a date, slot, optional note, and up to 20 initial
-  entries. Slots are `breakfast`, `lunch`, `afternoon_tea`, `dinner`, and
+  entries. Set `status` to `done` to record a meal that already happened.
+  The default is `planned`. Slots are `breakfast`, `lunch`, `afternoon_tea`, `dinner`, and
   `late_night`. A supplied `X-Member-Id` records the creator.
 - `GET /api/meals/{id}` returns the meal with its ordered entries.
 - `PATCH /api/meals/{id}` moves the meal or edits its note (up to 200 characters).
@@ -129,3 +130,22 @@ which member supplied `X-Member-Id`, so the log is not a tamper-proof audit
 trail. Reads, previews, unsaved AI requests, PIN checks, automatic
 stock status refreshes, recommendations, and built-in HowToCook imports
 are excluded. Activity has no automatic retention limit.
+
+## Copying and moving between spaces
+
+Use a session with `X-Space-Id` set to the source space. Supply
+`target_space_id` for a different space you also belong to. Each request
+returns the new record in the target space.
+
+- `POST /api/recipes/{id}/copy` copies the recipe, ingredients, steps,
+  equipment, and gallery and step photos. It carries over the chosen cover
+  and hidden photos. The two records can be edited independently. A copy of
+  a built-in recipe is an editable fork.
+- `POST /api/meals/{id}/copy` copies the date, slot, note, and entries.
+  Built-in recipe links carry over. Other recipe entries become text.
+  The copy starts as `done` unless you supply a different `status`.
+- `POST /api/items/{id}/move` requires the destination `location` and accepts
+  `quantity_value`, `category_id`, and `owner_member_id`. Omitting quantity
+  moves all available stock. If no category is specified, the server matches
+  the source category slug or uses the destination's uncategorized category.
+  A full move leaves a `moved` purchase record in the source space's calendar.

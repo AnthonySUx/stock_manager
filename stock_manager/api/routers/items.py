@@ -6,12 +6,15 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from stock_manager.api import schemas
+from stock_manager.api.cross_space import CrossSpaceAuth
+from stock_manager.api.space_scope import use_space
 from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
 from stock_manager.api.restock_responses import restock_response
 from stock_manager.api.services import (
+    DEPLETED_ITEM_STATUSES,
     consume_item,
     create_item,
     delete_item,
@@ -20,6 +23,7 @@ from stock_manager.api.services import (
     get_item,
     get_items,
     get_reminder_items,
+    move_item,
     prepare_item_data,
     search_items as search_items_service,
     update_item,
@@ -28,7 +32,7 @@ from stock_manager.api.services import (
 router = APIRouter()
 
 # Statuses that POST /clean may delete in bulk (issue #40).
-CLEANABLE_ITEM_STATUSES = {"consumed", "expired"}
+CLEANABLE_ITEM_STATUSES = {*DEPLETED_ITEM_STATUSES, "expired"}
 
 
 @router.get("", response_model=list[schemas.ItemResponse])
@@ -137,7 +141,7 @@ def update_item_endpoint(
         except ValueError as e:
             raise APIError(400, "invalid_category", str(e))
 
-    existing = get_item(db, item_id)
+    existing = get_item(db, item_id, for_update=True)
     if existing is None:
         raise APIError(404, "item_not_found", "Item not found")
 
@@ -159,10 +163,25 @@ def update_item_endpoint(
         validate_purchase_date=bool({"purchase_date", "unopened_expiration_date"} & item_data.keys()),
     ))
 
+    if existing.status == "moved":
+        if "quantity_value" in item_data:
+            raise APIError(409, "item_not_movable", "Stock has already moved")
+        item_data["status"] = "moved"
+
     result = update_item(db, item_id, item_data, member=actor.member, operation_id=actor.operation_id)
     if result is None:
         raise APIError(404, "item_not_found", "Item not found")
     return result
+
+
+@router.post("/{item_id}/move", response_model=schemas.ItemResponse, status_code=201)
+def move_item_endpoint(
+    item_id: int, data: schemas.MoveRequest, auth: CrossSpaceAuth, actor: ActivityActor,
+    db: Session = Depends(get_session),
+):
+    moved_id = move_item(db, item_id, data, auth, actor.operation_id)
+    with use_space(db, data.target_space_id):
+        return schemas.ItemResponse.model_validate(get_item(db, moved_id))
 
 
 @router.post("/{item_id}/consume", response_model=schemas.ConsumeResponse)
@@ -207,7 +226,7 @@ def clean_items(
 ):
     """Batch delete items by statuses (default: consumed).
 
-    Only finished items can be cleaned: `consumed` and `expired`. Active and
+    Only finished items can be cleaned: `consumed`, `moved` and `expired`. Active and
     expiring-soon stock must be deleted one by one.
     """
     disallowed = sorted(set(statuses) - CLEANABLE_ITEM_STATUSES)

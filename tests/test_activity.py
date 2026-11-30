@@ -298,6 +298,35 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     guest_auth = bearer(guest["token"])
     room = space_write("POST", "/api/spaces", "create", primary, body={"name": "Audit shared space"})
     room_id = room["id"]
+    personal_id = next(space["id"] for space in client.get("/api/spaces", headers=primary).json()
+                       if space["kind"] == "personal")
+    personal = {**primary, "X-Space-Id": str(personal_id)}
+    room_auth = {**primary, "X-Space-Id": str(room_id)}
+    source_member = client.get("/api/members", headers=personal).json()[0]["id"]
+    target_member = client.get("/api/members", headers=room_auth).json()[0]["id"]
+    category_id = client.get("/api/categories/flat", headers=personal).json()[0]["id"]
+    for plural, entity, action, seed, extra in (
+        ("recipes", "recipe", "copy", {"title": "Copy this recipe", "category": "soup"}, {}),
+        ("meals", "meal", "copy", {"date": "2026-11-30", "slot": "dinner"}, {}),
+        ("items", "item", "move", make_item_create_payload(category_id=category_id), {"location": "Pantry"}),
+    ):
+        response = client.post(f"/api/{plural}", headers=personal, json=seed)
+        assert response.status_code == 201
+        entity_id = response.json()["id"]
+        template = f"/api/{plural}/{{{entity}_id}}/{action}"
+        last = _last_id(db)
+        response = client.post(template.format(**{f"{entity}_id": entity_id}), headers=personal,
+                               json={"target_space_id": room_id, **extra})
+        assert response.status_code == 201
+        rows = _rows(db, after_id=last)
+        expected = {(room_id, target_member)}
+        if action == "move":
+            expected.add((personal_id, source_member))
+        assert {(row.space_id, row.member_id) for row in rows} == expected
+        assert len(rows) == len(expected) and len({row.operation_id for row in rows}) == 1
+        assert all(row.action == f"{entity}.{action}" and row.source == "app" for row in rows)
+        checked.add(("POST", template))
+
     space_write("PATCH", "/api/spaces/{space_id}", "rename", primary, space_id=room_id, body={"name": "Updated"})
     invitation = space_write("POST", "/api/spaces/{space_id}/invites", "invite_create", primary, space_id=room_id)
     assert invitation["code"] not in json.dumps(_rows(db)[-1].changes)

@@ -22,6 +22,7 @@ from stock_manager.api.calendar_schemas import (
     InventoryKind,
 )
 from stock_manager.api.errors import APIError
+from stock_manager.api.services import DEPLETED_ITEM_STATUSES
 from stock_manager.api.meal_schemas import MEAL_SLOTS
 from stock_manager.api.models import DiningNote, Item, Meal, MealEntry, Recipe, RecipeUsageHistory, RestockItem
 
@@ -149,7 +150,7 @@ def read_calendar(db: Session, start: date, end: date) -> CalendarResponse:
     expiration = Item.current_expiration_date
     expirations = db.execute(
         select(expiration, Item.id, Item.name, Item.label)
-        .where(Item.status != "consumed", expiration != "infinite", expiration.between(first, last))
+        .where(Item.status.not_in(DEPLETED_ITEM_STATUSES), expiration != "infinite", expiration.between(first, last))
         .order_by(Item.id)
     )
     _add_inventory(days, "expiring", (

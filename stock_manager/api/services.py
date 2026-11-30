@@ -8,19 +8,27 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Query, Session, contains_eager, joinedload, selectinload
 
 from stock_manager.api import activity
-from stock_manager.api.category_services import RECIPE_USAGE_NEVER
+from stock_manager.api.auth import AuthContext
+from stock_manager.api.category_services import (
+    RECIPE_USAGE_NEVER, get_category, get_category_by_slug, get_default_uncategorized,
+)
+from stock_manager.api.cross_space import target_space
 from stock_manager.api.equipment import catalog_order, validate_equipment_codes
 from stock_manager.api.equipment_services import EQUIPMENT_CONFIGURED_KEY
 from stock_manager.api.errors import APIError
 from stock_manager.api.localization import today as household_today
-from stock_manager.api.space_scope import current_space
+from stock_manager.api.space_scope import current_space, use_space
 from stock_manager.api.models import (
     Category, HouseholdEquipment, HouseholdMember, Item, RestockItem, Setting, utcnow,
 )
 from stock_manager.api.quantity import quantize_stock_quantity
+from stock_manager.api.schemas import MoveRequest
 
 
 # ─── Status Calculation ──────────────────────────────────────────
+
+
+DEPLETED_ITEM_STATUSES = ("consumed", "moved")
 
 
 def _calculate_status(
@@ -79,7 +87,9 @@ def refresh_item_statuses(db: Session, *, commit: bool = True) -> int:
 
     changed = 0
     for status, condition in conditions:
-        changed += db.query(Item).filter(Item.space_id == current_space(db), condition, Item.status != status).update(
+        changed += db.query(Item).filter(
+            Item.space_id == current_space(db), condition, Item.status != status, Item.status != "moved",
+        ).update(
             {Item.status: status}, synchronize_session=False,
         )
 
@@ -147,6 +157,8 @@ def get_items(
         query = query.filter(func.lower(Item.location) == location.lower())
     if status is not None:
         query = query.filter(Item.status == status)
+    else:
+        query = query.filter(Item.status != "moved")
 
     query = query.order_by(Item.id)
     if limit is not None:
@@ -210,13 +222,18 @@ def search_items(
         query = query.filter(Item.category_id == category)
     if status is not None:
         query = query.filter(Item.status == status)
+    else:
+        query = query.filter(Item.status != "moved")
 
     return query.order_by(Item.id).all()
 
 
-def get_item(db: Session, item_id: int) -> Optional[Item]:
+def get_item(db: Session, item_id: int, *, for_update: bool = False) -> Optional[Item]:
     """Return one stock item by id."""
-    return db.query(Item).filter(Item.id == item_id).first()
+    if not 0 < item_id <= 2**63 - 1:
+        return None
+    query = db.query(Item).filter(Item.id == item_id)
+    return (query.with_for_update() if for_update else query).first()
 
 
 def calculate_current_expiration_date(item_data: dict) -> str:
@@ -305,6 +322,68 @@ def update_item(db: Session, item_id: int, item_data: dict, *, member=None, oper
     return item
 
 
+def move_item(db: Session, item_id: int, data: MoveRequest, auth: AuthContext, operation_id: str) -> int:
+    from stock_manager.api.item_owners import resolve_item_owner
+
+    source_id = current_space(db)
+    with target_space(db, auth, data.target_space_id) as target_member:
+        with use_space(db, source_id):
+            source = get_item(db, item_id, for_update=True)
+            if source is None:
+                raise APIError(404, "item_not_found", "Item not found")
+            if source.status in DEPLETED_ITEM_STATUSES or source.quantity_value <= 0:
+                raise APIError(409, "item_not_movable", "Item is already consumed or moved")
+            try:
+                quantity = source.quantity_value if data.quantity_value is None else quantize_stock_quantity(
+                    data.quantity_value,
+                )
+            except ValueError:
+                raise APIError(422, "move_quantity_invalid", "Move quantity must be positive and available")
+            if not 0 < quantity <= source.quantity_value:
+                raise APIError(422, "move_quantity_invalid", "Move quantity must be positive and available")
+            slug = source.category.slug
+            fields = {name: getattr(source, name) for name in (
+                "name", "label", "quantity_unit", "purchase_date", "opened_date",
+                "current_expiration_date", "unopened_expiration_date", "opened_expiration_date",
+            )}
+            source.quantity_value -= quantity
+            if source.quantity_value == 0:
+                source.status = "moved"
+            else:
+                source.status = calculate_item_status(source.quantity_value, source.current_expiration_date, db)
+            activity.record(
+                db, member=auth.member, action="item.move", entity_type="item", entity_id=source.id,
+                changes={"quantity": quantity, "remaining_quantity": source.quantity_value},
+                operation_id=operation_id,
+            )
+            db.flush()
+
+        if data.category_id is None:
+            category = get_category_by_slug(db, slug) or get_default_uncategorized(db)
+        else:
+            category = get_category(db, data.category_id)
+            if category is None:
+                raise APIError(422, "invalid_category", "Category not found")
+        try:
+            owner = resolve_item_owner(db, {"owner_member_id": data.owner_member_id})
+        except APIError as exc:
+            if exc.code != "member_invalid":
+                raise
+            raise APIError(422, "member_invalid", "Member is unknown or archived") from exc
+        item = Item(
+            **fields, **owner, quantity_value=quantity, location=data.location,
+            category_id=category.id, created_by_member_id=target_member.id,
+            status=calculate_item_status(quantity, fields["current_expiration_date"], db),
+        )
+        db.add(item)
+        db.flush()
+        copied_id = item.id
+        activity.record(db, member=target_member, action="item.move", entity_type="item", entity_id=copied_id,
+                        changes={"quantity": quantity}, operation_id=operation_id)
+    db.commit()
+    return copied_id
+
+
 def deduct_item_quantity(
     db: Session, item_id: int, quantity: Decimal | float, *, recipe_only: bool = False,
 ) -> tuple[Item | None, bool]:
@@ -317,7 +396,7 @@ def deduct_item_quantity(
         Item.id == item_id,
         Item.space_id == current_space(db),
         Item.quantity_value >= quantity,
-        Item.status != "consumed",
+        Item.status.not_in(DEPLETED_ITEM_STATUSES),
     )
     if recipe_only:
         stock = stock.filter(Item.category.has(Category.recipe_usage != RECIPE_USAGE_NEVER))
@@ -374,7 +453,7 @@ def consume_item(
             db.rollback()
             return None
         if not deducted:
-            if item.status == "consumed" or item.quantity_value <= 0:
+            if item.status in DEPLETED_ITEM_STATUSES or item.quantity_value <= 0:
                 raise APIError(409, "item_already_consumed", "Item is already consumed")
             raise APIError(
                 422, "consume_exceeds_stock", "Consumption quantity exceeds available stock",

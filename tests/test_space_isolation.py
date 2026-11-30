@@ -141,7 +141,7 @@ def test_resource_routes_reject_foreign_ids_without_writes(worlds, fake_ai):
     own_category = client.get("/api/categories/flat", headers=beta).json()[0]["id"]
     before = _snapshot(db, a)
     for (method, template), case in RESOURCE.items():
-        ids = source.copy()
+        ids = {**source, "target_space_id": a}
         if template.startswith("/api/restock/"):
             ids["item_id"] = ids["restock_id"]
         if template.startswith("/api/note-photos/"):
@@ -470,3 +470,180 @@ def test_member_can_edit_a_name_generated_on_join(worlds):
     changed = client.patch(f"/api/members/{member['id']}", headers=scoped, json={"name": "妈妈在这里"})
     assert changed.status_code == 200
     assert changed.json()["name"] == "妈妈在这里"
+
+
+def _shared_space(client, guest, owner):
+    space = _post(client, owner, "/api/spaces", {"name": "Copy and move test"})
+    space_id = space["id"]
+    invite = _post(client, owner, f"/api/spaces/{space_id}/invites")
+    _post(client, guest, "/api/spaces/join", invite)
+    return space_id, {**guest, "X-Space-Id": str(space_id)}
+
+
+def test_copy_owned_recipe_with_gallery_step_and_cover(worlds):
+    client, _, _, alpha, _, b, beta = worlds
+    b, target = _shared_space(client, alpha, beta)
+    recipe = _post(client, alpha, "/api/recipes", {
+        "title": "Cross-space stew", "category": "soup", "source_url": "https://example.test/stew",
+        "steps": [{"step_number": 1, "instruction": "Simmer"}], "equipment": [["oven"]],
+        "ingredients": [{"ingredient_name": "Carrot", "quantity": "1", "unit": "pcs"}],
+    })
+    path = f"/api/recipes/{recipe['id']}"
+    gallery = _post(client, alpha, f"{path}/photos", files=_photo("red"))
+    step = client.post(f"{path}/photos", headers=alpha, data={"step_number": 1}, files=_photo("green")).json()
+    assert client.put(f"{path}/cover", headers=alpha, json={"photo_id": gallery["id"]}).is_success
+    history = _post(client, alpha, f"{path}/cook", {})["usage_history_id"]
+    assert client.post(f"{path}/photos", headers=alpha, data={"usage_history_id": history},
+                       files=_photo("yellow")).status_code == 201
+    files = set(media.require_media().rglob("*.jpg"))
+
+    copy = _post(client, alpha, f"{path}/copy", {"target_space_id": b})
+    assert copy["source_url"] == recipe["source_url"] and copy["base_recipe_id"] is None
+    assert copy["ingredients"][0]["ingredient_name"] == "Carrot"
+    assert copy["steps"][0]["instruction"] == "Simmer"
+    assert copy["equipment"] == [["oven"]]
+    copied_path = f"/api/recipes/{copy['id']}"
+    copied = client.get(f"{copied_path}/photos", headers=target).json()
+    assert len(copied["photos"]) == 2
+    assert {p["id"] for p in copied["photos"]}.isdisjoint({gallery["id"], step["id"]})
+    original_images = {client.get(p["image_url"], headers=alpha).content for p in (gallery, step)}
+    copied_images = {client.get(p["image_url"], headers=target).content for p in copied["photos"]}
+    assert copied_images == original_images
+    chosen = next(photo for photo in copied["photos"] if photo["is_cover"])
+    assert copied["cover"]["id"] == chosen["id"]
+    assert client.get(chosen["image_url"], headers=target).content == client.get(gallery["image_url"], headers=alpha).content
+    assert files == set(media.require_media().rglob("*.jpg"))
+    assert client.patch(copied_path, headers=target, json={"title": "My stew"}).status_code == 200
+    assert client.get(path, headers=alpha).json()["title"] == recipe["title"]
+    assert client.get(copied_path, headers=alpha).status_code == 404
+
+
+def test_copy_builtin_maps_hidden_photos_and_forks(worlds):
+    from dataclasses import asdict
+
+    client, db, _, alpha, _, b, beta = worlds
+    b, target = _shared_space(client, alpha, beta)
+    recipe = Recipe(title="Global meal", source_type="howtocook")
+    db.add(recipe)
+    db.flush()
+    recipe_id = recipe.id
+    photos = [RecipePhoto(recipe_id=recipe_id, origin="howtocook", position=position,
+                          **asdict(media.store_image(image_bytes(color=color))))
+              for position, color in enumerate(("red", "teal"))]
+    db.add_all(photos)
+    db.flush()
+    cover, hidden = (p.id for p in photos)
+    db.commit()
+    url = f"/api/recipes/{recipe_id}"
+    assert client.put(f"{url}/cover", headers=alpha, json={"photo_id": cover}).status_code == 200
+    assert client.patch(f"{url}/photos/{hidden}", headers=alpha, json={"hidden": True}).status_code == 200
+    copied = _post(client, alpha, f"{url}/copy", {"target_space_id": b})
+    assert copied["base_recipe_id"] == recipe_id
+    images = client.get(f"/api/recipes/{copied['id']}/photos", headers=target).json()
+    assert [(p["origin"], p["hidden"], p["is_cover"]) for p in images["photos"]] == [
+        ("howtocook", False, True), ("howtocook", True, False),
+    ]
+    assert {p["id"] for p in images["photos"]}.isdisjoint({cover, hidden})
+
+    # Copying a fork keeps its global built-in base.
+    fork = _post(client, alpha, f"{url}/fork")
+    assert fork["base_recipe_id"] == recipe_id
+    fork_copy = _post(client, alpha, f"/api/recipes/{fork['id']}/copy", {"target_space_id": b})
+    assert fork_copy["base_recipe_id"] == recipe_id
+
+
+def test_copy_meal_keeps_builtin_links_and_drops_votes(worlds):
+    client, db, personal_id, personal, _, _, beta = worlds
+    _, alpha = _shared_space(client, personal, beta)
+    owned = _post(client, alpha, "/api/recipes", {"title": A_MARKER, "category": "soup"})
+    builtin = Recipe(title="Global soup", source_type="howtocook")
+    db.add(builtin)
+    db.flush()
+    builtin_id = builtin.id
+    db.commit()
+    date_str = "2026-11-30"
+    meal = _post(client, alpha, "/api/meals", {
+        "date": date_str, "slot": "dinner", "entries": [
+            {"recipe_id": builtin_id}, {"recipe_id": owned["id"]}, {"text": "Bread"},
+        ],
+    })
+    path = f"/api/meals/{meal['id']}"
+    entry = meal["entries"][0]["id"]
+    assert client.put(f"{path}/entries/{entry}/vote", headers=alpha, json={"value": "want"}).is_success
+    copy = _post(client, alpha, f"{path}/copy", {"target_space_id": personal_id})
+    assert (copy["date"], copy["slot"], copy["status"]) == (date_str, "dinner", "done")
+    assert [(e["recipe_id"], e["text"], e["votes"]) for e in copy["entries"]] == [
+        (builtin_id, None, []), (None, A_MARKER, []), (None, "Bread", []),
+    ]
+    assert client.get(f"/api/meals/{copy['id']}", headers=personal).status_code == 200
+    recorded = _post(client, alpha, "/api/meals", {"date": date_str, "slot": "dinner", "status": "done"})
+    assert recorded["status"] == "done"
+
+
+def test_move_stock_quantity_validation_and_paired_activity(worlds):
+    client, _, a, alpha, seeded, b, beta = worlds
+    b, target = _shared_space(client, alpha, beta)
+    source_item_id = seeded["item_id"]
+    item_path = f"/api/items/{source_item_id}"
+    original = client.get(item_path, headers=alpha).json()
+    same_space = client.post(f"{item_path}/move", headers=alpha, json={"target_space_id": a, "location": "Pantry"})
+    assert (same_space.status_code, same_space.json()["code"]) == (422, "target_space_invalid")
+    for quantity in (0, -1, original["quantity_value"] + 1):
+        bad = client.post(f"{item_path}/move", headers=alpha,
+                          json={"target_space_id": b, "location": "Pantry", "quantity_value": quantity})
+        assert (bad.status_code, bad.json()["code"]) == (422, "move_quantity_invalid")
+
+    ignored = client.post(f"{item_path}/move", headers=alpha,
+                          json={"target_space_id": b, "location": "Pantry", "owner_member_id": seeded["member_id"]})
+    assert (ignored.status_code, ignored.json()["code"]) == (422, "member_invalid")
+    assert client.get(item_path, headers=alpha).json()["quantity_value"] == original["quantity_value"]
+    owner = client.get("/api/members", headers=target).json()[0]["id"]
+    partial = _post(client, alpha, f"{item_path}/move", {
+        "target_space_id": b, "location": "Pantry", "quantity_value": 0.5, "owner_member_id": owner,
+    })
+    fallback = next(row["id"] for row in client.get("/api/categories/flat", headers=target).json()
+                    if row["slug"] == "uncategorized")
+    assert (partial["category_id"], partial["quantity_value"], partial["owner_member_id"]) == (fallback, 0.5, owner)
+    source = client.get(item_path, headers=alpha).json()
+    assert source["quantity_value"] == original["quantity_value"] - 0.5
+
+    destination = _post(client, alpha, f"{item_path}/move", {"target_space_id": b, "location": "Pantry"})
+    assert destination["quantity_value"] == source["quantity_value"]
+    assert destination["purchase_date"] == original["purchase_date"]
+    assert destination["unopened_expiration_date"] == original["unopened_expiration_date"]
+    assert not client.get("/api/items", headers=alpha).json()
+    assert client.get(item_path, headers=alpha).json()["status"] == "moved"
+    restock = _post(client, alpha, "/api/restock", {"name": original["name"], "source_item_id": source_item_id})
+    draft = client.get(f"/api/restock/{restock['id']}/stock-draft", headers=alpha).json()
+    assert draft["location"] is None
+    retry = client.post(f"{item_path}/move", headers=alpha, json={"target_space_id": b, "location": "Pantry"})
+    assert (retry.status_code, retry.json()["code"]) == (409, "item_not_movable")
+    assert client.get(f"/api/items/{destination['id']}", headers=target).status_code == 200
+    dates = {"from": original["purchase_date"], "to": original["purchase_date"]}
+    calendar = client.get("/api/calendar", headers=alpha, params=dates).json()
+    assert (calendar["totals"]["purchased"], calendar["totals"]["expiring"]) == (1, 0)
+
+    a_logs, b_logs = [client.get("/api/activity", headers=headers, params={"action": "item.move"}).json()["items"]
+                      for headers in (alpha, target)]
+    assert len(a_logs) == len(b_logs) == 2
+    assert {row["operation_id"] for row in a_logs} == {row["operation_id"] for row in b_logs}
+
+
+def test_cross_space_forbidden_targets_and_consumed_stock(worlds):
+    client, _, a, alpha, seeded, b, beta = worlds
+    for name, resource, extra in (
+        ("recipes", "recipe_id", {}), ("meals", "meal_id", {}), ("items", "item_id", {"location": "Pantry"}),
+    ):
+        action = "move" if name == "items" else "copy"
+        url = f"/api/{name}/{seeded[resource]}/{action}"
+        for headers, target in (({}, a), (alpha, b)):
+            missing = client.post(url, headers=headers, json={"target_space_id": target, **extra})
+            assert (missing.status_code, missing.json()["code"]) == (404, "space_not_found")
+        same = client.post(url, headers=alpha, json={"target_space_id": a, **extra})
+        assert (same.status_code, same.json()["code"]) == (422, "target_space_invalid")
+    b, _ = _shared_space(client, alpha, beta)
+    item_url = f"/api/items/{seeded['item_id']}"
+    quantity = client.get(item_url, headers=alpha).json()["quantity_value"]
+    _post(client, alpha, f"{item_url}/consume", {"quantity": quantity})
+    consumed = client.post(f"{item_url}/move", headers=alpha, json={"target_space_id": b, "location": "Pantry"})
+    assert (consumed.status_code, consumed.json()["code"]) == (409, "item_not_movable")
