@@ -8,7 +8,7 @@ from PIL import Image
 
 from stock_manager.api import media
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import Recipe, RecipePhoto, RecipeUsageHistory
+from stock_manager.api.models import Recipe, RecipePhoto, RecipePhotoHidden, RecipeUsageHistory
 
 
 @pytest.fixture
@@ -49,9 +49,12 @@ def make_recipe(client, steps=(10,), title="Dinner"):
 def source_photo(db, recipe_id, *, position=0, step=None, color="blue", hidden=False, path=None):
     row = RecipePhoto(
         recipe_id=recipe_id, origin="howtocook", step_number=step, position=position,
-        hidden=hidden, source_path=path, **asdict(media.store_image(image_bytes(color=color))),
+        source_path=path, **asdict(media.store_image(image_bytes(color=color))),
     )
     db.add(row)
+    db.flush()
+    if hidden:
+        db.add(RecipePhotoHidden(space_id=db.info["space_id"], photo_id=row.id))
     db.commit()
     return row.id
 

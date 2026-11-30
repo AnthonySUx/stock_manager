@@ -115,9 +115,16 @@ class Category(Base):
     """Inventory category taxonomy. Max 2 levels: top-level and subcategory."""
     __tablename__ = "categories"
 
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
+
+    __table_args__ = (
+        Index("ix_categories_space_sort", "space_id", "sort_order", "id"),
+        UniqueConstraint("space_id", "slug", name="uq_categories_space_slug"),
+    )
+
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String(100), nullable=False)
-    slug = Column(String(100), nullable=False, unique=True)
+    slug = Column(String(100), nullable=False)
     parent_id = Column(Integer, ForeignKey("categories.id"), nullable=True)
     recipe_usage = Column(String(20), nullable=False, default="never", server_default="never")
     default_shelf_life_days = Column(Integer, nullable=True)
@@ -135,8 +142,10 @@ class ReceiptItemAlias(Base):
     """The latest confirmation for a normalized receipt line at one store."""
 
     __tablename__ = "receipt_item_aliases"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
     __table_args__ = (
-        UniqueConstraint("store_key", "raw_name_normalized", name="uq_receipt_alias_store_raw"),
+        UniqueConstraint("space_id", "store_key", "raw_name_normalized", name="uq_receipt_alias_space_store_raw"),
         {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_bin"},
     )
 
@@ -175,6 +184,7 @@ class ReceiptAliasName(Base):
 class HouseholdMember(Base):
     __tablename__ = "household_members"
     __table_args__ = (
+        Index("ix_household_members_space_position", "space_id", "position", "id"),
         UniqueConstraint("space_id", "account_id", name="uq_household_members_space_account"),
         Index("ix_household_members_account_id", "account_id"),
     )
@@ -202,7 +212,10 @@ class HouseholdMember(Base):
 
 class Item(Base):
     __tablename__ = "items"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
     __table_args__ = (
+        Index("ix_items_space_status_expiration", "space_id", "status", "current_expiration_date", "id"),
         # Compare exact bytes even with a case-insensitive MySQL collation.
         CheckConstraint(
             "HEX(status) IN (HEX('active'), HEX('expiring soon'), HEX('expired'), HEX('consumed'))",
@@ -263,7 +276,10 @@ class Item(Base):
 
 class RestockItem(Base):
     __tablename__ = "restock_items"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
     __table_args__ = (
+        Index("ix_restock_items_space_status_created", "space_id", "status", "created_at", "id"),
         CheckConstraint("HEX(status) IN (HEX('pending'), HEX('done'))", name="ck_restock_items_status"),
         Index("ix_restock_items_status", "status"),
     )
@@ -307,6 +323,8 @@ class RestockItem(Base):
 class Setting(Base):
     __tablename__ = "settings"
 
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), primary_key=True)
+
     key = Column(String(100), primary_key=True)
     value = Column(String(255), nullable=False)
     updated_at = Column(
@@ -324,7 +342,13 @@ class Setting(Base):
 class Recipe(Base):
     """Recipe from HowToCook, user-created, or saved AI recommendations."""
     __tablename__ = "recipes"
-    __table_args__ = (Index("ix_recipes_source_type", "source_type"),)
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=True)
+    __table_args__ = (
+        Index("ix_recipes_space_source_title", "space_id", "source_type", "title", "id"),
+        Index("ix_recipes_source_type", "source_type"),
+        CheckConstraint("(HEX(source_type) = HEX('howtocook')) = (space_id IS NULL)", name="ck_recipes_source_space"),
+    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     created_by_member_id = Column(
@@ -356,6 +380,8 @@ class Recipe(Base):
 class HouseholdEquipment(Base):
     __tablename__ = "household_equipment"
 
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), primary_key=True)
+
     code = Column(String(32), primary_key=True)
     created_at = Column(DateTime, nullable=False, server_default=func.now())
 
@@ -370,7 +396,7 @@ class RecipeEquipment(Base):
     )
 
     id = Column(Integer, primary_key=True)
-    recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=False)
+    recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="CASCADE"), nullable=False)
     group_index = Column(Integer, nullable=False)
     equipment_code = Column(String(32), nullable=False)
 
@@ -380,7 +406,7 @@ class RecipeIngredient(Base):
     __tablename__ = "recipe_ingredients"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=False)
+    recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="CASCADE"), nullable=False)
     ingredient_name = Column(String(255), nullable=False)
     normalized_name = Column(String(255), nullable=True)
     quantity = Column(String(100), nullable=True)
@@ -397,7 +423,7 @@ class RecipeStep(Base):
     __tablename__ = "recipe_steps"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=False)
+    recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="CASCADE"), nullable=False)
     step_number = Column(Integer, nullable=False)
     instruction = Column(Text, nullable=False)
 
@@ -407,7 +433,13 @@ class RecipeStep(Base):
 class RecipeFavorite(Base):
     """User's favorite recipes."""
     __tablename__ = "recipe_favorites"
-    __table_args__ = (UniqueConstraint("recipe_id", name="uq_recipe_favorites_recipe_id"),)
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
+    __table_args__ = (
+        Index("ix_recipe_favorites_recipe_id", "recipe_id"),
+        Index("ix_recipe_favorites_space_created", "space_id", "created_at", "id"),
+        UniqueConstraint("space_id", "recipe_id", name="uq_recipe_favorites_space_recipe"),
+    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=False)
@@ -419,7 +451,10 @@ class RecipeFavorite(Base):
 
 class Meal(Base):
     __tablename__ = "meals"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
     __table_args__ = (
+        Index("ix_meals_space_date_slot", "space_id", "date", "slot", "id"),
         CheckConstraint(
             "HEX(slot) IN (HEX('breakfast'), HEX('lunch'), HEX('afternoon_tea'), "
             "HEX('dinner'), HEX('late_night'))", name="ck_meals_slot",
@@ -470,7 +505,10 @@ class MealEntry(Base):
 
 class MealWish(Base):
     __tablename__ = "meal_wishes"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
     __table_args__ = (
+        Index("ix_meal_wishes_space_status_date", "space_id", "status", "target_date", "id"),
         CheckConstraint("(recipe_id IS NULL) <> (text IS NULL)", name="ck_meal_wishes_content"),
         CheckConstraint(
             "HEX(target_slot) IN (HEX('breakfast'), HEX('lunch'), HEX('afternoon_tea'), "
@@ -541,6 +579,11 @@ class MealEntryVote(_MemberVote, Base):
 class RecipeUsageHistory(Base):
     """History of recommendations or cooking events."""
     __tablename__ = "recipe_usage_history"
+    __table_args__ = (
+        Index("ix_usage_history_space_recipe_event", "space_id", "recipe_id", "event_type", "created_at"),
+    )
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     cooked_by_member_id = Column(
@@ -562,7 +605,12 @@ class RecipeUsageHistory(Base):
 class ProductNotePhoto(Base):
     """A reusable shopping note photo attached to a product name."""
     __tablename__ = "product_note_photos"
-    __table_args__ = {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_bin"}
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
+    __table_args__ = (
+        Index("ix_product_note_photos_space_key_position", "space_id", "product_key", "position", "id"),
+        {"mysql_charset": "utf8mb4", "mysql_collate": "utf8mb4_bin"},
+    )
 
     id = Column(Integer, primary_key=True)
     product_key = Column(String(510), nullable=False, index=True)
@@ -580,7 +628,11 @@ class RecipePhoto(Base):
     """Metadata for a recipe JPEG and its thumbnail."""
 
     __tablename__ = "recipe_photos"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=True)
     __table_args__ = (
+        CheckConstraint("HEX(origin) <> HEX('user') OR space_id IS NOT NULL", name="ck_recipe_photos_origin_space"),
+        Index("ix_recipe_photos_space_recipe_position", "space_id", "recipe_id", "position", "id"),
         CheckConstraint(
             "HEX(origin) IN (HEX('howtocook'), HEX('user'))", name="ck_recipe_photos_origin",
         ),
@@ -604,8 +656,6 @@ class RecipePhoto(Base):
     step_number = Column(Integer)
     usage_history_id = Column(Integer, ForeignKey("recipe_usage_history.id"), index=True)
     position = Column(Integer, nullable=False)
-    is_cover = Column(Boolean, nullable=False, default=False, server_default="0")
-    hidden = Column(Boolean, nullable=False, default=False, server_default="0")
     sha256 = Column(String(64), nullable=False)
     width = Column(Integer, nullable=False)
     height = Column(Integer, nullable=False)
@@ -614,13 +664,44 @@ class RecipePhoto(Base):
     source_path = Column(String(500))
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
 
+    cover_choices = relationship("RecipeCoverChoice", lazy="selectin", passive_deletes="all")
+    hidden_entries = relationship("RecipePhotoHidden", lazy="selectin", passive_deletes="all")
+
+    @property
+    def is_cover(self) -> bool:
+        return bool(self.cover_choices)
+
+    @property
+    def hidden(self) -> bool:
+        return bool(self.hidden_entries)
+
+
+class RecipePhotoHidden(Base):
+    __tablename__ = "recipe_photo_hidden"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), primary_key=True)
+    photo_id = Column(Integer, ForeignKey("recipe_photos.id", ondelete="CASCADE"), primary_key=True, index=True)
+
+
+class RecipeCoverChoice(Base):
+    __tablename__ = "recipe_cover_choices"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), primary_key=True)
+    recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True, index=True)
+    photo_id = Column(Integer, ForeignKey("recipe_photos.id", ondelete="CASCADE"), nullable=False, index=True)
+
 
 
 class ActivityLog(Base):
     __tablename__ = "activity_log"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=True)
     __table_args__ = (
+        CheckConstraint("(HEX(entity_type) = HEX('account')) = (space_id IS NULL)", name="ck_activity_log_account_space"),
+        Index("ix_activity_log_space_occurred", "space_id", "occurred_at", "id"),
         CheckConstraint("HEX(source) IN (HEX('app'), HEX('system'))", name="ck_activity_log_source"),
         Index("ix_activity_log_entity", "entity_type", "entity_id"),
+        {"sqlite_autoincrement": True},
     )
 
     id = Column(Integer, primary_key=True)
@@ -638,7 +719,10 @@ class ActivityLog(Base):
 
 class AIJob(Base):
     __tablename__ = "ai_jobs"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
     __table_args__ = (
+        Index("ix_ai_jobs_space_created", "space_id", "created_at", "id"),
         CheckConstraint(
             "HEX(kind) IN (HEX('intake_parse'), HEX('recipe_parse'), HEX('recipe_guess'))",
             name="ck_ai_jobs_kind",
@@ -650,6 +734,7 @@ class AIJob(Base):
     )
 
     id = Column(String(36), primary_key=True)
+    account_id = Column(Integer, ForeignKey("accounts.id", ondelete="SET NULL"))
     kind = Column(String(32), nullable=False)
     status = Column(String(16), nullable=False)
     error_code = Column(String(80))
@@ -664,7 +749,10 @@ class AIJob(Base):
 
 class DiningNote(Base):
     __tablename__ = "dining_notes"
+
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
     __table_args__ = (
+        Index("ix_dining_notes_space_eaten", "space_id", "eaten_on", "id"),
         CheckConstraint("rating BETWEEN 1 AND 5", name="ck_dining_notes_rating"),
     )
 

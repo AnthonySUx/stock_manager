@@ -187,7 +187,8 @@ def delete_files_if_unused(db: Session, sha256: str) -> None:
     if not available():
         return
     for model in PHOTO_REFERENCE_MODELS:
-        if db.scalar(select(model.id).where(model.sha256 == sha256).limit(1)) is not None:
+        table = model.__table__
+        if db.scalar(select(table.c.id).where(table.c.sha256 == sha256).limit(1)) is not None:
             return
     for size in ("full", "thumb"):
         image_path(sha256, size).unlink(missing_ok=True)

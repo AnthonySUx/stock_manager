@@ -63,7 +63,7 @@ _HANDLERS: dict[str, Callable[[sessionmaker[Session], dict, Path], Awaitable[dic
 
 class AIJobRunner:
     def __init__(self, engine, upload_root: Path):
-        self.sessions = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+        self.sessions = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False, info={"space_bypass": True})
         self.upload_root = upload_root
         self._slots = asyncio.Semaphore(2)
         self._tasks: dict[str, asyncio.Task] = {}
@@ -115,7 +115,7 @@ class AIJobRunner:
         """Wait for currently scheduled work, including queued jobs."""
         await asyncio.gather(*tuple(self._tasks.values()), return_exceptions=True)
 
-    def _claim_job(self, job_id: str) -> tuple[str, dict] | None:
+    def _claim_job(self, job_id: str) -> tuple[str, dict, int] | None:
         with self.sessions.begin() as db:
             job = db.get(AIJob, job_id, with_for_update=True)
             if job is None or job.status != "queued":
@@ -125,7 +125,7 @@ class AIJobRunner:
                 return None
             job.status = "running"
             job.started_at = utcnow()
-            return job.kind, job.request
+            return job.kind, job.request, job.space_id
 
     def _finish_job(self, job_id: str, status: str, result: dict | None, error_code: str | None) -> None:
         with self.sessions.begin() as db:
@@ -138,10 +138,14 @@ class AIJobRunner:
         async with self._slots:
             claimed = await run_in_threadpool(self._claim_job, job_id)
             if claimed is None:
+                await run_in_threadpool(clean_uploads, self.upload_root, job_id)
                 return
-            kind, request = claimed
+            kind, request, space_id = claimed
             try:
-                result = await _HANDLERS[kind](self.sessions, request, self.upload_root / job_id)
+                sessions = sessionmaker(
+                    bind=self.sessions.kw["bind"], autoflush=False, info={"space_id": space_id},
+                )
+                result = await _HANDLERS[kind](sessions, request, self.upload_root / job_id)
                 status, error_code = "succeeded", None
             except (ai_client.AIError, APIError) as error:
                 status, result, error_code = "failed", None, error.code
@@ -172,16 +176,19 @@ class AIJobRunner:
             except Exception:
                 logger.error("Could not prune expired records")
 
-    def list_jobs(self) -> list[JobSummary]:
+    def list_jobs(self, space_id: int) -> list[JobSummary]:
         with self.sessions() as db:
             jobs = db.scalars(select(AIJob).options(defer(AIJob.request), defer(AIJob.result)).where(
+                AIJob.space_id == space_id,
                 AIJob.status.in_(ACTIVE_STATUSES) | (AIJob.expires_at > utcnow()),
             ).order_by(AIJob.created_at.desc(), AIJob.id.desc()))
             return [JobSummary.model_validate(job) for job in jobs]
 
-    def get_job(self, job_id: str) -> JobDetail:
+    def get_job(self, job_id: str, space_id: int) -> JobDetail:
         with self.sessions() as db:
-            job = db.get(AIJob, job_id, options=[defer(AIJob.request)])
+            job = db.scalar(select(AIJob).options(defer(AIJob.request)).where(
+                AIJob.id == job_id, AIJob.space_id == space_id,
+            ))
             if job is None or (job.expires_at is not None and job.expires_at <= utcnow()):
                 raise job_not_found()
             return JobDetail.model_validate(job)

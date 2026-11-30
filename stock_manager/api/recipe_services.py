@@ -13,7 +13,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity, media
-from stock_manager.api.photo_services import delete_recipe_photos, move_orphaned_step_photos
+from stock_manager.api.photo_services import choose_cover, delete_recipe_photos, move_orphaned_step_photos, visible_photo
+from stock_manager.api.space_scope import current_space, require_visible_ids
 from stock_manager.api.category_services import RECIPE_USAGE_NEVER, query_recipe_candidate_items
 from stock_manager.api.equipment_services import (
     delete_recipe_equipment,
@@ -410,7 +411,10 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
         setattr(recipe, key, value)
 
     if data.ingredients is not None:
-        previous = db.query(RecipeIngredient).filter(RecipeIngredient.recipe_id == recipe_id)
+        previous = db.query(RecipeIngredient).filter(
+            RecipeIngredient.recipe_id == recipe_id,
+            RecipeIngredient.recipe_id.in_(select(Recipe.id).where(Recipe.space_id == current_space(db))),
+        )
         activity.note_deleted(db, previous.with_for_update().all())
         previous.delete()
         for ing in data.ingredients:
@@ -428,7 +432,10 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
 
     if data.steps is not None:
         move_orphaned_step_photos(db, recipe_id, {step.step_number for step in data.steps})
-        previous = db.query(RecipeStep).filter(RecipeStep.recipe_id == recipe_id)
+        previous = db.query(RecipeStep).filter(
+            RecipeStep.recipe_id == recipe_id,
+            RecipeStep.recipe_id.in_(select(Recipe.id).where(Recipe.space_id == current_space(db))),
+        )
         activity.note_deleted(db, previous.with_for_update().all())
         previous.delete()
         for step in data.steps:
@@ -455,7 +462,11 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
 
 def release_recipe_references(db: Session, recipe_ids: list[int]) -> None:
     """Release household references before either recipe deletion path."""
-    planned_meals = select(Meal.id).where(Meal.status == "planned")
+    meals = select(Meal.id)
+    scoped = not db.info.get("space_bypass")
+    if scoped:
+        meals = meals.where(Meal.space_id == current_space(db))
+    planned_meals = meals.where(Meal.status == "planned")
     planned_entries = (MealEntry.recipe_id.in_(recipe_ids), MealEntry.meal_id.in_(planned_meals))
     if activity.active(db):
         entry_ids = select(MealEntry.id).where(*planned_entries)
@@ -463,19 +474,26 @@ def release_recipe_references(db: Session, recipe_ids: list[int]) -> None:
         activity.note_deleted(db, db.scalars(select(MealEntry).where(*planned_entries)))
     db.execute(delete(MealEntry).where(*planned_entries))
     for model in (MealEntry, MealWish):
+        conditions = [model.recipe_id.in_(recipe_ids)]
+        if scoped:
+            conditions.append(
+                MealEntry.meal_id.in_(meals) if model is MealEntry else MealWish.space_id == current_space(db),
+            )
         title = select(func.substr(Recipe.title, 1, 100)).where(
             Recipe.id == model.recipe_id,
         ).scalar_subquery()
         if activity.active(db):
             for row, recipe_title in db.execute(
                 select(model, Recipe.title).join(Recipe, model.recipe_id == Recipe.id)
-                .where(model.recipe_id.in_(recipe_ids)),
+                .where(*conditions),
             ):
                 activity.note_bulk_change(db, [row], {"recipe_id": None, "text": recipe_title[:100]})
-        db.execute(update(model).where(model.recipe_id.in_(recipe_ids)).ordered_values(
+        db.execute(update(model).where(*conditions).ordered_values(
             (model.text, title), (model.recipe_id, None),
         ).execution_options(synchronize_session=False))
     dining_refs = DiningNote.recipe_id.in_(recipe_ids)
+    if scoped:
+        dining_refs = dining_refs & (DiningNote.space_id == current_space(db))
     if activity.active(db):
         activity.note_bulk_change(
             db, db.scalars(select(DiningNote).where(dining_refs).with_for_update()), {"recipe_id": None},
@@ -498,10 +516,10 @@ def delete_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None
     release_recipe_references(db, [recipe_id])
     delete_recipe_equipment(db, [recipe_id])
     hashes = delete_recipe_photos(db, [recipe_id])
-    favorites = db.query(RecipeFavorite).filter(RecipeFavorite.recipe_id == recipe_id)
+    favorites = db.query(RecipeFavorite).filter(RecipeFavorite.space_id == current_space(db), RecipeFavorite.recipe_id == recipe_id)
     activity.note_deleted(db, favorites.all())
     favorites.delete(synchronize_session=False)
-    history = db.query(RecipeUsageHistory).filter(RecipeUsageHistory.recipe_id == recipe_id)
+    history = db.query(RecipeUsageHistory).filter(RecipeUsageHistory.space_id == current_space(db), RecipeUsageHistory.recipe_id == recipe_id)
     activity.note_deleted(db, history.all())
     history.delete(synchronize_session=False)
     activity.note_bulk_change(db, recipe.forks, {"base_recipe_id": None})
@@ -564,16 +582,23 @@ def fork_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None) 
         replace_recipe_equipment(db, recipe.id, equipment)
 
     photos = db.query(RecipePhoto).filter(
-        RecipePhoto.recipe_id == original.id, RecipePhoto.hidden.is_(False),
+        RecipePhoto.recipe_id == original.id, visible_photo(db),
         RecipePhoto.usage_history_id.is_(None),
     ).all()
+    selected = None
     for photo in photos:
-        db.add(RecipePhoto(
-            recipe_id=recipe.id, origin=photo.origin, step_number=photo.step_number,
-            position=photo.position, caption=photo.caption, is_cover=photo.is_cover,
+        copied = RecipePhoto(
+            recipe_id=recipe.id, space_id=recipe.space_id, origin=photo.origin, step_number=photo.step_number,
+            position=photo.position, caption=photo.caption,
             sha256=photo.sha256, width=photo.width, height=photo.height, bytes=photo.bytes,
             created_at=photo.created_at,
-        ))
+        )
+        db.add(copied)
+        if photo.is_cover:
+            selected = copied
+    if selected is not None:
+        db.flush()
+        choose_cover(db, recipe.id, selected, audit=False)
 
     db.commit()
     db.refresh(recipe)
@@ -586,9 +611,9 @@ def fork_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None) 
 @activity.audited()
 def add_favorite(db: Session, recipe_id: int, *, member=None, operation_id=None) -> RecipeFavorite | None:
     """Return the favorite, creating it and its history entry when needed."""
-    if db.get(Recipe, recipe_id) is None:
+    if db.scalar(select(Recipe).where(Recipe.id == recipe_id)) is None:
         return None
-    favorites = db.query(RecipeFavorite).filter(RecipeFavorite.recipe_id == recipe_id)
+    favorites = db.query(RecipeFavorite).filter(RecipeFavorite.space_id == current_space(db), RecipeFavorite.recipe_id == recipe_id)
     existing = favorites.first()
     if existing is not None:
         return existing
@@ -1269,6 +1294,7 @@ def cook_recipe_and_consume(
         return None
 
     try:
+        require_visible_ids(db, Item, entries, code="item_not_found", detail="Item not found")
         meal_context = meal_for_cook(db, meal_id, recipe_id) if meal_id is not None else None
         # Acquire stock locks in the same order across requests.
         outcomes = {

@@ -116,6 +116,7 @@ def learn_receipt_alias(
     store_key, normalized = key
     specificity = receipt_specificity(normalized, specificity)
     now = utcnow()
+    space_id = item.space_id
     values = {
         "store_name": store_name,
         "raw_name_original": raw_name,
@@ -128,13 +129,13 @@ def learn_receipt_alias(
         "last_confirmed_at": now,
         "updated_at": now,
     }
-    _upsert(db, aliases, ("store_key", "raw_name_normalized"), {
-        **values, "store_key": store_key, "raw_name_normalized": normalized, "confirmed_count": 1,
+    _upsert(db, aliases, ("space_id", "store_key", "raw_name_normalized"), {
+        **values, "space_id": space_id, "store_key": store_key, "raw_name_normalized": normalized, "confirmed_count": 1,
     }, {**values, "confirmed_count": aliases.c.confirmed_count + 1})
     # Locking reads see current committed history even under MySQL REPEATABLE READ.
     alias_id, confirmed_count, mode = db.execute(
         select(aliases.c.id, aliases.c.confirmed_count, aliases.c.alias_mode)
-        .where(aliases.c.store_key == store_key, aliases.c.raw_name_normalized == normalized)
+        .where(aliases.c.space_id == space_id, aliases.c.store_key == store_key, aliases.c.raw_name_normalized == normalized)
         .with_for_update()
     ).one()
     _upsert(db, names, ("alias_id", "confirmed_item_name"), {
@@ -145,6 +146,6 @@ def learn_receipt_alias(
     ).all())
     if mode != "blocked":
         mode = "auto" if may_auto_apply(specificity, confirmed_count, distinct) else "suggest"
-    db.execute(aliases.update().where(aliases.c.id == alias_id).values(
+    db.execute(aliases.update().where(aliases.c.id == alias_id, aliases.c.space_id == space_id).values(
         distinct_confirmed_names_count=distinct, alias_mode=mode,
     ))

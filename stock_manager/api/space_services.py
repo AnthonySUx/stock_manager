@@ -8,11 +8,14 @@ from itertools import count
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from stock_manager.api import activity
+from stock_manager.api import activity, media
 from stock_manager.api.auth import auth_secret
+from stock_manager.api.category_services import seed_default_categories
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH, member_name_key
-from stock_manager.api.models import Account, HouseholdMember, Space, SpaceInvite, utcnow
+from stock_manager.api.models import Account, Base, DiningNote, DiningNotePhoto, HouseholdMember, ProductNotePhoto
+from stock_manager.api.models import RecipePhoto, Setting, Space, SpaceInvite, utcnow
+from stock_manager.api.space_scope import GLOBAL_MODELS, LOCAL_MODELS, use_space
 
 DEFAULT_MEMBER_COLOR = "#007AFF"
 INVITE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -88,13 +91,25 @@ def create_space(db: Session, account: Account, name: str, *, kind: str) -> tupl
     )
     db.add(space)
     db.flush()
-    return space, _add_member(db, space, account)
+    member = _add_member(db, space, account)
+    with use_space(db, space.id):
+        seed_default_categories(db, commit=False)
+        seed_space_settings(db)
+        db.flush()
+    return space, member
+
+
+def seed_space_settings(db: Session) -> None:
+    from stock_manager.api.services import DEFAULT_SETTINGS
+
+    existing = set(db.scalars(select(Setting.key)))
+    db.add_all(Setting(key=key, value=value) for key, value in DEFAULT_SETTINGS.items() if key not in existing)
 
 
 def _record(db: Session, space: Space, member: HouseholdMember, action: str, **changes) -> None:
     activity.record(
         db, member=member, entity_type="space", entity_id=space.id, action=f"space.{action}",
-        changes=changes, operation_id=activity.new_operation_id(),
+        changes=changes, operation_id=activity.new_operation_id(), space_id=space.id,
     )
 
 
@@ -149,14 +164,25 @@ def join(db: Session, account: Account, raw_code: str) -> Space:
     return space
 
 
-def delete_space(db: Session, space: Space) -> None:
+def delete_space(db: Session, space: Space) -> set[str]:
     """Delete a space and its dependent memberships and invitations."""
     # Explicit deletion also covers SQLite connections without FK enforcement.
     db.flush()
+    hashes = set()
+    if media.available():
+        hashes.update(db.scalars(select(RecipePhoto.sha256).where(RecipePhoto.space_id == space.id)))
+        hashes.update(db.scalars(select(ProductNotePhoto.sha256).where(ProductNotePhoto.space_id == space.id)))
+        hashes.update(db.scalars(select(DiningNotePhoto.sha256).join(
+            DiningNote, DiningNote.id == DiningNotePhoto.note_id,
+        ).where(DiningNote.space_id == space.id)))
     db.execute(delete(SpaceInvite).where(SpaceInvite.space_id == space.id))
-    db.execute(delete(HouseholdMember).where(HouseholdMember.space_id == space.id))
+    scoped_tables = {model.__table__ for model in (*LOCAL_MODELS, *GLOBAL_MODELS)}
+    for table in reversed(Base.metadata.sorted_tables):
+        if table in scoped_tables:
+            db.execute(delete(table).where(table.c.space_id == space.id))
     db.delete(space)
     db.flush()
+    return hashes
 
 
 def _archive(member: HouseholdMember) -> None:
@@ -164,7 +190,7 @@ def _archive(member: HouseholdMember) -> None:
     member.account_id = None
 
 
-def leave(db: Session, space: Space, member: HouseholdMember) -> None:
+def leave(db: Session, space: Space, member: HouseholdMember) -> set[str]:
     if space.kind != "shared":
         raise personal_space_locked()
     account_id = member.account_id
@@ -175,12 +201,12 @@ def leave(db: Session, space: Space, member: HouseholdMember) -> None:
         HouseholdMember.joined_at, HouseholdMember.id,
     ).limit(1).with_for_update())
     if successor is None:
-        if space.legacy:
-            space.remover_account_id = None
-        else:
-            delete_space(db, space)
+        if not space.legacy:
+            return delete_space(db, space)
+        space.remover_account_id = None
     elif space.remover_account_id == account_id:
         space.remover_account_id = successor.account_id
+    return set()
 
 
 def removal_target(db: Session, space: Space, actor: HouseholdMember, member_id: int) -> HouseholdMember:
@@ -201,16 +227,18 @@ def remove(db: Session, space: Space, actor: HouseholdMember, target: HouseholdM
     _record(db, space, actor, "remove", member_id=target.id)
 
 
-def remove_account_spaces(db: Session, account: Account) -> None:
+def remove_account_spaces(db: Session, account: Account) -> set[str]:
     memberships = db.execute(
         select(Space.id, Space.kind).join(HouseholdMember, HouseholdMember.space_id == Space.id)
         .where(HouseholdMember.account_id == account.id, HouseholdMember.archived_at.is_(None))
         .order_by(Space.id)
     ).all()
+    hashes = set()
     for space_id, kind in memberships:
         if kind == "shared":
             space, member = member_space(db, space_id, account.id)
-            leave(db, space, member)
+            hashes.update(leave(db, space, member))
     for space_id, kind in memberships:
         if kind == "personal":
-            delete_space(db, lock_space(db, space_id))
+            hashes.update(delete_space(db, lock_space(db, space_id)))
+    return hashes

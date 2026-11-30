@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, aliased
 
 from stock_manager.api import activity
 from stock_manager.api.equipment import catalog_order
+from stock_manager.api.space_scope import current_space
 from stock_manager.api.models import HouseholdEquipment, Recipe, RecipeEquipment, Setting
 
 
@@ -79,7 +80,10 @@ def delete_recipe_equipment(db: Session, recipe_ids: list[int]) -> None:
     if activity.active(db):
         statement = select(RecipeEquipment).where(RecipeEquipment.recipe_id.in_(recipe_ids)).with_for_update()
         activity.note_deleted(db, db.scalars(statement))
-    db.execute(delete(RecipeEquipment).where(RecipeEquipment.recipe_id.in_(recipe_ids)))
+    parents = select(Recipe.id).where(Recipe.id.in_(recipe_ids))
+    if not db.info.get("space_bypass"):
+        parents = parents.where(Recipe.space_id == current_space(db))
+    db.execute(delete(RecipeEquipment).where(RecipeEquipment.recipe_id.in_(parents)))
 
 
 def replace_recipe_equipment(db: Session, recipe_id: int, groups: list[list[str]]) -> None:

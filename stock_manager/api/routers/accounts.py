@@ -12,13 +12,13 @@ from sqlalchemy.orm import Session
 
 from stock_manager.api import account_email as codes
 from stock_manager.api import account_services as service
-from stock_manager.api import space_services
+from stock_manager.api import media, space_services
 from stock_manager.api.auth import AuthContext, auth_secret, client_iterations, require_auth
 from stock_manager.api.auth_kdf import SALT_BYTES, encode_base64url
 from stock_manager.api.db import get_session
 from stock_manager.api.email_delivery import AccountEmail, deliver
 from stock_manager.api.localization import normalize_locale
-from stock_manager.api.models import Account, AccountSession, EmailCode, utcnow
+from stock_manager.api.models import Account, AccountSession, ActivityLog, EmailCode, Space, utcnow
 
 auth_router = APIRouter()
 account_router = APIRouter()
@@ -213,15 +213,24 @@ def revoke_others(body: AuthKeyInput, auth: CurrentAuth, request: Request, db: D
 
 
 @account_router.delete("", status_code=204)
+@media.file_transaction()
 def delete_account(body: AuthKeyInput, auth: CurrentAuth, request: Request, db: DB):
     account, _ = service.lock_current_account(db, auth)
     service.confirm_key(account, body.auth_key, request.app.state.account_limits)
-    space_services.remove_account_spaces(db, account)
+    hashes = space_services.remove_account_spaces(db, account)
     service.revoke_sessions(db, account.id)
     db.execute(delete(EmailCode).where(EmailCode.account_id == account.id))
+    db.execute(delete(ActivityLog).where(
+        ActivityLog.space_id.is_(None), ActivityLog.entity_type == "account", ActivityLog.entity_id == str(account.id),
+    ))
     service.record_account(db, account, "delete")
     db.delete(account)
     db.commit()
+    legacy_space_id = request.app.state.legacy_space_id
+    if legacy_space_id is not None and db.get(Space, legacy_space_id) is None:
+        request.app.state.legacy_space_id = None
+    for digest in hashes:
+        media.delete_files_if_unused(db, digest)
 
 
 

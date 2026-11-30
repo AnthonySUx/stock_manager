@@ -39,7 +39,10 @@ def resolve_item_owner(
     # A previous owner can be copied while active. Archived assignments stay
     # on their original items and do not carry over to newly purchased stock.
     if source is not None:
-        if source.owner_member is not None and not source.owner_member.archived:
+        member = source.owner_member
+        if member is not None and not member.archived and (
+            db.info.get("session_account_id") is None or member.account_id is not None
+        ):
             return {"owner": "", "owner_member_id": source.owner_member_id}
         return {"owner": source.owner, "owner_member_id": None}
     return {"owner": "", "owner_member_id": None}

@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Header, Query
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError, WithJsonSchema
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
@@ -20,8 +20,10 @@ from stock_manager.api.photo_schemas import (
     CookHistoryEntry, CoverUpdate, PhotoUpdate, RecipeCover, RecipePhotoResponse, RecipePhotosResponse,
 )
 from stock_manager.api.photo_services import (
-    ensure_group_capacity, get_photo_recipe, next_position, photo_response, select_cover, validate_step,
+    choose_cover, ensure_group_capacity, get_photo_recipe, next_position, photo_response, select_cover, set_hidden,
+    validate_step, visible_photo,
 )
+from stock_manager.api.space_scope import missing_id_status
 from stock_manager.api.uploads import PhotoUpload, read_photo_upload
 
 
@@ -88,7 +90,7 @@ def add_photo(
         RecipeUsageHistory.id == usage_history_id, RecipeUsageHistory.recipe_id == recipe_id,
         RecipeUsageHistory.event_type == "cooked",
     )) is None:
-        raise APIError(422, "photo_cook_record_invalid", "Unknown cooking record")
+        raise APIError(missing_id_status(db), "photo_cook_record_invalid", "Unknown cooking record")
     ensure_group_capacity(db, recipe_id, step_number, usage_history_id)
     position = next_position(db, recipe_id, step_number, usage_history_id)
     stored = media.store_image(upload.data)
@@ -125,8 +127,8 @@ def patch_photo(actor: ActivityActor, recipe_id: int, photo_id: int, data: Photo
         raise RequestValidationError(errors, body=data) from exc
     if "hidden" in changes and photo.origin != "howtocook":
         raise APIError(422, "photo_hidden_source_only", "Only source photos can be hidden")
-    if changes.get("hidden"):
-        photo.is_cover = False
+    if "hidden" in changes:
+        set_hidden(db, photo, changes.pop("hidden"))
     if "step_number" in changes:
         step = changes["step_number"]
         if step is not None:
@@ -158,14 +160,6 @@ def delete_photo(actor: ActivityActor, recipe_id: int, photo_id: int, db: Sessio
     media.delete_files_if_unused(db, sha256)
 
 
-def _clear_cover(db: Session, recipe_id: int) -> None:
-    selected = (RecipePhoto.recipe_id == recipe_id, RecipePhoto.is_cover.is_(True))
-    activity.note_bulk_change(
-        db, db.scalars(select(RecipePhoto).where(*selected)), {"is_cover": False},
-    )
-    db.execute(update(RecipePhoto).where(*selected).values(is_cover=False))
-
-
 @router.put("/recipes/{recipe_id}/cover", response_model=RecipeCover)
 @media.file_transaction()
 @activity.audited(recipe_photo="recipe_photo.cover")
@@ -174,12 +168,13 @@ def set_cover(actor: ActivityActor, recipe_id: int, data: CoverUpdate, db: Sessi
     media.require_media()
     photo = db.scalar(select(RecipePhoto).where(
         RecipePhoto.recipe_id == recipe_id, RecipePhoto.id == data.photo_id,
-        RecipePhoto.hidden.is_(False),
+        visible_photo(db),
     ))
     if photo is None:
+        if db.info.get("session_account_id") is not None:
+            _get_photo(db, recipe_id, data.photo_id)
         raise APIError(422, "photo_cover_invalid", "Cover must be a visible photo of this recipe")
-    _clear_cover(db, recipe_id)
-    photo.is_cover = True
+    choose_cover(db, recipe_id, photo)
     db.commit()
     return select_cover([photo])
 
@@ -190,7 +185,7 @@ def set_cover(actor: ActivityActor, recipe_id: int, data: CoverUpdate, db: Sessi
 def clear_cover(actor: ActivityActor, recipe_id: int, db: Session = Depends(get_session)):
     get_photo_recipe(db, recipe_id, lock=True)
     media.require_media()
-    _clear_cover(db, recipe_id)
+    choose_cover(db, recipe_id, None)
     db.commit()
     return select_cover(_recipe_photos(db, recipe_id))
 
@@ -201,7 +196,7 @@ def get_image(
     if_none_match: str | None = Header(None), db: Session = Depends(get_session),
 ):
     media.require_media()
-    photo = db.get(RecipePhoto, photo_id)
+    photo = db.scalar(select(RecipePhoto).where(RecipePhoto.id == photo_id))
     if photo is None:
         raise APIError(404, "photo_not_found", "Recipe photo not found")
     return media.image_response(photo.sha256, size, if_none_match, not_found_detail="Recipe photo not found")

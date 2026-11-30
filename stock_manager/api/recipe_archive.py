@@ -21,6 +21,7 @@ from stock_manager.api.equipment_services import load_recipe_equipment
 from stock_manager.api.errors import APIError
 from stock_manager.api.intake_schemas import MAX_IMAGE_BYTES
 from stock_manager.api.models import Recipe, RecipePhoto
+from stock_manager.api.photo_services import choose_cover
 from stock_manager.api.photo_services import GROUP_LIMITS, photo_group
 from stock_manager.api.recipe_schemas import IngredientSchema, RecipeCreate, StepSchema
 from stock_manager.api.recipe_services import add_recipe
@@ -125,7 +126,7 @@ def export_recipes(db: Session, output: BinaryIO, ids: list[int] | None, include
     if include_photos and media.available() and recipes:
         rows = db.scalars(select(RecipePhoto).where(
             RecipePhoto.recipe_id.in_([recipe.id for recipe in recipes]),
-            RecipePhoto.origin == "user", RecipePhoto.usage_history_id.is_(None), RecipePhoto.hidden.is_(False),
+            RecipePhoto.origin == "user", RecipePhoto.usage_history_id.is_(None),
         ).order_by(RecipePhoto.created_at, RecipePhoto.id))
         for row in rows:
             photo_groups[row.recipe_id].append(row)
@@ -300,10 +301,14 @@ def _apply_import(db: Session, recipes: list[ArchiveRecipe], archive: ZipFile | 
             data = _read_photo(archive, photo.file)
             try:
                 stored = media.store_image(data, preserve_jpeg=True)
-                db.add(RecipePhoto(
+                added = RecipePhoto(
                     recipe_id=recipe_id, origin="user", step_number=photo.step_number,
-                    position=photo.position, caption=photo.caption, is_cover=photo.is_cover, **asdict(stored),
-                ))
+                    position=photo.position, caption=photo.caption, **asdict(stored),
+                )
+                db.add(added)
+                if photo.is_cover:
+                    db.flush()
+                    choose_cover(db, recipe_id, added, audit=False)
             except APIError as error:
                 if error.status_code >= 500:
                     raise

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from stock_manager.api import meal_services
 from stock_manager.api.errors import APIError
 from stock_manager.api.meal_schemas import MealCreate, MealEntryInput, VoteValue
+from stock_manager.api.space_scope import missing_id_status
 from stock_manager.api.models import MealEntryVote, MealWish, MealWishVote, Recipe, utcnow
 from stock_manager.api.wish_schemas import WishCreate, WishPlan, WishStatus
 
@@ -52,7 +53,7 @@ def create_wish(db: Session, data: WishCreate, proposer_id: int) -> MealWish:
             select(Recipe.id).where(Recipe.id == recipe_id).with_for_update(),
         ) is None
     ):
-        raise APIError(422, "wish_entry_invalid", "Recipe for wish not found", recipe_id=recipe_id)
+        raise APIError(missing_id_status(db), "wish_entry_invalid", "Recipe for wish not found", recipe_id=recipe_id)
 
     wish = MealWish(
         recipe_id=recipe_id, text=data.text, target_slot=data.target_slot,

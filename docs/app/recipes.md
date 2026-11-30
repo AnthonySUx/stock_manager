@@ -647,7 +647,7 @@ first image goes into the gallery. Subsequent images following an
 operation step belong to that step, except preview and finished-dish
 images, which go into the gallery. Other images also go into the gallery.
 Remote references and missing files are skipped. Re-import matches photos
-by source path and preserves hidden and manual cover settings.
+by source path and preserves each space’s hidden and manual cover settings.
 
 ## Importing recipes from screenshot text
 
@@ -678,7 +678,7 @@ AI-saved recipes. Use `ids=1,2,3` to select recipes and
 `recipes.json` and, when included, full-size user gallery and step
 photos. Its manifest includes `source_url` and lists photos in the order
 they were added, with each photo's display `position` preserved.
-`is_cover` marks a manually selected cover. If every flag is false,
+`is_cover` marks the manually selected cover in the current space. If every flag is false,
 the imported recipe keeps automatic cover selection.
 HowToCook photos, including those carried by a fork, and cook-history
 photos are excluded. Without media storage the manifest includes a

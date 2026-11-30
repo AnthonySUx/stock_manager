@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from stock_manager.api.ai_job_runner import AIJobRunner
 from stock_manager.api.ai_job_schemas import JobDetail, JobSummary
 from stock_manager.api.ai_job_services import ACTIVE_STATUSES, clean_uploads, remove_job
+from stock_manager.api.auth import AuthContext, require_auth
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import ActivityActor
@@ -27,24 +28,25 @@ def get_runner(request: Request) -> AIJobRunner:
 
 
 JobRunner = Annotated[AIJobRunner, Depends(get_runner)]
+BusinessAuth = Annotated[AuthContext, Depends(require_auth)]
 
 
 @router.get("", response_model=list[JobSummary])
-async def list_jobs(runner: JobRunner):
-    return await run_in_threadpool(runner.list_jobs)
+async def list_jobs(runner: JobRunner, auth: BusinessAuth):
+    return await run_in_threadpool(runner.list_jobs, auth.space_id)
 
 
 @router.get("/{job_id}", response_model=JobDetail)
-async def get_job(job_id: UUID, runner: JobRunner, wait: Annotated[int, Query(ge=0, le=25)] = 0):
+async def get_job(job_id: UUID, runner: JobRunner, auth: BusinessAuth, wait: Annotated[int, Query(ge=0, le=25)] = 0):
     key = str(job_id)
-    job = await run_in_threadpool(runner.get_job, key)
+    job = await run_in_threadpool(runner.get_job, key, auth.space_id)
     if wait and job.status in ACTIVE_STATUSES:
         await runner.wait(key, min(wait, POLL_WAIT))
-        job = await run_in_threadpool(runner.get_job, key)
+        job = await run_in_threadpool(runner.get_job, key, auth.space_id)
     return job
 
 
-async def _download(runner: AIJobRunner, job: JobDetail):
+async def _download(runner: AIJobRunner, job: JobDetail, space_id: int):
     key = str(job.job_id)
     loop = asyncio.get_running_loop()
     deadline = loop.time() + DOWNLOAD_WAIT
@@ -54,7 +56,7 @@ async def _download(runner: AIJobRunner, job: JobDetail):
             break
         completed = await runner.wait(key, min(DOWNLOAD_KEEPALIVE, remaining))
         try:
-            job = await run_in_threadpool(runner.get_job, key)
+            job = await run_in_threadpool(runner.get_job, key, space_id)
         except APIError:
             # The row can be removed after it reaches a terminal status.
             break
@@ -65,9 +67,9 @@ async def _download(runner: AIJobRunner, job: JobDetail):
 
 
 @router.get("/{job_id}/result-download")
-async def download_result(job_id: UUID, runner: JobRunner):
-    job = await run_in_threadpool(runner.get_job, str(job_id))
-    return StreamingResponse(_download(runner, job), media_type="application/json")
+async def download_result(job_id: UUID, runner: JobRunner, auth: BusinessAuth):
+    job = await run_in_threadpool(runner.get_job, str(job_id), auth.space_id)
+    return StreamingResponse(_download(runner, job, auth.space_id), media_type="application/json")
 
 
 @router.delete("/{job_id}", status_code=204)

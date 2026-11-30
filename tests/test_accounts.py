@@ -69,9 +69,15 @@ def test_registration_prelogin_login_logout_and_scope(client, db_session, monkey
     profile = client.patch("/api/account", headers=bearer(token), json={"display_name": "New name", "ui_locale": "en"})
     assert profile.json() == {"id": account.id, "display_name": "New name", "ui_locale": "en"}
 
-    assert client.get("/api/items", headers=bearer(token)).json()["code"] == "session_scope_unavailable"
+    missing_space = client.get("/api/items", headers=bearer(token))
+    assert (missing_space.status_code, missing_space.json()["code"]) == (422, "space_required")
     monkeypatch.setenv("API_AUTH_DISABLED", "true")
-    assert client.get("/api/items", headers=bearer(token)).json()["code"] == "session_scope_unavailable"
+    missing_space = client.get("/api/items", headers=bearer(token))
+    assert (missing_space.status_code, missing_space.json()["code"]) == (422, "space_required")
+    own_space = client.get("/api/spaces", headers=bearer(token)).json()[0]["id"]
+    assert client.get("/api/items", headers={**bearer(token), "X-Space-Id": str(own_space)}).status_code == 200
+    denied = client.get("/api/items", headers={**bearer(token), "X-Space-Id": "2147483647"})
+    assert (denied.status_code, denied.json()["code"]) == (404, "space_not_found")
     monkeypatch.delenv("API_AUTH_DISABLED")
     assert client.get("/api/items").status_code == 200
     assert client.get("/api/health", headers=bearer(token)).status_code == 200
@@ -117,11 +123,13 @@ def test_account_mutations_require_current_key_and_keep_other_accounts(client, d
     assert client.get("/api/account", headers=other).json()["code"] == "session_invalid"
     assert client.get("/api/account", headers=first).status_code == 200
 
+    # Observe the two account operations before deletion removes their private history.
+    actions = {row.action for row in db_session.scalars(select(ActivityLog).execution_options(space_bypass=True))}
     assert client.request("DELETE", "/api/account", headers=first, json=current).status_code == 204
     assert client.get("/api/account", headers=first).json()["code"] == "session_invalid"
     assert client.get("/api/account", headers=independent).status_code == 200
     assert db_session.scalar(select(Account).where(Account.email == "owner@example.test")) is None
-    actions = {row.action for row in db_session.scalars(select(ActivityLog))}
+    actions.update(row.action for row in db_session.scalars(select(ActivityLog).execution_options(space_bypass=True)))
     assert {"account.password_change", "account.sessions_revoke", "account.delete"} <= actions
 
 
@@ -191,7 +199,7 @@ def test_account_errors_and_activity_redact_input(client, db_session):
     invalid = register(client, email, **{**key, "salt": key["salt"] + "="})
     assert invalid.status_code == 422
     assert invalid.json()["code"] == "auth_key_invalid"
-    rows = list(db_session.scalars(select(ActivityLog)))
+    rows = list(db_session.scalars(select(ActivityLog).execution_options(space_bypass=True)))
     for secret in (email, *key.values(), registered["token"]):
         assert secret not in (response.text + invalid.text + str([row.changes for row in rows]))
     assert rows[0].changes == {}

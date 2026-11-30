@@ -27,7 +27,8 @@ from stock_manager.api.intake_schemas import (
     ParseDraftRequest,
     ParseRequest,
 )
-from stock_manager.api.models import Item, RestockItem
+from stock_manager.api.space_scope import missing_id_status, require_visible_ids
+from stock_manager.api.models import Category, Item, RestockItem
 from stock_manager.api.receipt_aliases import AliasHistory, alias_key, learn_receipt_alias, lookup_receipt_aliases
 from stock_manager.api.receipt_output import ReceiptLine
 from stock_manager.api.schemas import ItemCreate
@@ -69,6 +70,15 @@ class PreparedParse:
 
 def prepare_parse(db: Session, request: ParseDraftRequest, accept_language: str | None) -> PreparedParse:
     """Validate request limits and snapshot the reference data before calling AI."""
+    require_visible_ids(
+        db, Category, (item.category_id for item in request.draft.items),
+        code="category_not_found", detail="Category not found",
+    )
+    require_visible_ids(
+        db, RestockItem, (item.matched_restock_id for item in request.draft.items),
+        code="restock_not_found", detail="Restock item not found",
+    )
+
     if isinstance(request, ParseRequest):
         text = request.input.text.strip()
         if not text:
@@ -349,6 +359,8 @@ def confirm_intake(db: Session, request: ConfirmRequest, *, member=None, operati
             data = _confirm_item_data(item, request.defaults, owner_fields, index)
             category_id = data["category_id"]
             if category_id > 2**63 - 1 or get_category(db, category_id) is None:
+                if missing_id_status(db) == 404:
+                    raise APIError(404, "category_not_found", "Category not found")
                 raise _item_invalid(index, item, "category_id")
             restock = None
             if item.matched_restock_id is not None:
@@ -356,6 +368,8 @@ def confirm_intake(db: Session, request: ConfirmRequest, *, member=None, operati
                     raise _item_invalid(index, item, "matched_restock_id")
                 restock = get_restock_item(db, item.matched_restock_id)
                 if restock is None:
+                    if missing_id_status(db) == 404:
+                        raise APIError(404, "restock_not_found", "Restock item not found")
                     raise _item_invalid(index, item, "matched_restock_id")
                 if (
                     restock.status == "pending" and item.restock_action is None

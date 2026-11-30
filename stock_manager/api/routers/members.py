@@ -5,6 +5,7 @@ from threading import Lock
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy import select
 from pydantic import BaseModel, StringConstraints, field_validator, model_validator
 from sqlalchemy.orm import Session
 
@@ -12,7 +13,7 @@ from stock_manager.api import activity
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import (
-    MEMBER_NAME_MAX_LENGTH, ActivityActor, check_member_name, get_active_member, hash_pin, legacy_members, legacy_space_id,
+    MEMBER_NAME_MAX_LENGTH, ActivityActor, check_member_name, get_active_member, hash_pin,
 )
 from stock_manager.api.models import HouseholdMember, utcnow
 
@@ -82,7 +83,7 @@ class PinVerify(BaseModel):
 
 @router.get("", response_model=list[MemberResponse])
 def list_members(db: DBSession, include_archived: bool = False):
-    statement = legacy_members().order_by(HouseholdMember.position, HouseholdMember.id)
+    statement = select(HouseholdMember).order_by(HouseholdMember.position, HouseholdMember.id)
     if not include_archived:
         statement = statement.where(HouseholdMember.archived_at.is_(None))
     return db.scalars(statement).all()
@@ -91,12 +92,14 @@ def list_members(db: DBSession, include_archived: bool = False):
 @router.post("", response_model=MemberResponse, status_code=201)
 @activity.audited()
 def create_member(actor: ActivityActor, data: MemberCreate, db: DBSession):
+    if db.info.get("session_account_id") is not None:
+        raise APIError(409, "member_managed_by_space", "Manage memberships through space endpoints")
     with _profile_lock:
-        members = list(db.scalars(legacy_members().with_for_update()))
+        members = list(db.scalars(select(HouseholdMember).with_for_update()))
         check_member_name(members, data.name)
         position = max((member.position for member in members), default=-1) + 1
         member = HouseholdMember(
-            space_id=db.scalar(legacy_space_id()), name=data.name, color=data.color.upper(), position=position,
+            name=data.name, color=data.color.upper(), position=position,
         )
         db.add(member)
         db.commit()
@@ -109,10 +112,13 @@ def create_member(actor: ActivityActor, data: MemberCreate, db: DBSession):
 def update_member(actor: ActivityActor, member_id: int, data: MemberUpdate, db: DBSession):
     with _profile_lock:
         changes = data.model_dump(exclude_unset=True)
-        if "name" in changes:
-            members = list(db.scalars(legacy_members().with_for_update()))
-            check_member_name(members, changes["name"], member_id)
         member = get_active_member(db, member_id, for_update=True)
+        if (db.info.get("session_account_id") is not None and member.id != actor.member.id
+                and changes.keys() & {"name", "color"}):
+            raise APIError(403, "member_not_self", "Only the member can edit their name and color")
+        if "name" in changes:
+            members = list(db.scalars(select(HouseholdMember).with_for_update()))
+            check_member_name(members, changes["name"], member_id)
         if "color" in changes:
             changes["color"] = changes["color"].upper()
         for field, value in changes.items():
@@ -125,9 +131,12 @@ def update_member(actor: ActivityActor, member_id: int, data: MemberUpdate, db: 
 @router.post("/{member_id}/archive", response_model=MemberResponse)
 @activity.audited(member="member.archive")
 def archive_member(actor: ActivityActor, member_id: int, db: DBSession):
+    if db.info.get("session_account_id") is not None:
+        get_active_member(db, member_id)
+        raise APIError(409, "member_managed_by_space", "Manage memberships through space endpoints")
     with _profile_lock:
         member = db.scalar(
-            legacy_members().where(HouseholdMember.id == member_id).with_for_update(),
+            select(HouseholdMember).where(HouseholdMember.id == member_id).with_for_update(),
         ) if 0 < member_id <= 2**63 - 1 else None
         if member is None:
             raise APIError(422, "member_invalid", "Member is unknown")
@@ -141,6 +150,9 @@ def archive_member(actor: ActivityActor, member_id: int, db: DBSession):
 @router.put("/{member_id}/pin", response_model=MemberResponse)
 @activity.audited()
 def set_pin(actor: ActivityActor, member_id: int, data: PinSet, request: Request, db: DBSession):
+    if db.info.get("session_account_id") is not None:
+        get_active_member(db, member_id)
+        raise APIError(409, "member_managed_by_space", "Profile PINs apply to legacy mode")
     member = get_active_member(db, member_id, for_update=True)
     if member.has_pin:
         request.app.state.member_pin_attempts.verify(member, data.current_pin)
@@ -153,6 +165,9 @@ def set_pin(actor: ActivityActor, member_id: int, data: PinSet, request: Request
 @router.delete("/{member_id}/pin", response_model=MemberResponse)
 @activity.audited()
 def clear_pin(actor: ActivityActor, member_id: int, data: PinClear, request: Request, db: DBSession):
+    if db.info.get("session_account_id") is not None:
+        get_active_member(db, member_id)
+        raise APIError(409, "member_managed_by_space", "Profile PINs apply to legacy mode")
     member = get_active_member(db, member_id, for_update=True)
     attempts = request.app.state.member_pin_attempts
     if not member.has_pin:
@@ -168,6 +183,9 @@ def clear_pin(actor: ActivityActor, member_id: int, data: PinClear, request: Req
 
 @router.post("/{member_id}/verify-pin", status_code=204)
 def verify_pin(member_id: int, data: PinVerify, request: Request, db: DBSession) -> Response:
+    if db.info.get("session_account_id") is not None:
+        get_active_member(db, member_id)
+        raise APIError(409, "member_managed_by_space", "Profile PINs apply to legacy mode")
     member = get_active_member(db, member_id, for_update=True)
     request.app.state.member_pin_attempts.verify(member, data.pin)
     return Response(status_code=204)

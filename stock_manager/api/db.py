@@ -58,6 +58,10 @@ def _set_mysql_utc(dbapi_connection, _connection_record):
 
 if engine.dialect.name == "mysql":
     event.listen(engine, "connect", _set_mysql_utc)
+elif engine.dialect.name == "sqlite":
+    from stock_manager.api.space_scope import enforce_sqlite_foreign_keys
+
+    event.listen(engine, "connect", enforce_sqlite_foreign_keys)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

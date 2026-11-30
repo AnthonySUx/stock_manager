@@ -206,7 +206,6 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | `login_invalid` | 401 | The login credentials could not be verified. |
 | `login_locked` | 429 | Too many login or password confirmation attempts. Wait for `params.retry_after` seconds. |
 | `session_invalid` | 401 | The device session is missing, invalid, revoked, or expired. |
-| `session_scope_unavailable` | 401 | A device session cannot access this business endpoint. |
 | `auth_key_invalid` | 422 | The key or salt is malformed, or re-authentication failed. |
 
 ## Email verification
@@ -227,3 +226,12 @@ Accepted verification-code requests return HTTP 202 with an empty body.
 | `already_member` | 409 | The account is already a member of the space. |
 | `personal_space_locked` | 409 | The action requires a shared space. |
 | `removal_not_allowed` | 403 | The caller lacks the removal right or selected their own member profile. |
+
+## Space-scoped business requests
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `space_required` | 422 | A device session must select a space using `X-Space-Id`. |
+| `legacy_claim_invalid` | 422 | The supplied shared credential or membership claim is invalid. |
+| `member_managed_by_space` | 409 | Use space operations to manage membership. Profile PINs apply to legacy mode. |
+| `member_not_self` | 403 | Only the member can edit their profile name and color. |

@@ -270,7 +270,7 @@ def test_settings_change_refreshes_stored_statuses(
     client, db_session, monkeypatch, item_payload, change, expected_status,
 ):
     def household_today(db):
-        return TODAY + timedelta(days=5) if db.get(Setting, "default_timezone") else TODAY
+        return TODAY + timedelta(days=5) if db.get(Setting, (db.info["space_id"], "default_timezone")) else TODAY
 
     monkeypatch.setattr("stock_manager.api.services.household_today", household_today)
     item = _post_created(

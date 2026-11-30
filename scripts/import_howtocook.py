@@ -1186,11 +1186,15 @@ def _sync_photos(session, recipe, parsed, md_file, root, stored_hashes, old_hash
 
 def _get_db_session(db_url: str):
     """Create a SQLAlchemy session."""
-    from sqlalchemy import create_engine
+    from sqlalchemy import create_engine, event
     from sqlalchemy.orm import sessionmaker
 
+    from stock_manager.api.space_scope import enforce_sqlite_foreign_keys
+
     engine = create_engine(db_url, pool_pre_ping=True)
-    session_local = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    if engine.dialect.name == "sqlite":
+        event.listen(engine, "connect", enforce_sqlite_foreign_keys)
+    session_local = sessionmaker(autocommit=False, autoflush=False, bind=engine, info={"space_bypass": True})
     return session_local()
 
 

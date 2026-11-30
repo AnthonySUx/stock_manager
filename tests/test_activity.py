@@ -51,11 +51,11 @@ def _member(client, name):
 
 
 def _rows(db, after_id=0):
-    return list(db.scalars(select(ActivityLog).where(ActivityLog.id > after_id).order_by(ActivityLog.id)))
+    return list(db.scalars(select(ActivityLog).execution_options(space_bypass=True).where(ActivityLog.id > after_id).order_by(ActivityLog.id)))
 
 
 def _last_id(db):
-    return db.scalar(select(func.max(ActivityLog.id))) or 0
+    return db.scalar(select(func.max(ActivityLog.id)).execution_options(space_bypass=True)) or 0
 
 
 @pytest.fixture
@@ -308,7 +308,11 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     guest_member_id = _rows(db)[-1].member_id
     space_write("DELETE", "/api/spaces/{space_id}/members/{member_id}", "remove", primary,
                 space_id=room_id, member_id=guest_member_id, body={"auth_key": keys["auth_key"]})
-    space_write("POST", "/api/spaces/{space_id}/leave", "leave", primary, space_id=room_id)
+    assert any(row.entity_type == "space" and row.entity_id == str(room_id) for row in _rows(db))
+    assert client.post(f"/api/spaces/{room_id}/leave", headers=primary).status_code == 204
+    assert not any(row.entity_type == "space" and row.entity_id == str(room_id) for row in _rows(db))
+    space_write("POST", "/api/spaces/claim-legacy", "claim_legacy", guest_auth,
+                body={"api_token": TEST_API_TOKEN, "member_id": actor_id})
 
     messages = []
     monkeypatch.setattr(EmailDelivery, "send", lambda self, message: messages.append(message))
