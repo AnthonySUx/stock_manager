@@ -204,6 +204,7 @@ struct RemoteMapper {
             note: r.notes ?? ""
         )
         s.linkedItemID = r.sourceItemId.map { RemoteID.uuid(.item, $0) }
+        s.notePhotoCount = r.notePhotoCount ?? 0
         return s
     }
 

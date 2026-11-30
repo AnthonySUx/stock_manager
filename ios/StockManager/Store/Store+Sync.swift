@@ -174,6 +174,10 @@ extension AppStore {
                 enqueue("加入 \(s.name)") { client, store in
                     let created = try await client.createRestock(body)
                     store.createdIDs[localID] = created.id
+                    // 同一样东西以前附过图：服务器在新建时就带上张数（#146）
+                    if let n = created.notePhotoCount, let i = store.shopping.firstIndex(where: { $0.id == localID }) {
+                        store.shopping[i].notePhotoCount = n
+                    }
                 }
                 continue
             }

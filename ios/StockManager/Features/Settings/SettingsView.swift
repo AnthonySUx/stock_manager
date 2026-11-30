@@ -35,6 +35,9 @@ struct SettingsView: View {
                 NavigationLink(value: Route.cookware) { row("frying.pan", "我的厨具", detail: store.cookware.isEmpty ? "未设置" : "\(store.cookware.count) 件") }
                 NavigationLink(value: Route.locations) { row("mappin.and.ellipse", "存放位置", detail: "\(store.managedLocations.count) 处") }
                 NavigationLink(value: Route.categories) { row("square.grid.2x2", "分类管理", detail: "\(store.categories.count) 个大类") }
+                if store.isServerMode && !store.notePhotoStorageOff {
+                    NavigationLink(value: Route.notePhotos) { row("photo.on.rectangle", "购物备注照片", detail: nil) }
+                }
             }
 
             Section("提醒与偏好") {

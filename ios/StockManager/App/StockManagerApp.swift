@@ -156,6 +156,7 @@ struct RouteView: View {
         case .activity: ActivityView()
         case .server: ServerConnectionView()
         case .locations: LocationsView()
+        case .notePhotos: NotePhotoProductsView()
         }
     }
 }
