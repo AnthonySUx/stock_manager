@@ -99,7 +99,7 @@ extension AppStore {
         if !deductions.isEmpty { cookSessions[i].deducted = true }
         cookSessions[i].updatedAt = .now
         saveCookState()
-        log("在\(cookSessions[i].title)里加了「\(r.name)」，扣减 \(deductions.count) 项家庭库存", symbol: "plus.circle")
+        log(L("在\(cookSessions[i].title)里加了「\(r.name)」，扣减 \(deductions.count) 项家庭库存"), symbol: "plus.circle")
     }
 
     /// 这一道做好了：菜单里标做好，其余不动
@@ -113,7 +113,7 @@ extension AppStore {
             menu[m].status = .cooked(by: meID, at: .now)
         }
         saveCookState()
-        if let r = recipe(recipeID) { log("做好了「\(r.name)」", symbol: "checkmark.circle") }
+        if let r = recipe(recipeID) { log(L("做好了「\(r.name)」"), symbol: "checkmark.circle") }
     }
 
     /// 明确收尾：这一餐（这一道）结束，入口消失，计时一并取消。还没标的菜一并算做好
@@ -123,7 +123,7 @@ extension AppStore {
         cancelCookTimers(key)
         cookSessions.removeAll { $0.key == key }
         saveCookState()
-        log("做完了\(s.title)", symbol: "flame")
+        log(L("做完了\(s.title)"), symbol: "flame")
     }
 
     /// 放弃：结束进度，计时一并取消。没做的菜留在菜单里（还能再做），扣过的库存不回滚
@@ -133,7 +133,7 @@ extension AppStore {
         cookSessions.removeAll { $0.key == key }
         saveCookState()
         let left = s.recipeIDs.filter { !s.done.contains($0) }.count
-        showToast(left > 0 ? "已结束「\(s.title)」，没做的 \(left) 道还在菜单里" : "已结束「\(s.title)」", symbol: "stop.circle")
+        showToast(left > 0 ? L("已结束「\(s.title)」，没做的 \(left) 道还在菜单里") : L("已结束「\(s.title)」"), symbol: "stop.circle")
     }
 
     /// 回到烹饪：打开原来的弹窗，停在原来的步骤

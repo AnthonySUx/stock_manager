@@ -48,7 +48,7 @@ struct ItemDetailView: View {
                 }
             }
         } else {
-            EmptyStateView(art: .shelf, title: "这件物品已经不在了")
+            EmptyStateView(art: .shelf, title: L("这件物品已经不在了"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity).background(Tone.paper)
         }
     }
@@ -65,16 +65,16 @@ struct ItemDetailView: View {
             // 主角是剩余数量；保鲜和够用各自一行：名字 · 线 · 数字，线和数字挨着，一眼知道哪根线说的是什么
             Card {
                 VStack(alignment: .leading, spacing: Space.l) {
-                    bigStat(title: "剩余", value: fmt(item.quantity), unit: item.unit, tone: item.quantity <= 0 ? Tone.expired : Tone.ink)
+                    bigStat(title: L("剩余"), value: fmt(item.quantity), unit: item.unit, tone: item.quantity <= 0 ? Tone.expired : Tone.ink)
                     if store.daysLeft(item) != nil || store.supplyGauge(item) != nil {
                         VStack(spacing: Space.s) {
                             if let d = store.daysLeft(item) {
-                                dataRow(store.expiryDrivenByOpening(item) ? "开封后" : "保鲜",
-                                        value: d == 0 ? "今天到期" : (d < 0 ? "过期 \(-d) 天" : "剩 \(d) 天"),
+                                dataRow(store.expiryDrivenByOpening(item) ? L("开封后") : L("保鲜"),
+                                        value: d == 0 ? L("今天到期") : (d < 0 ? L("过期 \(-d) 天") : L("剩 \(d) 天")),
                                         tone: store.expiryTone(item)) { FreshnessLine(item: item, height: 6) }
                             }
                             if let s = store.daysOfSupply(item), store.supplyGauge(item) != nil {
-                                dataRow("够用", value: s < 1 ? "不到 1 天" : "约 \(Int(s)) 天",
+                                dataRow(L("够用"), value: s < 1 ? L("不到 1 天") : L("约 \(Int(s)) 天"),
                                         tone: store.isLowStock(item) ? Tone.restock : Tone.inkSoft) { SupplyGauge(item: item, height: 6) }
                             }
                         }
@@ -122,16 +122,16 @@ struct ItemDetailView: View {
             LabeledContent("分类") {
                 HStack(spacing: 6) {
                     Text(store.categoryPath(item.subcategoryID))
-                    if store.entersRecipes(item) { StatusBadge(text: "进菜谱", tone: Tone.fresh) }
+                    if store.entersRecipes(item) { StatusBadge(text: L("进菜谱"), tone: Tone.fresh) }
                 }
             }
-            LabeledContent("位置", value: item.location.isEmpty ? "未填" : item.location)
+            LabeledContent(L("位置"), value: item.location.isEmpty ? L("未填") : item.location)
             LabeledContent("所有者") {
                 HStack(spacing: 6) { MemberAvatar(member: store.member(item.ownerID), size: 20); Text(store.memberName(item.ownerID)) }
             }
-            LabeledContent("过期日", value: item.expiry.map { "\($0.monthDay)（\(expiryText(days: $0.daysFromToday))）" } ?? "没填")
+            LabeledContent(L("过期日"), value: item.expiry.map { "\($0.monthDay)（\(expiryText(days: $0.daysFromToday))）" } ?? L("没填"))
             if let o = item.openedAt {
-                LabeledContent("开封", value: "\(o.monthDay)开封" + (item.daysAfterOpen.map { "，开封后 \($0) 天内用完" } ?? ""))
+                LabeledContent(L("开封"), value: L("\(o.monthDay)开封") + (item.daysAfterOpen.map { L("，开封后 \($0) 天内用完") } ?? ""))
             }
             LabeledContent("录入") {
                 HStack(spacing: 6) { MemberAvatar(member: store.member(item.createdBy), size: 20); Text("\(store.memberName(item.createdBy)) · \(item.createdAt.monthDay)") }
@@ -144,12 +144,12 @@ struct ItemDetailView: View {
 
     private func usage(_ item: InventoryItem) -> some View {
         Section {
-            LabeledContent("日均消耗", value: item.dailyUsage.map { "\(fmt($0))\(item.unit)/天" } ?? "没填")
-            LabeledContent("提醒阈值", value: "剩 \(item.thresholdDays ?? store.defaultThresholdDays) 天用量时提醒" + (item.thresholdDays == nil ? "（默认）" : ""))
-            LabeledContent("默认补货量", value: item.restockQty.map { "\(fmt($0))\(item.unit)" } ?? "没填")
+            LabeledContent(L("日均消耗"), value: item.dailyUsage.map { L("\(fmt($0))\(item.unit)/天") } ?? L("没填"))
+            LabeledContent(L("提醒阈值"), value: L("剩 \(item.thresholdDays ?? store.defaultThresholdDays) 天用量时提醒") + (item.thresholdDays == nil ? L("（默认）") : ""))
+            LabeledContent(L("默认补货量"), value: item.restockQty.map { "\(fmt($0))\(item.unit)" } ?? L("没填"))
             Toggle(isOn: Binding(get: { item.planPriority }, set: { v in
                 var it = item; it.planPriority = v
-                store.commit("购物计划优先", toast: v ? "已开启购物计划优先" : "已关闭") { store.updateItem(it) }
+                store.commit("购物计划优先", toast: v ? L("已开启购物计划优先") : L("已关闭")) { store.updateItem(it) }
             })) {
                 Text("购物计划优先")
             }
@@ -195,7 +195,7 @@ struct ConsumeSheet: View {
                     }
                     Section {
                         LabeledContent("用掉") {
-                            QtyStepper(text: $amount, unit: item.unit, context: .use, max: item.quantity, title: "用掉多少")
+                            QtyStepper(text: $amount, unit: item.unit, context: .use, max: item.quantity, title: L("用掉多少"))
                         }
                         FieldError(text: error)
                         HStack {
@@ -218,9 +218,9 @@ struct ConsumeSheet: View {
                     ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("保存") {
-                            guard let v = parseNumber(amount), v > 0 else { error = "填一个大于 0 的数字"; return }
-                            guard v <= item.quantity + 0.0001 else { error = "最多只有 \(fmt(item.quantity))\(item.unit)"; return }
-                            let ok = store.commit("消耗", toast: "已记下：用掉 \(fmt(v))\(item.unit)") {
+                            guard let v = parseNumber(amount), v > 0 else { error = L("填一个大于 0 的数字"); return }
+                            guard v <= item.quantity + 0.0001 else { error = L("最多只有 \(fmt(item.quantity))\(item.unit)"); return }
+                            let ok = store.commit("消耗", toast: L("已记下：用掉 \(fmt(v))\(item.unit)")) {
                                 store.consume(item.id, amount: v)
                             }
                             if ok, after <= 0, addToList {

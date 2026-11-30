@@ -96,7 +96,7 @@ private struct LoginView: View {
     }
 
     private func submit() {
-        if store.simulateOffline { error = AuthError(field: .email, message: "网络连接不上，没法登录。检查网络后再试一次。"); return }
+        if store.simulateOffline { error = AuthError(field: .email, message: L("网络连接不上，没法登录。检查网络后再试一次。")); return }
         working = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             working = false
@@ -225,7 +225,7 @@ private struct ServerLoginView: View {
                     Task { await connect() }
                 } label: {
                     HStack {
-                        Text(working ? "正在连接…" : "连接")
+                        Text(working ? L("正在连接…") : L("连接"))
                         Spacer()
                         if working { ProgressView() }
                     }
@@ -247,9 +247,9 @@ private struct ServerLoginView: View {
         await conn.connect(urlText: url, token: token)
         switch conn.state {
         case .connected:
-            guard let client = conn.client else { error = "令牌没存进钥匙串，请再试一次"; return }
+            guard let client = conn.client else { error = L("令牌没存进钥匙串，请再试一次"); return }
             do { try await store.connectServer(client) }
-            catch { self.error = "连上了，但读取数据失败：\(error.localizedDescription)" }
+            catch { self.error = L("连上了，但读取数据失败：\(error.localizedDescription)") }
         case .failed(let why): error = why
         default: break
         }

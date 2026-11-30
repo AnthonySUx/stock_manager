@@ -27,14 +27,14 @@ struct IngredientCheck: Identifiable {
     var statusText: String {
         switch state {
         case .enough:
-            if let b = best { return "有 · \(b.item.name) \(fmt(b.item.quantity))\(b.item.unit)" }
-            return "有"
-        case .partial(let m): return "差 \(fmt(m))\(ingredient.unit)"
-        case .missing: return ingredient.optional ? "可选 · 家里没有" : (ingredient.amount.map { "缺 \(fmt($0))\(ingredient.unit)" } ?? "缺")
+            if let b = best { return L("有 · \(b.item.name) \(fmt(b.item.quantity))\(b.item.unit)") }
+            return L("有")
+        case .partial(let m): return L("差 \(fmt(m))\(ingredient.unit)")
+        case .missing: return ingredient.optional ? L("可选 · 家里没有") : (ingredient.amount.map { L("缺 \(fmt($0))\(ingredient.unit)") } ?? L("缺"))
         case .unitMismatch:
-            if let b = best { return "有 \(fmt(b.item.quantity))\(b.item.unit) · 单位不同，做时确认" }
-            return "单位不同"
-        case .expiredOnly(let item): return "\(item.name) 已过期，不算在内"
+            if let b = best { return L("有 \(fmt(b.item.quantity))\(b.item.unit) · 单位不同，做时确认") }
+            return L("单位不同")
+        case .expiredOnly(let item): return L("\(item.name) 已过期，不算在内")
         }
     }
 
@@ -76,9 +76,9 @@ struct RecipeEval: Identifiable {
     }
 
     var headline: String {
-        if !missingKeyTools.isEmpty { return "缺\(missingKeyTools.joined(separator: "、"))" }
-        if missing.isEmpty { return "库存齐全" }
-        return "缺\(missing.count)样"
+        if !missingKeyTools.isEmpty { return L("缺\(missingKeyTools.joined(separator: listSep))") }
+        if missing.isEmpty { return L("库存齐全") }
+        return L("缺\(missing.count)样")
     }
 }
 
@@ -110,7 +110,7 @@ extension AppStore {
                 let (fit, note) = Matcher.formFit(base: want.base, want: want.form, have: have.form, haveName: item.name)
                 res.append(IngredientMatch(item: item, fit: fit, note: note))
             } else if let (fit, note) = Matcher.substitute(want: want.base, have: have.base) {
-                res.append(IngredientMatch(item: item, fit: fit, note: "用\(item.name)：\(note)"))
+                res.append(IngredientMatch(item: item, fit: fit, note: L("用\(item.name)：\(note)")))
             }
         }
         return res.sorted { a, b in
@@ -164,25 +164,25 @@ extension AppStore {
         var reasons: [Reason] = []
         if !expiringNames.isEmpty {
             score += 35 * min(2, expiringNames.count)
-            reasons.append(Reason(text: "优先消耗", kind: .priority))
+            reasons.append(Reason(text: L("优先消耗"), kind: .priority))
         }
         if missing.isEmpty {
             score += 40
-            reasons.append(Reason(text: "库存齐全", kind: .ready))
+            reasons.append(Reason(text: L("库存齐全"), kind: .ready))
         } else {
             score -= 18 * missing.count
-            reasons.append(Reason(text: "缺\(missing.count)样", kind: .missing))
+            reasons.append(Reason(text: L("缺\(missing.count)样"), kind: .missing))
         }
         for t in missingTools {
             score -= 60
-            reasons.append(Reason(text: "缺\(t.tool.name)", kind: .tool))
+            reasons.append(Reason(text: L("缺\(t.tool.name)"), kind: .tool))
         }
-        if substituted { reasons.append(Reason(text: "形态可替代", kind: .substitute)) }
+        if substituted { reasons.append(Reason(text: L("形态可替代"), kind: .substitute)) }
         if r.favorite { score += 6 }
         if !Set(r.tastes).isDisjoint(with: tastePrefs) { score += 5 }
         if let last = cookHistory[r.id], last.daysFromToday >= -3 {
             score -= 15
-            reasons.append(Reason(text: "\(last.relativeDayName)刚做过", kind: .recent))
+            reasons.append(Reason(text: L("\(last.relativeDayName)刚做过"), kind: .recent))
         }
         return RecipeEval(recipe: r, checks: checks, tools: tools, reasons: reasons, score: score, expiringNames: expiringNames)
     }
@@ -208,18 +208,18 @@ extension AppStore {
     func saveRecipe(_ r: Recipe) {
         if let i = recipes.firstIndex(where: { $0.id == r.id }) {
             recipes[i] = r
-            log("修改了菜谱「\(r.name)」", symbol: "pencil")
+            log(L("修改了菜谱「\(r.name)」"), symbol: "pencil")
         } else {
             recipes.insert(r, at: 0)
-            log("新建了菜谱「\(r.name)」", symbol: "book")
+            log(L("新建了菜谱「\(r.name)」"), symbol: "book")
         }
     }
 
     func deleteRecipe(_ id: UUID) {
         guard let i = recipes.firstIndex(where: { $0.id == id }) else { return }
         let r = recipes.remove(at: i)
-        log("删除了菜谱「\(r.name)」", symbol: "trash")
-        showToast("已删除「\(r.name)」", symbol: "trash", action: ToastAction(label: "撤销") { [weak self] in
+        log(L("删除了菜谱「\(r.name)」"), symbol: "trash")
+        showToast(L("已删除「\(r.name)」"), symbol: "trash", action: ToastAction(label: L("撤销")) { [weak self] in
             self?.recipes.insert(r, at: min(i, self?.recipes.count ?? 0))
         })
     }
@@ -235,7 +235,7 @@ extension AppStore {
         let original = r.name
         let imported = r.source == .howToCook
         r.id = UUID()
-        r.name = "\(original)（我的版本）"
+        r.name = L("\(original)（我的版本）")
         r.source = .user
         r.forkedFrom = original
         // 只有导入的菜谱走服务器复刻：后端对家里自建的菜谱复刻会直接返回原菜谱，不会新建
@@ -260,6 +260,6 @@ extension AppStore {
         applyDeductions(deductions)
         for s in addToShopping { shopping.insert(s, at: 0) }
         startCookSession(key: CookSession.key(recipeID), title: r.name, meal: nil, recipeIDs: [recipeID], entryIDs: [menuEntryID], deducted: !deductions.isEmpty)
-        log("开始做「\(r.name)」，扣减 \(deductions.count) 项家庭库存", symbol: "flame")
+        log(L("开始做「\(r.name)」，扣减 \(deductions.count) 项家庭库存"), symbol: "flame")
     }
 }

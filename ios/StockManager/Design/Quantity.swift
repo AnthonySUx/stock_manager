@@ -39,7 +39,7 @@ struct QtyStepper: View {
     var emptyLabel: String? = nil
     /// 0 时显示的字（比如扣减里的“不扣”）
     var zeroLabel: String? = nil
-    var title: String = "数量"
+    var title: String = L("数量")
 
     @State private var typing = false
     @State private var input = ""
@@ -72,7 +72,7 @@ struct QtyStepper: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(title)：\(value.map { fmt($0) + unit } ?? (emptyLabel ?? "未填"))，点按输入")
+            .accessibilityLabel("\(title)：\(value.map { fmt($0) + unit } ?? (emptyLabel ?? L("未填")))，点按输入")
             button("plus", enabled: max.map { (value ?? 0) < $0 - 0.0001 } ?? true) {
                 set((value ?? (min > 0 ? min - step : 0)) + step)
             }
@@ -89,7 +89,7 @@ struct QtyStepper: View {
                 else if let v = parseNumber(t) { set(v) }
             }
         } message: {
-            if let max { Text("最多 \(fmt(max))\(unit)") }
+            if let max { Text(L("最多 \(fmt(max))\(unit)")) }
         }
     }
 
@@ -120,7 +120,7 @@ struct QtyStepper: View {
 extension QtyStepper {
     /// 表单里的数量是字符串：包一层
     init(text: Binding<String>, unit: String, context: QuantityContext = .stock, min: Double = 0, max: Double? = nil,
-         emptyLabel: String? = nil, title: String = "数量") {
+         emptyLabel: String? = nil, title: String = L("数量")) {
         self.init(value: Binding(get: { parseNumber(text.wrappedValue) },
                                  set: { text.wrappedValue = $0.map(fmt) ?? "" }),
                   unit: unit, context: context, min: min, max: max, emptyLabel: emptyLabel, title: title)

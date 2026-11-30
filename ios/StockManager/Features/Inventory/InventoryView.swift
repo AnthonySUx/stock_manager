@@ -2,6 +2,7 @@ import SwiftUI
 
 enum InventoryGrouping: String, CaseIterable, Identifiable {
     case urgency = "按紧急度", location = "按位置", category = "按分类"
+    var title: String { LD(rawValue) }
     var id: String { rawValue }
 }
 
@@ -23,24 +24,24 @@ struct InventoryView: View {
         LoadGate(key: "inventory") {
             content
         }
-        .navigationTitle(preset?.rawValue ?? "库存")
+        .navigationTitle(preset?.title ?? L("库存"))
         .searchable(text: $search, prompt: "名称、分类、所有者、位置、备注")
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
                     Picker("分组", selection: $grouping) {
-                        ForEach(InventoryGrouping.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(InventoryGrouping.allCases) { Text($0.title).tag($0) }
                     }
                     Divider()
                     Button {
                         if preset == nil { store.inventoryPath.append(.locations) } else { store.homePath.append(.locations) }
                     } label: { Label("管理存放位置", systemImage: "mappin.and.ellipse") }
                 } label: { Image(systemName: "square.stack.3d.up") }
-                    .accessibilityLabel("分组方式：\(grouping.rawValue)")
+                    .accessibilityLabel("分组方式：\(grouping.title)")
                 Button { showFilter = true } label: {
                     Image(systemName: filter.isEmpty ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 }
-                .accessibilityLabel(filter.isEmpty ? "筛选" : "筛选，已选 \(filter.count) 项")
+                .accessibilityLabel(filter.isEmpty ? L("筛选") : L("筛选，已选 \(filter.count) 项"))
                 Button { store.sheet = .addItem(nil) } label: { Image(systemName: "plus") }
                     .accessibilityLabel("加库存")
             }
@@ -95,9 +96,9 @@ struct InventoryView: View {
     private var activeChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(Array(filter.statuses), id: \.self) { s in FilterChip(text: s.rawValue) { filter.statuses.remove(s) } }
+                ForEach(Array(filter.statuses), id: \.self) { s in FilterChip(text: s.title) { filter.statuses.remove(s) } }
                 ForEach(Array(filter.groups), id: \.self) { g in
-                    FilterChip(text: store.categories.first { $0.id == g }?.name ?? "分类") { filter.groups.remove(g) }
+                    FilterChip(text: store.categories.first { $0.id == g }?.name ?? L("分类")) { filter.groups.remove(g) }
                 }
                 ForEach(Array(filter.owners), id: \.self) { o in FilterChip(text: store.filterLabel(owner: o)) { filter.owners.remove(o) } }
                 ForEach(Array(filter.locations), id: \.self) { l in FilterChip(text: l) { filter.locations.remove(l) } }
@@ -112,16 +113,16 @@ struct InventoryView: View {
     private var emptyState: some View {
         Group {
             if store.items.isEmpty {
-                EmptyStateView(art: .shelf, title: "库存还是空的", actionTitle: "加第一样") {
+                EmptyStateView(art: .shelf, title: L("库存还是空的"), actionTitle: L("加第一样")) {
                     store.sheet = .addItem(nil)
                 }
             } else if !search.isEmpty {
-                EmptyStateView(art: .search, title: "没找到「\(search)」", actionTitle: "把「\(search)」加进库存") {
+                EmptyStateView(art: .search, title: L("没找到「\(search)」"), actionTitle: L("把「\(search)」加进库存")) {
                     var d = ItemDraft(); d.name = search
                     store.sheet = .addItem(d)
                 }
             } else {
-                EmptyStateView(art: preset == .expired ? .calm : .search, title: preset == .expired ? "没有过期的东西" : "没有符合筛选的物品", actionTitle: "清除筛选") {
+                EmptyStateView(art: preset == .expired ? .calm : .search, title: preset == .expired ? L("没有过期的东西") : L("没有符合筛选的物品"), actionTitle: L("清除筛选")) {
                     filter = InventoryFilter()
                 }
             }
@@ -137,13 +138,13 @@ struct InventoryView: View {
         case .urgency:
             // 与首页状态卡同一套互斥分类
             return StatusFilter.allCases.map { s in
-                ItemSection(title: s.rawValue, tone: s == .normal ? nil : s.tone, items: list.filter { store.status($0) == s })
+                ItemSection(title: s.title, tone: s == .normal ? nil : s.tone, items: list.filter { store.status($0) == s })
             }.filter { !$0.items.isEmpty }
         case .location:
             let keys = store.locations.filter { l in list.contains { $0.location == l } }
             var out = keys.map { k in ItemSection(title: k, tone: nil, items: list.filter { $0.location == k }) }
             let none = list.filter { $0.location.isEmpty }
-            if !none.isEmpty { out.append(ItemSection(title: "未填位置", tone: nil, items: none)) }
+            if !none.isEmpty { out.append(ItemSection(title: L("未填位置"), tone: nil, items: none)) }
             return out
         case .category:
             var out: [ItemSection] = store.categories.compactMap { g in
@@ -151,7 +152,7 @@ struct InventoryView: View {
                 return its.isEmpty ? nil : ItemSection(title: g.name, tone: nil, items: its)
             }
             let none = list.filter { store.sub($0.subcategoryID) == nil }
-            if !none.isEmpty { out.append(ItemSection(title: "未分类", tone: nil, items: none)) }
+            if !none.isEmpty { out.append(ItemSection(title: L("未分类"), tone: nil, items: none)) }
             return out
         }
     }
@@ -224,10 +225,10 @@ struct InventoryRow: View {
     private var status: (text: String, tone: Color)? {
         if store.isExpired(item) || store.isExpiringSoon(item), let l = store.expiryLabel(item) { return (l, store.expiryTone(item)) }
         if store.isLowStock(item) {
-            if let d = store.daysOfSupply(item) { return ("够用\(store.supplyText(d))", Tone.restock) }
-            return ("待补货", Tone.restock)
+            if let d = store.daysOfSupply(item) { return (L("够用\(store.supplyText(d))"), Tone.restock) }
+            return (L("待补货"), Tone.restock)
         }
-        if let d = store.daysOfSupply(item) { return ("够用\(store.supplyText(d))", Tone.inkSoft) }
+        if let d = store.daysOfSupply(item) { return (L("够用\(store.supplyText(d))"), Tone.inkSoft) }
         if let l = store.expiryLabel(item) { return (l, Tone.inkSoft) }
         return nil
     }
@@ -251,7 +252,7 @@ private struct InventorySwipe: ViewModifier {
                     .tint(.accentColor)
             }
             .swipeActions(edge: .trailing) {
-                Button(role: .destructive) { _ = store.commit("删除", toast: nil) { store.deleteItem(item.id) } } label: { Label("删除", systemImage: "trash") }
+                Button(role: .destructive) { _ = store.commit("删除", toast: nil) { store.deleteItem(item.id) } } label: { Label(L("删除"), systemImage: "trash") }
                 Button {
                     store.addToShopping(name: item.name, qty: item.restockQty, unit: item.unit, source: .manual, linkedItemID: item.id)
                 } label: { Label("加购", systemImage: "cart.badge.plus") }
@@ -272,13 +273,13 @@ struct InventoryFilterSheet: View {
         NavigationStack {
             Form {
                 Section("状态") {
-                    chips(StatusFilter.allCases.map { ($0.rawValue, $0) }, set: $draft.statuses)
+                    chips(StatusFilter.allCases.map { ($0.title, $0) }, set: $draft.statuses)
                 }
                 Section("分类") {
                     chips(store.categories.map { ($0.name, $0.id) }, set: $draft.groups)
                 }
                 Section("所有者") {
-                    chips([("全家", "family")] + store.familyMembers.map { ($0.name, $0.id.uuidString) }, set: $draft.owners)
+                    chips([(L("全家"), "family")] + store.familyMembers.map { ($0.name, $0.id.uuidString) }, set: $draft.owners)
                 }
                 Section {
                     chips(store.locations.map { ($0, $0) }, set: $draft.locations)

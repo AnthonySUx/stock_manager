@@ -134,7 +134,7 @@ struct FilterChip: View {
             .foregroundStyle(Tone.paper)
         }
         .buttonStyle(PressableStyle())
-        .accessibilityLabel("移除筛选：\(text)")
+        .accessibilityLabel(L("移除筛选：\(text)"))
     }
 }
 
@@ -177,7 +177,7 @@ struct MemberAvatar: View {
         }
         .frame(width: size, height: size)
         .overlay(Circle().strokeBorder(Tone.card, lineWidth: size > 30 ? 2 : 1.5))
-        .accessibilityLabel(member?.name ?? "全家")
+        .accessibilityLabel(member?.name ?? L("全家"))
     }
 }
 
@@ -321,7 +321,7 @@ struct LoadGate<Content: View>: View {
             if store.loadedKeys.contains(key) {
                 content.transition(.opacity)
             } else if let failed {
-                ErrorStateView(message: failed.errorDescription ?? "请稍后再试。") {
+                ErrorStateView(message: failed.errorDescription ?? L("请稍后再试。")) {
                     self.failed = nil
                     attempt += 1
                 }

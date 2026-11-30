@@ -40,7 +40,7 @@ struct CookTimerBar: View {
                         Text(t.label).font(.caption2).foregroundStyle(Tone.inkSoft).lineLimit(1)
                     }
                     Spacer(minLength: 4)
-                    Text(t.finished ? "时间到" : CookTimer.clock(left))
+                    Text(t.finished ? L("时间到") : CookTimer.clock(left))
                         .font(.data(.headline)).monospacedDigit().foregroundStyle(tone)
                         .contentTransition(.numericText(countsDown: true))
                 }
@@ -48,7 +48,7 @@ struct CookTimerBar: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(t.title)，\(t.finished ? "时间到" : (t.isPaused ? "已暂停，" : "还剩") + CookTimer.clock(left))")
-            .accessibilityHint(here ? "回到这一步" : "")
+            .accessibilityHint(here ? L("回到这一步") : "")
 
             if t.finished {
                 Button("+1 分钟") { store.extendCookTimer(t.id) }
@@ -94,7 +94,7 @@ struct StepTimerButtons: View {
                 Button {
                     start(seconds: TimeInterval(s.startSeconds), label: s.text)
                 } label: {
-                    Label(s.minSeconds == nil ? s.text : "\(s.text)（先计 \(Self.duration(s.startSeconds))）", systemImage: "timer")
+                    Label(s.minSeconds == nil ? s.text : L("\(s.text)（先计 \(Self.duration(s.startSeconds))）"), systemImage: "timer")
                 }
                 .buttonStyle(SmallPillButtonStyle(tone: Tone.accent))
                 .accessibilityLabel("开始计时 \(Self.duration(s.startSeconds))")
@@ -118,10 +118,10 @@ struct StepTimerButtons: View {
     static func duration(_ seconds: Int) -> String {
         let h = seconds / 3600, m = seconds / 60 % 60, s = seconds % 60
         var parts: [String] = []
-        if h > 0 { parts.append("\(h) 小时") }
-        if m > 0 { parts.append("\(m) 分钟") }
-        if s > 0 && h == 0 { parts.append("\(s) 秒") }
-        return parts.isEmpty ? "0 秒" : parts.joined(separator: " ")
+        if h > 0 { parts.append(L("\(h) 小时")) }
+        if m > 0 { parts.append(L("\(m) 分钟")) }
+        if s > 0 && h == 0 { parts.append(L("\(s) 秒")) }
+        return parts.isEmpty ? L("0 秒") : parts.joined(separator: " ")
     }
 }
 
@@ -179,7 +179,7 @@ struct CookIngredientsSheet: View {
                                 .font(.title3)
                                 .foregroundStyle(on ? AnyShapeStyle(Tone.accent2) : AnyShapeStyle(Tone.inkFaint))
                                 .contentTransition(.symbolEffect(.replace))
-                            Text(g.name + (g.optional ? "（可选）" : ""))
+                            Text(g.name + (g.optional ? L("（可选）") : ""))
                                 .font(.body.weight(.medium))
                                 .foregroundStyle(on ? Tone.inkSoft : Tone.ink)
                                 .strikethrough(on, color: Tone.inkFaint)
@@ -244,7 +244,7 @@ struct AddDishToCookSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } } }
             .navigationDestination(item: $picked) { r in
-                DeductionPage(eyebrow: "加一道 · \(r.name)", lines: $lines, confirmTitle: "确认扣库存，加进来") { ds in
+                DeductionPage(eyebrow: L("加一道 · \(r.name)"), lines: $lines, confirmTitle: L("确认扣库存，加进来")) { ds in
                     add(r, ds)
                 } skip: {
                     add(r, [])
@@ -264,7 +264,7 @@ struct AddDishToCookSheet: View {
     }
 
     private func add(_ r: Recipe, _ ds: [AppStore.Deduction]) {
-        let ok = store.commit("加一道菜", toast: ds.isEmpty ? "加了「\(r.name)」" : "加了「\(r.name)」，已扣减 \(ds.count) 项家庭库存") {
+        let ok = store.commit("加一道菜", toast: ds.isEmpty ? L("加了「\(r.name)」") : L("加了「\(r.name)」，已扣减 \(ds.count) 项家庭库存")) {
             store.addDishToCook(sessionKey, recipeID: r.id, deductions: ds, addToShopping: [])
         }
         guard ok else { return }

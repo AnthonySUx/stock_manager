@@ -77,6 +77,8 @@ struct InventoryItem: Identifiable, Hashable {
 
 /// 库存状态：四类互斥、合起来正好是全部库存。每件物品按 已过期 → 即将过期 → 待补货 → 正常 的顺序只落进第一个符合的类。
 enum StatusFilter: String, CaseIterable, Hashable, Identifiable {
+    /// 显示用：原值是中文数据，按当前语言显示
+    var title: String { LD(rawValue) }
     case expired = "已过期"
     case expiringSoon = "即将过期"
     case lowStock = "待补货"
@@ -111,6 +113,8 @@ struct HistoryEntry: Hashable {
 // MARK: - Recipes
 
 enum RecipeSource: String, CaseIterable, Hashable, Identifiable {
+    /// 显示用：原值是中文数据，按当前语言显示
+    var title: String { LD(rawValue) }
     case howToCook = "HowToCook 导入"
     case user = "自建"
     var id: String { rawValue }
@@ -264,9 +268,9 @@ enum ShoppingSource: Hashable {
 
     var label: String {
         switch self {
-        case .manual: return "手动"
-        case .recipeGap(let n): return "缺口 · \(n)"
-        case .restock: return "补货建议"
+        case .manual: return L("手动")
+        case .recipeGap(let n): return L("缺口 · \(n)")
+        case .restock: return L("补货建议")
         }
     }
     var symbol: String {
@@ -292,7 +296,7 @@ struct ShoppingCategory: Identifiable, Hashable {
 
     /// 预置的常用分类，用户可改可删
     static func presets() -> [ShoppingCategory] {
-        ["蔬菜水果", "肉蛋水产", "粮油调味", "日用品"].map { ShoppingCategory(name: $0) }
+        [L("蔬菜水果"), L("肉蛋水产"), L("粮油调味"), L("日用品")].map { ShoppingCategory(name: $0) }
     }
 }
 
@@ -342,6 +346,8 @@ enum MenuStatus: Hashable {
 }
 
 enum MenuOrigin: String, Hashable {
+    /// 显示用：原值是中文数据，按当前语言显示
+    var title: String { LD(rawValue) }
     case recommendation = "来自推荐"
     case library = "来自菜谱库"
     case explore = "来自探索"
@@ -349,6 +355,8 @@ enum MenuOrigin: String, Hashable {
 
 /// 餐次
 enum MealSlot: String, CaseIterable, Hashable, Identifiable, Comparable, Codable {
+    /// 显示用：原值是中文数据，按当前语言显示
+    var title: String { LD(rawValue) }
     case breakfast = "早餐", lunch = "午餐", dinner = "晚餐"
     var id: String { rawValue }
     var order: Int { switch self { case .breakfast: 0; case .lunch: 1; case .dinner: 2 } }
@@ -380,9 +388,9 @@ enum MenuReaction: String, CaseIterable, Hashable, Identifiable {
     /// 只用于无障碍朗读和明细标题；界面上的标记本身是表情图形
     var label: String {
         switch self {
-        case .want: return "想吃"
-        case .fine: return "都行"
-        case .pass: return "不想吃"
+        case .want: return L("想吃")
+        case .fine: return L("都行")
+        case .pass: return L("不想吃")
         }
     }
 }
@@ -461,24 +469,24 @@ extension Date {
     static func ago(minutes: Int) -> Date { Date().addingTimeInterval(TimeInterval(-minutes * 60)) }
 
     var monthDay: String {
-        let f = DateFormatter(); f.locale = Locale(identifier: "zh_CN"); f.dateFormat = "M月d日"
+        let f = DateFormatter(); f.locale = AppLanguage.current.locale; f.setLocalizedDateFormatFromTemplate("MMMd")
         return f.string(from: self)
     }
 
     var monthDayWeek: String {
-        let f = DateFormatter(); f.locale = Locale(identifier: "zh_CN"); f.dateFormat = "M月d日 EEE"
+        let f = DateFormatter(); f.locale = AppLanguage.current.locale; f.setLocalizedDateFormatFromTemplate("MMMdEEE")
         return f.string(from: self)
     }
 
     /// “刚刚 / 12分钟前 / 3小时前 / 昨天 / 3天前”
     var humanAgo: String {
         let s = Date().timeIntervalSince(self)
-        if s < 60 { return "刚刚" }
-        if s < 3600 { return "\(Int(s / 60))分钟前" }
+        if s < 60 { return L("刚刚") }
+        if s < 3600 { return L("\(Int(s / 60))分钟前") }
         let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: self), to: Calendar.current.startOfDay(for: .now)).day ?? 0
-        if days == 0 { return "\(Int(s / 3600))小时前" }
-        if days == 1 { return "昨天" }
-        if days < 30 { return "\(days)天前" }
+        if days == 0 { return L("\(Int(s / 3600))小时前") }
+        if days == 1 { return L("昨天") }
+        if days < 30 { return L("\(days)天前") }
         return monthDay
     }
 
@@ -490,18 +498,18 @@ extension Date {
 
     var relativeDayName: String {
         switch daysFromToday {
-        case 0: return "今天"
-        case 1: return "明天"
-        case 2: return "后天"
-        case -1: return "昨天"
+        case 0: return L("今天")
+        case 1: return L("明天")
+        case 2: return L("后天")
+        case -1: return L("昨天")
         default: return monthDay
         }
     }
 }
 
 func expiryText(days: Int) -> String {
-    if days < 0 { return "已逾期\(-days)天" }
-    if days == 0 { return "今天到期" }
-    if days == 1 { return "明天到期" }
-    return "剩\(days)天"
+    if days < 0 { return L("已逾期\(-days)天") }
+    if days == 0 { return L("今天到期") }
+    if days == 1 { return L("明天到期") }
+    return L("剩\(days)天")
 }

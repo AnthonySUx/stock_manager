@@ -54,26 +54,26 @@ struct MealCookView: View {
         .onAppear(perform: build)
         .confirmationDialog(finishTitle, isPresented: $confirmFinish, titleVisibility: .visible) {
             Button("完成这顿饭") {
-                store.commit("完成这顿饭", toast: "\(meal.rawValue)做完了") { store.finishCook(CookSession.key(meal)) }
+                store.commit("完成这顿饭", toast: L("\(meal.title)做完了")) { store.finishCook(CookSession.key(meal)) }
                 dismiss()
             }
             Button("还没，接着做", role: .cancel) {}
         } message: { Text(finishMessage) }
     }
 
-    private var finishTitle: String { "\(meal.rawValue)做完了？" }
+    private var finishTitle: String { L("\(meal.title)做完了？") }
     private var finishMessage: String {
         let s = store.cookSession(for: meal)
         let left = s.map { sess in sess.recipeIDs.filter { !sess.done.contains($0) }.count } ?? 0
         let timers = store.cookTimers(in: CookSession.key(meal)).count
-        let timerNote = timers > 0 ? "还在跑的 \(timers) 个计时会一起取消。" : ""
-        return (left > 0 ? "还有 \(left) 道没标做好，确认后也一起算做好，这一餐结束。" : "确认后这一餐结束，首页不再显示它。") + timerNote
+        let timerNote = timers > 0 ? L("还在跑的 \(timers) 个计时会一起取消。") : ""
+        return (left > 0 ? L("还有 \(left) 道没标做好，确认后也一起算做好，这一餐结束。") : L("确认后这一餐结束，首页不再显示它。")) + timerNote
     }
 
     /// 暂停：保留进度，首页「接着做」里可以回来
     private func pause() {
         dismiss()
-        store.showToast("已暂停，首页「接着做」里可以继续", symbol: "pause.circle")
+        store.showToast(L("已暂停，首页「接着做」里可以继续"), symbol: "pause.circle")
     }
 
     private func build() {
@@ -90,7 +90,7 @@ struct MealCookView: View {
         lines = CookPlanner.deductions(prep, store: store)
         if store.demoMealStage == 1 { stage = .deduct; store.demoMealStage = 0 }
         if store.demoMealStage == 2 {
-            store.startCookSession(key: CookSession.key(meal), title: meal.rawValue, meal: meal, recipeIDs: entries.map(\.recipeID), entryIDs: entries.map(\.id), deducted: false)
+            store.startCookSession(key: CookSession.key(meal), title: meal.title, meal: meal, recipeIDs: entries.map(\.recipeID), entryIDs: entries.map(\.id), deducted: false)
             stage = .cooking; store.demoMealStage = 0
         }
     }
@@ -102,14 +102,14 @@ struct MealCookView: View {
         let missing = prep.filter { $0.isMissing && !$0.optionalOnly }
         let optionalMissing = prep.filter { $0.isMissing && $0.optionalOnly }
         let short = have.filter { $0.shortage != nil }
-        let groups = Dictionary(grouping: have) { $0.location.isEmpty ? "未填位置" : $0.location }
-        let order = (store.locations + ["未填位置"]).filter { groups[$0] != nil }
+        let groups = Dictionary(grouping: have) { $0.location.isEmpty ? L("未填位置") : $0.location }
+        let order = (store.locations + [L("未填位置")]).filter { groups[$0] != nil }
         let toBuy = missing.filter { !carted.contains($0.id) && store.pendingShopping(named: $0.name) == nil }
             + short.filter { !carted.contains($0.id) && store.pendingShopping(named: $0.name) == nil }
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                MealHeader(meal: meal, recipes: recipes, title: "备菜清单")
+                MealHeader(meal: meal, recipes: recipes, title: L("备菜清单"))
 
                 VStack(alignment: .leading, spacing: Space.xs) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -177,7 +177,7 @@ struct MealCookView: View {
             BottomBar {
                 Button {
                     withAnimation(Motion.smooth) { stage = .deduct }
-                } label: { Text(taken.count == have.count ? "材料拿齐了，确认扣减" : "下一步：确认扣减") }
+                } label: { Text(taken.count == have.count ? L("材料拿齐了，确认扣减") : L("下一步：确认扣减")) }
                     .buttonStyle(PrimaryButtonStyle())
             }
         }
@@ -197,9 +197,9 @@ struct MealCookView: View {
             }
         }
         guard !new.isEmpty else { return }
-        if store.commit("加入购物清单", toast: "\(new.count) 样进了购物清单", {
+        if store.commit("加入购物清单", toast: L("\(new.count) 样进了购物清单"), {
             for s in new { store.shopping.insert(s, at: 0) }
-            store.log("把 \(new.map(\.name).joined(separator: "、")) 加入了购物清单", symbol: "cart.badge.plus")
+            store.log(L("把 \(new.map(\.name).joined(separator: listSep)) 加入了购物清单"), symbol: "cart.badge.plus")
         }) {
             withAnimation(Motion.snappy) { for p in list { carted.insert(p.id) } }
         }
@@ -208,9 +208,9 @@ struct MealCookView: View {
     // MARK: 一次扣完
 
     private var deductStage: some View {
-        DeductionPage(eyebrow: "\(meal.rawValue) · \(recipes.count) 道菜", lines: $lines,
-                      confirmTitle: "确认扣库存，开始做") { deductions in
-            let ok = store.commit("扣库存", toast: "已扣减 \(deductions.count) 项家庭库存") {
+        DeductionPage(eyebrow: L("\(meal.title) · \(recipes.count) 道菜"), lines: $lines,
+                      confirmTitle: L("确认扣库存，开始做")) { deductions in
+            let ok = store.commit("扣库存", toast: L("已扣减 \(deductions.count) 项家庭库存")) {
                 store.cookMeal(meal, entryIDs: entries.map(\.id), deductions: deductions, addToShopping: [])
             }
             if ok { withAnimation(Motion.smooth) { stage = .cooking } }
@@ -231,7 +231,7 @@ struct MealHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(meal.rawValue) · \(recipes.count) 道菜").eyebrow()
+                Text("\(meal.title) · \(recipes.count) 道菜").eyebrow()
                 Text(title).font(.display(.largeTitle)).foregroundStyle(Tone.ink)
             }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -281,7 +281,7 @@ private struct PrepRow: View {
                             Text("家里 \(fmt(item.quantity))\(item.unit)").font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
                         }
                         if let s = line.shortage, let item = line.item {
-                            StatusBadge(text: "差 \(fmt(Matcher.roundFor(unit: item.unit, s)))\(item.unit)", tone: Tone.restock)
+                            StatusBadge(text: L("差 \(fmt(Matcher.roundFor(unit: item.unit, s)))\(item.unit)"), tone: Tone.restock)
                         }
                         if let item = line.item, store.isExpiringSoon(item), let l = store.expiryLabel(item) {
                             StatusBadge(text: l, tone: store.expiryTone(item))
@@ -318,7 +318,7 @@ private struct MissingRow: View {
             }
             .buttonStyle(SmallPillButtonStyle(tone: added ? Tone.inkFaint : Tone.restock))
             .disabled(added)
-            .accessibilityLabel(added ? "已在购物清单" : "把\(line.name)加入购物清单")
+            .accessibilityLabel(added ? L("已在购物清单") : L("把\(line.name)加入购物清单"))
         }
         .padding(.horizontal, Space.m).padding(.vertical, Space.s)
     }
@@ -330,14 +330,14 @@ struct DeductionPage<Extra: View>: View {
     @Environment(AppStore.self) private var store
     let eyebrow: String
     @Binding var lines: [DeductLine]
-    var confirmTitle: String = "确认扣库存"
+    var confirmTitle: String = L("确认扣库存")
     let confirm: ([AppStore.Deduction]) -> Void
     let skip: () -> Void
     @ViewBuilder var extra: Extra
     /// 连服务器时：这次做饭的笔记，随做饭记录一起存到服务器
     @State private var note = ""
 
-    init(eyebrow: String, lines: Binding<[DeductLine]>, confirmTitle: String = "确认扣库存",
+    init(eyebrow: String, lines: Binding<[DeductLine]>, confirmTitle: String = L("确认扣库存"),
          confirm: @escaping ([AppStore.Deduction]) -> Void, skip: @escaping () -> Void,
          @ViewBuilder extra: () -> Extra = { EmptyView() }) {
         self.eyebrow = eyebrow; self._lines = lines; self.confirmTitle = confirmTitle
@@ -396,7 +396,7 @@ struct DeductionPage<Extra: View>: View {
                         }
                         store.cookNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
                         confirm(ds)
-                    } label: { Text(pending > 0 ? "还有 \(pending) 样要选量" : confirmTitle) }
+                    } label: { Text(pending > 0 ? L("还有 \(pending) 样要选量") : confirmTitle) }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(pending > 0)
                     Button("不扣库存，只看步骤", action: skip)
@@ -436,7 +436,7 @@ struct DeductRow: View {
                         .frame(width: 28)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(line.include ? "扣这一项" : "不扣这一项")
+                .accessibilityLabel(line.include ? L("扣这一项") : L("不扣这一项"))
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .center, spacing: Space.xs) {
@@ -447,7 +447,7 @@ struct DeductRow: View {
                             Text("选量").font(.subheadline.weight(.semibold)).foregroundStyle(Tone.soon)
                         } else if let item {
                             QtyStepper(value: amount, unit: item.unit, context: .use, min: 0, max: item.quantity,
-                                       zeroLabel: "不扣", title: "扣多少\(line.name)")
+                                       zeroLabel: L("不扣"), title: L("扣多少\(line.name)"))
                         }
                     }
                     Text(line.basis).font(.caption)
@@ -455,13 +455,13 @@ struct DeductRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
                         if let item {
-                            Text(line.include && line.amount != nil ? "扣完剩 \(fmt(max(0, item.quantity - (line.amount ?? 0))))\(item.unit)" : "现有 \(fmt(item.quantity))\(item.unit)")
+                            Text(line.include && line.amount != nil ? L("扣完剩 \(fmt(max(0, item.quantity - (line.amount ?? 0))))\(item.unit)") : L("现有 \(fmt(item.quantity))\(item.unit)"))
                                 .font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
                                 .contentTransition(.numericText())
                         }
                         Spacer(minLength: 0)
                         if line.options.count > 1 {
-                            Button(switching ? "收起" : "换一份") { withAnimation(Motion.snappy) { switching.toggle() } }
+                            Button(switching ? L("收起") : L("换一份")) { withAnimation(Motion.snappy) { switching.toggle() } }
                                 .font(.caption.weight(.semibold)).foregroundStyle(Tone.inkSoft).buttonStyle(.plain)
                         }
                     }
@@ -575,7 +575,7 @@ struct CookStepsView: View {
                                     Text(String(format: "%02d", idx + 1)).font(.data(.largeTitle, weight: .heavy)).foregroundStyle(Tone.accent)
                                     Text("/ \(r.steps.count)").font(.data(.headline)).foregroundStyle(Tone.inkFaint)
                                     Spacer()
-                                    if isDone(r) { StatusBadge(text: "这道做好了", tone: Tone.fresh, symbol: "checkmark") }
+                                    if isDone(r) { StatusBadge(text: L("这道做好了"), tone: Tone.fresh, symbol: "checkmark") }
                                 }
                                 Text(s.text).font(.system(.title, weight: .medium)).foregroundStyle(Tone.ink)
                                     .lineSpacing(6)
@@ -606,7 +606,7 @@ struct CookStepsView: View {
             bottomBar(r, dishes: dishes)
         }
         .background(Tone.paper)
-        .navigationTitle(dishes.count > 1 ? "开始做" : r.name)
+        .navigationTitle(dishes.count > 1 ? L("开始做") : r.name)
         .onAppear {
             // 做饭时屏幕不灭
             UIApplication.shared.isIdleTimerDisabled = true
@@ -671,7 +671,7 @@ struct CookStepsView: View {
                 }
                 if allDone {
                     // 全部做好：唯一的主动作就是收尾
-                    Button { finish() } label: { Label(dishes.count > 1 ? "完成这顿饭" : "完成", systemImage: "checkmark.circle.fill") }
+                    Button { finish() } label: { Label(dishes.count > 1 ? L("完成这顿饭") : L("完成"), systemImage: "checkmark.circle.fill") }
                         .buttonStyle(PrimaryButtonStyle())
                 } else if step < r.steps.count - 1 && !isDone(r) {
                     Button("下一步") { withAnimation(Motion.smooth) { step += 1 } }.buttonStyle(PrimaryButtonStyle())
@@ -696,7 +696,7 @@ struct CookStepsView: View {
 
     private func markDone(_ r: Recipe) {
         let dishes = dishes
-        store.commit("这道做好了", toast: dishes.count > 1 ? "「\(r.name)」做好了" : nil) { store.markDishDone(sessionKey, recipeID: r.id) }
+        store.commit("这道做好了", toast: dishes.count > 1 ? L("「\(r.name)」做好了") : nil) { store.markDishDone(sessionKey, recipeID: r.id) }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         if let next = nextUndone(dishes) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { withAnimation(Motion.smooth) { dish = next; step = 0 } }

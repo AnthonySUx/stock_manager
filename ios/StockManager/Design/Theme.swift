@@ -81,17 +81,17 @@ enum Palette: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .terracotta: return "暖陶"
-        case .pine: return "松绿"
-        case .plum: return "梅子"
+        case .terracotta: return L("暖陶")
+        case .pine: return L("松绿")
+        case .plum: return L("梅子")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .terracotta: return "陶土 · 可可 · 橄榄"
-        case .pine: return "松针 · 湖蓝 · 青玉"
-        case .plum: return "梅子 · 雾蓝 · 鼠尾草"
+        case .terracotta: return L("陶土 · 可可 · 橄榄")
+        case .pine: return L("松针 · 湖蓝 · 青玉")
+        case .plum: return L("梅子 · 雾蓝 · 鼠尾草")
         }
     }
 
@@ -154,9 +154,9 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .system: return "跟随系统"
-        case .light: return "浅色"
-        case .dark: return "深色"
+        case .system: return L("跟随系统")
+        case .light: return L("浅色")
+        case .dark: return L("深色")
         }
     }
     var colorScheme: ColorScheme? {

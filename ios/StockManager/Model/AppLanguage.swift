@@ -39,7 +39,9 @@ enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
 
     /// 当前选择（各处都可以读，包括网络层）
     static var current: AppLanguage {
-        UserDefaults.standard.string(forKey: storageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
+        // 单元测试断言的是中文文案：测试里固定用中文，不跟模拟器的系统语言走
+        if NSClassFromString("XCTestCase") != nil { return .chinese }
+        return UserDefaults.standard.string(forKey: storageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
     }
 
     /// 保存并让之后取的文字都用这个语言（界面由 RootView 重建一次）
@@ -57,7 +59,17 @@ enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
 
 /// 代码里的界面文字：`L("缺\(n)样")`。按当前选的语言取，中文就是原文
 func L(_ value: String.LocalizationValue) -> String {
-    String(localized: value, bundle: AppLanguage.bundle)
+    // locale 决定单复数规则（1 day / 2 days）和数字格式，要跟选中的语言一致
+    String(localized: value, table: nil, bundle: AppLanguage.bundle, locale: AppLanguage.current.resolved.locale, comment: nil)
+}
+
+/// 列举用的分隔符：中文「、」，英文「, 」
+var listSep: String { L("、") }
+
+/// 存成数据的中文（枚举原值、操作名、系统分类名…）显示时查译文；查不到就原样显示。
+/// 这些键不会被编译器自动收集，要手动写进 Localizable.xcstrings
+func LD(_ key: String) -> String {
+    AppLanguage.bundle.localizedString(forKey: key, value: key, table: nil)
 }
 
 /// 把 Bundle.main 的取文字改到选中的语言包上。SwiftUI 的 Text、String(localized:) 都经过这里，

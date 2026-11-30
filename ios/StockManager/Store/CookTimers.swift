@@ -78,7 +78,7 @@ final class SystemCookTimerNotifier: NSObject, CookTimerNotifier, UNUserNotifica
 
     func schedule(_ timer: CookTimer, after seconds: TimeInterval) {
         let content = UNMutableNotificationContent()
-        content.title = "时间到：\(timer.dishName)"
+        content.title = L("时间到：\(timer.dishName)")
         content.body = timer.label
         content.sound = .default
         content.interruptionLevel = .timeSensitive
@@ -122,7 +122,7 @@ extension AppStore {
     func startCookTimer(sessionKey: String, recipe: Recipe, step: Int, seconds: TimeInterval, label: String, now: Date = .now) -> CookTimer {
         timerNotifier.requestPermissionIfNeeded()
         let t = CookTimer(id: UUID(), sessionKey: sessionKey, recipeID: recipe.id, step: step, dishName: recipe.name,
-                          label: "第 \(step + 1) 步 · \(label)", duration: seconds, endDate: now.addingTimeInterval(seconds))
+                          label: L("第 \(step + 1) 步 · \(label)"), duration: seconds, endDate: now.addingTimeInterval(seconds))
         cookTimers.append(t)
         timerNotifier.schedule(t, after: seconds)
         saveCookState()

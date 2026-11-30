@@ -22,7 +22,7 @@ struct RecipesView: View {
         }
         .animation(Motion.smooth, value: store.recipeSegment)
         .safeAreaInset(edge: .top, spacing: 0) {
-            CapsuleSegment(selection: $store.recipeSegment, options: RecipeSegment.allCases) { $0.rawValue }
+            CapsuleSegment(selection: $store.recipeSegment, options: RecipeSegment.allCases) { $0.title }
                 .padding(.horizontal, Space.page)
                 .padding(.vertical, Space.xs)
                 .readableWidth(420)
@@ -83,8 +83,8 @@ struct RecipeLibraryView: View {
             List {
                 if !filter.isEmpty { chips }
                 if list.isEmpty {
-                    EmptyStateView(art: search.isEmpty ? .book : .search, title: search.isEmpty ? "没有符合条件的菜谱" : "没找到「\(search)」",
-                                   actionTitle: "新建菜谱") { store.sheet = .recipeEditor(.new) }
+                    EmptyStateView(art: search.isEmpty ? .book : .search, title: search.isEmpty ? L("没有符合条件的菜谱") : L("没找到「\(search)」"),
+                                   actionTitle: L("新建菜谱")) { store.sheet = .recipeEditor(.new) }
                         .frame(maxWidth: .infinity).listRowBackground(Color.clear)
                 }
                 ForEach(list) { e in
@@ -93,12 +93,12 @@ struct RecipeLibraryView: View {
                         .listRowSeparatorTint(Tone.hairline)
                         .swipeActions(edge: .leading) {
                             Button { store.toggleFavorite(e.recipe.id) } label: {
-                                Label(e.recipe.favorite ? "取消收藏" : "收藏", systemImage: e.recipe.favorite ? "heart.slash" : "heart")
+                                Label(e.recipe.favorite ? L("取消收藏") : L("收藏"), systemImage: e.recipe.favorite ? "heart.slash" : "heart")
                             }
                             .tint(Tone.expired)
                         }
                         .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) { _ = store.commit("删除菜谱", toast: nil) { store.deleteRecipe(e.recipe.id) } } label: { Label("删除", systemImage: "trash") }
+                            Button(role: .destructive) { _ = store.commit("删除菜谱", toast: nil) { store.deleteRecipe(e.recipe.id) } } label: { Label(L("删除"), systemImage: "trash") }
                             Button { if let d = store.forkDraft(e.recipe.id) { store.sheet = .recipeEditor(.draft(d)) } } label: { Label("复刻", systemImage: "doc.on.doc") }
                                 .tint(Tone.restock)
                         }
@@ -114,7 +114,7 @@ struct RecipeLibraryView: View {
                 Button { showFilter = true } label: {
                     Image(systemName: filter.isEmpty ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 }
-                .accessibilityLabel(filter.isEmpty ? "筛选" : "筛选，已选 \(filter.count) 项")
+                .accessibilityLabel(filter.isEmpty ? L("筛选") : L("筛选，已选 \(filter.count) 项"))
                 Button { store.sheet = .recipeEditor(.new) } label: { Image(systemName: "plus") }
                     .accessibilityLabel("新建菜谱")
             }
@@ -139,10 +139,10 @@ struct RecipeLibraryView: View {
     private var chips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(Array(filter.sources), id: \.self) { s in FilterChip(text: s.rawValue) { filter.sources.remove(s) } }
+                ForEach(Array(filter.sources), id: \.self) { s in FilterChip(text: s.title) { filter.sources.remove(s) } }
                 ForEach(Array(filter.categories), id: \.self) { c in FilterChip(text: c) { filter.categories.remove(c) } }
-                if filter.favoritesOnly { FilterChip(text: "仅收藏") { filter.favoritesOnly = false } }
-                if filter.cookableWithMyTools { FilterChip(text: "现有厨具能做") { filter.cookableWithMyTools = false } }
+                if filter.favoritesOnly { FilterChip(text: L("仅收藏")) { filter.favoritesOnly = false } }
+                if filter.cookableWithMyTools { FilterChip(text: L("现有厨具能做")) { filter.cookableWithMyTools = false } }
             }
         }
         .listRowBackground(Color.clear)
@@ -167,7 +167,7 @@ struct RecipeRow: View {
                 }
                 HStack(spacing: 6) {
                     Circle().fill(tone).frame(width: 8, height: 8)
-                    Text(!eval.expiringNames.isEmpty && eval.canMake ? "能用掉快过期的" : eval.headline)
+                    Text(!eval.expiringNames.isEmpty && eval.canMake ? L("能用掉快过期的") : eval.headline)
                         .font(.body).foregroundStyle(Tone.inkSoft).lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
@@ -209,7 +209,7 @@ struct FavoriteButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel(on ? "已收藏，点一下取消" : "收藏")
+        .accessibilityLabel(on ? L("已收藏，点一下取消") : L("收藏"))
     }
 }
 
@@ -225,7 +225,7 @@ struct RecipeFilterSheet: View {
                 Section("来源") {
                     FlowLayout(spacing: 8) {
                         ForEach(RecipeSource.allCases) { s in
-                            SelectChip(text: s.rawValue, selected: draft.sources.contains(s)) {
+                            SelectChip(text: s.title, selected: draft.sources.contains(s)) {
                                 if draft.sources.contains(s) { draft.sources.remove(s) } else { draft.sources.insert(s) }
                             }
                         }

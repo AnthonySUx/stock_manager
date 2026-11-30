@@ -30,7 +30,7 @@ struct CookFlowView: View {
             .toolbar {
                 if stage == .cooking {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button { dismiss(); store.showToast("已暂停，首页「接着做」里可以继续", symbol: "pause.circle") } label: {
+                        Button { dismiss(); store.showToast(L("已暂停，首页「接着做」里可以继续"), symbol: "pause.circle") } label: {
                             Text("先停下")
                         }
                     }
@@ -59,7 +59,7 @@ struct CookFlowView: View {
 
     /// 明确收尾：这道菜做完，入口消失
     private func finish(_ r: Recipe) {
-        store.commit("做完了", toast: "「\(r.name)」做完了") { store.finishCook(CookSession.key(recipeID)) }
+        store.commit("做完了", toast: L("「\(r.name)」做完了")) { store.finishCook(CookSession.key(recipeID)) }
         dismiss()
     }
 
@@ -85,7 +85,7 @@ struct CookFlowView: View {
                                             .foregroundStyle(on ? Tone.restock : Tone.inkFaint)
                                             .frame(width: 28)
                                             .contentTransition(.symbolEffect(.replace))
-                                        Text(p.name + (p.optionalOnly ? "（可选）" : "")).font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
+                                        Text(p.name + (p.optionalOnly ? L("（可选）") : "")).font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
                                         Spacer()
                                         Text(p.totalText).font(.data(.subheadline)).foregroundStyle(Tone.inkSoft)
                                     }
@@ -93,7 +93,7 @@ struct CookFlowView: View {
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel(on ? "\(p.name)：做完加入购物清单" : "\(p.name)：不加入购物清单")
+                                .accessibilityLabel(on ? L("\(p.name)：做完加入购物清单") : L("\(p.name)：不加入购物清单"))
                                 if idx < missing.count - 1 { RowDivider(inset: 56) }
                             }
                         }
@@ -119,7 +119,7 @@ struct CookFlowView: View {
         let shopping = missing.filter { addMissing.contains($0.id) && store.pendingShopping(named: $0.name) == nil }.map { p in
             ShoppingItem(name: p.name, quantity: p.buyQty.qty, unit: p.buyQty.unit, source: .recipeGap(r.name), addedBy: store.meID).forTodayMeal()
         }
-        let ok = store.commit("扣库存", toast: "已扣减 \(deductions.count) 项家庭库存" + (shopping.isEmpty ? "" : "，\(shopping.count) 样进了购物清单")) {
+        let ok = store.commit("扣库存", toast: L("已扣减 \(deductions.count) 项家庭库存") + (shopping.isEmpty ? "" : L("，\(shopping.count) 样进了购物清单"))) {
             store.cook(r.id, deductions: deductions, addToShopping: shopping, menuEntryID: menuEntryID)
         }
         if ok { withAnimation(Motion.smooth) { stage = .cooking } }

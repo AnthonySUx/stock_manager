@@ -63,7 +63,7 @@ extension AppStore {
         let order = edits.own.map(\.id)
         let original = edits.originalOrder.filter { !edits.deleted.contains($0) }
         let jpegs = edits.added.compactMap { try? ImagePreparation.prepare($0).jpeg }
-        enqueue("「\(name)」的备注图") { client, store in
+        enqueue(L("「\(name)」的备注图")) { client, store in
             guard let bid = store.backendID(shoppingID, .restock) else { throw SyncError.notSynced(name) }
             for id in edits.deleted where !done.deleted.contains(id) {
                 do { try await client.deleteNotePhoto(id) }

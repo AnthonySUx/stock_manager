@@ -37,7 +37,7 @@ extension AppStore {
             RemotePhotos.client = nil
             throw error
         }
-        account = Account(email: client.baseURL.host ?? "家里的服务器")
+        account = Account(email: client.baseURL.host ?? L("家里的服务器"))
         familyAccountEmail = nil
         // 记住的成员还在就直接进；不在了就去选人页
         if let saved = UserDefaults.standard.object(forKey: Self.memberKey) as? Int,
@@ -56,7 +56,7 @@ extension AppStore {
         do {
             try await connectServer(client)
         } catch {
-            showToast("连不上家里的服务器：\(error.localizedDescription)", symbol: "wifi.exclamationmark", error: true)
+            showToast(L("连不上家里的服务器：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
         }
     }
 
@@ -97,7 +97,7 @@ extension AppStore {
             loadRecipeDetailsInBackground()
         } catch is CancellationError {
         } catch {
-            showToast("刷新失败：\(error.localizedDescription)", symbol: "wifi.exclamationmark", error: true)
+            showToast(L("刷新失败：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
         }
     }
 
@@ -123,7 +123,7 @@ extension AppStore {
         let mapper = RemoteMapper(members: newMembers, actingMemberID: me)
 
         members = newMembers
-        family = Family(id: family?.id ?? UUID(), name: family?.name ?? "我家",
+        family = Family(id: family?.id ?? UUID(), name: family?.name ?? L("我家"),
                         creatorID: newMembers.first?.id ?? me, memberIDs: newMembers.map(\.id), inviteCode: "")
         if let cur = currentMemberID, !newMembers.contains(where: { $0.id == cur }) {
             currentMemberID = nil   // 成员被归档了：回选人页
@@ -217,7 +217,7 @@ extension AppStore {
             do { try await client.setFavorite(backendID, on) }
             catch {
                 if let j = recipes.firstIndex(where: { $0.id == id }) { recipes[j].favorite = !on }
-                showToast("收藏没保存：\(error.localizedDescription)", symbol: "wifi.exclamationmark", error: true)
+                showToast(L("收藏没保存：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
             }
         }
     }
@@ -230,7 +230,7 @@ extension AppStore {
         let member = RemoteMapper.member(m)
         members.append(member)
         if family == nil {
-            family = Family(name: "我家", creatorID: member.id, memberIDs: [member.id], inviteCode: "")
+            family = Family(name: L("我家"), creatorID: member.id, memberIDs: [member.id], inviteCode: "")
         } else {
             family?.memberIDs.append(member.id)
         }

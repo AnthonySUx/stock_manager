@@ -6,7 +6,7 @@ struct CookwareListView: View {
     var body: some View {
         List {
             if store.cookware.isEmpty {
-                EmptyStateView(art: .pan, title: "还没添加厨具", actionTitle: "添加厨具") {
+                EmptyStateView(art: .pan, title: L("还没添加厨具"), actionTitle: L("添加厨具")) {
                     store.sheet = .addCookware
                 }
                 .frame(maxWidth: .infinity)
@@ -22,7 +22,7 @@ struct CookwareListView: View {
                                         Text(c.name).foregroundStyle(Tone.ink)
                                         if let q = c.quantity, q > 1 { Text("× \(q)").font(.subheadline).foregroundStyle(Tone.inkSoft) }
                                     }
-                                    Text([c.note, "\(store.memberName(c.addedBy)) 添加"].filter { !$0.isEmpty }.joined(separator: " · "))
+                                    Text([c.note, L("\(store.memberName(c.addedBy)) 添加")].filter { !$0.isEmpty }.joined(separator: " · "))
                                         .font(.caption).foregroundStyle(Tone.inkSoft)
                                 }
                                 Spacer()
@@ -31,9 +31,9 @@ struct CookwareListView: View {
                         }
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
-                                store.commit("删除厨具", toast: "已删除 \(c.name)") {
+                                store.commit("删除厨具", toast: L("已删除 \(c.name)")) {
                                     store.cookware.removeAll { $0.id == c.id }
-                                    store.log("删除了厨具：\(c.name)", symbol: "frying.pan")
+                                    store.log(L("删除了厨具：\(c.name)"), symbol: "frying.pan")
                                 }
                             } label: { Label("删除", systemImage: "trash") }
                         }
@@ -83,7 +83,7 @@ struct AddCookwareSheet: View {
                         }
                     }
                     .padding(.vertical, 4)
-                } header: { Text(store.isServerMode ? "特殊厨具（可多选）" : "常见厨具（可多选）") } footer: {
+                } header: { Text(store.isServerMode ? L("特殊厨具（可多选）") : L("常见厨具（可多选）")) } footer: {
                     if store.isServerMode { Text("炒锅、汤锅、平底锅这类基础锅具默认家家都有，不用添加。") }
                 }
                 // 连服务器时只能选服务器认识的特殊厨具：自定义的名字存不上
@@ -108,12 +108,12 @@ struct AddCookwareSheet: View {
                         var names = Array(picked).sorted()
                         let c = custom.trimmingCharacters(in: .whitespaces)
                         if !c.isEmpty {
-                            if store.hasTool(c) { error = "已经有「\(c)」了"; return }
+                            if store.hasTool(c) { error = L("已经有「\(c)」了"); return }
                             names.append(c)
                         }
-                        guard !names.isEmpty else { error = "点选一件，或者写一个名称"; return }
-                        if !quantity.isEmpty && Int(quantity) == nil { error = "数量填整数"; return }
-                        let ok = store.commit("添加厨具", toast: "已添加 \(names.count) 件厨具") {
+                        guard !names.isEmpty else { error = L("点选一件，或者写一个名称"); return }
+                        if !quantity.isEmpty && Int(quantity) == nil { error = L("数量填整数"); return }
+                        let ok = store.commit("添加厨具", toast: L("已添加 \(names.count) 件厨具")) {
                             store.addCookware(names: names, quantity: Int(quantity), note: note)
                         }
                         if ok { dismiss() }
@@ -148,7 +148,7 @@ struct EditCookwareSheet: View {
                 }
                 Section {
                     Button("删除这件厨具", role: .destructive) {
-                        if store.commit("删除厨具", toast: "已删除", { store.cookware.removeAll { $0.id == cookwareID } }) { dismiss() }
+                        if store.commit("删除厨具", toast: L("已删除"), { store.cookware.removeAll { $0.id == cookwareID } }) { dismiss() }
                     }
                 }
             }
@@ -160,8 +160,8 @@ struct EditCookwareSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
                         let n = name.trimmingCharacters(in: .whitespaces)
-                        guard !n.isEmpty else { error = "名称不能空着"; return }
-                        if !quantity.isEmpty && Int(quantity) == nil { error = "数量填整数"; return }
+                        guard !n.isEmpty else { error = L("名称不能空着"); return }
+                        if !quantity.isEmpty && Int(quantity) == nil { error = L("数量填整数"); return }
                         let ok = store.commit("厨具") {
                             if let i = store.cookware.firstIndex(where: { $0.id == cookwareID }) {
                                 store.cookware[i].name = n

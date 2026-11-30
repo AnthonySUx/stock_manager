@@ -3,7 +3,10 @@ import Observation
 
 enum AppPhase: Hashable { case auth, familySetup, profilePicker, main }
 enum AppTab: Hashable { case home, inventory, shopping, recipes, settings }
-enum RecipeSegment: String, CaseIterable, Hashable { case library = "菜谱库", explore = "探索" }
+enum RecipeSegment: String, CaseIterable, Hashable {
+    case library = "菜谱库", explore = "探索"
+    var title: String { LD(rawValue) }
+}
 
 struct ToastAction { let label: String; let run: () -> Void }
 
@@ -20,15 +23,15 @@ struct NetworkBanner: Identifiable {
     var message: String
     var retry: (() -> Void)?
     /// 按钮上的字，默认「重试」
-    var actionTitle = "重试"
+    var actionTitle = L("重试")
 }
 
 enum AppError: LocalizedError {
     case offline, server
     var errorDescription: String? {
         switch self {
-        case .offline: return "网络好像断开了。检查一下 Wi‑Fi 或蜂窝数据，然后点重试。"
-        case .server: return "服务器暂时不可用，不是你的问题。稍等一会儿再试。"
+        case .offline: return L("网络好像断开了。检查一下 Wi‑Fi 或蜂窝数据，然后点重试。")
+        case .server: return L("服务器暂时不可用，不是你的问题。稍等一会儿再试。")
         }
     }
 }
@@ -165,7 +168,7 @@ final class AppStore {
     var dismissedSuggestions: Set<UUID> = []
     /// 家里管理的存放位置（可增删改，改名联动所有物品）
     var managedLocations: [String] = AppStore.defaultLocations
-    static let defaultLocations = ["冰箱冷藏", "冰箱冷冻", "厨房吊柜", "调料架", "储物间", "卫生间", "药箱", "玄关柜"]
+    static let defaultLocations = [L("冰箱冷藏"), L("冰箱冷冻"), L("厨房吊柜"), L("调料架"), L("储物间"), L("卫生间"), L("药箱"), L("玄关柜")]
 
     // MARK: Settings
     var expiringDays = 2
@@ -191,7 +194,7 @@ final class AppStore {
     // MARK: Form memory
     var lastSubcategoryID: UUID?
     var lastUnit = "个"
-    var lastLocation = "冰箱冷藏"
+    var lastLocation = L("冰箱冷藏")
     var history: [HistoryEntry] = []
 
     // MARK: Navigation
@@ -334,7 +337,7 @@ final class AppStore {
 
     /// 所有写操作都走这里：断网时不丢输入，给人话 + 重试。返回 true 表示已保存。
     @discardableResult
-    func commit(_ what: String, toast success: String? = "已保存", _ change: @escaping () -> Void) -> Bool {
+    func commit(_ what: String, toast success: String? = L("已保存"), _ change: @escaping () -> Void) -> Bool {
         // 连服务器时：库存和购物清单的改动先在本机生效，再按差异写回服务器（Store+Sync.swift）
         if server != nil && Self.isSyncedWrite(what) {
             let before = syncSnapshot()
@@ -356,13 +359,13 @@ final class AppStore {
         if server != nil && !Self.localOnlyWrites.contains(what) {
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
             withAnimation(Motion.snappy) {
-                banner = NetworkBanner(message: "「\(what)」要写回家里的服务器，这一步还在接入，这次没有保存。", retry: nil)
+                banner = NetworkBanner(message: L("「\(LD(what))」要写回家里的服务器，这一步还在接入，这次没有保存。"), retry: nil)
             }
             return false
         }
         if simulateOffline {
             withAnimation(Motion.snappy) {
-                banner = NetworkBanner(message: "网络连接不上，「\(what)」还没保存。你填的内容都还在，恢复网络后点重试。", retry: { [weak self] in
+                banner = NetworkBanner(message: L("网络连接不上，「\(LD(what))」还没保存。你填的内容都还在，恢复网络后点重试。"), retry: { [weak self] in
                     guard let self else { return }
                     if self.commit(what, toast: success, change) { self.banner = nil }
                 })
@@ -395,7 +398,7 @@ final class AppStore {
         guard let id else { return nil }
         return members.first { $0.id == id }
     }
-    func memberName(_ id: UUID?) -> String { member(id)?.name ?? "全家" }
+    func memberName(_ id: UUID?) -> String { member(id)?.name ?? L("全家") }
 
     func log(_ text: String, symbol: String) {
         activities.insert(Activity(memberID: meID, text: text, symbol: symbol, date: .now), at: 0)
@@ -415,7 +418,7 @@ final class AppStore {
     }
 
     func categoryPath(_ id: UUID?) -> String {
-        guard let p = sub(id) else { return "未分类" }
+        guard let p = sub(id) else { return L("未分类") }
         return "\(p.group.name) › \(p.sub.name)"
     }
 

@@ -22,8 +22,8 @@ final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
         case permissionDenied, recordingFailed
         var errorDescription: String? {
             switch self {
-            case .permissionDenied: "无法使用麦克风。请在系统设置中允许录音。"
-            case .recordingFailed: "录音未能完成，请重试"
+            case .permissionDenied: L("无法使用麦克风。请在系统设置中允许录音。")
+            case .recordingFailed: L("录音未能完成，请重试")
             }
         }
     }

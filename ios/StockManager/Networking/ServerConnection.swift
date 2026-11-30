@@ -94,7 +94,7 @@ final class ServerConnection {
     func connect(urlText: String, token newToken: String) async {
         let token = newToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (keychain.read() ?? "") : newToken.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let url = APIClient.normalizedURL(urlText) else { state = .failed(APIError.invalidURL.localizedDescription); return }
-        guard !token.isEmpty else { state = .failed("请填家庭令牌（后端 .env 里的 API_TOKEN）"); return }
+        guard !token.isEmpty else { state = .failed(L("请填家庭令牌（后端 .env 里的 API_TOKEN）")); return }
         state = .checking
         preview = nil
         let c = APIClient(baseURL: url, token: token)
@@ -154,15 +154,15 @@ final class ServerConnection {
 
             let unknownOwners = Set(live.map(\.owner).filter { mapper.memberID(forOwner: $0) == nil && !RemoteMapper.sharedOwnerNames.contains($0.lowercased()) })
             if !unknownOwners.isEmpty {
-                p.mismatches.append("库存主人「\(unknownOwners.sorted().prefix(4).joined(separator: "、"))」不是 App 里的家庭成员，会按全家共用显示")
+                p.mismatches.append(L("库存主人「\(unknownOwners.sorted().prefix(4).joined(separator: ")、L("))」不是 App 里的家庭成员，会按全家共用显示"))
             }
             let onTop = live.filter { $0.category.parentId == nil }.count
-            if onTop > 0 { p.mismatches.append("\(onTop) 件库存只选了大类（如「食品」），会放进该大类的「未细分」") }
+            if onTop > 0 { p.mismatches.append(L("\(onTop) 件库存只选了大类（如「食品」），会放进该大类的「未细分」")) }
             let noCategory = recipes.filter { $0.category == nil }.count
-            if noCategory > 0 { p.mismatches.append("\(noCategory) 道菜谱没有分类") }
+            if noCategory > 0 { p.mismatches.append(L("\(noCategory) 道菜谱没有分类")) }
             let noTime = recipes.filter { $0.cookTimeMinutes == nil }.count
-            if noTime > 0 { p.mismatches.append("\(noTime) 道菜谱没有用时，界面要显示「用时未知」而不是 0 分钟") }
-            if !settings.kitchenEquipmentConfigured { p.mismatches.append("后端还没设置家里的厨具") }
+            if noTime > 0 { p.mismatches.append(L("\(noTime) 道菜谱没有用时，界面要显示「用时未知」而不是 0 分钟")) }
+            if !settings.kitchenEquipmentConfigured { p.mismatches.append(L("后端还没设置家里的厨具")) }
             preview = p
         } catch {
             previewError = error.localizedDescription

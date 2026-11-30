@@ -13,7 +13,7 @@ extension ExploreIdea {
         }
         let pitch = j["description"]?.string ?? j["reason"]?.string ?? ""
         let names = list("matched_ingredients") + list("missing_ingredients").filter { !list("matched_ingredients").contains($0) }
-        self.init(title: j["title"]?.string ?? "未命名", pitch: pitch,
+        self.init(title: j["title"]?.string ?? L("未命名"), pitch: pitch,
                   ingredients: names.map { ($0, nil, "") },
                   tools: [], minutes: j["estimated_time_minutes"]?.int ?? 0,
                   server: j, existingRecipe: existingRecipe, missing: list("missing_ingredients"))
@@ -33,8 +33,8 @@ extension AppStore {
         }
         // 写了想法：后端只收一种输入，把食材和口味并进这段话
         var text = idea
-        if !s.selected.isEmpty { text += "\n想用上：" + s.selected.joined(separator: "、") }
-        if !s.tastes.isEmpty { text += "\n口味：" + s.tastes.joined(separator: "、") }
+        if !s.selected.isEmpty { text += L("\n想用上：") + s.selected.joined(separator: listSep) }
+        if !s.tastes.isEmpty { text += L("\n口味：") + s.tastes.joined(separator: listSep) }
         return .init(mode: "natural_language", natural_language: text)
     }
 
@@ -45,11 +45,11 @@ extension AppStore {
         s.draft = nil; s.draftText = ""
         s.ideas = []; s.ideaEnds = []
         var preface: [String] = []
-        if !s.selected.isEmpty { preface.append("用上 \(s.selected.joined(separator: "、"))") }
-        if !s.tastes.isEmpty { preface.append("口味偏 \(s.tastes.joined(separator: "、"))") }
-        let thinking = preface.isEmpty ? "正在想今天可以做什么…" : "好的，\(preface.joined(separator: "，"))，正在想…"
+        if !s.selected.isEmpty { preface.append(L("用上 \(s.selected.joined(separator: listSep))")) }
+        if !s.tastes.isEmpty { preface.append(L("口味偏 \(s.tastes.joined(separator: listSep))")) }
+        let thinking = preface.isEmpty ? L("正在想今天可以做什么…") : L("好的，\(preface.joined(separator: "，"))，正在想…")
         // 第一条到了就把「正在想…」换成引语
-        let intro = preface.isEmpty ? "给你几个今天可以试试的想法：" : "好的，\(preface.joined(separator: "，"))，给你几个想法："
+        let intro = preface.isEmpty ? L("给你几个今天可以试试的想法：") : L("好的，\(preface.joined(separator: "，"))，给你几个想法：")
         s.streamText = thinking
         s.streaming = true
         s.state = .running
@@ -88,19 +88,19 @@ extension AppStore {
                 guard let self else { return }
                 s.streaming = false
                 if s.ideas.isEmpty {
-                    s.state = .failed("没想出合适的菜")
-                    s.streamText = "这次没想出合适的菜，换个说法或多选几样食材再试。"
+                    s.state = .failed(L("没想出合适的菜"))
+                    s.streamText = L("这次没想出合适的菜，换个说法或多选几样食材再试。")
                     return
                 }
                 s.state = .done
-                self.exploreFinished("AI 灵感写好了")
+                self.exploreFinished(L("AI 灵感写好了"))
             } catch is CancellationError {
                 return
             } catch {
                 s.streaming = false
                 s.state = .failed(error.localizedDescription)
-                s.streamText += "\n\n没能生成：\(error.localizedDescription)"
-                self?.notifyTask("AI 灵感没生成：\(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", error: true, action: nil)
+                s.streamText += L("\n\n没能生成：\(error.localizedDescription)")
+                self?.notifyTask(L("AI 灵感没生成：\(error.localizedDescription)"), symbol: "exclamationmark.triangle.fill", error: true, action: nil)
             }
         }
     }
@@ -111,7 +111,7 @@ extension AppStore {
         s.task?.cancel()
         s.stopped = false
         s.draft = nil
-        s.draftText = "正在把「\(idea.title)」写成菜谱…"
+        s.draftText = L("正在把「\(idea.title)」写成菜谱…")
         s.draftStreaming = true
         s.state = .running
         s.unseen = false
@@ -127,13 +127,13 @@ extension AppStore {
                 s.draft = recipe
                 s.draftStreaming = false
                 s.state = .done
-                self.exploreFinished("菜谱草稿写好了")
+                self.exploreFinished(L("菜谱草稿写好了"))
             } catch is CancellationError {
                 return
             } catch {
                 s.draftStreaming = false
                 s.state = .failed(error.localizedDescription)
-                s.draftText = "没能写成菜谱：\(error.localizedDescription)"
+                s.draftText = L("没能写成菜谱：\(error.localizedDescription)")
             }
         }
     }

@@ -24,40 +24,40 @@ struct ContinueSection: View {
         for c in store.cookSessions {
             let rid = c.recipeIDs.indices.contains(c.dish) ? c.recipeIDs[c.dish] : c.recipeIDs.first
             let r = rid.flatMap { store.recipe($0) }
-            let stepText = r.map { "\($0.name) 第\(min(c.step + 1, $0.steps.count))步" } ?? ""
-            let progress = c.isMeal ? " · 好了\(c.done.count)/\(c.recipeIDs.count)道" : ""
-            out.append(Line(id: c.key, symbol: "flame", title: c.isMeal ? "\(c.title)做到一半" : "「\(c.title)」做到一半",
+            let stepText = r.map { L("\($0.name) 第\(min(c.step + 1, $0.steps.count))步") } ?? ""
+            let progress = c.isMeal ? L(" · 好了\(c.done.count)/\(c.recipeIDs.count)道") : ""
+            out.append(Line(id: c.key, symbol: "flame", title: c.isMeal ? L("\(c.title)做到一半") : L("「\(c.title)」做到一半"),
                             detail: stepText + progress, tone: Tone.urgent,
-                            actionTitle: "继续", action: { store.resumeCook(c) },
+                            actionTitle: L("继续"), action: { store.resumeCook(c) },
                             discard: { store.abandonCook(c.key) }))
         }
         let x = store.intake
         // AI 入库
         switch (x.phase, x.state) {
         case (.parsing, _):
-            out.append(Line(id: "intake", symbol: "sparkles", title: "AI 正在识别",
-                            detail: x.stage.isEmpty ? "准备中" : x.stage, progress: x.progress,
-                            actionTitle: "继续", action: { store.sheet = .aiIntake }))
+            out.append(Line(id: "intake", symbol: "sparkles", title: L("AI 正在识别"),
+                            detail: x.stage.isEmpty ? L("准备中") : x.stage, progress: x.progress,
+                            actionTitle: L("继续"), action: { store.sheet = .aiIntake }))
         case (.review, _):
-            out.append(Line(id: "intake", symbol: "checklist", title: "AI 识别好了，等你确认",
-                            detail: "\(x.candidates.filter(\.include).count) 项 · \(x.updatedAt.humanAgo)",
-                            actionTitle: "查看", action: { store.sheet = .aiIntake }, discard: { store.discardIntake() }))
+            out.append(Line(id: "intake", symbol: "checklist", title: L("AI 识别好了，等你确认"),
+                            detail: L("\(x.candidates.filter(\.include).count) 项 · \(x.updatedAt.humanAgo)"),
+                            actionTitle: L("查看"), action: { store.sheet = .aiIntake }, discard: { store.discardIntake() }))
         case (.input, .failed(let why)):
-            out.append(Line(id: "intake", symbol: "exclamationmark.triangle", title: "AI 识别没成功",
+            out.append(Line(id: "intake", symbol: "exclamationmark.triangle", title: L("AI 识别没成功"),
                             detail: why, tone: Tone.expired,
-                            actionTitle: "重试", action: { store.startIntakeParse() }, discard: { store.discardIntake() }))
+                            actionTitle: L("重试"), action: { store.startIntakeParse() }, discard: { store.discardIntake() }))
         case (.input, _) where x.hasInput && !store.intakeVisible:
-            out.append(Line(id: "intake", symbol: "sparkles", title: "AI 入库填到一半",
-                            detail: "\(x.mode.rawValue) · \(x.updatedAt.humanAgo)",
-                            actionTitle: "继续", action: { store.sheet = .aiIntake }, discard: { store.discardIntake() }))
+            out.append(Line(id: "intake", symbol: "sparkles", title: L("AI 入库填到一半"),
+                            detail: "\(x.mode.title) · \(x.updatedAt.humanAgo)",
+                            actionTitle: L("继续"), action: { store.sheet = .aiIntake }, discard: { store.discardIntake() }))
         default: break
         }
         // 加库存填到一半
         if let d = store.itemDraft {
             let name = d.draft.name.trimmingCharacters(in: .whitespaces)
-            out.append(Line(id: "item", symbol: "square.and.pencil", title: "加库存填到一半",
-                            detail: (name.isEmpty ? "还没写名称" : "\(name) \(d.draft.quantity)\(d.draft.unit)") + " · \(d.at.humanAgo)",
-                            actionTitle: "继续", action: {
+            out.append(Line(id: "item", symbol: "square.and.pencil", title: L("加库存填到一半"),
+                            detail: (name.isEmpty ? L("还没写名称") : "\(name) \(d.draft.quantity)\(d.draft.unit)") + " · \(d.at.humanAgo)",
+                            actionTitle: L("继续"), action: {
                                 let draft = d.draft
                                 store.itemDraft = nil
                                 store.sheet = .addItem(draft)
@@ -66,16 +66,16 @@ struct ContinueSection: View {
         // AI 探索
         let e = store.explore
         if e.streaming || e.draftStreaming {
-            out.append(Line(id: "explore", symbol: "wand.and.stars", title: e.draftStreaming ? "AI 正在写菜谱草稿" : "AI 正在想菜",
-                            detail: "在后台写，好了会提醒你", progress: nil,
-                            actionTitle: "继续", action: { store.openExplore() }))
+            out.append(Line(id: "explore", symbol: "wand.and.stars", title: e.draftStreaming ? L("AI 正在写菜谱草稿") : L("AI 正在想菜"),
+                            detail: L("在后台写，好了会提醒你"), progress: nil,
+                            actionTitle: L("继续"), action: { store.openExplore() }))
         } else if let draft = e.draft, !store.exploreVisible {
-            out.append(Line(id: "explore", symbol: "doc.text", title: "AI 菜谱草稿还没保存",
-                            detail: draft.name, actionTitle: "查看", action: { store.openExplore() },
+            out.append(Line(id: "explore", symbol: "doc.text", title: L("AI 菜谱草稿还没保存"),
+                            detail: draft.name, actionTitle: L("查看"), action: { store.openExplore() },
                             discard: { store.discardExploreDraft() }))
         } else if e.unseen {
-            out.append(Line(id: "explore", symbol: "wand.and.stars", title: "AI 灵感写好了",
-                            detail: "\(e.ideas.count) 个想法", actionTitle: "查看", action: { store.openExplore() }))
+            out.append(Line(id: "explore", symbol: "wand.and.stars", title: L("AI 灵感写好了"),
+                            detail: L("\(e.ideas.count) 个想法"), actionTitle: L("查看"), action: { store.openExplore() }))
         }
         return out
     }
@@ -102,7 +102,7 @@ struct ContinueSection: View {
                         .padding(1.5)
                 }
                 Image(systemName: l.symbol).font(.subheadline.weight(.semibold)).foregroundStyle(l.tone)
-                    .symbolEffect(.pulse, options: .repeating, isActive: l.progress != nil || l.title.hasPrefix("AI 正在"))
+                    .symbolEffect(.pulse, options: .repeating, isActive: l.progress != nil || l.title.hasPrefix(L("AI 正在")))
             }
             .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 2) {

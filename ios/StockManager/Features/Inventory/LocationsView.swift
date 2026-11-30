@@ -21,7 +21,7 @@ struct LocationsView: View {
                             Text(l).font(.body.weight(.medium)).foregroundStyle(Tone.ink)
                             Spacer()
                             let n = store.itemCount(at: l)
-                            Text(n == 0 ? "空" : "\(n) 件").font(.data(.subheadline, weight: .semibold))
+                            Text(n == 0 ? L("空") : L("\(n) 件")).font(.data(.subheadline, weight: .semibold))
                                 .foregroundStyle(n == 0 ? Tone.inkFaint : Tone.inkSoft)
                             Image(systemName: "pencil").font(.caption.weight(.semibold)).foregroundStyle(Tone.inkFaint)
                         }
@@ -53,7 +53,7 @@ struct LocationsView: View {
             Button("取消", role: .cancel) {}
             Button("添加") {
                 if let err = store.addLocation(newName) { store.showToast(err, symbol: "exclamationmark.circle", error: true) }
-                else { store.showToast("已添加「\(newName.trimmingCharacters(in: .whitespaces))」") }
+                else { store.showToast(L("已添加「\(newName.trimmingCharacters(in: .whitespaces))」")) }
             }
         }
         .alert("改名", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
@@ -64,7 +64,7 @@ struct LocationsView: View {
                 let t = renameText.trimmingCharacters(in: .whitespaces)
                 guard !t.isEmpty, t != old else { return }
                 let n = store.itemCount(at: old)
-                _ = store.commit("位置改名", toast: n > 0 ? "已改名，\(n) 件物品跟着改了" : "已改名") {
+                _ = store.commit("位置改名", toast: n > 0 ? L("已改名，\(n) 件物品跟着改了") : L("已改名")) {
                     _ = store.renameLocation(old, to: t)
                 }
             }
@@ -73,7 +73,7 @@ struct LocationsView: View {
         }
         .confirmationDialog("删除「\(confirmEmptyDelete ?? "")」？", isPresented: Binding(get: { confirmEmptyDelete != nil }, set: { if !$0 { confirmEmptyDelete = nil } }), titleVisibility: .visible) {
             Button("删除", role: .destructive) {
-                if let l = confirmEmptyDelete { _ = store.commit("删除位置", toast: "已删除") { store.deleteLocation(l, moveTo: "") } }
+                if let l = confirmEmptyDelete { _ = store.commit("删除位置", toast: L("已删除")) { store.deleteLocation(l, moveTo: "") } }
             }
         }
         .sheet(item: Binding(get: { deleting.map(IdentifiedString.init) }, set: { deleting = $0?.value })) { d in
@@ -116,7 +116,7 @@ struct LocationDeleteSheet: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text("「\(location)」里还有 \(affected.count) 件").font(.title(.title3)).foregroundStyle(Tone.ink)
-                        Text(affected.prefix(6).map(\.name).joined(separator: "、") + (affected.count > 6 ? " 等" : ""))
+                        Text(affected.prefix(6).map(\.name).joined(separator: listSep) + (affected.count > 6 ? L(" 等") : ""))
                             .font(.subheadline).foregroundStyle(Tone.inkSoft)
                     }
                     VStack(alignment: .leading, spacing: Space.s) {
@@ -125,7 +125,7 @@ struct LocationDeleteSheet: View {
                             ForEach(others, id: \.self) { o in
                                 SelectChip(text: o, selected: target == o) { target = o }
                             }
-                            SelectChip(text: "清空位置", selected: target == "") { target = "" }
+                            SelectChip(text: L("清空位置"), selected: target == "") { target = "" }
                         }
                     }
                 }
@@ -140,7 +140,7 @@ struct LocationDeleteSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("删除") {
                         guard let t = target else { return }
-                        let msg = t.isEmpty ? "已删除，\(affected.count) 件物品的位置已清空" : "已删除，\(affected.count) 件物品移到了「\(t)」"
+                        let msg = t.isEmpty ? L("已删除，\(affected.count) 件物品的位置已清空") : L("已删除，\(affected.count) 件物品移到了「\(t)」")
                         if store.commit("删除位置", toast: msg, { store.deleteLocation(location, moveTo: t) }) { dismiss() }
                     }
                     .fontWeight(.semibold)
@@ -171,7 +171,7 @@ struct LocationPicker: View {
             if !selection.isEmpty { Button("不填位置", role: .destructive) { selection = "" } }
         } label: {
             HStack(spacing: 4) {
-                Text(selection.isEmpty ? "选择" : selection).foregroundStyle(selection.isEmpty ? Tone.inkFaint : Tone.ink)
+                Text(selection.isEmpty ? L("选择") : selection).foregroundStyle(selection.isEmpty ? Tone.inkFaint : Tone.ink)
                 Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(Tone.inkFaint)
             }
         }

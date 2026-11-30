@@ -120,8 +120,8 @@ extension AppStore {
         // 识别要一会儿：照片/小票比文字慢（真接口通常 30–60 秒）
         let steps = (mode == .photo || mode == .receipt) ? 120 : 24
         let stages: [String] = (mode == .photo || mode == .receipt)
-            ? ["上传照片", "识别商品和数量", "对照家里的库存", "整理结果"]
-            : ["读懂你写的内容", "拆出名称、数量、单位", "对照家里的库存", "整理结果"]
+            ? [L("上传照片"), L("识别商品和数量"), L("对照家里的库存"), L("整理结果")]
+            : [L("读懂你写的内容"), L("拆出名称、数量、单位"), L("对照家里的库存"), L("整理结果")]
         let endBG = withBackgroundTime("ai-intake")
         s.task = Task { @MainActor [weak self] in
             defer { endBG() }
@@ -134,12 +134,12 @@ extension AppStore {
             guard let self, !Task.isCancelled else { return }
             if self.simulateOffline {
                 withAnimation(Motion.smooth) {
-                    s.state = .failed("网络断了，识别没做完")
+                    s.state = .failed(L("网络断了，识别没做完"))
                     s.phase = .input
                 }
                 s.updatedAt = .now
-                self.notifyTask("AI 识别失败：网络断了", symbol: "exclamationmark.triangle.fill", error: true,
-                               action: ToastAction(label: "重试") { [weak self] in self?.startIntakeParse() })
+                self.notifyTask(L("AI 识别失败：网络断了"), symbol: "exclamationmark.triangle.fill", error: true,
+                               action: ToastAction(label: L("重试")) { [weak self] in self?.startIntakeParse() })
                 return
             }
             let result = AIParser.parse(source, store: self)
@@ -150,8 +150,8 @@ extension AppStore {
             }
             s.updatedAt = .now
             if !self.intakeVisible || UIApplication.shared.applicationState != .active {
-                self.notifyTask("AI 识别好了：\(result.count) 项等你确认",
-                               action: ToastAction(label: "查看") { [weak self] in self?.sheet = .aiIntake })
+                self.notifyTask(L("AI 识别好了：\(result.count) 项等你确认"),
+                               action: ToastAction(label: L("查看")) { [weak self] in self?.sheet = .aiIntake })
             }
         }
     }
@@ -222,7 +222,7 @@ extension AppStore {
             }
             s.streaming = false
             s.state = .done
-            self?.exploreFinished("AI 灵感写好了")
+            self?.exploreFinished(L("AI 灵感写好了"))
         }
     }
 
@@ -256,7 +256,7 @@ extension AppStore {
             s.draft = recipe
             s.draftStreaming = false
             s.state = .done
-            self?.exploreFinished("菜谱草稿写好了")
+            self?.exploreFinished(L("菜谱草稿写好了"))
         }
     }
 
@@ -272,7 +272,7 @@ extension AppStore {
         let away = UIApplication.shared.applicationState != .active
         guard !exploreVisible || away else { return }
         explore.unseen = true
-        notifyTask(text, action: ToastAction(label: "查看") { [weak self] in self?.openExplore() })
+        notifyTask(text, action: ToastAction(label: L("查看")) { [weak self] in self?.openExplore() })
     }
 
     func openExplore() {

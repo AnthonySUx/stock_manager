@@ -99,7 +99,7 @@ extension AppStore {
                 // 清单外补登的：服务器上没有对应补货项，直接建库存
                 if var created = stockItem {
                     created.quantity = qty
-                    enqueue("入库 \(s.name)") { client, store in
+                    enqueue(L("入库 \(s.name)")) { client, store in
                         let body = try mapper.itemCreate(created)
                         _ = try await client.createItem(body)
                     }
@@ -112,7 +112,7 @@ extension AppStore {
                     location: stockItem?.location.isEmpty == false ? stockItem?.location : nil,
                     unopenedExpirationDate: APIDate.string(stockItem?.expiry),
                     remainingAction: short ? (keep ? "keep" : "drop") : nil)
-                enqueue("入库 \(s.name)") { client, store in
+                enqueue(L("入库 \(s.name)")) { client, store in
                     guard let id = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }
                     _ = try await client.completeRestock(id, body)
                 }
@@ -122,7 +122,7 @@ extension AppStore {
 
         // 2. 库存
         for (id, old) in oldItems where newItems[id] == nil && !itemsHandledByCook {
-            enqueue("删除 \(old.name)") { client, store in
+            enqueue(L("删除 \(old.name)")) { client, store in
                 guard let bid = store.backendID(id, .item) else { return }   // 还没上传过：服务器上本来就没有
                 try await client.deleteItem(bid)
             }
@@ -136,21 +136,21 @@ extension AppStore {
                 if it.quantity < old.quantity - 0.0001, sameExceptQuantity(old, it) {
                     // 只少了数量 = 用掉了：走 consume，后端会记消耗、用完会标成已消耗
                     let amount = old.quantity - it.quantity
-                    enqueue("消耗 \(it.name)") { client, store in
+                    enqueue(L("消耗 \(it.name)")) { client, store in
                         guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(it.name) }
                         _ = try await client.consumeItem(bid, API.ConsumeRequest(quantity: amount))
                     }
                 } else {
                     let category = it.subcategoryID.flatMap { backendID($0, .category) }
                     let body = mapper.itemUpdate(it, categoryID: category)
-                    enqueue("修改 \(it.name)") { client, store in
+                    enqueue(L("修改 \(it.name)")) { client, store in
                         guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(it.name) }
                         _ = try await client.updateItem(bid, body)
                     }
                 }
             } else if !stockedNames.contains(it.name) {
                 let local = it
-                enqueue("添加 \(it.name)") { client, store in
+                enqueue(L("添加 \(it.name)")) { client, store in
                     let created = try await client.createItem(try mapper.itemCreate(local))
                     store.createdIDs[local.id] = created.id
                 }
@@ -160,7 +160,7 @@ extension AppStore {
         // 3. 购物清单
         let newShop = Dictionary(uniqueKeysWithValues: shopping.map { ($0.id, $0) })
         for (id, old) in oldShop where newShop[id] == nil {
-            enqueue("删除 \(old.name)") { client, store in
+            enqueue(L("删除 \(old.name)")) { client, store in
                 guard let bid = store.backendID(id, .restock) else { return }
                 try await client.deleteRestock(bid)
             }
@@ -171,7 +171,7 @@ extension AppStore {
                 // 新加的：清单外补登的只在本机；入库时「放回待买」的差额由后端自己留在原来那条上
                 if s.offList || restNames.contains(s.name) { continue }
                 let body = mapper.restockCreate(s)
-                enqueue("加入 \(s.name)") { client, store in
+                enqueue(L("加入 \(s.name)")) { client, store in
                     let created = try await client.createRestock(body)
                     store.createdIDs[localID] = created.id
                     // 同一样东西以前附过图：服务器在新建时就带上张数（#146）
@@ -184,14 +184,14 @@ extension AppStore {
             if s.offList || stockedNames.contains(s.name) { continue }
             if s.name != old.name || s.quantity != old.quantity || s.unit != old.unit || s.note != old.note {
                 let body = mapper.restockUpdate(s)
-                enqueue("修改 \(s.name)") { client, store in
+                enqueue(L("修改 \(s.name)")) { client, store in
                     guard let bid = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }
                     _ = try await client.updateRestock(bid, body)
                 }
             }
             if s.isDone != old.isDone {
                 let checked = s.isDone
-                enqueue(checked ? "勾选 \(s.name)" : "移回待买 \(s.name)") { client, store in
+                enqueue(checked ? L("勾选 \(s.name)") : L("移回待买 \(s.name)")) { client, store in
                     guard let bid = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }
                     _ = try await client.setShoppingChecked(bid, checked)
                 }
@@ -202,7 +202,7 @@ extension AppStore {
         let oldRecipes = Dictionary(uniqueKeysWithValues: before.recipes.map { ($0.id, $0) })
         let newRecipes = Dictionary(uniqueKeysWithValues: recipes.map { ($0.id, $0) })
         for (id, old) in oldRecipes where newRecipes[id] == nil {
-            enqueue("删除菜谱「\(old.name)」") { client, store in
+            enqueue(L("删除菜谱「\(old.name)」")) { client, store in
                 guard let bid = store.backendID(id, .recipe) else { return }
                 try await client.deleteRecipe(bid)
             }
@@ -212,7 +212,7 @@ extension AppStore {
             if let old = oldRecipes[r.id] {
                 guard Self.recipeContentChanged(old, r) else { continue }
                 let body = try! mapper.recipeWrite(r)   // preflight 已检查过
-                enqueue("修改菜谱「\(r.name)」") { client, store in
+                enqueue(L("修改菜谱「\(r.name)」")) { client, store in
                     guard let bid = store.backendID(localID, .recipe) else { throw SyncError.notSynced(r.name) }
                     _ = try await client.updateRecipe(bid, body)
                 }
@@ -225,7 +225,7 @@ extension AppStore {
                     body = original
                 }
                 let forkOf = r.forkOf
-                enqueue("保存菜谱「\(r.name)」") { client, store in
+                enqueue(L("保存菜谱「\(r.name)」")) { client, store in
                     let created: API.Recipe
                     if let src = forkOf, let srcID = store.backendID(src, .recipe) {
                         // 复刻：先让服务器复刻（记下 base_recipe_id），再把编辑过的内容写上去
@@ -250,7 +250,7 @@ extension AppStore {
         }
         if settingsBody.expirationReminderDays != nil || settingsBody.defaultTimezone != nil || settingsBody.kitchenEquipment != nil {
             let body = settingsBody
-            enqueue("保存设置") { client, _ in _ = try await client.updateSettings(body) }
+            enqueue(L("保存设置")) { client, _ in _ = try await client.updateSettings(body) }
         }
 
         // 6. 成员：新建 / 改名改颜色 / 移除（服务器上是归档，过去的记录保留）
@@ -258,7 +258,7 @@ extension AppStore {
         let activeIDs = Set(family?.memberIDs ?? [])
         for id in before.familyMemberIDs where !activeIDs.contains(id) {
             let old = oldMembers[id] ?? Member(name: "", emoji: "", colorHex: 0, email: "")
-            enqueue("移除成员 \(old.name)") { client, store in
+            enqueue(L("移除成员 \(old.name)")) { client, store in
                 guard let bid = store.backendID(id, .member) else { return }
                 _ = try await client.archiveMember(bid)
             }
@@ -268,13 +268,13 @@ extension AppStore {
             if let old = oldMembers[m.id] {
                 guard old.name != m.name || old.colorHex != m.colorHex else { continue }
                 let body = API.MemberUpdate(name: m.name, color: RemoteMapper.colorString(m.colorHex))
-                enqueue("修改成员 \(m.name)") { client, store in
+                enqueue(L("修改成员 \(m.name)")) { client, store in
                     guard let bid = store.backendID(localID, .member) else { throw SyncError.notSynced(m.name) }
                     _ = try await client.updateMember(bid, body)
                 }
             } else {
                 let body = API.MemberCreate(name: m.name, color: RemoteMapper.colorString(m.colorHex))
-                enqueue("添加成员 \(m.name)") { client, store in
+                enqueue(L("添加成员 \(m.name)")) { client, store in
                     let created = try await client.createMember(body)
                     store.createdIDs[localID] = created.id
                 }
@@ -282,7 +282,7 @@ extension AppStore {
         }
 
         if needsRefresh {
-            enqueue("刷新") { _, store in await store.refreshFromServer() }
+            enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
         }
         return nil
     }
@@ -297,28 +297,28 @@ extension AppStore {
                 s.name == it.name && s.stockedQty > (before.shopping.first { $0.id == s.id }?.stockedQty ?? 0)
             }
             if it.subcategoryID.flatMap({ backendID($0, .category) }) == nil, !stockedIn {
-                return "「\(it.name)」还没选分类，服务器要求每件库存都有分类"
+                return L("「\(it.name)」还没选分类，服务器要求每件库存都有分类")
             }
         }
         // 厨具：服务器只记 13 种特殊厨具（#130 / #131），基础锅具默认每家都有
         let oldCookware = Set(before.cookware.map(\.name))
         for c in cookware where !oldCookware.contains(c.name) && EquipmentCatalog.code(forName: c.name) == nil {
-            return "「\(c.name)」是基础锅具，服务器默认每家都有，不用添加。服务器只记录烤箱、空气炸锅、蒸锅这类特殊厨具"
+            return L("「\(c.name)」是基础锅具，服务器默认每家都有，不用添加。服务器只记录烤箱、空气炸锅、蒸锅这类特殊厨具")
         }
         if timezoneCity != before.timezoneCity, TimezoneCity.iana[timezoneCity] == nil {
-            return "服务器还不认识「\(timezoneCity)」这个时区"
+            return L("服务器还不认识「\(timezoneCity)」这个时区")
         }
         let oldRecipes = Dictionary(uniqueKeysWithValues: before.recipes.map { ($0.id, $0) })
         let newIDs = Set(recipes.map(\.id))
         for old in before.recipes where !newIDs.contains(old.id) && old.source == .howToCook {
-            return "「\(old.name)」是导入的菜谱，不能删除"
+            return L("「\(old.name)」是导入的菜谱，不能删除")
         }
         for r in recipes {
             if let old = oldRecipes[r.id] {
                 guard Self.recipeContentChanged(old, r) else { continue }
-                if old.source == .howToCook { return "「\(r.name)」是导入的菜谱，不能直接改。可以「复刻一份我的版本」再改" }
+                if old.source == .howToCook { return L("「\(r.name)」是导入的菜谱，不能直接改。可以「复刻一份我的版本」再改") }
                 if backendID(r.id, .recipe) != nil, !recipeDetailsLoaded.contains(r.id), createdIDs[r.id] == nil {
-                    return "「\(r.name)」的食材和步骤还没从服务器加载完，稍等再改"
+                    return L("「\(r.name)」的食材和步骤还没从服务器加载完，稍等再改")
                 }
             }
             if oldRecipes[r.id] == nil || Self.recipeContentChanged(oldRecipes[r.id]!, r) {
@@ -360,7 +360,7 @@ extension AppStore {
             let mine = index == 0 ? lines : []
             // 笔记记在第一道菜的做饭记录上（和扣库存放在同一条）
             let myNote = index == 0 && !note.isEmpty ? note : nil
-            enqueue("做「\(name)」扣库存") { client, store in
+            enqueue(L("做「\(name)」扣库存")) { client, store in
                 guard let bid = store.backendID(rid, .recipe) else { throw SyncError.notSynced(name) }
                 let consume = mine.compactMap { l -> API.CookConsumeItem? in
                     guard let item = store.backendID(l.local, .item) else { return nil }
@@ -376,7 +376,7 @@ extension AppStore {
             }
         }
         // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
-        enqueue("刷新") { _, store in await store.refreshFromServer() }
+        enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
     }
 
     /// 服务器按批次扣，有的没扣成（库存不够、已经用完）：告诉一声
@@ -384,21 +384,21 @@ extension AppStore {
     func reportCookShortfalls(_ dish: String, _ lines: [API.CookLine]) {
         let missed = lines.filter { $0.result != "consumed" }
         guard !missed.isEmpty else { return }
-        let names = missed.map { l in l.result == "insufficient" ? "\(l.ingredientName)（不够）" : l.ingredientName }
-        showToast("做「\(dish)」：\(names.joined(separator: "、")) 没扣成功", symbol: "exclamationmark.circle")
+        let names = missed.map { l in l.result == "insufficient" ? L("\(l.ingredientName)（不够）") : l.ingredientName }
+        showToast(L("做「\(dish)」：\(names.joined(separator: listSep)) 没扣成功"), symbol: "exclamationmark.circle")
     }
 
     @MainActor
     func offerCookWithoutDeducting(recipeID: Int, name: String, note: String?) {
         withAnimation(Motion.snappy) {
-            banner = NetworkBanner(message: "做「\(name)」：选的食材都没有扣成功，可能已经被用掉了。仍然记为做过（不扣库存）吗？",
+            banner = NetworkBanner(message: L("做「\(name)」：选的食材都没有扣成功，可能已经被用掉了。仍然记为做过（不扣库存）吗？"),
                                    retry: { [weak self] in
                                        self?.banner = nil
-                                       self?.enqueue("记为做过「\(name)」") { client, _ in
+                                       self?.enqueue(L("记为做过「\(name)」")) { client, _ in
                                            _ = try await client.cook(recipeID: recipeID, API.CookRequest(consumeItems: [], notes: note))
                                        }
                                    },
-                                   actionTitle: "记为做过")
+                                   actionTitle: L("记为做过"))
         }
     }
 
@@ -416,7 +416,7 @@ extension AppStore {
         case notSynced(String)
         var errorDescription: String? {
             switch self {
-            case .notSynced(let name): return "「\(name)」还没存到服务器上"
+            case .notSynced(let name): return L("「\(name)」还没存到服务器上")
             }
         }
     }
@@ -434,7 +434,7 @@ extension AppStore {
                 try await op(client, self)
             } catch is CancellationError {
             } catch {
-                let message = "「\(label)」没写进服务器：\(error.localizedDescription)"
+                let message = L("「\(label)」没写进服务器：\(error.localizedDescription)")
                 withAnimation(Motion.snappy) {
                     self.banner = NetworkBanner(message: message, retry: { [weak self] in
                         self?.banner = nil
@@ -471,17 +471,17 @@ extension AppStore {
             let current = categories.first { $0.id == g.id }
             for s in g.subs where current?.subs.contains(where: { $0.id == s.id }) != true {
                 if backendID(s.id, .category) == backendID(g.id, .category) {
-                    return "「\(g.name)」的「未细分」就是这个大类本身，不能删除"
+                    return L("「\(g.name)」的「未细分」就是这个大类本身，不能删除")
                 }
             }
-            if current == nil { return "大类「\(g.name)」不能在 App 里删除" }
+            if current == nil { return L("大类「\(g.name)」不能在 App 里删除") }
         }
         for g in categories {
             let groupID = g.id
             if oldGroups[g.id] == nil {
                 // 新大类：先建大类，再建它下面的小类（App 新建大类时会带一个同名小类，那个就当「未细分」不再单独建）
                 let subs = g.subs.filter { $0.name != g.name }
-                enqueue("新建分类「\(g.name)」") { client, store in
+                enqueue(L("新建分类「\(g.name)」")) { client, store in
                     let top = try await client.createCategory(API.CategoryCreate(name: g.name, recipeUsage: g.entersRecipes ? "always" : "never"))
                     store.createdIDs[groupID] = top.id
                     for s in subs {
@@ -498,12 +498,12 @@ extension AppStore {
                     let body = API.CategoryUpdate(name: old.name != s.name ? s.name : nil,
                                                   recipeUsage: old.entersRecipes != s.entersRecipes ? (s.entersRecipes ? "always" : "never") : nil,
                                                   defaultShelfLifeDays: old.shelfDays == s.shelfDays ? nil : (s.shelfDays.map { .value($0) } ?? .null))
-                    enqueue("修改分类「\(s.name)」") { client, store in
+                    enqueue(L("修改分类「\(s.name)」")) { client, store in
                         guard let bid = store.backendID(subID, .category) else { throw SyncError.notSynced(s.name) }
                         _ = try await client.updateCategory(bid, body)
                     }
                 } else {
-                    enqueue("新建分类「\(s.name)」") { client, store in
+                    enqueue(L("新建分类「\(s.name)」")) { client, store in
                         guard let parent = store.backendID(groupID, .category) else { throw SyncError.notSynced(g.name) }
                         let child = try await client.createCategory(API.CategoryCreate(name: s.name, parentId: parent, recipeUsage: s.entersRecipes ? "always" : "never", defaultShelfLifeDays: s.shelfDays))
                         store.createdIDs[subID] = child.id
@@ -512,13 +512,13 @@ extension AppStore {
             }
             for s in oldGroups[g.id]?.subs ?? [] where !g.subs.contains(where: { $0.id == s.id }) {
                 let subID = s.id
-                enqueue("删除分类「\(s.name)」") { client, store in
+                enqueue(L("删除分类「\(s.name)」")) { client, store in
                     guard let bid = store.backendID(subID, .category) else { return }
                     try await client.deleteCategory(bid)
                 }
             }
         }
-        enqueue("刷新") { _, store in await store.refreshFromServer() }
+        enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
         return nil
     }
 

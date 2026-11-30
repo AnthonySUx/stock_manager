@@ -72,10 +72,10 @@ private struct HomeHeader: View {
     @Environment(AppStore.self) private var store
     var greeting: String {
         switch Calendar.current.component(.hour, from: .now) {
-        case 5..<11: return "早上好"
-        case 11..<14: return "中午好"
-        case 14..<18: return "下午好"
-        default: return "晚上好"
+        case 5..<11: return L("早上好")
+        case 11..<14: return L("中午好")
+        case 14..<18: return L("下午好")
+        default: return L("晚上好")
         }
     }
     var body: some View {
@@ -136,7 +136,7 @@ private struct PantryPulse: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { store.selectedTab = .inventory }
-        .accessibilityAction(named: "打开库存") { store.selectedTab = .inventory }
+        .accessibilityAction(named: L("打开库存")) { store.selectedTab = .inventory }
         .onAppear { withAnimation(Motion.grow.delay(0.15)) { grown = true } }
     }
 
@@ -169,13 +169,13 @@ private struct PantryPulse: View {
                     .contentTransition(.numericText(value: Double(n)))
                 HStack(spacing: 5) {
                     Circle().fill(s.tone).frame(width: 6, height: 6)
-                    Text(s.rawValue).font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(s.title).font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft).lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .accessibilityLabel("\(s.rawValue) \(n) 项")
+        .accessibilityLabel("\(s.title) \(n) 项")
     }
 }
 
@@ -220,11 +220,11 @@ private struct TodayHero: View {
     var body: some View {
         let recs = store.recommendations
         VStack(alignment: .leading, spacing: Space.m) {
-            SectionHeader(title: "今天能做什么", count: recs.isEmpty ? nil : recs.count, actionTitle: "全部") {
+            SectionHeader(title: L("今天能做什么"), count: recs.isEmpty ? nil : recs.count, actionTitle: L("全部")) {
                 store.homePath.append(.recommendations)
             }
             if recs.isEmpty {
-                Card { EmptyStateView(art: .book, title: "还没有菜谱", actionTitle: "新建菜谱") { store.sheet = .recipeEditor(.new) } }
+                Card { EmptyStateView(art: .book, title: L("还没有菜谱"), actionTitle: L("新建菜谱")) { store.sheet = .recipeEditor(.new) } }
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: Space.s) {
@@ -272,7 +272,7 @@ private struct RecCard: View {
                     }
                     .clipped()
                     .overlay(alignment: .topLeading) {
-                        Text(eval.canMake ? "现在就能做" : (eval.tier == 1 ? "差一点" : "要先采购"))
+                        Text(eval.canMake ? L("现在就能做") : (eval.tier == 1 ? L("差一点") : L("要先采购")))
                             .font(.caption.weight(.bold))
                             .tracking(1)
                             .foregroundStyle(Tone.ink)
@@ -289,8 +289,8 @@ private struct RecCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     HStack(spacing: Space.s) {
-                        meta("\(r.minutes)", "分钟")
-                        meta("\(r.servings)", "人份")
+                        meta("\(r.minutes)", L("分钟"))
+                        meta("\(r.servings)", L("人份"))
                         Text(r.difficulty).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft)
                     }
                     HStack(spacing: 6) {
@@ -327,8 +327,8 @@ private struct RecCard: View {
     /// 一句话说清这道菜现在的状况：缺厨具 > 能用掉快过期的 > 缺什么 > 库存齐全
     private var status: (text: String, tone: Color) {
         if !eval.missingKeyTools.isEmpty { return (eval.headline, Tone.expired) }
-        if !eval.expiringNames.isEmpty { return ("用掉 " + eval.expiringNames.joined(separator: "、"), Tone.urgent) }
-        if !eval.missing.isEmpty { return ("缺 " + eval.missing.map(\.ingredient.name).joined(separator: "、"), Tone.restock) }
+        if !eval.expiringNames.isEmpty { return (L("用掉 ") + eval.expiringNames.joined(separator: listSep), Tone.urgent) }
+        if !eval.missing.isEmpty { return (L("缺 ") + eval.missing.map(\.ingredient.name).joined(separator: listSep), Tone.restock) }
         return (eval.headline, Tone.fresh)
     }
 
@@ -366,7 +366,7 @@ private struct UrgentSection: View {
         let list = store.urgentItems
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: Space.m) {
-                SectionHeader(title: "即将过期", count: list.count, actionTitle: "全部") {
+                SectionHeader(title: L("即将过期"), count: list.count, actionTitle: L("全部")) {
                     store.homePath.append(.inventoryList(.expiringSoon))
                 }
                 Card(padding: 0) {
@@ -428,7 +428,7 @@ struct DaysLeftBadge: View {
             } else {
                 Text("\(abs(days))").font(.data(.title2)).foregroundStyle(tone)
                     .contentTransition(.numericText(value: Double(days)))
-                Text(days < 0 ? "天前过期" : "天").font(.caption2.weight(.medium)).foregroundStyle(Tone.inkSoft)
+                Text(days < 0 ? L("天前过期") : L("天")).font(.caption2.weight(.medium)).foregroundStyle(Tone.inkSoft)
             }
         }
         .frame(minWidth: 44, alignment: .trailing)
@@ -443,7 +443,7 @@ private struct RestockPreview: View {
         let list = store.suggestions
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: Space.m) {
-                SectionHeader(title: "该补货了", count: list.count, actionTitle: "购物") { store.selectedTab = .shopping }
+                SectionHeader(title: L("该补货了"), count: list.count, actionTitle: L("购物")) { store.selectedTab = .shopping }
                 Card(padding: 0) {
                     VStack(spacing: 0) {
                         ForEach(Array(list.prefix(3).enumerated()), id: \.element.id) { idx, s in
@@ -483,7 +483,7 @@ struct SuggestionRow: View {
             HStack(alignment: .center, spacing: Space.xs) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(s.item.name).font(.body.weight(.semibold)).foregroundStyle(Tone.ink).lineLimit(1)
-                    Text(s.daysLeft <= 0 ? "已用完" : "够用\(store.supplyText(s.daysLeft))")
+                    Text(s.daysLeft <= 0 ? L("已用完") : L("够用\(store.supplyText(s.daysLeft))"))
                         .font(.caption.weight(.semibold)).monospacedDigit()
                         .foregroundStyle(Tone.restock)
                 }
@@ -519,7 +519,7 @@ private struct FamilyPulse: View {
     var body: some View {
         if !store.activities.isEmpty {
             VStack(alignment: .leading, spacing: Space.m) {
-                SectionHeader(title: "家里动态", actionTitle: "全部") { store.homePath.append(.activity) }
+                SectionHeader(title: L("家里动态"), actionTitle: L("全部")) { store.homePath.append(.activity) }
                 VStack(alignment: .leading, spacing: Space.s) {
                     ForEach(store.activities.prefix(3)) { a in ActivityRow(activity: a) }
                 }

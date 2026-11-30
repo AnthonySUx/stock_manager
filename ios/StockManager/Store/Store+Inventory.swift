@@ -63,8 +63,8 @@ extension AppStore {
     }
 
     func supplyText(_ days: Double) -> String {
-        if days < 1 { return "不到1天" }
-        return "约\(Int(days.rounded(.down)))天"
+        if days < 1 { return L("不到1天") }
+        return L("约\(Int(days.rounded(.down)))天")
     }
 
     var daysUntilNextShopping: Int { max(0, nextShoppingDate.daysFromToday) }
@@ -72,10 +72,10 @@ extension AppStore {
     var nextShoppingLabel: String {
         let d = nextShoppingDate
         switch d.daysFromToday {
-        case ..<0: return "上次计划已过（\(d.monthDay)）"
-        case 0: return "今天"
-        case 1: return "明天"
-        case 2: return "后天"
+        case ..<0: return L("上次计划已过（\(d.monthDay)）")
+        case 0: return L("今天")
+        case 1: return L("明天")
+        case 2: return L("后天")
         default: return d.monthDayWeek
         }
     }
@@ -89,7 +89,7 @@ extension AppStore {
         let unit = item.unit
         guard let daily = item.dailyUsage, daily > 0 else {
             if item.quantity <= 0 {
-                return RestockSuggestion(item: item, qty: item.restockQty ?? 1, reason: "已经用完了", planDriven: false, daysLeft: 0)
+                return RestockSuggestion(item: item, qty: item.restockQty ?? 1, reason: L("已经用完了"), planDriven: false, daysLeft: 0)
             }
             return nil
         }
@@ -98,14 +98,14 @@ extension AppStore {
         let restock = item.restockQty ?? (daily * Double(shoppingIntervalDays)).rounded(.up)
         if item.quantity <= daily * threshold {
             let reason = item.quantity <= 0
-                ? "已经用完了，每天约用\(fmt(daily))\(unit)"
-                : "每天约用\(fmt(daily))\(unit)，还剩\(fmt(item.quantity))\(unit)，\(supplyText(left))用完"
+                ? L("已经用完了，每天约用\(fmt(daily))\(unit)")
+                : L("每天约用\(fmt(daily))\(unit)，还剩\(fmt(item.quantity))\(unit)，\(supplyText(left))用完")
             return RestockSuggestion(item: item, qty: restock, reason: reason, planDriven: false, daysLeft: left)
         }
         if item.planPriority {
             let toNext = daysUntilNextShopping
             if left < Double(toNext + shoppingIntervalDays) {
-                let reason = "还够\(supplyText(left))，\(nextShoppingLabel)去购物；错过这次要等到\(shoppingAfterNext.monthDay)，那时早已用完"
+                let reason = L("还够\(supplyText(left))，\(nextShoppingLabel)去购物；错过这次要等到\(shoppingAfterNext.monthDay)，那时早已用完")
                 return RestockSuggestion(item: item, qty: restock, reason: reason, planDriven: true, daysLeft: left)
             }
         }
@@ -183,7 +183,7 @@ extension AppStore {
     }
 
     func filterLabel(owner key: String) -> String {
-        key == "family" ? "全家" : (members.first { $0.id.uuidString == key }?.name ?? "成员")
+        key == "family" ? L("全家") : (members.first { $0.id.uuidString == key }?.name ?? L("成员"))
     }
 
     // MARK: CRUD
@@ -203,7 +203,7 @@ extension AppStore {
         ensureLocation(item.location)
         items.append(item)
         remember(item)
-        log("添加了 \(item.name) \(fmt(item.quantity))\(item.unit)", symbol: "plus.circle")
+        log(L("添加了 \(item.name) \(fmt(item.quantity))\(item.unit)"), symbol: "plus.circle")
     }
 
     func updateItem(_ item: InventoryItem) {
@@ -222,15 +222,15 @@ extension AppStore {
         if let expiry { items[i].expiry = expiry }
         items[i].updatedBy = meID
         items[i].updatedAt = .now
-        log("给 \(items[i].name) 补了 \(fmt(qty))\(items[i].unit)", symbol: "arrow.down.circle")
+        log(L("给 \(items[i].name) 补了 \(fmt(qty))\(items[i].unit)"), symbol: "arrow.down.circle")
     }
 
     func deleteItem(_ id: UUID, undoable: Bool = true) {
         guard let i = items.firstIndex(where: { $0.id == id }) else { return }
         let removed = items.remove(at: i)
-        log("删除了 \(removed.name)", symbol: "trash")
+        log(L("删除了 \(removed.name)"), symbol: "trash")
         if undoable {
-            showToast("已删除 \(removed.name)", symbol: "trash", action: ToastAction(label: "撤销") { [weak self] in
+            showToast(L("已删除 \(removed.name)"), symbol: "trash", action: ToastAction(label: L("撤销")) { [weak self] in
                 guard let self else { return }
                 // 走 commit：连服务器时撤销 = 重新建一件
                 self.commit("撤销", toast: nil) { self.items.insert(removed, at: min(i, self.items.count)) }
@@ -242,13 +242,13 @@ extension AppStore {
     func estimatedExpiry(for name: String, existing: InventoryItem?, subcategoryID: UUID? = nil) -> (date: Date, hint: String)? {
         if let e = existing, let exp = e.expiry {
             let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: e.createdAt), to: exp).day ?? 0
-            if days > 0 { return (Date.day(days), "按上次买的\(e.name)能放 \(days) 天推算，核对一下包装") }
+            if days > 0 { return (Date.day(days), L("按上次买的\(e.name)能放 \(days) 天推算，核对一下包装")) }
         }
         if let id = subcategoryID ?? existing?.subcategoryID ?? guessSubcategory(for: name), let s = sub(id)?.sub, let d = s.shelfDays {
-            return (Date.day(d), "按「\(s.name)」的默认保质期 \(d) 天推算，核对一下包装")
+            return (Date.day(d), L("按「\(s.name)」的默认保质期 \(d) 天推算，核对一下包装"))
         }
         if let d = AIParser.defaultDays(name) {
-            return (Date.day(d), "按\(Matcher.guessSubcategoryName(name) ?? "同类")一般放 \(d) 天推算，核对一下包装")
+            return (Date.day(d), L("按\(Matcher.guessSubcategoryName(name) ?? "同类")一般放 \(d) 天推算，核对一下包装"))
         }
         return nil
     }
@@ -257,8 +257,8 @@ extension AppStore {
     func discardExpired(_ id: UUID) {
         guard let i = items.firstIndex(where: { $0.id == id }) else { return }
         let removed = items.remove(at: i)
-        log("扔掉了过期的 \(removed.name)", symbol: "trash")
-        showToast("已扔掉 \(removed.name)", symbol: "trash", action: ToastAction(label: "撤销") { [weak self] in
+        log(L("扔掉了过期的 \(removed.name)"), symbol: "trash")
+        showToast(L("已扔掉 \(removed.name)"), symbol: "trash", action: ToastAction(label: L("撤销")) { [weak self] in
             guard let self else { return }
             self.commit("撤销", toast: nil) { self.items.insert(removed, at: min(i, self.items.count)) }
         })
@@ -271,7 +271,7 @@ extension AppStore {
         if items[i].openedAt != nil { items[i].openedAt = openedAt }
         items[i].updatedBy = meID
         items[i].updatedAt = .now
-        log("改了 \(items[i].name) 的保质期", symbol: "calendar")
+        log(L("改了 \(items[i].name) 的保质期"), symbol: "calendar")
     }
 
     func consume(_ id: UUID, amount: Double) {
@@ -279,7 +279,7 @@ extension AppStore {
         items[i].quantity = max(0, items[i].quantity - amount)
         items[i].updatedBy = meID
         items[i].updatedAt = .now
-        log("用掉了 \(items[i].name) \(fmt(amount))\(items[i].unit)", symbol: "minus.circle")
+        log(L("用掉了 \(items[i].name) \(fmt(amount))\(items[i].unit)"), symbol: "minus.circle")
     }
 
     /// 同名（宽容匹配）的现有库存，用于防重复和合并
@@ -321,17 +321,17 @@ extension AppStore {
     /// 新增；重名返回错误文案
     func addLocation(_ raw: String) -> String? {
         let l = raw.trimmingCharacters(in: .whitespaces)
-        if l.isEmpty { return "填一个位置名" }
-        if managedLocations.contains(l) { return "已经有「\(l)」了" }
+        if l.isEmpty { return L("填一个位置名") }
+        if managedLocations.contains(l) { return L("已经有「\(l)」了") }
         managedLocations.append(l)
-        log("新增了存放位置「\(l)」", symbol: "mappin.and.ellipse")
+        log(L("新增了存放位置「\(l)」"), symbol: "mappin.and.ellipse")
         return nil
     }
 
     /// 改名：所有用这个位置的物品、表单记忆、历史一起改。改成已有的名字 = 合并。
     func renameLocation(_ old: String, to raw: String) -> String? {
         let new = raw.trimmingCharacters(in: .whitespaces)
-        if new.isEmpty { return "填一个位置名" }
+        if new.isEmpty { return L("填一个位置名") }
         if new == old { return nil }
         let n = itemCount(at: old)
         if let i = managedLocations.firstIndex(of: old) {
@@ -340,7 +340,7 @@ extension AppStore {
         for i in items.indices where items[i].location == old { items[i].location = new }
         for i in history.indices where history[i].location == old { history[i].location = new }
         if lastLocation == old { lastLocation = new }
-        log("把位置「\(old)」改名为「\(new)」" + (n > 0 ? "，\(n) 件物品已跟着改" : ""), symbol: "pencil")
+        log(L("把位置「\(old)」改名为「\(new)」") + (n > 0 ? L("，\(n) 件物品已跟着改") : ""), symbol: "pencil")
         return nil
     }
 
@@ -351,8 +351,8 @@ extension AppStore {
         for i in items.indices where items[i].location == name { items[i].location = target }
         for i in history.indices where history[i].location == name { history[i].location = target }
         if lastLocation == name { lastLocation = target.isEmpty ? (managedLocations.first ?? "") : target }
-        let tail = n == 0 ? "" : (target.isEmpty ? "，\(n) 件物品的位置已清空" : "，\(n) 件物品移到了「\(target)」")
-        log("删除了存放位置「\(name)」" + tail, symbol: "trash")
+        let tail = n == 0 ? "" : (target.isEmpty ? L("，\(n) 件物品的位置已清空") : L("，\(n) 件物品移到了「\(target)」"))
+        log(L("删除了存放位置「\(name)」") + tail, symbol: "trash")
     }
 
     func moveLocation(from: IndexSet, to: Int) { managedLocations.move(fromOffsets: from, toOffset: to) }

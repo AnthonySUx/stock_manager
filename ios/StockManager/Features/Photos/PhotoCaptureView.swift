@@ -46,7 +46,7 @@ struct PhotoCaptureView: View {
                     Button("取消") { if changed && !shots.isEmpty { confirmDiscard = true } else { dismiss() } }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(shots.isEmpty ? "完成" : "用这 \(shots.count) 张") {
+                    Button(shots.isEmpty ? L("完成") : L("用这 \(shots.count) 张")) {
                         onDone(shots.map(\.image))
                         dismiss()
                     }
@@ -297,7 +297,7 @@ private struct SimulatedCamera: View {
             UIColor(hue: hue, saturation: 0.45, brightness: 0.65, alpha: 1).setFill()
             ctx.cgContext.fillEllipse(in: CGRect(x: 700, y: -150, width: 700, height: 700))
             let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
-            let text = "模拟拍摄 \(counter)\n\(f.string(from: .now))" as NSString
+            let text = L("模拟拍摄 \(counter)\n\(f.string(from: .now))") as NSString
             text.draw(at: CGPoint(x: 70, y: 620), withAttributes: [.font: UIFont.systemFont(ofSize: 72, weight: .heavy), .foregroundColor: UIColor.white])
         }
     }
