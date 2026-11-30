@@ -34,6 +34,16 @@ enum APIError: LocalizedError, Equatable {
 
 /// 后端错误码 → 人话（只收常见的，其余用后端 detail）
 enum APIErrorText {
+    /// 这些错误把 params 里的一项放进 message：429 几秒后再试、扣多了家里还剩多少、哪一栏没填
+    static let paramKey: [String: String] = [
+        "rate_limited": "retry_after", "consume_exceeds_stock": "available", "restock_item_invalid": "field",
+    ]
+    /// 解码时 params 的键也会被转成驼峰（retry_after → retryAfter）
+    static func camel(_ s: String) -> String {
+        let parts = s.split(separator: "_")
+        return ([String(parts.first ?? "")] + parts.dropFirst().map { $0.prefix(1).uppercased() + $0.dropFirst() }).joined()
+    }
+
     static func text(code: String?, status: Int, fallback: String) -> String {
         switch code {
         case "validation_error": return "有字段没填对"
@@ -46,7 +56,7 @@ enum APIErrorText {
         case "conflict": return "这条已经被别人处理过了"
         case "member_invalid": return "这个成员已经不在了，请重新选一次"
         case "cook_nothing_consumed": return "选的食材一样都没扣成功，可能已经被别人用掉了"
-        case "consume_exceeds_stock": return "要扣的比家里剩的多"
+        case "consume_exceeds_stock": return Double(fallback).map { "要扣的比家里剩的多，现在只剩 \(fmt($0))" } ?? "要扣的比家里剩的多"
         case "recipe_not_deletable": return "这道菜谱不能删除（导入的菜谱只能隐藏，不能删）"
         case "category_required": return "要先给它选一个分类"
         case "member_name_taken": return "已经有同名的成员了"
@@ -55,7 +65,20 @@ enum APIErrorText {
         case "ai_vision_unavailable": return "服务器还没开看图识别，先用文字或语音"
         case "asr_unavailable": return "服务器还没开语音转文字，先用文字"
         case "asr_upstream_error": return "语音转文字暂时出错，稍后再试"
-        case "rate_limited": return "AI 用得太频繁，稍等一会儿"
+        case "rate_limited": return Int(fallback).map { "AI 请求太频繁，请 \($0) 秒后再试" } ?? "AI 请求太频繁，稍等一会儿"
+        case "restock_already_done": return "这一项已经入过库了"
+        case "item_not_found": return "这件库存已经不在了"
+        case "item_status_readonly": return "已经用完或扔掉的库存不能再改"
+        case "item_already_consumed": return "这件已经用完了"
+        case "restock_item_invalid":
+            switch fallback {
+            case "location", "owner": return "入库要填存放位置或归属人"
+            case "category_id": return "入库要选一个分类"
+            default: return "这一项没填全，入不了库"
+            }
+        case "expiration_before_purchase": return "过期日不能早于购买日"
+        case "opened_expiration_before_opened": return "开封后的过期日不能早于开封日"
+        case "duplicate_item": return "已经有一件一模一样的库存了"
         case "intake_text_empty": return "先写点买了什么"
         case "intake_text_too_long": return "写得太长了，分几次识别"
         case "intake_images_too_many": return "照片太多了，一次最多 8 张"
@@ -246,6 +269,12 @@ struct APIClient: Sendable {
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
             let body = try? decoder.decode(API.ErrorBody.self, from: data)
+            // 有的错误带一个要说给人听的数字或字段（#122）：放进 message，由 APIErrorText 拼成一句话
+            if let code = body?.code, let key = APIErrorText.paramKey[code], let p = body?.params,
+               let v = p[key] ?? p[APIErrorText.camel(key)] {
+                let shown = v.number.map { $0 == $0.rounded() ? String(Int($0)) : String($0) } ?? v.string ?? ""
+                throw APIError.server(status: http.statusCode, code: code, message: shown)
+            }
             throw APIError.server(status: http.statusCode, code: body?.code, message: body?.detail?.text ?? "")
         }
     }
