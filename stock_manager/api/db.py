@@ -45,7 +45,7 @@ DATABASE_URL = require_database_url(
     os.getenv("DATABASE_URL"), docker_host_port=os.getenv("MYSQL_HOST_PORT")
 )
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, hide_parameters=True)
 
 
 def _set_mysql_utc(dbapi_connection, _connection_record):

@@ -14,11 +14,13 @@ from stock_manager.api.recipe_schemas import RecipeCreate
 from stock_manager.api.recipe_services import recipe_draft_hash
 from tests.conftest import TEST_API_TOKEN
 from tests.helpers import make_item_create_payload, make_restock_create_payload
+from tests.test_accounts import bearer, credentials
 from tests.test_recipe_photos import image_bytes
 
 _WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 _RECIPE_CHILD_TYPES = {"recipe_ingredient", "recipe_step", "recipe_equipment"}
 _NOT_LOGGED = {
+    ("POST", "/api/auth/prelogin"): "Prelogin reads public credential parameters.",
     ("POST", "/api/intake/parse"): "AI intake returns an unsaved draft.",
     ("POST", "/api/recipes/explore"): "AI exploration returns suggestions only.",
     ("POST", "/api/recipes/explore/stream"): "Streaming exploration returns suggestions only.",
@@ -253,6 +255,30 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     assert logged.changes == {"id": guess["job_id"], "kind": "recipe_guess", "status": "queued"}
     client.portal.call(client.app.state.ai_jobs.drain)
     case("DELETE", "/api/dining-notes/{note_id}", note_id=note_id)
+    def account_write(method, path, authorization, body=None):
+        last = _last_id(db)
+        response = client.request(method, path, headers=authorization, json=body)
+        assert 200 <= response.status_code < 300, (method, path, response.text)
+        row, = _rows(db, after_id=last)
+        assert row.source == "app" and row.member_id is None
+        assert row.changes == {}
+        checked.add((method, path))
+        return response.json() if response.content else None
+
+    keys = credentials()
+    first = account_write("POST", "/api/auth/register", headers, {
+        **keys, "email": "audit@example.test", "display_name": "Audit", "device_name": "Test device",
+    })
+    second = account_write("POST", "/api/auth/login", headers, {
+        "email": "audit@example.test", "auth_key": keys["auth_key"], "device_name": "Other device",
+    })
+    primary = bearer(first["token"])
+    account_write("POST", "/api/auth/logout", bearer(second["token"]))
+    account_write("PATCH", "/api/account", primary, {"ui_locale": "en"})
+    account_write("POST", "/api/account/password", primary, {**keys, "current_auth_key": keys["auth_key"]})
+    account_write("POST", "/api/account/sessions/revoke-others", primary, {"auth_key": keys["auth_key"]})
+    account_write("DELETE", "/api/account", primary, {"auth_key": keys["auth_key"]})
+
     assert checked.isdisjoint(_NOT_LOGGED)
     assert checked | set(_NOT_LOGGED) == set(_write_routes(client.app.routes))
     assert not (_RECIPE_CHILD_TYPES & {row.entity_type for row in _rows(db)})

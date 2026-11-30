@@ -35,6 +35,32 @@ class Base(DeclarativeBase):
     pass
 
 
+class Account(Base):
+    __tablename__ = "accounts"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id = Column(Integer, primary_key=True)
+    email = Column(String(254), unique=True, nullable=False)
+    display_name = Column(String(100), nullable=False)
+    ui_locale = Column(String(5), nullable=False)
+    client_salt = Column(String(22), nullable=False)
+    client_iterations = Column(Integer, nullable=False)
+    auth_hash = Column(String(100), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
+
+
+class AccountSession(Base):
+    __tablename__ = "account_sessions"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id = Column(Integer, primary_key=True)
+    account_id = Column(Integer, ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash = Column(String(64), unique=True, nullable=False)
+    device_name = Column(String(100), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
+    last_used_at = Column(DateTime, nullable=False, default=utcnow, index=True)
+
+
 # ─── Categories ──────────────────────────────────────────────────
 
 

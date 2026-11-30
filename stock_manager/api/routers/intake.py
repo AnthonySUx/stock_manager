@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from stock_manager.api import ai_client
 from stock_manager.api.ai_job_schemas import JobAccepted
 from stock_manager.api.ai_job_services import submit_job
-from stock_manager.api.auth import require_api_token
+from stock_manager.api.auth import AuthContext, require_auth
 from stock_manager.api.rate_limit import require_ai_quota
 from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
@@ -156,7 +156,7 @@ async def parse(
 
 @router.post("/parse-jobs", response_model=JobAccepted, status_code=202, openapi_extra=_PARSE_REQUEST_BODY)
 async def submit_parse_job(
-    request: Request, actor: ActivityActor, runner: JobRunner, token: Annotated[str | None, Depends(require_api_token)],
+    request: Request, actor: ActivityActor, runner: JobRunner, auth: Annotated[AuthContext, Depends(require_auth)],
     db: Session = Depends(get_session), accept_language: str | None = Header(None),
 ):
     payload, images = await _read_parse_request(request)
@@ -165,7 +165,7 @@ async def submit_parse_job(
         raise ai_client.AIUnavailableError("AI is not configured")
     # JSON mode retains the existing request serializers, including draft candidate fields.
     data = {"payload": payload.model_dump(mode="json"), "language": accept_language}
-    with request.app.state.ai_rate_limiter.accept(token):
+    with request.app.state.ai_rate_limiter.accept(auth.legacy_token):
         job_id = await run_in_threadpool(
             submit_job, db, "intake_parse", data, member=actor.member, operation_id=actor.operation_id,
             upload_root=runner.upload_root, images=images,

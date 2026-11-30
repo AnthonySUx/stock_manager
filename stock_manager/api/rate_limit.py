@@ -11,7 +11,7 @@ from time import monotonic
 
 from fastapi import Depends, Request
 
-from stock_manager.api.auth import require_api_token
+from stock_manager.api.auth import AuthContext, require_auth
 from stock_manager.api.errors import APIError
 
 
@@ -78,5 +78,5 @@ class AIRateLimiter:
             raise
 
 
-def require_ai_quota(request: Request, token: str | None = Depends(require_api_token)) -> None:
-    request.app.state.ai_rate_limiter.check(token)
+def require_ai_quota(request: Request, auth: AuthContext = Depends(require_auth)) -> None:
+    request.app.state.ai_rate_limiter.check(auth.legacy_token)
