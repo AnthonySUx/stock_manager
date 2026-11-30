@@ -84,11 +84,20 @@ struct RecipeEval: Identifiable {
 
 extension AppStore {
 
-    var cookwareConfigured: Bool { !cookware.isEmpty }
+    /// 厨具设置过了才按厨具判断能不能做。连服务器时以服务器的 kitchen_equipment_configured 为准
+    var cookwareConfigured: Bool { isServerMode ? serverEquipmentConfigured : !cookware.isEmpty }
 
     var foodItems: [InventoryItem] { items.filter { entersRecipes($0) && $0.quantity > 0 } }
 
-    func hasTool(_ name: String) -> Bool { cookware.contains { Matcher.sameTool($0.name, name) } }
+    /// 有没有这件厨具。「高压锅或蒸锅」这样的替代组，有其中一件就算有；同一编码的不同叫法（高压锅 / 电压力锅）算同一件
+    func hasTool(_ name: String) -> Bool {
+        EquipmentCatalog.alternatives(name).contains { alt in
+            let code = EquipmentCatalog.code(forName: alt)
+            return cookware.contains { c in
+                Matcher.sameTool(c.name, alt) || (code != nil && EquipmentCatalog.code(forName: c.name) == code)
+            }
+        }
+    }
 
     // MARK: Ingredient matching
 

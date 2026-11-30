@@ -2,6 +2,8 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(AppStore.self) private var store
+    /// 首页「添加家里的厨具」点了 × 就不再出现（只记在这台设备上）
+    @AppStorage("cookwareReminderDismissed") private var cookwareReminderDismissed = false
 
     var body: some View {
         LoadGate(key: "home") {
@@ -12,7 +14,7 @@ struct HomeView: View {
                         HomeHeader().reveal(0)
                         ContinueSection().id("continue")
                         PantryPulse().reveal(1)
-                        if !store.cookwareConfigured { CookwareReminderCard().reveal(2) }
+                        if !store.cookwareConfigured && !cookwareReminderDismissed { CookwareReminderCard { cookwareReminderDismissed = true }.reveal(2) }
                     }
                     // 默认：已经定下来的菜单排在推荐前面。
                     // 例外：正在看的这一餐（默认 = 当前时间对应的那一餐）还一道菜都没有时，先给「今天能做什么」，看完往菜单里加
@@ -181,13 +183,23 @@ private struct PantryPulse: View {
 
 private struct CookwareReminderCard: View {
     @Environment(AppStore.self) private var store
+    let dismiss: () -> Void
     var body: some View {
         Button { store.sheet = .addCookware } label: {
             HStack(spacing: Space.s) {
                 ItemGlyph(symbol: "frying.pan", size: 40, tone: store.palette.accent)
-                Text("添加家里的厨具").font(.headline).foregroundStyle(Tone.ink)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("添加家里的厨具").font(.headline).foregroundStyle(Tone.ink)
+                    Text("设置后，推荐里没有厨具做不了的菜会排到最后").font(.caption).foregroundStyle(Tone.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer(minLength: 0)
                 Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(.tint)
+                Button(action: dismiss) {
+                    Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Tone.inkFaint).frame(width: 28, height: 28)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("不再提醒设置厨具")
             }
             .padding(Space.s)
             .padding(.trailing, Space.xs)

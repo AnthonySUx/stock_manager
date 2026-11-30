@@ -240,7 +240,10 @@ extension AppStore {
         var settingsBody = API.SettingsUpdate()
         if expiringDays != before.expiringDays { settingsBody.expirationReminderDays = String(expiringDays) }
         if timezoneCity != before.timezoneCity, let zone = TimezoneCity.iana[timezoneCity] { settingsBody.defaultTimezone = zone }
-        if cookware.map(\.name) != before.cookware.map(\.name) { settingsBody.kitchenEquipment = mapper.equipmentCodes(cookware) }
+        if cookware.map(\.name) != before.cookware.map(\.name) {
+            settingsBody.kitchenEquipment = mapper.equipmentCodes(cookware)
+            serverEquipmentConfigured = true   // 服务器保存厨具后就算设置过了
+        }
         if settingsBody.expirationReminderDays != nil || settingsBody.defaultTimezone != nil || settingsBody.kitchenEquipment != nil {
             let body = settingsBody
             enqueue("保存设置") { client, _ in _ = try await client.updateSettings(body) }

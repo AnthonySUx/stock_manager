@@ -76,6 +76,7 @@ extension AppStore {
         members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
         menu = []; activities = []; cookHistory = [:]; cookSessions = []
         clearCookState()
+        serverEquipmentConfigured = false
         logout()
     }
 
@@ -149,6 +150,7 @@ extension AppStore {
         expiringDays = Int(settings.expirationReminderDays) ?? expiringDays
         if let zone = settings.defaultTimezone, let city = TimezoneCity.city(for: zone) { timezoneCity = city }
         cookware = mapper.cookware(settings.kitchenEquipment)
+        serverEquipmentConfigured = settings.kitchenEquipmentConfigured
 
         // 存放位置：服务器上是自由文本，把用到的都列出来
         managedLocations = []

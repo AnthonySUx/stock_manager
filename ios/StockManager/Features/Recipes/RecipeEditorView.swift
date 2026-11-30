@@ -160,13 +160,26 @@ struct RecipeEditorView: View {
                 HStack {
                     Text(t.name)
                     Spacer()
-                    Toggle("关键", isOn: $t.isKey).labelsHidden()
-                    Text(t.isKey ? "必需" : "可选").font(.caption).foregroundStyle(Tone.inkSoft).frame(width: 32)
+                    if store.isServerMode {
+                        // 服务器只记必需的特殊厨具；一组里可以有几件互相替代的
+                        let used = Set(EquipmentCatalog.alternatives(t.name).compactMap(EquipmentCatalog.code(forName:)))
+                        let more = EquipmentCatalog.names.filter { n in EquipmentCatalog.code(forName: n).map { !used.contains($0) } ?? false }
+                        if !more.isEmpty && EquipmentCatalog.alternatives(t.name).count < 5 {
+                            Menu {
+                                ForEach(more, id: \.self) { n in Button(n) { t.name += "或\(n)" } }
+                            } label: { Text("或…").font(.footnote.weight(.semibold)) }
+                            .accessibilityLabel("给\(t.name)加一件可以替代的厨具")
+                        }
+                    } else {
+                        Toggle("关键", isOn: $t.isKey).labelsHidden()
+                        Text(t.isKey ? "必需" : "可选").font(.caption).foregroundStyle(Tone.inkSoft).frame(width: 32)
+                    }
                 }
             }
             .onDelete { r.tools.remove(atOffsets: $0) }
-            let candidates = (store.cookware.map(\.name) + Matcher.commonCookware).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-                .filter { c in !r.tools.contains { Matcher.sameTool($0.name, c) } }
+            let pool = store.isServerMode ? EquipmentCatalog.names : (store.cookware.map(\.name) + Matcher.commonCookware)
+            let candidates = pool.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+                .filter { c in !r.tools.contains { t in EquipmentCatalog.alternatives(t.name).contains { Matcher.sameTool($0, c) } } }
             if !candidates.isEmpty {
                 FlowLayout(spacing: 6) {
                     ForEach(candidates.prefix(12), id: \.self) { c in
@@ -183,6 +196,7 @@ struct RecipeEditorView: View {
                 }
                 .padding(.vertical, 4)
             }
+            if !store.isServerMode {
             HStack {
                 TextField("自定义厨具名称", text: $newTool)
                 Button("添加") {
@@ -192,7 +206,10 @@ struct RecipeEditorView: View {
                 }
                 .disabled(newTool.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-        } header: { Text("所需厨具") } 
+            }
+        } header: { Text("所需厨具") } footer: {
+            if store.isServerMode { Text("只列炒锅、汤锅以外的特殊厨具。用「或…」加可以互相替代的，有其中一件就算能做。") }
+        }
     }
 
     private var stepsSection: some View {

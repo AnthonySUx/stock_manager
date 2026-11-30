@@ -92,6 +92,17 @@ enum EquipmentCatalog {
     static func code(forName name: String) -> String? {
         terms.first { $0.names.contains { name.contains($0) } }?.code
     }
+    /// 替代组在 App 里写成一个名字：「高压锅或蒸锅」→ ["高压锅", "蒸锅"]
+    static func alternatives(_ name: String) -> [String] {
+        name.components(separatedBy: "或").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+    /// 一个替代组的编码（去重，保留顺序）；全是基础锅具时为空
+    static func codes(forName name: String) -> [String] {
+        var seen = Set<String>()
+        return alternatives(name).compactMap(code(forName:)).filter { seen.insert($0).inserted }
+    }
+    /// 编辑菜谱时能选的厨具：每个编码一个名字
+    static var names: [String] { terms.map { $0.names[0] } }
 }
 
 // MARK: - 时区：设置页的城市 ↔ IANA 时区名（后端 settings.default_timezone）
@@ -390,7 +401,7 @@ extension RemoteMapper {
             },
             steps: r.steps.enumerated().map { API.Step(stepNumber: $0.offset + 1, instruction: $0.element.text) },
             // 只有后端认识的厨具才能写进去；炒锅等基础锅具会被丢掉
-            equipment: r.tools.filter(\.isKey).compactMap { EquipmentCatalog.code(forName: $0.name) }.map { [$0] }
+            equipment: r.tools.filter(\.isKey).map { EquipmentCatalog.codes(forName: $0.name) }.filter { !$0.isEmpty }
         )
     }
 

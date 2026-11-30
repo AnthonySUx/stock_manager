@@ -67,7 +67,7 @@ struct AddCookwareSheet: View {
             Form {
                 Section {
                     FlowLayout(spacing: 8) {
-                        ForEach(Matcher.commonCookware, id: \.self) { c in
+                        ForEach(choices, id: \.self) { c in
                             if store.hasTool(c) {
                                 HStack(spacing: 3) { Image(systemName: "checkmark"); Text(c) }
                                     .font(.subheadline).padding(.horizontal, 12).padding(.vertical, 7)
@@ -83,9 +83,14 @@ struct AddCookwareSheet: View {
                         }
                     }
                     .padding(.vertical, 4)
-                } header: { Text("常见厨具（可多选）") }
-                Section("自定义") {
-                    LabeledContent("名称") { TextField("比如：章鱼小丸子锅", text: $custom).multilineTextAlignment(.trailing) }
+                } header: { Text(store.isServerMode ? "特殊厨具（可多选）" : "常见厨具（可多选）") } footer: {
+                    if store.isServerMode { Text("炒锅、汤锅、平底锅这类基础锅具默认家家都有，不用添加。") }
+                }
+                // 连服务器时只能选服务器认识的特殊厨具：自定义的名字存不上
+                if !store.isServerMode {
+                    Section("自定义") {
+                        LabeledContent("名称") { TextField("比如：章鱼小丸子锅", text: $custom).multilineTextAlignment(.trailing) }
+                    }
                 }
                 Section {
                     LabeledContent("数量") { TextField("可选", text: $quantity).keyboardType(.numberPad).multilineTextAlignment(.trailing) }
@@ -120,6 +125,7 @@ struct AddCookwareSheet: View {
     }
 
     private var count: Int { picked.count + (custom.trimmingCharacters(in: .whitespaces).isEmpty ? 0 : 1) }
+    private var choices: [String] { store.isServerMode ? EquipmentCatalog.names : Matcher.commonCookware }
 }
 
 struct EditCookwareSheet: View {

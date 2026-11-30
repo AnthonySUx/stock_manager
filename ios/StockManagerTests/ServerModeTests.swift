@@ -165,7 +165,7 @@ final class ServerModeTests: XCTestCase {
     }
 }
 
-private extension URLRequest {
+extension URLRequest {
     /// URLProtocol 里 httpBody 会被换成流，读回来
     var bodyStreamData: Data? {
         guard let stream = httpBodyStream else { return nil }
