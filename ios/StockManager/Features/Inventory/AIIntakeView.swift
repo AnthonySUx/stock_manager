@@ -10,6 +10,10 @@ struct AICandidate: Identifiable {
     var expiryDays: Int?
     var needsReview: String?
     var merge = true
+    // 连服务器时：后端草稿里的 id、匹配到的待买项（确认时一起勾掉）
+    var temporaryID: String?
+    var matchedRestockID: Int?
+    var restockAction: String?
 }
 
 struct AIIntakeView: View {
@@ -32,6 +36,7 @@ struct AIIntakeView: View {
     @State private var recording = false
     @State private var showCapture = false
     @State private var confirmLeave = false
+    @State private var confirming = false
 
     /// 状态都在 store.intake 里：关掉弹窗、切页、退后台都不丢，也不取消识别
     private var session: IntakeSession { store.intake }
@@ -40,7 +45,7 @@ struct AIIntakeView: View {
         @Bindable var session = store.intake
         NavigationStack {
             Group {
-                if !store.aiReady {
+                if !store.aiReady || (store.isServerMode && !store.serverAIText) {
                     ScrollView { AIOffCard().padding(16) }.background(Tone.paper)
                 } else {
                     switch session.phase {
@@ -64,7 +69,7 @@ struct AIIntakeView: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("入库 \(session.candidates.filter(\.include).count) 项", action: confirm)
                             .fontWeight(.semibold)
-                            .disabled(session.candidates.filter(\.include).isEmpty)
+                            .disabled(session.candidates.filter(\.include).isEmpty || confirming)
                     }
                 }
             }
@@ -106,9 +111,12 @@ struct AIIntakeView: View {
                         .background(Tone.expired.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.inner, style: .continuous))
                 }
                 Picker("方式", selection: $session.mode) {
-                    ForEach(Mode.allCases) { m in Label(m.rawValue, systemImage: m.symbol).tag(m) }
+                    ForEach(modes) { m in Label(m.rawValue, systemImage: m.symbol).tag(m) }
                 }
                 .pickerStyle(.segmented)
+                if store.isServerMode && modes.count < Mode.allCases.count {
+                    Text(serverMissingNote).font(.caption).foregroundStyle(Tone.inkFaint)
+                }
 
                 Card {
                     switch session.mode {
@@ -123,13 +131,32 @@ struct AIIntakeView: View {
                     Label(session.state.isFailed ? "再试一次" : "开始识别", systemImage: "sparkles")
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(!session.hasInput)
+                .disabled(!session.hasInput || !modes.contains(session.mode) || session.recorder.isRecording || session.transcribing)
 
             }
             .padding(16)
             .readableWidth(640)
         }
         .background(Tone.paper)
+    }
+
+    /// 连服务器时只给服务器开了的方式：看图要 vision，语音要 asr
+    private var modes: [Mode] {
+        guard store.isServerMode else { return Mode.allCases }
+        return Mode.allCases.filter { m in
+            switch m {
+            case .text: return true
+            case .voice: return store.serverAISpeech
+            case .receipt, .photo: return store.serverAIVision
+            }
+        }
+    }
+
+    private var serverMissingNote: String {
+        var missing: [String] = []
+        if !store.serverAISpeech { missing.append("语音") }
+        if !store.serverAIVision { missing.append("拍照识别") }
+        return "服务器还没开\(missing.joined(separator: "和"))，现在只能用\(modes.map(\.rawValue).joined(separator: "、"))。"
     }
 
     private var textInput: some View {
@@ -145,7 +172,51 @@ struct AIIntakeView: View {
         }
     }
 
-    private var voiceInput: some View {
+    @ViewBuilder private var voiceInput: some View {
+        if store.isServerMode { serverVoiceInput } else { demoVoiceInput }
+    }
+
+    /// 真录音：录完上传转文字，转好的话显示出来
+    private var serverVoiceInput: some View {
+        let rec = session.recorder
+        return VStack(spacing: 14) {
+            Text(rec.isRecording ? "正在听…还剩 \(rec.remainingSeconds) 秒" : session.transcribing ? "正在转成文字…" : (session.transcript.isEmpty ? "点一下，说出买了什么" : "听到的话"))
+                .font(.headline)
+            if !session.transcript.isEmpty {
+                Text("“\(session.transcript)”").font(.body).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
+            }
+            if let e = session.voiceError {
+                Label(e, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Tone.expired)
+            }
+            HStack(spacing: 4) {
+                ForEach(0..<18, id: \.self) { i in
+                    Capsule().fill(.tint.opacity(rec.isRecording ? 0.8 : 0.25))
+                        .frame(width: 4, height: rec.isRecording ? max(8, CGFloat(rec.level) * CGFloat([22, 34, 28, 36, 18, 30][i % 6])) : 8)
+                }
+            }
+            .frame(height: 36)
+            .animation(.easeOut(duration: 0.1), value: rec.level)
+            if session.transcribing {
+                ProgressView()
+            } else {
+                Button {
+                    if rec.isRecording { store.stopIntakeVoice() }
+                    else if let client = store.server { store.recordIntakeVoice(client) }
+                } label: {
+                    Image(systemName: rec.isRecording ? "stop.fill" : "mic.fill")
+                        .font(.title)
+                        .foregroundStyle(.white)
+                        .frame(width: 72, height: 72)
+                        .background(rec.isRecording ? AnyShapeStyle(Tone.expired) : AnyShapeStyle(.tint), in: Circle())
+                }
+                .accessibilityLabel(rec.isRecording ? "停止录音" : "开始录音")
+            }
+            Text("最长 2 分钟。录音只用来转文字。").font(.caption).foregroundStyle(Tone.inkFaint)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var demoVoiceInput: some View {
         VStack(spacing: 14) {
             Text(recording ? "正在听…" : (session.transcript.isEmpty ? "按住说出买了什么" : "识别到的话")).font(.headline)
             if !session.transcript.isEmpty {
@@ -209,7 +280,7 @@ struct AIIntakeView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("已选 \(session.photos.count) 张照片，点开修改")
             }
-            if session.photos.isEmpty {
+            if session.photos.isEmpty && !store.isServerMode {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("没有现成照片？用示例试试：").font(.footnote).foregroundStyle(Tone.inkSoft)
                     FlowLayout(spacing: 6) {
@@ -272,6 +343,11 @@ struct AIIntakeView: View {
                     CandidateEditor(candidate: $c)
                 }
             }
+            if store.isServerMode && !session.draft.unparsed.isEmpty {
+                Section("没看懂的部分") {
+                    ForEach(session.draft.unparsed, id: \.self) { Text($0).font(.subheadline).foregroundStyle(Tone.inkSoft) }
+                }
+            }
             Section {
                 Button("这批都不要了", role: .destructive) { store.discardIntake(); dismiss() }
             } footer: {
@@ -294,6 +370,15 @@ struct AIIntakeView: View {
             }
         }
         guard !bad else { UINotificationFeedbackGenerator().notificationOccurred(.error); return }
+        if let client = store.server {
+            guard !confirming else { return }
+            confirming = true
+            Task {
+                defer { confirming = false }
+                if await store.confirmServerIntake(chosen, client: client) { store.discardIntake(); dismiss() }
+            }
+            return
+        }
         let ok = store.commit("AI 入库", toast: "已入库 \(chosen.count) 项") {
             for c in chosen {
                 let qty = parseNumber(c.qty) ?? 1
@@ -316,6 +401,19 @@ extension AITaskState {
 private struct CandidateEditor: View {
     @Environment(AppStore.self) private var store
     @Binding var candidate: AICandidate
+
+    /// 固定几档；AI 读到印刷日期时可能是别的天数，也放进去
+    private var expiryChoices: [Int] {
+        var all = [2, 3, 7, 14, 30, 90, 180, 365]
+        if let d = candidate.expiryDays, !all.contains(d) { all.append(d); all.sort() }
+        return all
+    }
+    private func expiryLabel(_ d: Int) -> String {
+        if d < 0 { return "已过期 \(-d) 天" }
+        if d == 0 { return "今天" }
+        if d >= 30 && d % 30 == 0 || [90, 180, 365].contains(d) { return "约\(d / 30)个月后" }
+        return "\(d)天后"
+    }
 
     var body: some View {
         Toggle(isOn: $candidate.include) {
@@ -344,9 +442,14 @@ private struct CandidateEditor: View {
             }
             Picker("过期", selection: $candidate.expiryDays) {
                 Text("不填").tag(Int?.none)
-                ForEach([2, 3, 7, 14, 30, 90, 180, 365], id: \.self) { d in Text(d >= 30 ? "约\(d / 30)个月后" : "\(d)天后").tag(Optional(d)) }
+                ForEach(expiryChoices, id: \.self) { d in Text(expiryLabel(d)).tag(Optional(d)) }
             }
-            if let existing = store.existingItem(named: candidate.name, unit: candidate.unit) {
+            if let rid = candidate.matchedRestockID, candidate.restockAction != nil,
+               let item = store.shopping.first(where: { $0.id == RemoteID.uuid(.restock, rid) }) {
+                Label("会顺手勾掉购物清单里的「\(item.name)」", systemImage: "checklist.checked")
+                    .font(.footnote).foregroundStyle(Tone.inkSoft)
+            }
+            if candidate.matchedRestockID == nil, let existing = store.existingItem(named: candidate.name, unit: candidate.unit) {
                 Toggle(isOn: $candidate.merge) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("合并到已有库存")
@@ -417,6 +520,21 @@ enum AIParser {
 struct AIOffCard: View {
     @Environment(AppStore.self) private var store
     var body: some View {
+        if store.isServerMode && store.aiReady { serverOff } else { appOff }
+    }
+
+    /// 连着服务器、App 里也开了，但服务器没配 AI
+    private var serverOff: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Label("家里的服务器还没开 AI", systemImage: "sparkles").font(.title(.title3)).foregroundStyle(Tone.ink)
+                Text("AI 入库和 AI 探索由服务器调用 AI 服务。请管理服务器的人配置好 AI 密钥，然后在「设置 → 家里的服务器」里点刷新。")
+                    .font(.subheadline).foregroundStyle(Tone.inkSoft)
+            }
+        }
+    }
+
+    private var appOff: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 Label("AI 助手还没开启", systemImage: "sparkles").font(.title(.title3)).foregroundStyle(Tone.ink)

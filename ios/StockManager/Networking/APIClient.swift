@@ -51,6 +51,19 @@ enum APIErrorText {
         case "member_name_taken": return "已经有同名的成员了"
         case "pin_incorrect": return "现在的密码不对"
         case "category_delete_conflict": return "这个分类删不了：系统自带的分类、下面还有小类、或者还有库存 / 购物项在用它"
+        case "ai_vision_unavailable": return "服务器还没开看图识别，先用文字或语音"
+        case "asr_unavailable": return "服务器还没开语音转文字，先用文字"
+        case "asr_upstream_error": return "语音转文字暂时出错，稍后再试"
+        case "rate_limited": return "AI 用得太频繁，稍等一会儿"
+        case "intake_text_empty": return "先写点买了什么"
+        case "intake_text_too_long": return "写得太长了，分几次识别"
+        case "intake_images_too_many": return "照片太多了，一次最多 8 张"
+        case "intake_images_missing", "intake_multipart_invalid": return "照片没传上去，再试一次"
+        case "intake_draft_too_large": return "这一批太多了，一次最多 100 项"
+        case "intake_item_invalid": return "有一项没填全（名称、分类、数量、单位、位置都要有）"
+        case "audio_too_long": return "录音太长了，最多 2 分钟"
+        case "audio_too_large", "audio_upload_invalid": return "录音没传上去，再录一次"
+        case "item_owner_conflict": return "归属人对不上，请重新选一次"
         default: return fallback.isEmpty ? "请求失败（\(status)）" : fallback
         }
     }
@@ -209,7 +222,7 @@ struct APIClient: Sendable {
         }
     }
 
-    private func perform(_ request: URLRequest) async throws -> (Data, URLResponse) {
+    func perform(_ request: URLRequest) async throws -> (Data, URLResponse) {
         do { return try await session.data(for: request) }
         // 下拉刷新等场景里请求被取消：当作取消，不当作「加载失败」（同 #139）
         catch let e as URLError where e.code == .cancelled { throw CancellationError() }
@@ -218,7 +231,7 @@ struct APIClient: Sendable {
         }
     }
 
-    private func check(_ response: URLResponse, data: Data, method: String, path: String) throws {
+    func check(_ response: URLResponse, data: Data, method: String, path: String) throws {
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
         if http.statusCode == 401 { throw APIError.unauthorized }
         guard 200..<300 ~= http.statusCode else {
@@ -229,7 +242,7 @@ struct APIClient: Sendable {
         }
     }
 
-    private func makeRequest(_ path: String, method: String, query: [URLQueryItem], authenticated: Bool,
+    func makeRequest(_ path: String, method: String, query: [URLQueryItem], authenticated: Bool,
                              body: Data?, accept: String, timeout: TimeInterval) throws -> URLRequest {
         // 照片地址是 "/api/photos/1/image?size=thumb" 这种绝对路径：拼在主机上，不拼在 /api 后面
         let url: URL?

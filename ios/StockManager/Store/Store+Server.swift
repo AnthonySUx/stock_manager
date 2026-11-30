@@ -64,6 +64,7 @@ extension AppStore {
         ServerConnection.clearSaved()
         UserDefaults.standard.removeObject(forKey: Self.memberKey)
         server = nil
+        serverAI = nil
         DishPhotos.bundledPhotosEnabled = true
         lastSync = nil
         recipeDetailsLoaded = []
@@ -108,6 +109,8 @@ extension AppStore {
         async let settingsReq = client.settings()
         let (apiMembers, tree, apiItems, restock, summaries, settings) =
             try await (membersReq, treeReq, itemsReq, restockReq, recipesReq, settingsReq)
+        // AI 开关不影响能不能用，取不到就当没开
+        serverAI = (try? await client.capabilities())?.ai
 
         let active = apiMembers.filter { !$0.archived }.sorted { $0.position < $1.position }
         let newMembers = active.map(RemoteMapper.member)

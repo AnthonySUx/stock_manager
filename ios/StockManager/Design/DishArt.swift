@@ -167,17 +167,12 @@ struct DishArtwork: View {
     }
 }
 
-/// 文字封面：色块 + 一个大圆 + 一条细线 + 一个字标。菜名写在封面旁边，封面里不重复。
+/// 文字封面：色块 + 一个大圆 + 一条细线 + 菜的全名。
+/// 左上角留空：卡片会在那里叠「现在就能做」之类的标签，分类写在菜名下面。
 struct TypeCover: View {
     let name: String
     let category: String
     let tone: CoverTone
-
-    /// 字标：跳过人名前缀（“周屿的燕麦早餐碗”取“燕”，“妈妈的酸菜鱼”取“酸”）
-    private var glyph: String {
-        let core = name.components(separatedBy: "的").last.flatMap { $0.isEmpty ? nil : $0 } ?? name
-        return String(core.prefix(1))
-    }
 
     var body: some View {
         GeometryReader { geo in
@@ -197,26 +192,33 @@ struct TypeCover: View {
                         .offset(x: w - h * 0.62 + h * 0.18, y: h * 0.58)
                 }
                 if compact {
-                    Text(glyph)
-                        .font(.system(size: h * 0.52, weight: .heavy))
+                    // 缩略图：全名居中，放不下就缩小、最多三行
+                    Text(name)
+                        .font(.system(size: h * 0.30, weight: .heavy))
                         .foregroundStyle(tone.ink)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.3)
+                        .padding(w * 0.08)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                 } else {
-                    // 菜名已经写在封面旁边，这里只放一个字做“字标”，不重复整句
                     VStack(alignment: .leading, spacing: 0) {
+                        Spacer(minLength: 0)
+                        Rectangle().fill(tone.ink.opacity(0.5)).frame(width: w * 0.1, height: 1.5)
+                            .padding(.bottom, h * 0.04)
+                        Text(name)
+                            .font(.system(size: h * 0.22, weight: .heavy))
+                            .foregroundStyle(tone.ink)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.4)
+                            .padding(.leading, -h * 0.005)
                         if !category.isEmpty {
                             Text(category)
                                 .font(.system(size: max(10, w * 0.042), weight: .semibold))
                                 .tracking(2)
                                 .foregroundStyle(tone.ink.opacity(0.7))
+                                .padding(.top, h * 0.03)
                         }
-                        Spacer(minLength: 0)
-                        Rectangle().fill(tone.ink.opacity(0.5)).frame(width: w * 0.1, height: 1.5)
-                            .padding(.bottom, h * 0.04)
-                        Text(glyph)
-                            .font(.system(size: h * 0.42, weight: .heavy))
-                            .foregroundStyle(tone.ink)
-                            .padding(.leading, -h * 0.01)
                     }
                     .padding(w * 0.07)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

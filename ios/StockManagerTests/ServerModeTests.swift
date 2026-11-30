@@ -70,6 +70,8 @@ final class ServerModeTests: XCTestCase {
              "ingredients": [{"ingredient_name": "鸡蛋", "quantity": "3", "unit": "个", "is_optional": false, "is_seasoning": false, "sort_order": 0}],
              "steps": [{"step_number": 1, "instruction": "打蛋"}], "equipment": [], "missing_equipment": [], "created_at": null}
             """#)
+        case "/api/capabilities":
+            return (200, #"{"ai": {"text": true, "vision": true, "asr": false}}"#)
         case "/api/members/1/verify-pin":
             let body = String(data: req.bodyStreamData ?? req.httpBody ?? Data(), encoding: .utf8) ?? ""
             if body.contains("1234") { return (204, "") }
@@ -97,6 +99,9 @@ final class ServerModeTests: XCTestCase {
         XCTAssertEqual(store.cookware.map(\.name), ["烤箱"])
         XCTAssertEqual(store.categories.first?.subs.map(\.name), ["蔬菜", "未细分"])
         XCTAssertNotNil(store.lastSync)
+        XCTAssertTrue(store.serverAIText)
+        XCTAssertTrue(store.serverAIVision)
+        XCTAssertFalse(store.serverAISpeech)
 
         await store.loadRecipeDetail(store.recipes[0].id)
         XCTAssertEqual(store.recipes[0].ingredients.map(\.name), ["鸡蛋"])
