@@ -35,6 +35,9 @@ jobs:
       - name: Check Python compilation
         run: python3 -m compileall -q stock_manager scripts
 
+      - name: Build API Docker image
+        run: docker build --tag stock-manager-api:ci .
+
   ios:
     # The Expo frontend was replaced by the native app in ios/ (42714d3).
     name: iOS
