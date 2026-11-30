@@ -156,6 +156,32 @@ final class ServerModeTests: XCTestCase {
         XCTAssertEqual(store.phase, .auth)
     }
 
+    /// 先看演示家庭、退出、再连服务器：演示的今日菜单不能留下来（菜谱找不到，首页菜单卡是空的）
+    func testConnectAfterDemoDropsTheDemoMenu() async throws {
+        StubProtocol.handler = ServerModeTests.household
+        let store = AppStore()
+        store.loginDemo()
+        XCTAssertFalse(store.menu.isEmpty, "demo household comes with a menu")
+        store.logout()
+        try await store.connectServer(Self.client())
+        XCTAssertTrue(store.menu.isEmpty)
+        XCTAssertTrue(store.activities.isEmpty)
+        XCTAssertTrue(store.cookHistory.isEmpty)
+    }
+
+    /// 刷新时服务器上已经没有的菜谱，从本机菜单里拿掉
+    func testRefreshDropsMenuEntriesForMissingRecipes() async throws {
+        StubProtocol.handler = ServerModeTests.household
+        let store = AppStore()
+        try await store.connectServer(Self.client())
+        let me = store.members[0].id
+        let kept = MenuEntry(recipeID: store.recipes[0].id, meal: .lunch, proposedBy: me, proposedAt: .now, origin: .library)
+        let gone = MenuEntry(recipeID: UUID(), meal: .dinner, proposedBy: me, proposedAt: .now, origin: .library)
+        store.menu = [kept, gone]
+        await store.refreshFromServer()
+        XCTAssertEqual(store.menu.map(\.id), [kept.id])
+    }
+
     func testCancelledRequestsAreCancellationNotErrors() async {
         StubProtocol.handler = nil
         StubProtocol.failure = URLError(.cancelled)
