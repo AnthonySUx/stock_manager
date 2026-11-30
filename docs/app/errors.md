@@ -217,3 +217,13 @@ Accepted verification-code requests return HTTP 202 with an empty body.
 | --- | --- | --- |
 | `email_code_invalid` | 422 | The verification code is missing, wrong, used, or expired. |
 | `email_code_locked` | 429 | Too many send or verification attempts. Wait for `params.retry_after` seconds. |
+
+## Spaces and membership
+
+| Code | HTTP | Meaning |
+| --- | --- | --- |
+| `space_not_found` | 404 | The space is unavailable to the current account, or the requested member is absent from it. |
+| `invite_invalid` | 422 | The invitation is unknown, expired, or already used. |
+| `already_member` | 409 | The account is already a member of the space. |
+| `personal_space_locked` | 409 | The action requires a shared space. |
+| `removal_not_allowed` | 403 | The caller lacks the removal right or selected their own member profile. |

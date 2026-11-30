@@ -50,6 +50,34 @@ class Account(Base):
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
 
 
+class Space(Base):
+    __tablename__ = "spaces"
+    __table_args__ = (
+        CheckConstraint("kind IN ('personal', 'shared')", name="ck_spaces_kind"),
+        CheckConstraint("legacy IS NULL OR legacy = 1", name="ck_spaces_legacy"),
+        {"sqlite_autoincrement": True},
+    )
+
+    id = Column(Integer, primary_key=True)
+    kind = Column(String(8), nullable=False)
+    name = Column(String(100), nullable=False)
+    legacy = Column(Boolean, unique=True)
+    created_by_account_id = Column(Integer, ForeignKey("accounts.id", ondelete="SET NULL"), index=True)
+    remover_account_id = Column(Integer, ForeignKey("accounts.id", ondelete="SET NULL"))
+    created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
+    updated_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now(), onupdate=utcnow)
+
+
+class SpaceInvite(Base):
+    __tablename__ = "space_invites"
+
+    id = Column(Integer, primary_key=True)
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False, index=True)
+    code_hash = Column(String(64), unique=True, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime)
+
+
 class AccountSession(Base):
     __tablename__ = "account_sessions"
     __table_args__ = {"sqlite_autoincrement": True}
@@ -146,9 +174,16 @@ class ReceiptAliasName(Base):
 
 class HouseholdMember(Base):
     __tablename__ = "household_members"
+    __table_args__ = (
+        UniqueConstraint("space_id", "account_id", name="uq_household_members_space_account"),
+        Index("ix_household_members_account_id", "account_id"),
+    )
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    name = Column(String(30), nullable=False)
+    space_id = Column(Integer, ForeignKey("spaces.id", name="fk_members_space", ondelete="CASCADE"), nullable=False)
+    account_id = Column(Integer, ForeignKey("accounts.id", name="fk_members_account", ondelete="SET NULL"))
+    joined_at = Column(DateTime)
+    name = Column(String(100), nullable=False)
     color = Column(String(7), nullable=False)
     position = Column(Integer, nullable=False)
     pin_hash = Column(String(128), nullable=True)

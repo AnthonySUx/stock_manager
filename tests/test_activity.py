@@ -281,6 +281,35 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     account_write("PATCH", "/api/account", primary, {"ui_locale": "en"})
     account_write("POST", "/api/account/password", primary, {**keys, "current_auth_key": keys["auth_key"]})
     account_write("POST", "/api/account/sessions/revoke-others", primary, {"auth_key": keys["auth_key"]})
+    def space_write(method, template, action, authorization, *, body=None, **ids):
+        last = _last_id(db)
+        response = client.request(method, template.format(**ids), headers=authorization, json=body)
+        assert 200 <= response.status_code < 300, (method, template, response.text)
+        row, = _rows(db, after_id=last)
+        assert row.source == "app" and row.entity_type == "space" and row.action == f"space.{action}"
+        if action != "leave":
+            assert row.member_id is not None
+        checked.add((method, template))
+        return response.json() if response.content else None
+
+    guest = account_write("POST", "/api/auth/register", headers, {
+        **keys, "email": "guest-audit@example.test", "display_name": "Guest", "device_name": "Test device",
+    })
+    guest_auth = bearer(guest["token"])
+    room = space_write("POST", "/api/spaces", "create", primary, body={"name": "Audit shared space"})
+    room_id = room["id"]
+    space_write("PATCH", "/api/spaces/{space_id}", "rename", primary, space_id=room_id, body={"name": "Updated"})
+    invitation = space_write("POST", "/api/spaces/{space_id}/invites", "invite_create", primary, space_id=room_id)
+    assert invitation["code"] not in json.dumps(_rows(db)[-1].changes)
+    space_write("POST", "/api/spaces/join", "join", guest_auth, body=invitation)
+    space_write("POST", "/api/spaces/{space_id}/leave", "leave", guest_auth, space_id=room_id)
+    invitation = space_write("POST", "/api/spaces/{space_id}/invites", "invite_create", primary, space_id=room_id)
+    space_write("POST", "/api/spaces/join", "join", guest_auth, body=invitation)
+    guest_member_id = _rows(db)[-1].member_id
+    space_write("DELETE", "/api/spaces/{space_id}/members/{member_id}", "remove", primary,
+                space_id=room_id, member_id=guest_member_id, body={"auth_key": keys["auth_key"]})
+    space_write("POST", "/api/spaces/{space_id}/leave", "leave", primary, space_id=room_id)
+
     messages = []
     monkeypatch.setattr(EmailDelivery, "send", lambda self, message: messages.append(message))
     monkeypatch.setattr(client.app.state, "email_delivery", EmailDelivery("log"))

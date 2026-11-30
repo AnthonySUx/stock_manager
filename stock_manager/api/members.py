@@ -9,6 +9,7 @@ from secrets import token_bytes
 from threading import Lock
 from time import monotonic
 from typing import Annotated
+from unicodedata import normalize
 
 from fastapi import Depends, Header
 from sqlalchemy import select
@@ -17,17 +18,34 @@ from sqlalchemy.orm import Session
 from stock_manager.api.activity import Actor, new_operation_id
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import HouseholdMember
+from stock_manager.api.models import HouseholdMember, Space
 
 _PIN_ITERATIONS = 200_000
 _PIN_WINDOW_SECONDS = 300
 _PIN_ATTEMPTS = 5
 
 
+def legacy_space_id():
+    return select(Space.id).where(Space.legacy.is_(True))
+
+
+def legacy_members():
+    return select(HouseholdMember).where(HouseholdMember.space_id == legacy_space_id().scalar_subquery())
+
+
+def check_member_name(members, name: str, member_id: int | None = None) -> None:
+    key = normalize("NFKC", name).casefold()
+    if any(
+        member.id != member_id and not member.archived and normalize("NFKC", member.name).casefold() == key
+        for member in members
+    ):
+        raise APIError(422, "member_name_taken", "Member name is already in use")
+
+
 def get_active_member(db: Session, member_id: int, *, for_update: bool = False) -> HouseholdMember:
     member = None
     if 0 < member_id <= 2**63 - 1:
-        statement = select(HouseholdMember).where(
+        statement = legacy_members().where(
             HouseholdMember.id == member_id, HouseholdMember.archived_at.is_(None),
         )
         if for_update:

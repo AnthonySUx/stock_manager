@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from stock_manager.api import account_email as codes
 from stock_manager.api import account_services as service
+from stock_manager.api import space_services
 from stock_manager.api.auth import AuthContext, auth_secret, client_iterations, require_auth
 from stock_manager.api.auth_kdf import SALT_BYTES, encode_base64url
 from stock_manager.api.db import get_session
@@ -146,6 +147,7 @@ def register(body: RegisterInput, request: Request, db: DB):
     service.set_credential(account, body.salt, body.auth_key)
     db.add(account)
     service.flush_unique_email(db)
+    space_services.create_space(db, account, account.display_name, kind="personal")
     token = service.new_session(db, account, body.device_name)
     service.record_account(db, account, "register")
     db.commit()
@@ -214,6 +216,7 @@ def revoke_others(body: AuthKeyInput, auth: CurrentAuth, request: Request, db: D
 def delete_account(body: AuthKeyInput, auth: CurrentAuth, request: Request, db: DB):
     account, _ = service.lock_current_account(db, auth)
     service.confirm_key(account, body.auth_key, request.app.state.account_limits)
+    space_services.remove_account_spaces(db, account)
     service.revoke_sessions(db, account.id)
     db.execute(delete(EmailCode).where(EmailCode.account_id == account.id))
     service.record_account(db, account, "delete")

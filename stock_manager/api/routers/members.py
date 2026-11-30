@@ -3,17 +3,17 @@
 from datetime import datetime
 from threading import Lock
 from typing import Annotated, Literal
-from unicodedata import normalize
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, StringConstraints, field_validator, model_validator
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
-from stock_manager.api.members import ActivityActor, get_active_member, hash_pin
+from stock_manager.api.members import (
+    ActivityActor, check_member_name, get_active_member, hash_pin, legacy_members, legacy_space_id,
+)
 from stock_manager.api.models import HouseholdMember, utcnow
 
 router = APIRouter()
@@ -80,22 +80,9 @@ class PinVerify(BaseModel):
     pin: Pin
 
 
-def _name_key(name: str) -> str:
-    return normalize("NFKC", name).casefold()
-
-
-def _check_name(members: list[HouseholdMember], name: str, member_id: int | None = None) -> None:
-    key = _name_key(name)
-    if any(
-        member.id != member_id and not member.archived and _name_key(member.name) == key
-        for member in members
-    ):
-        raise APIError(422, "member_name_taken", "Member name is already in use")
-
-
 @router.get("", response_model=list[MemberResponse])
 def list_members(db: DBSession, include_archived: bool = False):
-    statement = select(HouseholdMember).order_by(HouseholdMember.position, HouseholdMember.id)
+    statement = legacy_members().order_by(HouseholdMember.position, HouseholdMember.id)
     if not include_archived:
         statement = statement.where(HouseholdMember.archived_at.is_(None))
     return db.scalars(statement).all()
@@ -105,10 +92,12 @@ def list_members(db: DBSession, include_archived: bool = False):
 @activity.audited()
 def create_member(actor: ActivityActor, data: MemberCreate, db: DBSession):
     with _profile_lock:
-        members = list(db.scalars(select(HouseholdMember).with_for_update()))
-        _check_name(members, data.name)
+        members = list(db.scalars(legacy_members().with_for_update()))
+        check_member_name(members, data.name)
         position = max((member.position for member in members), default=-1) + 1
-        member = HouseholdMember(name=data.name, color=data.color.upper(), position=position)
+        member = HouseholdMember(
+            space_id=db.scalar(legacy_space_id()), name=data.name, color=data.color.upper(), position=position,
+        )
         db.add(member)
         db.commit()
         db.refresh(member)
@@ -121,8 +110,8 @@ def update_member(actor: ActivityActor, member_id: int, data: MemberUpdate, db: 
     with _profile_lock:
         changes = data.model_dump(exclude_unset=True)
         if "name" in changes:
-            members = list(db.scalars(select(HouseholdMember).with_for_update()))
-            _check_name(members, changes["name"], member_id)
+            members = list(db.scalars(legacy_members().with_for_update()))
+            check_member_name(members, changes["name"], member_id)
         member = get_active_member(db, member_id, for_update=True)
         if "color" in changes:
             changes["color"] = changes["color"].upper()
@@ -138,7 +127,7 @@ def update_member(actor: ActivityActor, member_id: int, data: MemberUpdate, db: 
 def archive_member(actor: ActivityActor, member_id: int, db: DBSession):
     with _profile_lock:
         member = db.scalar(
-            select(HouseholdMember).where(HouseholdMember.id == member_id).with_for_update(),
+            legacy_members().where(HouseholdMember.id == member_id).with_for_update(),
         ) if 0 < member_id <= 2**63 - 1 else None
         if member is None:
             raise APIError(422, "member_invalid", "Member is unknown")

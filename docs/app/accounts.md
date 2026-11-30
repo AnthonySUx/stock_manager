@@ -112,3 +112,29 @@ the address in `EMAIL_FROM`.
   Publish a TXT record at `_dmarc.<from-domain>`. Review delivery reports and
   verify that SPF or DKIM passes with a domain aligned to `EMAIL_FROM` before
   applying a quarantine or reject policy.
+
+## Spaces and membership
+
+Every account starts with a personal space and a member profile matching its
+display name. List your spaces with `GET /api/spaces`. Each result includes its
+kind, active member count, and whether you hold the right to remove members.
+Use your session token for these endpoints.
+
+- Create a shared space with `POST /api/spaces` and a `name`. Its creator
+  becomes the first member and holds the removal right. Members can rename the
+  space with `PATCH /api/spaces/{space_id}`.
+- Any shared-space member can create an invitation with
+  `POST /api/spaces/{space_id}/invites`. Copy the eight-character `code` to
+  share it. The recipient uses `POST /api/spaces/join` with that code. An
+  invitation expires after seven days or after one successful join.
+- Leave a shared space with `POST /api/spaces/{space_id}/leave`. The removal
+  right passes to the remaining member with the earliest join time, with
+  member ID breaking ties. A space is deleted when its last member leaves.
+- The removal-right holder can remove another member with
+  `DELETE /api/spaces/{space_id}/members/{member_id}` and their current
+  `auth_key`. The removed member's profile remains archived for history.
+- Account deletion applies the same leaving rules to each shared space and
+  deletes the personal space.
+
+Personal spaces prohibit invitations and leaving. The legacy business API
+continues using its existing household members during this rollout.

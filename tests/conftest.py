@@ -29,7 +29,7 @@ os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 from stock_manager.api.db import get_session  # noqa: E402
 from stock_manager.api.main import app, create_app  # noqa: E402
-from stock_manager.api.models import Base  # noqa: E402
+from stock_manager.api.models import Base, Space  # noqa: E402
 from stock_manager.api.schema_version import stamp_head  # noqa: E402
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or "sqlite://"
@@ -66,6 +66,8 @@ def db_session():
         # revision; the tables above match it (checked in test_migrations.py).
         stamp_head(connection)
     session = TestingSessionLocal()
+    session.add(Space(kind="shared", name="我家", legacy=True))
+    session.commit()
     from stock_manager.api.category_services import seed_default_categories
     seed_default_categories(session)
     try:
