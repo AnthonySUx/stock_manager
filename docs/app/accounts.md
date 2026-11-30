@@ -28,7 +28,10 @@ and `X-Member-Id` and are fixed to the legacy space. `GET /api/health` is public
 
 Registration accepts `email`, `display_name`, `salt`, `auth_key`, and
 `device_name`. Login accepts `email`, `auth_key`, and `device_name`.
-Both return a new bearer credential in `token`. Store each account's token in
+Registration and `PATCH /api/account` accept a `display_name` of 1–30
+characters after trimming whitespace, matching the member-name limit.
+Device names can contain up to 100 characters.
+Registration and login return a new bearer credential in `token`. Store each account's token in
 device-only secure storage. Sessions expire after 90 days of inactivity.
 The server refreshes the stored activity time at most hourly.
 

@@ -2,12 +2,13 @@
 
 import asyncio
 import json
+from contextlib import contextmanager, nullcontext
 from datetime import timedelta
-from threading import Event, get_ident
+from threading import Event, get_ident, local
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from stock_manager.api import ai_client, ai_job_runner, dining_guess, recipe_text_services, uploads
 from stock_manager.api.intake_schemas import MAX_DRAFT_ITEMS, MAX_IMAGES, MAX_TEXT_LENGTH
@@ -122,6 +123,51 @@ def test_image_cleanup_after_terminal_state(job_client, pause_jobs, fake_ai, db_
     assert client.get(f"{JOBS}/{job_id}").json()["code"] == "ai_job_not_found"
 
 
+@contextmanager
+def _overlap_job_finishes(runner, second_job, third_job, monkeypatch):
+    """Put the third job's UPDATE between the second job's commit and pool reset."""
+    engine = runner.sessions.kw["bind"]
+    finish = runner._finish_job
+    current = local()
+    second_reset = Event()
+    third_updated = Event()
+    second_returned = Event()
+
+    def finish_job(job_id, *args):
+        current.job_id = job_id
+        try:
+            if job_id == third_job:
+                assert second_reset.wait(5)
+            finish(job_id, *args)
+        finally:
+            if job_id == second_job:
+                second_returned.set()
+            del current.job_id
+
+    def reset_connection(connection, record, state):
+        # Pool reset runs before the connection's rollback-on-return.
+        if getattr(current, "job_id", None) == second_job:
+            second_reset.set()
+            assert third_updated.wait(5)
+
+    def after_execute(connection, cursor, statement, parameters, context, executemany):
+        if getattr(current, "job_id", None) == third_job and statement.startswith("UPDATE ai_jobs"):
+            third_updated.set()
+            assert second_returned.wait(5)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(runner, "_finish_job", finish_job)
+        event.listen(engine, "reset", reset_connection)
+        event.listen(engine, "after_cursor_execute", after_execute)
+        try:
+            yield
+            assert all(gate.is_set() for gate in (second_reset, third_updated, second_returned))
+        finally:
+            event.remove(engine, "reset", reset_connection)
+            event.remove(engine, "after_cursor_execute", after_execute)
+
+
+@pytest.mark.parametrize("db_engine", ["file"], indirect=True)
 def test_concurrency_limit_running_cancel_and_job_audits(job_client, db_session, monkeypatch):
     client = job_client
     runner = client.app.state.ai_jobs
@@ -158,8 +204,12 @@ def test_concurrency_limit_running_cancel_and_job_audits(job_client, db_session,
     assert [job["job_id"] for job in listing] == jobs[::-1]
     assert [job["status"] for job in listing] == ["queued", "running", "running"]
     assert client.delete(f"{JOBS}/{jobs[0]}", headers=remove_headers).status_code == 204
-    client.portal.call(release.set)
-    client.portal.call(runner.drain)
+    overlap = _overlap_job_finishes(runner, jobs[1], jobs[2], monkeypatch) if (
+        db_session.get_bind().dialect.name == "sqlite"
+    ) else nullcontext()
+    with overlap:
+        client.portal.call(release.set)
+        client.portal.call(runner.drain)
     assert cancelled == ["one"] and calls == ["one", "two", "three"]
     assert client.get(f"{JOBS}/{jobs[0]}").json()["status"] == "cancelled"
     assert client.get(f"{JOBS}/{jobs[2]}").json()["status"] == "succeeded"

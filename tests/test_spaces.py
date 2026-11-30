@@ -40,7 +40,7 @@ def _join(client, auth, code):
 
 
 def test_personal_space_and_legacy_members_are_separate(client, db_session):
-    name = "A display name that is longer than the legacy member field"
+    name = "名" * MEMBER_NAME_MAX_LENGTH
     session = bearer(register(client, display_name=name).json()["token"])
     personal, = client.get("/api/spaces", headers=session).json()
     assert personal == {"id": personal["id"], "kind": "personal", "name": name, "member_count": 1, "can_remove": False}

@@ -36,6 +36,26 @@ def bearer(token):
     return {"Authorization": f"Bearer {token}"}
 
 
+def test_display_name_limit_for_registration_and_profile_updates(client, db_session):
+    too_long = "名" * 31
+    response = register(client, display_name=too_long)
+    assert (response.status_code, response.json()["code"]) == (422, "validation_error")
+    assert response.json()["params"] == {}
+
+    device = "機" * 100
+    response = register(client, display_name="名" * 30, device_name=device)
+    assert response.status_code == 201
+    assert db_session.scalar(select(AccountSession.device_name)) == device
+    headers = bearer(response.json()["token"])
+
+    response = client.patch("/api/account", headers=headers, json={"display_name": too_long})
+    assert (response.status_code, response.json()["code"]) == (422, "validation_error")
+    assert response.json()["params"] == {}
+    name = "新" * 30
+    response = client.patch("/api/account", headers=headers, json={"display_name": name})
+    assert response.status_code == 200 and response.json()["display_name"] == name
+
+
 def test_registration_prelogin_login_logout_and_scope(client, db_session, monkeypatch):
     email = "  OWNER@Example.Test  "
     keys = credentials()

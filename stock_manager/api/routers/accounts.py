@@ -18,13 +18,17 @@ from stock_manager.api.auth_kdf import SALT_BYTES, encode_base64url
 from stock_manager.api.db import get_session
 from stock_manager.api.email_delivery import AccountEmail, deliver
 from stock_manager.api.localization import normalize_locale
+from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH
 from stock_manager.api.models import Account, AccountSession, ActivityLog, EmailCode, Space, utcnow
 
 auth_router = APIRouter()
 account_router = APIRouter()
 DB = Annotated[Session, Depends(get_session)]
 CurrentAuth = Annotated[AuthContext, Depends(require_auth)]
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+DeviceName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+DisplayName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MEMBER_NAME_MAX_LENGTH),
+]
 _EMAIL_ATOM = r"[A-Za-z0-9!#$%&'*+/=?^_\x60{|}~-]+"
 _DOMAIN_LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
 
@@ -52,11 +56,11 @@ class EmailInput(BaseModel):
 
 class LoginInput(EmailInput):
     auth_key: str
-    device_name: Name
+    device_name: DeviceName
 
 
 class RegisterInput(LoginInput):
-    display_name: Name
+    display_name: DisplayName
     salt: str
     email_code: str | None = None
 
@@ -72,7 +76,7 @@ class CodeInput(BaseModel):
 class ResetInput(EmailInput, CodeInput):
     auth_key: str
     salt: str
-    device_name: Name = "Password reset"
+    device_name: DeviceName = "Password reset"
 
 
 class EmailChangeInput(EmailInput):
@@ -89,7 +93,7 @@ class PasswordInput(AuthKeyInput):
 
 
 class AccountPatch(BaseModel):
-    display_name: Name | None = None
+    display_name: DisplayName | None = None
     ui_locale: Locale | None = None
 
 
