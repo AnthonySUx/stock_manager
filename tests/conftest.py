@@ -42,13 +42,31 @@ test_engine = create_engine(
 )
 
 
+def _enable_sqlite_foreign_keys(dbapi_connection, _record):
+    """Enforce foreign keys like MySQL does (SQLite has them off by default)."""
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
 if IS_SQLITE:
-    @event.listens_for(test_engine, "connect")
-    def _enable_sqlite_foreign_keys(dbapi_connection, _record):
-        """Enforce foreign keys like MySQL does (SQLite has them off by default)."""
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
+    event.listen(test_engine, "connect", _enable_sqlite_foreign_keys)
+
+
+@pytest.fixture()
+def db_engine(request, tmp_path):
+    if not IS_SQLITE or getattr(request, "param", None) != "file":
+        yield test_engine
+        return
+
+    # Concurrent sessions need separate SQLite connections and transactions.
+    engine = create_engine(f"sqlite:///{tmp_path / 'concurrent.db'}")
+    event.listen(engine, "connect", _enable_sqlite_foreign_keys)
+    try:
+        yield engine
+    finally:
+        engine.dispose()
+
 
 TestingSessionLocal = sessionmaker(
     autocommit=False,
@@ -66,14 +84,14 @@ def add_legacy_space(session):
 
 
 @pytest.fixture()
-def db_session():
+def db_session(db_engine):
     """Provide a clean database session for each test."""
-    Base.metadata.create_all(bind=test_engine)
-    with test_engine.begin() as connection:
+    Base.metadata.create_all(bind=db_engine)
+    with db_engine.begin() as connection:
         # The API refuses to start unless the schema is at the newest Alembic
         # revision; the tables above match it (checked in test_migrations.py).
         stamp_head(connection)
-    session = TestingSessionLocal()
+    session = TestingSessionLocal(bind=db_engine)
     add_legacy_space(session)
     session.commit()
     from stock_manager.api.category_services import seed_default_categories
@@ -82,7 +100,7 @@ def db_session():
         yield session
     finally:
         session.close()
-        Base.metadata.drop_all(bind=test_engine)
+        Base.metadata.drop_all(bind=db_engine)
 
 
 TEST_API_TOKEN = "test-api-token"
@@ -98,7 +116,7 @@ def isolate_job_uploads(tmp_path_factory):
 def _test_client(app, db_session, monkeypatch):
     """Use an isolated SQLite database and the test bearer token."""
     # Must patch before TestClient enters startup lifespan
-    monkeypatch.setattr("stock_manager.api.main.engine", test_engine)
+    monkeypatch.setattr("stock_manager.api.main.engine", db_session.get_bind())
     monkeypatch.setenv("API_TOKEN", TEST_API_TOKEN)
     monkeypatch.delenv("API_AUTH_DISABLED", raising=False)
 
