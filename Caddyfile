@@ -1,0 +1,6 @@
+{$CADDY_DOMAIN} {
+	# Application limits apply to multipart uploads and recipe archives.
+	reverse_proxy api:8000 {
+		header_up X-Real-IP {remote_host}
+	}
+}

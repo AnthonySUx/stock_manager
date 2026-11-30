@@ -1,0 +1,21 @@
+# Allowlist the build inputs. The root .env, .venv, tests, docs/dev, devlog,
+# frontend, ios, and local databases never enter the build context.
+**
+!Dockerfile
+!pyproject.toml
+!alembic.ini
+!stock_manager/
+!stock_manager/**
+!migrations/
+!migrations/**
+!scripts/
+!scripts/**
+
+**/.env
+**/.env.*
+**/__pycache__
+**/*.py[cod]
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/.DS_Store
