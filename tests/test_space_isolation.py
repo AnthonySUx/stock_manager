@@ -137,7 +137,7 @@ def _snapshot(db, space_id):
 
 
 def test_resource_routes_reject_foreign_ids_without_writes(worlds, fake_ai):
-    client, db, a, _, source, b, beta = worlds
+    client, db, a, alpha, source, b, beta = worlds
     own_category = client.get("/api/categories/flat", headers=beta).json()[0]["id"]
     before = _snapshot(db, a)
     for (method, template), case in RESOURCE.items():
@@ -148,6 +148,10 @@ def test_resource_routes_reject_foreign_ids_without_writes(worlds, fake_ai):
             ids["photo_id"] = ids["product_photo_id"]
         elif template.startswith("/api/dining-notes/"):
             ids["photo_id"] = ids["dining_photo_id"]
+        if template.startswith("/api/trash/"):
+            assert client.delete(f"/api/items/{source['item_id']}", headers=alpha).status_code == 200
+            ids.update(kind="item", record_id=source["item_id"])
+            before = _snapshot(db, a)
         body = _substitute(case.body, ids)
         if case.upload == "item":
             body = make_item_create_payload(category_id=source["category_id"])
@@ -159,19 +163,26 @@ def test_resource_routes_reject_foreign_ids_without_writes(worlds, fake_ai):
             params=_substitute(case.query, ids), files=_photo() if case.upload == "photo" else None,
         )
         assert response.status_code == 404, (method, template, response.text)
+        if template.startswith("/api/trash/"):
+            assert response.json()["code"] == "trash_not_found"
         assert _snapshot(db, a) == before, (method, template)
 
 
 def test_lists_and_searches_exclude_the_other_space(worlds):
-    client, db, a, _, source, b, beta = worlds
-    _seed(client, db, b, beta, B_MARKER)
+    client, db, a, alpha, source, b, beta = worlds
+    own = _seed(client, db, b, beta, B_MARKER)
     for (method, template), case in LIST.items():
+        if template == "/api/trash":
+            for ids, headers in ((source, alpha), (own, beta)):
+                assert client.delete(f"/api/items/{ids['item_id']}", headers=headers).status_code == 200
         path = template.replace("{product_key:path}", "sentinel alpha")
         response = client.request(method, path, headers=beta, params=case.query)
         assert response.is_success, (template, response.text)
         assert A_MARKER not in response.text, template
         if template == "/api/ai-jobs":
             assert source["job_id"] not in response.text
+        if template == "/api/trash":
+            assert [row["title"] for row in response.json()] == [B_MARKER]
         if template == "/api/note-photos/products/{product_key:path}":
             assert response.json() == []
 
@@ -647,3 +658,22 @@ def test_cross_space_forbidden_targets_and_consumed_stock(worlds):
     _post(client, alpha, f"{item_url}/consume", {"quantity": quantity})
     consumed = client.post(f"{item_url}/move", headers=alpha, json={"target_space_id": b, "location": "Pantry"})
     assert (consumed.status_code, consumed.json()["code"]) == (409, "item_not_movable")
+
+
+def test_space_deletion_permanently_removes_trash_and_its_media(worlds):
+    client, db, _, alpha, _, _, _ = worlds
+    room = _post(client, alpha, "/api/spaces", {"name": "Space with trash"})
+    scoped = {**alpha, "X-Space-Id": str(room["id"])}
+    recipe = _post(client, scoped, "/api/recipes", {"title": "Trashed recipe", "category": "soup"})
+    note = _post(client, scoped, "/api/dining-notes", {"title": "Trashed note"})
+    paths = (f"/api/recipes/{recipe['id']}", f"/api/dining-notes/{note['id']}")
+    before = set(media.require_media().rglob("*.jpg"))
+    for path, color in zip(paths, ("silver", "teal"), strict=True):
+        _post(client, scoped, f"{path}/photos", files=_photo(color))
+        assert client.delete(path, headers=scoped).is_success
+    assert len(set(media.require_media().rglob("*.jpg")) - before) == 4
+    assert client.post(f"/api/spaces/{room['id']}/leave", headers=alpha).status_code == 204
+    assert set(media.require_media().rglob("*.jpg")) == before
+    for kind in ("recipes", "dining_notes"):
+        table = Base.metadata.tables[kind]
+        assert db.scalar(select(table.c.id).where(table.c.space_id == room["id"])) is None

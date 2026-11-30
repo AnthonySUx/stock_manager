@@ -149,3 +149,29 @@ returns the new record in the target space.
   moves all available stock. If no category is specified, the server matches
   the source category slug or uses the destination's uncategorized category.
   A full move leaves a `moved` purchase record in the source space's calendar.
+
+## Recently deleted
+
+Stock items, restock items, user and AI-saved recipes, meals, and dining
+notes go to **Recently deleted**. `GET /api/trash` lists the current space's
+deleted records newest first, with their title, deletion time, and the
+deleting member's name when a member was recorded. Use
+`POST /api/trash/{type}/{id}/restore` to recover a record. The supported types
+are `item`, `restock`, `recipe`, `meal`, and `dining_note`. Any member of the
+space can restore its records.
+
+Deleting a record immediately hides it from regular lists, searches,
+recommendations, and the calendar. Recipes and dining notes keep their
+photos while in trash. The hourly cleanup permanently removes records
+deleted more than 30 days ago and removes photo files once their last
+reference is gone. Deleting an entire space removes its trash immediately.
+
+Some changes happen at deletion time and stay in effect after restoration.
+For example, deleting stock clears the corresponding restock links.
+Deleting a meal clears links from wishes and cook history. Deleting a
+recipe removes its favorite, clears its links from dining notes and
+forks, and detaches it from wishes and meals. Live planned meals lose
+their affected entries. Historical meals and meals already in trash keep
+the recipe title as text. Restored stock and restock items use the space's
+default category if theirs was deleted. Restored stock becomes unassigned
+if the owner is no longer an active member.

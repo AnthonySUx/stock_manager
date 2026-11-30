@@ -238,3 +238,10 @@ Accepted verification-code requests return HTTP 202 with an empty body.
 | `legacy_claim_invalid` | 422 | The supplied shared credential or membership claim is invalid. |
 | `member_managed_by_space` | 409 | Use space operations to manage membership. Profile PINs apply to legacy mode. |
 | `member_not_self` | 403 | Only the member can edit their profile name and color. |
+
+## Recently deleted
+
+| HTTP | Code | When |
+|---|---|---|
+| 404 | `trash_not_found` | The record is missing, already restored or purged, or belongs to another space |
+| 422 | `trash_type_invalid` | The path contains an unsupported trash type |

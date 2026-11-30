@@ -15,11 +15,10 @@ from sqlalchemy.orm import Session
 from stock_manager.api import activity, media
 from stock_manager.api.cross_space import target_space
 from stock_manager.api.auth import AuthContext
-from stock_manager.api.photo_services import choose_cover, delete_recipe_photos, move_orphaned_step_photos, visible_photo
+from stock_manager.api.photo_services import choose_cover, move_orphaned_step_photos, visible_photo
 from stock_manager.api.space_scope import current_space, require_visible_ids, use_space
 from stock_manager.api.category_services import RECIPE_USAGE_NEVER, query_recipe_candidate_items
 from stock_manager.api.equipment_services import (
-    delete_recipe_equipment,
     load_recipe_equipment,
     meets_equipment_requirements,
     replace_recipe_equipment,
@@ -37,6 +36,7 @@ from stock_manager.api.models import (
     Recipe,
     RecipeFavorite,
     RecipeCoverChoice,
+    RecipeEquipment,
     RecipeIngredient,
     RecipePhoto,
     RecipePhotoHidden,
@@ -417,7 +417,9 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
     if data.ingredients is not None:
         previous = db.query(RecipeIngredient).filter(
             RecipeIngredient.recipe_id == recipe_id,
-            RecipeIngredient.recipe_id.in_(select(Recipe.id).where(Recipe.space_id == current_space(db))),
+            RecipeIngredient.recipe_id.in_(select(Recipe.id).where(
+                Recipe.space_id == current_space(db), Recipe.deleted_at.is_(None),
+            )),
         )
         activity.note_deleted(db, previous.with_for_update().all())
         previous.delete()
@@ -438,7 +440,9 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
         move_orphaned_step_photos(db, recipe_id, {step.step_number for step in data.steps})
         previous = db.query(RecipeStep).filter(
             RecipeStep.recipe_id == recipe_id,
-            RecipeStep.recipe_id.in_(select(Recipe.id).where(Recipe.space_id == current_space(db))),
+            RecipeStep.recipe_id.in_(select(Recipe.id).where(
+                Recipe.space_id == current_space(db), Recipe.deleted_at.is_(None),
+            )),
         )
         activity.note_deleted(db, previous.with_for_update().all())
         previous.delete()
@@ -470,7 +474,7 @@ def release_recipe_references(db: Session, recipe_ids: list[int]) -> None:
     scoped = not db.info.get("space_bypass")
     if scoped:
         meals = meals.where(Meal.space_id == current_space(db))
-    planned_meals = meals.where(Meal.status == "planned")
+    planned_meals = meals.where(Meal.status == "planned", Meal.deleted_at.is_(None))
     planned_entries = (MealEntry.recipe_id.in_(recipe_ids), MealEntry.meal_id.in_(planned_meals))
     if activity.active(db):
         entry_ids = select(MealEntry.id).where(*planned_entries)
@@ -514,23 +518,23 @@ def delete_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None
         return False
     if not is_user_editable(recipe):
         return False
-    # Remove rows that reference this recipe so the delete does not violate
-    # foreign keys (issue #43). Forks are kept: the `forks` backref sets their
-    # base_recipe_id to NULL when the recipe is deleted.
     release_recipe_references(db, [recipe_id])
-    delete_recipe_equipment(db, [recipe_id])
-    hashes = delete_recipe_photos(db, [recipe_id])
-    favorites = db.query(RecipeFavorite).filter(RecipeFavorite.space_id == current_space(db), RecipeFavorite.recipe_id == recipe_id)
+    space_id = current_space(db)
+    favorites = db.query(RecipeFavorite).filter(
+        RecipeFavorite.space_id == space_id, RecipeFavorite.recipe_id == recipe_id,
+    )
     activity.note_deleted(db, favorites.all())
     favorites.delete(synchronize_session=False)
-    history = db.query(RecipeUsageHistory).filter(RecipeUsageHistory.space_id == current_space(db), RecipeUsageHistory.recipe_id == recipe_id)
-    activity.note_deleted(db, history.all())
-    history.delete(synchronize_session=False)
-    activity.note_bulk_change(db, recipe.forks, {"base_recipe_id": None})
-    db.delete(recipe)
+    # Audit the logical deletion of children even though their rows are
+    # retained and hidden by the parent criterion until restore or purge.
+    for model in (RecipeIngredient, RecipeStep, RecipeEquipment, RecipePhoto, RecipeUsageHistory):
+        activity.note_deleted(db, db.scalars(select(model).where(model.recipe_id == recipe_id)))
+    forks = (Recipe.space_id == space_id, Recipe.base_recipe_id == recipe_id)
+    activity.note_bulk_change(db, db.scalars(select(Recipe).where(*forks)), {"base_recipe_id": None})
+    db.execute(update(Recipe).where(*forks).values(base_recipe_id=None))
+    recipe.deleted_at = utcnow()
+    recipe.deleted_by_member_id = activity.actor_member_id(member)
     db.commit()
-    for photo_hash in hashes:
-        media.delete_files_if_unused(db, photo_hash)
     return True
 
 

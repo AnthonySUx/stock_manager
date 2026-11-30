@@ -11,7 +11,7 @@ from stock_manager.api.models import (
     ActivityLog, AIJob, Category, DiningNote, DiningNotePhoto, HouseholdEquipment, HouseholdMember, Item, Meal,
     MealEntry, MealEntryVote, MealWish, MealWishVote, ProductNotePhoto, ReceiptAliasName, ReceiptItemAlias, Recipe,
     RecipeCoverChoice, RecipeEquipment, RecipeFavorite, RecipeIngredient, RecipePhoto, RecipePhotoHidden, RecipeStep,
-    RecipeUsageHistory, RestockItem, Setting, Space,
+    RecipeUsageHistory, RestockItem, Setting, Space, Trashable,
 )
 
 LOCAL_MODELS = (
@@ -73,32 +73,51 @@ def legacy_id(db: Session) -> int:
     return db.scalar(select(Space.id).where(Space.legacy.is_(True)))
 
 
-def _scope_criteria(space_id):
-    for model in LOCAL_MODELS:
-        yield with_loader_criteria(model, model.space_id == space_id, include_aliases=True, propagate_to_loaders=False)
-    for model in GLOBAL_MODELS:
-        yield with_loader_criteria(
-            model, or_(model.space_id == space_id, model.space_id.is_(None)), include_aliases=True, propagate_to_loaders=False,
+def _visible_parent(parent, space_id, include_deleted):
+    table = parent.__table__
+    condition = table.c.space_id == space_id
+    if parent in GLOBAL_MODELS:
+        condition = or_(condition, table.c.space_id.is_(None))
+    if not include_deleted and issubclass(parent, Trashable):
+        condition = condition & table.c.deleted_at.is_(None)
+    return condition
+
+
+def _scope_criteria(space_id, include_deleted):
+    for model in LOCAL_MODELS + GLOBAL_MODELS:
+        condition = model.space_id == space_id
+        if model in GLOBAL_MODELS:
+            condition = or_(condition, model.space_id.is_(None))
+        if not include_deleted and issubclass(model, Trashable):
+            condition = condition & model.deleted_at.is_(None)
+        yield with_loader_criteria(model, condition, include_aliases=True, propagate_to_loaders=False)
+
+    related = CHILDREN
+    if not include_deleted:
+        related += (
+            (RecipePhoto, "recipe_id", Recipe),
+            (RecipeCoverChoice, "recipe_id", Recipe),
+            (RecipeFavorite, "recipe_id", Recipe),
+            (RecipeUsageHistory, "recipe_id", Recipe),
         )
-    for child, attribute, parent in CHILDREN:
+    for child, attribute, parent in related:
         parent_table = parent.__table__
-        condition = parent_table.c.space_id == space_id
-        if parent in GLOBAL_MODELS:
-            condition = or_(condition, parent_table.c.space_id.is_(None))
+        parents = select(parent_table.c.id).where(_visible_parent(parent, space_id, include_deleted))
         yield with_loader_criteria(
-            child, getattr(child, attribute).in_(select(parent_table.c.id).where(condition)), include_aliases=True, propagate_to_loaders=False,
+            child, getattr(child, attribute).in_(parents), include_aliases=True, propagate_to_loaders=False,
         )
+
     entry, meal = MealEntry.__table__, Meal.__table__
     yield with_loader_criteria(
         MealEntryVote, MealEntryVote.entry_id.in_(select(entry.c.id).join(
             meal, meal.c.id == entry.c.meal_id,
-        ).where(meal.c.space_id == space_id)), include_aliases=True, propagate_to_loaders=False,
+        ).where(_visible_parent(Meal, space_id, include_deleted))), include_aliases=True, propagate_to_loaders=False,
     )
 
 
 @lru_cache(maxsize=128)
-def _criteria_for_space(space_id: int):
-    return tuple(_scope_criteria(space_id))
+def _criteria_for_space(space_id: int, include_deleted: bool):
+    return tuple(_scope_criteria(space_id, include_deleted))
 
 
 def missing_id_status(db: Session, legacy_status: int = 422) -> int:
@@ -125,7 +144,9 @@ def _scope_reads(execute):
     space_id = db.info.get("space_id")
     if space_id is not None:
         # Every SELECT is covered, including loads launched from newly created objects.
-        execute.statement = execute.statement.options(*_criteria_for_space(space_id))
+        execute.statement = execute.statement.options(*_criteria_for_space(
+            space_id, execute.execution_options.get("include_deleted", False),
+        ))
 
 
 @event.listens_for(Session, "before_flush")

@@ -3,6 +3,7 @@
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 from pathlib import Path
 from uuid import UUID
 
@@ -10,7 +11,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, defer, sessionmaker
 from starlette.concurrency import run_in_threadpool
 
-from stock_manager.api import ai_client
+from stock_manager.api import ai_client, media
 from stock_manager.api.ai_job_schemas import JobDetail, JobSummary
 from stock_manager.api.ai_job_services import ACTIVE_STATUSES, clean_uploads, finish_job, job_not_found
 from stock_manager.api.auth import SESSION_LIFETIME
@@ -20,6 +21,7 @@ from stock_manager.api.intake_schemas import ParseDraftRequest, ParseRequest, Pa
 from stock_manager.api.intake_services import PreparedParse, parse_images, parse_intake, prepare_parse
 from stock_manager.api.models import AccountSession, AIJob, EmailCode, utcnow
 from stock_manager.api.recipe_text_services import run_recipe_text_job
+from stock_manager.api.trash_services import purge_deleted
 from stock_manager.api.uploads import image_mime
 
 logger = logging.getLogger(__name__)
@@ -167,6 +169,11 @@ class AIJobRunner:
                 db.delete(job)
         for job in expired:
             clean_uploads(self.upload_root, job.id)
+        with media.file_transaction(), self.sessions() as db:
+            with db.begin():
+                hashes = purge_deleted(db, now - timedelta(days=30))
+            for digest in hashes:
+                media.delete_files_if_unused(db, digest)
 
     async def _cleanup(self) -> None:
         while True:

@@ -3,15 +3,14 @@
 from collections import defaultdict
 from datetime import date
 
-from sqlalchemy import delete, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity, ai_client, localization, media
 from stock_manager.api.ai_job_services import submit_job
 from stock_manager.api.dining_schemas import DiningNoteCreate, DiningNoteResponse, DiningNoteUpdate, DiningPhotoResponse
 from stock_manager.api.errors import APIError
-from stock_manager.api.space_scope import current_space
-from stock_manager.api.models import AIJob, DiningNote, DiningNotePhoto, Recipe
+from stock_manager.api.models import AIJob, DiningNote, DiningNotePhoto, Recipe, utcnow
 from stock_manager.api.text_search import contains_ci
 
 PHOTO_LIMIT = 6
@@ -116,21 +115,14 @@ def _invalidate_guesses(db: Session, note_id: int) -> None:
         job.error_code = "dining_note_not_found"
 
 
-@media.file_transaction()
 @activity.audited()
 def delete_note(db: Session, note_id: int, *, member=None, operation_id=None) -> None:
     note = get_note(db, note_id, lock=True)
-    photos = _lock_photos(db, note_id)
-    hashes = {photo.sha256 for photo in photos}
-    activity.note_deleted(db, photos)
+    activity.note_deleted(db, _lock_photos(db, note_id))
     _invalidate_guesses(db, note_id)
-    db.execute(delete(DiningNotePhoto).where(DiningNotePhoto.note_id.in_(select(DiningNote.id).where(
-        DiningNote.id == note_id, DiningNote.space_id == current_space(db),
-    ))))
-    db.delete(note)
+    note.deleted_at = utcnow()
+    note.deleted_by_member_id = activity.actor_member_id(member)
     db.commit()
-    for digest in hashes:
-        media.delete_files_if_unused(db, digest)
 
 
 def get_photo(db: Session, note_id: int, photo_id: int) -> DiningNotePhoto:

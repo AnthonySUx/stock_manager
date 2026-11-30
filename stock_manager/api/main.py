@@ -26,7 +26,7 @@ from stock_manager.api.members import MemberPinAttempts
 from stock_manager.api.rate_limit import AIRateLimiter
 from stock_manager.api.routers import (
     accounts, activity_log, ai_jobs, calendar, capabilities, categories, dining_notes, equipment, intake, items, meals, members,
-    note_photos, photos, recipes, restock, settings, spaces, speech, wishes,
+    note_photos, photos, recipes, restock, settings, spaces, speech, trash, wishes,
 )
 
 
@@ -202,6 +202,7 @@ def create_app() -> FastAPI:
     app.include_router(activity_log.router, prefix="/api/activity", tags=["Activity"], dependencies=_auth)
     app.include_router(ai_jobs.router, prefix="/api/ai-jobs", tags=["AI jobs"], dependencies=_auth)
     app.include_router(dining_notes.router, prefix="/api/dining-notes", tags=["Dining notes"], dependencies=_auth)
+    app.include_router(trash.router, prefix="/api/trash", tags=["Recently deleted"], dependencies=_auth)
     app.include_router(wishes.router, prefix="/api/wishes", tags=["Wishes"], dependencies=_auth)
     app.include_router(meals.router, prefix="/api/meals", tags=["Meals"], dependencies=_auth)
     app.include_router(calendar.router, prefix="/api/calendar", tags=["Calendar"], dependencies=_auth)

@@ -101,6 +101,8 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     })
     assert used["restock_item"]["created_by"]["id"] == actor_id
     case("DELETE", "/api/items/{item_id}", item_id=item["id"])
+    case("POST", "/api/trash/{kind}/{record_id}/restore", kind="item", record_id=item["id"])
+    assert _rows(db)[-1].action == "item.restore"
 
     expired = hit("POST", "/api/items", body=make_item_create_payload(
         category_id=category_id, purchase_date="2025-01-01", unopened_expiration_date="2025-01-02",

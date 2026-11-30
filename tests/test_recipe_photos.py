@@ -1,14 +1,16 @@
 """Recipe photo storage and authenticated API coverage."""
 
 from dataclasses import asdict
+from datetime import timedelta
 from io import BytesIO
 
 import pytest
 from PIL import Image
+from sqlalchemy import update
 
 from stock_manager.api import media
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import Recipe, RecipePhoto, RecipePhotoHidden, RecipeUsageHistory
+from stock_manager.api.models import Recipe, RecipePhoto, RecipePhotoHidden, RecipeUsageHistory, utcnow
 
 
 @pytest.fixture
@@ -373,7 +375,7 @@ def test_fork_and_delete_share_files(photo_client, db_session, media_dir):
     assert copy.sha256 == db_session.get(RecipePhoto, original).sha256
     assert set(media_dir.rglob("*.jpg")) == before
     assert client.delete(f"/api/recipes/{fork['id']}").status_code == 200
-    assert db_session.get(RecipePhoto, copy.id) is None
+    assert client.get(f"/api/photos/{forked[0]['id']}/image").status_code == 404
     assert db_session.get(RecipePhoto, hidden).hidden
     assert set(media_dir.rglob("*.jpg")) == before
 
@@ -387,7 +389,15 @@ def test_fork_and_delete_share_files(photo_client, db_session, media_dir):
     assert all(p.is_file() for p in paths)
     assert client.delete(f"/api/recipes/{other}").status_code == 200
     assert db_session.get(RecipePhoto, second["id"]) is None
+    assert all(p.is_file() for p in paths)
+
+    db_session.execute(update(Recipe).where(Recipe.deleted_at.is_not(None)).values(
+        deleted_at=utcnow() - timedelta(days=31),
+    ))
+    db_session.commit()
+    client.app.state.ai_jobs.prune()
     assert all(not p.exists() for p in paths)
+    assert set(media_dir.rglob("*.jpg")) == before
 
 
 def test_upload_commit_failure_cleans_only_unreferenced_files(photo_client, db_session, media_dir, monkeypatch):
