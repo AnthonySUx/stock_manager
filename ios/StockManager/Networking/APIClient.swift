@@ -299,7 +299,7 @@ struct APIClient: Sendable {
         r.httpMethod = method
         r.timeoutInterval = timeout
         r.setValue(accept, forHTTPHeaderField: "Accept")
-        r.setValue("zh-CN", forHTTPHeaderField: "Accept-Language")
+        r.setValue(AppLanguage.current.serverLocale, forHTTPHeaderField: "Accept-Language")
         if body != nil { r.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         if authenticated { r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         r.httpBody = body

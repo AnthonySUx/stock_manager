@@ -43,6 +43,7 @@ struct SettingsView: View {
             Section("提醒与偏好") {
                 NavigationLink(value: Route.reminders) { row("bell", "提醒天数", detail: "提前 \(store.expiringDays) 天") }
                 NavigationLink(value: Route.timezone) { row("globe.asia.australia", "时区", detail: store.timezoneCity) }
+                NavigationLink(value: Route.language) { row("globe", "语言", detail: store.language.title) }
                 NavigationLink(value: Route.theme) { row("paintpalette", "外观与配色", detail: "\(store.palette.title) · \(store.appearance.title)") }
                 NavigationLink(value: Route.aiSettings) { row("sparkles", "AI 助手", detail: store.aiReady ? "已开启" : "未开启") }
             }
@@ -90,7 +91,7 @@ struct SettingsView: View {
         } message: { Text("这台设备会回到登录页。家庭数据会保留，重新登录后还在。只想换个人用，点「切换成员」就行。") }
     }
 
-    private func row(_ symbol: String, _ title: String, detail: String?) -> some View {
+    private func row(_ symbol: String, _ title: LocalizedStringKey, detail: String?) -> some View {
         HStack {
             Label { Text(title).foregroundStyle(Tone.ink) } icon: { Image(systemName: symbol).foregroundStyle(.tint) }
             Spacer()
@@ -299,6 +300,37 @@ struct TimezoneView: View {
         }
         .searchable(text: $search, prompt: "搜索城市，比如：成都")
         .navigationTitle("时区")
+    }
+}
+
+// MARK: - Language
+
+struct LanguageView: View {
+    @Environment(AppStore.self) private var store
+    var body: some View {
+        List {
+            Section {
+                ForEach(AppLanguage.allCases) { l in
+                    Button {
+                        guard store.language != l else { return }
+                        store.language = l
+                    } label: {
+                        HStack {
+                            Text(verbatim: l.title).foregroundStyle(Tone.ink)
+                            Spacer()
+                            if store.language == l { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                        }
+                    }
+                    .listRowBackground(Tone.card)
+                    .accessibilityAddTraits(store.language == l ? .isSelected : [])
+                }
+            } footer: {
+                Text("界面文字、AI 写的内容和服务器的提示都会用这个语言。自己输入的名字和 HowToCook 菜谱不翻译。")
+            }
+        }
+        .paperBackground()
+        .readableListWidth()
+        .navigationTitle("语言")
     }
 }
 

@@ -53,6 +53,7 @@ enum Route: Hashable {
     case activity
     case server
     case notePhotos
+    case language
 }
 
 enum RecipeEditorMode: Hashable {
@@ -176,6 +177,10 @@ final class AppStore {
         didSet { ThemeRuntime.palette = palette }
     }
     var appearance: AppearanceMode = .system
+    /// 显示语言（#74），存在这台设备上；换了以后整棵界面重建一次
+    var language: AppLanguage = AppLanguage.current {
+        didSet { AppLanguage.apply(language) }
+    }
     var aiEnabled = true
     var aiConsent = true
     var simulateOffline = false {
