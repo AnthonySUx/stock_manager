@@ -19,9 +19,9 @@ struct RecipeEditorView: View {
 
     private var title: String {
         switch mode {
-        case .new: return "新建菜谱"
-        case .edit: return "编辑菜谱"
-        case .fork, .draft: return r.forkedFrom != nil ? "复刻菜谱" : "保存为自建菜谱"
+        case .new: return L("新建菜谱")
+        case .edit: return L("编辑菜谱")
+        case .fork, .draft: return r.forkedFrom != nil ? L("复刻菜谱") : L("保存为自建菜谱")
         }
     }
 
@@ -59,7 +59,7 @@ struct RecipeEditorView: View {
         .interactiveDismissDisabled()
         .onAppear(perform: load)
         .sheet(isPresented: $showCapture) {
-            PhotoCaptureView(title: "封面照片", limit: 1, initial: coverPhoto.map { [$0] } ?? []) { imgs in
+            PhotoCaptureView(title: L("封面照片"), limit: 1, initial: coverPhoto.map { [$0] } ?? []) { imgs in
                 coverPhoto = imgs.first
                 coverChanged = true
             }
@@ -71,7 +71,7 @@ struct RecipeEditorView: View {
     private var coverPhotoRow: some View {
         HStack(spacing: Space.xs) {
             Button { showCapture = true } label: {
-                Label(coverPhoto == nil ? "用照片做封面" : "换一张照片", systemImage: "camera")
+                Label(coverPhoto == nil ? L("用照片做封面") : L("换一张照片"), systemImage: "camera")
             }
             .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
             if coverPhoto != nil {
@@ -97,7 +97,7 @@ struct RecipeEditorView: View {
             } else if DishPhotos.asset(for: r.name) == nil {
                 // 没有照片的菜用文字封面：这里选封面颜色
                 VStack(alignment: .leading, spacing: Space.s) {
-                    DishCover(name: r.name.isEmpty ? "新菜谱" : r.name, category: r.category, style: r.emoji, cornerRadius: Radius.inner)
+                    DishCover(name: r.name.isEmpty ? L("新菜谱") : r.name, category: r.category, style: r.emoji, cornerRadius: Radius.inner)
                         .frame(maxWidth: 240)
                         .animation(Motion.snappy, value: r.emoji)
                     coverPhotoRow
@@ -137,7 +137,7 @@ struct RecipeEditorView: View {
             }
             Stepper("用时 \(r.minutes) 分钟", value: $r.minutes, in: 5...240, step: 5)
             Stepper("\(r.servings) 人份", value: $r.servings, in: 1...12)
-            Picker("难度", selection: $r.difficulty) { ForEach(difficulties, id: \.self) { Text($0) } }
+            Picker("难度", selection: $r.difficulty) { ForEach(difficulties, id: \.self) { Text(LD($0)) } }
         } header: { Text("基本") }
     }
 
@@ -172,7 +172,7 @@ struct RecipeEditorView: View {
                         }
                     } else {
                         Toggle("关键", isOn: $t.isKey).labelsHidden()
-                        Text(t.isKey ? "必需" : "可选").font(.caption).foregroundStyle(Tone.inkSoft).frame(width: 32)
+                        Text(t.isKey ? L("必需") : L("可选")).font(.caption).foregroundStyle(Tone.inkSoft).frame(width: 32)
                     }
                 }
             }
@@ -241,7 +241,7 @@ struct RecipeEditorView: View {
         }
         // 连服务器时分类必须是服务器认识的 10 个之一；不认识的（如 AI 草稿的「家常菜」）先换成「荤菜」，让人再确认
         if store.isServerMode, RecipeCategoryCode.code(r.category) == nil { r.category = "荤菜" }
-        tastesText = r.tastes.joined(separator: "、")
+        tastesText = r.tastes.joined(separator: listSep)
         coverPhoto = r.photoFile.flatMap(PhotoStore.load)
         // 复刻来的菜带着原菜的封面：保存时另存一份，免得两道菜共用一个文件
         if let f = r.photoFile, !f.contains(r.id.uuidString) { coverChanged = true; r.photoFile = nil }
@@ -249,7 +249,7 @@ struct RecipeEditorView: View {
 
     private func save() {
         let name = r.name.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty else { nameError = "给这道菜起个名字"; return }
+        guard !name.isEmpty else { nameError = L("给这道菜起个名字"); return }
         var out = r
         out.name = name
         out.tastes = parsedTastes
@@ -262,7 +262,7 @@ struct RecipeEditorView: View {
             out.photoFile = coverPhoto.flatMap { PhotoStore.saveRecipeCover($0, recipe: out.id) }
         }
         let isNew = store.recipe(out.id) == nil
-        let ok = store.commit("菜谱", toast: isNew ? "已存为自建菜谱" : "已保存修改") { store.saveRecipe(out) }
+        let ok = store.commit("菜谱", toast: isNew ? L("已存为自建菜谱") : L("已保存修改")) { store.saveRecipe(out) }
         if ok {
             dismiss()
             if isNew {
@@ -296,7 +296,7 @@ private struct IngredientEditRow: View {
             }
             .buttonStyle(.borderless)
             .foregroundStyle(ing.optional ? AnyShapeStyle(.tint) : AnyShapeStyle(Tone.inkSoft))
-            .accessibilityLabel(ing.optional ? "可选食材，点按取消" : "设为可选食材")
+            .accessibilityLabel(ing.optional ? L("可选食材，点按取消") : L("设为可选食材"))
         }
         .onAppear { amountText = ing.amount.map(fmt) ?? "" }
     }

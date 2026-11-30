@@ -61,7 +61,7 @@ struct ExploreView: View {
             // 截图/演示用：-autogen 自动带上快过期食材并生成
             if ProcessInfo.processInfo.arguments.contains("-autogen"), streamText.isEmpty {
                 x.selected = store.urgentItems.filter { !store.isExpired($0) && store.entersRecipes($0) }.map(\.name)
-                x.tasteText = "微辣，下饭、少油"
+                x.tasteText = L("微辣，下饭、少油")
                 generate()
                 if ProcessInfo.processInfo.arguments.contains("-autoexpand") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 6) { if let i = ideas.first { expand(i) } }
@@ -116,7 +116,7 @@ struct ExploreView: View {
                 Toggle(isOn: $x.onlyMyTools) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("只用我现有的厨具").font(.headline)
-                        Text(store.cookwareConfigured ? "家里的 \(store.cookware.count) 件厨具" : "还没设置厨具，暂不限制")
+                        Text(store.cookwareConfigured ? L("家里的 \(store.cookware.count) 件厨具") : L("还没设置厨具，暂不限制"))
                             .font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
                     }
                 }
@@ -132,7 +132,7 @@ struct ExploreView: View {
                 Button { store.stopExplore() } label: { Label("停止生成", systemImage: "stop.circle.fill") }
                 .buttonStyle(SoftButtonStyle(fullWidth: true))
             } else {
-                Button(action: generate) { Label(streamText.isEmpty ? "生成灵感" : "换一批", systemImage: "sparkles") }
+                Button(action: generate) { Label(streamText.isEmpty ? L("生成灵感") : L("换一批"), systemImage: "sparkles") }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!aiOn || (x.idea.trimmingCharacters(in: .whitespaces).isEmpty && selected.isEmpty))
             }
@@ -160,7 +160,7 @@ struct ExploreView: View {
                     Divider()
                     ForEach(ready) { i in
                         HStack(spacing: Space.s) {
-                            DishCover(name: i.title, category: "灵感", cornerRadius: Radius.tile)
+                            DishCover(name: i.title, category: L("灵感"), cornerRadius: Radius.tile)
                                 .frame(width: 64, height: 48)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(i.title).font(.title(.headline))
@@ -206,7 +206,7 @@ struct ExploreView: View {
                         saved.source = .user
                         // 服务器要分类：AI 没给分类时先去编辑器选
                         if needsCategory(saved) { store.sheet = .recipeEditor(.draft(saved)); return }
-                        if store.commit("保存菜谱", toast: "已存为自建菜谱", { store.saveRecipe(saved) }) {
+                        if store.commit("保存菜谱", toast: L("已存为自建菜谱"), { store.saveRecipe(saved) }) {
                             store.recipeSegment = .library
                             store.recipesPath = [.recipe(saved.id)]
                             store.discardExploreDraft()
@@ -234,10 +234,10 @@ struct ExploreView: View {
 
     private func ideaDetail(_ i: ExploreIdea) -> String {
         var parts: [String] = []
-        if i.minutes > 0 { parts.append("\(i.minutes) 分钟") }
-        if !i.tools.isEmpty { parts.append(i.tools.joined(separator: "、")) }
-        if i.existingRecipe != nil { parts.append("家里的菜谱") }
-        if !i.missing.isEmpty { parts.append("缺 " + i.missing.prefix(3).joined(separator: "、")) }
+        if i.minutes > 0 { parts.append(L("\(i.minutes) 分钟")) }
+        if !i.tools.isEmpty { parts.append(i.tools.joined(separator: listSep)) }
+        if i.existingRecipe != nil { parts.append(L("家里的菜谱")) }
+        if !i.missing.isEmpty { parts.append(L("缺 ") + i.missing.prefix(3).joined(separator: listSep)) }
         return parts.joined(separator: " · ")
     }
 
@@ -256,10 +256,10 @@ struct ExploreView: View {
 enum IdeaEngine {
     static func preface(ingredients: [String], tastes: [String], tools: [String]) -> String {
         var parts: [String] = []
-        if !ingredients.isEmpty { parts.append("用上 \(ingredients.joined(separator: "、"))") }
-        if !tastes.isEmpty { parts.append("口味偏 \(tastes.joined(separator: "、"))") }
-        if !tools.isEmpty { parts.append("只用 \(tools.prefix(4).joined(separator: "、"))\(tools.count > 4 ? " 等" : "")") }
-        return parts.isEmpty ? "给你三个今晚可以试试的想法：" : "好的，\(parts.joined(separator: "，"))，给你三个想法："
+        if !ingredients.isEmpty { parts.append(L("用上 \(ingredients.joined(separator: listSep))")) }
+        if !tastes.isEmpty { parts.append(L("口味偏 \(tastes.joined(separator: listSep))")) }
+        if !tools.isEmpty { parts.append(L("只用 \(tools.prefix(4).joined(separator: listSep))\(tools.count > 4 ? " 等" : "")")) }
+        return parts.isEmpty ? L("给你三个今晚可以试试的想法：") : L("好的，\(parts.joined(separator: "，"))，给你三个想法：")
     }
 
     static func ideas(idea: String, ingredients: [String], tastes: [String], store: AppStore, onlyMyTools: Bool) -> [ExploreIdea] {
@@ -295,18 +295,18 @@ enum IdeaEngine {
                ingredients: i.ingredients.map { RecipeIngredient(name: $0.0, amount: $0.1, unit: $0.2, optional: $0.2 == "适量") },
                tools: i.tools.map { RecipeTool(name: $0) },
                steps: [
-                RecipeStep(text: "把 \(i.ingredients.map(\.0).prefix(3).joined(separator: "、")) 洗净备好，需要切的切好。"),
+                RecipeStep(text: "把 \(i.ingredients.map(\.0).prefix(3).joined(separator: listSep)) 洗净备好，需要切的切好。"),
                 RecipeStep(text: "\(i.tools.first ?? "锅")烧热，少许油，先处理最耐火的食材。"),
-                RecipeStep(text: "依次下其余食材，按口味调味\(tastes.isEmpty ? "" : "（\(tastes.joined(separator: "、"))）")。"),
+                RecipeStep(text: "依次下其余食材，按口味调味\(tastes.isEmpty ? "" : "（\(tastes.joined(separator: listSep))）")。"),
                 RecipeStep(text: "尝一下咸淡，出锅装盘。"),
                ],
                tastes: tastes, createdBy: store.meID, createdAt: .now, note: i.pitch, fromAIDraft: true)
     }
 
     static func draftText(_ r: Recipe) -> String {
-        var s = "\(r.name) · \(r.minutes) 分钟\n\n食材："
-        s += r.ingredients.map { "\($0.name)\($0.amount.map(fmt) ?? "")\($0.unit)" }.joined(separator: "、")
-        if !r.tools.isEmpty { s += "\n厨具：" + r.tools.map(\.name).joined(separator: "、") }
+        var s = L("\(r.name) · \(r.minutes) 分钟\n\n食材：")
+        s += r.ingredients.map { "\($0.name)\($0.amount.map(fmt) ?? "")\($0.unit)" }.joined(separator: listSep)
+        if !r.tools.isEmpty { s += L("\n厨具：") + r.tools.map(\.name).joined(separator: listSep) }
         s += "\n\n"
         s += r.steps.enumerated().map { "\($0.offset + 1). \($0.element.text)" }.joined(separator: "\n")
         return s

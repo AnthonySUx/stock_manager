@@ -75,7 +75,7 @@ struct ItemFormView: View {
                 }
             }
             .paperBackground()
-            .navigationTitle(isEdit ? "编辑库存" : "加库存")
+            .navigationTitle(isEdit ? L("编辑库存") : L("加库存"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -85,7 +85,7 @@ struct ItemFormView: View {
                     Button("保存", action: save).fontWeight(.semibold)
                 }
             }
-            .confirmationDialog(isEdit ? "放弃刚改的内容？" : "刚填的内容怎么办？", isPresented: $confirmDiscard, titleVisibility: .visible) {
+            .confirmationDialog(isEdit ? L("放弃刚改的内容？") : L("刚填的内容怎么办？"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                 if !isEdit {
                     Button("留着，稍后在首页继续") { dismiss() }
                 }
@@ -136,7 +136,7 @@ struct ItemFormView: View {
             suggestionsRow
             LabeledContent("数量") {
                 HStack(spacing: 8) {
-                    QtyStepper(text: $draft.quantity, unit: "", context: .stock, title: "数量")
+                    QtyStepper(text: $draft.quantity, unit: "", context: .stock, title: L("数量"))
                     unitMenu
                 }
             }
@@ -163,7 +163,7 @@ struct ItemFormView: View {
             : store.history.filter { $0.name.contains(q) || Matcher.sameIngredient($0.name, q) }.filter { $0.name != q }.prefix(6).map { $0 }
         if !isEdit && !list.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text(q.isEmpty ? "再买一次" : "历史记录").font(.caption).foregroundStyle(Tone.inkSoft)
+                Text(q.isEmpty ? L("再买一次") : L("历史记录")).font(.caption).foregroundStyle(Tone.inkSoft)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(list, id: \.name) { h in
@@ -187,7 +187,7 @@ struct ItemFormView: View {
             ForEach(Matcher.commonUnits, id: \.self) { u in Button(u) { draft.unit = u } }
         } label: {
             HStack(spacing: 2) {
-                Text(draft.unit.isEmpty ? "单位" : draft.unit).foregroundStyle(draft.unit.isEmpty ? Tone.inkFaint : Tone.ink)
+                Text(draft.unit.isEmpty ? L("单位") : draft.unit).foregroundStyle(draft.unit.isEmpty ? Tone.inkFaint : Tone.ink)
                 Image(systemName: "chevron.up.chevron.down").font(.caption2).foregroundStyle(Tone.inkFaint)
             }
             .padding(.horizontal, 10).padding(.vertical, 5)
@@ -231,7 +231,7 @@ struct ItemFormView: View {
                 }
                 HStack {
                     ForEach([3, 7, 30, 180], id: \.self) { d in
-                        Button(d >= 30 ? "\(d / 30)个月" : "\(d)天") { draft.expiry = .day(d) }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
+                        Button(d >= 30 ? L("\(d / 30)个月") : L("\(d)天")) { draft.expiry = .day(d) }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
                     }
                 }
             }
@@ -253,15 +253,15 @@ struct ItemFormView: View {
                     TextField("比如：切片、500g装", text: $draft.spec).multilineTextAlignment(.trailing)
                 }
                 LabeledContent("日均消耗") {
-                    QtyStepper(text: $draft.dailyUsage, unit: unitLabel, context: .use, emptyLabel: "不填", title: "日均消耗")
+                    QtyStepper(text: $draft.dailyUsage, unit: unitLabel, context: .use, emptyLabel: L("不填"), title: L("日均消耗"))
                 }
                 FieldError(text: errors[.dailyUsage])
                 LabeledContent("提醒阈值") {
-                    QtyStepper(text: $draft.thresholdDays, unit: "天", min: 1, emptyLabel: "默认 \(store.defaultThresholdDays) 天", title: "提醒阈值")
+                    QtyStepper(text: $draft.thresholdDays, unit: L("天"), min: 1, emptyLabel: L("默认 \(store.defaultThresholdDays) 天"), title: L("提醒阈值"))
                 }
                 FieldError(text: errors[.threshold])
                 LabeledContent("默认补货量") {
-                    QtyStepper(text: $draft.restockQty, unit: draft.unit, context: .stock, emptyLabel: "不填", title: "默认补货量")
+                    QtyStepper(text: $draft.restockQty, unit: draft.unit, context: .stock, emptyLabel: L("不填"), title: L("默认补货量"))
                 }
                 FieldError(text: errors[.restock])
                 Toggle("购物计划优先", isOn: $draft.planPriority)
@@ -277,7 +277,7 @@ struct ItemFormView: View {
         }
     }
 
-    private var unitLabel: String { draft.unit.isEmpty ? "/天" : "\(draft.unit)/天" }
+    private var unitLabel: String { draft.unit.isEmpty ? L("/天") : L("\(draft.unit)/天") }
 
     // MARK: Logic
 
@@ -341,19 +341,19 @@ struct ItemFormView: View {
     private func validate() -> InventoryItem? {
         var e: [Field: String] = [:]
         let name = draft.name.trimmingCharacters(in: .whitespaces)
-        if name.isEmpty { e[.name] = "名称不能空着" }
+        if name.isEmpty { e[.name] = L("名称不能空着") }
         let qty = parseNumber(draft.quantity)
-        if qty == nil { e[.quantity] = "数量要填数字，比如 2 或 0.5" } else if qty! < 0 { e[.quantity] = "数量不能是负数" }
+        if qty == nil { e[.quantity] = L("数量要填数字，比如 2 或 0.5") } else if qty! < 0 { e[.quantity] = L("数量不能是负数") }
         var afterOpen: Int?
         if draft.isOpened, !draft.daysAfterOpen.isEmpty {
-            if let v = Int(draft.daysAfterOpen), v > 0 { afterOpen = v } else { e[.daysAfterOpen] = "填一个整数天数，比如 3" }
+            if let v = Int(draft.daysAfterOpen), v > 0 { afterOpen = v } else { e[.daysAfterOpen] = L("填一个整数天数，比如 3") }
         }
         var daily: Double?
-        if !draft.dailyUsage.isEmpty { if let v = parseNumber(draft.dailyUsage), v >= 0 { daily = v } else { e[.dailyUsage] = "日均消耗要填数字"; showMore = true } }
+        if !draft.dailyUsage.isEmpty { if let v = parseNumber(draft.dailyUsage), v >= 0 { daily = v } else { e[.dailyUsage] = L("日均消耗要填数字"); showMore = true } }
         var threshold: Int?
-        if !draft.thresholdDays.isEmpty { if let v = Int(draft.thresholdDays), v >= 0 { threshold = v } else { e[.threshold] = "阈值填整数天"; showMore = true } }
+        if !draft.thresholdDays.isEmpty { if let v = Int(draft.thresholdDays), v >= 0 { threshold = v } else { e[.threshold] = L("阈值填整数天"); showMore = true } }
         var restock: Double?
-        if !draft.restockQty.isEmpty { if let v = parseNumber(draft.restockQty), v > 0 { restock = v } else { e[.restock] = "补货量要填大于 0 的数字"; showMore = true } }
+        if !draft.restockQty.isEmpty { if let v = parseNumber(draft.restockQty), v > 0 { restock = v } else { e[.restock] = L("补货量要填大于 0 的数字"); showMore = true } }
         errors = e
         guard e.isEmpty, let qty else {
             UINotificationFeedbackGenerator().notificationOccurred(.error)
@@ -372,15 +372,15 @@ struct ItemFormView: View {
 
     private func save() {
         guard let item = validate() else { return }
-        let ok = store.commit(isEdit ? "修改库存" : "添加库存", toast: isEdit ? "已保存修改" : "已加入库存：\(item.name)") {
+        let ok = store.commit(isEdit ? L("修改库存") : L("添加库存"), toast: isEdit ? L("已保存修改") : L("已加入库存：\(item.name)")) {
             if isEdit { store.updateItem(item) } else { store.addItem(item) }
         }
         if ok { finished = true; dismiss() }
     }
 
     private func mergeIntoExisting(_ existing: InventoryItem) {
-        guard let qty = parseNumber(draft.quantity), qty > 0 else { errors[.quantity] = "先填要加的数量"; return }
-        let ok = store.commit("合并库存", toast: "已合并：\(existing.name) +\(fmt(qty))\(existing.unit)") {
+        guard let qty = parseNumber(draft.quantity), qty > 0 else { errors[.quantity] = L("先填要加的数量"); return }
+        let ok = store.commit("合并库存", toast: L("已合并：\(existing.name) +\(fmt(qty))\(existing.unit)")) {
             store.mergeInto(existing.id, qty: qty, expiry: draft.hasExpiry ? draft.expiry : nil)
         }
         if ok { finished = true; dismiss() }

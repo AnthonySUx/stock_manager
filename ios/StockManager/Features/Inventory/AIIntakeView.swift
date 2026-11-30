@@ -19,6 +19,7 @@ struct AICandidate: Identifiable {
 struct AIIntakeView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case text = "文字", voice = "语音", receipt = "小票", photo = "商品照片"
+    var title: String { LD(rawValue) }
         var id: String { rawValue }
         var symbol: String {
             switch self {
@@ -81,7 +82,7 @@ struct AIIntakeView: View {
         }
         .sheet(isPresented: $showCapture) {
             // 录入用的拍照界面：拍和传可以混着来
-            PhotoCaptureView(title: session.mode == .receipt ? "拍小票" : "拍商品", limit: 6, initial: session.photos) { imgs in
+            PhotoCaptureView(title: session.mode == .receipt ? L("拍小票") : L("拍商品"), limit: 6, initial: session.photos) { imgs in
                 session.photos = imgs
                 if !imgs.isEmpty { session.pickedSample = nil }
             }
@@ -111,7 +112,7 @@ struct AIIntakeView: View {
                         .background(Tone.expired.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.inner, style: .continuous))
                 }
                 Picker("方式", selection: $session.mode) {
-                    ForEach(modes) { m in Label(m.rawValue, systemImage: m.symbol).tag(m) }
+                    ForEach(modes) { m in Label(m.title, systemImage: m.symbol).tag(m) }
                 }
                 .pickerStyle(.segmented)
                 if store.isServerMode && modes.count < Mode.allCases.count {
@@ -122,13 +123,13 @@ struct AIIntakeView: View {
                     switch session.mode {
                     case .text: textInput
                     case .voice: voiceInput
-                    case .receipt: photoInput(title: "拍一张购物小票", samples: ["盒马小票 · 11月26日", "社区超市小票 · 11月24日"])
-                    case .photo: photoInput(title: "拍下刚买的商品", samples: ["一箱可乐", "冰箱里一层的照片"])
+                    case .receipt: photoInput(title: L("拍一张购物小票"), samples: ["盒马小票 · 11月26日", "社区超市小票 · 11月24日"])
+                    case .photo: photoInput(title: L("拍下刚买的商品"), samples: ["一箱可乐", "冰箱里一层的照片"])
                     }
                 }
 
                 Button { store.startIntakeParse() } label: {
-                    Label(session.state.isFailed ? "再试一次" : "开始识别", systemImage: "sparkles")
+                    Label(session.state.isFailed ? L("再试一次") : L("开始识别"), systemImage: "sparkles")
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(!session.hasInput || !modes.contains(session.mode) || session.recorder.isRecording || session.transcribing)
@@ -154,9 +155,9 @@ struct AIIntakeView: View {
 
     private var serverMissingNote: String {
         var missing: [String] = []
-        if !store.serverAISpeech { missing.append("语音") }
-        if !store.serverAIVision { missing.append("拍照识别") }
-        return "服务器还没开\(missing.joined(separator: "和"))，现在只能用\(modes.map(\.rawValue).joined(separator: "、"))。"
+        if !store.serverAISpeech { missing.append(L("语音")) }
+        if !store.serverAIVision { missing.append(L("拍照识别")) }
+        return L("服务器还没开\(missing.joined(separator: L("和")))，现在只能用\(modes.map(\.title).joined(separator: listSep))。")
     }
 
     private var textInput: some View {
@@ -180,7 +181,7 @@ struct AIIntakeView: View {
     private var serverVoiceInput: some View {
         let rec = session.recorder
         return VStack(spacing: 14) {
-            Text(rec.isRecording ? "正在听…还剩 \(rec.remainingSeconds) 秒" : session.transcribing ? "正在转成文字…" : (session.transcript.isEmpty ? "点一下，说出买了什么" : "听到的话"))
+            Text(rec.isRecording ? L("正在听…还剩 \(rec.remainingSeconds) 秒") : session.transcribing ? L("正在转成文字…") : (session.transcript.isEmpty ? L("点一下，说出买了什么") : L("听到的话")))
                 .font(.headline)
             if !session.transcript.isEmpty {
                 Text("“\(session.transcript)”").font(.body).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
@@ -209,7 +210,7 @@ struct AIIntakeView: View {
                         .frame(width: 72, height: 72)
                         .background(rec.isRecording ? AnyShapeStyle(Tone.expired) : AnyShapeStyle(.tint), in: Circle())
                 }
-                .accessibilityLabel(rec.isRecording ? "停止录音" : "开始录音")
+                .accessibilityLabel(rec.isRecording ? L("停止录音") : L("开始录音"))
             }
             Text("最长 2 分钟。录音只用来转文字。").font(.caption).foregroundStyle(Tone.inkFaint)
         }
@@ -218,7 +219,7 @@ struct AIIntakeView: View {
 
     private var demoVoiceInput: some View {
         VStack(spacing: 14) {
-            Text(recording ? "正在听…" : (session.transcript.isEmpty ? "按住说出买了什么" : "识别到的话")).font(.headline)
+            Text(recording ? L("正在听…") : (session.transcript.isEmpty ? L("按住说出买了什么") : L("识别到的话"))).font(.headline)
             if !session.transcript.isEmpty {
                 Text("“\(session.transcript)”").font(.body).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
             }
@@ -245,7 +246,7 @@ struct AIIntakeView: View {
                     .frame(width: 72, height: 72)
                     .background(recording ? AnyShapeStyle(Tone.expired) : AnyShapeStyle(.tint), in: Circle())
             }
-            .accessibilityLabel(recording ? "停止录音" : "开始录音")
+            .accessibilityLabel(recording ? L("停止录音") : L("开始录音"))
             Text("模拟语音").font(.caption).foregroundStyle(Tone.inkFaint)
         }
         .frame(maxWidth: .infinity)
@@ -306,7 +307,7 @@ struct AIIntakeView: View {
             }
             .frame(width: 96, height: 96)
             Text(parsingLabel).font(.title(.title3)).foregroundStyle(Tone.ink)
-            Text(session.stage.isEmpty ? "准备中…" : "\(session.stage)…").font(.subheadline).foregroundStyle(Tone.inkSoft)
+            Text(session.stage.isEmpty ? L("准备中…") : "\(session.stage)…").font(.subheadline).foregroundStyle(Tone.inkSoft)
                 .contentTransition(.opacity)
                 .animation(Motion.snappy, value: session.stage)
             Text("可以先去干别的，识别会在后台接着跑，好了会提醒你。").font(.footnote).foregroundStyle(Tone.inkFaint)
@@ -326,10 +327,10 @@ struct AIIntakeView: View {
 
     private var parsingLabel: String {
         switch session.mode {
-        case .text: return "正在理解你写的内容"
-        case .voice: return "正在整理你说的话"
-        case .receipt: return "正在识别小票"
-        case .photo: return "正在识别商品"
+        case .text: return L("正在理解你写的内容")
+        case .voice: return L("正在整理你说的话")
+        case .receipt: return L("正在识别小票")
+        case .photo: return L("正在识别商品")
         }
     }
 
@@ -365,7 +366,7 @@ struct AIIntakeView: View {
         var bad = false
         for i in s.candidates.indices where s.candidates[i].include {
             if s.candidates[i].name.trimmingCharacters(in: .whitespaces).isEmpty || parseNumber(s.candidates[i].qty) == nil {
-                s.candidates[i].needsReview = "名称和数量要填好"
+                s.candidates[i].needsReview = L("名称和数量要填好")
                 bad = true
             }
         }
@@ -379,7 +380,7 @@ struct AIIntakeView: View {
             }
             return
         }
-        let ok = store.commit("AI 入库", toast: "已入库 \(chosen.count) 项") {
+        let ok = store.commit("AI 入库", toast: L("已入库 \(chosen.count) 项")) {
             for c in chosen {
                 let qty = parseNumber(c.qty) ?? 1
                 if c.merge, let existing = store.existingItem(named: c.name, unit: c.unit) {
@@ -409,17 +410,17 @@ private struct CandidateEditor: View {
         return all
     }
     private func expiryLabel(_ d: Int) -> String {
-        if d < 0 { return "已过期 \(-d) 天" }
-        if d == 0 { return "今天" }
-        if d >= 30 && d % 30 == 0 || [90, 180, 365].contains(d) { return "约\(d / 30)个月后" }
-        return "\(d)天后"
+        if d < 0 { return L("已过期 \(-d) 天") }
+        if d == 0 { return L("今天") }
+        if d >= 30 && d % 30 == 0 || [90, 180, 365].contains(d) { return L("约\(d / 30)个月后") }
+        return L("\(d)天后")
     }
 
     var body: some View {
         Toggle(isOn: $candidate.include) {
             HStack(spacing: 8) {
                 Image(systemName: Glyphs.symbol(forSub: store.sub(candidate.subcategoryID)?.sub.name)).foregroundStyle(Tone.inkSoft)
-                Text(candidate.name.isEmpty ? "未命名" : candidate.name).font(.headline)
+                Text(candidate.name.isEmpty ? L("未命名") : candidate.name).font(.headline)
             }
         }
         if candidate.include {
@@ -429,7 +430,7 @@ private struct CandidateEditor: View {
             LabeledContent("名称") { TextField("名称", text: $candidate.name).multilineTextAlignment(.trailing) }
             LabeledContent("数量") {
                 HStack {
-                    QtyStepper(text: $candidate.qty, unit: "", context: .stock, title: "数量")
+                    QtyStepper(text: $candidate.qty, unit: "", context: .stock, title: L("数量"))
                     TextField("单位", text: $candidate.unit).frame(width: 52).multilineTextAlignment(.center)
                         .padding(.vertical, 4).background(Tone.wash, in: Capsule())
                 }
@@ -487,14 +488,14 @@ enum AIParser {
                     name = after
                 } else {
                     name = before.isEmpty ? after : before
-                    review = "没认出单位，请补上"
+                    review = L("没认出单位，请补上")
                 }
             } else {
-                review = "没写数量，先按 1 处理"
+                review = L("没写数量，先按 1 处理")
             }
-            if unit == "斤" { review = "单位是“斤”，不会自动换算成克" }
+            if unit == L("斤") { review = L("单位是“斤”，不会自动换算成克") }
             name = name.trimmingCharacters(in: .whitespaces)
-            if name.contains("三文鱼") { review = "小票上这行有点模糊，核对一下数量" }
+            if name.contains(L("三文鱼")) { review = L("小票上这行有点模糊，核对一下数量") }
             let sub = store.guessSubcategory(for: name)
             let isFood = sub.flatMap { store.sub($0)?.sub.entersRecipes } ?? false
             let days: Int? = isFood ? defaultDays(name) : nil
@@ -540,8 +541,8 @@ struct AIOffCard: View {
                 Label("AI 助手还没开启", systemImage: "sparkles").font(.title(.title3)).foregroundStyle(Tone.ink)
                 Text("要用 AI 入库和 AI 探索，还差：").font(.subheadline).foregroundStyle(Tone.inkSoft)
                 VStack(alignment: .leading, spacing: 6) {
-                    requirement("打开「AI 助手」开关", done: store.aiEnabled)
-                    requirement("同意数据处理说明（只用于解析，不做训练）", done: store.aiConsent)
+                    requirement(L("打开「AI 助手」开关"), done: store.aiEnabled)
+                    requirement(L("同意数据处理说明（只用于解析，不做训练）"), done: store.aiConsent)
                 }
                 Button { store.sheet = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { store.sheet = .enableAI } } label: {
                     Label("去开启", systemImage: "arrow.right.circle.fill")

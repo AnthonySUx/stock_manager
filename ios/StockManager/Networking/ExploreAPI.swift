@@ -18,7 +18,7 @@ extension API {
         let mode: String
         var structured: Structured?
         var natural_language: String?
-        var locale = "zh-CN"
+        var locale = AppLanguage.current.serverLocale
     }
 
     enum ExploreEvent: Equatable {
@@ -74,7 +74,7 @@ extension APIClient {
     }
 
     func expandIdea(_ idea: API.ExploreIdeaJSON) async throws -> API.ExpandResponse {
-        struct Body: Encodable { let idea: API.ExploreIdeaJSON; var locale = "zh-CN" }
+        struct Body: Encodable { let idea: API.ExploreIdeaJSON; var locale = AppLanguage.current.serverLocale }
         let r = try makeRequest("recipes/explore/expand", method: "POST", query: [], authenticated: true,
                                 body: try JSONEncoder().encode(Body(idea: idea)), accept: "application/json", timeout: Self.aiTimeout)
         let (data, response) = try await perform(r)

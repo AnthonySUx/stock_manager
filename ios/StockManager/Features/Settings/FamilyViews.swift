@@ -38,11 +38,11 @@ struct FamilyView: View {
                                     Text(m.name).font(.body.weight(.medium))
                                     if m.id == store.meID { Text("我").font(.caption2.weight(.bold)).foregroundStyle(.tint) }
                                 }
-                                Text(m.hasPin ? "设了进入密码" : "没设进入密码").font(.caption).foregroundStyle(Tone.inkSoft)
+                                Text(m.hasPin ? L("设了进入密码") : L("没设进入密码")).font(.caption).foregroundStyle(Tone.inkSoft)
                             }
                             Spacer()
                             if store.family?.creatorID == m.id && !store.isServerMode {
-                                StatusBadge(text: "创建者", tone: Tone.soon, symbol: "crown.fill")
+                                StatusBadge(text: L("创建者"), tone: Tone.soon, symbol: "crown.fill")
                             }
                         }
                         .swipeActions(edge: .trailing) {
@@ -54,7 +54,7 @@ struct FamilyView: View {
                 } header: { Text("成员 · \(store.familyMembers.count)") }
 
                 Section {
-                    LabeledContent(store.isServerMode ? "服务器" : "家庭账号", value: store.account?.email ?? "")
+                    LabeledContent(store.isServerMode ? L("服务器") : L("家庭账号"), value: store.account?.email ?? "")
                     Button { newMember = ""; addingMember = true } label: { Label("添加成员", systemImage: "person.badge.plus") }
                 } header: { Text("账号") } footer: {
                     Text("全家用同一个家庭账号登录，进来后在成员选择页点自己。每个人可以在「我的资料」里给自己设进入密码。")
@@ -80,17 +80,17 @@ struct FamilyView: View {
         }
         .navigationTitle("家庭与成员")
         .confirmationDialog("把 \(removing?.name ?? "") 移出家庭？", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { m in
-            Button("移除", role: .destructive) { store.commit("移除成员", toast: "已移除 \(m.name)") { store.removeMember(m.id) } }
+            Button(L("移除"), role: .destructive) { store.commit("移除成员", toast: L("已移除 \(m.name)")) { store.removeMember(m.id) } }
         } message: { _ in Text("对方将看不到家庭的库存和菜单，TA 之前的操作记录会保留。") }
         .confirmationDialog(leaveTitle, isPresented: $confirmLeave, titleVisibility: .visible) {
             if store.isCreator && store.familyMembers.count > 1 {
                 Button("先转让管理权") { showTransfer = true }
             } else {
-                Button(store.familyMembers.count <= 1 ? "解散" : "退出", role: .destructive) {
+                Button(store.familyMembers.count <= 1 ? L("解散") : L("退出"), role: .destructive) {
                     store.commit("退出家庭", toast: nil) { store.leaveFamily() }
                 }
             }
-        } message: { Text(store.familyMembers.count <= 1 ? "你是唯一成员，解散后家庭数据会被清空。" : "退出后你将看不到这个家庭的数据，可以用邀请码重新加入。") }
+        } message: { Text(store.familyMembers.count <= 1 ? L("你是唯一成员，解散后家庭数据会被清空。") : L("退出后你将看不到这个家庭的数据，可以用邀请码重新加入。")) }
         .sheet(isPresented: $showTransfer) { TransferSheet() }
         .alert("添加成员", isPresented: $addingMember) {
             TextField("名字，比如：奶奶", text: $newMember)
@@ -99,7 +99,7 @@ struct FamilyView: View {
                 let n = newMember.trimmingCharacters(in: .whitespaces)
                 guard !n.isEmpty else { return }
                 let c = MemberColors.all[store.familyMembers.count % MemberColors.all.count]
-                store.commit("添加成员", toast: "已添加 \(n)") { store.addMember(name: n, colorHex: c) }
+                store.commit("添加成员", toast: L("已添加 \(n)")) { store.addMember(name: n, colorHex: c) }
             }
         } message: { Text("家人用同一个家庭账号登录，进来后选自己") }
         .alert("家庭名称", isPresented: $renaming) {
@@ -113,8 +113,8 @@ struct FamilyView: View {
     }
 
     private var leaveTitle: String {
-        if store.isCreator && store.familyMembers.count > 1 { return "你是创建者" }
-        return store.familyMembers.count <= 1 ? "解散家庭？" : "退出「\(store.family?.name ?? "")」？"
+        if store.isCreator && store.familyMembers.count > 1 { return L("你是创建者") }
+        return store.familyMembers.count <= 1 ? L("解散家庭？") : L("退出「\(store.family?.name ?? "")」？")
     }
 }
 
@@ -125,7 +125,7 @@ private struct TransferSheet: View {
         NavigationStack {
             List(store.familyMembers.filter { $0.id != store.meID }) { m in
                 Button {
-                    if store.commit("转让管理权", toast: "管理权已交给 \(m.name)", { store.transferCreator(to: m.id) }) { dismiss() }
+                    if store.commit("转让管理权", toast: L("管理权已交给 \(m.name)"), { store.transferCreator(to: m.id) }) { dismiss() }
                 } label: {
                     HStack { MemberAvatar(member: m, size: 36); Text(m.name).foregroundStyle(Tone.ink) }
                 }
@@ -154,7 +154,7 @@ struct ProfilePickerView: View {
                     Text(store.family?.name ?? "").font(.subheadline).foregroundStyle(Tone.inkSoft)
                     Text("谁在用\(AppInfo.displayName)？").font(.title(.largeTitle)).foregroundStyle(Tone.ink)
                     if isOnboarding, let a = store.account {
-                        Text(store.isServerMode ? "已连接 \(a.email)" : "家庭账号 \(a.email)").font(.caption).foregroundStyle(Tone.inkFaint)
+                        Text(store.isServerMode ? L("已连接 \(a.email)") : L("家庭账号 \(a.email)")).font(.caption).foregroundStyle(Tone.inkFaint)
                     }
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 20, alignment: .top)], alignment: .center, spacing: 28) {
@@ -178,7 +178,7 @@ struct ProfilePickerView: View {
                                     }
                                 }
                                 Text(m.name).font(.headline).foregroundStyle(Tone.ink)
-                                Text(store.family?.creatorID == m.id && !store.isServerMode ? "创建者" : " ").font(.caption2).foregroundStyle(Tone.inkSoft)
+                                Text(store.family?.creatorID == m.id && !store.isServerMode ? L("创建者") : " ").font(.caption2).foregroundStyle(Tone.inkSoft)
                             }
                         }
                         .buttonStyle(.plain)
@@ -190,7 +190,7 @@ struct ProfilePickerView: View {
                     FirstServerMember()
                 }
                 if isOnboarding {
-                    Button(store.isServerMode ? "断开服务器" : "退出家庭账号") {
+                    Button(store.isServerMode ? L("断开服务器") : L("退出家庭账号")) {
                         if store.isServerMode { store.disconnectServer() } else { store.logout() }
                     }
                         .font(.footnote).foregroundStyle(Tone.inkSoft)
@@ -219,7 +219,7 @@ struct ProfilePickerView: View {
 
     private func enter(_ m: Member) {
         store.chooseMember(m.id)
-        if !isOnboarding { store.showToast("现在是 \(m.name)", symbol: "person.crop.circle.badge.checkmark"); dismiss() }
+        if !isOnboarding { store.showToast(L("现在是 \(m.name)"), symbol: "person.crop.circle.badge.checkmark"); dismiss() }
     }
 }
 
@@ -236,7 +236,7 @@ private struct FirstServerMember: View {
             TextField("名字", text: $name)
                 .textFieldStyle(.roundedBorder).frame(maxWidth: 260)
             if let error { Text(error).font(.footnote).foregroundStyle(Tone.expired) }
-            Button(working ? "正在添加…" : "添加") {
+            Button(working ? L("正在添加…") : L("添加")) {
                 Task { @MainActor in
                     working = true
                     defer { working = false }
@@ -269,9 +269,9 @@ struct CategoriesView: View {
         return all
     }
     static func shelfText(_ d: Int) -> String {
-        if d >= 365 && d % 365 == 0 { return "\(d / 365) 年" }
-        if d >= 30 && d % 30 == 0 { return "\(d / 30) 个月" }
-        return "\(d) 天"
+        if d >= 365 && d % 365 == 0 { return L("\(d / 365) 年") }
+        if d >= 30 && d % 30 == 0 { return L("\(d / 30) 个月") }
+        return L("\(d) 天")
     }
 
     var body: some View {
@@ -286,7 +286,7 @@ struct CategoriesView: View {
                     HStack {
                         Text(g.name)
                         Spacer()
-                        Text(g.entersRecipes ? "进菜谱" : "仅库存").font(.caption).foregroundStyle(g.entersRecipes ? Tone.fresh : Tone.inkSoft)
+                        Text(g.entersRecipes ? L("进菜谱") : L("仅库存")).font(.caption).foregroundStyle(g.entersRecipes ? Tone.fresh : Tone.inkSoft)
                     }
                 }
                 .onMove { store.categories.move(fromOffsets: $0, toOffset: $1) }
@@ -305,7 +305,7 @@ struct CategoriesView: View {
                                         ForEach(Self.shelfChoices(s.shelfDays), id: \.self) { d in Text(Self.shelfText(d)).tag(Optional(d)) }
                                     }
                                 } label: {
-                                    Text(s.shelfDays.map { "默认保质期 \(Self.shelfText($0))" } ?? "默认保质期：不设")
+                                    Text(s.shelfDays.map { L("默认保质期 \(Self.shelfText($0))") } ?? L("默认保质期：不设"))
                                         .font(.caption).foregroundStyle(.tint)
                                 }
                                 .accessibilityLabel("\(s.name) 的默认保质期")
@@ -337,7 +337,7 @@ struct CategoriesView: View {
                             store.banner = NetworkBanner(message: problem, retry: nil)
                             store.categories = original
                         } else {
-                            store.showToast("已保存")
+                            store.showToast(L("已保存"))
                             original = store.categories
                         }
                     } else {

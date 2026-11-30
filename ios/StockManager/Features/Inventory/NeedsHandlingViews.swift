@@ -8,7 +8,7 @@ struct NeedsHandlingSection: View {
         let list = store.expiredItems
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: Space.m) {
-                SectionHeader(title: "需要处理", count: list.count)
+                SectionHeader(title: L("需要处理"), count: list.count)
                 Card(padding: 0) {
                     VStack(spacing: 0) {
                         // 过期物品全部列出，不截断：这里是它们唯一的集中出口
@@ -118,12 +118,12 @@ struct FixExpirySheet: View {
                         HStack {
                             Text("改完后")
                             Spacer()
-                            Text(left.map { expiryText(days: $0) } ?? "不记保质期")
+                            Text(left.map { expiryText(days: $0) } ?? L("不记保质期"))
                                 .font(.data(.headline))
                                 .foregroundStyle(store.expiryTone(preview))
                         }
                     } footer: {
-                        Text(stillExpired ? "这个日期还是过期的，它会留在「需要处理」里。" : "保存后它离开「需要处理」，按新日期回到库存。")
+                        Text(stillExpired ? L("这个日期还是过期的，它会留在「需要处理」里。") : L("保存后它离开「需要处理」，按新日期回到库存。"))
                     }
                 }
                 .paperBackground()
@@ -133,7 +133,7 @@ struct FixExpirySheet: View {
                     ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("保存") {
-                            let ok = store.commit("改保质期", toast: "已改好 \(item.name) 的保质期") {
+                            let ok = store.commit("改保质期", toast: L("已改好 \(item.name) 的保质期")) {
                                 store.fixExpiry(item.id, expiry: preview.expiry, openedAt: preview.openedAt)
                             }
                             if ok { dismiss() }

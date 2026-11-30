@@ -47,12 +47,12 @@ enum CoverTone: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .clay: return "陶"
-        case .sage: return "苔"
-        case .oat: return "麦"
-        case .slate: return "瓦"
-        case .plum: return "梅"
-        case .sand: return "砂"
+        case .clay: return L("陶")
+        case .sage: return L("苔")
+        case .oat: return L("麦")
+        case .slate: return L("瓦")
+        case .plum: return L("梅")
+        case .sand: return L("砂")
         }
     }
 

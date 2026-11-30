@@ -145,7 +145,7 @@ struct RemoteMapper {
     }
 
     func ownerText(for memberID: UUID?) -> String {
-        memberID.flatMap { id in members.first { $0.id == id }?.name } ?? "全家"
+        memberID.flatMap { id in members.first { $0.id == id }?.name } ?? L("全家")
     }
 
     /// 后端两级分类树 → App CategoryGroup / Subcategory。
@@ -342,8 +342,8 @@ extension RemoteMapper {
         case missingCategory(String), missingRecipeCategory(String)
         var errorDescription: String? {
             switch self {
-            case .missingCategory(let n): return "「\(n)」还没选分类，后端要求每件库存都有分类"
-            case .missingRecipeCategory(let n): return "「\(n)」的分类后端不认识，要先选早餐/荤菜/素菜等其中一个"
+            case .missingCategory(let n): return L("「\(n)」还没选分类，后端要求每件库存都有分类")
+            case .missingRecipeCategory(let n): return L("「\(n)」的分类后端不认识，要先选早餐/荤菜/素菜等其中一个")
             }
         }
     }

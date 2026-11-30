@@ -54,11 +54,11 @@ extension AICandidate {
 
         var review: String? = question
         if review == nil {
-            if name.isEmpty { review = "没认出名称，请补上" }
-            else if qty == nil { review = "没认出数量，请补上" }
-            else if unit.isEmpty { review = "没认出单位，请补上" }
-            else if sub == nil { review = "选一个分类" }
-            else if let conf = c["confidence"]?.number, conf < 0.6 { review = "AI 不太确定，核对一下" }
+            if name.isEmpty { review = L("没认出名称，请补上") }
+            else if qty == nil { review = L("没认出数量，请补上") }
+            else if unit.isEmpty { review = L("没认出单位，请补上") }
+            else if sub == nil { review = L("选一个分类") }
+            else if let conf = c["confidence"]?.number, conf < 0.6 { review = L("AI 不太确定，核对一下") }
         }
         self.init(name: name, qty: qty.map(fmt) ?? "", unit: unit, subcategoryID: sub, expiryDays: days, needsReview: review)
         temporaryID = c["temporary_id"]?.string
@@ -93,7 +93,7 @@ extension AppStore {
             s.updatedAt = .now
         }
         let byPhoto = mode == .receipt || mode == .photo
-        s.stage = byPhoto ? "压缩照片" : "读懂你写的内容"
+        s.stage = byPhoto ? L("压缩照片") : L("读懂你写的内容")
         let endBG = withBackgroundTime("ai-intake")
         s.task = Task { @MainActor [weak self] in
             defer { endBG() }
@@ -111,12 +111,12 @@ extension AppStore {
                     let prepared = try photos.map { try ImagePreparation.prepare($0).jpeg }
                     let batches = stride(from: 0, to: prepared.count, by: 8).map { Array(prepared[$0..<min($0 + 8, prepared.count)]) }
                     for (i, batch) in batches.enumerated() {
-                        s.stage = batches.count > 1 ? "识别第 \(i + 1)/\(batches.count) 批照片" : "识别照片里的商品"
+                        s.stage = batches.count > 1 ? L("识别第 \(i + 1)/\(batches.count) 批照片") : L("识别照片里的商品")
                         guard let ctx = self?.intakeContext else { return }
                         book.apply(try await client.parseIntake(images: batch, draft: book.items, context: ctx))
                     }
                 } else {
-                    s.stage = "拆出名称、数量、单位"
+                    s.stage = L("拆出名称、数量、单位")
                     guard let ctx = self?.intakeContext else { return }
                     book.apply(try await client.parseIntake(text: text, draft: [], context: ctx))
                 }
@@ -127,7 +127,7 @@ extension AppStore {
                                 categoryExists: { id in self.sub(id) != nil })
                 }
                 guard !candidates.isEmpty else {
-                    let why = book.unparsed.isEmpty ? "没认出要入库的东西" : "没认出要入库的东西（没看懂：\(book.unparsed.prefix(3).joined(separator: "、"))）"
+                    let why = book.unparsed.isEmpty ? L("没认出要入库的东西") : L("没认出要入库的东西（没看懂：\(book.unparsed.prefix(3).joined(separator: listSep))）")
                     self.intakeFailed(why)
                     return
                 }
@@ -140,15 +140,15 @@ extension AppStore {
                 }
                 s.updatedAt = .now
                 if !self.intakeVisible || UIApplication.shared.applicationState != .active {
-                    self.notifyTask("AI 识别好了：\(candidates.count) 项等你确认",
-                                    action: ToastAction(label: "查看") { [weak self] in self?.sheet = .aiIntake })
+                    self.notifyTask(L("AI 识别好了：\(candidates.count) 项等你确认"),
+                                    action: ToastAction(label: L("查看")) { [weak self] in self?.sheet = .aiIntake })
                 }
             } catch is CancellationError {
                 return
             } catch ImagePreparation.Failure.tooLarge {
-                self?.intakeFailed("有张照片太大，换一张试试")
+                self?.intakeFailed(L("有张照片太大，换一张试试"))
             } catch ImagePreparation.Failure.unreadable {
-                self?.intakeFailed("有张照片读不出来，换一张试试")
+                self?.intakeFailed(L("有张照片读不出来，换一张试试"))
             } catch {
                 self?.intakeFailed(error.localizedDescription)
             }
@@ -162,8 +162,8 @@ extension AppStore {
             s.phase = .input
         }
         s.updatedAt = .now
-        notifyTask("AI 识别失败：\(why)", symbol: "exclamationmark.triangle.fill", error: true,
-                   action: ToastAction(label: "重试") { [weak self] in self?.startIntakeParse() })
+        notifyTask(L("AI 识别失败：\(why)"), symbol: "exclamationmark.triangle.fill", error: true,
+                   action: ToastAction(label: L("重试")) { [weak self] in self?.startIntakeParse() })
     }
 
     // MARK: 语音：录完就转文字，转好的话显示出来，再按「开始识别」
@@ -184,7 +184,7 @@ extension AppStore {
                 let result = try await client.transcribe(wav: wav, feature: "stock_intake")
                 let text = result.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
                 s.transcript = text
-                if text.isEmpty { s.voiceError = "没听清，再说一次" }
+                if text.isEmpty { s.voiceError = L("没听清，再说一次") }
             } catch is CancellationError {
                 return
             } catch {
@@ -206,7 +206,7 @@ extension AppStore {
         let creates = chosen.filter { c in !merges.contains { $0.id == c.id } }
 
         if let bad = creates.first(where: { $0.subcategoryID.flatMap { RemoteID.backendID($0, as: .category) } == nil }) {
-            banner = NetworkBanner(message: "「\(bad.name)」还没选分类，服务器需要分类才能入库", retry: nil)
+            banner = NetworkBanner(message: L("「\(bad.name)」还没选分类，服务器需要分类才能入库"), retry: nil)
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
             return false
         }
@@ -233,14 +233,14 @@ extension AppStore {
             } catch is CancellationError {
                 return false
             } catch {
-                banner = NetworkBanner(message: "入库没成功：\(error.localizedDescription)", retry: nil)
+                banner = NetworkBanner(message: L("入库没成功：\(error.localizedDescription)"), retry: nil)
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
                 return false
             }
         }
 
         await refreshFromServer()
-        showToast("已入库 \(chosen.count) 项")
+        showToast(L("已入库 \(chosen.count) 项"))
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         return true
     }

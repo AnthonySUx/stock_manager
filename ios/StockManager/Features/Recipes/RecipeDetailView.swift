@@ -74,7 +74,7 @@ struct RecipeDetailView: View {
                 }
             }
         } else {
-            EmptyStateView(art: .book, title: "这道菜谱已被删除")
+            EmptyStateView(art: .book, title: L("这道菜谱已被删除"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity).background(Tone.paper)
         }
     }
@@ -98,9 +98,9 @@ struct RecipeDetailView: View {
                     FavoriteButton(recipe: r, size: 46, onCover: true)
                 }
                 HStack(spacing: Space.xl) {
-                    stat("\(r.minutes)", "分钟")
-                    stat("\(r.servings)", "人份")
-                    stat(r.difficulty, "难度", isText: true)
+                    stat("\(r.minutes)", L("分钟"))
+                    stat("\(r.servings)", L("人份"))
+                    stat(LD(r.difficulty), L("难度"), isText: true)
                 }
             }
 
@@ -120,11 +120,11 @@ struct RecipeDetailView: View {
                 .buttonStyle(PrimaryButtonStyle())
                 AdaptiveStack(spacing: Space.xs) {
                     Button { store.toggleMenu(r.id, origin: .library) } label: {
-                        Label(store.meal(of: r.id).map { "已在\($0.rawValue)" } ?? "加入今日菜单", systemImage: store.isOnMenu(r.id) ? "checkmark" : "text.badge.plus")
+                        Label(store.meal(of: r.id).map { L("已在\($0.title)") } ?? L("加入今日菜单"), systemImage: store.isOnMenu(r.id) ? "checkmark" : "text.badge.plus")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(SoftButtonStyle(fullWidth: true))
-                    .accessibilityHint(store.isOnMenu(r.id) ? "再点一下取消加入" : "")
+                    .accessibilityHint(store.isOnMenu(r.id) ? L("再点一下取消加入") : "")
                     if !e.missing.isEmpty {
                         Button { addMissing(r, e) } label: {
                             Label("缺的加入清单", systemImage: "cart.badge.plus").frame(maxWidth: .infinity)
@@ -244,7 +244,7 @@ struct RecipeDetailView: View {
     private func meta(_ r: Recipe) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Group {
-                Text(r.source.rawValue + (forkSource(r).map { " · 复刻自「\($0)」" } ?? ""))
+                Text(r.source.title + (forkSource(r).map { L(" · 复刻自「\($0)」") } ?? ""))
                 if let by = r.createdBy, let m = store.member(by) { Text("\(m.name) · \(r.createdAt.monthDay)") }
                 Text(([r.category] + r.tastes).joined(separator: " · "))
                 if let o = r.origin {
@@ -265,7 +265,7 @@ struct RecipeDetailView: View {
     private func forkSource(_ r: Recipe) -> String? {
         guard let f = r.forkedFrom else { return nil }
         if f.hasPrefix("#"), let id = Int(f.dropFirst()) {
-            return store.recipe(RemoteID.uuid(.recipe, id))?.name ?? "另一道菜谱"
+            return store.recipe(RemoteID.uuid(.recipe, id))?.name ?? L("另一道菜谱")
         }
         return f
     }
@@ -275,8 +275,8 @@ struct RecipeDetailView: View {
         for c in e.missing {
             if store.addToShopping(name: c.ingredient.name, qty: c.missingQty, unit: c.ingredient.unit, source: .recipeGap(r.name), silent: true) { added += 1 } else { skipped += 1 }
         }
-        if added > 0 { store.showToast("已加入 \(added) 样" + (skipped > 0 ? "，\(skipped) 样已在清单" : ""), symbol: "cart.badge.plus") }
-        else if skipped > 0 { store.showToast("缺的食材都已经在清单里了", symbol: "info.circle") }
+        if added > 0 { store.showToast(L("已加入 \(added) 样") + (skipped > 0 ? L("，\(skipped) 样已在清单") : ""), symbol: "cart.badge.plus") }
+        else if skipped > 0 { store.showToast(L("缺的食材都已经在清单里了"), symbol: "info.circle") }
     }
 }
 
@@ -310,7 +310,7 @@ struct IngredientCheckRow: View {
                 }
                 .buttonStyle(SmallPillButtonStyle(tone: pending ? Tone.inkFaint : Tone.restock))
                 .disabled(pending)
-                .accessibilityLabel(pending ? "\(ing.name) 已在购物清单" : "把 \(ing.name) 加入购物清单")
+                .accessibilityLabel(pending ? L("\(ing.name) 已在购物清单") : L("把 \(ing.name) 加入购物清单"))
             }
         }
         .padding(.horizontal, Space.m).padding(.vertical, Space.s)
@@ -322,10 +322,10 @@ struct IngredientCheckRow: View {
             return ("\(b.item.name) \(store.expiryLabel(b.item) ?? "")", Tone.urgent)
         }
         if let b = check.best, b.fit != .exact, check.satisfied, check.isInStock {
-            return ("用\(b.item.name) · \(b.note)", Tone.soon)
+            return (L("用\(b.item.name) · \(b.note)"), Tone.soon)
         }
         if case .missing = check.state, let alt = check.alternatives.first {
-            return ("只有\(alt.item.name) · \(alt.note)", Tone.inkSoft)
+            return (L("只有\(alt.item.name) · \(alt.note)"), Tone.inkSoft)
         }
         if case .missing = check.state, check.ingredient.optional { return nil }
         return (check.statusText, tone)

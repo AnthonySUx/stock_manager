@@ -21,11 +21,11 @@ extension AppStore {
 
     func login(email: String, password: String) throws {
         let e = email.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !e.isEmpty else { throw AuthError(field: .email, message: "请填写家庭账号（邮箱或手机号）") }
-        guard password.count >= 6 else { throw AuthError(field: .password, message: "密码至少 6 位") }
-        guard let pw = accounts[e] else { throw AuthError(field: .email, message: "没有这个家庭账号，可以先注册") }
+        guard !e.isEmpty else { throw AuthError(field: .email, message: L("请填写家庭账号（邮箱或手机号）")) }
+        guard password.count >= 6 else { throw AuthError(field: .password, message: L("密码至少 6 位")) }
+        guard let pw = accounts[e] else { throw AuthError(field: .email, message: L("没有这个家庭账号，可以先注册")) }
         guard pw == password else {
-            throw AuthError(field: .password, message: e == MockData.demoEmail ? "密码不对，再试一次（演示密码 123456）" : "密码不对，再试一次")
+            throw AuthError(field: .password, message: e == MockData.demoEmail ? L("密码不对，再试一次（演示密码 123456）") : L("密码不对，再试一次"))
         }
         if e == MockData.demoEmail && familyAccountEmail != e {
             loginDemo()
@@ -39,10 +39,10 @@ extension AppStore {
     func registerFamily(familyName: String, email: String, password: String, myName: String, colorHex: UInt32, withSamples: Bool) throws {
         let n = myName.trimmingCharacters(in: .whitespaces)
         let e = email.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !n.isEmpty else { throw AuthError(field: .name, message: "起个家人认得出的名字") }
-        guard e.contains("@") || (e.count == 11 && Int(e) != nil) else { throw AuthError(field: .email, message: "填邮箱，或 11 位手机号") }
-        guard accounts[e] == nil else { throw AuthError(field: .email, message: "这个家庭账号已经注册过了，直接登录吧") }
-        guard password.count >= 6 else { throw AuthError(field: .password, message: "密码至少 6 位") }
+        guard !n.isEmpty else { throw AuthError(field: .name, message: L("起个家人认得出的名字")) }
+        guard e.contains("@") || (e.count == 11 && Int(e) != nil) else { throw AuthError(field: .email, message: L("填邮箱，或 11 位手机号")) }
+        guard accounts[e] == nil else { throw AuthError(field: .email, message: L("这个家庭账号已经注册过了，直接登录吧")) }
+        guard password.count >= 6 else { throw AuthError(field: .password, message: L("密码至少 6 位")) }
         let m = Member(name: n, emoji: "", colorHex: colorHex, email: "")
         members = [m]
         accounts[e] = password
@@ -82,14 +82,14 @@ extension AppStore {
         let m = Member(name: name, emoji: "", colorHex: colorHex, email: "")
         members.append(m)
         family?.memberIDs.append(m.id)
-        log("添加了成员 \(name)", symbol: "person.badge.plus")
+        log(L("添加了成员 \(name)"), symbol: "person.badge.plus")
     }
 
     // MARK: Family
 
     func createFamily(name: String, withSamples: Bool) {
         guard account != nil, let meMember = member(meID) ?? members.first else { return }
-        let fam = Family(name: name.isEmpty ? "\(meMember.name)的家" : name, creatorID: meMember.id, memberIDs: [meMember.id], inviteCode: MockData.newInviteCode())
+        let fam = Family(name: name.isEmpty ? L("\(meMember.name)的家") : name, creatorID: meMember.id, memberIDs: [meMember.id], inviteCode: MockData.newInviteCode())
         if withSamples {
             let sample = MockData.demoFamily(owner: meMember)
             categories = sample.categories
@@ -103,7 +103,7 @@ extension AppStore {
             items = []; recipes = MockData.demoFamily(owner: meMember).recipes.filter { $0.source == .howToCook }
             shopping = []; menu = []; cookware = []
         }
-        activities = [Activity(memberID: meMember.id, text: "创建了家庭「\(fam.name)」", symbol: "house", date: .now)]
+        activities = [Activity(memberID: meMember.id, text: L("创建了家庭「\(fam.name)」"), symbol: "house", date: .now)]
         family = fam
         currentMemberID = meMember.id
         loadedKeys.removeAll()
@@ -137,13 +137,13 @@ extension AppStore {
         guard isCreator, id != meID else { return }
         let name = memberName(id)
         family?.memberIDs.removeAll { $0 == id }
-        log("将 \(name) 移出了家庭", symbol: "person.badge.minus")
+        log(L("将 \(name) 移出了家庭"), symbol: "person.badge.minus")
     }
 
     func transferCreator(to id: UUID) {
         guard isCreator else { return }
         family?.creatorID = id
-        log("把管理权交给了 \(memberName(id))", symbol: "crown")
+        log(L("把管理权交给了 \(memberName(id))"), symbol: "crown")
     }
 
     /// 解散家庭（只有创建者、且只剩自己时）：回到「建家庭」
@@ -164,7 +164,7 @@ extension AppStore {
         for n in names where !n.isEmpty && !hasTool(n) {
             cookware.append(Cookware(name: n, quantity: quantity, note: note, addedBy: meID))
         }
-        log("添加了厨具：\(names.joined(separator: "、"))", symbol: "frying.pan")
+        log(L("添加了厨具：\(names.joined(separator: listSep))"), symbol: "frying.pan")
     }
 
     // MARK: Today's menu
@@ -194,10 +194,10 @@ extension AppStore {
     func toggleMenu(_ recipeID: UUID, origin: MenuOrigin) {
         guard let e = activeEntry(for: recipeID) else { requestAddToMenu(recipeID, origin: origin); return }
         let name = recipe(recipeID)?.name ?? ""
-        if e.isCooked { showToast("「\(name)」已经做好了", symbol: "info.circle"); return }
+        if e.isCooked { showToast(L("「\(name)」已经做好了"), symbol: "info.circle"); return }
         guard e.proposedBy == meID else {
             // 别人加的菜不能靠这颗勾拿下；要拿下是做饭的人在菜单里驳回
-            showToast("「\(name)」是\(memberName(e.proposedBy))加的，要拿下请在今日菜单里驳回", symbol: "info.circle")
+            showToast(L("「\(name)」是\(memberName(e.proposedBy))加的，要拿下请在今日菜单里驳回"), symbol: "info.circle")
             return
         }
         cancelMyMenuEntry(e.id)
@@ -207,7 +207,7 @@ extension AppStore {
     func cancelMyMenuEntry(_ id: UUID) {
         guard let i = menu.firstIndex(where: { $0.id == id }), menu[i].proposedBy == meID else { return }
         let name = recipe(menu[i].recipeID)?.name ?? ""
-        commit("取消加入", toast: "已取消加入「\(name)」") {
+        commit("取消加入", toast: L("已取消加入「\(name)」")) {
             self.menu.remove(at: i)
         }
     }
@@ -224,51 +224,51 @@ extension AppStore {
 
     /// 加入今日菜单：先选餐次（统一走 AddToMenuSheet）
     func requestAddToMenu(_ recipeID: UUID, origin: MenuOrigin) {
-        if isOnMenu(recipeID) { showToast("已经在今日菜单里了", symbol: "info.circle"); return }
+        if isOnMenu(recipeID) { showToast(L("已经在今日菜单里了"), symbol: "info.circle"); return }
         sheet = .addToMenu(recipeID, origin)
     }
 
     func propose(_ recipeID: UUID, origin: MenuOrigin, meal: MealSlot = .suggested()) {
         guard !isOnMenu(recipeID), let r = recipe(recipeID) else {
-            showToast("已经在今日菜单里了", symbol: "info.circle")
+            showToast(L("已经在今日菜单里了"), symbol: "info.circle")
             return
         }
-        commit("加入今日菜单", toast: "已加入\(meal.rawValue)，全家可见") {
+        commit("加入今日菜单", toast: L("已加入\(meal.title)，全家可见")) {
             self.menu.append(MenuEntry(recipeID: recipeID, meal: meal, proposedBy: self.meID, proposedAt: .now, origin: origin))
-            self.log("提议\(meal.rawValue)吃「\(r.name)」", symbol: "fork.knife")
+            self.log(L("提议\(meal.title)吃「\(r.name)」"), symbol: "fork.knife")
         }
     }
 
     func confirmMenu(_ id: UUID) {
         guard let i = menu.firstIndex(where: { $0.id == id }) else { return }
         let name = recipe(menu[i].recipeID)?.name ?? ""
-        commit("确认菜单", toast: "已确认「\(name)」") {
+        commit("确认菜单", toast: L("已确认「\(name)」")) {
             self.menu[i].status = .confirmed(by: self.meID)
-            self.log("确认了\(self.menu[i].meal.rawValue)吃「\(name)」", symbol: "checkmark.circle")
+            self.log(L("确认了\(self.menu[i].meal.title)吃「\(name)」"), symbol: "checkmark.circle")
         }
     }
 
     func rejectMenu(_ id: UUID, reason: String) -> Bool {
         guard let i = menu.firstIndex(where: { $0.id == id }) else { return false }
         let name = recipe(menu[i].recipeID)?.name ?? ""
-        return commit("驳回菜单", toast: "已驳回「\(name)」，记录已保留") {
+        return commit("驳回菜单", toast: L("已驳回「\(name)」，记录已保留")) {
             self.menu[i].status = .rejected(by: self.meID, reason: reason, at: .now)
-            self.log("驳回了「\(name)」：\(reason)", symbol: "hand.raised")
+            self.log(L("驳回了「\(name)」：\(reason)"), symbol: "hand.raised")
         }
     }
 
     func withdrawMenu(_ id: UUID) {
         guard let i = menu.firstIndex(where: { $0.id == id }) else { return }
         let name = recipe(menu[i].recipeID)?.name ?? ""
-        commit("撤回提议", toast: "已撤回「\(name)」") {
+        commit("撤回提议", toast: L("已撤回「\(name)」")) {
             self.menu.remove(at: i)
-            self.log("撤回了「\(name)」的提议", symbol: "arrow.uturn.backward")
+            self.log(L("撤回了「\(name)」的提议"), symbol: "arrow.uturn.backward")
         }
     }
 
     func restoreMenu(_ id: UUID) {
         guard let i = menu.firstIndex(where: { $0.id == id }) else { return }
-        commit("重新提议", toast: "已重新放回今日菜单") {
+        commit("重新提议", toast: L("已重新放回今日菜单")) {
             self.menu[i].status = .proposed
             self.menu[i].proposedBy = self.meID
             self.menu[i].proposedAt = .now
@@ -282,25 +282,25 @@ extension AppStore {
         recipes.removeAll { $0.source == .user }
         cookware = []
         history = []
-        log("删除了家庭的全部库存、购物清单和自建菜谱", symbol: "trash")
+        log(L("删除了家庭的全部库存、购物清单和自建菜谱"), symbol: "trash")
     }
 
     func resetDemo() {
         loginDemo()
         currentMemberID = members.first?.id
-        showToast("已恢复演示数据")
+        showToast(L("已恢复演示数据"))
     }
 
     func exportText() -> String {
-        var lines: [String] = ["\(AppInfo.displayName) · 数据导出", "家庭：\(family?.name ?? "-")", "导出时间：\(Date().formatted(date: .numeric, time: .shortened))", ""]
-        lines.append("【库存 \(items.count) 项】")
-        for i in items { lines.append("\(i.name)\t\(fmt(i.quantity))\(i.unit)\t\(categoryPath(i.subcategoryID))\t\(i.location)\t\(expiryLabel(i) ?? "无过期日")") }
-        lines.append(""); lines.append("【购物清单 \(shopping.count) 项】")
-        for s in shopping { lines.append("\(s.isDone ? "[已买]" : "[待买]") \(s.name) \(s.quantity.map(fmt) ?? "")\(s.unit)\t\(s.source.label)") }
-        lines.append(""); lines.append("【菜谱 \(recipes.count) 道】")
-        for r in recipes { lines.append("\(r.name)\t\(r.source.rawValue)\t\(r.ingredients.map(\.name).joined(separator: "、"))") }
-        lines.append(""); lines.append("【厨具 \(cookware.count) 件】")
-        lines.append(cookware.map(\.name).joined(separator: "、"))
+        var lines: [String] = [L("\(AppInfo.displayName) · 数据导出"), L("家庭：\(family?.name ?? "-")"), L("导出时间：\(Date().formatted(date: .numeric, time: .shortened))"), ""]
+        lines.append(L("【库存 \(items.count) 项】"))
+        for i in items { lines.append(L("\(i.name)\t\(fmt(i.quantity))\(i.unit)\t\(categoryPath(i.subcategoryID))\t\(i.location)\t\(expiryLabel(i) ?? "无过期日")")) }
+        lines.append(""); lines.append(L("【购物清单 \(shopping.count) 项】"))
+        for s in shopping { lines.append(L("\(s.isDone ? "[已买]" : "[待买]") \(s.name) \(s.quantity.map(fmt) ?? "")\(s.unit)\t\(s.source.label)")) }
+        lines.append(""); lines.append(L("【菜谱 \(recipes.count) 道】"))
+        for r in recipes { lines.append("\(r.name)\t\(r.source.rawValue)\t\(r.ingredients.map(\.name).joined(separator: listSep))") }
+        lines.append(""); lines.append(L("【厨具 \(cookware.count) 件】"))
+        lines.append(cookware.map(\.name).joined(separator: listSep))
         return lines.joined(separator: "\n")
     }
 }
@@ -381,7 +381,7 @@ extension AppStore {
         s.reconciled = true
         s.categoryID = guessShoppingCategory(for: name)
         shopping.insert(s, at: 0)
-        log("补登了清单外买的 \(name) \(fmt(qty))\(unit)", symbol: "plus.circle")
+        log(L("补登了清单外买的 \(name) \(fmt(qty))\(unit)"), symbol: "plus.circle")
         return s.id
     }
     var doneShopping: [ShoppingItem] { shopping.filter(\.isDone) }
@@ -423,16 +423,16 @@ extension AppStore {
     @discardableResult
     func addToShopping(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID? = nil, silent: Bool = false) -> Bool {
         if let existing = pendingShopping(named: name) {
-            if !silent { showToast("清单里已有「\(existing.name)」", symbol: "info.circle") }
+            if !silent { showToast(L("清单里已有「\(existing.name)」"), symbol: "info.circle") }
             return false
         }
         var s = ShoppingItem(name: name, quantity: qty, unit: unit, source: source, addedBy: meID, linkedItemID: linkedItemID)
         s.categoryID = guessShoppingCategory(for: name)
         // 菜谱缺料、备菜缺口加进来的，就是为今天这顿饭买的：加入时打上「现在就要买」
         if case .recipeGap = source { s.forToday = true }
-        return commit("加入购物清单", toast: silent ? nil : "已加入购物清单") {
+        return commit("加入购物清单", toast: silent ? nil : L("已加入购物清单")) {
             self.shopping.insert(s, at: 0)
-            self.log("把 \(name) 加入了购物清单", symbol: "cart.badge.plus")
+            self.log(L("把 \(name) 加入了购物清单"), symbol: "cart.badge.plus")
         }
     }
 
@@ -442,7 +442,7 @@ extension AppStore {
 
     func dismissSuggestion(_ s: RestockSuggestion) {
         dismissedSuggestions.insert(s.item.id)
-        showToast("这次先不提醒 \(s.item.name)", symbol: "bell.slash", action: ToastAction(label: "撤销") { [weak self] in
+        showToast(L("这次先不提醒 \(s.item.name)"), symbol: "bell.slash", action: ToastAction(label: L("撤销")) { [weak self] in
             self?.dismissedSuggestions.remove(s.item.id)
         })
     }
@@ -454,7 +454,7 @@ extension AppStore {
         shopping[i].doneBy = done ? meID : nil
         if done {
             shopping[i].boughtQty = max(shopping[i].boughtQty, shopping[i].quantity ?? 1)
-            log("买到了 \(shopping[i].name)", symbol: "checkmark.circle")
+            log(L("买到了 \(shopping[i].name)"), symbol: "checkmark.circle")
         } else if shopping[i].stockedQty <= 0 {
             // 移回待买：没入过库的，已买数量回到勾之前（部分买到的保留）
             shopping[i].reconciled = false
@@ -465,7 +465,7 @@ extension AppStore {
     func markBought(_ id: UUID) {
         guard let before = shoppingItem(id) else { return }
         guard commit("勾选", toast: nil, { self.markDone(id) }) else { return }
-        showToast("\(before.name) 已放进「已买」", symbol: "checkmark.circle", action: ToastAction(label: "撤销") { [weak self] in
+        showToast(L("\(before.name) 已放进「已买」"), symbol: "checkmark.circle", action: ToastAction(label: L("撤销")) { [weak self] in
             guard let self, let i = self.shopping.firstIndex(where: { $0.id == id }) else { return }
             self.commit("撤销", toast: nil) { self.shopping[i] = before }
         })
@@ -490,20 +490,20 @@ extension AppStore {
         rest.categoryID = s.categoryID
         rest.notePhotos = PhotoStore.copy(s.notePhotos, toShopping: rest.id)
         shopping.insert(rest, at: 0)
-        log("把 \(s.name) 还差的 \(fmt(shortfall))\(s.unit) 放回了待买", symbol: "arrow.uturn.backward")
+        log(L("把 \(s.name) 还差的 \(fmt(shortfall))\(s.unit) 放回了待买"), symbol: "arrow.uturn.backward")
     }
 
     func partialBuy(_ id: UUID, qty: Double) {
         guard let i = shopping.firstIndex(where: { $0.id == id }) else { return }
         shopping[i].boughtQty += qty
         if let q = shopping[i].quantity, shopping[i].boughtQty >= q { shopping[i].isDone = true; shopping[i].doneBy = meID }
-        log("买到了部分 \(shopping[i].name)（\(fmt(qty))\(shopping[i].unit)）", symbol: "circle.lefthalf.filled")
+        log(L("买到了部分 \(shopping[i].name)（\(fmt(qty))\(shopping[i].unit)）"), symbol: "circle.lefthalf.filled")
     }
 
     func deleteShopping(_ id: UUID) {
         guard let i = shopping.firstIndex(where: { $0.id == id }) else { return }
         let removed = shopping.remove(at: i)
-        showToast("已移除 \(removed.name)", symbol: "trash", action: ToastAction(label: "撤销") { [weak self] in
+        showToast(L("已移除 \(removed.name)"), symbol: "trash", action: ToastAction(label: L("撤销")) { [weak self] in
             guard let self else { return }
             self.commit("撤销", toast: nil) { self.shopping.insert(removed, at: min(i, self.shopping.count)) }
         })

@@ -10,7 +10,7 @@ struct TodayMenuSection: View {
         let meal = store.viewingMeal
         VStack(alignment: .leading, spacing: Space.m) {
             // 标题和总数固定在区块顶部，不随翻页变化
-            SectionHeader(title: "今日菜单", count: store.activeMenu.isEmpty ? nil : store.activeMenu.count, actionTitle: "添加") {
+            SectionHeader(title: L("今日菜单"), count: store.activeMenu.isEmpty ? nil : store.activeMenu.count, actionTitle: L("添加")) {
                 store.sheet = .menuPicker
             }
             MealTabs(selection: meal, counts: Dictionary(uniqueKeysWithValues: MealSlot.allCases.map { m in (m, store.activeMenu.filter { $0.meal == m }.count) })) { m in
@@ -57,7 +57,7 @@ struct TodayMenuSection: View {
                             Text("已驳回").foregroundStyle(Tone.inkSoft)
                             Text("\(store.rejectedMenu.count)").font(.data(.subheadline)).foregroundStyle(Tone.expired)
                                 .contentTransition(.numericText(value: Double(store.rejectedMenu.count)))
-                            Text("道").foregroundStyle(Tone.inkSoft)
+                            Text(verbatim: AppLanguage.current.isEnglish ? (store.rejectedMenu.count == 1 ? "dish" : "dishes") : "道").foregroundStyle(Tone.inkSoft)
                             Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Tone.inkFaint)
                         }
                         .font(.subheadline.weight(.medium))
@@ -88,7 +88,7 @@ private struct MealTabs: View {
                     HStack(spacing: 5) {
                         Image(systemName: m.symbol).font(.caption.weight(.semibold))
                             .foregroundStyle(on ? Tone.accent : Tone.inkFaint)
-                        Text(m.rawValue).font(.subheadline.weight(on ? .semibold : .medium))
+                        Text(m.title).font(.subheadline.weight(on ? .semibold : .medium))
                             .foregroundStyle(on ? Tone.ink : Tone.inkSoft)
                         if n > 0 {
                             Text("\(n)").font(.data(.caption, weight: .semibold))
@@ -108,7 +108,7 @@ private struct MealTabs: View {
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(m.rawValue)，\(n) 道")
+                .accessibilityLabel("\(m.title)，\(n) 道")
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -132,7 +132,7 @@ private struct MealPage: View {
                 } label: {
                     HStack(spacing: Space.s) {
                         Illustration(kind: .calm).frame(width: 60, height: 48)
-                        Text("\(meal.rawValue)还没定").font(.headline).foregroundStyle(Tone.inkSoft)
+                        Text("\(meal.title)还没定").font(.headline).foregroundStyle(Tone.inkSoft)
                         Spacer()
                         HStack(spacing: 4) { Image(systemName: "plus"); Text("加一道") }
                             .font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
@@ -141,7 +141,7 @@ private struct MealPage: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableStyle())
-                .accessibilityLabel("给\(meal.rawValue)加一道菜")
+                .accessibilityLabel("给\(meal.title)加一道菜")
             }
         } else {
             MealCard(meal: meal, entries: entries)
@@ -223,7 +223,7 @@ struct AddToMenuSheet: View {
                 store.propose(recipeID, origin: origin, meal: meal)
                 store.viewingMeal = meal
                 dismiss()
-            } label: { Text("加入\(meal.rawValue)") }
+            } label: { Text("加入\(meal.title)") }
                 .buttonStyle(PrimaryButtonStyle())
         }
         .padding(Space.page)
@@ -238,7 +238,7 @@ struct AddToMenuSheet: View {
 struct MealPicker: View {
     @Binding var meal: MealSlot
     var body: some View {
-        CapsuleSegment(selection: $meal, options: MealSlot.allCases) { $0.rawValue }
+        CapsuleSegment(selection: $meal, options: MealSlot.allCases) { $0.title }
             .accessibilityLabel("餐次")
     }
 }
@@ -250,8 +250,8 @@ struct MenuStatusBadge: View {
         Group {
             switch status {
             case .proposed, .confirmed: EmptyView()   // 菜单里的菜不分“待确认/已确认”
-            case .rejected: StatusBadge(text: "已驳回", tone: Tone.expired)
-            case .cooked: StatusBadge(text: "做好了", tone: Tone.restock)
+            case .rejected: StatusBadge(text: L("已驳回"), tone: Tone.expired)
+            case .cooked: StatusBadge(text: L("做好了"), tone: Tone.restock)
             }
         }
         .transition(.opacity.combined(with: .scale(scale: 0.9)))
@@ -308,7 +308,7 @@ struct MenuEntryRow: View {
     private var byline: String {
         switch entry.status {
         case .cooked(let by, let at): return "\(store.memberName(by)) · \(at.humanAgo)"
-        default: return "\(store.memberName(entry.proposedBy)) 加的"
+        default: return L("\(store.memberName(entry.proposedBy)) 加的")
         }
     }
 
@@ -346,7 +346,7 @@ struct RejectMenuSheet: View {
     @State private var showError = false
     @FocusState private var focused: Bool
 
-    private let presets = ["今天不想吃", "最近吃过", "口味不合", "时间不合适", "食材不太新鲜"]
+    private let presets = [L("今天不想吃"), L("最近吃过"), L("口味不合"), L("时间不合适"), L("食材不太新鲜")]
 
     private var reason: String {
         let c = custom.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -391,7 +391,7 @@ struct RejectMenuSheet: View {
                             .background(Tone.wash, in: RoundedRectangle(cornerRadius: Radius.inner, style: .continuous))
                             .frame(maxWidth: .infinity)
                             .onChange(of: custom) { _, _ in showError = false }
-                        FieldError(text: showError ? "选一个理由，或者写一句" : nil)
+                        FieldError(text: showError ? L("选一个理由，或者写一句") : nil)
                     }
                 }
                 .padding(Space.page)
@@ -426,7 +426,7 @@ struct RejectedMenuView: View {
         ScrollView {
             VStack(spacing: Space.m) {
                 if store.rejectedMenu.isEmpty {
-                    EmptyStateView(art: .calm, title: "没有被驳回的菜").padding(.top, 60)
+                    EmptyStateView(art: .calm, title: L("没有被驳回的菜")).padding(.top, 60)
                 }
                 ForEach(Array(store.rejectedMenu.enumerated()), id: \.element.id) { idx, entry in
                     if case let .rejected(by, reason, at) = entry.status, let r = store.recipe(entry.recipeID) {
@@ -530,9 +530,9 @@ struct RecommendationsView: View {
     var body: some View {
         let recs = store.recommendations
         let groups: [(String, [RecipeEval])] = [
-            ("现在就能做", recs.filter { $0.tier == 0 }),
-            ("差一点", recs.filter { $0.tier == 1 }),
-            ("要先采购", recs.filter { $0.tier == 2 }),
+            (L("现在就能做"), recs.filter { $0.tier == 0 }),
+            (L("差一点"), recs.filter { $0.tier == 1 }),
+            (L("要先采购"), recs.filter { $0.tier == 2 }),
         ]
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
@@ -603,8 +603,8 @@ struct RecTile: View {
 
     private var line: String {
         if !eval.missingKeyTools.isEmpty { return eval.headline }
-        if !eval.expiringNames.isEmpty { return "用掉 " + eval.expiringNames.joined(separator: "、") }
-        if !eval.missing.isEmpty { return "缺 " + eval.missing.map(\.ingredient.name).joined(separator: "、") }
+        if !eval.expiringNames.isEmpty { return L("用掉 ") + eval.expiringNames.joined(separator: listSep) }
+        if !eval.missing.isEmpty { return L("缺 ") + eval.missing.map(\.ingredient.name).joined(separator: listSep) }
         return eval.headline
     }
     private var tone: Color {
@@ -628,7 +628,7 @@ struct RecAddButton: View {
             HStack(spacing: 6) {
                 Image(systemName: on ? "checkmark" : "text.badge.plus")
                     .contentTransition(.symbolEffect(.replace))
-                Text(on ? "已在\(meal!.rawValue)" : (compact ? "加入菜单" : "加入今日菜单"))
+                Text(on ? L("已在\(meal!.title)") : (compact ? L("加入菜单") : L("加入今日菜单")))
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             .font(compact ? .subheadline.weight(.semibold) : .headline)
@@ -639,7 +639,7 @@ struct RecAddButton: View {
             .overlay(Capsule().strokeBorder(on ? Tone.accent.opacity(0.5) : .clear, lineWidth: 1.2))
         }
         .buttonStyle(PressableStyle())
-        .accessibilityLabel(on ? "已在\(meal!.rawValue)，点一下取消加入" : "加入今日菜单")
+        .accessibilityLabel(on ? L("已在\(meal!.title)，点一下取消加入") : L("加入今日菜单"))
         .animation(Motion.snappy, value: on)
     }
 }

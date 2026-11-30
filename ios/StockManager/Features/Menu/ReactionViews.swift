@@ -91,7 +91,7 @@ struct ReactionBar: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableStyle())
-                .accessibilityLabel(expanded ? "收起意见明细" : "看谁是什么态度")
+                .accessibilityLabel(expanded ? L("收起意见明细") : L("看谁是什么态度"))
             }
             if expanded {
                 ReactionDetail(entry: entry)
@@ -123,7 +123,7 @@ struct ReactionBar: View {
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in withAnimation(Motion.snappy) { expanded = true } })
         .animation(Motion.snappy, value: who.count)
         .accessibilityLabel("\(r.label) \(who.count) 人\(mine ? "，包括你" : "")")
-        .accessibilityHint(mine ? "再点一下撤回你的态度" : "点一下表示\(r.label)")
+        .accessibilityHint(mine ? L("再点一下撤回你的态度") : L("点一下表示\(r.label)"))
     }
 }
 
@@ -156,7 +156,7 @@ struct ReactionDetail: View {
             }
             if !silent.isEmpty {
                 row(face: AnyView(Circle().strokeBorder(Tone.inkFaint, style: StrokeStyle(lineWidth: 1.2, dash: [2.5, 2.5])).frame(width: 18, height: 18)),
-                    title: "还没表态", ids: silent, faint: true)
+                    title: L("还没表态"), ids: silent, faint: true)
             }
             Text("意见只是参考，做什么由做饭的人定").font(.caption2).foregroundStyle(Tone.inkFaint).padding(.top, 2)
         }
@@ -174,7 +174,7 @@ struct ReactionDetail: View {
                 ForEach(ids, id: \.self) { id in
                     HStack(spacing: 4) {
                         MemberAvatar(member: store.member(id), size: 16)
-                        Text(id == store.meID ? "\(store.memberName(id))（我）" : store.memberName(id))
+                        Text(id == store.meID ? L("\(store.memberName(id))（我）") : store.memberName(id))
                             .font(.caption).foregroundStyle(faint ? Tone.inkFaint : Tone.inkSoft)
                     }
                 }

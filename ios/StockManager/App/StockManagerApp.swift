@@ -5,13 +5,18 @@ struct StockManagerApp: App {
     @State private var store = AppStore.bootstrap()
     @Environment(\.scenePhase) private var scenePhase
 
-    init() { NavBarStyle.configure() }
+    init() {
+        AppLanguage.applySaved()
+        NavBarStyle.configure()
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 // 换色卡时整棵树重建一次，让每个颜色都重新取值（导航路径存在 store 里，不会丢）
-                .id(store.palette)
+                // 换语言也重建一次：所有文字按新语言重新取
+                .id("\(store.palette)-\(store.language.rawValue)")
+                .environment(\.locale, store.language.locale)
                 .environment(store)
                 .tint(store.palette.accent)
                 .preferredColorScheme(store.appearance.colorScheme)
@@ -149,6 +154,7 @@ struct RouteView: View {
         case .categories: CategoriesView()
         case .timezone: TimezoneView()
         case .theme: ThemeView()
+        case .language: LanguageView()
         case .aiSettings: AISettingsView(asSheet: false)
         case .privacy: PrivacyView()
         case .export: ExportView()

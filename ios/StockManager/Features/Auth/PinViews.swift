@@ -21,7 +21,7 @@ struct PinPad: View {
             }
             VStack(spacing: 6) {
                 Text(title).font(.title(.title3)).foregroundStyle(Tone.ink)
-                Text(wrong ? (failureText ?? "密码不对，再试一次") : (subtitle ?? " "))
+                Text(wrong ? (failureText ?? L("密码不对，再试一次")) : (subtitle ?? " "))
                     .font(.footnote).foregroundStyle(wrong ? Tone.expired : Tone.inkSoft)
                     .contentTransition(.opacity)
             }
@@ -107,7 +107,7 @@ struct PinEntrySheet: View {
 
     var body: some View {
         NavigationStack {
-            PinPad(title: "\(member.name) 的进入密码", subtitle: "输入 4 位数字", member: member, failureText: failure) { pin in
+            PinPad(title: L("\(member.name) 的进入密码"), subtitle: L("输入 4 位数字"), member: member, failureText: failure) { pin in
                 if store.isServerMode {
                     // 服务器校验：对了 204，错了 pin_incorrect，错太多次 pin_locked
                     do {
@@ -151,12 +151,12 @@ struct PinSetupSheet: View {
             Group {
                 switch step {
                 case .verifyOld:
-                    PinPad(title: "先输入现在的密码", subtitle: mode == .remove ? "验证后取消密码" : "验证后设新密码", member: store.me, failureText: failure) { pin in
+                    PinPad(title: L("先输入现在的密码"), subtitle: mode == .remove ? L("验证后取消密码") : L("验证后设新密码"), member: store.me, failureText: failure) { pin in
                         if store.isServerMode {
                             do {
                                 if mode == .remove {
                                     try await store.clearServerPin(current: pin, for: store.meID)
-                                    store.showToast("已取消进入密码，选你时直接进")
+                                    store.showToast(L("已取消进入密码，选你时直接进"))
                                     dismiss()
                                     return true
                                 }
@@ -171,7 +171,7 @@ struct PinSetupSheet: View {
                         }
                         guard store.checkPin(store.meID, pin) else { return false }
                         if mode == .remove {
-                            store.commit("取消进入密码", toast: "已取消进入密码，选你时直接进") { store.setPin(nil, for: store.meID) }
+                            store.commit("取消进入密码", toast: L("已取消进入密码，选你时直接进")) { store.setPin(nil, for: store.meID) }
                             dismiss()
                         } else {
                             withAnimation(Motion.smooth) { step = .enterNew }
@@ -180,14 +180,14 @@ struct PinSetupSheet: View {
                     }
                     .id("old")
                 case .enterNew:
-                    PinPad(title: "设一个 4 位数字密码", subtitle: "以后选你时要先输入它", member: store.me) { pin in
+                    PinPad(title: L("设一个 4 位数字密码"), subtitle: L("以后选你时要先输入它"), member: store.me) { pin in
                         first = pin
                         withAnimation(Motion.smooth) { step = .confirmNew }
                         return true
                     }
                     .id("new")
                 case .confirmNew:
-                    PinPad(title: "再输一遍确认", subtitle: "两次一致才会保存", member: store.me) { pin in
+                    PinPad(title: L("再输一遍确认"), subtitle: L("两次一致才会保存"), member: store.me) { pin in
                         guard pin == first else {
                             first = ""
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { withAnimation(Motion.smooth) { step = .enterNew } }
@@ -199,11 +199,11 @@ struct PinSetupSheet: View {
                                 failure = error.localizedDescription
                                 return false
                             }
-                            store.showToast("进入密码已设好")
+                            store.showToast(L("进入密码已设好"))
                             dismiss()
                             return true
                         }
-                        store.commit("进入密码", toast: "进入密码已设好") { store.setPin(pin, for: store.meID) }
+                        store.commit("进入密码", toast: L("进入密码已设好")) { store.setPin(pin, for: store.meID) }
                         dismiss()
                         return true
                     }
@@ -213,7 +213,7 @@ struct PinSetupSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Tone.paper)
             .transition(.push(from: .trailing))
-            .navigationTitle(mode == .set ? "设进入密码" : (mode == .change ? "改进入密码" : "取消进入密码"))
+            .navigationTitle(mode == .set ? L("设进入密码") : (mode == .change ? L("改进入密码") : L("取消进入密码")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } } }
         }

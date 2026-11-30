@@ -21,7 +21,7 @@ struct ShoppingCategoryPicker: View {
             Button { newName = ""; creating = true } label: { Label("新建分类…", systemImage: "folder.badge.plus") }
         } label: {
             HStack(spacing: 4) {
-                Text(store.shoppingCategory(selection)?.name ?? "未分类").foregroundStyle(Tone.ink)
+                Text(store.shoppingCategory(selection)?.name ?? L("未分类")).foregroundStyle(Tone.ink)
                 Image(systemName: "chevron.up.chevron.down").font(.caption2).foregroundStyle(Tone.inkFaint)
             }
         }
@@ -59,7 +59,7 @@ struct ShoppingCategoriesSheet: View {
                         HStack {
                             Label(c.name, systemImage: "folder").foregroundStyle(Tone.ink)
                             Spacer()
-                            Text(n > 0 ? "\(n) 件待买" : "空").font(.subheadline).foregroundStyle(Tone.inkSoft)
+                            Text(n > 0 ? L("\(n) 件待买") : L("空")).font(.subheadline).foregroundStyle(Tone.inkSoft)
                         }
                         .contentShape(Rectangle())
                         .onTapGesture { name = c.name; editing = c }
@@ -80,7 +80,7 @@ struct ShoppingCategoriesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(editMode.isEditing ? "排好了" : "排序") { withAnimation { editMode = editMode.isEditing ? .inactive : .active } }
+                    Button(editMode.isEditing ? L("排好了") : L("排序")) { withAnimation { editMode = editMode.isEditing ? .inactive : .active } }
                 }
                 ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() }.fontWeight(.semibold) }
             }
@@ -101,7 +101,7 @@ struct ShoppingCategoriesSheet: View {
                 }
             }
             .confirmationDialog("删除「\(deleting?.name ?? "")」？", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { c in
-                Button("删除分类", role: .destructive) { store.commit("删除分类", toast: "已删除「\(c.name)」，里面的东西放到了未分类") { store.deleteShoppingCategory(c.id) } }
+                Button(L("删除分类"), role: .destructive) { store.commit("删除分类", toast: L("已删除「\(c.name)」，里面的东西放到了未分类")) { store.deleteShoppingCategory(c.id) } }
             } message: { _ in Text("里面的东西不会删，会放到「未分类」。") }
         }
     }

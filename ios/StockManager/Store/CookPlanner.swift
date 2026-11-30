@@ -13,7 +13,7 @@ struct PrepUse: Identifiable, Hashable {
     let optional: Bool
 
     var isVague: Bool { amount == nil || Matcher.isVague(unit) }
-    var text: String { isVague ? (unit.isEmpty ? "适量" : unit) : "\(fmt(amount!))\(unit)" }
+    var text: String { isVague ? (unit.isEmpty ? L("适量") : unit) : "\(fmt(amount!))\(unit)" }
 }
 
 /// 备菜清单的一行：一样家里的库存（或一样家里没有的食材）
@@ -126,19 +126,19 @@ enum CookPlanner {
         }
         var auto: Double? = nil
         var basis: String
-        let useText = real.map { p.uses.count > 1 ? "\($0.recipeName) \($0.text)" : "菜谱 \($0.text)" }.joined(separator: " + ")
+        let useText = real.map { p.uses.count > 1 ? "\($0.recipeName) \($0.text)" : L("菜谱 \($0.text)") }.joined(separator: " + ")
         if vagueOnly {
-            basis = "适量，默认不扣"
+            basis = L("适量，默认不扣")
         } else if unknown {
-            basis = "\(useText)，和库存单位「\(item.unit)」对不上"
+            basis = L("\(useText)，和库存单位「\(item.unit)」对不上")
         } else {
             let v = Matcher.roundFor(unit: item.unit, sum)
             if v > item.quantity + 0.0001 {
                 auto = item.quantity
-                basis = "\(useText)，不够，先用掉全部"
+                basis = L("\(useText)，不够，先用掉全部")
             } else {
                 auto = v
-                basis = exact ? useText : "\(useText)，约合 \(fmt(v))\(item.unit)"
+                basis = exact ? useText : L("\(useText)，约合 \(fmt(v))\(item.unit)")
             }
         }
 
@@ -149,13 +149,13 @@ enum CookPlanner {
             cands.append(DeductCandidate(label: label, amount: v))
         }
         let q = item.quantity
-        if let auto { add("按菜谱 \(fmt(auto))\(item.unit)", auto) }
-        if auto == nil, q > 0 { add("一小份 \(fmt(Matcher.roundFor(unit: "份", q * 0.2)))\(item.unit)", Matcher.roundFor(unit: "份", q * 0.2)) }
+        if let auto { add(L("按菜谱 \(fmt(auto))\(item.unit)"), auto) }
+        if auto == nil, q > 0 { add(L("一小份 \(fmt(Matcher.roundFor(unit: "份", q * 0.2)))\(item.unit)"), Matcher.roundFor(unit: "份", q * 0.2)) }
         if q > 0 {
             let half = q >= 2 ? Matcher.roundFor(unit: item.unit, q / 2) : Matcher.roundFor(unit: "份", q / 2)
-            add("一半 \(fmt(half))\(item.unit)", half)
+            add(L("一半 \(fmt(half))\(item.unit)"), half)
         }
-        add(q <= 1 ? "用完这包 \(fmt(q))\(item.unit)" : "用完 \(fmt(q))\(item.unit)", q)
+        add(q <= 1 ? L("用完这包 \(fmt(q))\(item.unit)") : L("用完 \(fmt(q))\(item.unit)"), q)
         if q > 1 { add("\(fmt(1))\(item.unit)", 1) }
 
         return DeductLine(id: p.id, name: item.name, itemID: item.id, options: p.options, uses: p.uses,
@@ -235,7 +235,7 @@ extension AppStore {
         startCookSession(key: CookSession.key(meal), title: meal.rawValue, meal: meal,
                          recipeIDs: entryIDs.compactMap { id in menu.first { $0.id == id }?.recipeID }, entryIDs: entryIDs,
                          deducted: !deductions.isEmpty)
-        log("开始做\(meal.rawValue)：\(names.joined(separator: "、"))，一次扣减 \(deductions.count) 项家庭库存", symbol: "flame")
+        log(L("开始做\(meal.title)：\(names.joined(separator: listSep))，一次扣减 \(deductions.count) 项家庭库存"), symbol: "flame")
     }
 
     func applyDeductions(_ deductions: [Deduction]) {

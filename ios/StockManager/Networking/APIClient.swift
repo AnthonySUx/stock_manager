@@ -21,13 +21,13 @@ enum APIError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL: return "服务器地址不对，形如 http://192.168.1.5:8000"
-        case .invalidResponse: return "服务器回了看不懂的内容"
-        case .unauthorized: return "家庭令牌不对或已失效"
-        case .offline: return "连不上服务器，检查一下网络和地址"
+        case .invalidURL: return L("服务器地址不对，形如 http://192.168.1.5:8000")
+        case .invalidResponse: return L("服务器回了看不懂的内容")
+        case .unauthorized: return L("家庭令牌不对或已失效")
+        case .offline: return L("连不上服务器，检查一下网络和地址")
         case .server(let status, let code, let message): return APIErrorText.text(code: code, status: status, fallback: message)
-        case .decoding(let m): return "服务器数据和 App 对不上：\(m)"
-        case .pinLocked(let s): return "密码错太多次，请 \(max(1, Int((Double(s) / 60).rounded(.up)))) 分钟后再试"
+        case .decoding(let m): return L("服务器数据和 App 对不上：\(m)")
+        case .pinLocked(let s): return L("密码错太多次，请 \(max(1, Int((Double(s) / 60).rounded(.up)))) 分钟后再试")
         }
     }
 }
@@ -46,56 +46,56 @@ enum APIErrorText {
 
     static func text(code: String?, status: Int, fallback: String) -> String {
         switch code {
-        case "validation_error": return "有字段没填对"
-        case "recipe_not_found", "not_found": return "这条记录已经不在了"
-        case "invalid_category": return "分类不存在"
-        case "ai_unavailable": return "服务器还没开 AI"
-        case "recipe_inventory_invalid": return "选的食材有的已经用完或不能做菜了，重新选一下"
-        case "ai_upstream_error": return "AI 服务暂时出错，稍后再试"
-        case "too_many_requests": return "AI 用得太频繁，稍等一会儿"
-        case "conflict": return "这条已经被别人处理过了"
-        case "member_invalid": return "这个成员已经不在了，请重新选一次"
-        case "cook_nothing_consumed": return "选的食材一样都没扣成功，可能已经被别人用掉了"
-        case "consume_exceeds_stock": return Double(fallback).map { "要扣的比家里剩的多，现在只剩 \(fmt($0))" } ?? "要扣的比家里剩的多"
-        case "recipe_not_deletable": return "这道菜谱不能删除（导入的菜谱只能隐藏，不能删）"
-        case "category_required": return "要先给它选一个分类"
-        case "member_name_taken": return "已经有同名的成员了"
-        case "pin_incorrect": return "现在的密码不对"
-        case "category_delete_conflict": return "这个分类删不了：系统自带的分类、下面还有小类、或者还有库存 / 购物项在用它"
-        case "ai_vision_unavailable": return "服务器还没开看图识别，先用文字或语音"
-        case "asr_unavailable": return "服务器还没开语音转文字，先用文字"
-        case "asr_upstream_error": return "语音转文字暂时出错，稍后再试"
-        case "rate_limited": return Int(fallback).map { "AI 请求太频繁，请 \($0) 秒后再试" } ?? "AI 请求太频繁，稍等一会儿"
-        case "restock_already_done": return "这一项已经入过库了"
-        case "item_not_found": return "这件库存已经不在了"
-        case "item_status_readonly": return "已经用完或扔掉的库存不能再改"
-        case "item_already_consumed": return "这件已经用完了"
+        case "validation_error": return L("有字段没填对")
+        case "recipe_not_found", "not_found": return L("这条记录已经不在了")
+        case "invalid_category": return L("分类不存在")
+        case "ai_unavailable": return L("服务器还没开 AI")
+        case "recipe_inventory_invalid": return L("选的食材有的已经用完或不能做菜了，重新选一下")
+        case "ai_upstream_error": return L("AI 服务暂时出错，稍后再试")
+        case "too_many_requests": return L("AI 用得太频繁，稍等一会儿")
+        case "conflict": return L("这条已经被别人处理过了")
+        case "member_invalid": return L("这个成员已经不在了，请重新选一次")
+        case "cook_nothing_consumed": return L("选的食材一样都没扣成功，可能已经被别人用掉了")
+        case "consume_exceeds_stock": return Double(fallback).map { L("要扣的比家里剩的多，现在只剩 \(fmt($0))") } ?? L("要扣的比家里剩的多")
+        case "recipe_not_deletable": return L("这道菜谱不能删除（导入的菜谱只能隐藏，不能删）")
+        case "category_required": return L("要先给它选一个分类")
+        case "member_name_taken": return L("已经有同名的成员了")
+        case "pin_incorrect": return L("现在的密码不对")
+        case "category_delete_conflict": return L("这个分类删不了：系统自带的分类、下面还有小类、或者还有库存 / 购物项在用它")
+        case "ai_vision_unavailable": return L("服务器还没开看图识别，先用文字或语音")
+        case "asr_unavailable": return L("服务器还没开语音转文字，先用文字")
+        case "asr_upstream_error": return L("语音转文字暂时出错，稍后再试")
+        case "rate_limited": return Int(fallback).map { L("AI 请求太频繁，请 \($0) 秒后再试") } ?? L("AI 请求太频繁，稍等一会儿")
+        case "restock_already_done": return L("这一项已经入过库了")
+        case "item_not_found": return L("这件库存已经不在了")
+        case "item_status_readonly": return L("已经用完或扔掉的库存不能再改")
+        case "item_already_consumed": return L("这件已经用完了")
         case "restock_item_invalid":
             switch fallback {
-            case "location", "owner": return "入库要填存放位置或归属人"
-            case "category_id": return "入库要选一个分类"
-            default: return "这一项没填全，入不了库"
+            case "location", "owner": return L("入库要填存放位置或归属人")
+            case "category_id": return L("入库要选一个分类")
+            default: return L("这一项没填全，入不了库")
             }
-        case "expiration_before_purchase": return "过期日不能早于购买日"
-        case "opened_expiration_before_opened": return "开封后的过期日不能早于开封日"
-        case "duplicate_item": return "已经有一件一模一样的库存了"
-        case "intake_text_empty": return "先写点买了什么"
-        case "intake_text_too_long": return "写得太长了，分几次识别"
-        case "intake_images_too_many": return "照片太多了，一次最多 8 张"
-        case "intake_images_missing", "intake_multipart_invalid": return "照片没传上去，再试一次"
-        case "intake_draft_too_large": return "这一批太多了，一次最多 100 项"
-        case "intake_item_invalid": return "有一项没填全（名称、分类、数量、单位、位置都要有）"
-        case "audio_too_long": return "录音太长了，最多 2 分钟"
-        case "audio_too_large", "audio_upload_invalid": return "录音没传上去，再录一次"
-        case "item_owner_conflict": return "归属人对不上，请重新选一次"
-        case "photo_limit_reached": return "这样东西最多 3 张备注图，先删一张再加"
-        case "photo_upload_busy": return "家里有人正在改这样东西的照片，稍后再试"
-        case "photo_type_unsupported": return "只能传 JPEG、PNG 或 WebP 照片"
-        case "photo_too_large": return "照片太大了，最大 5 MB"
-        case "photo_not_found": return "这张照片已经不在了"
-        case "media_unavailable": return "服务器没开照片存储"
-        case "restock_not_found": return "这条购物项已经不在了"
-        default: return fallback.isEmpty ? "请求失败（\(status)）" : fallback
+        case "expiration_before_purchase": return L("过期日不能早于购买日")
+        case "opened_expiration_before_opened": return L("开封后的过期日不能早于开封日")
+        case "duplicate_item": return L("已经有一件一模一样的库存了")
+        case "intake_text_empty": return L("先写点买了什么")
+        case "intake_text_too_long": return L("写得太长了，分几次识别")
+        case "intake_images_too_many": return L("照片太多了，一次最多 8 张")
+        case "intake_images_missing", "intake_multipart_invalid": return L("照片没传上去，再试一次")
+        case "intake_draft_too_large": return L("这一批太多了，一次最多 100 项")
+        case "intake_item_invalid": return L("有一项没填全（名称、分类、数量、单位、位置都要有）")
+        case "audio_too_long": return L("录音太长了，最多 2 分钟")
+        case "audio_too_large", "audio_upload_invalid": return L("录音没传上去，再录一次")
+        case "item_owner_conflict": return L("归属人对不上，请重新选一次")
+        case "photo_limit_reached": return L("这样东西最多 3 张备注图，先删一张再加")
+        case "photo_upload_busy": return L("家里有人正在改这样东西的照片，稍后再试")
+        case "photo_type_unsupported": return L("只能传 JPEG、PNG 或 WebP 照片")
+        case "photo_too_large": return L("照片太大了，最大 5 MB")
+        case "photo_not_found": return L("这张照片已经不在了")
+        case "media_unavailable": return L("服务器没开照片存储")
+        case "restock_not_found": return L("这条购物项已经不在了")
+        default: return fallback.isEmpty ? L("请求失败（\(status)）") : fallback
         }
     }
 }
@@ -245,9 +245,9 @@ struct APIClient: Sendable {
             decoder.keyDecodingStrategy = .convertFromSnakeCase
             return try decoder.decode(R.self, from: data)
         } catch let DecodingError.keyNotFound(key, ctx) {
-            throw APIError.decoding("\(path) 缺少字段 \(key.stringValue)（\(ctx.codingPath.map(\.stringValue).joined(separator: ".")))")
+            throw APIError.decoding(L("\(path) 缺少字段 \(key.stringValue)（\(ctx.codingPath.map(\.stringValue).joined(separator: "."))）"))
         } catch let DecodingError.typeMismatch(_, ctx) {
-            throw APIError.decoding("\(path) 字段类型不符：\(ctx.codingPath.map(\.stringValue).joined(separator: "."))")
+            throw APIError.decoding(L("\(path) 字段类型不符：\(ctx.codingPath.map(\.stringValue).joined(separator: "."))"))
         } catch {
             throw APIError.decoding("\(path)：\(error.localizedDescription)")
         }
@@ -299,7 +299,7 @@ struct APIClient: Sendable {
         r.httpMethod = method
         r.timeoutInterval = timeout
         r.setValue(accept, forHTTPHeaderField: "Accept")
-        r.setValue("zh-CN", forHTTPHeaderField: "Accept-Language")
+        r.setValue(AppLanguage.current.serverLocale, forHTTPHeaderField: "Accept-Language")
         if body != nil { r.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         if authenticated { r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         r.httpBody = body

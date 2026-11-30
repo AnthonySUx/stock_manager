@@ -135,15 +135,15 @@ struct ServerNotePhotosRow: View {
                         }
                     }
                 }
-                Text(edits.isEmpty ? "要买特定品牌、特定那一款时拍给去买的人看。照片跟着这样东西，下次再买还在。"
-                                   : "点开照片可以删除或放到第一张。保存后全家都能看到。")
+                Text(edits.isEmpty ? L("要买特定品牌、特定那一款时拍给去买的人看。照片跟着这样东西，下次再买还在。")
+                                   : L("点开照片可以删除或放到第一张。保存后全家都能看到。"))
                     .font(.caption).foregroundStyle(Tone.inkFaint)
             }
         }
         .padding(.vertical, 4)
         .sheet(isPresented: $capturing) {
-            PhotoCaptureView(title: "备注图", limit: API.notePhotoLimit - edits.ownCount,
-                             hint: "要买特定品牌、特定那一款，文字说不清时拍给代买的人看",
+            PhotoCaptureView(title: L("备注图"), limit: API.notePhotoLimit - edits.ownCount,
+                             hint: L("要买特定品牌、特定那一款，文字说不清时拍给代买的人看"),
                              initial: []) { imgs in
                 edits.added += imgs.prefix(API.notePhotoLimit - edits.ownCount)
             }
@@ -162,7 +162,7 @@ struct ServerNotePhotosRow: View {
             moveToFront: { i in withAnimation { edits.moveToFront(edits.kept[i]) } },
             canDelete: { i in i >= keptCount || !edits.kept[i].viaSourceItem },
             delete: { i in withAnimation { if i < keptCount { edits.delete(edits.kept[i]) } else { edits.added.remove(at: i - keptCount) } } },
-            note: { i in i < keptCount && edits.kept[i].viaSourceItem ? "来自库存物品，这里不能删" : (i >= keptCount ? "还没保存" : nil) }
+            note: { i in i < keptCount && edits.kept[i].viaSourceItem ? L("来自库存物品，这里不能删") : (i >= keptCount ? L("还没保存") : nil) }
         )
     }
 

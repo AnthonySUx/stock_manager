@@ -15,7 +15,7 @@ struct SettingsView: View {
                         MemberAvatar(member: store.me, size: 54)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(store.me?.name ?? "").font(.title(.title3)).foregroundStyle(Tone.ink)
-                            Text(store.me?.hasPin == true ? "我的资料 · 设了进入密码" : "我的资料 · 进入密码未设").font(.footnote).foregroundStyle(Tone.inkSoft)
+                            Text(store.me?.hasPin == true ? L("我的资料 · 设了进入密码") : L("我的资料 · 进入密码未设")).font(.footnote).foregroundStyle(Tone.inkSoft)
                         }
                     }
                     .padding(.vertical, 4)
@@ -24,33 +24,34 @@ struct SettingsView: View {
 
             Section("家庭") {
                 NavigationLink(value: Route.family) {
-                    row("house", "家庭与成员", detail: "\(store.family?.name ?? "") · \(store.familyMembers.count) 人")
+                    row("house", L("家庭与成员"), detail: L("\(store.family?.name ?? "") · \(store.familyMembers.count) 人"))
                 }
                 // 退出当前成员，回到成员选择页（家庭账号不退）
-                Button { store.switchMember() } label: { row("person.2", "切换成员", detail: "回到选人页") }
-                NavigationLink(value: Route.activity) { row("clock", "家里动态", detail: nil) }
+                Button { store.switchMember() } label: { row("person.2", L("切换成员"), detail: L("回到选人页")) }
+                NavigationLink(value: Route.activity) { row("clock", L("家里动态"), detail: nil) }
             }
 
             Section("厨房") {
-                NavigationLink(value: Route.cookware) { row("frying.pan", "我的厨具", detail: store.cookware.isEmpty ? "未设置" : "\(store.cookware.count) 件") }
-                NavigationLink(value: Route.locations) { row("mappin.and.ellipse", "存放位置", detail: "\(store.managedLocations.count) 处") }
-                NavigationLink(value: Route.categories) { row("square.grid.2x2", "分类管理", detail: "\(store.categories.count) 个大类") }
+                NavigationLink(value: Route.cookware) { row("frying.pan", L("我的厨具"), detail: store.cookware.isEmpty ? L("未设置") : L("\(store.cookware.count) 件")) }
+                NavigationLink(value: Route.locations) { row("mappin.and.ellipse", L("存放位置"), detail: L("\(store.managedLocations.count) 处")) }
+                NavigationLink(value: Route.categories) { row("square.grid.2x2", L("分类管理"), detail: L("\(store.categories.count) 个大类")) }
                 if store.isServerMode && !store.notePhotoStorageOff {
-                    NavigationLink(value: Route.notePhotos) { row("photo.on.rectangle", "购物备注照片", detail: nil) }
+                    NavigationLink(value: Route.notePhotos) { row("photo.on.rectangle", L("购物备注照片"), detail: nil) }
                 }
             }
 
             Section("提醒与偏好") {
-                NavigationLink(value: Route.reminders) { row("bell", "提醒天数", detail: "提前 \(store.expiringDays) 天") }
-                NavigationLink(value: Route.timezone) { row("globe.asia.australia", "时区", detail: store.timezoneCity) }
-                NavigationLink(value: Route.theme) { row("paintpalette", "外观与配色", detail: "\(store.palette.title) · \(store.appearance.title)") }
-                NavigationLink(value: Route.aiSettings) { row("sparkles", "AI 助手", detail: store.aiReady ? "已开启" : "未开启") }
+                NavigationLink(value: Route.reminders) { row("bell", L("提醒天数"), detail: L("提前 \(store.expiringDays) 天")) }
+                NavigationLink(value: Route.timezone) { row("globe.asia.australia", L("时区"), detail: LD(store.timezoneCity)) }
+                NavigationLink(value: Route.language) { row("globe", L("语言"), detail: store.language.title) }
+                NavigationLink(value: Route.theme) { row("paintpalette", L("外观与配色"), detail: "\(store.palette.title) · \(store.appearance.title)") }
+                NavigationLink(value: Route.aiSettings) { row("sparkles", L("AI 助手"), detail: store.aiReady ? L("已开启") : L("未开启")) }
             }
 
             Section("数据与隐私") {
-                NavigationLink(value: Route.server) { row("server.rack", "服务器连接", detail: store.isServerMode ? "已连接" : "演示数据") }
-                NavigationLink(value: Route.privacy) { row("hand.raised", "隐私说明", detail: nil) }
-                NavigationLink(value: Route.export) { row("square.and.arrow.up", "导出数据", detail: nil) }
+                NavigationLink(value: Route.server) { row("server.rack", L("服务器连接"), detail: store.isServerMode ? L("已连接") : L("演示数据")) }
+                NavigationLink(value: Route.privacy) { row("hand.raised", L("隐私说明"), detail: nil) }
+                NavigationLink(value: Route.export) { row("square.and.arrow.up", L("导出数据"), detail: nil) }
                 // 连服务器时不提供：清空全家服务器上的数据不该是手机上的一个按钮
                 if !store.isServerMode {
                     Button(role: .destructive) { confirmDelete1 = true } label: {
@@ -71,7 +72,7 @@ struct SettingsView: View {
             }
 
             Section {
-                Button(store.isServerMode ? "断开服务器" : "退出家庭账号", role: .destructive) { confirmLogout = true }
+                Button(store.isServerMode ? L("断开服务器") : L("退出家庭账号"), role: .destructive) { confirmLogout = true }
             } footer: {
                 Text("\(AppInfo.displayName) \(AppInfo.version)").frame(maxWidth: .infinity).padding(.top, 12)
             }
@@ -125,10 +126,10 @@ private struct DeleteAllSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                 ToolbarItem(placement: .destructiveAction) {
                     Button("永久删除") {
-                        if store.commit("删除全部数据", toast: "已删除全部数据", { store.deleteAllData() }) { dismiss() }
+                        if store.commit("删除全部数据", toast: L("已删除全部数据"), { store.deleteAllData() }) { dismiss() }
                     }
                     .foregroundStyle(Tone.expired)
-                    .disabled(typed.trimmingCharacters(in: .whitespaces) != "删除")
+                    .disabled(typed.trimmingCharacters(in: .whitespaces) != L("删除"))
                 }
             }
         }
@@ -170,15 +171,15 @@ struct AccountView: View {
                 LabeledContent("名字") { TextField("家人怎么称呼你", text: $name).multilineTextAlignment(.trailing) }
                 FieldError(text: error)
                 LabeledContent("家庭账号", value: store.account?.email ?? "")
-                LabeledContent("身份", value: store.isCreator ? "家庭创建者" : "家庭成员")
+                LabeledContent(L("身份"), value: store.isCreator ? L("家庭创建者") : L("家庭成员"))
             }
             Section {
                 if store.me?.hasPin == true {
-                    LabeledContent("进入密码", value: "已设（4 位数字）")
+                    LabeledContent(L("进入密码"), value: L("已设（4 位数字）"))
                     Button("修改进入密码") { pinMode = .change }
                     Button("取消进入密码", role: .destructive) { pinMode = .remove }
                 } else {
-                    LabeledContent("进入密码", value: "没设")
+                    LabeledContent(L("进入密码"), value: L("没设"))
                     Button("设一个进入密码") { pinMode = .set }
                 }
             } header: { Text("进入密码") } footer: {
@@ -191,7 +192,7 @@ struct AccountView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("保存") {
                     let n = name.trimmingCharacters(in: .whitespaces)
-                    guard !n.isEmpty else { error = "名字不能空着"; return }
+                    guard !n.isEmpty else { error = L("名字不能空着"); return }
                     store.commit("资料") {
                         if let i = store.members.firstIndex(where: { $0.id == store.meID }) { store.members[i].name = n; store.members[i].colorHex = color }
                     }
@@ -227,7 +228,7 @@ struct RemindersView: View {
                     Stepper(value: $expiring, in: 0...14) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("即将过期：提前 \(expiring) 天").font(.headline)
-                            Text(expiring == 0 ? "只提醒当天到期的" : "到期前 \(expiring) 天内的物品算“即将过期”").font(.caption).foregroundStyle(Tone.inkSoft)
+                            Text(expiring == 0 ? L("只提醒当天到期的") : L("到期前 \(expiring) 天内的物品算“即将过期”")).font(.caption).foregroundStyle(Tone.inkSoft)
                         }
                     }
                 }
@@ -270,7 +271,7 @@ struct TimezoneView: View {
     @State private var search = ""
     static let cities: [(String, String)] = [
         ("北京", "UTC+8"), ("上海", "UTC+8"), ("广州", "UTC+8"), ("深圳", "UTC+8"), ("成都", "UTC+8"), ("重庆", "UTC+8"),
-        ("杭州", "UTC+8"), ("武汉", "UTC+8"), ("西安", "UTC+8"), ("乌鲁木齐", "UTC+8（当地习惯 UTC+6）"), ("拉萨", "UTC+8"),
+        ("杭州", "UTC+8"), ("武汉", "UTC+8"), ("西安", "UTC+8"), ("乌鲁木齐", L("UTC+8（当地习惯 UTC+6）")), ("拉萨", "UTC+8"),
         ("香港", "UTC+8"), ("澳门", "UTC+8"), ("台北", "UTC+8"), ("新加坡", "UTC+8"), ("吉隆坡", "UTC+8"),
         ("东京", "UTC+9"), ("首尔", "UTC+9"), ("曼谷", "UTC+7"), ("迪拜", "UTC+4"), ("莫斯科", "UTC+3"),
         ("伦敦", "UTC+0"), ("巴黎", "UTC+1"), ("柏林", "UTC+1"), ("纽约", "UTC−5"), ("多伦多", "UTC−5"),
@@ -281,12 +282,12 @@ struct TimezoneView: View {
         LoadGate(key: "settings.timezone") {
             List {
                 Section {
-                    ForEach(Self.cities.filter { search.isEmpty || $0.0.contains(search) }, id: \.0) { c in
+                    ForEach(Self.cities.filter { search.isEmpty || $0.0.contains(search) || LD($0.0).localizedCaseInsensitiveContains(search) }, id: \.0) { c in
                         Button {
-                            store.commit("时区", toast: "时区已改为 \(c.0)") { store.timezoneCity = c.0 }
+                            store.commit("时区", toast: L("时区已改为 \(LD(c.0))")) { store.timezoneCity = c.0 }
                         } label: {
                             HStack {
-                                Text(c.0).foregroundStyle(Tone.ink)
+                                Text(LD(c.0)).foregroundStyle(Tone.ink)
                                 Text(c.1).font(.caption).foregroundStyle(Tone.inkSoft)
                                 Spacer()
                                 if store.timezoneCity == c.0 { Image(systemName: "checkmark").foregroundStyle(.tint) }
@@ -299,6 +300,37 @@ struct TimezoneView: View {
         }
         .searchable(text: $search, prompt: "搜索城市，比如：成都")
         .navigationTitle("时区")
+    }
+}
+
+// MARK: - Language
+
+struct LanguageView: View {
+    @Environment(AppStore.self) private var store
+    var body: some View {
+        List {
+            Section {
+                ForEach(AppLanguage.allCases) { l in
+                    Button {
+                        guard store.language != l else { return }
+                        store.language = l
+                    } label: {
+                        HStack {
+                            Text(verbatim: l.title).foregroundStyle(Tone.ink)
+                            Spacer()
+                            if store.language == l { Image(systemName: "checkmark").foregroundStyle(.tint) }
+                        }
+                    }
+                    .listRowBackground(Tone.card)
+                    .accessibilityAddTraits(store.language == l ? .isSelected : [])
+                }
+            } footer: {
+                Text("界面文字、AI 写的内容和服务器的提示都会用这个语言。自己输入的名字和 HowToCook 菜谱不翻译。")
+            }
+        }
+        .paperBackground()
+        .readableListWidth()
+        .navigationTitle("语言")
     }
 }
 
@@ -316,7 +348,7 @@ struct ThemeView: View {
                         Button {
                             guard store.palette != p else { return }
                             store.palette = p
-                            store.showToast("已换成「\(p.title)」")
+                            store.showToast(L("已换成「\(p.title)」"))
                         } label: { PaletteSwatchCard(palette: p, selected: store.palette == p) }
                             .buttonStyle(PressableStyle())
                             .accessibilityLabel("\(p.title)：\(p.subtitle)")
@@ -372,14 +404,14 @@ struct PaletteSwatchCard: View {
             }
             // 色值样本
             HStack(spacing: 0) {
-                swatch(p.paperColor, "底色", outline: true)
-                swatch(p.cardColor, "卡片", outline: true)
-                swatch(p.inkColor, "文字")
-                swatch(p.accent, "主色")
-                swatch(p.accent2, "辅助")
+                swatch(p.paperColor, L("底色"), outline: true)
+                swatch(p.cardColor, L("卡片"), outline: true)
+                swatch(p.inkColor, L("文字"))
+                swatch(p.accent, L("主色"))
+                swatch(p.accent2, L("辅助"))
             }
             HStack(spacing: 0) {
-                ForEach(Array(zip(p.statusColors, ["已过期", "快过期", "留意", "良好", "待补货"])), id: \.1) { c, t in
+                ForEach(Array(zip(p.statusColors, [L("已过期"), L("快过期"), L("留意"), L("良好"), L("待补货")])), id: \.1) { c, t in
                     VStack(spacing: 4) {
                         Circle().fill(c).frame(width: 14, height: 14)
                         Text(t).font(.caption2.weight(.medium)).foregroundStyle(p.inkSoftColor)
@@ -453,10 +485,10 @@ struct PrivacyView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text("我们怎么对待你家的数据").font(.title(.title2))
                 ForEach([
-                    ("house", "只在家庭内共享", "库存、菜谱、购物清单、厨具和今日菜单只对你家庭的成员可见。没有社交、分享和评论。"),
-                    ("sparkles", "AI 只做解析", "开启 AI 后，你主动提交的文字、语音、照片只用于当次识别，不会被保存或用于训练。"),
-                    ("square.and.arrow.up", "随时带走", "在「导出数据」里可以导出全部家庭数据的文本副本。"),
-                    ("trash", "随时删除", "「删除全部数据」会清空家庭数据，需要二次确认。"),
+                    ("house", L("只在家庭内共享"), L("库存、菜谱、购物清单、厨具和今日菜单只对你家庭的成员可见。没有社交、分享和评论。")),
+                    ("sparkles", L("AI 只做解析"), L("开启 AI 后，你主动提交的文字、语音、照片只用于当次识别，不会被保存或用于训练。")),
+                    ("square.and.arrow.up", L("随时带走"), L("在「导出数据」里可以导出全部家庭数据的文本副本。")),
+                    ("trash", L("随时删除"), L("「删除全部数据」会清空家庭数据，需要二次确认。")),
                 ], id: \.1) { item in
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: item.0).foregroundStyle(.tint).font(.title3).frame(width: 28)
@@ -522,10 +554,10 @@ struct ExportView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("库存", value: "\(store.items.count) 件")
-                LabeledContent("菜谱", value: "\(store.recipes.count) 道")
-                LabeledContent("购物清单", value: "\(store.shopping.count) 条")
-                LabeledContent("厨具", value: "\(store.cookware.count) 件")
+                LabeledContent(L("库存"), value: L("\(store.items.count) 件"))
+                LabeledContent(L("菜谱"), value: L("\(store.recipes.count) 道"))
+                LabeledContent(L("购物清单"), value: L("\(store.shopping.count) 条"))
+                LabeledContent(L("厨具"), value: L("\(store.cookware.count) 件"))
             } header: { Text("将导出") }
             Section {
                 if let fileURL {
@@ -537,8 +569,8 @@ struct ExportView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                             working = false
                             if store.simulateOffline { failed = true; return }
-                            let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(AppInfo.displayName)导出-\(Date().monthDay).txt")
-                            do { try store.exportText().write(to: url, atomically: true, encoding: .utf8); fileURL = url; store.showToast("导出文件已生成") }
+                            let url = FileManager.default.temporaryDirectory.appendingPathComponent(L("\(AppInfo.displayName)导出-\(Date().monthDay).txt"))
+                            do { try store.exportText().write(to: url, atomically: true, encoding: .utf8); fileURL = url; store.showToast(L("导出文件已生成")) }
                             catch { failed = true }
                         }
                     } label: {
@@ -546,7 +578,7 @@ struct ExportView: View {
                     }
                     .disabled(working)
                 }
-                if failed { FieldError(text: "没能生成文件：网络连接不上。恢复后再点一次。") }
+                if failed { FieldError(text: L("没能生成文件：网络连接不上。恢复后再点一次。")) }
             }
         }
         .paperBackground()

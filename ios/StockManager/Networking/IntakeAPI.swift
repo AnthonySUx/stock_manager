@@ -11,7 +11,7 @@ extension API {
     typealias IntakeCandidateJSON = [String: JSONValue]
 
     struct IntakeContext: Encodable {
-        var locale: String? = "zh-CN"
+        var locale: String? = AppLanguage.current.serverLocale
         var timezone: String?
         var purchase_date: String?
     }
@@ -117,7 +117,7 @@ extension APIClient {
         let body = try JSONEncoder().encode(API.IntakeTextRequest(input: .init(text: text), draft: .init(items: draft), context: context))
         var r = try makeRequest("intake/parse", method: "POST", query: [], authenticated: true, body: body,
                                 accept: "application/json", timeout: Self.aiTimeout)
-        r.setValue("zh-CN", forHTTPHeaderField: "Accept-Language")
+        r.setValue(AppLanguage.current.serverLocale, forHTTPHeaderField: "Accept-Language")
         return try await plainJSON(r, path: "intake/parse")
     }
 

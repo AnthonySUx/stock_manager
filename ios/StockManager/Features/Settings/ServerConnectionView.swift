@@ -19,9 +19,9 @@ struct ServerConnectionView: View {
         Form {
             Section {
                 LabeledContent("服务器", value: store.server?.baseURL.absoluteString ?? "")
-                LabeledContent("上次同步", value: store.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "还没有")
-                LabeledContent("数据", value: "库存 \(store.items.count) · 购物 \(store.shopping.count) · 菜谱 \(store.recipes.count)")
-                LabeledContent("菜谱详情", value: "\(store.recipeDetailsLoaded.count)/\(store.recipes.count) 道已加载")
+                LabeledContent(L("上次同步"), value: store.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? L("还没有"))
+                LabeledContent(L("数据"), value: L("库存 \(store.items.count) · 购物 \(store.shopping.count) · 菜谱 \(store.recipes.count)"))
+                LabeledContent(L("菜谱详情"), value: L("\(store.recipeDetailsLoaded.count)/\(store.recipes.count) 道已加载"))
             } footer: {
                 Text("库存、购物清单、菜谱、分类、成员和设置来自服务器。修改写回服务器的功能还在接入；今日菜单、做饭进度和购物分类暂时只存在这台设备上。")
             }
@@ -51,7 +51,7 @@ struct ServerConnectionView: View {
                 TextField("服务器地址", text: $url, prompt: Text(verbatim: "http://192.168.1.5:8000").foregroundStyle(Tone.inkFaint))
                     .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .focused($focus, equals: .url)
-                SecureField(conn.hasSavedToken ? "已保存（不改就留空）" : "家庭令牌", text: $token)
+                SecureField(conn.hasSavedToken ? L("已保存（不改就留空）") : L("家庭令牌"), text: $token)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .focused($focus, equals: .token)
             } header: {
@@ -128,22 +128,22 @@ struct ServerConnectionView: View {
     }
 
     @ViewBuilder private func previewRows(_ p: RemotePreview) -> some View {
-        LabeledContent("库存", value: "\(p.items) 件 · 过期 \(p.expired) · 快过期 \(p.expiringSoon)")
-        LabeledContent("购物（补货）", value: "待买 \(p.restockPending) · 已勾 \(p.restockChecked)")
-        LabeledContent("菜谱", value: "\(p.recipes) 道 · 收藏 \(p.favorites)")
-        LabeledContent("分类", value: "\(p.categoryGroups) 个大类")
-        LabeledContent("厨具", value: p.cookware.isEmpty ? "未设置" : p.cookware.joined(separator: "、"))
-        LabeledContent("提醒天数", value: "提前 \(p.reminderDays) 天")
+        LabeledContent(L("库存"), value: L("\(p.items) 件 · 过期 \(p.expired) · 快过期 \(p.expiringSoon)"))
+        LabeledContent(L("购物（补货）"), value: L("待买 \(p.restockPending) · 已勾 \(p.restockChecked)"))
+        LabeledContent(L("菜谱"), value: L("\(p.recipes) 道 · 收藏 \(p.favorites)"))
+        LabeledContent(L("分类"), value: L("\(p.categoryGroups) 个大类"))
+        LabeledContent(L("厨具"), value: p.cookware.isEmpty ? L("未设置") : p.cookware.joined(separator: listSep))
+        LabeledContent(L("提醒天数"), value: L("提前 \(p.reminderDays) 天"))
         if !p.sampleItems.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text("库存示例").font(.footnote).foregroundStyle(Tone.inkSoft)
-                Text(p.sampleItems.joined(separator: "、")).font(.subheadline)
+                Text(p.sampleItems.joined(separator: listSep)).font(.subheadline)
             }
         }
         if !p.sampleRecipes.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text("菜谱示例").font(.footnote).foregroundStyle(Tone.inkSoft)
-                Text(p.sampleRecipes.joined(separator: "、")).font(.subheadline)
+                Text(p.sampleRecipes.joined(separator: listSep)).font(.subheadline)
             }
         }
         ForEach(p.mismatches, id: \.self) { m in
