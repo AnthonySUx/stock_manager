@@ -74,7 +74,10 @@ def check_auth_config() -> None:
 
 
 def account_route(path: str) -> bool:
-    return path.startswith("/api/auth/") or path == "/api/account" or path.startswith("/api/account/")
+    return (
+        path.startswith("/api/auth/") or path in {"/api/account", "/api/spaces"}
+        or path.startswith(("/api/account/", "/api/spaces/"))
+    )
 
 
 def token_digest(token: str) -> str:

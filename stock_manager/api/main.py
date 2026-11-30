@@ -26,7 +26,7 @@ from stock_manager.api.members import MemberPinAttempts
 from stock_manager.api.rate_limit import AIRateLimiter
 from stock_manager.api.routers import (
     accounts, activity_log, ai_jobs, calendar, capabilities, categories, dining_notes, equipment, intake, items, meals, members,
-    note_photos, photos, recipes, restock, settings, speech, wishes,
+    note_photos, photos, recipes, restock, settings, spaces, speech, wishes,
 )
 
 
@@ -184,6 +184,7 @@ def create_app() -> FastAPI:
 
     app.include_router(accounts.auth_router, prefix="/api/auth", tags=["Authentication"])
     app.include_router(accounts.account_router, prefix="/api/account", tags=["Account"])
+    app.include_router(spaces.router, prefix="/api/spaces", tags=["Spaces"])
 
     # Business routes retain the shared API token. Health is public.
     _auth = [Depends(require_auth)]

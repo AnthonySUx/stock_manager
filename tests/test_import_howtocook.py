@@ -1645,11 +1645,14 @@ def test_pruning_releases_planned_and_historical_meal_references(importer, repo,
 
 
 def test_pruning_releases_wish_recipe_reference(importer, repo, db, monkeypatch):
-    from stock_manager.api.models import HouseholdMember, MealWish
+    from stock_manager.api.models import HouseholdMember, MealWish, Space
 
     url, session = db
+    legacy = Space(kind="shared", name="我家", legacy=True)
+    session.add(legacy)
+    session.flush()
     recipe = Recipe(title="Rice Tip", source_type="howtocook", source_path="tips/rice.md")
-    member = HouseholdMember(name="Alice", color="#123456", position=0)
+    member = HouseholdMember(space_id=legacy.id, name="Alice", color="#123456", position=0)
     session.add_all([recipe, member])
     session.flush()
     wish = MealWish(recipe_id=recipe.id, proposed_by_member_id=member.id)

@@ -71,7 +71,7 @@ def list_activity(
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     cursor: Annotated[str | None, Query(max_length=128)] = None,
 ):
-    statement = select(ActivityLog)
+    statement = select(ActivityLog).where(ActivityLog.entity_type != "space")
     first = date.fromisoformat(start) if start else None
     last = date.fromisoformat(end) if end else None
     if first and last and first > last:

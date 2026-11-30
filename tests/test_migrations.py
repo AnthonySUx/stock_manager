@@ -98,9 +98,22 @@ def _alembic(url):
     return config
 
 
-def _schema_diff(engine, tables=None, *, future_columns=()):
+def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False):
+    if before_spaces:
+        future_columns = (*future_columns, *(("household_members", key) for key in ("space_id", "account_id", "joined_at")))
+
+    def compare_type(context, inspected, metadata, inspected_type, metadata_type):
+        if before_spaces and metadata.table.name == "household_members" and metadata.name == "name":
+            return not isinstance(inspected_type, sa.String) or inspected_type.length != 30
+        return None
+
     def include_object(obj, name, type_, reflected, compare_to):
         if type_ == "column" and not reflected and (obj.table.name, name) in future_columns:
+            return False
+        if before_spaces and name in {
+            "fk_members_space", "fk_members_account", "uq_household_members_space_account",
+            "ix_household_members_account_id",
+        }:
             return False
         if tables is None:
             return True
@@ -108,7 +121,7 @@ def _schema_diff(engine, tables=None, *, future_columns=()):
 
     with engine.connect() as connection:
         context = MigrationContext.configure(connection, opts={
-            "compare_type": True,
+            "compare_type": compare_type,
             "compare_server_default": _compare_server_default,
             "include_object": include_object,
         })
@@ -881,7 +894,10 @@ def test_0021_adds_dining_tables_and_preserves_other_jobs_on_downgrade(fresh_db)
     assert inspector.get_foreign_keys("dining_note_photos")[0]["options"]["ondelete"] == "CASCADE"
     with engine.begin() as connection:
         connection.execute(jobs.insert().values(id="guess", kind="recipe_guess", status="queued", request={}))
-    assert _schema_diff(engine, APP_TABLES - {"accounts", "account_sessions", "email_codes"}) == []
+    assert _schema_diff(
+        engine, APP_TABLES - {"accounts", "account_sessions", "email_codes", "spaces", "space_invites"},
+        before_spaces=True,
+    ) == []
     command.downgrade(config, "0020")
     if IS_SQLITE:
         engine.dispose()
@@ -940,7 +956,7 @@ def test_0023_upgrade_and_downgrade_preserve_accounts_and_device_sessions(fresh_
 
     command.upgrade(config, "0023")
     engine.dispose()
-    assert _schema_diff(engine) == []
+    assert _schema_diff(engine, APP_TABLES - {"spaces", "space_invites"}, before_spaces=True) == []
     email_codes = Base.metadata.tables["email_codes"]
     inspector = inspect(engine)
     assert inspector.get_foreign_keys("email_codes")[0]["options"]["ondelete"] == "CASCADE"
@@ -961,3 +977,52 @@ def test_0023_upgrade_and_downgrade_preserve_accounts_and_device_sessions(fresh_
     with engine.connect() as connection:
         assert connection.scalar(sa.select(accounts.c.id)) == account_id
         assert connection.scalar(sa.select(sessions.c.token_hash)) == "test-digest"
+
+
+def test_0024_preserves_legacy_members_and_backfills_personal_spaces(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0023")
+    old_members = sa.Table("household_members", sa.MetaData(), autoload_with=engine)
+    old_accounts = sa.Table("accounts", sa.MetaData(), autoload_with=engine)
+    display_name = "An existing account with a display name longer than thirty characters"
+    with engine.begin() as connection:
+        legacy_member_id, = connection.execute(old_members.insert().values(
+            name="Existing member", color="#FF00FF", position=3,
+        )).inserted_primary_key
+        account_id, = connection.execute(old_accounts.insert().values(
+            email="migration@example.test", display_name=display_name, ui_locale="en",
+            client_salt="test-salt", client_iterations=600_000, auth_hash="test-hash",
+        )).inserted_primary_key
+
+    command.upgrade(config, "0024")
+    engine.dispose()
+    assert _schema_diff(engine) == []
+    spaces = Base.metadata.tables["spaces"]
+    members = Base.metadata.tables["household_members"]
+    with engine.begin() as connection:
+        legacy = connection.execute(sa.select(spaces).where(spaces.c.legacy.is_(True))).one()
+        assert (legacy.name, legacy.kind, legacy.created_by_account_id, legacy.remover_account_id) == (
+            "我家", "shared", None, None,
+        )
+        preserved = connection.execute(sa.select(members).where(members.c.id == legacy_member_id)).one()
+        assert (preserved.space_id, preserved.name, preserved.position, preserved.account_id) == (
+            legacy.id, "Existing member", 3, None,
+        )
+        personal = connection.execute(sa.select(spaces).where(spaces.c.created_by_account_id == account_id)).one()
+        assert (personal.kind, personal.name, personal.legacy) == ("personal", display_name, None)
+        member = connection.execute(sa.select(members).where(members.c.account_id == account_id)).one()
+        assert member.joined_at is not None
+        assert (member.space_id, member.name, member.color) == (personal.id, display_name, "#007AFF")
+
+    for value in (True, False):
+        with _rejected(), engine.begin() as connection:
+            connection.execute(spaces.insert().values(kind="shared", name="Invalid legacy flag", legacy=value))
+
+    command.downgrade(config, "0023")
+    engine.dispose()
+    assert not inspect(engine).has_table("spaces")
+    with engine.connect() as connection:
+        assert connection.execute(sa.select(old_members.c.id, old_members.c.name)).all() == [
+            (legacy_member_id, "Existing member"),
+        ]
