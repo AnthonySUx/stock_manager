@@ -210,6 +210,8 @@ final class AppStore {
     var cookSessions: [CookSession] = []
     /// 做饭计时（`Store/CookTimers.swift`），跨几道菜、App 进后台也不停
     var cookTimers: [CookTimer] = []
+    /// 连服务器时：家里是否已经设置过厨具（settings.kitchen_equipment_configured）。设置过、一件都没选也算
+    var serverEquipmentConfigured = false
     @ObservationIgnored var timerNotifier: CookTimerNotifier = AppStore.systemTimerNotifier
     @ObservationIgnored static let systemTimerNotifier = SystemCookTimerNotifier()
     var explore = ExploreSession()
