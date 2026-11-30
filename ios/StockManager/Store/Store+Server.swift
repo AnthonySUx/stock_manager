@@ -29,7 +29,7 @@ extension AppStore {
         server = client
         DishPhotos.bundledPhotosEnabled = false
         do {
-            try await reloadFromServer(client)
+            try await reloadFromServer(client, firstLoad: true)
         } catch {
             server = nil
             DishPhotos.bundledPhotosEnabled = true
@@ -67,6 +67,8 @@ extension AppStore {
         DishPhotos.bundledPhotosEnabled = true
         lastSync = nil
         recipeDetailsLoaded = []
+        createdIDs = [:]
+        syncChain?.cancel(); syncChain = nil
         members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
         menu = []; activities = []; cookHistory = [:]; cookSessions = []
         logout()
@@ -94,7 +96,7 @@ extension AppStore {
     }
 
     @MainActor
-    private func reloadFromServer(_ client: APIClient) async throws {
+    private func reloadFromServer(_ client: APIClient, firstLoad: Bool = false) async throws {
         syncing = true
         defer { syncing = false }
 
@@ -143,7 +145,8 @@ extension AppStore {
         for l in items.map(\.location) { ensureLocation(l) }
         history = items.prefix(12).map { HistoryEntry(name: $0.name, unit: $0.unit, subcategoryID: $0.subcategoryID, location: $0.location, lastQty: $0.quantity) }
 
-        loadedKeys.removeAll()
+        // 只有首次连接才让各页重新走一遍加载；后台刷新时页面保持原样，数据原地更新
+        if firstLoad { loadedKeys.removeAll() }
         lastSync = .now
     }
 

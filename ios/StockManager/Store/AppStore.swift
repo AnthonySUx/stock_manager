@@ -129,6 +129,12 @@ final class AppStore {
     var lastSync: Date?
     /// 已经拉过详情（食材、步骤）的菜谱；列表接口只给摘要
     var recipeDetailsLoaded: Set<UUID> = []
+    /// 这台设备新建、已经存到服务器上的记录：本机 id → 后端 id
+    var createdIDs: [UUID: Int] = [:]
+    /// 写回服务器的请求排成一条队，按顺序发
+    var syncChain: Task<Void, Never>?
+    /// 还没发完的写入数
+    var pendingWrites = 0
 
     var phase: AppPhase {
         if account == nil { return .auth }
@@ -309,7 +315,16 @@ final class AppStore {
     /// 所有写操作都走这里：断网时不丢输入，给人话 + 重试。返回 true 表示已保存。
     @discardableResult
     func commit(_ what: String, toast success: String? = "已保存", _ change: @escaping () -> Void) -> Bool {
-        // 连服务器时：写回服务器还在接入。改服务器上的数据先拦下，只存在本机的（菜单、做饭进度等）照常
+        // 连服务器时：库存和购物清单的改动先在本机生效，再按差异写回服务器（Store+Sync.swift）
+        if server != nil && Self.isSyncedWrite(what) {
+            let before = syncSnapshot()
+            withAnimation(Motion.snappy) { change() }
+            if let success { showToast(success) }
+            // commit 总在主线程调用：当场排进写入队列，紧接着的下一个改动一定排在它后面
+            MainActor.assumeIsolated { pushChanges(since: before, what: what) }
+            return true
+        }
+        // 还没接上的（做饭扣库存、改菜谱、改设置等）先拦下；只存在本机的（菜单、做饭进度等）照常
         if server != nil && !Self.localOnlyWrites.contains(what) {
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
             withAnimation(Motion.snappy) {

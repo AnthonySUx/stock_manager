@@ -5,22 +5,31 @@ import XCTest
 @MainActor
 final class ServerModeTests: XCTestCase {
 
-    private func client() -> APIClient {
+    static func client() -> APIClient {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubProtocol.self]
         return APIClient(baseURL: URL(string: "http://stub.local/api")!, token: "t0ken", session: URLSession(configuration: config))
     }
 
+    /// 测试跑在 App 里、和 App 共用 UserDefaults：先存下真正记住的成员，测完放回去
+    private var savedMember: Any?
+
+    override func setUp() {
+        super.setUp()
+        savedMember = UserDefaults.standard.object(forKey: "server.memberID")
+        UserDefaults.standard.removeObject(forKey: "server.memberID")
+    }
+
     override func tearDown() {
         StubProtocol.handler = nil
-        UserDefaults.standard.removeObject(forKey: "server.memberID")
+        UserDefaults.standard.set(savedMember, forKey: "server.memberID")
         super.tearDown()
     }
 
     private static let category = #"{"id": 9, "name": "蔬菜", "slug": "veg", "parent_id": 1, "recipe_usage": "always", "is_system": true, "sort_order": 0}"#
 
     /// 一个最小的家庭服务器：2 个成员（一个归档）、1 件库存、1 条待买、2 道菜
-    private func household(_ req: URLRequest) -> (Int, String) {
+    static func household(_ req: URLRequest) -> (Int, String) {
         let path = req.url!.path
         switch path {
         case "/api/members":
@@ -72,9 +81,9 @@ final class ServerModeTests: XCTestCase {
     }
 
     func testConnectLoadsAndMapsTheHousehold() async throws {
-        StubProtocol.handler = household
+        StubProtocol.handler = ServerModeTests.household
         let store = AppStore()
-        try await store.connectServer(client())
+        try await store.connectServer(Self.client())
 
         XCTAssertTrue(store.isServerMode)
         XCTAssertEqual(store.phase, .profilePicker, "connected, nobody picked yet")
@@ -95,18 +104,18 @@ final class ServerModeTests: XCTestCase {
     }
 
     func testRememberedMemberSkipsThePicker() async throws {
-        StubProtocol.handler = household
+        StubProtocol.handler = ServerModeTests.household
         UserDefaults.standard.set(1, forKey: "server.memberID")
         let store = AppStore()
-        try await store.connectServer(client())
+        try await store.connectServer(Self.client())
         XCTAssertEqual(store.phase, .main)
         XCTAssertEqual(store.me?.name, "妈妈")
     }
 
     func testPinVerification() async throws {
-        StubProtocol.handler = household
+        StubProtocol.handler = ServerModeTests.household
         let store = AppStore()
-        try await store.connectServer(client())
+        try await store.connectServer(Self.client())
         let mom = store.members[0].id
         let right = try await store.verifyServerPin(mom, "1234")
         XCTAssertTrue(right)
@@ -122,11 +131,11 @@ final class ServerModeTests: XCTestCase {
     }
 
     func testServerWritesAreBlockedButLocalOnesAreNot() async throws {
-        StubProtocol.handler = household
+        StubProtocol.handler = ServerModeTests.household
         let store = AppStore()
-        try await store.connectServer(client())
+        try await store.connectServer(Self.client())
         var changed = false
-        XCTAssertFalse(store.commit("删除") { changed = true })
+        XCTAssertFalse(store.commit("保存菜谱") { changed = true }, "recipe edits are not wired to the server yet")
         XCTAssertFalse(changed)
         XCTAssertNotNil(store.banner)
         XCTAssertTrue(store.commit("表态", toast: nil) { changed = true }, "reactions only live on this device")
@@ -136,7 +145,7 @@ final class ServerModeTests: XCTestCase {
     func testFailedConnectLeavesDemoModeUntouched() async {
         StubProtocol.handler = { _ in (401, #"{"code":"unauthorized","params":{},"detail":"Missing or invalid API token"}"#) }
         let store = AppStore()
-        do { try await store.connectServer(client()); XCTFail("expected 401") }
+        do { try await store.connectServer(Self.client()); XCTFail("expected 401") }
         catch { XCTAssertEqual(error as? APIError, .unauthorized) }
         XCTAssertFalse(store.isServerMode)
         XCTAssertEqual(store.phase, .auth)
@@ -146,7 +155,7 @@ final class ServerModeTests: XCTestCase {
         StubProtocol.handler = nil
         StubProtocol.failure = URLError(.cancelled)
         defer { StubProtocol.failure = nil }
-        do { _ = try await client().settings(); XCTFail("expected cancellation") }
+        do { _ = try await Self.client().settings(); XCTFail("expected cancellation") }
         catch { XCTAssertTrue(error is CancellationError, "got \(error)") }
     }
 }

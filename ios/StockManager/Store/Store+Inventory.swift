@@ -231,7 +231,9 @@ extension AppStore {
         log("删除了 \(removed.name)", symbol: "trash")
         if undoable {
             showToast("已删除 \(removed.name)", symbol: "trash", action: ToastAction(label: "撤销") { [weak self] in
-                self?.items.insert(removed, at: min(i, self?.items.count ?? 0))
+                guard let self else { return }
+                // 走 commit：连服务器时撤销 = 重新建一件
+                self.commit("撤销", toast: nil) { self.items.insert(removed, at: min(i, self.items.count)) }
             })
         }
     }
@@ -255,7 +257,7 @@ extension AppStore {
         log("扔掉了过期的 \(removed.name)", symbol: "trash")
         showToast("已扔掉 \(removed.name)", symbol: "trash", action: ToastAction(label: "撤销") { [weak self] in
             guard let self else { return }
-            self.items.insert(removed, at: min(i, self.items.count))
+            self.commit("撤销", toast: nil) { self.items.insert(removed, at: min(i, self.items.count)) }
         })
     }
 

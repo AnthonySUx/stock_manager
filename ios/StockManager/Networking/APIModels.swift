@@ -117,7 +117,9 @@ enum API {
     struct ItemCreate: Encodable {
         let name: String
         let categoryId: Int
-        let owner: String
+        /// #140 起选填：都不传 = 全家共用
+        var owner: String?
+        var ownerMemberId: Int?
         var purchaseDate: String?
         let quantityValue: Double
         let quantityUnit: String
@@ -141,6 +143,8 @@ enum API {
         var openedExpirationDate: Clearable<String>?
         var openedDate: Clearable<String>?
         var notes: Clearable<String>?
+        /// #140：传成员 id；.null = 不再属于某个成员
+        var ownerMemberId: Clearable<Int>?
     }
 
     struct ConsumeRequest: Encodable { let quantity: Double; var addToRestock = false }
@@ -192,6 +196,8 @@ enum API {
         var unopenedExpirationDate: String?
         var openedExpirationDate: String?
         var openedDate: String?
+        /// #142：买得比清单少时，差额 keep（留在清单）或 drop（不要了）。后端合并 #161 前会被忽略、差额默认留下
+        var remainingAction: String?
     }
 
     struct RestockDuplicates: Decodable {

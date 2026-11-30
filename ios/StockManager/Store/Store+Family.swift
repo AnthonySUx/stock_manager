@@ -440,7 +440,7 @@ extension AppStore {
         guard commit("勾选", toast: nil, { self.markDone(id) }) else { return }
         showToast("\(before.name) 已放进「已买」", symbol: "checkmark.circle", action: ToastAction(label: "撤销") { [weak self] in
             guard let self, let i = self.shopping.firstIndex(where: { $0.id == id }) else { return }
-            withAnimation(Motion.snappy) { self.shopping[i] = before }
+            self.commit("撤销", toast: nil) { self.shopping[i] = before }
         })
     }
 
@@ -477,7 +477,8 @@ extension AppStore {
         guard let i = shopping.firstIndex(where: { $0.id == id }) else { return }
         let removed = shopping.remove(at: i)
         showToast("已移除 \(removed.name)", symbol: "trash", action: ToastAction(label: "撤销") { [weak self] in
-            self?.shopping.insert(removed, at: min(i, self?.shopping.count ?? 0))
+            guard let self else { return }
+            self.commit("撤销", toast: nil) { self.shopping.insert(removed, at: min(i, self.shopping.count)) }
         })
     }
 
