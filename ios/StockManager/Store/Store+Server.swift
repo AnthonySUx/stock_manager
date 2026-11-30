@@ -145,7 +145,17 @@ extension AppStore {
             }
             return mapper.recipe(summary: s)
         }
-        recipeDetailsLoaded.formIntersection(Set(recipes.map(\.id)))
+        let knownRecipes = Set(recipes.map(\.id))
+        recipeDetailsLoaded.formIntersection(knownRecipes)
+
+        // 今日菜单等只存在本机，菜谱 id 却来自服务器。
+        // 首次连接：之前看过演示家庭或用过本机家庭的菜单、动态、做饭记录都不属于这个家，清掉
+        //（不清的话菜单里的菜指向找不到的菜谱，首页「今日菜单」只剩数字、卡片是空的）
+        if firstLoad {
+            menu = []; activities = []; cookHistory = [:]; cookSessions = []
+        }
+        // 之后每次刷新：服务器上删掉的菜谱，菜单里也跟着拿掉
+        menu.removeAll { !knownRecipes.contains($0.recipeID) }
 
         expiringDays = Int(settings.expirationReminderDays) ?? expiringDays
         if let zone = settings.defaultTimezone, let city = TimezoneCity.city(for: zone) { timezoneCity = city }
