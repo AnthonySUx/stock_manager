@@ -6,10 +6,13 @@ from datetime import date, timedelta
 from sqlalchemy import case, or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
+from stock_manager.api import activity
+from stock_manager.api.auth import AuthContext
+from stock_manager.api.cross_space import target_space
 from stock_manager.api.errors import APIError
 from stock_manager.api.localization import today
-from stock_manager.api.meal_schemas import MEAL_SLOTS, MealCreate, MealEntryInput
-from stock_manager.api.space_scope import missing_id_status
+from stock_manager.api.meal_schemas import MEAL_SLOTS, MealCopy, MealCreate, MealEntryInput
+from stock_manager.api.space_scope import current_space, missing_id_status, use_space
 from stock_manager.api.models import Meal, MealEntry, MealEntryVote, Recipe, RecipeUsageHistory
 
 _MAX_DATE_SPAN = 61
@@ -101,7 +104,7 @@ def _check_recipes(db: Session, entries: list[MealEntryInput]) -> None:
 def create_meal(db: Session, data: MealCreate, creator_id: int | None) -> Meal:
     _check_recipes(db, data.entries)
     meal = Meal(
-        date=date.fromisoformat(data.date), slot=data.slot, note=data.note,
+        date=date.fromisoformat(data.date), slot=data.slot, note=data.note, status=data.status,
         created_by_member_id=creator_id,
         entries=[MealEntry(position=position, **entry.model_dump())
                  for position, entry in enumerate(data.entries)],
@@ -109,6 +112,28 @@ def create_meal(db: Session, data: MealCreate, creator_id: int | None) -> Meal:
     db.add(meal)
     db.flush()
     return meal
+
+
+def copy_meal(db: Session, meal_id: int, data: MealCopy, auth: AuthContext, operation_id: str) -> int:
+    source_id = current_space(db)
+    with target_space(db, auth, data.target_space_id) as member:
+        with use_space(db, source_id):
+            original = get_meal(db, meal_id)
+            entries = [
+                MealEntry(position=entry.position, recipe_id=entry.recipe_id)
+                if entry.recipe is not None and entry.recipe.space_id is None
+                else MealEntry(position=entry.position, text=entry.title[:100])
+                for entry in original.entries
+            ]
+            meal = Meal(date=original.date, slot=original.slot, note=original.note, status=data.status,
+                        created_by_member_id=member.id, entries=entries)
+        db.add(meal)
+        db.flush()
+        copied_id = meal.id
+        activity.record(db, member=member, action="meal.copy", entity_type="meal", entity_id=copied_id,
+                        changes={}, operation_id=operation_id)
+    db.commit()
+    return copied_id
 
 
 def append_entry(db: Session, meal: Meal, data: MealEntryInput) -> MealEntry:

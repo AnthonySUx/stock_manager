@@ -5,12 +5,14 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import BaseModel, Field, StringConstraints, computed_field, field_validator, model_validator
 
+from stock_manager.api.cross_space import CrossSpaceRequest
 from stock_manager.api.errors import APIError
 from stock_manager.api.schemas import DateStr
 
 MealSlot = Literal["breakfast", "lunch", "afternoon_tea", "dinner", "late_night"]
 MEAL_SLOTS = get_args(MealSlot)
 MealStatus = Literal["planned", "done", "skipped"]
+NewMealStatus = Literal["planned", "done"]
 EntryText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 MealNote = Annotated[str, Field(max_length=200)]
 
@@ -28,9 +30,14 @@ class MealEntryInput(BaseModel):
 
 class MealCreate(BaseModel):
     date: DateStr
+    status: NewMealStatus = "planned"
     slot: MealSlot
     note: MealNote | None = None
     entries: list[MealEntryInput] = Field(default_factory=list, max_length=20)
+
+
+class MealCopy(CrossSpaceRequest):
+    status: MealStatus = "done"
 
 
 class MealUpdate(BaseModel):

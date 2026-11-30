@@ -10,8 +10,11 @@ from sqlalchemy.orm import Session
 from stock_manager.api import activity
 from stock_manager.api import meal_services as service
 from stock_manager.api.calendar_services import last_cooked_dates
+from stock_manager.api.cross_space import CrossSpaceAuth
 from stock_manager.api.db import get_session
+from stock_manager.api.space_scope import use_space
 from stock_manager.api.meal_schemas import (
+    MealCopy,
     MealCreate,
     MealEntryInput,
     MealEntryOrder,
@@ -71,6 +74,13 @@ def create_meal(
     meal_id = meal.id
     db.commit()
     return _meal_response(db, meal_id)
+
+
+@router.post("/{meal_id}/copy", response_model=MealResponse, status_code=201)
+def copy_meal(meal_id: int, data: MealCopy, db: DBSession, auth: CrossSpaceAuth, actor: ActivityActor):
+    copied_id = service.copy_meal(db, meal_id, data, auth, actor.operation_id)
+    with use_space(db, data.target_space_id):
+        return _meal_response(db, copied_id)
 
 
 @router.patch("/{meal_id}", response_model=MealResponse)

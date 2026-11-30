@@ -35,13 +35,15 @@ def _owner(item: Item) -> tuple[str | None, int | None]:
 def build_stock_draft(db: Session, restock: RestockItem) -> StockDraftResponse:
     current = today(db)
     source = restock.source_item
+    if source is not None and source.status == "moved":
+        source = None
     normalized_name = _normalize_name(restock.name).lower()
     items = select(Item.id, Item.name).order_by(
         Item.created_at.desc(), Item.id.desc(),
     ).execution_options(yield_per=500)
     if source is not None:
         items = items.where(Item.id != source.id)
-    candidates = db.execute(items)
+    candidates = db.execute(items.where(Item.status != "moved"))
     try:
         match = next((item_id for item_id, name in candidates
                       if _normalize_name(name).lower() == normalized_name), None)

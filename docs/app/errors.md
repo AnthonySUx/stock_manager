@@ -44,7 +44,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | HTTP | Code | When | Parameters |
 |---|---|---|---|
 | 400 | `no_fields_to_update` | A stock or restock PATCH contains no editable fields | |
-| 400 | `invalid_category` | A category or category reference is invalid | |
+| 400 or 422 | `invalid_category` | A category or category reference is invalid (422 for a move destination) | |
 | 400 | `category_required` | Completing restock needs a category | |
 | 400 | `source_item_not_found` | A restock request refers to a missing stock item | |
 | 400 | `invalid_item_clean_status` | Stock cleanup received an unsupported status | |
@@ -54,7 +54,10 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 404 | `category_not_found` | Category is missing | |
 | 409 | `category_delete_conflict` | Category cannot be deleted | |
 | 409 | `restock_already_done` | Restock was completed or changed concurrently | |
-| 409 | `item_already_consumed` | Stock has been used up | |
+| 409 | `item_already_consumed` | Stock has been used up or moved | |
+| 409 | `item_not_movable` | Stock has already been consumed or moved | |
+| 422 | `move_quantity_invalid` | The move quantity is nonpositive or greater than available stock | |
+| 422 | `target_space_invalid` | A copy or move targets the current space | |
 | 422 | `item_status_readonly` | Stock PATCH included a status key | |
 | 422 | `item_owner_conflict` | Stock write supplies both owner fields | |
 | 422 | `restock_status_readonly` | Restock PATCH included a status key | |

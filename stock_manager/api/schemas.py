@@ -15,11 +15,12 @@ from pydantic import (
     model_validator,
 )
 
+from stock_manager.api.cross_space import CrossSpaceRequest
 from stock_manager.api.errors import APIError
 from stock_manager.api.quantity import quantize_stock_quantity
 
 
-ItemStatus = Literal["active", "expiring soon", "expired", "consumed"]
+ItemStatus = Literal["active", "expiring soon", "expired", "consumed", "moved"]
 RestockStatus = Literal["pending", "done"]
 PositiveQuantity = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 
@@ -185,6 +186,13 @@ class ItemUpdate(BaseModel):
         if value is None:
             raise ValueError(f"{info.field_name} cannot be null")
         return value
+
+
+class MoveRequest(CrossSpaceRequest):
+    quantity_value: Decimal | None = Field(default=None, allow_inf_nan=False)
+    location: StrippedNonEmpty = Field(max_length=100)
+    category_id: int | None = None
+    owner_member_id: int | None = None
 
 
 class ConsumeRequest(BaseModel):

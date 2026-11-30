@@ -17,6 +17,8 @@ from stock_manager.api import activity, ai_client
 from stock_manager.api.ai_job_schemas import JobAccepted
 from stock_manager.api.ai_job_services import submit_job
 from stock_manager.api.auth import AuthContext, require_auth
+from stock_manager.api.cross_space import CrossSpaceAuth, CrossSpaceRequest
+from stock_manager.api.space_scope import use_space
 
 from stock_manager.api.rate_limit import require_ai_quota
 from stock_manager.api.members import ActivityActor
@@ -56,6 +58,7 @@ from stock_manager.api.recipe_schemas import (
 from stock_manager.api.recipe_services import (
     add_favorite,
     add_recipe_gaps_to_restock,
+    copy_recipe,
     create_recipe,
     delete_recipe,
     fork_recipe,
@@ -545,6 +548,16 @@ def fork_recipe_endpoint(recipe_id: int, actor: ActivityActor, db: Session = Dep
     if recipe is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
     return _recipe_to_response(recipe, db)
+
+
+@router.post("/{recipe_id}/copy", response_model=RecipeResponse, status_code=201)
+def copy_recipe_endpoint(
+    recipe_id: int, data: CrossSpaceRequest, auth: CrossSpaceAuth, actor: ActivityActor,
+    db: Session = Depends(get_session),
+):
+    copied_id = copy_recipe(db, recipe_id, auth, data.target_space_id, actor.operation_id)
+    with use_space(db, data.target_space_id):
+        return _recipe_to_response(get_recipe(db, copied_id), db)
 
 
 @router.post("/{recipe_id}/favorite")

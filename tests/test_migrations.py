@@ -1152,3 +1152,34 @@ def test_0025_mysql_offline_backfill_casts_space_event_id_to_integer():
     command.upgrade(config, "0024:0025", sql=True)
 
     assert "spaces.id = CAST(activity_log.entity_id AS SIGNED INTEGER)" in output.getvalue()
+
+
+def test_0026_accepts_moved_stock_and_keeps_purchase_on_downgrade(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0025")
+    items, spaces, categories = (Base.metadata.tables[name] for name in ("items", "spaces", "categories"))
+    with engine.begin() as connection:
+        space = connection.scalar(sa.select(spaces.c.id).where(spaces.c.legacy.is_(True)))
+        category, = connection.execute(categories.insert().values(
+            space_id=space, slug="test-moves", name="Test moves", recipe_usage="never",
+        )).inserted_primary_key
+        item_id, = connection.execute(items.insert().values(
+            space_id=space, category_id=category, name="Moved purchase", owner="", quantity_value=0,
+            quantity_unit="pcs", location="Pantry", purchase_date="2026-01-01",
+            unopened_expiration_date="infinite", current_expiration_date="infinite", status="consumed",
+        )).inserted_primary_key
+    with engine.begin() as connection, _rejected():
+        connection.execute(items.update().where(items.c.id == item_id).values(status="moved"))
+
+    command.upgrade(config, "0026")
+    with engine.begin() as connection:
+        connection.execute(items.update().where(items.c.id == item_id).values(status="moved"))
+        assert connection.scalar(sa.select(items.c.status).where(items.c.id == item_id)) == "moved"
+    with engine.begin() as connection, _rejected():
+        connection.execute(items.update().where(items.c.id == item_id).values(status="MOVED"))
+
+    command.downgrade(config, "0025")
+    with engine.connect() as connection:
+        row = connection.execute(sa.select(items.c.status, items.c.purchase_date).where(items.c.id == item_id)).one()
+        assert row == ("consumed", "2026-01-01")

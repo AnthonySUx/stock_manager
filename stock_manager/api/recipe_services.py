@@ -13,8 +13,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity, media
+from stock_manager.api.cross_space import target_space
+from stock_manager.api.auth import AuthContext
 from stock_manager.api.photo_services import choose_cover, delete_recipe_photos, move_orphaned_step_photos, visible_photo
-from stock_manager.api.space_scope import current_space, require_visible_ids
+from stock_manager.api.space_scope import current_space, require_visible_ids, use_space
 from stock_manager.api.category_services import RECIPE_USAGE_NEVER, query_recipe_candidate_items
 from stock_manager.api.equipment_services import (
     delete_recipe_equipment,
@@ -34,8 +36,10 @@ from stock_manager.api.models import (
     MealWish,
     Recipe,
     RecipeFavorite,
+    RecipeCoverChoice,
     RecipeIngredient,
     RecipePhoto,
+    RecipePhotoHidden,
     RecipeStep,
     RecipeUsageHistory,
     RestockItem,
@@ -530,79 +534,99 @@ def delete_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None
     return True
 
 
-@media.file_transaction()
-@activity.audited()
-def fork_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None) -> Optional[Recipe]:
-    """Fork a recipe into a user-editable copy."""
-    original = db.query(Recipe).filter(Recipe.id == recipe_id).with_for_update().first()
-    if original is None:
-        return None
-    if is_user_editable(original):
-        return original  # already user-owned
-
+def _recipe_copy_rows(db: Session, original: Recipe, *, include_hidden: bool):
+    # Materialize source data before switching the session to another space.
+    builtin = not is_user_editable(original)
     recipe = Recipe(
-        source_type="user",
-        source_name="User",
+        source_type="user" if builtin else original.source_type,
+        source_name="User" if builtin else original.source_name,
         source_url=original.source_url,
         title=original.title,
-        # Forks drop source_path, so store the dish category resolved from it.
-        category=recipe_dish_category(original),
+        category=recipe_dish_category(original) if builtin else original.category,
         description=original.description,
         difficulty=original.difficulty,
         servings=original.servings,
         cook_time_minutes=original.cook_time_minutes,
         raw_markdown=original.raw_markdown,
         is_user_created=True,
-        base_recipe_id=original.id,
+        base_recipe_id=original.id if builtin else None,
+        ingredients=[RecipeIngredient(
+            ingredient_name=ing.ingredient_name, normalized_name=ing.normalized_name,
+            quantity=ing.quantity, unit=ing.unit, is_optional=ing.is_optional,
+            is_seasoning=ing.is_seasoning, sort_order=ing.sort_order,
+        ) for ing in original.ingredients],
+        steps=[RecipeStep(step_number=step.step_number, instruction=step.instruction)
+               for step in original.steps],
     )
+    equipment = load_recipe_equipment(db, [original.id]).get(original.id, [])
+    query = select(RecipePhoto).where(
+        RecipePhoto.recipe_id == original.id, RecipePhoto.usage_history_id.is_(None),
+    ).order_by(RecipePhoto.position, RecipePhoto.id)
+    if not include_hidden:
+        query = query.where(visible_photo(db))
+    photos = {photo.id: RecipePhoto(
+        origin=photo.origin, step_number=photo.step_number, position=photo.position,
+        caption=photo.caption, sha256=photo.sha256, width=photo.width, height=photo.height,
+        bytes=photo.bytes, created_at=photo.created_at,
+    ) for photo in db.scalars(query)}
+    cover_id = db.scalar(select(RecipeCoverChoice.photo_id).where(
+        RecipeCoverChoice.recipe_id == original.id,
+    ))
+    hidden_ids = set(db.scalars(select(RecipePhotoHidden.photo_id).where(
+        RecipePhotoHidden.photo_id.in_(photos),
+    ))) if include_hidden else set()
+    return recipe, equipment, photos, cover_id, hidden_ids
+
+
+def _save_recipe_copy(db: Session, recipe, equipment, photos, cover_id, hidden_ids, *, creator_id=None):
+    if creator_id is not None:
+        recipe.created_by_member_id = creator_id
     db.add(recipe)
     db.flush()
-
-    for ing in original.ingredients:
-        db.add(RecipeIngredient(
-            recipe_id=recipe.id,
-            ingredient_name=ing.ingredient_name,
-            normalized_name=ing.normalized_name,
-            quantity=ing.quantity,
-            unit=ing.unit,
-            is_optional=ing.is_optional,
-            is_seasoning=ing.is_seasoning,
-            sort_order=ing.sort_order,
-        ))
-
-    for step in original.steps:
-        db.add(RecipeStep(
-            recipe_id=recipe.id,
-            step_number=step.step_number,
-            instruction=step.instruction,
-        ))
-
-    equipment = load_recipe_equipment(db, [original.id]).get(original.id, [])
     if equipment:
         replace_recipe_equipment(db, recipe.id, equipment)
+    for photo in photos.values():
+        photo.recipe_id = recipe.id
+        photo.space_id = recipe.space_id
+    db.add_all(photos.values())
+    db.flush()
+    if cover_id in photos:
+        choose_cover(db, recipe.id, photos[cover_id], audit=False)
+    db.add_all(RecipePhotoHidden(photo_id=photos[photo_id].id) for photo_id in hidden_ids)
+    return recipe
 
-    photos = db.query(RecipePhoto).filter(
-        RecipePhoto.recipe_id == original.id, visible_photo(db),
-        RecipePhoto.usage_history_id.is_(None),
-    ).all()
-    selected = None
-    for photo in photos:
-        copied = RecipePhoto(
-            recipe_id=recipe.id, space_id=recipe.space_id, origin=photo.origin, step_number=photo.step_number,
-            position=photo.position, caption=photo.caption,
-            sha256=photo.sha256, width=photo.width, height=photo.height, bytes=photo.bytes,
-            created_at=photo.created_at,
-        )
-        db.add(copied)
-        if photo.is_cover:
-            selected = copied
-    if selected is not None:
-        db.flush()
-        choose_cover(db, recipe.id, selected, audit=False)
 
+@media.file_transaction()
+@activity.audited()
+def fork_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None) -> Optional[Recipe]:
+    """Fork a built-in recipe into a user-editable copy."""
+    original = db.query(Recipe).filter(Recipe.id == recipe_id).with_for_update().first()
+    if original is None or is_user_editable(original):
+        return original
+
+    recipe = _save_recipe_copy(db, *_recipe_copy_rows(db, original, include_hidden=False))
     db.commit()
     db.refresh(recipe)
     return recipe
+
+
+@media.file_transaction()
+def copy_recipe(db: Session, recipe_id: int, auth: AuthContext, target_id: int, operation_id: str):
+    source_id = current_space(db)
+    with target_space(db, auth, target_id) as member:
+        with use_space(db, source_id):
+            original = get_recipe(db, recipe_id) if 0 < recipe_id <= 2**63 - 1 else None
+            if original is None:
+                raise APIError(404, "recipe_not_found", "Recipe not found")
+            rows = _recipe_copy_rows(db, original, include_hidden=True)
+        recipe = _save_recipe_copy(db, *rows, creator_id=member.id)
+        copied_id = recipe.id
+        activity.record(
+            db, member=member, action="recipe.copy", entity_type="recipe", entity_id=recipe.id,
+            changes={}, operation_id=operation_id,
+        )
+    db.commit()
+    return copied_id
 
 
 # ─── Favorites ────────────────────────────────────────────────────
