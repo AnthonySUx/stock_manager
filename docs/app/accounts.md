@@ -49,3 +49,66 @@ Password confirmation has a separate limit of five failures per account in
 confirmations do not count toward the limit. Once the limit is reached, the
 server returns `login_locked` even if the supplied key is correct. Wait for
 `params.retry_after` seconds before retrying.
+
+## Verify an email address
+
+- **Sign up.** Send `email` and `purpose: "register"` to
+  `POST /api/auth/email-code`. Include the received `email_code` when you
+  register. An existing account receives a sign-up notice.
+- **Reset a password.** Send `email` and `purpose: "reset"` to the same
+  endpoint. Submit `email`, `email_code`, a fresh `salt`, and the new
+  `auth_key` to `POST /api/auth/reset-password`. Use the iteration count from
+  prelogin to derive the new keys. You can include `device_name` to label the
+  new session. The reset revokes every previous session and returns a new
+  `token`. A password reset restores login. Recovering future end-to-end
+  encrypted data will require another signed-in device or a recovery code.
+- **Change email.** With your current session, send the new `email` and
+  `auth_key` to `POST /api/account/email`. Submit the received `email_code`
+  to `POST /api/account/email/confirm` with the current session. The server
+  sends a notice to the previous address when the change is complete.
+
+Accepted code requests return an empty `202` response. The server commits the
+request before scheduling delivery in a background worker. A password reset
+request returns the same response for every valid address within the rate
+limits. The server attempts delivery only for accounts it finds.
+
+Codes have six digits and expire after ten minutes, five incorrect attempts,
+successful use, or replacement. Sending is limited to one request per minute
+and five per hour per address, and 20 per hour per client IP. Checking is
+limited to ten requests per ten minutes per address and 60 per ten minutes
+per client IP. You can request a fresh code once the sending window permits it.
+
+## Configure email delivery
+
+Set `EMAIL_DELIVERY` before starting the API. The delivery modes are:
+
+| Mode | Behavior |
+| --- | --- |
+| `smtp` | Sends via an SMTP relay. Set `EMAIL_FROM`, `SMTP_HOST`, and the relay's `SMTP_PORT`. Set `SMTP_USER` and `SMTP_PASSWORD` together if the relay requires credentials. Port 587 and STARTTLS are the defaults. For implicit TLS on port 465, set `SMTP_STARTTLS` to false. |
+| `log` | Default for development. Writes verification codes to the local server log. Restrict access to that log. |
+| `disabled` | Disables delivery. Registration skips email verification. Email change and email-based recovery require delivery to be enabled. A server operator can reset a password using the command below. |
+
+Messages include plain text and HTML, using the account's interface language
+when available. Every successful login opens a new device session and triggers
+a security notice. Password changes and resets also trigger security notices.
+Delivery failures are recorded as a generic log entry. Request a replacement
+code when the sending limit permits it.
+
+From the server checkout, run `.venv/bin/python -m scripts.reset_password` in
+an interactive terminal. The script prompts for the account email and new
+password, derives new credentials locally, and revokes every active session.
+
+## Publish sender DNS records
+
+Use the records supplied by your SMTP relay and verify domain alignment with
+the address in `EMAIL_FROM`.
+
+- **SPF (Sender Policy Framework).** Publish a single SPF TXT record for the
+  envelope-sender domain. Authorize each legitimate relay in that record.
+- **DKIM (DomainKeys Identified Mail).** Enable DKIM signing in the relay.
+  Publish the provider's public-key TXT record or delegated CNAME at
+  `<selector>._domainkey.<signing-domain>`.
+- **DMARC (Domain-based Message Authentication, Reporting, and Conformance).**
+  Publish a TXT record at `_dmarc.<from-domain>`. Review delivery reports and
+  verify that SPF or DKIM passes with a domain aligned to `EMAIL_FROM` before
+  applying a quarantine or reject policy.

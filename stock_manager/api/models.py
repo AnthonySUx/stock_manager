@@ -46,6 +46,7 @@ class Account(Base):
     client_salt = Column(String(22), nullable=False)
     client_iterations = Column(Integer, nullable=False)
     auth_hash = Column(String(100), nullable=False)
+    email_verified_at = Column(DateTime)
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
 
 
@@ -59,6 +60,24 @@ class AccountSession(Base):
     device_name = Column(String(100), nullable=False)
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
     last_used_at = Column(DateTime, nullable=False, default=utcnow, index=True)
+
+
+class EmailCode(Base):
+    __tablename__ = "email_codes"
+    __table_args__ = (
+        CheckConstraint("purpose IN ('register', 'reset', 'change_email')", name="ck_email_codes_purpose"),
+        Index("ix_email_codes_email_purpose_used", "email", "purpose", "used_at"),
+        Index("ix_email_codes_account_purpose_used", "account_id", "purpose", "used_at"),
+    )
+
+    id = Column(String(36), primary_key=True)
+    purpose = Column(String(16), nullable=False)
+    email = Column(String(254), nullable=False)
+    account_id = Column(Integer, ForeignKey("accounts.id", ondelete="CASCADE"))
+    code_hash = Column(String(64), nullable=False)
+    attempts = Column(Integer, nullable=False, default=0, server_default="0")
+    expires_at = Column(DateTime, nullable=False, index=True)
+    used_at = Column(DateTime)
 
 
 # ─── Categories ──────────────────────────────────────────────────

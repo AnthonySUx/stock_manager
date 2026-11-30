@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 
 from stock_manager.api import activity, media
 from stock_manager.api.category_services import get_category_by_slug
+from stock_manager.api.email_delivery import EmailDelivery
 from stock_manager.api.models import ActivityLog, HouseholdMember, Recipe, RecipeEquipment, RecipeIngredient, RecipeStep
 from stock_manager.api.recipe_schemas import RecipeCreate
 from stock_manager.api.recipe_services import recipe_draft_hash
@@ -20,6 +21,8 @@ from tests.test_recipe_photos import image_bytes
 _WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 _RECIPE_CHILD_TYPES = {"recipe_ingredient", "recipe_step", "recipe_equipment"}
 _NOT_LOGGED = {
+    ("POST", "/api/auth/email-code"): "Issuing a code does not change the account.",
+    ("POST", "/api/account/email"): "Issuing a code does not change the account.",
     ("POST", "/api/auth/prelogin"): "Prelogin reads public credential parameters.",
     ("POST", "/api/intake/parse"): "AI intake returns an unsaved draft.",
     ("POST", "/api/recipes/explore"): "AI exploration returns suggestions only.",
@@ -61,7 +64,7 @@ def activity_client(tmp_path, monkeypatch, request):
     return request.getfixturevalue("client")
 
 
-def test_every_write_route_has_a_transactional_activity_row(activity_client, db_session, fake_ai):
+def test_every_write_route_has_a_transactional_activity_row(activity_client, db_session, fake_ai, monkeypatch):
     client, db = activity_client, db_session
     actor_id = _member(client, "Actor")
     headers = {"X-Member-Id": str(actor_id)}
@@ -255,6 +258,7 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     assert logged.changes == {"id": guess["job_id"], "kind": "recipe_guess", "status": "queued"}
     client.portal.call(client.app.state.ai_jobs.drain)
     case("DELETE", "/api/dining-notes/{note_id}", note_id=note_id)
+
     def account_write(method, path, authorization, body=None):
         last = _last_id(db)
         response = client.request(method, path, headers=authorization, json=body)
@@ -277,6 +281,22 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     account_write("PATCH", "/api/account", primary, {"ui_locale": "en"})
     account_write("POST", "/api/account/password", primary, {**keys, "current_auth_key": keys["auth_key"]})
     account_write("POST", "/api/account/sessions/revoke-others", primary, {"auth_key": keys["auth_key"]})
+    messages = []
+    monkeypatch.setattr(EmailDelivery, "send", lambda self, message: messages.append(message))
+    monkeypatch.setattr(client.app.state, "email_delivery", EmailDelivery("log"))
+    before = _last_id(db)
+    assert client.post("/api/auth/email-code", json={"email": "audit@example.test", "purpose": "reset"}).status_code == 202
+    assert _last_id(db) == before
+    reset = account_write("POST", "/api/auth/reset-password", {}, {
+        **keys, "email": "audit@example.test", "device_name": "Reset device", "email_code": messages[-1].code,
+    })
+    primary = bearer(reset["token"])
+    before = _last_id(db)
+    assert client.post("/api/account/email", headers=primary, json={
+        "email": "updated-audit@example.test", "auth_key": keys["auth_key"],
+    }).status_code == 202
+    assert _last_id(db) == before
+    account_write("POST", "/api/account/email/confirm", primary, {"email_code": messages[-1].code})
     account_write("DELETE", "/api/account", primary, {"auth_key": keys["auth_key"]})
 
     assert checked.isdisjoint(_NOT_LOGGED)

@@ -123,6 +123,7 @@ def _isolated_auth_config(monkeypatch):
     monkeypatch.delenv("AUTH_CLIENT_ITERATIONS", raising=False)
     monkeypatch.delenv("LEGACY_API_TOKEN_ENABLED", raising=False)
     monkeypatch.delenv("TRUSTED_PROXY_IP_HEADER", raising=False)
+    monkeypatch.setenv("EMAIL_DELIVERY", "disabled")
 
 
 @pytest.fixture(autouse=True)

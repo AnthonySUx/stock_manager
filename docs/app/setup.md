@@ -98,6 +98,14 @@ AUTH_SECRET=
 # Set only behind a trusted proxy that controls the header. Clients can spoof it otherwise.
 # Cloudflare Tunnel uses CF-Connecting-IP.
 
+# EMAIL_DELIVERY: smtp, log (default, development), or disabled.
+# EMAIL_FROM: sender address for SMTP.
+# SMTP_HOST: SMTP server hostname.
+# SMTP_PORT: SMTP server port (default 587).
+# SMTP_USER: optional SMTP username.
+# SMTP_PASSWORD: optional SMTP password used with SMTP_USER.
+# SMTP_STARTTLS: upgrade the SMTP connection to TLS (default true).
+
 # 127.0.0.1 = only this machine. See 3.6 for testing on a real phone.
 API_HOST=127.0.0.1
 API_PORT=8000
@@ -156,7 +164,7 @@ and controls the header's value. For Cloudflare Tunnel, use
 The server uses the first address in the configured header and falls back to
 the connection address when that value is missing or invalid.
 
-See [Personal accounts and device sessions](accounts.md).
+See [Personal accounts and email delivery](accounts.md) for SMTP and sender DNS setup.
 
 Intake parse, Explore (including streaming), Expand, and speech transcription share an
 in-process rolling quota per API token. The default is 30 requests in 600 seconds. Change
