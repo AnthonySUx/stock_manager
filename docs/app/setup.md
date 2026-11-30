@@ -94,6 +94,9 @@ API_TOKEN=paste-a-generated-token-here
 AUTH_SECRET=
 # AUTH_CLIENT_ITERATIONS: client PBKDF2 iteration count (default 600000).
 # LEGACY_API_TOKEN_ENABLED: enable the shared business token (default true).
+# TRUSTED_PROXY_IP_HEADER: client IP header (unset by default).
+# Set only behind a trusted proxy that controls the header. Clients can spoof it otherwise.
+# Cloudflare Tunnel uses CF-Connecting-IP.
 
 # 127.0.0.1 = only this machine. See 3.6 for testing on a real phone.
 API_HOST=127.0.0.1
@@ -145,6 +148,14 @@ port and exits with a configuration error if they differ.
 Generate `AUTH_SECRET` with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`
 and set it before starting the API, including in local development. Keep it
 stable across restarts. Use one API worker for in-memory authentication limits.
+
+IP-based limits use the connection address by default. Set
+`TRUSTED_PROXY_IP_HEADER` only when a trusted proxy is the sole route to the API
+and controls the header's value. For Cloudflare Tunnel, use
+`CF-Connecting-IP`. Direct clients could otherwise spoof this header.
+The server uses the first address in the configured header and falls back to
+the connection address when that value is missing or invalid.
+
 See [Personal accounts and device sessions](accounts.md).
 
 Intake parse, Explore (including streaming), Expand, and speech transcription share an

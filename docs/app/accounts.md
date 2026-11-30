@@ -43,3 +43,9 @@ session.
 Login limits are shared within one server worker. After five failures for an
 email within 15 minutes or 50 failures from an IP within 15 minutes, the
 server returns `login_locked` with `params.retry_after` in seconds.
+
+Password confirmation has a separate limit of five failures per account in
+15 minutes, shared across actions that require the current key. Successful
+confirmations do not count toward the limit. Once the limit is reached, the
+server returns `login_locked` even if the supplied key is correct. Wait for
+`params.retry_after` seconds before retrying.

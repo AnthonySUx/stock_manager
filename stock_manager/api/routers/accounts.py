@@ -1,6 +1,8 @@
 """Personal account and device session endpoints."""
 
 import hmac
+import os
+from ipaddress import ip_address
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request
@@ -86,6 +88,15 @@ class PreloginResponse(BaseModel):
 
 
 def client_ip(request: Request) -> str:
+    header = os.getenv("TRUSTED_PROXY_IP_HEADER", "").strip()
+    if header:
+        address = request.headers.get(header, "").partition(",")[0].strip()
+        try:
+            # Zone IDs are local interface names and do not identify a remote client.
+            if "%" not in address:
+                return str(ip_address(address))
+        except ValueError:
+            pass
     return request.client.host if request.client else ""
 
 
@@ -148,9 +159,9 @@ def patch_account(body: AccountPatch, auth: CurrentAuth, db: DB):
 
 
 @account_router.post("/password", status_code=204)
-def change_password(body: PasswordInput, auth: CurrentAuth, db: DB):
+def change_password(body: PasswordInput, auth: CurrentAuth, request: Request, db: DB):
     account, session_id = service.lock_current_account(db, auth)
-    service.confirm_key(account, body.current_auth_key)
+    service.confirm_key(account, body.current_auth_key, request.app.state.account_limits)
     service.set_credential(account, body.salt, body.auth_key)
     service.revoke_sessions(db, account.id, keep=session_id)
     service.record_account(db, account, "password_change")
@@ -158,18 +169,18 @@ def change_password(body: PasswordInput, auth: CurrentAuth, db: DB):
 
 
 @account_router.post("/sessions/revoke-others", status_code=204)
-def revoke_others(body: AuthKeyInput, auth: CurrentAuth, db: DB):
+def revoke_others(body: AuthKeyInput, auth: CurrentAuth, request: Request, db: DB):
     account, session_id = service.lock_current_account(db, auth)
-    service.confirm_key(account, body.auth_key)
+    service.confirm_key(account, body.auth_key, request.app.state.account_limits)
     service.revoke_sessions(db, account.id, keep=session_id)
     service.record_account(db, account, "sessions_revoke")
     db.commit()
 
 
 @account_router.delete("", status_code=204)
-def delete_account(body: AuthKeyInput, auth: CurrentAuth, db: DB):
+def delete_account(body: AuthKeyInput, auth: CurrentAuth, request: Request, db: DB):
     account, _ = service.lock_current_account(db, auth)
-    service.confirm_key(account, body.auth_key)
+    service.confirm_key(account, body.auth_key, request.app.state.account_limits)
     service.revoke_sessions(db, account.id)
     service.record_account(db, account, "delete")
     db.delete(account)

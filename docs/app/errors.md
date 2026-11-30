@@ -204,7 +204,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | --- | --- | --- |
 | `email_taken` | 409 | The email address is already in use. |
 | `login_invalid` | 401 | The login credentials could not be verified. |
-| `login_locked` | 429 | Too many login attempts. Wait for `params.retry_after` seconds. |
+| `login_locked` | 429 | Too many login or password confirmation attempts. Wait for `params.retry_after` seconds. |
 | `session_invalid` | 401 | The device session is missing, invalid, revoked, or expired. |
 | `session_scope_unavailable` | 401 | A device session cannot access this business endpoint. |
 | `auth_key_invalid` | 422 | The key or salt is malformed, or re-authentication failed. |

@@ -212,3 +212,82 @@ def test_auth_secret_required_even_in_development(monkeypatch):
     with pytest.raises(RuntimeError, match="AUTH_SECRET is required"):
         with TestClient(app):
             pass
+
+
+def test_password_confirmation_lock_is_shared_and_expires(client, monkeypatch):
+    keys = credentials()
+    other_keys = credentials("other account password")
+    wrong_key = credentials("wrong password")["auth_key"]
+    first = bearer(register(client, **keys).json()["token"])
+    second = bearer(register(client, "another@example.test", **other_keys).json()["token"])
+    now = 100.0
+    monkeypatch.setattr(client.app.state.account_limits, "clock", lambda: now)
+
+    # Successful confirmations do not spend the account's budget.
+    for _ in range(5):
+        response = client.post("/api/account/sessions/revoke-others", headers=first, json={"auth_key": keys["auth_key"]})
+        assert response.status_code == 204
+
+    attempts = (
+        ("POST", "/api/account/password", {**keys, "current_auth_key": wrong_key}),
+        ("POST", "/api/account/sessions/revoke-others", {"auth_key": wrong_key}),
+        ("DELETE", "/api/account", {"auth_key": wrong_key}),
+        ("POST", "/api/account/sessions/revoke-others", {"auth_key": wrong_key}),
+        ("DELETE", "/api/account", {"auth_key": wrong_key}),
+    )
+    for method, path, body in attempts:
+        response = client.request(method, path, headers=first, json=body)
+        assert response.status_code == 422
+        assert response.json()["code"] == "auth_key_invalid"
+
+    locked = client.post("/api/account/password", headers=first, json={**keys, "current_auth_key": keys["auth_key"]})
+    assert locked.status_code == 429
+    assert locked.json()["code"] == "login_locked"
+    assert locked.json()["params"] == {"retry_after": 900}
+    response = client.post(
+        "/api/account/sessions/revoke-others", headers=second, json={"auth_key": other_keys["auth_key"]},
+    )
+    assert response.status_code == 204
+
+    now += 900
+    response = client.post("/api/account/sessions/revoke-others", headers=first, json={"auth_key": keys["auth_key"]})
+    assert response.status_code == 204
+
+
+def _prefill_login_ip(client, ip, attempts=50):
+    for _ in range(attempts):
+        client.app.state.account_limits.charge(("login_ip", ip, 900, 50), code="login_locked")
+
+
+def _login_from_proxy(client, email, header_value):
+    return client.post(
+        "/api/auth/login",
+        headers={"CF-Connecting-IP": header_value},
+        json={"email": email, "device_name": "Test device", "auth_key": encode_base64url(bytes(32))},
+    )
+
+
+def test_login_ignores_proxy_header_by_default(client):
+    _prefill_login_ip(client, "testclient")
+    result = _login_from_proxy(client, "one@example.test", "198.51.100.1")
+    assert result.status_code == 429
+    assert result.json()["code"] == "login_locked"
+
+
+def test_login_counts_the_first_trusted_proxy_ip_separately(client, monkeypatch):
+    monkeypatch.setenv("TRUSTED_PROXY_IP_HEADER", "CF-Connecting-IP")
+    _prefill_login_ip(client, "198.51.100.1", attempts=49)
+    assert _login_from_proxy(client, "one@example.test", " 198.51.100.1 , 198.51.100.2 ").status_code == 401
+    blocked = _login_from_proxy(client, "two@example.test", "198.51.100.1")
+    assert blocked.status_code == 429
+    assert blocked.json()["code"] == "login_locked"
+    assert _login_from_proxy(client, "three@example.test", "198.51.100.2").status_code == 401
+
+
+def test_login_uses_connection_ip_when_trusted_proxy_header_is_empty_or_invalid(client, monkeypatch):
+    monkeypatch.setenv("TRUSTED_PROXY_IP_HEADER", "CF-Connecting-IP")
+    _prefill_login_ip(client, "testclient")
+    for value in ("", "invalid, 198.51.100.1", "fe80::1%eth0"):
+        result = _login_from_proxy(client, "one@example.test", value)
+        assert result.status_code == 429
+        assert result.json()["code"] == "login_locked"

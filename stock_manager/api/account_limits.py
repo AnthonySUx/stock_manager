@@ -45,23 +45,27 @@ class AccountLimits:
         while window and window[0][0] <= now - key[2]:
             window.popleft()
 
-    @contextmanager
     def login_attempt(self, email: str, ip: str):
-        reservation = self.charge(
-            ("login_email", email, 900, 5), ("login_ip", ip, 900, 50), code="login_locked",
+        return self._failure_window(
+            "login_invalid", ("login_email", email, 900, 5), ("login_ip", ip, 900, 50),
         )
+
+    def confirmation_attempt(self, account_id: int):
+        return self._failure_window("auth_key_invalid", ("confirm_account", str(account_id), 900, 5))
+
+    @contextmanager
+    def _failure_window(self, failure_code: str, *rules: tuple[str, str, int, int]):
+        # Reserve before verification so concurrent attempts cannot bypass the limit.
+        reservation = self.charge(*rules, code="login_locked")
+        failed = False
         try:
             yield
         except APIError as error:
-            if error.code == "login_invalid":
-                raise
-            self._release(reservation)
+            failed = error.code == failure_code
             raise
-        except Exception:
-            self._release(reservation)
-            raise
-        else:
-            self._release(reservation)
+        finally:
+            if not failed:
+                self._release(reservation)
 
     def _release(self, reservation):
         keys, ticket = reservation

@@ -122,6 +122,7 @@ def _isolated_auth_config(monkeypatch):
     monkeypatch.setenv("AUTH_SECRET", "test-auth-secret")
     monkeypatch.delenv("AUTH_CLIENT_ITERATIONS", raising=False)
     monkeypatch.delenv("LEGACY_API_TOKEN_ENABLED", raising=False)
+    monkeypatch.delenv("TRUSTED_PROXY_IP_HEADER", raising=False)
 
 
 @pytest.fixture(autouse=True)

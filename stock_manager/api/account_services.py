@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
+from stock_manager.api.account_limits import AccountLimits
 from stock_manager.api.auth import AuthContext, SESSION_LIFETIME, invalid_session, token_digest
 from stock_manager.api.auth_kdf import KEY_BYTES, SALT_BYTES, decode_base64url, encode_base64url
 from stock_manager.api.errors import APIError
@@ -77,9 +78,10 @@ def lock_current_account(db: Session, auth: AuthContext) -> tuple[Account, int]:
     return account, session_id
 
 
-def confirm_key(account: Account, value: str) -> None:
-    if not verify_key(parse_key(value), account.auth_hash):
-        raise _invalid_key()
+def confirm_key(account: Account, value: str, limits: AccountLimits) -> None:
+    with limits.confirmation_attempt(account.id):
+        if not verify_key(parse_key(value), account.auth_hash):
+            raise _invalid_key()
 
 
 def flush_unique_email(db: Session) -> None:
