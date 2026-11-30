@@ -89,8 +89,8 @@ Set `EMAIL_DELIVERY` before starting the API. The delivery modes are:
 | `disabled` | Disables delivery. Registration skips email verification. Email change and email-based recovery require delivery to be enabled. A server operator can reset a password using the command below. |
 
 Messages include plain text and HTML, using the account's interface language
-when available. The server sends security notices for password changes, resets,
-and sign-ins using a device name absent from the account's active sessions.
+when available. Every successful login opens a new device session and triggers
+a security notice. Password changes and resets also trigger security notices.
 Delivery failures are recorded as a generic log entry. Request a replacement
 code when the sending limit permits it.
 

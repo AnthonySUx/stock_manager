@@ -35,8 +35,8 @@ _COPY = {
         ("邮箱地址已更换", "你的 Stock Manager 账号邮箱地址已更换。"),
     ),
     "new_device": (
-        ("New device sign-in", "A new device signed in to your Stock Manager account."),
-        ("新设备登录", "有一台新设备登录了你的 Stock Manager 账号。"),
+        ("New device session", "A sign-in opened a new device session for your Stock Manager account."),
+        ("新的设备会话", "你的 Stock Manager 账号刚刚登录并建立了一个新的设备会话。"),
     ),
     "password_changed": (
         ("Password changed", "Your Stock Manager password was changed."),

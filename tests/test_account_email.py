@@ -212,10 +212,8 @@ def test_mail_failure_leaves_accepted_requests_and_successful_notices_unchanged(
         assert caplog.records[0].getMessage() == "Account email delivery failed"
 
         caplog.clear()
-        known_device = login(client, device="Test device")
-        assert known_device.status_code == 200 and len(mail.messages) == 1
-        new_device = login(client, device="Another device")
-        assert new_device.status_code == 200
+        signed_in = login(client, device="Test device")
+        assert signed_in.status_code == 200
         assert (mail.messages[-1].kind, mail.messages[-1].locale) == ("new_device", "en")
 
         old_key = credentials()["auth_key"]
@@ -386,3 +384,54 @@ def test_email_configuration_defaults_and_redacts_invalid_sender(monkeypatch):
     with pytest.raises(RuntimeError, match="EMAIL_FROM must be a valid sender address") as exc:
         EmailDelivery.from_env()
     assert "private@example.test" not in str(exc.value)
+
+
+def test_repeated_sign_ins_with_the_same_device_name_send_two_notices(mail_app):
+    client, mail = mail_app
+    verified_registration(client, mail)
+    mail.messages.clear()
+
+    first = login(client, device="Test device")
+    second = login(client, device="Test device")
+
+    assert first.status_code == second.status_code == 200
+    assert first.json()["token"] != second.json()["token"]
+    assert [message.kind for message in mail.messages] == ["new_device", "new_device"]
+
+
+def test_email_change_shares_the_password_confirmation_limit(mail_app):
+    client, mail = mail_app
+    keys = credentials()
+    headers = bearer(verified_registration(client, mail, **keys))
+    wrong_key = credentials("wrong password")["auth_key"]
+    pending = {"email": "replacement@example.test", "auth_key": wrong_key}
+    for _ in range(5):
+        result = client.post("/api/account/email", headers=headers, json=pending)
+        assert result.status_code == 422
+        assert result.json()["code"] == "auth_key_invalid"
+
+    pending["auth_key"] = keys["auth_key"]
+    locked = client.post("/api/account/email", headers=headers, json=pending)
+    assert locked.status_code == 429
+    assert locked.json()["code"] == "login_locked"
+    assert 0 < locked.json()["params"]["retry_after"] <= 900
+    revoked = client.post("/api/account/sessions/revoke-others", headers=headers, json={"auth_key": keys["auth_key"]})
+    assert revoked.status_code == 429
+    assert [message.kind for message in mail.messages] == ["register"]
+
+
+def test_email_send_limits_use_the_trusted_proxy_ip(mail_app, monkeypatch):
+    client, mail = mail_app
+    monkeypatch.setenv("TRUSTED_PROXY_IP_HEADER", "CF-Connecting-IP")
+    for _ in range(20):
+        client.app.state.account_limits.charge(
+            ("email_send_ip", "198.51.100.1", 3600, 20), code="email_code_locked",
+        )
+
+    payload = {"email": "owner@example.test", "purpose": "register"}
+    blocked = client.post("/api/auth/email-code", headers={"CF-Connecting-IP": "198.51.100.1"}, json=payload)
+    accepted = client.post("/api/auth/email-code", headers={"CF-Connecting-IP": "198.51.100.2"}, json=payload)
+    assert blocked.status_code == 429
+    assert blocked.json()["code"] == "email_code_locked"
+    assert accepted.status_code == 202
+    assert [message.kind for message in mail.messages] == ["register"]

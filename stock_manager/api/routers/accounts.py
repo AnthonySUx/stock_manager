@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from stock_manager.api import account_email as codes
 from stock_manager.api import account_services as service
-from stock_manager.api.auth import SESSION_LIFETIME, AuthContext, auth_secret, client_iterations, require_auth
+from stock_manager.api.auth import AuthContext, auth_secret, client_iterations, require_auth
 from stock_manager.api.auth_kdf import SALT_BYTES, encode_base64url
 from stock_manager.api.db import get_session
 from stock_manager.api.email_delivery import AccountEmail, deliver
@@ -157,19 +157,11 @@ def login(body: LoginInput, request: Request, background: BackgroundTasks, db: D
     key = service.parse_key(body.auth_key)
     with request.app.state.account_limits.login_attempt(body.email, client_ip(request)):
         account = service.authenticate(db, body.email, key)
-        known_device = db.scalar(
-            select(AccountSession.id).where(
-                AccountSession.account_id == account.id,
-                AccountSession.device_name == body.device_name,
-                AccountSession.last_used_at > utcnow() - SESSION_LIFETIME,
-            ).limit(1)
-        )
-        notice = AccountEmail("new_device", account.email, account.ui_locale) if known_device is None else None
+        notice = AccountEmail("new_device", account.email, account.ui_locale)
         token = service.new_session(db, account, body.device_name)
         service.record_account(db, account, "login")
         db.commit()
-    if notice:
-        queue_email(request, background, notice)
+    queue_email(request, background, notice)
     return SessionResponse(token=token)
 
 
