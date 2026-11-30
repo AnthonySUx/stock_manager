@@ -105,7 +105,9 @@ def _backfill():
         "activity_log", sa.column("space_id", sa.Integer), sa.column("entity_type"), sa.column("entity_id"),
     )
     spaces = sa.table("spaces", sa.column("id", sa.Integer))
-    owning_space = sa.select(spaces.c.id).where(sa.cast(spaces.c.id, sa.String(32)) == activity.c.entity_id)
+    # Space events store numeric IDs as text. Compare numerically so MySQL's
+    # connection and column collations do not participate in the lookup.
+    owning_space = sa.select(spaces.c.id).where(spaces.c.id == sa.cast(activity.c.entity_id, sa.Integer))
     op.execute(activity.update().where(activity.c.entity_type == "space").values(space_id=owning_space.scalar_subquery()))
     # Historical #192 events whose spaces have already been deleted cannot have a live space owner.
     op.execute(activity.delete().where(activity.c.entity_type == "space", activity.c.space_id.is_(None)))

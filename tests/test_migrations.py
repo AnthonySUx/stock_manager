@@ -7,6 +7,7 @@ dropped).
 
 from contextlib import contextmanager
 from decimal import Decimal
+from io import StringIO
 
 import sqlalchemy as sa
 import pytest
@@ -1110,3 +1111,44 @@ def test_0025_rejects_multi_space_downgrade(fresh_db):
     with pytest.raises(RuntimeError, match="requires a single space"):
         command.downgrade(config, "0024")
     assert _revision(engine) == "0025"
+
+
+def test_0025_backfills_live_space_events_and_removes_deleted_space_events(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0024")
+    spaces = Base.metadata.tables["spaces"]
+    old_activity = sa.Table("activity_log", sa.MetaData(), autoload_with=engine)
+    with engine.begin() as connection:
+        live_id, = connection.execute(spaces.insert().values(kind="shared", name="Live")).inserted_primary_key
+        deleted_id, = connection.execute(spaces.insert().values(kind="shared", name="Deleted")).inserted_primary_key
+        connection.execute(spaces.delete().where(spaces.c.id == deleted_id))
+        connection.execute(old_activity.insert(), [
+            {
+                "operation_id": f"test-{action}", "source": "app", "action": action,
+                "entity_type": entity_type, "entity_id": str(entity_id), "changes": {},
+            }
+            for action, entity_type, entity_id in (
+                ("space.create", "space", live_id),
+                ("space.leave", "space", deleted_id),
+                ("account.create", "account", live_id),
+            )
+        ])
+
+    command.upgrade(config, "0025")
+    engine.dispose()
+    activity = Base.metadata.tables["activity_log"]
+    with engine.connect() as connection:
+        events = dict(connection.execute(sa.select(activity.c.action, activity.c.space_id)).all())
+
+    assert events == {"space.create": live_id, "account.create": None}
+
+
+def test_0025_mysql_offline_backfill_casts_space_event_id_to_integer():
+    config = _alembic("mysql+pymysql://")
+    output = StringIO()
+    config.output_buffer = output
+
+    command.upgrade(config, "0024:0025", sql=True)
+
+    assert "spaces.id = CAST(activity_log.entity_id AS SIGNED INTEGER)" in output.getvalue()
