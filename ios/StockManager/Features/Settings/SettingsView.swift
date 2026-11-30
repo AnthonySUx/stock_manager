@@ -48,8 +48,11 @@ struct SettingsView: View {
                 NavigationLink(value: Route.server) { row("server.rack", "服务器连接", detail: store.isServerMode ? "已连接" : "演示数据") }
                 NavigationLink(value: Route.privacy) { row("hand.raised", "隐私说明", detail: nil) }
                 NavigationLink(value: Route.export) { row("square.and.arrow.up", "导出数据", detail: nil) }
-                Button(role: .destructive) { confirmDelete1 = true } label: {
-                    Label("删除全部数据", systemImage: "trash").foregroundStyle(Tone.expired)
+                // 连服务器时不提供：清空全家服务器上的数据不该是手机上的一个按钮
+                if !store.isServerMode {
+                    Button(role: .destructive) { confirmDelete1 = true } label: {
+                        Label("删除全部数据", systemImage: "trash").foregroundStyle(Tone.expired)
+                    }
                 }
             }
 

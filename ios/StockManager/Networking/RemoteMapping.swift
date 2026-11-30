@@ -94,6 +94,27 @@ enum EquipmentCatalog {
     }
 }
 
+// MARK: - 时区：设置页的城市 ↔ IANA 时区名（后端 settings.default_timezone）
+
+enum TimezoneCity {
+    static let iana: [String: String] = [
+        "北京": "Asia/Shanghai", "上海": "Asia/Shanghai", "广州": "Asia/Shanghai", "深圳": "Asia/Shanghai",
+        "成都": "Asia/Shanghai", "重庆": "Asia/Chongqing", "杭州": "Asia/Shanghai", "武汉": "Asia/Shanghai",
+        "西安": "Asia/Shanghai", "乌鲁木齐": "Asia/Urumqi", "拉萨": "Asia/Shanghai", "香港": "Asia/Hong_Kong",
+        "澳门": "Asia/Macau", "台北": "Asia/Taipei", "新加坡": "Asia/Singapore", "吉隆坡": "Asia/Kuala_Lumpur",
+        "东京": "Asia/Tokyo", "首尔": "Asia/Seoul", "曼谷": "Asia/Bangkok", "迪拜": "Asia/Dubai",
+        "莫斯科": "Europe/Moscow", "伦敦": "Europe/London", "巴黎": "Europe/Paris", "柏林": "Europe/Berlin",
+        "纽约": "America/New_York", "多伦多": "America/Toronto", "芝加哥": "America/Chicago",
+        "洛杉矶": "America/Los_Angeles", "温哥华": "America/Vancouver", "悉尼": "Australia/Sydney",
+        "墨尔本": "Australia/Melbourne", "奥克兰": "Pacific/Auckland",
+    ]
+    /// 服务器的时区 → 城市名；同一个时区有几个城市时，优先「上海」这类常用的
+    static func city(for zone: String) -> String? {
+        if zone == "Asia/Shanghai" { return "上海" }
+        return iana.first { $0.value == zone }?.key
+    }
+}
+
 // MARK: - 后端 → App
 
 struct RemoteMapper {

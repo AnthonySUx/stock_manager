@@ -135,7 +135,7 @@ final class ServerModeTests: XCTestCase {
         let store = AppStore()
         try await store.connectServer(Self.client())
         var changed = false
-        XCTAssertFalse(store.commit("提醒设置") { changed = true }, "settings are not wired to the server yet")
+        XCTAssertFalse(store.commit("转让管理权") { changed = true }, "the server has no creator role")
         XCTAssertFalse(changed)
         XCTAssertNotNil(store.banner)
         XCTAssertTrue(store.commit("表态", toast: nil) { changed = true }, "reactions only live on this device")

@@ -41,7 +41,7 @@ struct FamilyView: View {
                                 Text(m.hasPin ? "设了进入密码" : "没设进入密码").font(.caption).foregroundStyle(Tone.inkSoft)
                             }
                             Spacer()
-                            if store.family?.creatorID == m.id {
+                            if store.family?.creatorID == m.id && !store.isServerMode {
                                 StatusBadge(text: "创建者", tone: Tone.soon, symbol: "crown.fill")
                             }
                         }
@@ -54,7 +54,7 @@ struct FamilyView: View {
                 } header: { Text("成员 · \(store.familyMembers.count)") }
 
                 Section {
-                    LabeledContent("家庭账号", value: store.account?.email ?? "")
+                    LabeledContent(store.isServerMode ? "服务器" : "家庭账号", value: store.account?.email ?? "")
                     Button { newMember = ""; addingMember = true } label: { Label("添加成员", systemImage: "person.badge.plus") }
                 } header: { Text("账号") } footer: {
                     Text("全家用同一个家庭账号登录，进来后在成员选择页点自己。每个人可以在「我的资料」里给自己设进入密码。")
@@ -65,7 +65,8 @@ struct FamilyView: View {
                     NavigationLink("查看全部", value: Route.activity)
                 }
 
-                if store.isCreator {
+                // 连服务器时没有「创建者 / 管理权」：所有成员一样，家庭本身不能在 App 里解散
+                if store.isCreator && !store.isServerMode {
                     Section {
                         if store.familyMembers.count > 1 {
                             Button("转让管理权") { showTransfer = true }
@@ -177,7 +178,7 @@ struct ProfilePickerView: View {
                                     }
                                 }
                                 Text(m.name).font(.headline).foregroundStyle(Tone.ink)
-                                Text(store.family?.creatorID == m.id ? "创建者" : " ").font(.caption2).foregroundStyle(Tone.inkSoft)
+                                Text(store.family?.creatorID == m.id && !store.isServerMode ? "创建者" : " ").font(.caption2).foregroundStyle(Tone.inkSoft)
                             }
                         }
                         .buttonStyle(.plain)
@@ -257,6 +258,8 @@ struct CategoriesView: View {
     @State private var newSub = ""
     @State private var addingGroup = false
     @State private var newGroup = ""
+    /// 进页面时的分类：连服务器时保存要和它比，发增删改
+    @State private var original: [CategoryGroup] = []
 
     var body: some View {
         @Bindable var store = store
@@ -299,9 +302,22 @@ struct CategoriesView: View {
         .environment(\.editMode, .constant(.active))
             .tint(store.palette.accent)
         .navigationTitle("分类管理")
+        .onAppear { if original.isEmpty { original = store.categories } }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("保存") { store.commit("分类") {} }.fontWeight(.semibold)
+                Button("保存") {
+                    if store.isServerMode {
+                        if let problem = store.pushCategoryChanges(from: original) {
+                            store.banner = NetworkBanner(message: problem, retry: nil)
+                            store.categories = original
+                        } else {
+                            store.showToast("已保存")
+                            original = store.categories
+                        }
+                    } else {
+                        store.commit("分类") {}
+                    }
+                }.fontWeight(.semibold)
             }
         }
         .alert("新子分类", isPresented: Binding(get: { adding != nil }, set: { if !$0 { adding = nil } })) {

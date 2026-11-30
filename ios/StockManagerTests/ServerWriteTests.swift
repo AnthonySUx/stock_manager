@@ -19,6 +19,10 @@ final class ServerWriteTests: XCTestCase {
         #"{"id": \#(id), "name": "\#(name)", "category_id": null, "category": null, "quantity_value": 2, "quantity_unit": "个", "source_item_id": null, "status": "pending", "notes": null, "created_at": null, "done_at": null, "shopping_checked_at": null, "shopping_checked": false}"#
     }
 
+    private static func memberJSON(id: Int, name: String, pin: Bool) -> String {
+        ##"{"id": \##(id), "name": "\##(name)", "color": "#C0532E", "archived": false, "position": 0, "has_pin": \##(pin), "created_at": "2026-11-29T00:00:00", "updated_at": "2026-11-29T00:00:00", "archived_at": null}"##
+    }
+
     private static let userRecipeJSON = #"{"id": 400, "source_type": "user", "source_name": "User", "source_url": null, "license_name": null, "title": "我的番茄炒蛋", "category": "meat_dish", "description": null, "difficulty": "简单", "servings": "2", "cook_time_minutes": 15, "is_user_created": true, "base_recipe_id": null, "is_favorite": false, "has_been_cooked": false, "ingredients": [], "steps": [], "equipment": [], "missing_equipment": [], "created_at": null}"#
 
     /// 读请求交给 ServerModeTests 的家庭；写请求记下来，按接口回一个合法的响应
@@ -39,6 +43,15 @@ final class ServerWriteTests: XCTestCase {
         case ("POST", let p) where p.hasSuffix("/cook"):
             return (200, #"{"usage_history_id": 1, "message": "Recipe marked as cooked", "recipe_id": 359, "title": "西红柿炒鸡蛋的做法", "lines": []}"#)
         case ("POST", "/api/recipes"), ("PATCH", "/api/recipes/400"): return (200, userRecipeJSON)
+        case ("PATCH", "/api/settings"):
+            return (200, #"{"expiration_reminder_days": "5", "default_locale": null, "default_timezone": "Asia/Tokyo", "kitchen_equipment": ["oven", "air_fryer"], "kitchen_equipment_configured": true}"#)
+        case ("POST", "/api/members"): return (201, memberJSON(id: 3, name: "奶奶", pin: false))
+        case ("PATCH", let p) where p.hasPrefix("/api/members/"): return (200, memberJSON(id: 1, name: "老妈", pin: true))
+        case ("POST", let p) where p.hasSuffix("/archive"): return (200, memberJSON(id: 2, name: "林晓", pin: false))
+        case ("PUT", let p) where p.hasSuffix("/pin"): return (200, memberJSON(id: 1, name: "妈妈", pin: true))
+        case ("DELETE", let p) where p.hasSuffix("/pin"): return (200, memberJSON(id: 1, name: "妈妈", pin: false))
+        case ("POST", "/api/categories"): return (201, #"{"id": 70, "name": "菌菇", "slug": "mushroom", "parent_id": 1, "recipe_usage": "always", "is_system": false, "sort_order": 0}"#)
+        case ("PATCH", let p) where p.hasPrefix("/api/categories/"): return (200, category)
         default: return (200, #"{"message": "ok"}"#)
         }
     }
@@ -269,6 +282,78 @@ final class ServerWriteTests: XCTestCase {
         let new = InventoryItem(name: "神秘物品", quantity: 1, unit: "个", subcategoryID: nil, location: "冰箱", createdBy: store.meID)
         XCTAssertFalse(store.commit("添加库存") { self.store.addItem(new) })
         XCTAssertFalse(store.items.contains { $0.name == "神秘物品" })
+        let w = await writes()
+        XCTAssertTrue(w.isEmpty)
+    }
+
+    // MARK: 设置
+
+    func testSettingsGoToOnePatch() async {
+        store.commit("提醒设置") { self.store.expiringDays = 5 }
+        store.commit("时区") { self.store.timezoneCity = "东京" }
+        let w = await writes()
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["PATCH /api/settings", "PATCH /api/settings"])
+        XCTAssertTrue(w[0].body.contains("\"expiration_reminder_days\":\"5\""), w[0].body)
+        XCTAssertTrue(w[1].body.contains("\"default_timezone\":\"Asia\\/Tokyo\"") || w[1].body.contains("Asia/Tokyo"), w[1].body)
+    }
+
+    func testCookwareIsSentAsCatalogCodes() async {
+        store.commit("添加厨具") { self.store.addCookware(names: ["空气炸锅"], quantity: nil, note: "") }
+        let w = await writes()
+        XCTAssertEqual(w.map(\.path), ["/api/settings"])
+        XCTAssertTrue(w.first?.body.contains("\"kitchen_equipment\":[\"oven\",\"air_fryer\"]") == true, w.first?.body ?? "")
+    }
+
+    func testBasicCookwareIsStopped() async {
+        XCTAssertFalse(store.commit("添加厨具") { self.store.addCookware(names: ["炒锅"], quantity: nil, note: "") })
+        XCTAssertFalse(store.cookware.contains { $0.name == "炒锅" })
+        XCTAssertTrue(store.banner?.message.contains("基础锅具") == true, store.banner?.message ?? "")
+        let w = await writes()
+        XCTAssertTrue(w.isEmpty)
+    }
+
+    // MARK: 成员
+
+    func testAddingRenamingAndRemovingMembers() async {
+        store.commit("添加成员") { self.store.addMember(name: "奶奶", colorHex: 0x3F7AA6) }
+        store.commit("资料") {
+            if let i = self.store.members.firstIndex(where: { $0.name == "妈妈" }) { self.store.members[i].name = "老妈" }
+        }
+        let w = await writes()
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["POST /api/members", "PATCH /api/members/1"])
+        XCTAssertTrue(w[0].body.contains("\"color\":\"#3F7AA6\""), w[0].body)
+        XCTAssertTrue(w[1].body.contains("\"name\":\"老妈\""), w[1].body)
+    }
+
+    func testSettingChangingAndClearingMyPin() async throws {
+        let me = store.meID
+        try await store.setServerPin("4321", current: "1234", for: me)
+        try await store.clearServerPin(current: "4321", for: me)
+        let w = Self.sent
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["PUT /api/members/1/pin", "DELETE /api/members/1/pin"])
+        XCTAssertTrue(w[0].body.contains("\"pin\":\"4321\"") && w[0].body.contains("\"current_pin\":\"1234\""), w[0].body)
+        XCTAssertTrue(w[1].body.contains("\"current_pin\":\"4321\""), w[1].body)
+        XCTAssertFalse(store.me?.hasPin ?? true)
+    }
+
+    // MARK: 分类
+
+    func testCategoryChangesFromTheManagementScreen() async {
+        let original = store.categories
+        let g = 0
+        store.categories[g].subs[0].entersRecipes = false
+        store.categories[g].subs.append(Subcategory(name: "菌菇", emoji: "", entersRecipes: true))
+        XCTAssertNil(store.pushCategoryChanges(from: original))
+        let w = await writes()
+        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["PATCH /api/categories/9", "POST /api/categories"])
+        XCTAssertTrue(w[0].body.contains("\"recipe_usage\":\"never\""), w[0].body)
+        XCTAssertTrue(w[1].body.contains("\"parent_id\":1"), w[1].body)
+    }
+
+    func testTheUnsplitBucketCannotBeDeleted() async {
+        let original = store.categories
+        store.categories[0].subs.removeAll { $0.name == "未细分" }
+        XCTAssertNotNil(store.pushCategoryChanges(from: original))
         let w = await writes()
         XCTAssertTrue(w.isEmpty)
     }
