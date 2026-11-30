@@ -344,6 +344,9 @@ struct ShoppingFormView: View {
     @State private var qtyError: String?
     @State private var loaded = false
     @FocusState private var nameFocused: Bool
+    /// 查重（#17）：清单上已经有的同一样东西；用户点了「还是新加一条」就不再拦
+    @State private var duplicates: [ShoppingItem] = []
+    @State private var allowDuplicate = false
     /// 备注图：只在这里（点开这件的备注）看到；保存时才落到本地
     @State private var photos: [UIImage] = []
     @State private var photosChanged = false
@@ -360,8 +363,9 @@ struct ShoppingFormView: View {
                 Section {
                     LabeledContent("名称") {
                         TextField("比如：香菜", text: $draft.name).multilineTextAlignment(.trailing).focused($nameFocused)
-                            .onChange(of: draft.name) { _, _ in nameError = nil }
+                            .onChange(of: draft.name) { _, _ in nameError = nil; allowDuplicate = false }
                     }
+                    if editingID == nil && !duplicates.isEmpty && !allowDuplicate { duplicateNotice }
                     FieldError(text: nameError)
                     if editingID == nil { quickPicks }
                     LabeledContent("数量") {
@@ -408,6 +412,15 @@ struct ShoppingFormView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // 打字停下来再查，别每个字都问一次服务器
+        .task(id: draft.name) {
+            guard editingID == nil else { return }
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            let found = await store.shoppingDuplicates(for: draft.name)
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.snappy) { duplicates = found }
+        }
         .sheet(isPresented: $showCapture) {
             // 复用录入的拍照界面
             PhotoCaptureView(title: "备注图", limit: PhotoStore.notePhotoLimit,
@@ -480,6 +493,41 @@ struct ShoppingFormView: View {
         }
     }
 
+    /// 清单上已经有同一样东西：改那一条 / 还是新加一条 / 取消（右上角）
+    private var duplicateNotice: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Label("清单上已经有了", systemImage: "exclamationmark.circle").font(.subheadline.weight(.semibold)).foregroundStyle(Tone.soon)
+            ForEach(duplicates) { d in
+                HStack(spacing: Space.xs) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(d.name).font(.body.weight(.medium)).foregroundStyle(Tone.ink)
+                        Text(duplicateDetail(d)).font(.caption).foregroundStyle(Tone.inkSoft)
+                    }
+                    Spacer(minLength: 4)
+                    if store.shoppingItem(d.id) != nil {
+                        Button("改这条") {
+                            store.sheet = nil
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { store.sheet = .editShopping(d.id) }
+                        }
+                        .buttonStyle(SmallPillButtonStyle())
+                    }
+                }
+            }
+            Button("还是新加一条") { withAnimation(Motion.snappy) { allowDuplicate = true; nameError = nil } }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.borderless)
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func duplicateDetail(_ d: ShoppingItem) -> String {
+        var parts: [String] = []
+        if let q = d.quantity { parts.append("\(fmt(q))\(d.unit)") }
+        if !d.note.isEmpty { parts.append(d.note) }
+        parts.append("\(store.memberName(d.addedBy)) · \(d.addedAt.humanAgo)")
+        return parts.joined(separator: " · ")
+    }
+
     /// 保存时把备注图落到本地：有改动才重写（旧文件删掉，新的按这件的 ID 存）
     private func persistPhotos(for id: UUID, old: [String]) -> [String] {
         guard photosChanged else { return old }
@@ -525,8 +573,10 @@ struct ShoppingFormView: View {
             }
             if ok { store.pushNotePhotoEdits(serverPhotos, shoppingID: id, name: name); dismiss() }
         } else {
-            if store.pendingShopping(named: name) != nil {
-                nameError = "清单里已经有「\(name)」了"
+            // 查重还没回来时，至少按本机的规则拦一下
+            if duplicates.isEmpty { duplicates = store.pendingShoppingMatches(name) }
+            if !duplicates.isEmpty && !allowDuplicate {
+                nameError = "清单里已经有了：改那一条，还是新加一条？"
                 return
             }
             var item = ShoppingItem(name: name, quantity: qty, unit: draft.unit, source: draft.source, addedBy: store.meID, note: draft.note, linkedItemID: draft.linkedItemID)

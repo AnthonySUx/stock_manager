@@ -393,6 +393,33 @@ extension AppStore {
         pendingShopping.first { Matcher.sameIngredient($0.name, name) }
     }
 
+    /// 清单上（未买）所有和这个名字算同一样东西的
+    func pendingShoppingMatches(_ name: String) -> [ShoppingItem] {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty else { return [] }
+        return pendingShopping.filter { Matcher.sameIngredient($0.name, n) }
+    }
+
+    /// 加购物项时查重（#17）。连服务器时以服务器的规则为准（同名、同义词：egg = 鸡蛋，不做子串匹配，
+    /// GET /api/restock/duplicates），再补上这台设备上还没传上去的；查不到服务器时只用本机的规则
+    @MainActor
+    func shoppingDuplicates(for name: String) async -> [ShoppingItem] {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty else { return [] }
+        var found: [ShoppingItem] = []
+        if let client = server, let result = try? await client.restockDuplicates(name: n) {
+            let mapper = RemoteMapper(members: members, actingMemberID: meID)
+            for c in result.candidates where c.status == "pending" {
+                let id = RemoteID.uuid(.restock, c.id)
+                let local = shopping.first { $0.id == id || createdIDs[$0.id] == c.id }
+                if let local, local.isDone { continue }
+                found.append(local ?? mapper.shopping(c))
+            }
+        }
+        for s in pendingShoppingMatches(n) where !found.contains(where: { $0.id == s.id }) { found.append(s) }
+        return found
+    }
+
     @discardableResult
     func addToShopping(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID? = nil, silent: Bool = false) -> Bool {
         if let existing = pendingShopping(named: name) {
