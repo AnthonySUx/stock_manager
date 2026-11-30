@@ -454,3 +454,10 @@ image files, then run the importer from the Stock Manager repository.
 git -C ~/Documents/HowToCook sparse-checkout disable
 python scripts/import_howtocook.py ~/Documents/HowToCook --with-photos
 ```
+
+### Rolling back migration 0027
+
+The database must have an empty Recently deleted list before rolling back
+migration `0027`. The downgrade reports the count for each affected table
+if any deleted records remain. Restore those records or let the hourly
+cleanup remove them before downgrading.

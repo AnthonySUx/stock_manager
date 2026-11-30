@@ -123,6 +123,12 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
         return None
 
     def include_object(obj, name, type_, reflected, compare_to):
+        if revision is not None and revision < "0027" and not reflected and (
+            (type_ == "column" and name in {"deleted_at", "deleted_by_member_id"})
+            or (type_ == "index" and name.endswith("_deleted_at"))
+            or (type_ == "foreign_key_constraint" and (name or "").endswith("_deleted_by"))
+        ):
+            return False
         if type_ == "column" and not reflected and (obj.table.name, name) in future_columns:
             return False
         if before_spaces and name in {
@@ -1183,3 +1189,62 @@ def test_0026_accepts_moved_stock_and_keeps_purchase_on_downgrade(fresh_db):
     with engine.connect() as connection:
         row = connection.execute(sa.select(items.c.status, items.c.purchase_date).where(items.c.id == item_id)).one()
         assert row == ("consumed", "2026-01-01")
+
+
+def test_0027_adds_trash_metadata_and_round_trips_existing_rows(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0026")
+    tables = Base.metadata.tables
+    spaces, categories, items = (tables[name] for name in ("spaces", "categories", "items"))
+    with engine.begin() as connection:
+        space_id = connection.scalar(sa.select(spaces.c.id).where(spaces.c.legacy.is_(True)))
+        category_id, = connection.execute(categories.insert().values(
+            space_id=space_id, slug="trash-test", name="Trash migration test", recipe_usage="never",
+        )).inserted_primary_key
+        item_id, = connection.execute(items.insert().values(
+            space_id=space_id, category_id=category_id, name="Stock before migration", owner="",
+            quantity_value=2, quantity_unit="pcs", location="Pantry", purchase_date="2026-01-01",
+            unopened_expiration_date="infinite", current_expiration_date="infinite", status="active",
+        )).inserted_primary_key
+
+    command.upgrade(config, "0027")
+    assert _schema_diff(engine) == []
+    inspector = inspect(engine)
+    kinds = ("items", "restock_items", "recipes", "meals", "dining_notes")
+    for kind in kinds:
+        assert _named_indexes(inspector, kind)[f"ix_{kind}_deleted_at"] == ["deleted_at"]
+        fk = next(fk for fk in inspector.get_foreign_keys(kind) if fk["constrained_columns"] == ["deleted_by_member_id"])
+        assert fk["referred_table"] == "household_members" and fk["options"]["ondelete"] == "SET NULL"
+    assert "deleted_at" not in {column["name"] for column in inspector.get_columns("meal_wishes")}
+    with engine.begin() as connection:
+        row = connection.execute(sa.select(
+            items.c.name, items.c.deleted_at, items.c.deleted_by_member_id,
+        ).where(items.c.id == item_id)).one()
+        assert row == ("Stock before migration", None, None)
+        connection.execute(items.update().where(items.c.id == item_id).values(deleted_at=sa.func.now()))
+
+    with pytest.raises(RuntimeError, match=r"empty trash \(items: 1, restock_items: 0, recipes: 0, meals: 0, dining_notes: 0\)"):
+        command.downgrade(config, "0026")
+    assert _revision(engine) == "0027"
+    assert _schema_diff(engine) == []
+    with engine.begin() as connection:
+        assert connection.scalar(sa.select(items.c.deleted_at).where(items.c.id == item_id)) is not None
+        connection.execute(items.update().where(items.c.id == item_id).values(deleted_at=None))
+
+    command.downgrade(config, "0026")
+    assert _schema_diff(engine) == []
+    with engine.connect() as connection:
+        assert connection.scalar(sa.select(items.c.name).where(items.c.id == item_id)) == "Stock before migration"
+
+
+def test_0027_mysql_offline_uses_one_alter_per_table():
+    sql = StringIO()
+    config = _alembic("mysql+pymysql://unused/unused")
+    config.output_buffer = sql
+    command.upgrade(config, "0026:0027", sql=True)
+    statements = sql.getvalue().splitlines()
+    alters = [line for line in statements if line.startswith("ALTER TABLE")]
+    assert len(alters) == 5
+    assert all("ADD COLUMN deleted_at" in line and "ON DELETE SET NULL" in line for line in alters)
+    assert "meal_wishes" not in sql.getvalue()

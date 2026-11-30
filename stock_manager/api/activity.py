@@ -11,7 +11,7 @@ from uuid import uuid4
 from sqlalchemy import event, inspect, select
 from sqlalchemy.orm import Session
 
-from stock_manager.api.models import ActivityLog, HouseholdMember, Recipe, RecipeEquipment, RecipeIngredient, RecipeStep, utcnow
+from stock_manager.api.models import ActivityLog, HouseholdMember, Recipe, RecipeEquipment, RecipeIngredient, RecipeStep, Trashable, utcnow
 
 _ENTITIES = {
     "ai_jobs": "ai_job",
@@ -45,7 +45,7 @@ _RECIPE_CHILDREN = {
     "recipe_equipment": ("equipment", RecipeEquipment, "id"),
 }
 _RECIPE_CHILD_INTERNAL_FIELDS = {"id", "recipe_id", "created_at", "updated_at"}
-_PRIVATE_FIELDS = {"pin", "pin_hash", "current_pin", "token", "api_token", "bytes", "metadata_json", "space_id", "account_id", "joined_at"}
+_PRIVATE_FIELDS = {"pin", "pin_hash", "current_pin", "token", "api_token", "bytes", "metadata_json", "space_id", "account_id", "joined_at", "deleted_at", "deleted_by_member_id"}
 _TEXT_FIELDS = {"note", "notes", "text", "caption", "description", "instruction", "raw_markdown", "taste_notes"}
 _SCOPE = "household_activity"
 
@@ -218,6 +218,12 @@ def _capture_writes(db, flush_context, instances):
             history = attrs[key].history
             if history.deleted:
                 before[key] = history.deleted[0]
+        if isinstance(row, Trashable) and attrs.deleted_at.history.has_changes():
+            if row.deleted_at is not None:
+                operation.flushing.append((row, entity_type, before, True, None))
+            else:
+                operation.flushing.append((row, entity_type, None, False, f"{entity_type}.restore"))
+            continue
         action = None
         if entity_type == "member" and attrs.pin_hash.history.has_changes():
             action = "member.pin_set" if row.pin_hash is not None else "member.pin_clear"
@@ -232,7 +238,7 @@ def _capture_stored_values(db, flush_context):
         return
     for row, entity_type, before, deleted, action in operation.flushing:
         after = None if deleted else snapshot(row)
-        if action and after is not None:
+        if entity_type == "member" and action and after is not None:
             after["has_pin"] = row.has_pin
         note(db, entity_type, entity_key(row), before=before, after=after, action=action)
     operation.flushing.clear()
@@ -272,7 +278,7 @@ def _merge_recipe_children(db, changes):
         # The final rows include unchanged siblings. Reverse the captured edits to get
         # the original list, including rows captured before a bulk delete.
         stored = defaultdict(dict)
-        visible = select(Recipe.id).where(Recipe.id.in_(by_recipe))
+        visible = select(Recipe.id).where(Recipe.id.in_(by_recipe), Recipe.deleted_at.is_(None))
         if db.info.get("space_id") is not None:
             visible = visible.where(Recipe.space_id == db.info["space_id"])
         statement = select(model.__table__).where(model.recipe_id.in_(visible)).with_for_update()

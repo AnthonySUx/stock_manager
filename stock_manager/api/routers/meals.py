@@ -4,7 +4,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
@@ -12,7 +12,7 @@ from stock_manager.api import meal_services as service
 from stock_manager.api.calendar_services import last_cooked_dates
 from stock_manager.api.cross_space import CrossSpaceAuth
 from stock_manager.api.db import get_session
-from stock_manager.api.space_scope import use_space
+from stock_manager.api.space_scope import current_space, use_space
 from stock_manager.api.meal_schemas import (
     MealCopy,
     MealCreate,
@@ -25,7 +25,7 @@ from stock_manager.api.meal_schemas import (
     VoteInput,
 )
 from stock_manager.api.members import ActivityActor, require_member
-from stock_manager.api.models import HouseholdMember, Meal, MealEntry, MealEntryVote, MealWish, RecipeUsageHistory
+from stock_manager.api.models import HouseholdMember, Meal, MealEntry, MealEntryVote, MealWish, RecipeUsageHistory, utcnow
 from stock_manager.api.schemas import DateStr
 from stock_manager.api.wish_services import change_vote
 
@@ -105,8 +105,11 @@ def delete_meal(actor: ActivityActor, meal_id: int, db: DBSession) -> Response:
     activity.note_deleted(db, db.scalars(select(MealEntryVote).where(MealEntryVote.entry_id.in_(entry_ids))))
     activity.note_deleted(db, db.scalars(entries))
     for model in (MealWish, RecipeUsageHistory):
-        activity.note_bulk_change(db, db.scalars(select(model).where(model.meal_id == meal_id)), {"meal_id": None})
-    db.delete(meal)
+        match = (model.space_id == current_space(db), model.meal_id == meal_id)
+        activity.note_bulk_change(db, db.scalars(select(model).where(*match)), {"meal_id": None})
+        db.execute(update(model).where(*match).values(meal_id=None))
+    meal.deleted_at = utcnow()
+    meal.deleted_by_member_id = activity.actor_member_id(actor.member)
     db.commit()
     return Response(status_code=204)
 

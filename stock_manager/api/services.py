@@ -88,7 +88,8 @@ def refresh_item_statuses(db: Session, *, commit: bool = True) -> int:
     changed = 0
     for status, condition in conditions:
         changed += db.query(Item).filter(
-            Item.space_id == current_space(db), condition, Item.status != status, Item.status != "moved",
+            Item.space_id == current_space(db), Item.deleted_at.is_(None),
+            condition, Item.status != status, Item.status != "moved",
         ).update(
             {Item.status: status}, synchronize_session=False,
         )
@@ -395,6 +396,7 @@ def deduct_item_quantity(
     stock = db.query(Item).filter(
         Item.id == item_id,
         Item.space_id == current_space(db),
+        Item.deleted_at.is_(None),
         Item.quantity_value >= quantity,
         Item.status.not_in(DEPLETED_ITEM_STATUSES),
     )
@@ -485,10 +487,8 @@ def delete_item(db: Session, item_id: int, *, add_to_restock: bool = False, memb
         references = db.query(RestockItem).filter(RestockItem.space_id == current_space(db), RestockItem.source_item_id == item_id)
         activity.note_bulk_change(db, references.all(), {"source_item_id": None})
         references.update({RestockItem.source_item_id: None})
-        activity.note_deleted(db, [item])
-        if stock.delete(synchronize_session="fetch") != 1:
-            db.rollback()
-            return False
+        item.deleted_at = utcnow()
+        item.deleted_by_member_id = activity.actor_member_id(member)
         if add_to_restock and item.quantity_value > 0:
             _add_stock_to_restock(db, item, item.quantity_value, source_item_id=None)
         db.commit()
@@ -512,17 +512,17 @@ def delete_items_by_statuses(db: Session, statuses: list[str], *, member=None, o
     if not item_ids:
         return 0
 
-    # Clear foreign key references.
+    # Detach linked restock rows immediately, including rows already in trash.
     references = db.query(RestockItem).filter(RestockItem.space_id == current_space(db), RestockItem.source_item_id.in_(item_ids))
     activity.note_bulk_change(db, references.all(), {"source_item_id": None})
     references.update({RestockItem.source_item_id: None}, synchronize_session=False)
-    activity.note_deleted(db, items)
-
-    deleted = db.query(Item).filter(Item.space_id == current_space(db), Item.id.in_(item_ids)).delete(
-        synchronize_session=False
-    )
+    deleted_at = utcnow()
+    member_id = activity.actor_member_id(member)
+    for item in items:
+        item.deleted_at = deleted_at
+        item.deleted_by_member_id = member_id
     db.commit()
-    return deleted
+    return len(items)
 
 
 # ─── Restock Items ───────────────────────────────────────────────
@@ -688,6 +688,7 @@ def apply_restock_purchase(
     guard = db.query(RestockItem).filter(
         RestockItem.id == restock_item.id,
         RestockItem.space_id == current_space(db),
+        RestockItem.deleted_at.is_(None),
         RestockItem.status == "pending",
     )
     if observed_qty is None:
@@ -769,11 +770,12 @@ def set_restock_shopping_checked(db: Session, item_id: int, checked: bool, *, me
 @activity.audited()
 def delete_restock_item(db: Session, item_id: int, *, member=None, operation_id=None) -> bool:
     """Delete a restock item."""
-    item = db.query(RestockItem).filter(RestockItem.id == item_id).first()
+    item = db.query(RestockItem).filter(RestockItem.id == item_id).with_for_update().first()
     if item is None:
         return False
 
-    db.delete(item)
+    item.deleted_at = utcnow()
+    item.deleted_by_member_id = activity.actor_member_id(member)
     db.commit()
     return True
 
@@ -781,11 +783,14 @@ def delete_restock_item(db: Session, item_id: int, *, member=None, operation_id=
 @activity.audited()
 def delete_restock_items_by_status(db: Session, status: str, *, member=None, operation_id=None) -> int:
     """Delete restock items by status."""
-    rows = db.query(RestockItem).filter(RestockItem.space_id == current_space(db), RestockItem.status == status)
-    activity.note_deleted(db, rows.with_for_update().all())
-    deleted = rows.delete(synchronize_session=False)
+    rows = db.query(RestockItem).filter(RestockItem.status == status).with_for_update().all()
+    deleted_at = utcnow()
+    member_id = activity.actor_member_id(member)
+    for item in rows:
+        item.deleted_at = deleted_at
+        item.deleted_by_member_id = member_id
     db.commit()
-    return deleted
+    return len(rows)
 
 
 # ─── Settings ────────────────────────────────────────────────────

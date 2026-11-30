@@ -2,12 +2,13 @@
 
 import base64
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
+from sqlalchemy import update
 
 from stock_manager.api import ai_client, localization, media
-from stock_manager.api.models import AIJob
+from stock_manager.api.models import AIJob, DiningNote, utcnow
 from stock_manager.api.routers import ai_jobs
 from tests.test_recipe_photos import image_bytes
 
@@ -86,7 +87,7 @@ def test_invalid_note_fields(dining_client, fields):
     assert response.status_code == 422 and response.json()["code"] == "validation_error"
 
 
-def test_photo_limit_access_and_shared_file_lifetime(dining_client):
+def test_photo_limit_access_and_shared_file_lifetime(dining_client, db_session):
     client = dining_client
     recipe = client.post("/api/recipes", json={"title": "Soup", "category": "soup"}).json()
     shared = client.post(f"/api/recipes/{recipe['id']}/photos", files={"file": ("food.png", image_bytes())}).json()
@@ -107,6 +108,17 @@ def test_photo_limit_access_and_shared_file_lifetime(dining_client):
     assert client.delete(f"{NOTES}/{note_id}/photos/{photo_ids[1]}").status_code == 204
     assert not media.image_path(photos[1]["sha256"]).exists()
     assert client.delete(f"{NOTES}/{note_id}").status_code == 204
+    assert client.get(shared["image_url"]).status_code == 200
+    assert client.get(image).status_code == 404
+    assert media.image_path(photos[0]["sha256"]).exists()
+    assert media.image_path(photos[2]["sha256"]).exists()
+
+    db_session.execute(update(DiningNote).where(DiningNote.id == note_id).values(
+        deleted_at=utcnow() - timedelta(days=31),
+    ))
+    db_session.commit()
+    client.app.state.ai_jobs.prune()
+    assert not media.image_path(photos[2]["sha256"]).exists()
     assert client.get(shared["image_url"]).status_code == 200
     assert client.delete(f"/api/recipes/{recipe['id']}/photos/{shared['id']}").status_code == 204
     assert not media.image_path(photos[0]["sha256"]).exists()

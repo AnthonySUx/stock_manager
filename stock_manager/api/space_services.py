@@ -170,11 +170,14 @@ def delete_space(db: Session, space: Space) -> set[str]:
     db.flush()
     hashes = set()
     if media.available():
-        hashes.update(db.scalars(select(RecipePhoto.sha256).where(RecipePhoto.space_id == space.id)))
-        hashes.update(db.scalars(select(ProductNotePhoto.sha256).where(ProductNotePhoto.space_id == space.id)))
-        hashes.update(db.scalars(select(DiningNotePhoto.sha256).join(
-            DiningNote, DiningNote.id == DiningNotePhoto.note_id,
-        ).where(DiningNote.space_id == space.id)))
+        # Space teardown includes even trashed parents and their media.
+        for model in (RecipePhoto, ProductNotePhoto):
+            photos = model.__table__
+            hashes.update(db.scalars(select(photos.c.sha256).where(photos.c.space_id == space.id)))
+        photos, notes = DiningNotePhoto.__table__, DiningNote.__table__
+        hashes.update(db.scalars(select(photos.c.sha256).join(
+            notes, notes.c.id == photos.c.note_id,
+        ).where(notes.c.space_id == space.id)))
     db.execute(delete(SpaceInvite).where(SpaceInvite.space_id == space.id))
     scoped_tables = {model.__table__ for model in (*LOCAL_MODELS, *GLOBAL_MODELS)}
     for table in reversed(Base.metadata.sorted_tables):

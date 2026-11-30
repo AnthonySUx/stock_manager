@@ -93,6 +93,7 @@ RESOURCE = {
     ("GET", "/api/ai-jobs/{job_id}"): Case("resource"),
     ("GET", "/api/ai-jobs/{job_id}/result-download"): Case("resource"),
     ("DELETE", "/api/ai-jobs/{job_id}"): Case("resource"),
+    ("POST", "/api/trash/{kind}/{record_id}/restore"): Case("resource"),
 }
 
 LIST = {
@@ -113,6 +114,7 @@ LIST = {
     ("GET", "/api/note-photos/products/{product_key:path}"): Case("list"),
     ("GET", "/api/ai-jobs"): Case("list"),
     ("GET", "/api/activity"): Case("list"),
+    ("GET", "/api/trash"): Case("list"),
 }
 
 STATE = {

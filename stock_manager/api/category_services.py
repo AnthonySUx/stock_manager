@@ -3,10 +3,12 @@
 import uuid
 from typing import Optional
 
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
 from stock_manager.api.models import Category
+from stock_manager.api.space_scope import current_space
 
 # ─── Constants ─────────────────────────────────────────────────────
 
@@ -358,15 +360,22 @@ def delete_category(db: Session, category_id: int, *, member=None, operation_id=
     if _has_children(db, category_id):
         raise ValueError("Cannot delete a category that has subcategories")
 
-    # Check if in use by items
-    from stock_manager.api.models import Item
-    if db.query(Item).filter(Item.category_id == category_id).count() > 0:
-        raise ValueError("Cannot delete a category that is in use by inventory items")
+    from stock_manager.api.models import Item, RestockItem
 
-    # Check if in use by restock items
-    from stock_manager.api.models import RestockItem
-    if db.query(RestockItem).filter(RestockItem.category_id == category_id).count() > 0:
-        raise ValueError("Cannot delete a category that is in use by restock items")
+    for model, description in ((Item, "inventory"), (RestockItem, "restock")):
+        if db.scalar(select(model.id).where(model.category_id == category_id).limit(1)) is not None:
+            raise ValueError(f"Cannot delete a category that is in use by {description} items")
+
+    # These FKs also cover trashed rows. Preserve the rows for restoration
+    # without blocking deletion of a category no live stock row uses.
+    for model in (Item, RestockItem):
+        table = model.__table__
+        trashed = (
+            table.c.space_id == current_space(db), table.c.category_id == category_id,
+            table.c.deleted_at.is_not(None),
+        )
+        if db.scalar(select(table.c.id).where(*trashed).limit(1)) is not None:
+            db.execute(update(table).where(*trashed).values(category_id=get_default_uncategorized(db).id))
 
     db.delete(cat)
     db.commit()

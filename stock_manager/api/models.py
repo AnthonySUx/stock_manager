@@ -35,6 +35,16 @@ class Base(DeclarativeBase):
     pass
 
 
+class Trashable:
+    deleted_at = Column(DateTime, index=True)
+
+    @declared_attr
+    def deleted_by_member_id(cls):
+        return Column(Integer, ForeignKey(
+            "household_members.id", name=f"fk_{cls.__tablename__}_deleted_by", ondelete="SET NULL",
+        ))
+
+
 class Account(Base):
     __tablename__ = "accounts"
     __table_args__ = {"sqlite_autoincrement": True}
@@ -210,7 +220,7 @@ class HouseholdMember(Base):
         return self.pin_hash is not None
 
 
-class Item(Base):
+class Item(Trashable, Base):
     __tablename__ = "items"
 
     space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
@@ -274,7 +284,7 @@ class Item(Base):
         return self.owner_member.name if self.owner_member is not None else self.owner
 
 
-class RestockItem(Base):
+class RestockItem(Trashable, Base):
     __tablename__ = "restock_items"
 
     space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
@@ -339,7 +349,7 @@ class Setting(Base):
 # ─── Recipe Models ────────────────────────────────────────────────
 
 
-class Recipe(Base):
+class Recipe(Trashable, Base):
     """Recipe from HowToCook, user-created, or saved AI recommendations."""
     __tablename__ = "recipes"
 
@@ -449,7 +459,7 @@ class RecipeFavorite(Base):
     recipe = relationship("Recipe")
 
 
-class Meal(Base):
+class Meal(Trashable, Base):
     __tablename__ = "meals"
 
     space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
@@ -747,7 +757,7 @@ class AIJob(Base):
     expires_at = Column(DateTime, index=True)
 
 
-class DiningNote(Base):
+class DiningNote(Trashable, Base):
     __tablename__ = "dining_notes"
 
     space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)

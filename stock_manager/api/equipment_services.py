@@ -82,7 +82,7 @@ def delete_recipe_equipment(db: Session, recipe_ids: list[int]) -> None:
         activity.note_deleted(db, db.scalars(statement))
     parents = select(Recipe.id).where(Recipe.id.in_(recipe_ids))
     if not db.info.get("space_bypass"):
-        parents = parents.where(Recipe.space_id == current_space(db))
+        parents = parents.where(Recipe.space_id == current_space(db), Recipe.deleted_at.is_(None))
     db.execute(delete(RecipeEquipment).where(RecipeEquipment.recipe_id.in_(parents)))
 
 
