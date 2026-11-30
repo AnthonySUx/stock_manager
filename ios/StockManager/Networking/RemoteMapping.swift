@@ -217,7 +217,7 @@ struct RemoteMapper {
                            name: group.map(EquipmentCatalog.name).joined(separator: "或"), isKey: true)
             },
             steps: r.steps.sorted { $0.stepNumber < $1.stepNumber }.enumerated().map { idx, s in
-                RecipeStep(id: RemoteID.uuid(.step, r.id, sub: idx), text: s.instruction)
+                RecipeStep(id: RemoteID.uuid(.step, r.id, sub: idx), text: s.instruction, timers: s.timers ?? [])
             },
             favorite: r.isFavorite,
             createdAt: APIDate.timestamp(r.createdAt) ?? .now,

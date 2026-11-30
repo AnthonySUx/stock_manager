@@ -235,6 +235,8 @@ enum API {
     struct Step: Codable, Hashable {
         var stepNumber: Int
         var instruction: String
+        /// 只读：服务器从步骤文字算出的建议计时（#150）。写菜谱时为 nil，不发送
+        var timers: [StepTimer]? = nil
     }
 
     struct Photo: Decodable, Hashable, Identifiable {

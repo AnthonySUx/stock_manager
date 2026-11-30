@@ -208,6 +208,10 @@ final class AppStore {
     var intake = IntakeSession()
     /// 做到一半的饭（中途暂停的烹饪）
     var cookSessions: [CookSession] = []
+    /// 做饭计时（`Store/CookTimers.swift`），跨几道菜、App 进后台也不停
+    var cookTimers: [CookTimer] = []
+    @ObservationIgnored var timerNotifier: CookTimerNotifier = AppStore.systemTimerNotifier
+    @ObservationIgnored static let systemTimerNotifier = SystemCookTimerNotifier()
     var explore = ExploreSession()
     /// AI 入库弹窗 / 探索页是否正开着：开着就不用再弹「好了」的提示
     var intakeVisible = false
