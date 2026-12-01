@@ -526,9 +526,11 @@ struct MenuPickerSheet: View {
 
 struct RecommendationsView: View {
     @Environment(AppStore.self) private var store
+    /// 默认和首页一样按现在的时间段；可以换成别的类别或「全部」
+    @State private var scene: RecipeScene = .current()
 
     var body: some View {
-        let recs = store.recommendations
+        let recs = store.recommendations(for: scene)
         let groups: [(String, [RecipeEval])] = [
             (L("现在就能做"), recs.filter { $0.tier == 0 }),
             (L("差一点"), recs.filter { $0.tier == 1 }),
@@ -536,6 +538,10 @@ struct RecommendationsView: View {
         ]
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
+                CapsuleSegment(selection: $scene, options: RecipeScene.allCases) { $0.title }
+                if recs.isEmpty {
+                    Text("这一类还没有菜谱").font(.subheadline).foregroundStyle(Tone.inkSoft)
+                }
                 ForEach(groups, id: \.0) { g in
                     if !g.1.isEmpty {
                         VStack(alignment: .leading, spacing: Space.m) {

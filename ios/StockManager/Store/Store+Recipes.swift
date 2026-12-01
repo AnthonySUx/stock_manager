@@ -187,7 +187,12 @@ extension AppStore {
         return RecipeEval(recipe: r, checks: checks, tools: tools, reasons: reasons, score: score, expiringNames: expiringNames)
     }
 
-    /// 全 App 只有首页一处有完整推荐列表
+    /// 某一类菜的推荐（#214）：首页按时间段只给早餐或正餐，酱料类不出现
+    func recommendations(for scene: RecipeScene) -> [RecipeEval] {
+        scene == .all ? recommendations : recommendations.filter { $0.recipe.scene == scene }
+    }
+
+    /// 全部菜谱按库存打分排好（不分类别）：加入菜单、加一道菜这类选菜列表用
     var recommendations: [RecipeEval] {
         recipes.map(evaluate).sorted { a, b in
             if a.tier != b.tier { return a.tier < b.tier }
