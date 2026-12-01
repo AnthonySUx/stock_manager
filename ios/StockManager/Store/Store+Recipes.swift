@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct IngredientCheck: Identifiable {
-    enum State {
+struct IngredientCheck: Identifiable, Equatable {
+    enum State: Equatable {
         case enough
         case partial(missing: Double)
         case missing
@@ -47,14 +47,14 @@ struct IngredientCheck: Identifiable {
     }
 }
 
-struct ToolCheck: Identifiable {
+struct ToolCheck: Identifiable, Equatable {
     var id: UUID { tool.id }
     let tool: RecipeTool
     /// nil = 用户还没设置厨具，不判断
     let have: Bool?
 }
 
-struct RecipeEval: Identifiable {
+struct RecipeEval: Identifiable, Equatable {
     var id: UUID { recipe.id }
     let recipe: Recipe
     let checks: [IngredientCheck]
@@ -102,57 +102,74 @@ extension AppStore {
     // MARK: Ingredient matching
 
     func ingredientMatches(_ ing: RecipeIngredient) -> [IngredientMatch] {
+        ingredientMatches(ing, inventory: recommendationInventory(for: currentRecommendationDay)).map(\.match)
+    }
+
+    private func ingredientMatches(_ ing: RecipeIngredient, inventory: [String: [ScoringItem]]) -> [ScoringMatch] {
         let want = Matcher.canonical(ing.name)
-        var res: [IngredientMatch] = []
-        for item in foodItems {
-            let have = Matcher.canonical(item.name, spec: item.spec)
+        var res: [ScoringMatch] = []
+        for entry in inventory[want.base] ?? [] {
+            let item = entry.item
+            let have = entry.canonical
             if have.base == want.base {
                 let (fit, note) = Matcher.formFit(base: want.base, want: want.form, have: have.form, haveName: item.name)
-                res.append(IngredientMatch(item: item, fit: fit, note: note))
+                res.append(ScoringMatch(entry: entry, fit: fit, note: note))
             } else if let (fit, note) = Matcher.substitute(want: want.base, have: have.base) {
-                res.append(IngredientMatch(item: item, fit: fit, note: L("用\(item.name)：\(note)")))
+                res.append(ScoringMatch(entry: entry, fit: fit, note: L("用\(item.name)：\(note)")))
             }
         }
         return res.sorted { a, b in
-            let ea = isExpired(a.item), eb = isExpired(b.item)
+            let ea = a.entry.expired, eb = b.entry.expired
             if ea != eb { return !ea }
             if a.fit != b.fit { return a.fit > b.fit }
-            return (daysLeft(a.item) ?? 999) < (daysLeft(b.item) ?? 999)   // 先用快过期的
+            return (a.entry.daysLeft ?? 999) < (b.entry.daysLeft ?? 999)   // 先用快过期的
         }
     }
 
     func check(_ ing: RecipeIngredient) -> IngredientCheck {
-        let all = ingredientMatches(ing)
-        let valid = all.filter { !isExpired($0.item) && $0.fit >= .ok }
-        let alternatives = all.filter { !isExpired($0.item) }
+        check(ing, inventory: recommendationInventory(for: currentRecommendationDay)).check
+    }
+
+    private func check(_ ing: RecipeIngredient, inventory: [String: [ScoringItem]]) -> (check: IngredientCheck, expiringName: String?) {
+        let all = ingredientMatches(ing, inventory: inventory)
+        let valid = all.filter { !$0.entry.expired && $0.fit >= .ok }
         guard let best = valid.first else {
-            if let e = all.first(where: { isExpired($0.item) }) {
-                return IngredientCheck(ingredient: ing, best: nil, alternatives: alternatives, state: .expiredOnly(e.item), usesExpiring: false)
+            let alternatives = all.filter { !$0.entry.expired }.map(\.match)
+            if let e = all.first(where: { $0.entry.expired }) {
+                return (IngredientCheck(ingredient: ing, best: nil, alternatives: alternatives, state: .expiredOnly(e.entry.item), usesExpiring: false), nil)
             }
-            return IngredientCheck(ingredient: ing, best: alternatives.first, alternatives: alternatives, state: .missing, usesExpiring: false)
+            return (IngredientCheck(ingredient: ing, best: alternatives.first, alternatives: alternatives, state: .missing, usesExpiring: false), nil)
         }
-        let expiring = valid.contains { isExpiringSoon($0.item) }
+        let expiringName = valid.first { $0.entry.daysLeft.map { $0 <= expiringDays } ?? false }?.entry.item.name
+        let expiring = expiringName != nil
+        let alternatives = valid.map(\.match)
         if let need = ing.amount, !Matcher.isVague(ing.unit) {
-            let same = valid.filter { Matcher.sameUnit($0.item.unit, ing.unit) }
+            let unit = Matcher.unitKey(ing.unit)
+            let same = valid.filter { $0.entry.unit == unit }
             if same.isEmpty {
-                return IngredientCheck(ingredient: ing, best: best, alternatives: valid, state: .unitMismatch, usesExpiring: expiring)
+                return (IngredientCheck(ingredient: ing, best: best.match, alternatives: alternatives, state: .unitMismatch, usesExpiring: expiring), expiringName)
             }
-            let have = same.reduce(0) { $0 + $1.item.quantity }
+            let have = same.reduce(0) { $0 + $1.entry.item.quantity }
             let state: IngredientCheck.State = have + 0.0001 >= need ? .enough : .partial(missing: need - have)
-            return IngredientCheck(ingredient: ing, best: same.first ?? best, alternatives: valid, state: state, usesExpiring: expiring)
+            return (IngredientCheck(ingredient: ing, best: (same.first ?? best).match, alternatives: alternatives, state: state, usesExpiring: expiring), expiringName)
         }
-        return IngredientCheck(ingredient: ing, best: best, alternatives: valid, state: .enough, usesExpiring: expiring)
+        return (IngredientCheck(ingredient: ing, best: best.match, alternatives: alternatives, state: .enough, usesExpiring: expiring), expiringName)
     }
 
     // MARK: Evaluation (rule-based, scores stay internal)
 
     func evaluate(_ r: Recipe) -> RecipeEval {
-        let checks = r.ingredients.map(check)
+        if let cached = recipeEvaluations().byID[r.id], cached.recipe == r { return cached }
+        let day = currentRecommendationDay
+        return score(r, inventory: recommendationInventory(for: day), day: day)
+    }
+
+    private func score(_ r: Recipe, inventory: [String: [ScoringItem]], day: RecommendationDay) -> RecipeEval {
+        recommendationCache.evaluationCount += 1
+        let results = r.ingredients.map { check($0, inventory: inventory) }
+        let checks = results.map(\.check)
         let tools = r.tools.map { ToolCheck(tool: $0, have: cookwareConfigured ? hasTool($0.name) : nil) }
-        let expiringNames = checks.compactMap { c -> String? in
-            guard c.usesExpiring, let b = c.alternatives.first(where: { isExpiringSoon($0.item) }) else { return nil }
-            return b.item.name
-        }
+        let expiringNames = results.compactMap(\.expiringName)
         let missing = checks.filter(\.countsAsMissing)
         let missingTools = tools.filter { $0.tool.isKey && $0.have == false }
         let substituted = checks.contains { c in
@@ -180,9 +197,9 @@ extension AppStore {
         if substituted { reasons.append(Reason(text: L("形态可替代"), kind: .substitute)) }
         if r.favorite { score += 6 }
         if !Set(r.tastes).isDisjoint(with: tastePrefs) { score += 5 }
-        if let last = cookHistory[r.id], last.daysFromToday >= -3 {
+        if let last = cookHistory[r.id], day.daysUntil(last) >= -3 {
             score -= 15
-            reasons.append(Reason(text: L("\(last.relativeDayName)刚做过"), kind: .recent))
+            reasons.append(Reason(text: L("\(day.relativeName(last))刚做过"), kind: .recent))
         }
         return RecipeEval(recipe: r, checks: checks, tools: tools, reasons: reasons, score: score, expiringNames: expiringNames)
     }
@@ -198,11 +215,63 @@ extension AppStore {
     }
 
     /// 全部菜谱按库存打分排好（不分类别）：加入菜单、加一道菜这类选菜列表用
-    var recommendations: [RecipeEval] {
-        recipes.map(evaluate).sorted { a, b in
+    var recommendations: [RecipeEval] { recipeEvaluations().sorted }
+
+    private var currentRecommendationDay: RecommendationDay {
+        RecommendationDay(now: recommendationNow(), calendar: recommendationCalendar())
+    }
+
+    func refreshRecommendationDay() {
+        precondition(Thread.isMainThread)
+        if let previous = recommendationCache.day, previous != currentRecommendationDay {
+            invalidateRecommendations(.day)
+        }
+    }
+
+    private func recommendationInventory(for day: RecommendationDay) -> [String: [ScoringItem]] {
+        precondition(Thread.isMainThread)
+        _ = recommendationRevision
+        recommendationCache.advance(to: day)
+        if let inventory = recommendationCache.inventory { return inventory }
+        var inventory: [String: [ScoringItem]] = [:]
+        for item in foodItems {
+            let canonical = Matcher.canonical(item.name, spec: item.spec)
+            let entry = ScoringItem(item: item, canonical: canonical, unit: Matcher.unitKey(item.unit),
+                                    daysLeft: effectiveExpiry(item, calendar: day.calendar).map(day.daysUntil))
+            inventory[canonical.base, default: []].append(entry)
+            // Build every bucket in inventory order to preserve stable match ties.
+            for target in Matcher.substitutionTargets(for: canonical.base) where target != canonical.base {
+                inventory[target, default: []].append(entry)
+            }
+        }
+        recommendationCache.inventory = inventory
+        return inventory
+    }
+
+    private func recipeEvaluations() -> RecommendationCache.Evaluations {
+        let day = currentRecommendationDay
+        let inventory = recommendationInventory(for: day)
+        if let current = recommendationCache.evaluations { return current }
+        let previous = recommendationCache.previousByID
+        var byID: [UUID: RecipeEval] = [:]
+        var sorted = recipes.map { recipe in
+            let result: RecipeEval
+            if let cached = previous[recipe.id], cached.recipe == recipe {
+                result = cached
+            } else {
+                result = score(recipe, inventory: inventory, day: day)
+            }
+            if byID[recipe.id] == nil { byID[recipe.id] = result }
+            return result
+        }
+        // Swift's stable sort preserves source order for ties, including after an insertion.
+        sorted.sort { a, b in
             if a.tier != b.tier { return a.tier < b.tier }
             return a.score > b.score
         }
+        let current = RecommendationCache.Evaluations(sorted: sorted, byID: byID)
+        recommendationCache.store(current)
+        return current
     }
 
     func recipe(_ id: UUID) -> Recipe? { recipes.first { $0.id == id } }

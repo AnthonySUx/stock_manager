@@ -22,10 +22,10 @@ extension AppStore {
 
     // MARK: Expiry
 
-    func effectiveExpiry(_ item: InventoryItem) -> Date? {
+    func effectiveExpiry(_ item: InventoryItem, calendar: Calendar = .current) -> Date? {
         var dates: [Date] = []
         if let e = item.expiry { dates.append(e) }
-        if let o = item.openedAt, let d = item.daysAfterOpen, let after = Calendar.current.date(byAdding: .day, value: d, to: o) { dates.append(after) }
+        if let o = item.openedAt, let d = item.daysAfterOpen, let after = calendar.date(byAdding: .day, value: d, to: o) { dates.append(after) }
         return dates.min()
     }
 

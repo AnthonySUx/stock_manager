@@ -134,7 +134,9 @@ final class AppStore {
 
     // MARK: Server（连家里的服务器时）
     /// 非 nil = 数据来自家庭服务器；nil = 演示数据
-    var server: APIClient?
+    var server: APIClient? {
+        didSet { invalidateRecommendations(.scores) }
+    }
     /// 服务器开了哪些 AI（/api/capabilities）：文字识别、看图、语音转文字
     var serverAI: API.Capabilities.AI?
     /// 扣库存确认页上写的做饭笔记，随下一次做饭记录发出去（发完清空）
@@ -161,41 +163,72 @@ final class AppStore {
     }
 
     // MARK: Shared family data
-    var categories: [CategoryGroup] = []
-    var items: [InventoryItem] = []
-    var recipes: [Recipe] = []
-    var cookware: [Cookware] = []
+    var categories: [CategoryGroup] = [] {
+        didSet { invalidateRecommendations(.inventory) }
+    }
+    var items: [InventoryItem] = [] {
+        didSet { invalidateRecommendations(.inventory) }
+    }
+    var recipes: [Recipe] = [] {
+        didSet { invalidateRecommendations(.recipes) }
+    }
+    var cookware: [Cookware] = [] {
+        didSet { invalidateRecommendations(.scores) }
+    }
     var shopping: [ShoppingItem] = []
     /// 购物分类（预置几个常用的，可改可删）
     var shoppingCategories: [ShoppingCategory] = ShoppingCategory.presets()
     var menu: [MenuEntry] = []
     var activities: [Activity] = []
-    var cookHistory: [UUID: Date] = [:]
+    var cookHistory: [UUID: Date] = [:] {
+        didSet { invalidateRecommendations(.scores) }
+    }
     var dismissedSuggestions: Set<UUID> = []
     /// 家里管理的存放位置（可增删改，改名联动所有物品）
     var managedLocations: [String] = AppStore.defaultLocations
     static let defaultLocations = [L("冰箱冷藏"), L("冰箱冷冻"), L("厨房吊柜"), L("调料架"), L("储物间"), L("卫生间"), L("药箱"), L("玄关柜")]
 
+    // Derived state follows the store's UI thread. Only the revision is observed.
+    @ObservationIgnored var recommendationCache = RecommendationCache()
+    private(set) var recommendationRevision = 0
+    @ObservationIgnored var recommendationNow: () -> Date = { .now }
+    @ObservationIgnored var recommendationCalendar: () -> Calendar = { .current }
+
+    func invalidateRecommendations(_ input: RecommendationCache.Input) {
+        precondition(Thread.isMainThread)
+        recommendationCache.invalidate(input)
+        recommendationRevision &+= 1
+    }
+
     // MARK: Settings
-    var expiringDays = 2
+    var expiringDays = 2 {
+        didSet { invalidateRecommendations(.scores) }
+    }
     var defaultThresholdDays = 3
     var nextShoppingDate: Date = .day(1)
     var shoppingIntervalDays = 7
-    var timezoneCity = "上海"
+    var timezoneCity = "上海" {
+        didSet { invalidateRecommendations(.scores) }
+    }
     var palette: Palette = .terracotta {
         didSet { ThemeRuntime.palette = palette }
     }
     var appearance: AppearanceMode = .system
     /// 显示语言（#74），存在这台设备上；换了以后整棵界面重建一次
     var language: AppLanguage = AppLanguage.current {
-        didSet { AppLanguage.apply(language) }
+        didSet {
+            AppLanguage.apply(language)
+            invalidateRecommendations(.scores)
+        }
     }
     var aiEnabled = true
     var aiConsent = true
     var simulateOffline = false {
         didSet { if simulateOffline { loadedKeys.removeAll() } }
     }
-    var tastePrefs: [String] = ["家常", "下饭"]
+    var tastePrefs: [String] = ["家常", "下饭"] {
+        didSet { invalidateRecommendations(.scores) }
+    }
 
     // MARK: Form memory
     var lastSubcategoryID: UUID?
@@ -228,7 +261,9 @@ final class AppStore {
     /// 做饭计时（`Store/CookTimers.swift`），跨几道菜、App 进后台也不停
     var cookTimers: [CookTimer] = []
     /// 连服务器时：家里是否已经设置过厨具（settings.kitchen_equipment_configured）。设置过、一件都没选也算
-    var serverEquipmentConfigured = false
+    var serverEquipmentConfigured = false {
+        didSet { invalidateRecommendations(.scores) }
+    }
     /// 服务器没开照片存储（503 media_unavailable）：购物备注照片的入口都藏起来
     var notePhotoStorageOff = false
     @ObservationIgnored var timerNotifier: CookTimerNotifier = AppStore.systemTimerNotifier
