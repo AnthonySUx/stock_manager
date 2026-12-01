@@ -154,7 +154,12 @@ private struct EmptyMealPage: View {
                         .accessibilityLabel(L("给\(meal.title)加一道菜"))
                 }
                 .padding(.horizontal, Space.m).padding(.vertical, Space.s)
-                if !picks.isEmpty {
+                if store.recipeDetailsLoading {
+                    RecipePlaceholderRows()
+                    RowDivider(inset: Space.m)
+                    RecipesLoadingNote()
+                        .padding(.horizontal, Space.m).padding(.vertical, Space.s)
+                } else if !picks.isEmpty {
                     ForEach(picks) { e in
                         RowDivider(inset: Space.m)
                         HStack(spacing: Space.s) {

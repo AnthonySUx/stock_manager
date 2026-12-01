@@ -140,6 +140,8 @@ final class AppStore {
     var lastSync: Date?
     /// 已经拉过详情（食材、步骤）的菜谱；列表接口只给摘要
     var recipeDetailsLoaded: Set<UUID> = []
+    /// 后台正在补菜谱详情：补完之前推荐不可信（没食材的菜会被当成「库存齐全」），首页先显示占位
+    var recipeDetailsLoading = false
     /// 这台设备新建、已经存到服务器上的记录：本机 id → 后端 id
     var createdIDs: [UUID: Int] = [:]
     /// 写回服务器的请求排成一条队，按顺序发

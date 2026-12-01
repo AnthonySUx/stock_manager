@@ -173,27 +173,32 @@ extension AppStore {
         lastSync = .now
     }
 
-    /// 列表接口只有摘要（没有食材和步骤）。在后台把详情补齐，「今天能做什么」和缺料判断才准
+    /// 列表接口只有摘要（没有食材和步骤）。在后台把详情补齐，「今天能做什么」和缺料判断才准。
+    /// 全部拉完后一次性写回 recipes：逐道写回会让首页推荐重算几百次（卡顿），推荐的菜也会一直换
     @MainActor
     func loadRecipeDetailsInBackground() {
-        guard let client = server else { return }
-        let pending = recipes.map(\.id).filter { !recipeDetailsLoaded.contains($0) }
+        guard let client = server, !recipeDetailsLoading else { return }
+        let pending = recipes.compactMap { r -> (UUID, Int)? in
+            guard !recipeDetailsLoaded.contains(r.id), let backendID = RemoteID.backendID(r.id, as: .recipe) else { return nil }
+            return (r.id, backendID)
+        }
         guard !pending.isEmpty else { return }
+        recipeDetailsLoading = true
         Task { @MainActor in
-            // 每批 6 个并发，局域网里几百道菜几秒就完
-            for batch in stride(from: 0, to: pending.count, by: 6).map({ Array(pending[$0..<min($0 + 6, pending.count)]) }) {
-                guard server != nil else { return }
-                let fetched: [API.Recipe] = await withTaskGroup(of: API.Recipe?.self) { group in
-                    for id in batch {
-                        guard let backendID = RemoteID.backendID(id, as: .recipe) else { continue }
-                        group.addTask { try? await client.recipe(backendID) }
-                    }
-                    var out: [API.Recipe] = []
-                    for await r in group { if let r { out.append(r) } }
-                    return out
+            defer { recipeDetailsLoading = false }
+            // 同时最多 12 个请求，一个完成就补下一个（不按批等最慢的那个）
+            let fetched: [API.Recipe] = await withTaskGroup(of: API.Recipe?.self) { group in
+                var queue = pending.map(\.1)[...]
+                for _ in 0..<12 { if let id = queue.popFirst() { group.addTask { try? await client.recipe(id) } } }
+                var out: [API.Recipe] = []
+                for await r in group {
+                    if let r { out.append(r) }
+                    if let id = queue.popFirst() { group.addTask { try? await client.recipe(id) } }
                 }
-                applyRecipeDetails(fetched)
+                return out
             }
+            guard server != nil else { return }
+            applyRecipeDetails(fetched)
         }
     }
 
@@ -206,12 +211,16 @@ extension AppStore {
 
     @MainActor
     private func applyRecipeDetails(_ fetched: [API.Recipe]) {
+        guard !fetched.isEmpty else { return }
         let mapper = RemoteMapper(members: members, actingMemberID: meID)
-        for r in fetched {
-            let mapped = mapper.recipe(r)
-            if let i = recipes.firstIndex(where: { $0.id == mapped.id }) { recipes[i] = mapped }
-            recipeDetailsLoaded.insert(mapped.id)
-        }
+        let mapped = Dictionary(fetched.map { r in let m = mapper.recipe(r); return (m.id, m) }, uniquingKeysWith: { a, _ in a })
+        // 在副本上改完再整体赋值：只触发一次界面刷新
+        var next = recipes
+        for i in next.indices { if let m = mapped[next[i].id] { next[i] = m } }
+        var loaded = recipeDetailsLoaded
+        loaded.formUnion(mapped.keys)
+        recipes = next
+        recipeDetailsLoaded = loaded
     }
 
     // MARK: 只读阶段就接上的两个写操作（各一个请求，失败就恢复原样）

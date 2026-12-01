@@ -35,6 +35,7 @@ struct HomeView: View {
             .refreshable { if store.isServerMode { await store.refreshFromServer() } }
             .animation(Motion.snappy, value: store.menu)
             .animation(Motion.snappy, value: store.suggestions.map(\.id))
+            .animation(Motion.smooth, value: store.recipeDetailsLoading)
             .onAppear {
                 // 截图 / 演示用：-homeAnchor recs 直接停在某个区块
                 if let a = store.demoHomeAnchor {
@@ -215,10 +216,19 @@ private struct TodayHero: View {
         // 按现在几点推早餐或正餐，酱料不出现（#214）
         let recs = store.recommendations(for: .current())
         VStack(alignment: .leading, spacing: Space.m) {
-            SectionHeader(title: L("今天能做什么"), count: recs.isEmpty ? nil : recs.count, actionTitle: L("全部")) {
+            SectionHeader(title: L("今天能做什么"), count: recs.isEmpty || store.recipeDetailsLoading ? nil : recs.count, actionTitle: L("全部")) {
                 store.homePath.append(.recommendations)
             }
-            if recs.isEmpty {
+            if store.recipeDetailsLoading {
+                // 菜谱详情还在后台补：先占位，补完一次换成真推荐（不边补边换）
+                VStack(alignment: .leading, spacing: Space.s) {
+                    RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                        .fill(Tone.wash)
+                        .frame(height: 220)
+                        .accessibilityHidden(true)
+                    RecipesLoadingNote()
+                }
+            } else if recs.isEmpty {
                 Card { EmptyStateView(art: .book, title: L("还没有菜谱"), actionTitle: L("新建菜谱")) { store.sheet = .recipeEditor(.new) } }
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {

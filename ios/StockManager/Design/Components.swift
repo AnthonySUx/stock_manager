@@ -376,6 +376,40 @@ struct LoadingSkeleton: View {
     }
 }
 
+/// 推荐还没算好时的占位：静止的浅色块 + 一句说明，不闪不换（菜谱详情在后台补齐，补完一次换成真推荐）
+struct RecipePlaceholderRows: View {
+    var count = 3
+    var thumb: CGFloat = 48
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<count, id: \.self) { i in
+                RowDivider(inset: Space.m)
+                HStack(spacing: Space.s) {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Tone.wash).frame(width: thumb, height: thumb * 0.75)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Capsule().fill(Tone.wash).frame(width: [96, 120, 80][i % 3], height: 11)
+                        Capsule().fill(Tone.wash.opacity(0.7)).frame(width: 56, height: 9)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+struct RecipesLoadingNote: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            ProgressView().controlSize(.mini)
+            Text("正在按库存挑菜…")
+        }
+        .font(.caption).foregroundStyle(Tone.inkSoft)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - Layout helpers
 
 /// 普通字号横排，辅助功能大字号自动改竖排，避免溢出。

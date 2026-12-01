@@ -193,13 +193,18 @@ extension AppStore {
     }
 
     /// 某一餐还没菜时给的几道（#215）：适合这一餐的、还不在今日菜单里的，按推荐排序取前几个
+    /// 服务器模式下列表接口只有摘要（没有食材）。没食材的菜不能参与推荐，否则会被算成「库存齐全」排到最前
+    func hasDetails(_ r: Recipe) -> Bool {
+        !isServerMode || recipeDetailsLoaded.contains(r.id) || RemoteID.backendID(r.id, as: .recipe) == nil
+    }
+
     func mealPicks(for meal: MealSlot, limit: Int = 3) -> [RecipeEval] {
         Array(recommendations(for: .for(meal)).filter { !isOnMenu($0.recipe.id) }.prefix(limit))
     }
 
     /// 全部菜谱按库存打分排好（不分类别）：加入菜单、加一道菜这类选菜列表用
     var recommendations: [RecipeEval] {
-        recipes.map(evaluate).sorted { a, b in
+        recipes.filter(hasDetails).map(evaluate).sorted { a, b in
             if a.tier != b.tier { return a.tier < b.tier }
             return a.score > b.score
         }
