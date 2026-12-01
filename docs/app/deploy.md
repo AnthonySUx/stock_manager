@@ -62,33 +62,16 @@ are applied when the database volume is first initialized.
    docker compose -f docker-compose.prod.yml up -d --wait mysql
    ```
 
-2. Import the MySQL dump into the application database. For an empty
-   installation, continue with the migration.
-
-   ```sh
-   docker compose -f docker-compose.prod.yml exec -T mysql sh -c \
-     'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql --user=root "$MYSQL_DATABASE"' \
-     < /path/to/backup.sql
-   ```
-
-3. Extract the photo backup if present. The archive paths should be relative
-   to the media directory, for example starting with `photos/`. The command
-   writes into the named volume as the API user.
-
-   ```sh
-   docker compose -f docker-compose.prod.yml run --rm --no-deps -T api sh -c \
-     'tar --no-same-owner --no-same-permissions -xzf - -C "$MEDIA_DIR"' \
-     < /path/to/media.tar.gz
-   ```
-
-4. Run the migration as a one-off container. The API checks the schema revision
-   at startup. MySQL DDL cannot be rolled back as a transaction.
+2. If you have a backup to import, follow [Restore](#restore).
+   For an empty installation, run the migration as a one-off container. The API
+   checks the schema revision at startup. MySQL DDL cannot be rolled back as a
+   transaction.
 
    ```sh
    docker compose -f docker-compose.prod.yml run --rm api alembic upgrade head
    ```
 
-5. Start the API and Caddy. Once Caddy has obtained the public certificate,
+3. Start the API and Caddy. Once Caddy has obtained the public certificate,
    check that the health endpoint returns HTTP 200.
 
    ```sh
@@ -108,22 +91,110 @@ are applied when the database volume is first initialized.
    docker compose -f docker-compose.prod.yml build api
    ```
 
-2. Stop the API to pause writes during the upgrade.
+2. Run the [backup](#backups) while MySQL and the API are running. After the
+   backup succeeds, stop the API to pause writes during the upgrade.
 
    ```sh
    docker compose -f docker-compose.prod.yml stop api
    ```
 
-3. Back up the database and media before running migrations.
-4. Run the migration. Continue after it succeeds.
+3. Run the migration. Continue after it succeeds.
 
    ```sh
    docker compose -f docker-compose.prod.yml run --rm api alembic upgrade head
    ```
 
-5. Start the API from the new image and verify it through Caddy.
+4. Start the API from the new image and verify it through Caddy.
 
    ```sh
    docker compose -f docker-compose.prod.yml up -d --wait --no-deps api
    curl --fail --show-error https://stock.example.com/api/health
+   ```
+
+## Backups
+
+Run the script from the production checkout as a user with Docker access.
+MySQL and the API must be running. The server also needs Python 3 and gzip.
+
+```sh
+./scripts/backup_prod.sh
+./scripts/backup_prod.sh --dest "$HOME/backups" --keep 14
+```
+
+`--dest` overrides `BACKUP_DIR`, which defaults to `$HOME/backups`. Each
+completed backup is published in a directory named with the server's local
+time, such as `20261202-040000`. It contains `database.sql.gz`,
+`media.tar.gz`, and `manifest.json` with the size in bytes and SHA-256 of
+each archive. After a successful backup, the script keeps the latest 14
+timestamped directories by default. Use a directory dedicated to this stack's
+backups. The SQL dump uses a transaction snapshot. Photos are archived
+separately, so run during a period without writes if the database and photos
+need to match at a single point in time.
+
+In the Docker user's crontab, replace `/srv/stock_manager` with the checkout
+path. This runs daily at 04:00 in the server's local time and appends output
+to a log.
+
+```cron
+0 4 * * * cd /srv/stock_manager && ./scripts/backup_prod.sh >> "$HOME/stock-manager-backup.log" 2>&1
+```
+
+The default backup directory and Docker's database volume are on the same
+server disk in this deployment. Keep a copy on another machine so the backups
+survive a disk failure. Run the pull from that other machine and replace the
+user, host, and destination with your own.
+
+```sh
+mkdir -p "$HOME/stock-manager-backups"
+rsync -a --exclude='/.backup.*' backup-user@stock.example.com:backups/ "$HOME/stock-manager-backups/"
+```
+
+## Restore
+
+Run these steps from the production checkout with the intended MySQL and media
+volumes attached. Use an empty `stock_manager` database and an empty
+`media_data` volume for a full recovery. Importing into populated volumes can
+leave tables or photos from outside the backup.
+
+1. Stop the API and make sure MySQL is healthy. Set `backup` to the directory
+   you want to restore and check the archive sizes and SHA-256 digests against
+   `manifest.json`.
+
+   ```bash
+   docker compose -f docker-compose.prod.yml stop api
+   docker compose -f docker-compose.prod.yml up -d --wait mysql
+   backup="$HOME/backups/20261202-040000"
+   wc -c "$backup/database.sql.gz" "$backup/media.tar.gz"
+   sha256sum "$backup/database.sql.gz" "$backup/media.tar.gz"
+   cat "$backup/manifest.json"
+   ```
+
+2. Import the SQL. Run this in Bash so the pipeline reports errors from both
+   decompression and MySQL.
+
+   ```bash
+   set -o pipefail
+   gzip -dc "$backup/database.sql.gz" |
+     docker compose -f docker-compose.prod.yml exec -T mysql sh -c \
+       'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql --user=root "$MYSQL_DATABASE"'
+   ```
+
+3. Restore the photos into the `media_data` volume as the API user. The
+   archive starts with `media/`, so extract it into `/var/lib/stock-manager`.
+
+   ```sh
+   docker compose -f docker-compose.prod.yml run --rm --no-deps -T api \
+     tar --no-same-owner --no-same-permissions --no-overwrite-dir \
+     -xzf - -C /var/lib/stock-manager < "$backup/media.tar.gz"
+   ```
+
+   For an older archive rooted at `photos/`, extract into
+   `/var/lib/stock-manager/media` instead. For an uncompressed SQL dump, pass
+   it to the same MySQL command with input redirection.
+
+4. Apply migrations and start the API after the migration succeeds.
+
+   ```sh
+   docker compose -f docker-compose.prod.yml run --rm --no-deps -T api alembic upgrade head &&
+     docker compose -f docker-compose.prod.yml up -d --wait --no-deps api
    ```
