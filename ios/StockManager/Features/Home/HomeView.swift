@@ -16,15 +16,10 @@ struct HomeView: View {
                         PantryPulse().reveal(1)
                         if !store.cookwareConfigured && !cookwareReminderDismissed { CookwareReminderCard { cookwareReminderDismissed = true }.reveal(2) }
                     }
-                    // 默认：已经定下来的菜单排在推荐前面。
-                    // 例外：正在看的这一餐（默认 = 当前时间对应的那一餐）还一道菜都没有时，先给「今天能做什么」，看完往菜单里加
-                    if store.activeMenu.contains(where: { $0.meal == store.viewingMeal }) {
-                        TodayMenuSection().reveal(2).id("menu")
-                        TodayHero().reveal(3).id("recs")
-                    } else {
-                        TodayHero().reveal(2).id("recs")
-                        TodayMenuSection().reveal(3).id("menu")
-                    }
+                    // 顺序固定（#215）：今日菜单在上、今天能做什么在下，不随正在看的餐次或菜单内容换位置。
+                    // 这一餐还没菜时，推荐放在菜单卡里面（MealPage），不挪整块
+                    TodayMenuSection().reveal(2).id("menu")
+                    TodayHero().reveal(3).id("recs")
                     NeedsHandlingSection().reveal(4).id("handle")
                     UrgentSection().reveal(4).id("urgent")
                     RestockPreview().reveal(5).id("restock")
@@ -39,7 +34,6 @@ struct HomeView: View {
             // 连服务器时下拉刷新
             .refreshable { if store.isServerMode { await store.refreshFromServer() } }
             .animation(Motion.snappy, value: store.menu)
-            .animation(Motion.smooth, value: store.activeMenu.contains(where: { $0.meal == store.viewingMeal }))
             .animation(Motion.snappy, value: store.suggestions.map(\.id))
             .onAppear {
                 // 截图 / 演示用：-homeAnchor recs 直接停在某个区块

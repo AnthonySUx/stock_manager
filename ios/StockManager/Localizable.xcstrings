@@ -2452,6 +2452,16 @@
         }
       }
     },
+    "从菜谱库挑": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From library"
+          }
+        }
+      }
+    },
     "令牌没存进钥匙串，请再试一次": {
       "localizations": {
         "en": {
@@ -3892,6 +3902,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "加入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
           }
         }
       }
@@ -7534,6 +7554,16 @@
         }
       }
     },
+    "把%@加入%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %@ to %@"
+          }
+        }
+      }
+    },
     "把%@加入购物清单": {
       "localizations": {
         "en": {
@@ -11104,6 +11134,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Library"
+          }
+        }
+      }
+    },
+    "看全部推荐": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See all suggestions"
           }
         }
       }
