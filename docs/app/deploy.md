@@ -111,6 +111,23 @@ are applied when the database volume is first initialized.
    curl --fail --show-error https://stock.example.com/api/health
    ```
 
+5. If the release changed the `Caddyfile`, restart Caddy. The file is
+   bind-mounted on its own, so a running container keeps reading the old copy
+   once the checkout replaces the file, and `caddy reload` reloads that old
+   copy too. A restart mounts the new file. Check that the container sees the
+   change.
+
+   ```sh
+   docker compose -f docker-compose.prod.yml restart caddy
+   docker compose -f docker-compose.prod.yml exec caddy cat /etc/caddy/Caddyfile
+   ```
+
+   If the release changed other services in `docker-compose.prod.yml`, such
+   as the MySQL image, apply them with
+   `docker compose -f docker-compose.prod.yml up -d --wait`. Changing the
+   MySQL image recreates its container and briefly stops the database; the
+   data stays in the `mysql_data` volume.
+
 ## Backups
 
 Run the script from the production checkout as a user with Docker access.
