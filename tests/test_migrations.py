@@ -122,6 +122,13 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
             return not isinstance(inspected_type, sa.String) or inspected_type.length != 30
         return None
 
+    def compare_default(context, inspected, metadata, inspected_default, metadata_default, rendered):
+        if revision is not None and revision < "0028" and context.dialect.name == "mysql" and (
+            metadata.table.name, metadata.name
+        ) == ("recipes", "updated_at"):
+            rendered = "CURRENT_TIMESTAMP"
+        return _compare_server_default(context, inspected, metadata, inspected_default, metadata_default, rendered)
+
     def include_object(obj, name, type_, reflected, compare_to):
         if revision is not None and revision < "0027" and not reflected and (
             (type_ == "column" and name in {"deleted_at", "deleted_by_member_id"})
@@ -143,7 +150,7 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
     with engine.connect() as connection:
         context = MigrationContext.configure(connection, opts={
             "compare_type": compare_type,
-            "compare_server_default": _compare_server_default,
+            "compare_server_default": compare_default,
             "include_object": include_object,
         })
         return compare_metadata(context, metadata)
@@ -1248,3 +1255,11 @@ def test_0027_mysql_offline_uses_one_alter_per_table():
     assert len(alters) == 5
     assert all("ADD COLUMN deleted_at" in line and "ON DELETE SET NULL" in line for line in alters)
     assert "meal_wishes" not in sql.getvalue()
+
+
+def test_0028_mysql_offline_adds_fractional_recipe_timestamp():
+    sql = StringIO()
+    config = _alembic("mysql+pymysql://unused/unused")
+    config.output_buffer = sql
+    command.upgrade(config, "0027:0028", sql=True)
+    assert "ALTER TABLE recipes CHANGE updated_at updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)" in sql.getvalue()

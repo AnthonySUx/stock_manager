@@ -39,6 +39,7 @@ from stock_manager.api.recipe_schemas import (
     CookPreviewResponse,
     CookRecipeRequest,
     CookRecipeResponse,
+    IngredientSchema,
     ExploreIdea,
     ExploreRequest,
     ExploreResponse,
@@ -97,6 +98,13 @@ HOWTOCOOK_SOURCE = SourceResponse(
 )
 
 
+def _recipe_ingredients(recipe) -> list[IngredientSchema]:
+    return [
+        IngredientSchema.model_validate(ingredient)
+        for ingredient in sorted(recipe.ingredients, key=lambda row: (row.sort_order, row.id))
+    ]
+
+
 def _recipe_to_summary(
     recipe, favorite_ids: set[int], cooked_ids: set[int], cover: RecipeCover,
     equipment: list[list[str]], owned: set[str] | None,
@@ -109,7 +117,8 @@ def _recipe_to_summary(
         base_recipe_id=recipe.base_recipe_id, is_favorite=recipe.id in favorite_ids,
         has_been_cooked=recipe.id in cooked_ids,
         equipment=equipment, missing_equipment=missing_equipment(equipment, owned),
-        created_at=recipe.created_at, cover=cover.cover, cover_mode=cover.cover_mode,
+        ingredients=_recipe_ingredients(recipe),
+        created_at=recipe.created_at, updated_at=recipe.updated_at, cover=cover.cover, cover_mode=cover.cover_mode,
     )
 
 
@@ -128,18 +137,7 @@ def _recipe_to_response(recipe, db: Session) -> RecipeResponse:
         raw_markdown=recipe.raw_markdown, is_user_created=recipe.is_user_created,
         base_recipe_id=recipe.base_recipe_id, is_favorite=is_favorite(db, recipe.id),
         has_been_cooked=has_been_cooked(db, recipe.id),
-        ingredients=[
-            {
-                "ingredient_name": ing.ingredient_name,
-                "normalized_name": ing.normalized_name,
-                "quantity": ing.quantity,
-                "unit": ing.unit,
-                "is_optional": ing.is_optional,
-                "is_seasoning": ing.is_seasoning,
-                "sort_order": ing.sort_order,
-            }
-            for ing in recipe.ingredients
-        ] if recipe.ingredients else [],
+        ingredients=_recipe_ingredients(recipe),
         steps=[
             {
                 "step_number": step.step_number,

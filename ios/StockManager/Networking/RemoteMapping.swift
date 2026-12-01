@@ -220,11 +220,7 @@ struct RemoteMapper {
             minutes: r.cookTimeMinutes ?? 0,
             servings: Self.leadingInt(r.servings) ?? 2,
             difficulty: Self.difficulty(r.difficulty),
-            ingredients: r.ingredients.sorted { $0.sortOrder < $1.sortOrder }.enumerated().map { idx, g in
-                RecipeIngredient(id: RemoteID.uuid(.ingredient, r.id, sub: idx), name: g.ingredientName,
-                                 amount: g.quantity.flatMap(Self.number), unit: g.unit ?? (g.quantity.flatMap(Self.number) == nil ? (g.quantity ?? "适量") : ""),
-                                 optional: g.isOptional || g.isSeasoning)
-            },
+            ingredients: Self.recipeIngredients(r.ingredients, recipeID: r.id),
             // 外层「都需要」→ 关键厨具；内层多选一时取第一个名字并注明
             tools: r.equipment.enumerated().map { idx, group in
                 RecipeTool(id: RemoteID.uuid(.tool, r.id, sub: idx),
@@ -270,14 +266,24 @@ struct RemoteMapper {
         return r
     }
 
-    /// 列表页只有摘要：先用摘要占位，打开详情时再拉全量
+    /// 列表食材用于库存评分，步骤在打开详情时加载
     func recipe(summary r: API.RecipeSummary) -> Recipe {
         Recipe(id: RemoteID.uuid(.recipe, r.id), name: Self.displayTitle(r.title), emoji: "", category: RecipeCategoryCode.title(r.category),
                source: r.sourceType == "howtocook" ? .howToCook : .user, minutes: r.cookTimeMinutes ?? 0, servings: 2,
-               difficulty: Self.difficulty(r.difficulty), ingredients: [],
+               difficulty: Self.difficulty(r.difficulty), ingredients: Self.recipeIngredients(r.ingredients ?? [], recipeID: r.id),
                tools: r.equipment.enumerated().map { RecipeTool(id: RemoteID.uuid(.tool, r.id, sub: $0.offset), name: $0.element.map(EquipmentCatalog.name).joined(separator: "或")) },
                steps: [], favorite: r.isFavorite, createdAt: APIDate.timestamp(r.createdAt) ?? .now, fromAIDraft: r.sourceType == "ai_saved",
                serverCover: Self.cover(r.coverMode, r.cover)?.imageUrl, serverCoverThumb: Self.cover(r.coverMode, r.cover)?.thumbUrl)
+    }
+
+    private static func recipeIngredients(_ ingredients: [API.Ingredient], recipeID: Int) -> [RecipeIngredient] {
+        ingredients.sorted { $0.sortOrder < $1.sortOrder }.enumerated().map { index, ingredient in
+            let amount = ingredient.quantity.flatMap(Self.number)
+            return RecipeIngredient(id: RemoteID.uuid(.ingredient, recipeID, sub: index),
+                                    name: ingredient.ingredientName, amount: amount,
+                                    unit: ingredient.unit ?? (amount == nil ? (ingredient.quantity ?? "适量") : ""),
+                                    optional: ingredient.isOptional || ingredient.isSeasoning)
+        }
     }
 
     /// 后端成员 → App 成员。PIN 本身从不下发，只知道有没有设；校验走服务器

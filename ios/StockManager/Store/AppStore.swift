@@ -138,8 +138,9 @@ final class AppStore {
     var syncing = false
     /// 上次从服务器拉完数据的时间
     var lastSync: Date?
-    /// 已经拉过详情（食材、步骤）的菜谱；列表接口只给摘要
+    /// 已经拉过步骤等详情的菜谱与其服务器版本
     var recipeDetailsLoaded: Set<UUID> = []
+    var recipeDetailVersions: [UUID: String] = [:]
     /// 这台设备新建、已经存到服务器上的记录：本机 id → 后端 id
     var createdIDs: [UUID: Int] = [:]
     /// 写回服务器的请求排成一条队，按顺序发

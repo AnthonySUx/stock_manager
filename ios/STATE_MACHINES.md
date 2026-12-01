@@ -12,7 +12,7 @@
   - 非 `nil`：家里的服务器（`Store+Server.swift`）。连接时拉成员、分类、库存、购物清单、菜谱摘要和设置，用 `RemoteMapper` 转成 App 模型放进同一个 `AppStore`，页面不用区分。
 - **服务器模式的加载：**
   - `connectServer` → `reloadFromServer`：六个请求并发；`syncing` 期间启动页显示「正在连接」。
-  - 菜谱列表只有摘要，`loadRecipeDetailsInBackground` 在后台每批 6 个补齐食材和步骤；打开详情时 `loadRecipeDetail` 立即补齐这一道。`recipeDetailsLoaded` 记录已补齐的。
+  - 菜谱列表带食材和 `updated_at`，连接和刷新时直接用于库存评分。打开菜谱或开始做饭时，`loadRecipeDetail` 才加载该菜谱的步骤；刷新时保留版本仍匹配的详情。
   - 刷新：首页下拉、设置里「立即刷新」、回到前台且距上次超过一分钟。已补齐的菜谱详情保留。
   - 已归档的成员不显示；当前成员被归档时回选人页。
   - 内置菜品图只在演示模式用（`DishPhotos.bundledPhotosEnabled`）。

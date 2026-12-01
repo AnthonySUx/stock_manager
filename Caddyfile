@@ -1,4 +1,11 @@
 {$CADDY_DOMAIN} {
+	# Compress API JSON while leaving server-sent events unencoded.
+	encode zstd gzip {
+		match {
+			header Content-Type application/json*
+		}
+	}
+
 	# Application limits apply to multipart uploads and recipe archives.
 	reverse_proxy api:8000 {
 		header_up X-Real-IP {remote_host}

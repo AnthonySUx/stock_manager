@@ -46,7 +46,6 @@ extension AppStore {
         } else {
             currentMemberID = nil
         }
-        loadRecipeDetailsInBackground()
     }
 
     /// 启动时：钥匙串里有令牌就自动连
@@ -71,6 +70,7 @@ extension AppStore {
         RemotePhotos.client = nil
         lastSync = nil
         recipeDetailsLoaded = []
+        recipeDetailVersions = [:]
         createdIDs = [:]
         syncChain?.cancel(); syncChain = nil
         members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
@@ -94,7 +94,6 @@ extension AppStore {
         guard let client = server, !syncing else { return }
         do {
             try await reloadFromServer(client)
-            loadRecipeDetailsInBackground()
         } catch is CancellationError {
         } catch {
             showToast(L("刷新失败：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
@@ -133,20 +132,24 @@ extension AppStore {
         items = apiItems.filter { $0.status != .consumed }.map(mapper.item)
         shopping = restock.map(mapper.shopping)
 
-        // 菜谱：先用摘要，已经拉过详情的保留详情
+        // 菜谱：摘要已包含食材，保留版本仍匹配的详情
         let previous = Dictionary(uniqueKeysWithValues: recipes.map { ($0.id, $0) })
         recipes = summaries.map { s in
             let id = RemoteID.uuid(.recipe, s.id)
-            if recipeDetailsLoaded.contains(id), var kept = previous[id] {
+            if recipeDetailsLoaded.contains(id), var kept = previous[id],
+               s.updatedAt == nil || s.updatedAt == recipeDetailVersions[id] {
                 kept.favorite = s.isFavorite
                 kept.serverCover = RemoteMapper.cover(s.coverMode, s.cover)?.imageUrl
                 kept.serverCoverThumb = RemoteMapper.cover(s.coverMode, s.cover)?.thumbUrl
                 return kept
             }
+            recipeDetailsLoaded.remove(id)
+            recipeDetailVersions[id] = nil
             return mapper.recipe(summary: s)
         }
         let knownRecipes = Set(recipes.map(\.id))
         recipeDetailsLoaded.formIntersection(knownRecipes)
+        recipeDetailVersions = recipeDetailVersions.filter { recipeDetailsLoaded.contains($0.key) }
 
         // 今日菜单等只存在本机，菜谱 id 却来自服务器。
         // 首次连接：之前看过演示家庭或用过本机家庭的菜单、动态、做饭记录都不属于这个家，清掉
@@ -173,45 +176,18 @@ extension AppStore {
         lastSync = .now
     }
 
-    /// 列表接口只有摘要（没有食材和步骤）。在后台把详情补齐，「今天能做什么」和缺料判断才准
-    @MainActor
-    func loadRecipeDetailsInBackground() {
-        guard let client = server else { return }
-        let pending = recipes.map(\.id).filter { !recipeDetailsLoaded.contains($0) }
-        guard !pending.isEmpty else { return }
-        Task { @MainActor in
-            // 每批 6 个并发，局域网里几百道菜几秒就完
-            for batch in stride(from: 0, to: pending.count, by: 6).map({ Array(pending[$0..<min($0 + 6, pending.count)]) }) {
-                guard server != nil else { return }
-                let fetched: [API.Recipe] = await withTaskGroup(of: API.Recipe?.self) { group in
-                    for id in batch {
-                        guard let backendID = RemoteID.backendID(id, as: .recipe) else { continue }
-                        group.addTask { try? await client.recipe(backendID) }
-                    }
-                    var out: [API.Recipe] = []
-                    for await r in group { if let r { out.append(r) } }
-                    return out
-                }
-                applyRecipeDetails(fetched)
-            }
-        }
-    }
-
-    /// 打开某道菜时立刻补齐它的详情（不等后台）
+    /// 打开菜谱或开始做饭时补齐步骤等详情
     @MainActor
     func loadRecipeDetail(_ id: UUID) async {
-        guard let client = server, !recipeDetailsLoaded.contains(id), let backendID = RemoteID.backendID(id, as: .recipe) else { return }
-        if let r = try? await client.recipe(backendID) { applyRecipeDetails([r]) }
-    }
-
-    @MainActor
-    private func applyRecipeDetails(_ fetched: [API.Recipe]) {
+        guard let client = server, !recipeDetailsLoaded.contains(id),
+              let backendID = RemoteID.backendID(id, as: .recipe),
+              let detail = try? await client.recipe(backendID),
+              server?.baseURL == client.baseURL, server?.token == client.token, server?.session === client.session,
+              let index = recipes.firstIndex(where: { $0.id == id }) else { return }
         let mapper = RemoteMapper(members: members, actingMemberID: meID)
-        for r in fetched {
-            let mapped = mapper.recipe(r)
-            if let i = recipes.firstIndex(where: { $0.id == mapped.id }) { recipes[i] = mapped }
-            recipeDetailsLoaded.insert(mapped.id)
-        }
+        recipes[index] = mapper.recipe(detail)
+        recipeDetailsLoaded.insert(id)
+        recipeDetailVersions[id] = detail.updatedAt
     }
 
     // MARK: 只读阶段就接上的两个写操作（各一个请求，失败就恢复原样）

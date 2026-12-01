@@ -46,7 +46,7 @@ struct RecipeDetailView: View {
             .ignoresSafeArea(edges: .top)
             .modifier(HideTopScrollEdge(hidden: !titleShown))
             .zoomDestination(r.id)
-            // 连服务器时：列表只有摘要，打开时补齐食材和步骤
+            // 连服务器时：打开详情再加载步骤
             .task { await store.loadRecipeDetail(r.id) }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)

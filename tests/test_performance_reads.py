@@ -304,8 +304,14 @@ def test_recipe_list_queries_do_not_grow_with_page_size(
     client, db_session, recipe_library, tmp_path, monkeypatch,
 ):
     assert client.patch("/api/settings", json={"kitchen_equipment": ["oven"]}).status_code == 200
+    recipes = [Recipe(title=f"Extra recipe {index}", source_type="howtocook") for index in range(100)]
+    db_session.add_all(recipes)
+    db_session.flush()
+    db_session.add_all(RecipeIngredient(recipe_id=recipe.id, ingredient_name="Tomato") for recipe in recipes)
+    db_session.commit()
+
     counts = []
-    for limit in (2, 20):
+    for limit in (2, 100):
         monkeypatch.delenv("MEDIA_DIR", raising=False)
         media.reload_config()
         with count_sql() as baseline:
@@ -315,11 +321,12 @@ def test_recipe_list_queries_do_not_grow_with_page_size(
         with count_sql() as statements:
             response = client.get(f"/api/recipes?limit={limit}")
         assert len(response.json()) == limit
+        assert len(_selects_from(statements, "recipe_ingredients")) == 1
         assert len(_selects_from(statements, "recipe_photos")) == 1
         assert len(_selects_from(statements, "recipe_equipment")) == 1
         assert sum("join household_equipment" in sql for sql in statements) == 1
-        # Before equipment: one page query and two flag queries without media.
-        assert len(baseline) <= 3 + 2
+        # Page, ingredients, two flags, recipe equipment, and household equipment.
+        assert len(baseline) == 6
         assert len(statements) == len(baseline) + 1
         counts.append(len(statements))
     assert counts[0] == counts[1]
@@ -331,6 +338,9 @@ def test_recipe_list_flags_match_detail(client, db_session, recipe_library):
         assert listed
         for summary in listed:
             detail = client.get(f"/api/recipes/{summary['id']}").json()
+            assert summary["ingredients"] == detail["ingredients"]
+            assert summary["updated_at"] == detail["updated_at"]
+            assert "steps" not in summary
             assert (summary["is_favorite"], summary["has_been_cooked"]) == (
                 detail["is_favorite"], detail["has_been_cooked"]
             )
@@ -426,3 +436,38 @@ def test_recommendations_query_budget_and_result_parity_for_1000_recipes(client,
     assert [recipe["recipe_id"] for recipe in expected] == candidate_ids
     assert loaded_ids == candidate_ids
     assert len(statements) <= 11
+
+
+@pytest.mark.parametrize("field", ["ingredients", "steps"])
+def test_recipe_summary_timestamp_tracks_child_only_edits(client, field):
+    created = client.post("/api/recipes", json={
+        "title": "Versioned recipe", "category": "soup",
+        "ingredients": [
+            {"ingredient_name": "盐", "is_seasoning": True, "sort_order": 2},
+            {"ingredient_name": "西红柿", "quantity": "1", "unit": "个", "is_optional": True, "sort_order": 1},
+        ],
+        "steps": [{"step_number": 1, "instruction": "煮"}],
+    })
+    assert created.status_code == 201
+    recipe = created.json()
+    summary, = client.get("/api/recipes").json()
+    assert summary["ingredients"] == recipe["ingredients"] == [
+        {"ingredient_name": "西红柿", "normalized_name": "番茄", "quantity": "1", "unit": "个",
+         "is_optional": True, "is_seasoning": False, "sort_order": 1},
+        {"ingredient_name": "盐", "normalized_name": "盐", "quantity": None, "unit": None,
+         "is_optional": False, "is_seasoning": True, "sort_order": 2},
+    ]
+    assert summary["updated_at"] == recipe["updated_at"]
+    assert "steps" not in summary
+
+    value = (
+        [{"ingredient_name": "土豆"}] if field == "ingredients"
+        else [{"step_number": 1, "instruction": "炒"}]
+    )
+    path = f"/api/recipes/{recipe['id']}"
+    edited = client.patch(path, json={field: value})
+    assert edited.status_code == 200
+    detail = client.get(path).json()
+    summary, = client.get("/api/recipes").json()
+    assert summary["ingredients"] == detail["ingredients"]
+    assert summary["updated_at"] == detail["updated_at"] > recipe["updated_at"]
