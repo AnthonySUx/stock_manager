@@ -218,7 +218,8 @@ private struct TodayHero: View {
     @Environment(AppStore.self) private var store
 
     var body: some View {
-        let recs = store.recommendations
+        // 按现在几点推早餐或正餐，酱料不出现（#214）
+        let recs = store.recommendations(for: .current())
         VStack(alignment: .leading, spacing: Space.m) {
             SectionHeader(title: L("今天能做什么"), count: recs.isEmpty ? nil : recs.count, actionTitle: L("全部")) {
                 store.homePath.append(.recommendations)

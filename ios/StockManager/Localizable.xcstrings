@@ -9626,6 +9626,16 @@
         }
       }
     },
+    "正餐": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main dishes"
+          }
+        }
+      }
+    },
     "步骤": {
       "localizations": {
         "en": {
@@ -10732,6 +10742,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dessert"
+          }
+        }
+      }
+    },
+    "甜品饮品": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sweets"
           }
         }
       }
@@ -13102,6 +13122,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "What happens in this step"
+          }
+        }
+      }
+    },
+    "这一类还没有菜谱": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recipes of this kind yet"
           }
         }
       }

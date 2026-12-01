@@ -513,3 +513,42 @@ func expiryText(days: Int) -> String {
     if days == 1 { return L("明天到期") }
     return L("剩\(days)天")
 }
+
+
+// MARK: - 推荐的类别（#214）
+
+/// 和后端 `GET /api/recipes/recommendations?scene=` 一样的分法：早餐、正餐、甜品饮品；
+/// 酱料不属于任何一类，只在「全部」里出现
+enum RecipeScene: String, CaseIterable, Identifiable, Hashable {
+    case breakfast, meal, dessertDrink = "dessert_drink", all
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .breakfast: return L("早餐")
+        case .meal: return L("正餐")
+        case .dessertDrink: return L("甜品饮品")
+        case .all: return L("全部")
+        }
+    }
+
+    /// 这一餐该推荐哪类：早餐推早餐，午餐晚餐都推正餐
+    static func `for`(_ meal: MealSlot) -> RecipeScene { meal == .breakfast ? .breakfast : .meal }
+
+    /// 首页「今天能做什么」：看现在几点（MealSlot.suggested）
+    static func current(at date: Date = .now) -> RecipeScene { .for(MealSlot.suggested(at: date)) }
+}
+
+extension Recipe {
+    /// 这道菜属于哪类推荐；酱料为 nil（只在「全部」里）。
+    /// 后端的 10 个分类编码按 SCENE_DISH_CATEGORIES 分；自建菜谱的老分类（家常菜、川菜…）和没分类的算正餐，
+    /// 和后端对老数据的处理一致：早餐 / 甜品 / 饮品按名字归类
+    var scene: RecipeScene? {
+        switch RecipeCategoryCode.code(category) {
+        case "breakfast": return .breakfast
+        case "dessert", "drink": return .dessertDrink
+        case "condiment": return nil
+        default: return .meal
+        }
+    }
+}
