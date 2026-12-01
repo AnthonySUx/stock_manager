@@ -137,6 +137,73 @@ final class ServerModeTests: XCTestCase {
         XCTAssertEqual(store.recipes[0].steps.map(\.text), ["煎蛋"])
     }
 
+    private static func householdWithEditableRecipe(_ request: URLRequest) -> (Int, String) {
+        let (status, body) = Self.household(request)
+        return (status, body.replacingOccurrences(of: #""source_type": "howtocook""#, with: #""source_type": "user""#)
+            .replacingOccurrences(of: #""is_user_created": false"#, with: #""is_user_created": true"#)
+            .replacingOccurrences(of: #""servings": null"#, with: #""servings": "4""#))
+    }
+
+    func testEditPreparesFormFromServerDetails() async throws {
+        StubProtocol.handler = Self.householdWithEditableRecipe
+        let store = AppStore()
+        try await store.connectServer(Self.client())
+        let summary = store.recipes[0]
+        XCTAssertTrue(summary.steps.isEmpty)
+        XCTAssertTrue(store.recipeNeedsServerDetails(summary.id))
+
+        let result = await store.prepareRecipeEditor(.edit(summary.id))
+        let form = try XCTUnwrap(result)
+        XCTAssertEqual(form.id, summary.id)
+        XCTAssertEqual(form.steps.map(\.text), ["打蛋"])
+        XCTAssertEqual(form.servings, 4)
+        XCTAssertFalse(store.recipeNeedsServerDetails(summary.id))
+    }
+
+    func testDetailLoadFailureBlocksFormAndRecipeWrites() async throws {
+        StubProtocol.handler = { request in
+            if request.httpMethod == "PATCH" {
+                XCTFail("A recipe summary must never be sent as a PATCH")
+            }
+            if request.url?.path == "/api/recipes/359" {
+                return (500, #"{"code":"internal_error","params":{},"detail":"Failed"}"#)
+            }
+            return Self.householdWithEditableRecipe(request)
+        }
+        let store = AppStore()
+        try await store.connectServer(Self.client())
+        let summary = store.recipes[0]
+        let loaded = await store.loadRecipeDetail(summary.id)
+        XCTAssertFalse(loaded)
+        let form = await store.prepareRecipeEditor(.edit(summary.id))
+        XCTAssertNil(form)
+
+        var attempted = summary
+        attempted.minutes = 30
+        XCTAssertFalse(store.saveRecipe(attempted))
+        XCTAssertFalse(store.commitRecipe(attempted, toast: nil))
+        XCTAssertFalse(store.commit("菜谱", toast: nil) { store.recipes[0] = attempted })
+        XCTAssertNotNil(store.banner)
+        XCTAssertEqual(store.recipes[0], summary)
+        await store.waitForPendingWrites()
+    }
+
+    func testForkFromLibraryLoadsHouseholdRecipeSteps() async throws {
+        StubProtocol.handler = Self.householdWithEditableRecipe
+        let store = AppStore()
+        try await store.connectServer(Self.client())
+        let summary = store.recipes[0]
+        XCTAssertTrue(summary.steps.isEmpty)
+        XCTAssertNil(store.forkDraft(summary.id))
+
+        let result = await store.prepareRecipeEditor(.fork(summary.id))
+        let fork = try XCTUnwrap(result)
+        XCTAssertNotEqual(fork.id, summary.id)
+        XCTAssertNil(fork.forkOf, "Household recipes are copied as new recipes")
+        XCTAssertEqual(fork.steps.map(\.text), ["打蛋"])
+        XCTAssertEqual(fork.servings, 4)
+    }
+
     func testRememberedMemberSkipsThePicker() async throws {
         StubProtocol.handler = ServerModeTests.household
         UserDefaults.standard.set(1, forKey: "server.memberID")

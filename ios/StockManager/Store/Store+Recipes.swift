@@ -215,7 +215,51 @@ extension AppStore {
 
     // MARK: CRUD
 
-    func saveRecipe(_ r: Recipe) {
+    func recipeNeedsServerDetails(_ id: UUID) -> Bool {
+        isServerMode && backendID(id, .recipe) != nil && !recipeDetailsLoaded.contains(id)
+    }
+
+    func recipeWriteProblem(_ recipe: Recipe) -> String? {
+        if recipeNeedsServerDetails(recipe.id) ||
+            recipe.forkOf.map(recipeNeedsServerDetails) == true {
+            return L("菜谱详情还没加载，暂时无法保存。")
+        }
+        return nil
+    }
+
+    @MainActor
+    func prepareRecipeEditor(_ mode: RecipeEditorMode) async -> Recipe? {
+        switch mode {
+        case .new:
+            var recipe = RecipeEditorMode.blankRecipe
+            recipe.createdBy = meID
+            return recipe
+        case .draft(let recipe):
+            return recipe
+        case .edit(let id):
+            guard await loadRecipeDetail(id) else { return nil }
+            return recipe(id)
+        case .fork(let id):
+            guard await loadRecipeDetail(id) else { return nil }
+            return forkDraft(id)
+        }
+    }
+
+    @discardableResult
+    func commitRecipe(_ recipe: Recipe, toast: String?) -> Bool {
+        if let problem = recipeWriteProblem(recipe) {
+            banner = NetworkBanner(message: problem, retry: nil)
+            return false
+        }
+        return commit("菜谱", toast: toast) { self.saveRecipe(recipe) }
+    }
+
+    @discardableResult
+    func saveRecipe(_ r: Recipe) -> Bool {
+        if let problem = recipeWriteProblem(r) {
+            banner = NetworkBanner(message: problem, retry: nil)
+            return false
+        }
         if let i = recipes.firstIndex(where: { $0.id == r.id }) {
             recipes[i] = r
             log(L("修改了菜谱「\(r.name)」"), symbol: "pencil")
@@ -223,6 +267,7 @@ extension AppStore {
             recipes.insert(r, at: 0)
             log(L("新建了菜谱「\(r.name)」"), symbol: "book")
         }
+        return true
     }
 
     func deleteRecipe(_ id: UUID) {
@@ -241,7 +286,7 @@ extension AppStore {
     }
 
     func forkDraft(_ id: UUID) -> Recipe? {
-        guard var r = recipe(id) else { return nil }
+        guard !recipeNeedsServerDetails(id), var r = recipe(id) else { return nil }
         let original = r.name
         let imported = r.source == .howToCook
         r.id = UUID()

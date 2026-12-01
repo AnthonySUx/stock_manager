@@ -64,6 +64,11 @@ enum RecipeEditorMode: Hashable {
     case edit(UUID)
     case fork(UUID)
     case draft(Recipe)
+
+    static var blankRecipe: Recipe {
+        Recipe(name: "", emoji: "", category: "家常菜", source: .user, minutes: 20, servings: 2,
+               difficulty: "简单", ingredients: [], tools: [], steps: [])
+    }
 }
 
 enum SheetRoute: Identifiable {

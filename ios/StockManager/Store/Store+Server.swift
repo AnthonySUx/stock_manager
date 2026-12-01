@@ -178,16 +178,24 @@ extension AppStore {
 
     /// 打开菜谱或开始做饭时补齐步骤等详情
     @MainActor
-    func loadRecipeDetail(_ id: UUID) async {
-        guard let client = server, !recipeDetailsLoaded.contains(id),
-              let backendID = RemoteID.backendID(id, as: .recipe),
+    @discardableResult
+    func loadRecipeDetail(_ id: UUID) async -> Bool {
+        guard recipe(id) != nil else { return false }
+        guard recipeNeedsServerDetails(id) else { return true }
+        guard let client = server, let backendID = backendID(id, .recipe),
               let detail = try? await client.recipe(backendID),
+              !Task.isCancelled, detail.id == backendID,
               server?.baseURL == client.baseURL, server?.token == client.token, server?.session === client.session,
-              let index = recipes.firstIndex(where: { $0.id == id }) else { return }
+              let index = recipes.firstIndex(where: { $0.id == id }) else { return false }
+        // The detail screen and editor may request the same recipe at once.
+        if recipeDetailsLoaded.contains(id) { return true }
         let mapper = RemoteMapper(members: members, actingMemberID: meID)
-        recipes[index] = mapper.recipe(detail)
+        var mapped = mapper.recipe(detail)
+        mapped.id = id
+        recipes[index] = mapped
         recipeDetailsLoaded.insert(id)
         recipeDetailVersions[id] = detail.updatedAt
+        return true
     }
 
     // MARK: 只读阶段就接上的两个写操作（各一个请求，失败就恢复原样）

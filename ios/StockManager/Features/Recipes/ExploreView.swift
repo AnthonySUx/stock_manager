@@ -206,7 +206,7 @@ struct ExploreView: View {
                         saved.source = .user
                         // 服务器要分类：AI 没给分类时先去编辑器选
                         if needsCategory(saved) { store.sheet = .recipeEditor(.draft(saved)); return }
-                        if store.commit("保存菜谱", toast: L("已存为自建菜谱"), { store.saveRecipe(saved) }) {
+                        if store.commitRecipe(saved, toast: L("已存为自建菜谱")) {
                             store.recipeSegment = .library
                             store.recipesPath = [.recipe(saved.id)]
                             store.discardExploreDraft()
@@ -219,7 +219,7 @@ struct ExploreView: View {
                         Button {
                             var saved = d; saved.source = .user
                             if needsCategory(saved) { store.sheet = .recipeEditor(.draft(saved)); return }
-                            guard store.commit("保存菜谱", toast: nil, { store.saveRecipe(saved) }) else { return }
+                            guard store.commitRecipe(saved, toast: nil) else { return }
                             store.discardExploreDraft()
                             store.requestAddToMenu(saved.id, origin: .explore)
                         } label: { Label("存好并加入今日菜单", systemImage: "fork.knife").frame(maxWidth: .infinity) }

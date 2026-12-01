@@ -317,13 +317,9 @@ extension AppStore {
             if let old = oldRecipes[r.id] {
                 guard Self.recipeContentChanged(old, r) else { continue }
                 if old.source == .howToCook { return L("「\(r.name)」是导入的菜谱，不能直接改。可以「复刻一份我的版本」再改") }
-                if backendID(r.id, .recipe) != nil, !recipeDetailsLoaded.contains(r.id), createdIDs[r.id] == nil {
-                    return L("「\(r.name)」的食材和步骤还没从服务器加载完，稍等再改")
-                }
             }
-            if oldRecipes[r.id] == nil || Self.recipeContentChanged(oldRecipes[r.id]!, r) {
-                do { _ = try mapper.recipeWrite(r) } catch { return error.localizedDescription }
-            }
+            if let problem = recipeWriteProblem(r) { return problem }
+            do { _ = try mapper.recipeWrite(r) } catch { return error.localizedDescription }
         }
         return nil
     }
