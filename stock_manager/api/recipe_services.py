@@ -10,7 +10,7 @@ from typing import Optional
 
 from sqlalchemy import case, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from stock_manager.api import activity, media
 from stock_manager.api.cross_space import target_space
@@ -233,7 +233,7 @@ def get_recipes(
     is_fav = Recipe.id.in_(fav_ids)
     is_cooked = Recipe.id.in_(cooked_ids)
 
-    q = db.query(Recipe)
+    q = db.query(Recipe).options(selectinload(Recipe.ingredients))
 
     if source_type:
         q = q.filter(Recipe.source_type == source_type)
@@ -455,6 +455,10 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
 
     if data.equipment is not None:
         replace_recipe_equipment(db, recipe_id, data.equipment)
+
+    # Replacing child rows does not trigger the parent's onupdate default.
+    if data.ingredients is not None or data.steps is not None or data.equipment is not None:
+        recipe.updated_at = utcnow()
 
     if recipe.source_type == "ai_saved" and (
         update_data or data.ingredients is not None or data.steps is not None or data.equipment is not None

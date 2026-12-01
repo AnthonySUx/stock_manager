@@ -1225,7 +1225,7 @@ def import_howtocook(
 
     from stock_manager.api import media
     from stock_manager.api.equipment_services import replace_recipe_equipment
-    from stock_manager.api.models import Recipe, RecipeIngredient, RecipeStep
+    from stock_manager.api.models import Recipe, RecipeIngredient, RecipeStep, utcnow
 
     if with_photos or prune_non_recipes:
         media.reload_config()
@@ -1309,6 +1309,8 @@ def import_howtocook(
                     steps_changed = _sync_steps(session, recipe, recipe_data["steps"])
                     if steps_changed:
                         messages.append(f"  ↻ {rel_path}: steps re-parsed")
+                    if ingredients_changed or steps_changed:
+                        recipe.updated_at = utcnow()
 
                 replace_recipe_equipment(session, recipe.id, recipe_data["equipment"])
                 if with_photos:

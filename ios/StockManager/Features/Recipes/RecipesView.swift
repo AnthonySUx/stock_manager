@@ -99,7 +99,7 @@ struct RecipeLibraryView: View {
                         }
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) { _ = store.commit("删除菜谱", toast: nil) { store.deleteRecipe(e.recipe.id) } } label: { Label(L("删除"), systemImage: "trash") }
-                            Button { if let d = store.forkDraft(e.recipe.id) { store.sheet = .recipeEditor(.draft(d)) } } label: { Label("复刻", systemImage: "doc.on.doc") }
+                            Button { store.sheet = .recipeEditor(.fork(e.recipe.id)) } label: { Label("复刻", systemImage: "doc.on.doc") }
                                 .tint(Tone.restock)
                         }
                 }

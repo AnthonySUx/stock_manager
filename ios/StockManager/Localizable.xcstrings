@@ -77,6 +77,36 @@
         }
       }
     },
+    "无法加载菜谱详情，请重试。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load recipe details. Try again."
+          }
+        }
+      }
+    },
+    "正在加载菜谱详情…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading recipe details…"
+          }
+        }
+      }
+    },
+    "菜谱详情还没加载，暂时无法保存。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load the recipe details before saving."
+          }
+        }
+      }
+    },
     "，%lld 件物品已跟着改" : {
       "localizations" : {
         "en" : {

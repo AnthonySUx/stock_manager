@@ -265,11 +265,13 @@ enum API {
         let baseRecipeId: Int?
         let isFavorite: Bool
         let hasBeenCooked: Bool
+        let ingredients: [Ingredient]?
         var equipment: [[String]] = []
         var missingEquipment: [[String]] = []
         var coverMode: String?
         var cover: Photo?
         let createdAt: String?
+        let updatedAt: String?
     }
 
     struct Recipe: Decodable, Hashable, Identifiable {
@@ -297,6 +299,7 @@ enum API {
         var coverMode: String?
         var cover: Photo?
         let createdAt: String?
+        let updatedAt: String?
     }
 
     struct RecipeWrite: Encodable, Hashable {

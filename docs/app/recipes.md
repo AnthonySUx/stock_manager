@@ -24,6 +24,18 @@ Recipe and recipe photo responses include `created_by_member_id` and
 `created_by`. The cook response and cook history include `cooked_by_member_id`
 and `cooked_by`. See [household activity](family.md#activity-log).
 
+### List responses and detail caching
+
+`GET /api/recipes` includes each recipe's `ingredients`, ordered by
+`sort_order`, and its `updated_at` timestamp. The ingredient fields match
+`GET /api/recipes/{id}`, so clients can score recipes against inventory
+directly from the paginated list. Request details when opening a recipe
+to see its steps.
+
+Compare the summary's `updated_at` with the timestamp in the cached
+detail. If they differ, fetch the detail again when needed. Editing only
+ingredients or only steps advances the recipe timestamp as well.
+
 ### Step timers
 
 Recipe detail, create, update, and fork responses include a `timers` array on
@@ -464,6 +476,38 @@ data: {"mode": "ai", "input_mode": "natural_language", "locale": "zh-CN", "warni
   the status is `200` and failures arrive as an `error` event.
 - If the client disconnects, the backend stops the AI call.
 - `POST /api/recipes/explore` returns the same validated ideas, all at once.
+
+#### Check streaming through Caddy locally
+
+In a disposable Compose project with a fresh database and fake credentials,
+use `CADDY_DOMAIN=localhost` and publish Caddy's HTTPS port on loopback.
+Attach a service named `fake-ai` to the `proxy` network with
+`python:3.11-slim` and run [the streaming fixture](../../tests/fixtures/explore_sse_stub.py)
+mounted as `/fixture.py`. Set the test API's `AI_BASE_URL` to
+`http://fake-ai:9000`, enable `AI_RECIPE_ENABLED`, and supply a dummy
+`AI_API_KEY`. Use Caddy's local CA certificate for curl.
+
+With a disposable API token in `TEST_API_TOKEN`, run this against the local
+HTTPS port (18444 in this example):
+
+```sh
+curl -N --cacert local-ca.crt -i https://localhost:18444/api/recipes/explore/stream \
+  -H "Authorization: Bearer $TEST_API_TOKEN" \
+  -H 'Accept-Encoding: gzip' -H 'Content-Type: application/json' \
+  -d '{"mode":"natural_language","natural_language":"Suggest dinner","locale":"en"}'
+```
+
+The response has `Content-Type: text/event-stream` and no `Content-Encoding`.
+Once the first `idea` appears, release the second from another terminal
+using the same Compose project and file options:
+
+```sh
+docker compose exec -T fake-ai python -c \
+  "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/release')"
+```
+
+The second `idea` and `done` should then arrive. A populated
+`GET /api/recipes` response accepts `gzip` or `zstd` compression.
 
 Expand is not streamed to the client: a draft can only be validated as a whole (a step in the
 wrong language or a missing step makes the whole draft unusable).

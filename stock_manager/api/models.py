@@ -18,6 +18,9 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.mysql import DATETIME
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.sql.functions import FunctionElement
 from sqlalchemy.orm import DeclarativeBase, declared_attr, relationship
 
 
@@ -29,6 +32,21 @@ def utcnow() -> datetime:
     deprecated datetime.utcnow().
     """
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+class _RecipeTimestamp(FunctionElement):
+    type = DateTime()
+    inherit_cache = True
+
+
+@compiles(_RecipeTimestamp)
+def _recipe_timestamp(element, compiler, **kwargs):
+    return "CURRENT_TIMESTAMP"
+
+
+@compiles(_RecipeTimestamp, "mysql")
+def _mysql_recipe_timestamp(element, compiler, **kwargs):
+    return "CURRENT_TIMESTAMP(6)"
 
 
 class Base(DeclarativeBase):
@@ -380,7 +398,10 @@ class Recipe(Trashable, Base):
     is_user_created = Column(Boolean, nullable=False, default=False)
     base_recipe_id = Column(Integer, ForeignKey("recipes.id"), nullable=True)
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
-    updated_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now(), onupdate=utcnow)
+    updated_at = Column(
+        DateTime().with_variant(DATETIME(fsp=6), "mysql"),
+        nullable=False, default=utcnow, server_default=_RecipeTimestamp(), onupdate=utcnow,
+    )
 
     ingredients = relationship("RecipeIngredient", back_populates="recipe", cascade="all, delete-orphan")
     steps = relationship("RecipeStep", back_populates="recipe", cascade="all, delete-orphan", order_by="RecipeStep.step_number")

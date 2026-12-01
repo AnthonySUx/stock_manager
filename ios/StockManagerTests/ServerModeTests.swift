@@ -58,7 +58,9 @@ final class ServerModeTests: XCTestCase {
             return (200, #"""
             [{"id": 359, "source_type": "howtocook", "source_name": "HowToCook", "title": "西红柿炒鸡蛋的做法", "category": "vegetable_dish",
               "difficulty": null, "cook_time_minutes": null, "is_user_created": false, "base_recipe_id": null, "is_favorite": true,
-              "has_been_cooked": false, "equipment": [], "missing_equipment": [], "cover_mode": "none", "cover": null, "created_at": null}]
+              "has_been_cooked": false, "equipment": [], "missing_equipment": [], "cover_mode": "none", "cover": null, "created_at": null,
+              "ingredients": [{"ingredient_name": "鸡蛋", "quantity": "3", "unit": "个", "is_optional": false, "is_seasoning": false, "sort_order": 0}],
+              "updated_at": "2026-11-29T00:00:00.123456"}]
             """#)
         case "/api/settings":
             return (200, #"{"expiration_reminder_days": "3", "default_locale": null, "default_timezone": null, "kitchen_equipment": ["oven"], "kitchen_equipment_configured": true}"#)
@@ -68,7 +70,8 @@ final class ServerModeTests: XCTestCase {
              "title": "西红柿炒鸡蛋的做法", "category": "vegetable_dish", "description": null, "difficulty": null, "servings": null,
              "cook_time_minutes": null, "is_user_created": false, "base_recipe_id": null, "is_favorite": true, "has_been_cooked": false,
              "ingredients": [{"ingredient_name": "鸡蛋", "quantity": "3", "unit": "个", "is_optional": false, "is_seasoning": false, "sort_order": 0}],
-             "steps": [{"step_number": 1, "instruction": "打蛋"}], "equipment": [], "missing_equipment": [], "created_at": null}
+             "steps": [{"step_number": 1, "instruction": "打蛋"}], "equipment": [], "missing_equipment": [], "created_at": null,
+             "updated_at": "2026-11-29T00:00:00.123456"}
             """#)
         case "/api/capabilities":
             return (200, #"{"ai": {"text": true, "vision": true, "asr": false}}"#)
@@ -103,9 +106,102 @@ final class ServerModeTests: XCTestCase {
         XCTAssertTrue(store.serverAIVision)
         XCTAssertFalse(store.serverAISpeech)
 
-        await store.loadRecipeDetail(store.recipes[0].id)
         XCTAssertEqual(store.recipes[0].ingredients.map(\.name), ["鸡蛋"])
+        XCTAssertTrue(store.recipes[0].steps.isEmpty)
+        XCTAssertTrue(store.recipeDetailsLoaded.isEmpty)
+        await store.loadRecipeDetail(store.recipes[0].id)
+        XCTAssertEqual(store.recipes[0].steps.map(\.text), ["打蛋"])
         XCTAssertTrue(store.recipeDetailsLoaded.contains(store.recipes[0].id))
+    }
+
+    func testRefreshKeepsDetailsOnlyWhileTheirSummaryVersionMatches() async throws {
+        StubProtocol.handler = Self.household
+        let store = AppStore()
+        try await store.connectServer(Self.client())
+        let id = store.recipes[0].id
+        await store.loadRecipeDetail(id)
+        await store.refreshFromServer()
+        XCTAssertTrue(store.recipeDetailsLoaded.contains(id))
+        XCTAssertEqual(store.recipes[0].steps.map(\.text), ["打蛋"])
+
+        StubProtocol.handler = { request in
+            let (status, body) = Self.household(request)
+            return (status, body.replacingOccurrences(of: "00:00:00.123456", with: "00:00:00.234567")
+                .replacingOccurrences(of: "打蛋", with: "煎蛋"))
+        }
+        await store.refreshFromServer()
+        XCTAssertFalse(store.recipeDetailsLoaded.contains(id))
+        XCTAssertTrue(store.recipes[0].steps.isEmpty)
+        XCTAssertEqual(store.recipes[0].ingredients.map(\.name), ["鸡蛋"])
+        await store.loadRecipeDetail(id)
+        XCTAssertEqual(store.recipes[0].steps.map(\.text), ["煎蛋"])
+    }
+
+    private static func householdWithEditableRecipe(_ request: URLRequest) -> (Int, String) {
+        let (status, body) = Self.household(request)
+        return (status, body.replacingOccurrences(of: #""source_type": "howtocook""#, with: #""source_type": "user""#)
+            .replacingOccurrences(of: #""is_user_created": false"#, with: #""is_user_created": true"#)
+            .replacingOccurrences(of: #""servings": null"#, with: #""servings": "4""#))
+    }
+
+    func testEditPreparesFormFromServerDetails() async throws {
+        StubProtocol.handler = Self.householdWithEditableRecipe
+        let store = AppStore()
+        try await store.connectServer(Self.client())
+        let summary = store.recipes[0]
+        XCTAssertTrue(summary.steps.isEmpty)
+        XCTAssertTrue(store.recipeNeedsServerDetails(summary.id))
+
+        let result = await store.prepareRecipeEditor(.edit(summary.id))
+        let form = try XCTUnwrap(result)
+        XCTAssertEqual(form.id, summary.id)
+        XCTAssertEqual(form.steps.map(\.text), ["打蛋"])
+        XCTAssertEqual(form.servings, 4)
+        XCTAssertFalse(store.recipeNeedsServerDetails(summary.id))
+    }
+
+    func testDetailLoadFailureBlocksFormAndRecipeWrites() async throws {
+        StubProtocol.handler = { request in
+            if request.httpMethod == "PATCH" {
+                XCTFail("A recipe summary must never be sent as a PATCH")
+            }
+            if request.url?.path == "/api/recipes/359" {
+                return (500, #"{"code":"internal_error","params":{},"detail":"Failed"}"#)
+            }
+            return Self.householdWithEditableRecipe(request)
+        }
+        let store = AppStore()
+        try await store.connectServer(Self.client())
+        let summary = store.recipes[0]
+        let loaded = await store.loadRecipeDetail(summary.id)
+        XCTAssertFalse(loaded)
+        let form = await store.prepareRecipeEditor(.edit(summary.id))
+        XCTAssertNil(form)
+
+        var attempted = summary
+        attempted.minutes = 30
+        XCTAssertFalse(store.saveRecipe(attempted))
+        XCTAssertFalse(store.commitRecipe(attempted, toast: nil))
+        XCTAssertFalse(store.commit("菜谱", toast: nil) { store.recipes[0] = attempted })
+        XCTAssertNotNil(store.banner)
+        XCTAssertEqual(store.recipes[0], summary)
+        await store.waitForPendingWrites()
+    }
+
+    func testForkFromLibraryLoadsHouseholdRecipeSteps() async throws {
+        StubProtocol.handler = Self.householdWithEditableRecipe
+        let store = AppStore()
+        try await store.connectServer(Self.client())
+        let summary = store.recipes[0]
+        XCTAssertTrue(summary.steps.isEmpty)
+        XCTAssertNil(store.forkDraft(summary.id))
+
+        let result = await store.prepareRecipeEditor(.fork(summary.id))
+        let fork = try XCTUnwrap(result)
+        XCTAssertNotEqual(fork.id, summary.id)
+        XCTAssertNil(fork.forkOf, "Household recipes are copied as new recipes")
+        XCTAssertEqual(fork.steps.map(\.text), ["打蛋"])
+        XCTAssertEqual(fork.servings, 4)
     }
 
     func testRememberedMemberSkipsThePicker() async throws {

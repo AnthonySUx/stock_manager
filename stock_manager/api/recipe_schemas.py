@@ -50,6 +50,8 @@ class IngredientSchema(BaseModel):
     is_seasoning: bool = False
     sort_order: int = 0
 
+    model_config = {"from_attributes": True}
+
 
 class StepSchema(BaseModel):
     step_number: int
@@ -183,9 +185,11 @@ class RecipeSummary(RecipeCover):
     base_recipe_id: Optional[int] = None
     is_favorite: bool = False
     has_been_cooked: bool = False
+    ingredients: list[IngredientSchema] = []
     equipment: list[list[str]] = []
     missing_equipment: list[list[str]] = []
     created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
 
     model_config = {"from_attributes": True}
 

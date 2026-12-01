@@ -46,8 +46,8 @@ struct RecipeDetailView: View {
             .ignoresSafeArea(edges: .top)
             .modifier(HideTopScrollEdge(hidden: !titleShown))
             .zoomDestination(r.id)
-            // 连服务器时：列表只有摘要，打开时补齐食材和步骤
-            .task { await store.loadRecipeDetail(r.id) }
+            // 连服务器时：打开详情再加载步骤
+            .task { _ = await store.loadRecipeDetail(r.id) }
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -61,7 +61,7 @@ struct RecipeDetailView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Menu {
                         Button { store.sheet = .recipeEditor(.edit(r.id)) } label: { Label("编辑", systemImage: "pencil") }
-                        Button { if let d = store.forkDraft(r.id) { store.sheet = .recipeEditor(.draft(d)) } } label: { Label("复刻一份我的版本", systemImage: "doc.on.doc") }
+                        Button { store.sheet = .recipeEditor(.fork(r.id)) } label: { Label("复刻一份我的版本", systemImage: "doc.on.doc") }
                         Divider()
                         Button(role: .destructive) { confirmDelete = true } label: { Label("删除", systemImage: "trash") }
                     } label: { Image(systemName: "ellipsis.circle") }

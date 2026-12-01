@@ -5,11 +5,13 @@ struct RecipeEditorView: View {
     @Environment(\.dismiss) private var dismiss
     let mode: RecipeEditorMode
 
-    @State private var r = Recipe(name: "", emoji: "", category: "家常菜", source: .user, minutes: 20, servings: 2, difficulty: "简单", ingredients: [], tools: [], steps: [])
+    @State private var r = RecipeEditorMode.blankRecipe
     @State private var tastesText = ""
     @State private var newTool = ""
     @State private var nameError: String?
-    @State private var loaded = false
+    private enum LoadState { case loading, ready, failed }
+    @State private var loadState = LoadState.loading
+    @State private var loadAttempt = 0
     @State private var confirmDiscard = false
     /// 封面照片：拍好先放这里，保存菜谱时才存到本地
     @State private var coverPhoto: UIImage?
@@ -21,25 +23,27 @@ struct RecipeEditorView: View {
         switch mode {
         case .new: return L("新建菜谱")
         case .edit: return L("编辑菜谱")
-        case .fork, .draft: return r.forkedFrom != nil ? L("复刻菜谱") : L("保存为自建菜谱")
+        case .fork: return L("复刻菜谱")
+        case .draft: return r.forkedFrom != nil ? L("复刻菜谱") : L("保存为自建菜谱")
         }
     }
 
     var body: some View {
         NavigationStack {
-            Form {
-                basics
-                ingredientsSection
-                toolsSection
-                stepsSection
-                Section("口味与备注") {
-                    LabeledContent("口味") {
-                        TextField("用逗号或顿号分开，如：微辣、下饭", text: $tastesText).multilineTextAlignment(.trailing)
+            Group {
+                switch loadState {
+                case .loading:
+                    ProgressView("正在加载菜谱详情…")
+                case .failed:
+                    VStack(spacing: Space.s) {
+                        Text("无法加载菜谱详情，请重试。")
+                        Button("重试") {
+                            loadState = .loading
+                            loadAttempt += 1
+                        }
                     }
-                    if !parsedTastes.isEmpty {
-                        FlowLayout(spacing: 6) { ForEach(parsedTastes, id: \.self) { StatusBadge(text: $0, tone: Tone.soon) } }
-                    }
-                    LabeledContent("备注") { TextField("小窍门、家人的偏好…", text: $r.note, axis: .vertical).multilineTextAlignment(.trailing) }
+                case .ready:
+                    editorForm
                 }
             }
             .paperBackground()
@@ -48,8 +52,14 @@ struct RecipeEditorView: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { confirmDiscard = true } }
-                ToolbarItem(placement: .confirmationAction) { Button("保存", action: save).fontWeight(.semibold) }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") {
+                        if loadState == .ready { confirmDiscard = true } else { dismiss() }
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存", action: save).fontWeight(.semibold).disabled(loadState != .ready)
+                }
             }
             .confirmationDialog("放弃编辑？", isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button("放弃", role: .destructive) { dismiss() }
@@ -57,13 +67,31 @@ struct RecipeEditorView: View {
             }
         }
         .interactiveDismissDisabled()
-        .onAppear(perform: load)
+        .task(id: loadAttempt) { await load() }
         .sheet(isPresented: $showCapture) {
             PhotoCaptureView(title: L("封面照片"), limit: 1, initial: coverPhoto.map { [$0] } ?? []) { imgs in
                 coverPhoto = imgs.first
                 coverChanged = true
             }
             .tint(store.palette.accent)
+        }
+    }
+
+    private var editorForm: some View {
+        Form {
+            basics
+            ingredientsSection
+            toolsSection
+            stepsSection
+            Section("口味与备注") {
+                LabeledContent("口味") {
+                    TextField("用逗号或顿号分开，如：微辣、下饭", text: $tastesText).multilineTextAlignment(.trailing)
+                }
+                if !parsedTastes.isEmpty {
+                    FlowLayout(spacing: 6) { ForEach(parsedTastes, id: \.self) { StatusBadge(text: $0, tone: Tone.soon) } }
+                }
+                LabeledContent("备注") { TextField("小窍门、家人的偏好…", text: $r.note, axis: .vertical).multilineTextAlignment(.trailing) }
+            }
         }
     }
 
@@ -230,24 +258,27 @@ struct RecipeEditorView: View {
         tastesText.components(separatedBy: CharacterSet(charactersIn: "，,、 ;；")).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
-    private func load() {
-        guard !loaded else { return }
-        loaded = true
-        switch mode {
-        case .new: r.createdBy = store.meID
-        case .edit(let id): if let x = store.recipe(id) { r = x }
-        case .fork(let id): if let x = store.forkDraft(id) { r = x }
-        case .draft(let d): r = d
+    private func load() async {
+        guard loadState != .ready else { return }
+        let recipe = await store.prepareRecipeEditor(mode)
+        guard !Task.isCancelled else { return }
+        guard let recipe else {
+            loadState = .failed
+            return
         }
+        r = recipe
         // 连服务器时分类必须是服务器认识的 10 个之一；不认识的（如 AI 草稿的「家常菜」）先换成「荤菜」，让人再确认
         if store.isServerMode, RecipeCategoryCode.code(r.category) == nil { r.category = "荤菜" }
         tastesText = r.tastes.joined(separator: listSep)
         coverPhoto = r.photoFile.flatMap(PhotoStore.load)
         // 复刻来的菜带着原菜的封面：保存时另存一份，免得两道菜共用一个文件
         if let f = r.photoFile, !f.contains(r.id.uuidString) { coverChanged = true; r.photoFile = nil }
+        loadState = .ready
     }
 
     private func save() {
+        guard loadState == .ready else { return }
+        if let problem = store.recipeWriteProblem(r) { nameError = problem; return }
         let name = r.name.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty else { nameError = L("给这道菜起个名字"); return }
         var out = r
@@ -262,7 +293,7 @@ struct RecipeEditorView: View {
             out.photoFile = coverPhoto.flatMap { PhotoStore.saveRecipeCover($0, recipe: out.id) }
         }
         let isNew = store.recipe(out.id) == nil
-        let ok = store.commit("菜谱", toast: isNew ? L("已存为自建菜谱") : L("已保存修改")) { store.saveRecipe(out) }
+        let ok = store.commitRecipe(out, toast: isNew ? L("已存为自建菜谱") : L("已保存修改"))
         if ok {
             dismiss()
             if isNew {

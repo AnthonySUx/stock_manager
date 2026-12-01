@@ -83,6 +83,7 @@ final class ParityTests: XCTestCase {
     func testCopyingAHouseholdRecipeIsAPlainCreate() async throws {
         let store = try await connected()
         // 后端对自建菜谱的 fork 会原样返回原菜谱：自建菜谱的复刻必须是新建，不能去改原菜谱
+        await store.loadRecipeDetail(store.recipes[0].id)
         var own = store.recipes[0]
         own.source = .user
         store.recipes[0] = own
