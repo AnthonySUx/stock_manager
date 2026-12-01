@@ -111,10 +111,11 @@ extension AppStore {
         async let restockReq = client.restock(status: "pending")
         async let recipesReq = client.allRecipes()
         async let settingsReq = client.settings()
+        async let capabilitiesReq = client.capabilities()
         let (apiMembers, tree, apiItems, restock, summaries, settings) =
             try await (membersReq, treeReq, itemsReq, restockReq, recipesReq, settingsReq)
         // AI 开关不影响能不能用，取不到就当没开
-        serverAI = (try? await client.capabilities())?.ai
+        serverAI = (try? await capabilitiesReq)?.ai
 
         let active = apiMembers.filter { !$0.archived }.sorted { $0.position < $1.position }
         let newMembers = active.map(RemoteMapper.member)

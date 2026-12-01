@@ -97,7 +97,39 @@ enum Matcher {
         return s
     }
 
+    private struct CanonicalKey: Hashable {
+        let raw: String
+        let spec: String
+    }
+
+    // Matcher is also called from networking and import code. All dictionary access
+    // is locked. A concurrent miss may compute the same pure result twice.
+    private final class CanonicalCache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var values: [CanonicalKey: Canon] = [:]
+
+        func value(for key: CanonicalKey) -> Canon {
+            lock.lock()
+            let cached = values[key]
+            lock.unlock()
+            if let cached { return cached }
+
+            let value = Matcher.uncachedCanonical(key.raw, spec: key.spec)
+            lock.lock()
+            if values.count >= 8192 { values.removeAll(keepingCapacity: true) }
+            values[key] = value
+            lock.unlock()
+            return value
+        }
+    }
+
+    private static let canonicalCache = CanonicalCache()
+
     static func canonical(_ raw: String, spec: String = "") -> Canon {
+        canonicalCache.value(for: CanonicalKey(raw: raw, spec: spec))
+    }
+
+    static func uncachedCanonical(_ raw: String, spec: String = "") -> Canon {
         let s = normalize(raw)
         var canon: Canon
         if let c = aliasTable[s] { canon = c }
@@ -158,6 +190,18 @@ enum Matcher {
         "青椒": [("彩椒", .ok, "可替代，偏甜")],
         "面条": [("意面", .ok, "可替代，口感更筋道")],
     ]
+
+    private static let targetsBySubstitute: [String: Set<String>] = {
+        var targets: [String: Set<String>] = [:]
+        for (want, candidates) in substitutes {
+            for (have, _, _) in candidates { targets[have, default: []].insert(want) }
+        }
+        return targets
+    }()
+
+    static func substitutionTargets(for base: String) -> Set<String> {
+        targetsBySubstitute[base] ?? []
+    }
 
     static func substitute(want: String, have: String) -> (Fit, String)? {
         substitutes[want]?.first(where: { $0.0 == have }).map { ($0.1, $0.2) }

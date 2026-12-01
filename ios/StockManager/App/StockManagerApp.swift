@@ -25,6 +25,7 @@ struct StockManagerApp: App {
                     if phase == .active {
                         store.flushPendingNotice()
                         store.checkCookTimers()
+                        store.refreshRecommendationDay()
                         // 回到前台：距上次同步超过一分钟就刷新一次服务器数据
                         if store.isServerMode, (store.lastSync.map { Date().timeIntervalSince($0) > 60 } ?? true) {
                             Task { await store.refreshFromServer() }
@@ -57,6 +58,12 @@ struct RootView: View {
         }
         .animation(Motion.smooth, value: store.phase)
         .task { await store.restoreServerIfSaved() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            store.refreshRecommendationDay()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            store.refreshRecommendationDay()
+        }
         // 做饭计时：App 在前台时每秒查一次，到点就提醒；点通知回到那次做饭
         .task(id: store.cookTimers.contains(where: \.isRunning)) {
             AppStore.systemTimerNotifier.onOpen = { [store] key in

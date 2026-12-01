@@ -37,10 +37,14 @@ enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
 
     static let storageKey = "appLanguage"
 
+    // This launch flag is fixed for the process. Reading ProcessInfo.environment
+    // for each localized string rebuilds the entire environment dictionary.
+    private static let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+
     /// 当前选择（各处都可以读，包括网络层）
     static var current: AppLanguage {
         // 单元测试断言的是中文文案：测试里固定用中文，不跟模拟器的系统语言走
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return .chinese }
+        if isRunningTests { return .chinese }
         return UserDefaults.standard.string(forKey: storageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
     }
 
