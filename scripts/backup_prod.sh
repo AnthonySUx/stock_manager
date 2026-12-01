@@ -37,24 +37,25 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# Expand credentials inside MySQL and keep command diagnostics out of the log.
+# Expand credentials inside the MySQL container. Errors from mysqldump, tar and
+# Python go to stderr; they name the failure but never contain the credentials.
 if ! {
     "${compose[@]}" exec -T mysql sh -c '
         export MYSQL_PWD="${MYSQL_PASSWORD:?}"
         exec mysqldump --user="${MYSQL_USER:?}" --single-transaction --no-tablespaces stock_manager
     ' | gzip -c > "$temp_dir/database.sql.gz"
-} 2>/dev/null; then
+}; then
     fail 'Database backup failed.'
 fi
 
 if ! "${compose[@]}" exec -T api tar -czf - -C /var/lib/stock-manager media \
-    2>/dev/null > "$temp_dir/media.tar.gz"; then
+    > "$temp_dir/media.tar.gz"; then
     fail 'Media backup failed.'
 fi
 
 backup_name=$(date +%Y%m%d-%H%M%S)
 # Hash both payloads before atomically publishing the completed directory.
-if ! sizes=$(python3 - "$temp_dir" "$dest/$backup_name" 2>/dev/null <<'PY'
+if ! sizes=$(python3 - "$temp_dir" "$dest/$backup_name" <<'PY'
 import hashlib
 import json
 import sys
