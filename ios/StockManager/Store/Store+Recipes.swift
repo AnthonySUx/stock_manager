@@ -192,6 +192,11 @@ extension AppStore {
         scene == .all ? recommendations : recommendations.filter { $0.recipe.scene == scene }
     }
 
+    /// 某一餐还没菜时给的几道（#215）：适合这一餐的、还不在今日菜单里的，按推荐排序取前几个
+    func mealPicks(for meal: MealSlot, limit: Int = 3) -> [RecipeEval] {
+        Array(recommendations(for: .for(meal)).filter { !isOnMenu($0.recipe.id) }.prefix(limit))
+    }
+
     /// 全部菜谱按库存打分排好（不分类别）：加入菜单、加一道菜这类选菜列表用
     var recommendations: [RecipeEval] {
         recipes.map(evaluate).sorted { a, b in

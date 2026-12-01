@@ -125,26 +125,64 @@ private struct MealPage: View {
     var body: some View {
         let entries = store.activeMenu.filter { $0.meal == meal }
         if entries.isEmpty {
-            Card(padding: 0) {
-                Button {
-                    store.viewingMeal = meal
-                    store.sheet = .menuPicker
-                } label: {
-                    HStack(spacing: Space.s) {
-                        Illustration(kind: .calm).frame(width: 60, height: 48)
-                        Text("\(meal.title)还没定").font(.headline).foregroundStyle(Tone.inkSoft)
-                        Spacer()
-                        HStack(spacing: 4) { Image(systemName: "plus"); Text("加一道") }
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
-                    }
-                    .padding(Space.m)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PressableStyle())
-                .accessibilityLabel("给\(meal.title)加一道菜")
-            }
+            EmptyMealPage(meal: meal)
         } else {
             MealCard(meal: meal, entries: entries)
+        }
+    }
+}
+
+/// 这一餐还没定：直接给两三道适合这一餐的菜，一点就加进来（#215）。早餐推早餐，午餐晚餐推正餐（#214）
+private struct EmptyMealPage: View {
+    @Environment(AppStore.self) private var store
+    let meal: MealSlot
+
+    var body: some View {
+        let picks = store.mealPicks(for: meal)
+        Card(padding: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: Space.s) {
+                    Illustration(kind: .calm).frame(width: 48, height: 38)
+                    Text("\(meal.title)还没定").font(.headline).foregroundStyle(Tone.inkSoft)
+                    Spacer()
+                    Button {
+                        store.viewingMeal = meal
+                        store.sheet = .menuPicker
+                    } label: { HStack(spacing: 4) { Image(systemName: "plus"); Text("从菜谱库挑") } }
+                        .font(.subheadline.weight(.semibold))
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(L("给\(meal.title)加一道菜"))
+                }
+                .padding(.horizontal, Space.m).padding(.vertical, Space.s)
+                if !picks.isEmpty {
+                    ForEach(picks) { e in
+                        RowDivider(inset: Space.m)
+                        HStack(spacing: Space.s) {
+                            DishThumb(recipe: e.recipe, width: 48)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(e.recipe.name).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink).lineLimit(1)
+                                Text(e.headline).font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
+                            }
+                            Spacer(minLength: 4)
+                            Button {
+                                withAnimation(Motion.snappy) { store.propose(e.recipe.id, origin: .recommendation, meal: meal) }
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            } label: { Text("加入") }
+                                .buttonStyle(SmallPillButtonStyle())
+                                .accessibilityLabel(L("把\(e.recipe.name)加入\(meal.title)"))
+                        }
+                        .padding(.horizontal, Space.m).padding(.vertical, Space.xs)
+                    }
+                    RowDivider(inset: Space.m)
+                    Button { store.homePath.append(.recommendations) } label: {
+                        HStack { Text("看全部推荐"); Spacer(); Image(systemName: "chevron.right").font(.caption.weight(.bold)) }
+                            .font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft)
+                            .padding(.horizontal, Space.m).padding(.vertical, Space.s)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 }
