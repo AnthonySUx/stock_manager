@@ -219,13 +219,20 @@ struct RecipeFilterSheet: View {
     @Binding var applied: RecipeFilter
     @State private var draft = RecipeFilter()
 
+    private func sourceTitle(_ source: RecipeSource) -> String {
+        if source == .howToCook, store.recipes.contains(where: { $0.source == source && $0.sampleScene != nil }) {
+            return L("内置示例菜谱")
+        }
+        return source.title
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section("来源") {
                     FlowLayout(spacing: 8) {
                         ForEach(RecipeSource.allCases) { s in
-                            SelectChip(text: s.title, selected: draft.sources.contains(s)) {
+                            SelectChip(text: sourceTitle(s), selected: draft.sources.contains(s)) {
                                 if draft.sources.contains(s) { draft.sources.remove(s) } else { draft.sources.insert(s) }
                             }
                         }

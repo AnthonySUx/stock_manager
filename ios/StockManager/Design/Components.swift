@@ -184,6 +184,7 @@ struct MemberAvatar: View {
 extension Member {
     /// 头像上的字：林晓→晓、林妈妈→妈、小满→满
     var monogram: String {
+        if let sampleMonogram { return sampleMonogram }
         let chars = Array(name)
         guard chars.count >= 2 else { return chars.first.map(String.init) ?? "" }
         return String(chars[1])

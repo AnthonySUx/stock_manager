@@ -60,7 +60,7 @@ struct SettingsView: View {
                 }
             }
 
-            if !store.isServerMode {
+            if store.isDemoFamily {
             Section {
                 Toggle(isOn: $store.simulateOffline) {
                     VStack(alignment: .leading, spacing: 2) {

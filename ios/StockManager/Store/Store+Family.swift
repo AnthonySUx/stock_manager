@@ -12,27 +12,76 @@ extension AppStore {
 
     /// 演示家庭账号：登进来停在成员选择页
     func loginDemo() {
-        let demo = MockData.demoFamily()
+        guard !isServerMode else { return }
+        let content = MockData.Content(language)
+        let demo = MockData.demoFamily(language: content.language)
+        rememberLocalHousehold()
+        resetLocalHouseholdState(content)
         apply(demo)
+        demoDataLanguage = content.language
         account = Account(email: MockData.demoEmail)
         familyAccountEmail = MockData.demoEmail
-        currentMemberID = nil
+        switchMember()
+    }
+
+    /// A rebuilt household has new IDs, so in-flight work must not refer to the previous fixture.
+    private func resetLocalHouseholdState(_ content: MockData.Content) {
+        for timer in cookTimers { timerNotifier.remove(timer) }
+        cookTimers = []
+        cookSessions = []
+        cookNote = ""
+        dismissedSuggestions = []
+        discardIntake()
+        explore.task?.cancel()
+        explore = ExploreSession()
+        pendingNotice = nil
+        toast = nil
+        banner = nil
+        itemDraft = nil
+        lastSubcategoryID = nil
+        lastUnit = content.unit("个")
+        lastLocation = content.name("冰箱冷藏")
+        expiringDays = 2
+        defaultThresholdDays = 3
+        nextShoppingDate = .day(1)
+        shoppingIntervalDays = 7
+        timezoneCity = content.timezoneCity
+        tastePrefs = [content.name("家常"), content.name("下饭")]
+        recipeSegment = .library
+        viewingMeal = .suggested()
+        simulateOffline = false
     }
 
     func login(email: String, password: String) throws {
         let e = email.trimmingCharacters(in: .whitespaces).lowercased()
         guard !e.isEmpty else { throw AuthError(field: .email, message: L("请填写家庭账号（邮箱或手机号）")) }
         guard password.count >= 6 else { throw AuthError(field: .password, message: L("密码至少 6 位")) }
-        guard let pw = accounts[e] else { throw AuthError(field: .email, message: L("没有这个家庭账号，可以先注册")) }
+        guard let pw = MockData.isDemoEmail(e) ? MockData.demoPassword : accounts[e] else { throw AuthError(field: .email, message: L("没有这个家庭账号，可以先注册")) }
         guard pw == password else {
-            throw AuthError(field: .password, message: e == MockData.demoEmail ? L("密码不对，再试一次（演示密码 123456）") : L("密码不对，再试一次"))
+            throw AuthError(field: .password, message: MockData.isDemoEmail(e) ? L("密码不对，再试一次（演示密码 123456）") : L("密码不对，再试一次"))
         }
-        if e == MockData.demoEmail && familyAccountEmail != e {
-            loginDemo()
+        if MockData.isDemoEmail(e) {
+            if !MockData.isDemoEmail(familyAccountEmail) || demoDataLanguage != language.resolved {
+                loginDemo()
+            } else {
+                account = Account(email: MockData.demoEmail)
+                switchMember()
+            }
             return
         }
+        if familyAccountEmail != e {
+            guard let saved = localHouseholds[e] else {
+                throw AuthError(field: .email, message: L("没有这个家庭账号，可以先注册"))
+            }
+            rememberLocalHousehold()
+            resetLocalHouseholdState(MockData.Content(language))
+            saved.restore(to: self)
+            demoDataLanguage = nil
+            loadedKeys.removeAll()
+            familyAccountEmail = e
+        }
         account = Account(email: e)
-        currentMemberID = nil      // 每次登录都先选人
+        switchMember()
     }
 
     /// 注册 = 建一个家庭账号 + 家庭 + 第一个成员（你自己）
@@ -41,8 +90,9 @@ extension AppStore {
         let e = email.trimmingCharacters(in: .whitespaces).lowercased()
         guard !n.isEmpty else { throw AuthError(field: .name, message: L("起个家人认得出的名字")) }
         guard e.contains("@") || (e.count == 11 && Int(e) != nil) else { throw AuthError(field: .email, message: L("填邮箱，或 11 位手机号")) }
-        guard accounts[e] == nil else { throw AuthError(field: .email, message: L("这个家庭账号已经注册过了，直接登录吧")) }
+        guard !MockData.isDemoEmail(e), accounts[e] == nil else { throw AuthError(field: .email, message: L("这个家庭账号已经注册过了，直接登录吧")) }
         guard password.count >= 6 else { throw AuthError(field: .password, message: L("密码至少 6 位")) }
+        rememberLocalHousehold()
         let m = Member(name: n, emoji: "", colorHex: colorHex, email: "")
         members = [m]
         accounts[e] = password
@@ -54,10 +104,17 @@ extension AppStore {
 
     /// 退出家庭账号：回到登录页。数据留在内存里，同一账号再登能接着用
     func logout() {
+        rememberLocalHousehold()
         account = nil
         currentMemberID = nil
         homePath = []; inventoryPath = []; shoppingPath = []; recipesPath = []; settingsPath = []
         selectedTab = .home
+    }
+
+    private func rememberLocalHousehold() {
+        guard !isServerMode, let email = familyAccountEmail, !MockData.isDemoEmail(email),
+              accounts[email] != nil else { return }
+        localHouseholds[email] = LocalHouseholdSnapshot(self)
     }
 
     /// 切换成员：回到成员选择页（不退家庭账号）
@@ -90,19 +147,18 @@ extension AppStore {
     func createFamily(name: String, withSamples: Bool) {
         guard account != nil, let meMember = member(meID) ?? members.first else { return }
         let fam = Family(name: name.isEmpty ? L("\(meMember.name)的家") : name, creatorID: meMember.id, memberIDs: [meMember.id], inviteCode: MockData.newInviteCode())
-        if withSamples {
-            let sample = MockData.demoFamily(owner: meMember)
-            categories = sample.categories
-            items = sample.items
-            recipes = sample.recipes
-            shopping = []
-            menu = []
-            cookware = []          // 新家庭默认没设置厨具 → 首页提醒
-        } else {
-            categories = MockData.categories()
-            items = []; recipes = MockData.demoFamily(owner: meMember).recipes.filter { $0.source == .howToCook }
-            shopping = []; menu = []; cookware = []
-        }
+        let content = MockData.Content(language)
+        let sample = MockData.demoFamily(owner: meMember, language: content.language)
+        resetLocalHouseholdState(content)
+        categories = sample.categories
+        items = withSamples ? sample.items : []
+        recipes = withSamples ? sample.recipes : sample.recipes.filter { $0.source == .howToCook }
+        managedLocations = sample.locations
+        shoppingCategories = sample.shoppingCategories
+        shopping = []; menu = []; cookware = []
+        history = []
+        cookHistory = [:]
+        demoDataLanguage = nil
         activities = [Activity(memberID: meMember.id, text: L("创建了家庭「\(fam.name)」"), symbol: "house", date: .now)]
         family = fam
         currentMemberID = meMember.id
@@ -121,7 +177,7 @@ extension AppStore {
         menu = d.menu
         activities = d.activities
         cookHistory = d.cookHistory
-        managedLocations = AppStore.defaultLocations
+        managedLocations = d.locations
         for l in d.items.map(\.location) { ensureLocation(l) }
         history = d.items.prefix(12).map { HistoryEntry(name: $0.name, unit: $0.unit, subcategoryID: $0.subcategoryID, location: $0.location, lastQty: $0.quantity) }
         loadedKeys.removeAll()
@@ -286,6 +342,7 @@ extension AppStore {
     }
 
     func resetDemo() {
+        guard isDemoFamily else { return }
         loginDemo()
         currentMemberID = members.first?.id
         showToast(L("已恢复演示数据"))

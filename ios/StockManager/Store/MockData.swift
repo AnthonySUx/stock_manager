@@ -1,9 +1,10 @@
 import Foundation
 
-/// 林家小厨：四口人 + 一只猫的真实一周。所有日期相对“今天”生成。
+/// Three local households share the same scenarios and dates relative to today.
 enum MockData {
 
-    static let demoEmail = "lin@example.com"
+    static let demoEmail = "demo@example.com"
+    static let legacyDemoEmail = "lin@example.com"
     static let demoPassword = "123456"
     static let demoInviteCode = "LIN-2026"
 
@@ -18,10 +19,15 @@ enum MockData {
         var menu: [MenuEntry]
         var activities: [Activity]
         var cookHistory: [UUID: Date]
-        var shoppingCategories: [ShoppingCategory] = ShoppingCategory.presets()
+        var shoppingCategories: [ShoppingCategory]
+        var locations: [String]
     }
 
-    static func accounts() -> [String: String] { [demoEmail: demoPassword] }
+    static func accounts() -> [String: String] { [demoEmail: demoPassword, legacyDemoEmail: demoPassword] }
+
+    static func isDemoEmail(_ email: String?) -> Bool {
+        email == demoEmail || email == legacyDemoEmail
+    }
 
     static func newInviteCode() -> String {
         let letters = Array("ABCDEFGHJKLMNPQRSTUVWXYZ")
@@ -31,45 +37,71 @@ enum MockData {
 
     // MARK: Categories
 
-    static func categories() -> [CategoryGroup] {
-        func s(_ n: String, _ e: String, _ r: Bool) -> Subcategory { Subcategory(name: n, emoji: e, entersRecipes: r) }
+    static func categories(for language: AppLanguage = .current) -> [CategoryGroup] {
+        let content = Content(language)
+        func s(_ name: String, _ emoji: String, _ entersRecipes: Bool) -> Subcategory {
+            let displayName = content.name(name)
+            return Subcategory(name: displayName, emoji: emoji, entersRecipes: entersRecipes,
+                               presetName: displayName == name ? nil : name)
+        }
+        func group(_ name: String, emoji: String, subs: [Subcategory]) -> CategoryGroup {
+            let displayName = content.name(name)
+            return CategoryGroup(name: displayName, emoji: emoji, subs: subs, presetName: displayName == name ? nil : name)
+        }
         return [
-            CategoryGroup(name: "食品", emoji: "🍚", subs: [
+            group("食品", emoji: "🍚", subs: [
                 s("蔬菜", "🥬", true), s("水果", "🍎", true), s("肉禽", "🍗", true), s("水产", "🐟", true),
                 s("蛋奶", "🥚", true), s("豆制品", "🫘", true), s("主食", "🍞", true), s("调味", "🧂", true),
                 s("零食饮料", "🥤", false), s("冷冻速食", "🥟", true),
             ]),
-            CategoryGroup(name: "日用品", emoji: "🧻", subs: [s("纸品", "🧻", false), s("厨房耗材", "🛍️", false), s("收纳", "🧺", false)]),
-            CategoryGroup(name: "药品", emoji: "💊", subs: [s("常备药", "💊", false), s("外用", "🩹", false), s("保健品", "🍊", false)]),
-            CategoryGroup(name: "家居清洁", emoji: "🧽", subs: [s("洗涤", "🫧", false), s("清洁工具", "🧽", false)]),
-            CategoryGroup(name: "个人护理", emoji: "🪥", subs: [s("洗护", "🧴", false), s("口腔", "🪥", false)]),
-            CategoryGroup(name: "宠物", emoji: "🐱", subs: [s("主粮", "🐟", false), s("宠物用品", "🐾", false)]),
-            CategoryGroup(name: "母婴", emoji: "🍼", subs: [s("儿童食品", "🧃", false), s("纸尿裤/用品", "🧸", false)]),
-            CategoryGroup(name: "电子/工具", emoji: "🔧", subs: [s("电池", "🔋", false), s("工具", "🔧", false)]),
-            CategoryGroup(name: "其他", emoji: "📦", subs: [s("其他", "📦", false)]),
+            group("日用品", emoji: "🧻", subs: [s("纸品", "🧻", false), s("厨房耗材", "🛍️", false), s("收纳", "🧺", false)]),
+            group("药品", emoji: "💊", subs: [s("常备药", "💊", false), s("外用", "🩹", false), s("保健品", "🍊", false)]),
+            group("家居清洁", emoji: "🧽", subs: [s("洗涤", "🫧", false), s("清洁工具", "🧽", false)]),
+            group("个人护理", emoji: "🪥", subs: [s("洗护", "🧴", false), s("口腔", "🪥", false)]),
+            group("宠物", emoji: "🐱", subs: [s("主粮", "🐟", false), s("宠物用品", "🐾", false)]),
+            group("母婴", emoji: "🍼", subs: [s("儿童食品", "🧃", false), s("纸尿裤/用品", "🧸", false)]),
+            group("电子/工具", emoji: "🔧", subs: [s("电池", "🔋", false), s("工具", "🔧", false)]),
+            group("其他", emoji: "📦", subs: [s("其他", "📦", false)]),
         ]
     }
 
     // MARK: Demo family
 
-    static func demoFamily(owner: Member? = nil) -> Bundle {
+    static func demoFamily(owner: Member? = nil, language: AppLanguage = .current) -> Bundle {
+        let content = Content(language)
         let isDemo = owner == nil
-        let lin = owner ?? Member(name: "林晓", emoji: "🍊", colorHex: 0xD9825B, email: demoEmail)
-        let zhou = Member(name: "周屿", emoji: "🐻", colorHex: 0x6C8FB0, email: "")
-        let mom = Member(name: "林妈妈", emoji: "🌼", colorHex: 0xC9A23E, email: "", pin: "1234")   // 演示：设了进入密码
-        let kid = Member(name: "小满", emoji: "🐣", colorHex: 0x7FA36B, email: "")
+        let lin = owner ?? Member(name: content.name("林晓"), emoji: "🍊", colorHex: 0xD9825B, email: demoEmail,
+                                  sampleMonogram: content.monogram("美咲", englishName: "Emily"))
+        let zhou = Member(name: content.name("周屿"), emoji: "🐻", colorHex: 0x6C8FB0, email: "",
+                          sampleMonogram: content.monogram("健太", englishName: "Daniel"))
+        let mom = Member(name: content.name("林妈妈"), emoji: "🌼", colorHex: 0xC9A23E, email: "", pin: "1234",
+                         sampleMonogram: content.monogram("和子", englishName: "Linda"))
+        let kid = Member(name: content.name("小满"), emoji: "🐣", colorHex: 0x7FA36B, email: "",
+                         sampleMonogram: content.monogram("はる", englishName: "Ellie"))
         let members = [lin, zhou, mom, kid]
-        let cats = categories()
-        func sid(_ name: String) -> UUID? { cats.flatMap(\.subs).first { $0.name == name }?.id }
+        let cats = categories(for: content.language)
+        func sid(_ name: String) -> UUID? { cats.flatMap(\.subs).first { ($0.presetName ?? $0.name) == name }?.id }
 
         func item(_ name: String, _ qty: Double, _ unit: String, _ sub: String, loc: String, exp: Int? = nil,
                   spec: String = "", owner: Member? = nil, by: Member, ago: Int = 2, daily: Double? = nil,
                   threshold: Int? = nil, restock: Double? = nil, plan: Bool = false, opened: Int? = nil,
                   afterOpen: Int? = nil, note: String = "") -> InventoryItem {
-            InventoryItem(name: name, spec: spec, quantity: qty, unit: unit, subcategoryID: sid(sub),
-                          expiry: exp.map { Date.day($0) }, openedAt: opened.map { Date.day(-$0) }, daysAfterOpen: afterOpen,
-                          location: loc, ownerID: isDemo ? owner?.id : nil, createdAt: .day(-ago, hour: 19), createdBy: isDemo ? by.id : lin.id,
-                          note: note, dailyUsage: daily, thresholdDays: threshold, restockQty: restock, planPriority: plan)
+            let amount = content.stockAmount(qty, unit: unit, item: name)
+            return InventoryItem(name: content.name(name), spec: content.name(spec), quantity: amount,
+                                 unit: content.unit(unit, for: name), subcategoryID: sid(content.subcategory(sub, for: name)),
+                                 expiry: exp.map { Date.day($0) }, openedAt: opened.map { Date.day(-$0) }, daysAfterOpen: afterOpen,
+                                 location: content.name(loc), ownerID: isDemo ? owner?.id : nil,
+                                 createdAt: .day(-ago, hour: 19), createdBy: isDemo ? by.id : lin.id,
+                                 note: content.name(note), dailyUsage: daily.map { content.stockAmount($0, unit: unit, item: name) },
+                                 thresholdDays: threshold, restockQty: restock.map { content.stockAmount($0, unit: unit, item: name) },
+                                 planPriority: plan)
+        }
+
+        let catFoodNote: String
+        switch content.language {
+        case .japanese: catFoodNote = "\(content.petName)のごはん"
+        case .english: catFoodNote = "Dry food for \(content.petName)."
+        default: catFoodNote = "\(content.petName)的口粮"
         }
 
         let items: [InventoryItem] = [
@@ -115,7 +147,7 @@ enum MockData {
             item("维生素C", 1, "瓶", "保健品", loc: "药箱", exp: -5, owner: mom, by: mom, ago: 200, note: "过期了记得扔"),
             item("洗发水", 1, "瓶", "洗护", loc: "卫生间", owner: zhou, by: zhou, ago: 25, opened: 25, afterOpen: 365),
             item("儿童牙膏", 1, "支", "口腔", loc: "卫生间", exp: 300, owner: kid, by: lin, ago: 25),
-            item("猫粮", 1.2, "kg", "主粮", loc: "储物间", by: lin, ago: 12, daily: 0.08, threshold: 10, restock: 4, note: "年糕的口粮"),
+            item("猫粮", 1.2, "kg", "主粮", loc: "储物间", by: lin, ago: 12, daily: 0.08, threshold: 10, restock: 4, note: catFoodNote),
             item("猫砂", 1, "袋", "宠物用品", loc: "卫生间", by: zhou, ago: 9, daily: 0.15, threshold: 5, restock: 3),
             item("儿童酸奶溶豆", 2, "袋", "儿童食品", loc: "储物间", exp: 50, owner: kid, by: mom, ago: 10),
             item("5号电池", 4, "节", "电池", loc: "玄关柜", by: zhou, ago: 90),
@@ -125,12 +157,27 @@ enum MockData {
         func ing(_ n: String, _ a: Double?, _ u: String, opt: Bool = false) -> RecipeIngredient { RecipeIngredient(name: n, amount: a, unit: u, optional: opt) }
         func tool(_ n: String, key: Bool = true) -> RecipeTool { RecipeTool(name: n, isKey: key) }
         func steps(_ s: String...) -> [RecipeStep] { s.map { RecipeStep(text: $0) } }
+        let recipeText = content.recipeText
+        let stockByName = Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0) })
+        func recipeName(_ name: String) -> String { recipeText[name]?.name ?? name }
+
         func recipe(_ name: String, _ emoji: String, _ cat: String, _ src: RecipeSource = .howToCook, min: Int, serv: Int = 2,
                     diff: String = "简单", ings: [RecipeIngredient], tools: [RecipeTool], steps st: [RecipeStep],
                     tastes: [String] = [], fav: Bool = false, by: Member? = nil, ago: Int = 60, forked: String? = nil, note: String = "") -> Recipe {
-            Recipe(name: name, emoji: emoji, category: cat, source: src, minutes: min, servings: serv, difficulty: diff,
-                   ingredients: ings, tools: tools, steps: st, tastes: tastes, favorite: fav, createdBy: by?.id,
-                   createdAt: .day(-ago), note: note, forkedFrom: forked)
+            let sample = recipeText[name]
+            let ingredients = sample?.ingredients.map { ingredient in
+                let stock = stockByName[content.name(ingredient.item)]!
+                return ing(stock.name, ingredient.amount, stock.unit)
+            } ?? ings
+            let tools = sample?.tools.map { tool(content.name($0)) } ?? tools
+            let author = by.map { isDemo ? $0.id : lin.id }
+            return Recipe(name: sample?.name ?? name, emoji: emoji, category: sample?.category ?? cat,
+                          source: src, minutes: sample?.minutes ?? min, servings: serv, difficulty: diff,
+                          ingredients: ingredients, tools: tools, steps: sample?.steps.map { RecipeStep(text: $0) } ?? st,
+                          tastes: sample == nil ? tastes : [content.name("家常")], favorite: fav, createdBy: author,
+                          createdAt: .day(-ago), note: sample == nil ? note : "",
+                          forkedFrom: sample == nil ? forked : nil,
+                          sampleScene: sample.map { _ in cat == "早餐" ? .breakfast : .meal })
         }
 
         let recipes: [Recipe] = [
@@ -188,28 +235,51 @@ enum MockData {
         ]
 
         let cookware: [Cookware] = ["炒锅", "平底锅", "汤锅", "蒸锅", "电饭煲", "微波炉", "砂锅", "菜刀砧板"].map {
-            Cookware(name: $0, quantity: nil, note: $0 == "砂锅" ? "林妈妈从老家带的" : "", addedBy: $0 == "砂锅" ? mom.id : lin.id)
+            Cookware(name: content.name($0), quantity: nil, note: $0 == "砂锅" ? content.name("林妈妈从老家带的") : "",
+                     addedBy: isDemo && $0 == "砂锅" ? mom.id : lin.id)
         }
 
-        func rid(_ n: String) -> UUID { recipes.first { $0.name == n }!.id }
+        func rid(_ name: String) -> UUID { recipes.first { $0.name == recipeName(name) }!.id }
+        let gapItems: [(name: String, amount: Double, unit: String)]
+        switch content.language {
+        case .japanese:
+            gapItems = [(content.name("土豆"), 2, content.unit("个")),
+                        (content.name("五花肉"), 150, content.unit("g"))]
+        case .english:
+            gapItems = [(content.name("西兰花"), 1, content.unit("颗", for: "西兰花")),
+                        (content.name("五花肉"), 8, content.unit("g"))]
+        default:
+            gapItems = [("酸菜", 1, "袋"), ("草鱼", 1, "条")]
+        }
 
-        var shopping: [ShoppingItem] = [
-            ShoppingItem(name: "香菜", quantity: 1, unit: "把", source: .manual, addedBy: mom.id, addedAt: .ago(minutes: 90)),
-            ShoppingItem(name: "酸菜", quantity: 1, unit: "袋", source: .recipeGap("妈妈的酸菜鱼"), addedBy: zhou.id, addedAt: .ago(minutes: 300)).forTodayMeal(),
-            ShoppingItem(name: "草鱼", quantity: 1, unit: "条", source: .recipeGap("妈妈的酸菜鱼"), addedBy: zhou.id, addedAt: .ago(minutes: 300), note: "让老板帮忙片好").forTodayMeal(),
-            ShoppingItem(name: "洗洁精", quantity: 2, unit: "瓶", source: .restock, addedBy: lin.id, addedAt: .ago(minutes: 1500), linkedItemID: items.first { $0.name == "洗洁精" }?.id),
-            ShoppingItem(name: "牙线", quantity: nil, unit: "", source: .manual, addedBy: zhou.id, addedAt: .ago(minutes: 2000)),
-            ShoppingItem(name: "生日蜡烛", quantity: 1, unit: "盒", source: .manual, addedBy: kid.id, addedAt: .ago(minutes: 600), note: "周日给奶奶过生日"),
-            ShoppingItem(name: "酸奶", quantity: 6, unit: "杯", source: .manual, boughtQty: 2, stockedQty: 0, addedBy: kid.id, addedAt: .ago(minutes: 3000)),
-            ShoppingItem(name: "苹果", quantity: 6, unit: "个", source: .manual, boughtQty: 6, stockedQty: 6, isDone: true, addedBy: lin.id, addedAt: .ago(minutes: 4000), doneBy: lin.id),
-            ShoppingItem(name: "料酒", quantity: 1, unit: "瓶", source: .manual, boughtQty: 1, isDone: true, addedBy: mom.id, addedAt: .ago(minutes: 4200), doneBy: zhou.id),
+        let shoppingCats = content.shoppingCategories
+        func shoppingItem(_ name: String, _ quantity: Double?, _ unit: String, by member: Member, ago: Int,
+                          source: ShoppingSource = .manual, note: String = "", linkedItemID: UUID? = nil,
+                          bought: Double = 0, stocked: Double = 0, doneBy: Member? = nil,
+                          category: String? = nil) -> ShoppingItem {
+            ShoppingItem(name: name, quantity: quantity, unit: unit, source: source, boughtQty: bought,
+                         stockedQty: stocked, isDone: doneBy != nil, addedBy: member.id, addedAt: .ago(minutes: ago),
+                         note: note, linkedItemID: linkedItemID, doneBy: doneBy?.id,
+                         categoryID: shoppingCats.first { $0.name == category.map(content.name) }?.id)
+        }
+        let gapRecipe = recipeName("妈妈的酸菜鱼")
+        let restock = stockByName[content.name("洗洁精")]!
+        let shopping = [
+            shoppingItem(content.name("香菜"), 1, content.unit("把"), by: mom, ago: 90, category: "蔬菜水果"),
+            shoppingItem(gapItems[0].name, gapItems[0].amount, gapItems[0].unit, by: zhou, ago: 300,
+                         source: .recipeGap(gapRecipe), category: content.language == .chinese ? "粮油调味" : "蔬菜水果").forTodayMeal(),
+            shoppingItem(gapItems[1].name, gapItems[1].amount, gapItems[1].unit, by: zhou, ago: 300,
+                         source: .recipeGap(gapRecipe), note: content.name("让老板帮忙片好"), category: "肉蛋水产").forTodayMeal(),
+            shoppingItem(restock.name, 2, restock.unit, by: lin, ago: 1500, source: .restock, linkedItemID: restock.id, category: "日用品"),
+            shoppingItem(content.name("牙线"), nil, "", by: zhou, ago: 2000, category: "日用品"),
+            shoppingItem(content.name("生日蜡烛"), 1, content.unit("盒"), by: kid, ago: 600, note: content.name("周日给奶奶过生日")),
+            shoppingItem(content.language == .chinese ? "酸奶" : content.name("老酸奶"), 6, content.unit("杯", for: "老酸奶"),
+                         by: kid, ago: 3000, bought: 2, category: "肉蛋水产"),
+            shoppingItem(content.name("苹果"), 6, content.unit("个"), by: lin, ago: 4000, bought: 6, stocked: 6,
+                         doneBy: lin, category: "蔬菜水果"),
+            shoppingItem(content.name("料酒"), 1, content.unit("瓶"), by: mom, ago: 4200, bought: 1,
+                         doneBy: zhou, category: "粮油调味"),
         ]
-        // 购物分类：预置几个，演示数据按名字归好类（生日蜡烛留在未分类）
-        let shoppingCats = ShoppingCategory.presets()
-        func cat(_ n: String) -> UUID? { shoppingCats.first { $0.name == n }?.id }
-        let catOf: [String: String] = ["香菜": "蔬菜水果", "苹果": "蔬菜水果", "酸菜": "粮油调味", "草鱼": "肉蛋水产", "酸奶": "肉蛋水产",
-                                       "洗洁精": "日用品", "牙线": "日用品", "料酒": "粮油调味"]
-        for k in shopping.indices { shopping[k].categoryID = catOf[shopping[k].name].flatMap(cat) }
 
         let menu: [MenuEntry] = [
             MenuEntry(recipeID: rid("周屿的燕麦早餐碗"), meal: .breakfast, proposedBy: zhou.id, proposedAt: .ago(minutes: 600), origin: .library,
@@ -219,27 +289,44 @@ enum MockData {
             MenuEntry(recipeID: rid("清炒菠菜"), meal: .lunch, proposedBy: mom.id, proposedAt: .ago(minutes: 140), origin: .recommendation,
                       reactions: [mom.id: .want, kid.id: .pass, zhou.id: .fine]),
             MenuEntry(recipeID: rid("西红柿鸡蛋汤"), meal: .lunch, proposedBy: kid.id, proposedAt: .ago(minutes: 130), origin: .library,
-                      reactions: [kid.id: .want]),
+                      status: .confirmed(by: lin.id), reactions: [kid.id: .want]),
             MenuEntry(recipeID: rid("可乐鸡翅"), meal: .dinner, proposedBy: kid.id, proposedAt: .ago(minutes: 180), origin: .library,
-                      status: .rejected(by: lin.id, reason: "最近吃过", at: .ago(minutes: 120))),
+                      status: .rejected(by: lin.id, reason: content.name("最近吃过"), at: .ago(minutes: 120))),
             MenuEntry(recipeID: rid("红烧肉"), meal: .dinner, proposedBy: lin.id, proposedAt: .ago(minutes: 60), origin: .library,
                       reactions: [zhou.id: .want, kid.id: .want, mom.id: .pass]),
         ]
 
-        let activities: [Activity] = [
-            Activity(memberID: lin.id, text: "驳回了「可乐鸡翅」：最近吃过", symbol: "hand.raised", date: .ago(minutes: 120)),
-            Activity(memberID: mom.id, text: "提议午餐吃「清炒菠菜」", symbol: "fork.knife", date: .ago(minutes: 140)),
-            Activity(memberID: zhou.id, text: "把 酸菜、草鱼 加入了购物清单", symbol: "cart.badge.plus", date: .ago(minutes: 300)),
-            Activity(memberID: lin.id, text: "添加了 苹果 6个", symbol: "plus.circle", date: .ago(minutes: 700)),
-            Activity(memberID: zhou.id, text: "做了「虾仁滑蛋」，扣减 2 项家庭库存", symbol: "flame", date: .ago(minutes: 1500)),
-            Activity(memberID: mom.id, text: "添加了厨具：砂锅", symbol: "frying.pan", date: .ago(minutes: 5000)),
+        let declined = recipeName("可乐鸡翅")
+        let lunch = recipeName("清炒菠菜")
+        let cooked = recipeName("虾仁滑蛋")
+        let activityText: [String]
+        switch content.language {
+        case .japanese:
+            activityText = ["「\(declined)」を見送り：\(content.name("最近吃过"))", "昼食に「\(lunch)」を提案",
+                            "\(gapItems[0].name)と\(gapItems[1].name)を買い物リストに追加", "りんごを6個登録",
+                            "「\(cooked)」を作り、共有の在庫を2件使用", "調理器具に土鍋を追加"]
+        case .english:
+            activityText = ["Declined “\(declined)”: \(content.name("最近吃过"))", "Suggested \(lunch) for lunch",
+                            "Added \(gapItems[0].name) and \(gapItems[1].name) to the shopping list", "Added 6 apples",
+                            "Made \(cooked) and used two shared stock items", "Added a Dutch oven"]
+        default:
+            activityText = ["驳回了「可乐鸡翅」：最近吃过", "提议午餐吃「清炒菠菜」", "把 酸菜、草鱼 加入了购物清单",
+                            "添加了 苹果 6个", "做了「虾仁滑蛋」，扣减 2 项家庭库存", "添加了厨具：砂锅"]
+        }
+        let activitySlots: [(Member, String, Int)] = [
+            (lin, "hand.raised", 120), (mom, "fork.knife", 140), (zhou, "cart.badge.plus", 300),
+            (lin, "plus.circle", 700), (zhou, "flame", 1500), (mom, "frying.pan", 5000),
         ]
+        let activities = zip(activitySlots, activityText).map { slot, text in
+            Activity(memberID: slot.0.id, text: text, symbol: slot.1, date: .ago(minutes: slot.2))
+        }
 
-        let family = Family(name: owner == nil ? "林家小厨" : "\(lin.name)的家", creatorID: lin.id,
+        let family = Family(name: isDemo ? content.familyName : content.homeName(for: lin.name), creatorID: lin.id,
                             memberIDs: owner == nil ? members.map(\.id) : [lin.id], inviteCode: demoInviteCode)
 
-        return Bundle(members: owner == nil ? members : [lin], family: family, categories: cats, items: items, recipes: recipes,
-                      cookware: cookware, shopping: shopping, menu: menu, activities: activities,
-                      cookHistory: [rid("虾仁滑蛋"): .day(-1, hour: 19)], shoppingCategories: shoppingCats)
+        return Bundle(members: isDemo ? members : [lin], family: family, categories: cats, items: items, recipes: recipes,
+                      cookware: isDemo ? cookware : [], shopping: isDemo ? shopping : [], menu: isDemo ? menu : [],
+                      activities: isDemo ? activities : [], cookHistory: isDemo ? [rid("虾仁滑蛋"): .day(-1, hour: 19)] : [:],
+                      shoppingCategories: shoppingCats, locations: content.locations)
     }
 }

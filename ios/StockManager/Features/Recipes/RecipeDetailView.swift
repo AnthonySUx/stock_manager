@@ -257,7 +257,7 @@ struct RecipeDetailView: View {
     private func meta(_ r: Recipe) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Group {
-                Text(r.source.title + (forkSource(r).map { L(" · 复刻自「\($0)」") } ?? ""))
+                Text(r.displaySourceTitle + (forkSource(r).map { L(" · 复刻自「\($0)」") } ?? ""))
                 if let by = r.createdBy, let m = store.member(by) { Text("\(m.name) · \(r.createdAt.monthDay)") }
                 Text(([r.category] + r.tastes).joined(separator: " · "))
                 if let o = r.origin {

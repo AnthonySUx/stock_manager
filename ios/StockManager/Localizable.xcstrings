@@ -4991,18 +4991,46 @@
         }
       }
     },
-    "先看看：进入演示家庭「林家小厨」" : {
+    "先看看：进入演示家庭「%@」" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take a look: open the demo family “The Lin Kitchen”"
+            "value" : "Try the demo household “%@”"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「林家小厨」のデモを試す"
+            "value" : "「%@」のデモを試す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先看看：进入演示家庭「%@」"
+          }
+        }
+      }
+    },
+    "内置示例菜谱" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in sample recipes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内蔵のサンプルレシピ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置示例菜谱"
           }
         }
       }
@@ -9262,13 +9290,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wrong password, try again (demo password 123456)"
+            "value" : "Incorrect password. Try again. The demo password is 123456."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードが違います（デモ用：123456）。"
+            "value" : "パスワードが違います。デモ用のパスワードは123456です。"
           }
         }
       }
@@ -16356,6 +16384,28 @@
         }
       }
     },
+    "注册本地家庭" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a local household"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルの家庭を作成"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注册本地家庭"
+          }
+        }
+      }
+    },
     "注册并进入" : {
       "localizations" : {
         "en" : {
@@ -17966,18 +18016,40 @@
         }
       }
     },
-    "登录后选自己是谁。演示家庭账号：%@ / %@" : {
+    "登录本地家庭" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After signing in, choose who you are. Demo family account: %1$@ / %2$@"
+            "value" : "Sign in locally"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログイン後に自分のプロフィールを選びます。デモ用アカウント：%@ / %@"
+            "value" : "ローカルでログイン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录本地家庭"
+          }
+        }
+      }
+    },
+    "登录后选自己是谁。演示家庭账号：%@ / %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your profile after signing in. Demo account: %1$@ / %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン後に自分のプロフィールを選びます。デモアカウント：%1$@ / %2$@"
           }
         }
       }

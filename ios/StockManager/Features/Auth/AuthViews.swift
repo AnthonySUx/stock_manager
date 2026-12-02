@@ -47,10 +47,15 @@ private struct WelcomeView: View {
                     Button {
                         store.loginDemo()
                     } label: {
-                        Label("先看看：进入演示家庭「林家小厨」", systemImage: "house")
+                        Label("先看看：进入演示家庭「\(MockData.Content(store.language).familyName)」", systemImage: "house")
                             .font(.subheadline)
                     }
                     .padding(.top, 4)
+                    HStack(spacing: Space.m) {
+                        Button("登录本地家庭") { path.append(.login) }
+                        Button("注册本地家庭") { path.append(.register) }
+                    }
+                    .font(.footnote)
                 }
                 .frame(maxWidth: 420)
             }
