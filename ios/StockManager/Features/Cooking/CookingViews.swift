@@ -278,10 +278,10 @@ private struct PrepRow: View {
                     }
                     HStack(spacing: 6) {
                         if let item = line.item {
-                            Text("家里 \(fmt(item.quantity))\(item.unit)").font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
+                            Text("家里 \(qtyText(item.quantity, item.unit))").font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
                         }
                         if let s = line.shortage, let item = line.item {
-                            StatusBadge(text: L("差 \(fmt(Matcher.roundFor(unit: item.unit, s)))\(item.unit)"), tone: Tone.restock)
+                            StatusBadge(text: L("差 \(qtyText(Matcher.roundFor(unit: item.unit, s), item.unit))"), tone: Tone.restock)
                         }
                         if let item = line.item, store.isExpiringSoon(item), let l = store.expiryLabel(item) {
                             StatusBadge(text: l, tone: store.expiryTone(item))
@@ -455,7 +455,7 @@ struct DeductRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 6) {
                         if let item {
-                            Text(line.include && line.amount != nil ? L("扣完剩 \(fmt(max(0, item.quantity - (line.amount ?? 0))))\(item.unit)") : L("现有 \(fmt(item.quantity))\(item.unit)"))
+                            Text(line.include && line.amount != nil ? L("扣完剩 \(qtyText(max(0, item.quantity - (line.amount ?? 0)), item.unit))") : L("现有 \(qtyText(item.quantity, item.unit))"))
                                 .font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
                                 .contentTransition(.numericText())
                         }
@@ -487,7 +487,7 @@ struct DeductRow: View {
     private var itemChoices: some View {
         FlowLayout(spacing: Space.xs) {
             ForEach(line.options, id: \.item.id) { m in
-                SelectChip(text: "\(m.item.name) \(fmt(m.item.quantity))\(m.item.unit)", selected: m.item.id == line.itemID) {
+                SelectChip(text: "\(m.item.name) \(qtyText(m.item.quantity, m.item.unit))", selected: m.item.id == line.itemID) {
                     let prep = PrepLine(id: line.id, name: m.item.name, item: m.item, options: line.options, uses: line.uses)
                     var l = CookPlanner.line(for: m.item, prep: prep)
                     l.include = line.include || l.auto != nil

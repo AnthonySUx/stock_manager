@@ -960,18 +960,24 @@
         }
       }
     },
-    "%@\t%@%@\t%@\t%@\t%@" : {
+    "%@\t%@\t%@\t%@\t%@" : {
       "localizations" : {
-        "zh-Hans" : {
+        "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@\t%2$@%3$@\t%4$@\t%5$@\t%6$@"
+            "state" : "translated",
+            "value" : "%@\t%@\t%@\t%@\t%@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@\t%@%@\t%@\t%@\t%@"
+            "value" : "%@\t%@\t%@\t%@\t%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\t%2$@\t%3$@\t%4$@\t%5$@"
           }
         }
       }
@@ -1098,10 +1104,10 @@
     },
     "%@ %@" : {
       "localizations" : {
-        "zh-Hans" : {
+        "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@"
+            "state" : "translated",
+            "value" : "%@ %@"
           }
         },
         "ja" : {
@@ -1109,37 +1115,33 @@
             "state" : "translated",
             "value" : "%@ %@"
           }
-        }
-      }
-    },
-    "%@ %@ %@%@\t%@" : {
-      "localizations" : {
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ %2$@ %3$@%4$@\t%5$@"
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ %@ %@\t%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ %@\t%@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ %@ %@%@\t%@"
-          }
-        }
-      }
-    },
-    "%@ %@%@" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@%3$@"
+            "value" : "%@ %@ %@\t%@"
           }
         },
-        "ja" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ %@%@"
+            "value" : "%1$@ %2$@ %3$@\t%4$@"
           }
         }
       }
@@ -1538,18 +1540,24 @@
         }
       }
     },
-    "%@，约合 %@%@" : {
+    "%@，约合 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, about %2$@%3$@"
+            "value" : "%1$@, about %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@、約%@%@"
+            "value" : "%@、約%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，约合 %@"
           }
         }
       }
@@ -1726,18 +1734,24 @@
         }
       }
     },
-    "%@/%@%@" : {
+    "%@/%@" : {
       "localizations" : {
-        "zh-Hans" : {
+        "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@/%2$@%3$@"
+            "state" : "translated",
+            "value" : "%@/%@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@/%@%@"
+            "value" : "%@/%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@"
           }
         }
       }
@@ -1755,37 +1769,11 @@
             "state" : "translated",
             "value" : "%@/日"
           }
-        }
-      }
-    },
-    "%@%@" : {
-      "localizations" : {
+        },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@%2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%@"
-          }
-        }
-      }
-    },
-    "%@%@/天" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@%2$@/day"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@%@/日"
+            "value" : "%@/天"
           }
         }
       }
@@ -3237,34 +3225,46 @@
         }
       }
     },
-    "一半 %@%@" : {
+    "一半 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Half: %1$@%2$@"
+            "value" : "Half: %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "半分 %@%@"
+            "value" : "半分 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一半 %@"
           }
         }
       }
     },
-    "一小份 %@%@" : {
+    "一小份 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A small portion: %1$@%2$@"
+            "value" : "A small portion: %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "少量 %@%@"
+            "value" : "少量 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一小份 %@"
           }
         }
       }
@@ -3962,18 +3962,24 @@
         }
       }
     },
-    "买到了部分 %@（%@%@）" : {
+    "买到了部分 %@（%@）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bought part of %1$@ (%2$@%3$@)"
+            "value" : "Bought part of %1$@ (%2$@)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を一部購入（%@%@）"
+            "value" : "%@を一部購入（%@）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "买到了部分 %@（%@）"
           }
         }
       }
@@ -5539,34 +5545,46 @@
         }
       }
     },
-    "最多 %@%@" : {
+    "最多 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At most %1$@%2$@"
+            "value" : "At most %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最大 %@%@"
+            "value" : "最大 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多 %@"
           }
         }
       }
     },
-    "最多只有 %@%@" : {
+    "最多只有 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There's only %1$@%2$@"
+            "value" : "There's only %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最大で%@%@のみ"
+            "value" : "最大で%@のみ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多只有 %@"
           }
         }
       }
@@ -9097,18 +9115,24 @@
         }
       }
     },
-    "家里 %@%@" : {
+    "家里 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$@ at home"
+            "value" : "%1$@ at home"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫 %@%@"
+            "value" : "在庫 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家里 %@"
           }
         }
       }
@@ -9574,18 +9598,24 @@
         }
       }
     },
-    "差 %@%@" : {
+    "差 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Short %1$@%2$@"
+            "value" : "Short %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不足 %@%@"
+            "value" : "不足 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差 %@"
           }
         }
       }
@@ -9762,18 +9792,24 @@
         }
       }
     },
-    "已入库%@%@" : {
+    "已入库%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stocked in %1$@%2$@"
+            "value" : "Stocked in %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%@を在庫に登録済み"
+            "value" : "%@を在庫に登録済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已入库%@"
           }
         }
       }
@@ -10054,18 +10090,24 @@
         }
       }
     },
-    "已合并：%@ +%@%@" : {
+    "已合并：%@ +%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merged: %1$@ +%2$@%3$@"
+            "value" : "Merged: %1$@ +%2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫をまとめました：%@ +%@%@"
+            "value" : "在庫をまとめました：%@ +%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已合并：%@ +%@"
           }
         }
       }
@@ -10366,34 +10408,46 @@
         }
       }
     },
-    "已有 %@ %@%@" : {
+    "已有 %@ %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Already have %1$@ %2$@%3$@"
+            "value" : "Already have %1$@ %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫にあり：%@ %@%@"
+            "value" : "在庫にあり：%@ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有 %@ %@"
           }
         }
       }
     },
-    "已有「%@ %@%@」，避免重复" : {
+    "已有「%@ %@」，避免重复" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Already have “%1$@ %2$@%3$@”, avoiding a duplicate"
+            "value" : "Already have “%1$@ %2$@”, avoiding a duplicate"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@ %@%@」が在庫にあります。重複しないように確認してください。"
+            "value" : "「%@ %@」が在庫にあります。重複しないように確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有「%@ %@」，避免重复"
           }
         }
       }
@@ -10634,18 +10688,24 @@
         }
       }
     },
-    "已经用完了，每天约用%@%@" : {
+    "已经用完了，每天约用%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Used up; about %1$@%2$@ a day"
+            "value" : "Used up; about %@/day"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使い切りました。1日に約%@%@を使っていました。"
+            "value" : "使い切りました。1日に約%@を使っていました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经用完了，每天约用%@"
           }
         }
       }
@@ -10710,34 +10770,46 @@
         }
       }
     },
-    "已记下：用掉 %@%@" : {
+    "已记下：用掉 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recorded: used %1$@%2$@"
+            "value" : "Recorded: used %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用量を記録：%@%@"
+            "value" : "使用量を記録：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记下：用掉 %@"
           }
         }
       }
     },
-    "已记下买到 %@%@" : {
+    "已记下买到 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recorded %1$@%2$@ bought"
+            "value" : "Recorded %1$@ bought"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入数を記録：%@%@"
+            "value" : "購入数を記録：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记下买到 %@"
           }
         }
       }
@@ -11170,18 +11242,24 @@
         }
       }
     },
-    "库存里已有「%@ %@%@」" : {
+    "库存里已有「%@ %@」" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stock already has “%1$@ %2$@%3$@”"
+            "value" : "Stock already has “%1$@ %2$@”"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫に「%@ %@%@」があります"
+            "value" : "在庫に「%@ %@」があります"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "库存里已有「%@ %@」"
           }
         }
       }
@@ -12249,18 +12327,24 @@
         }
       }
     },
-    "扣完剩 %@%@" : {
+    "扣完剩 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$@ left after deducting"
+            "value" : "%1$@ left after deducting"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用後の残り：%@%@"
+            "value" : "使用後の残り：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扣完剩 %@"
           }
         }
       }
@@ -12298,18 +12382,24 @@
         }
       }
     },
-    "把 %@ %@%@ 加入购物清单" : {
+    "把 %@ %@ 加入购物清单" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add %1$@ %2$@%3$@ to the shopping list"
+            "value" : "Add %1$@ %2$@ to the shopping list"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ %@%@を買い物リストに追加"
+            "value" : "%@ %@を買い物リストに追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把 %@ %@ 加入购物清单"
           }
         }
       }
@@ -12343,6 +12433,12 @@
             "state" : "translated",
             "value" : "%@を買い物リストに追加"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把 %@ 加入购物清单"
+          }
         }
       }
     },
@@ -12362,34 +12458,24 @@
         }
       }
     },
-    "把 %@ 还差的 %@%@ 放回了待买" : {
+    "把 %@ 还差的 %@ 放回了待买" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Put the remaining %2$@%3$@ of %1$@ back on the list"
+            "value" : "Put the remaining %2$@ of %1$@ back on the list"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の不足分（%@%@）を未購入に戻しました"
-          }
-        }
-      }
-    },
-    "把 %@%@ 加入购物清单" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add %1$@%2$@ to the shopping list"
+            "value" : "%@の不足分（%@）を未購入に戻しました"
           }
         },
-        "ja" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%@を買い物リストに追加"
+            "value" : "把 %@ 还差的 %@ 放回了待买"
           }
         }
       }
@@ -12891,18 +12977,24 @@
         }
       }
     },
-    "按菜谱 %@%@" : {
+    "按菜谱 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As the recipe says: %1$@%2$@"
+            "value" : "As the recipe says: %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピの分量：%@%@"
+            "value" : "レシピの分量：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按菜谱 %@"
           }
         }
       }
@@ -14447,34 +14539,46 @@
         }
       }
     },
-    "有 · %@ %@%@" : {
+    "有 · %@ %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Have · %1$@ %2$@%3$@"
+            "value" : "Have · %1$@ %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あり · %@ %@%@"
+            "value" : "あり · %@ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 · %@ %@"
           }
         }
       }
     },
-    "有 %@%@ · 单位不同，做时确认" : {
+    "有 %@ · 单位不同，做时确认" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Have %1$@%2$@ · different unit, check when cooking"
+            "value" : "Have %1$@ · different unit, check when cooking"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%@の在庫があります。単位が違うため、調理時に確認してください。"
+            "value" : "%@の在庫があります。単位が違うため、調理時に確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %@ · 单位不同，做时确认"
           }
         }
       }
@@ -15694,18 +15798,24 @@
         }
       }
     },
-    "每天约用%@%@，还剩%@%@，%@用完" : {
+    "每天约用%@，还剩%@，%@用完" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About %1$@%2$@ a day, %3$@%4$@ left, used up in %5$@"
+            "value" : "About %@/day, %@ left, used up in %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1日に約%@%@使用 · 残り%@%@ · %@に使い切る見込み"
+            "value" : "1日に約%@使用 · 残り%@ · %@に使い切る見込み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天约用%@，还剩%@，%@用完"
           }
         }
       }
@@ -15934,18 +16044,24 @@
         }
       }
     },
-    "比清单少 %@%@，还要吗？" : {
+    "比清单少 %@，还要吗？" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$@ less than on the list. Still need it?"
+            "value" : "%1$@ less than on the list. Still need it?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リストより%@%@少なく購入しました。不足分はどうしますか？"
+            "value" : "リストより%@少なく購入しました。不足分はどうしますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比清单少 %@，还要吗？"
           }
         }
       }
@@ -16578,18 +16694,24 @@
         }
       }
     },
-    "添加了 %@ %@%@" : {
+    "添加了 %@ %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Added %1$@ %2$@%3$@"
+            "value" : "Added %1$@ %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ %@%@を追加"
+            "value" : "%@ %@を追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加了 %@ %@"
           }
         }
       }
@@ -16754,18 +16876,24 @@
         }
       }
     },
-    "清单上 %@%@" : {
+    "清单上 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$@ on the list"
+            "value" : "%1$@ on the list"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物リスト：%@%@"
+            "value" : "買い物リスト：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清单上 %@"
           }
         }
       }
@@ -16786,18 +16914,24 @@
         }
       }
     },
-    "清单上是 %@%@。少买的部分，入库时再决定要不要放回待买。" : {
+    "清单上是 %@。少买的部分，入库时再决定要不要放回待买。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The list says %1$@%2$@. Decide at stock-in whether the shortfall goes back on the list."
+            "value" : "The list says %1$@. Decide at stock-in whether the shortfall goes back on the list."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物リストの数量：%@%@。足りない分を戻すかどうかは、在庫に登録するときに決められます。"
+            "value" : "買い物リストの数量：%@。足りない分を戻すかどうかは、在庫に登録するときに決められます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清单上是 %@。少买的部分，入库时再决定要不要放回待买。"
           }
         }
       }
@@ -17384,18 +17518,24 @@
         }
       }
     },
-    "现有 %@%@" : {
+    "现有 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$@ at home"
+            "value" : "%1$@ at home"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫：%@%@"
+            "value" : "在庫：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现有 %@"
           }
         }
       }
@@ -17561,34 +17701,46 @@
         }
       }
     },
-    "用完 %@%@" : {
+    "用完 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use it all: %1$@%2$@"
+            "value" : "Use it all: %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%@を使い切る"
+            "value" : "%@を使い切る"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用完 %@"
           }
         }
       }
     },
-    "用完后剩 %@%@" : {
+    "用完后剩 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$@ left after"
+            "value" : "%1$@ left after"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用後の残り %@%@"
+            "value" : "使用後の残り %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用完后剩 %@"
           }
         }
       }
@@ -17609,18 +17761,24 @@
         }
       }
     },
-    "用完这包 %@%@" : {
+    "用完这包 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use up this pack: %1$@%2$@"
+            "value" : "Use up this pack: %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残りの%@%@を使い切る"
+            "value" : "残りの%@を使い切る"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用完这包 %@"
           }
         }
       }
@@ -17673,18 +17831,24 @@
         }
       }
     },
-    "用掉了 %@ %@%@" : {
+    "用掉了 %@ %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Used %1$@ %2$@%3$@"
+            "value" : "Used %1$@ %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を%@%@使用"
+            "value" : "%@を%@使用"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用掉了 %@ %@"
           }
         }
       }
@@ -18726,18 +18890,24 @@
         }
       }
     },
-    "给 %@ 补了 %@%@" : {
+    "给 %@ 补了 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Added %2$@%3$@ to %1$@"
+            "value" : "Added %2$@ to %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に%@%@を補充済み"
+            "value" : "%@に%@を補充済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给 %@ 补了 %@"
           }
         }
       }
@@ -19014,18 +19184,24 @@
         }
       }
     },
-    "缺 %@%@" : {
+    "缺 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Missing %1$@%2$@"
+            "value" : "Missing %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不足：%@%@"
+            "value" : "不足：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺 %@"
           }
         }
       }
@@ -19628,18 +19804,24 @@
         }
       }
     },
-    "补登了清单外买的 %@ %@%@" : {
+    "补登了清单外买的 %@ %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recorded %1$@ %2$@%3$@ bought off the list"
+            "value" : "Recorded %1$@ %2$@ bought off the list"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物リストにない%@を%@%@追加登録"
+            "value" : "買い物リストにない%@を%@追加登録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "补登了清单外买的 %@ %@"
           }
         }
       }
@@ -20411,18 +20593,24 @@
         }
       }
     },
-    "调整数量，现在是 %@%@" : {
+    "调整数量，现在是 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Change the quantity, now %1$@%2$@"
+            "value" : "Change the quantity, now %1$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量を%@%@に調整"
+            "value" : "数量を%@に調整"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调整数量，现在是 %@"
           }
         }
       }
@@ -20838,18 +21026,24 @@
         }
       }
     },
-    "还剩 %@%@ 留在清单里。" : {
+    "还剩 %@ 留在清单里。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$@ stays on the list."
+            "value" : "%1$@ stays on the list."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%@は買い物リストに残ります。"
+            "value" : "%@は買い物リストに残ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还剩 %@ 留在清单里。"
           }
         }
       }

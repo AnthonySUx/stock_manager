@@ -149,7 +149,7 @@ final class ServerConnection {
             p.categoryGroups = groups.count
             p.cookware = settings.kitchenEquipment.map(EquipmentCatalog.name)
             p.reminderDays = settings.expirationReminderDays
-            p.sampleItems = mappedItems.prefix(5).map { "\($0.name) \($0.quantity.formatted())\($0.unit)" }
+            p.sampleItems = mappedItems.prefix(5).map { "\($0.name) \(qtyText($0.quantity.formatted(), $0.unit, value: $0.quantity))" }
             p.sampleRecipes = recipes.prefix(5).map { mapper.recipe(summary: $0).name }
 
             let unknownOwners = Set(live.map(\.owner).filter { mapper.memberID(forOwner: $0) == nil && !RemoteMapper.sharedOwnerNames.contains($0.lowercased()) })

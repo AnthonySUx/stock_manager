@@ -327,9 +327,9 @@ extension AppStore {
     func exportText() -> String {
         var lines: [String] = [L("\(AppInfo.displayName) · 数据导出"), L("家庭：\(family?.name ?? "-")"), L("导出时间：\(Date().formatted(date: .numeric, time: .shortened))"), ""]
         lines.append(L("【库存 \(items.count) 项】"))
-        for i in items { lines.append(L("\(i.name)\t\(fmt(i.quantity))\(i.unit)\t\(categoryPath(i.subcategoryID))\t\(i.location)\t\(expiryLabel(i) ?? "无过期日")")) }
+        for i in items { lines.append(L("\(i.name)\t\(qtyText(i.quantity, i.unit))\t\(categoryPath(i.subcategoryID))\t\(i.location)\t\(expiryLabel(i) ?? "无过期日")")) }
         lines.append(""); lines.append(L("【购物清单 \(shopping.count) 项】"))
-        for s in shopping { lines.append(L("\(s.isDone ? "[已买]" : "[待买]") \(s.name) \(s.quantity.map(fmt) ?? "")\(s.unit)\t\(s.source.label)")) }
+        for s in shopping { lines.append(L("\(s.isDone ? "[已买]" : "[待买]") \(s.name) \(s.quantity.map { qtyText($0, s.unit) } ?? s.unit)\t\(s.source.label)")) }
         lines.append(""); lines.append(L("【菜谱 \(recipes.count) 道】"))
         for r in recipes { lines.append("\(r.name)\t\(r.source.rawValue)\t\(r.ingredients.map(\.name).joined(separator: listSep))") }
         lines.append(""); lines.append(L("【厨具 \(cookware.count) 件】"))
@@ -414,7 +414,7 @@ extension AppStore {
         s.reconciled = true
         s.categoryID = guessShoppingCategory(for: name)
         shopping.insert(s, at: 0)
-        log(L("补登了清单外买的 \(name) \(fmt(qty))\(unit)"), symbol: "plus.circle")
+        log(L("补登了清单外买的 \(name) \(qtyText(qty, unit))"), symbol: "plus.circle")
         return s.id
     }
     var doneShopping: [ShoppingItem] { shopping.filter(\.isDone) }
@@ -523,14 +523,14 @@ extension AppStore {
         rest.categoryID = s.categoryID
         rest.notePhotos = PhotoStore.copy(s.notePhotos, toShopping: rest.id)
         shopping.insert(rest, at: 0)
-        log(L("把 \(s.name) 还差的 \(fmt(shortfall))\(s.unit) 放回了待买"), symbol: "arrow.uturn.backward")
+        log(L("把 \(s.name) 还差的 \(qtyText(shortfall, s.unit)) 放回了待买"), symbol: "arrow.uturn.backward")
     }
 
     func partialBuy(_ id: UUID, qty: Double) {
         guard let i = shopping.firstIndex(where: { $0.id == id }) else { return }
         shopping[i].boughtQty += qty
         if let q = shopping[i].quantity, shopping[i].boughtQty >= q { shopping[i].isDone = true; shopping[i].doneBy = meID }
-        log(L("买到了部分 \(shopping[i].name)（\(fmt(qty))\(shopping[i].unit)）"), symbol: "circle.lefthalf.filled")
+        log(L("买到了部分 \(shopping[i].name)（\(qtyText(qty, shopping[i].unit))）"), symbol: "circle.lefthalf.filled")
     }
 
     func deleteShopping(_ id: UUID) {

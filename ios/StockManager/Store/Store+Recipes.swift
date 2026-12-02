@@ -27,12 +27,12 @@ struct IngredientCheck: Identifiable, Equatable {
     var statusText: String {
         switch state {
         case .enough:
-            if let b = best { return L("有 · \(b.item.name) \(fmt(b.item.quantity))\(b.item.unit)") }
+            if let b = best { return L("有 · \(b.item.name) \(qtyText(b.item.quantity, b.item.unit))") }
             return L("有")
-        case .partial(let m): return L("差 \(fmt(m))\(ingredient.unit)")
-        case .missing: return ingredient.optional ? L("可选 · 家里没有") : (ingredient.amount.map { L("缺 \(fmt($0))\(ingredient.unit)") } ?? L("缺"))
+        case .partial(let m): return L("差 \(qtyText(m, ingredient.unit))")
+        case .missing: return ingredient.optional ? L("可选 · 家里没有") : (ingredient.amount.map { L("缺 \(qtyText($0, ingredient.unit))") } ?? L("缺"))
         case .unitMismatch:
-            if let b = best { return L("有 \(fmt(b.item.quantity))\(b.item.unit) · 单位不同，做时确认") }
+            if let b = best { return L("有 \(qtyText(b.item.quantity, b.item.unit)) · 单位不同，做时确认") }
             return L("单位不同")
         case .expiredOnly(let item): return L("\(item.name) 已过期，不算在内")
         }

@@ -13,7 +13,7 @@ struct PrepUse: Identifiable, Hashable {
     let optional: Bool
 
     var isVague: Bool { amount == nil || Matcher.isVague(unit) }
-    var text: String { isVague ? (unit.isEmpty ? L("适量") : unit) : "\(fmt(amount!))\(unit)" }
+    var text: String { isVague ? (unit.isEmpty ? L("适量") : unit) : qtyText(amount!, unit) }
 }
 
 /// 备菜清单的一行：一样家里的库存（或一样家里没有的食材）
@@ -37,7 +37,7 @@ struct PrepLine: Identifiable {
             let k = Matcher.unitKey(u.unit)
             if let i = parts.firstIndex(where: { $0.key == k }) { parts[i].sum += a } else { parts.append((k, u.unit, a)) }
         }
-        var out = parts.map { "\(fmt($0.sum))\($0.unit)" }
+        var out = parts.map { qtyText($0.sum, $0.unit) }
         if vague && out.isEmpty { out.append("适量") }
         return out.joined(separator: " + ")
     }
@@ -138,7 +138,7 @@ enum CookPlanner {
                 basis = L("\(useText)，不够，先用掉全部")
             } else {
                 auto = v
-                basis = exact ? useText : L("\(useText)，约合 \(fmt(v))\(item.unit)")
+                basis = exact ? useText : L("\(useText)，约合 \(qtyText(v, item.unit))")
             }
         }
 
@@ -149,14 +149,14 @@ enum CookPlanner {
             cands.append(DeductCandidate(label: label, amount: v))
         }
         let q = item.quantity
-        if let auto { add(L("按菜谱 \(fmt(auto))\(item.unit)"), auto) }
-        if auto == nil, q > 0 { add(L("一小份 \(fmt(Matcher.roundFor(unit: "份", q * 0.2)))\(item.unit)"), Matcher.roundFor(unit: "份", q * 0.2)) }
+        if let auto { add(L("按菜谱 \(qtyText(auto, item.unit))"), auto) }
+        if auto == nil, q > 0 { add(L("一小份 \(qtyText(Matcher.roundFor(unit: "份", q * 0.2), item.unit))"), Matcher.roundFor(unit: "份", q * 0.2)) }
         if q > 0 {
             let half = q >= 2 ? Matcher.roundFor(unit: item.unit, q / 2) : Matcher.roundFor(unit: "份", q / 2)
-            add(L("一半 \(fmt(half))\(item.unit)"), half)
+            add(L("一半 \(qtyText(half, item.unit))"), half)
         }
-        add(q <= 1 ? L("用完这包 \(fmt(q))\(item.unit)") : L("用完 \(fmt(q))\(item.unit)"), q)
-        if q > 1 { add("\(fmt(1))\(item.unit)", 1) }
+        add(q <= 1 ? L("用完这包 \(qtyText(q, item.unit))") : L("用完 \(qtyText(q, item.unit))"), q)
+        if q > 1 { add(qtyText(1, item.unit), 1) }
 
         return DeductLine(id: p.id, name: item.name, itemID: item.id, options: p.options, uses: p.uses,
                           auto: auto, basis: basis, approximate: !exact, candidates: cands,

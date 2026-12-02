@@ -199,7 +199,7 @@ struct CookIngredientsSheet: View {
     }
 
     static func amount(_ g: RecipeIngredient) -> String {
-        if let a = g.amount { return "\(fmt(a))\(g.unit)" }
+        if let a = g.amount { return qtyText(a, g.unit) }
         return g.unit
     }
 }

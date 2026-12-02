@@ -56,7 +56,7 @@ struct ContinueSection: View {
         if let d = store.itemDraft {
             let name = d.draft.name.trimmingCharacters(in: .whitespaces)
             out.append(Line(id: "item", symbol: "square.and.pencil", title: L("加库存填到一半"),
-                            detail: (name.isEmpty ? L("还没写名称") : "\(name) \(d.draft.quantity)\(d.draft.unit)") + " · \(d.at.humanAgo)",
+                            detail: (name.isEmpty ? L("还没写名称") : "\(name) \(qtyText(d.draft.quantity, d.draft.unit))") + " · \(d.at.humanAgo)",
                             actionTitle: L("继续"), action: {
                                 let draft = d.draft
                                 store.itemDraft = nil

@@ -1,5 +1,42 @@
 import SwiftUI
 
+/// 单位只在显示时处理，存储和换算仍使用原值。
+func qtyText(_ value: Double, _ unit: String, language: AppLanguage = .current) -> String {
+    qtyText(fmt(value), unit, value: value, language: language)
+}
+
+/// 保留已有的数字格式，例如草稿中的手填数字和服务器预览的本地数字格式。
+func qtyText(_ number: String, _ unit: String, value: Double? = nil, language: AppLanguage = .current) -> String {
+    guard !number.isEmpty else { return unit }
+    let display = QuantityDisplay(unit, value: value ?? parseNumber(number), language: language)
+    return number + (display.usesSpace ? " " : "") + display.unit
+}
+
+struct QuantityDisplay {
+    private static let plurals = [
+        "box": "boxes", "bag": "bags", "bottle": "bottles", "can": "cans",
+        "roll": "rolls", "bunch": "bunches", "head": "heads", "piece": "pieces",
+        "slice": "slices", "tube": "tubes", "cup": "cups", "bulb": "bulbs",
+        "fillet": "fillets", "pack": "packs", "carton": "cartons", "jar": "jars",
+        "loaf": "loaves",
+    ]
+
+    let unit: String
+    let usesSpace: Bool
+
+    init(_ unit: String, value: Double?, language: AppLanguage = .current) {
+        usesSpace = language.resolved == .english && unit.range(of: #"^\p{Latin}"#, options: .regularExpression) != nil
+        if usesSpace, let value, value != 1 {
+            self.unit = Self.plurals[unit] ?? unit
+        } else {
+            self.unit = unit
+        }
+    }
+
+    /// 基线对齐的数值组件保留中日现有字距。
+    var spacing: CGFloat { usesSpace ? 4 : 2 }
+}
+
 // 定数量的统一做法：先给一个聪明的默认值 → 加减号一键微调 → 点数字才自由输入（最后手段）。
 
 enum QuantityContext {
@@ -33,6 +70,7 @@ struct QtyStepper: View {
     @Binding var value: Double?
     var unit: String
     var context: QuantityContext = .stock
+    var perDay = false
     var min: Double = 0
     var max: Double? = nil
     /// nil 时显示的字（比如“不写”“默认 3”）；为 nil 表示不允许空
@@ -44,9 +82,18 @@ struct QtyStepper: View {
     @State private var typing = false
     @State private var input = ""
 
-    private var step: Double { QuantityStep.step(unit: unit, reference: Swift.max(value ?? 0, max ?? 0), context: context) }
+    private var step: Double {
+        QuantityStep.step(unit: formattedUnit(unit), reference: Swift.max(value ?? 0, max ?? 0), context: context)
+    }
+
+    private func formattedUnit(_ unit: String) -> String {
+        guard perDay else { return unit }
+        return unit.isEmpty ? L("/天") : L("\(unit)/天")
+    }
 
     var body: some View {
+        let display = QuantityDisplay(unit, value: value)
+        let displayUnit = formattedUnit(display.unit)
         HStack(spacing: 0) {
             button("minus", enabled: value.map { $0 > min + 0.0001 || emptyLabel != nil } ?? false) {
                 guard let v = value else { return }
@@ -55,11 +102,11 @@ struct QtyStepper: View {
             }
             .accessibilityLabel("减少")
             Button { input = value.map(fmt) ?? ""; typing = true } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: display.spacing) {
                     if let v = value, !(v == 0 && zeroLabel != nil) {
                         Text(fmt(v)).font(.data(.headline)).foregroundStyle(Tone.ink)
                             .contentTransition(.numericText(value: v))
-                        if !unit.isEmpty { Text(unit).font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft) }
+                        if !displayUnit.isEmpty { Text(displayUnit).font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft) }
                     } else {
                         Text(value == nil ? (emptyLabel ?? "—") : (zeroLabel ?? "0"))
                             .font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkFaint)
@@ -72,7 +119,7 @@ struct QtyStepper: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(title)：\(value.map { fmt($0) + unit } ?? (emptyLabel ?? L("未填")))，点按输入")
+            .accessibilityLabel("\(title)：\(value.map { perDay ? L("\(qtyText($0, unit))/天") : qtyText($0, unit) } ?? (emptyLabel ?? L("未填")))，点按输入")
             button("plus", enabled: max.map { (value ?? 0) < $0 - 0.0001 } ?? true) {
                 set((value ?? (min > 0 ? min - step : 0)) + step)
             }
@@ -89,7 +136,7 @@ struct QtyStepper: View {
                 else if let v = parseNumber(t) { set(v) }
             }
         } message: {
-            if let max { Text(L("最多 \(fmt(max))\(unit)")) }
+            if let max { Text(L("最多 \(qtyText(max, unit))")) }
         }
     }
 
@@ -119,10 +166,10 @@ struct QtyStepper: View {
 
 extension QtyStepper {
     /// 表单里的数量是字符串：包一层
-    init(text: Binding<String>, unit: String, context: QuantityContext = .stock, min: Double = 0, max: Double? = nil,
+    init(text: Binding<String>, unit: String, context: QuantityContext = .stock, perDay: Bool = false, min: Double = 0, max: Double? = nil,
          emptyLabel: String? = nil, title: String = L("数量")) {
         self.init(value: Binding(get: { parseNumber(text.wrappedValue) },
                                  set: { text.wrappedValue = $0.map(fmt) ?? "" }),
-                  unit: unit, context: context, min: min, max: max, emptyLabel: emptyLabel, title: title)
+                  unit: unit, context: context, perDay: perDay, min: min, max: max, emptyLabel: emptyLabel, title: title)
     }
 }

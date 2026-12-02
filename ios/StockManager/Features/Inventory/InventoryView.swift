@@ -169,7 +169,7 @@ struct InventoryRow: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) {
                 Text(item.name).font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
-                Text("\(fmt(item.quantity))\(item.unit)").font(.data(.title3)).foregroundStyle(item.quantity <= 0 ? Tone.expired : Tone.ink)
+                Text(qtyText(item.quantity, item.unit)).font(.data(.title3)).foregroundStyle(item.quantity <= 0 ? Tone.expired : Tone.ink)
                 if let s = status { Text(s.text).font(.subheadline.weight(.semibold)).foregroundStyle(s.tone) }
                 if !item.location.isEmpty { Text(item.location).font(.footnote).foregroundStyle(Tone.inkSoft) }
             }
@@ -221,9 +221,11 @@ struct InventoryRow: View {
                     .font(.data(.title2))
                     .foregroundStyle(item.quantity <= 0 ? Tone.expired : Tone.ink)
                     .contentTransition(.numericText(value: item.quantity))
-                Text(item.unit).font(.caption2.weight(.medium)).foregroundStyle(Tone.inkSoft)
+                Text(QuantityDisplay(item.unit, value: item.quantity).unit).font(.caption2.weight(.medium)).foregroundStyle(Tone.inkSoft)
             }
             .frame(minWidth: 40, alignment: .trailing)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(qtyText(item.quantity, item.unit))
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

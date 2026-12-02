@@ -98,8 +98,8 @@ extension AppStore {
         let restock = item.restockQty ?? (daily * Double(shoppingIntervalDays)).rounded(.up)
         if item.quantity <= daily * threshold {
             let reason = item.quantity <= 0
-                ? L("已经用完了，每天约用\(fmt(daily))\(unit)")
-                : L("每天约用\(fmt(daily))\(unit)，还剩\(fmt(item.quantity))\(unit)，\(supplyText(left))用完")
+                ? L("已经用完了，每天约用\(qtyText(daily, unit))")
+                : L("每天约用\(qtyText(daily, unit))，还剩\(qtyText(item.quantity, unit))，\(supplyText(left))用完")
             return RestockSuggestion(item: item, qty: restock, reason: reason, planDriven: false, daysLeft: left)
         }
         if item.planPriority {
@@ -203,7 +203,7 @@ extension AppStore {
         ensureLocation(item.location)
         items.append(item)
         remember(item)
-        log(L("添加了 \(item.name) \(fmt(item.quantity))\(item.unit)"), symbol: "plus.circle")
+        log(L("添加了 \(item.name) \(qtyText(item.quantity, item.unit))"), symbol: "plus.circle")
     }
 
     func updateItem(_ item: InventoryItem) {
@@ -222,7 +222,7 @@ extension AppStore {
         if let expiry { items[i].expiry = expiry }
         items[i].updatedBy = meID
         items[i].updatedAt = .now
-        log(L("给 \(items[i].name) 补了 \(fmt(qty))\(items[i].unit)"), symbol: "arrow.down.circle")
+        log(L("给 \(items[i].name) 补了 \(qtyText(qty, items[i].unit))"), symbol: "arrow.down.circle")
     }
 
     func deleteItem(_ id: UUID, undoable: Bool = true) {
@@ -279,7 +279,7 @@ extension AppStore {
         items[i].quantity = max(0, items[i].quantity - amount)
         items[i].updatedBy = meID
         items[i].updatedAt = .now
-        log(L("用掉了 \(items[i].name) \(fmt(amount))\(items[i].unit)"), symbol: "minus.circle")
+        log(L("用掉了 \(items[i].name) \(qtyText(amount, items[i].unit))"), symbol: "minus.circle")
     }
 
     /// 同名（宽容匹配）的现有库存，用于防重复和合并
