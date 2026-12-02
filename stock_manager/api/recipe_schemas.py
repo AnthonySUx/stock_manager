@@ -53,6 +53,21 @@ class IngredientSchema(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class IngredientResponse(IngredientSchema):
+    concept_id: str | None = None
+    form_id: str | None = None
+
+    @classmethod
+    def from_row(cls, row, recipe_path: str | None = None) -> "IngredientResponse":
+        from stock_manager.api.ingredient_lexicon import ingredient_match
+
+        result = cls.model_validate(row)
+        match = ingredient_match(row, recipe_path=recipe_path)
+        if match:
+            result.concept_id, result.form_id = match.concept_id, match.form_id
+        return result
+
+
 class StepSchema(BaseModel):
     step_number: int
     instruction: str
@@ -161,7 +176,7 @@ class RecipeResponse(RecipeCover):
     base_recipe_id: Optional[int] = None
     is_favorite: bool = False
     has_been_cooked: bool = False
-    ingredients: list[IngredientSchema] = []
+    ingredients: list[IngredientResponse] = []
     steps: list[StepResponse] = []
     equipment: list[list[str]] = []
     missing_equipment: list[list[str]] = []
@@ -185,7 +200,7 @@ class RecipeSummary(RecipeCover):
     base_recipe_id: Optional[int] = None
     is_favorite: bool = False
     has_been_cooked: bool = False
-    ingredients: list[IngredientSchema] = []
+    ingredients: list[IngredientResponse] = []
     equipment: list[list[str]] = []
     missing_equipment: list[list[str]] = []
     created_at: Optional[datetime] = None
@@ -202,6 +217,7 @@ class RecipeRecommendation(RecipeCover):
     matched_inventory_items: list[str] = []
     expiring_inventory_items: list[str] = []
     missing_ingredients: list[str] = []
+    ingredients: list[IngredientResponse] = []
     is_favorite: bool = False
     is_new_suggestion: bool = False
     source_type: str = "howtocook"

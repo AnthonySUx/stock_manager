@@ -130,6 +130,12 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
         return _compare_server_default(context, inspected, metadata, inspected_default, metadata_default, rendered)
 
     def include_object(obj, name, type_, reflected, compare_to):
+        if revision is not None and revision < "0029" and not reflected and (
+            (type_ == "column" and obj.table.name == "recipe_ingredients"
+             and name in {"concept_id", "form_id", "lexicon_version"})
+            or (type_ == "index" and name == "ix_recipe_ingredients_concept_id")
+        ):
+            return False
         if revision is not None and revision < "0027" and not reflected and (
             (type_ == "column" and name in {"deleted_at", "deleted_by_member_id"})
             or (type_ == "index" and name.endswith("_deleted_at"))
@@ -1263,3 +1269,40 @@ def test_0028_mysql_offline_adds_fractional_recipe_timestamp():
     config.output_buffer = sql
     command.upgrade(config, "0027:0028", sql=True)
     assert "ALTER TABLE recipes CHANGE updated_at updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)" in sql.getvalue()
+
+
+def test_0029_ingredient_concepts_round_trip(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0028")
+    metadata = sa.MetaData()
+    metadata.reflect(engine, only=("recipes", "recipe_ingredients"))
+    recipes, ingredients = metadata.tables["recipes"], metadata.tables["recipe_ingredients"]
+    with engine.begin() as connection:
+        recipe_id, = connection.execute(recipes.insert().values(
+            title="Before lexicon", source_type="howtocook", source_name="HowToCook", is_user_created=False,
+        )).inserted_primary_key
+        connection.execute(ingredients.insert().values(
+            recipe_id=recipe_id, ingredient_name="鸡蛋", is_optional=False, is_seasoning=False, sort_order=0,
+        ))
+
+    command.upgrade(config, "0029")
+    assert _schema_diff(engine) == []
+    current = Base.metadata.tables["recipe_ingredients"]
+    with engine.connect() as connection:
+        row = connection.execute(sa.select(current)).one()
+        assert (row.ingredient_name, row.concept_id, row.form_id, row.lexicon_version) == ("鸡蛋", None, None, None)
+    command.downgrade(config, "0028")
+    assert _schema_diff(engine) == []
+    with engine.connect() as connection:
+        assert connection.scalar(sa.select(ingredients.c.ingredient_name)) == "鸡蛋"
+
+
+def test_0029_mysql_offline_adds_nullable_ingredient_fields_and_index():
+    output = StringIO()
+    config = _alembic("mysql+pymysql://unused:unused@localhost/unused")
+    config.output_buffer = output
+    command.upgrade(config, "0028:0029", sql=True)
+    sql = output.getvalue()
+    assert "ADD COLUMN concept_id VARCHAR(64)" in sql
+    assert "CREATE INDEX ix_recipe_ingredients_concept_id" in sql
