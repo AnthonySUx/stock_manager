@@ -351,23 +351,31 @@ struct MenuEntryRow: View {
 
     @ViewBuilder
     private func actions(_ r: Recipe) -> some View {
-        let mine = entry.proposedBy == store.meID
         switch entry.status {
         case .proposed, .confirmed:
-            HStack(spacing: Space.xs) {
-                // 单独做这一道：次一级的样式，主操作留给「开始做这顿饭」
-                Button { store.sheet = .cook(r.id, entry.id) } label: { Label("单做这道", systemImage: "flame") }
-                    .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
-                if mine {
-                    // 自己加的：改主意直接取消，不走驳回
-                    Button("取消加入") { store.cancelMyMenuEntry(entry.id) }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
-                } else {
-                    // 别人加的：做饭的人自己决定要不要拿下
-                    Button("驳回") { store.sheet = .reject(entry.id) }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.xs) { actionButtons(r) }
+                    .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: Space.xs) { actionButtons(r) }
             }
         default:
             EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func actionButtons(_ recipe: Recipe) -> some View {
+        // 单独做这一道：次一级的样式，主操作留给「开始做这顿饭」
+        Button { store.sheet = .cook(recipe.id, entry.id) } label: { Label("单做这道", systemImage: "flame") }
+            .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
+        if entry.proposedBy == store.meID {
+            // 自己加的：改主意直接取消，不走驳回
+            Button("取消加入") { store.cancelMyMenuEntry(entry.id) }
+                .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
+        } else {
+            // 别人加的：做饭的人自己决定要不要拿下
+            Button("驳回") { store.sheet = .reject(entry.id) }
+                .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
         }
     }
 }

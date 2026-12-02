@@ -7130,7 +7130,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取り消し"
+            "value" : "キャンセル"
           }
         }
       }
@@ -7194,7 +7194,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タイマーを取り消す"
+            "value" : "タイマーをキャンセル"
           }
         }
       }
@@ -7210,7 +7210,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "読み取りを取り消す"
+            "value" : "読み取りをキャンセル"
           }
         }
       }
@@ -8680,7 +8680,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完了してタイマーを取り消す"
+            "value" : "完了してタイマーをキャンセル"
           }
         }
       }
@@ -8708,7 +8708,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "調理を終了すると、%lld個のタイマーも取り消されます。"
+            "value" : "調理を終了すると、%lld個のタイマーもキャンセルされます。"
           }
         }
       }
@@ -20721,7 +20721,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実行中のタイマー%lld個も取り消されます。"
+            "value" : "実行中のタイマー%lld個もキャンセルされます。"
           }
         }
       }

@@ -118,31 +118,32 @@ struct RecipeDetailView: View {
                     Label("开始烹饪", systemImage: "flame.fill")
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                if AppLanguage.current.resolved == .japanese && !e.missing.isEmpty {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: Space.xs) { menuActions(r, e) }
-                            .fixedSize(horizontal: true, vertical: false)
-                        VStack(spacing: Space.xs) { menuActions(r, e) }
-                    }
-                    .frame(maxWidth: .infinity)
-                } else {
-                    AdaptiveStack(spacing: Space.xs) { menuActions(r, e) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.xs) { menuActions(r, e, singleLine: true) }
+                    VStack(spacing: Space.xs) { menuActions(r, e, singleLine: false) }
                 }
             }
         }
     }
 
     @ViewBuilder
-    private func menuActions(_ recipe: Recipe, _ evaluation: RecipeEval) -> some View {
+    private func menuActions(_ recipe: Recipe, _ evaluation: RecipeEval, singleLine: Bool) -> some View {
+        // 收窄横排按钮的内容留白，保留原胶囊高度及两端对齐。
+        let labelInset: CGFloat = singleLine ? -Space.s : 0
         Button { store.toggleMenu(recipe.id, origin: .library) } label: {
             Label(store.meal(of: recipe.id).map { L("已在\($0.title)") } ?? L("加入今日菜单"), systemImage: store.isOnMenu(recipe.id) ? "checkmark" : "text.badge.plus")
+                .fixedSize(horizontal: singleLine, vertical: false)
+                .padding(.horizontal, labelInset)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(SoftButtonStyle(fullWidth: true))
         .accessibilityHint(store.isOnMenu(recipe.id) ? L("再点一下取消加入") : "")
         if !evaluation.missing.isEmpty {
             Button { addMissing(recipe, evaluation) } label: {
-                Label("缺的加入清单", systemImage: "cart.badge.plus").frame(maxWidth: .infinity)
+                Label("缺的加入清单", systemImage: "cart.badge.plus")
+                    .fixedSize(horizontal: singleLine, vertical: false)
+                    .padding(.horizontal, labelInset)
+                    .frame(maxWidth: .infinity)
             }
             .buttonStyle(SoftButtonStyle(fullWidth: true))
         }
