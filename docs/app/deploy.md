@@ -24,8 +24,10 @@ login limits, request quotas, and background AI jobs are held in process memory.
    sudo ufw enable
    ```
 
-4. Clone the repository and run the commands below from its root. Create
-   the production `.env` there and limit access to its owner.
+4. Put the release in a directory such as `$HOME/stock_manager`, either as a
+   Git clone or as a copy uploaded from your workstation, described in
+   [Routine upgrades](#routine-upgrades). Run the commands below from that
+   directory. Create the production `.env` there and limit access to its owner.
 
    ```sh
    touch .env
@@ -83,11 +85,26 @@ are applied when the database volume is first initialized.
 
 ## Routine upgrades
 
-1. Pull the updated release and build the API image while the current service
-   is still running.
+1. Update the release and build the API image while the current service is
+   still running. In a Git clone, pull the update.
 
    ```sh
    git pull --ff-only
+   ```
+
+   For a directory that is not a Git clone, upload a commit from your
+   workstation's checkout instead. The archive holds only tracked files, so
+   the server's `.env` stays in place. Files deleted from the repository stay
+   on the server; remove them by hand if the release deletes any. Replace
+   `<commit>`, the user, and the host with your own.
+
+   ```sh
+   git archive <commit> | ssh deploy-user@stock.example.com 'tar -x -C ~/stock_manager'
+   ```
+
+   Then build the image on the server.
+
+   ```sh
    docker compose -f docker-compose.prod.yml build api
    ```
 
@@ -128,6 +145,11 @@ are applied when the database volume is first initialized.
    MySQL image recreates its container and briefly stops the database; the
    data stays in the `mysql_data` volume.
 
+6. Run any follow-up steps the release notes list, such as the ingredient
+   backfill in [Ingredients](ingredients.md#数据库迁移及回填). Run one-off
+   scripts in a container from the new image, for example
+   `docker compose -f docker-compose.prod.yml run --rm api python -m scripts.backfill_ingredient_concepts --dry-run`.
+
 ## Backups
 
 Run the script from the production checkout as a user with Docker access.
@@ -148,12 +170,21 @@ backups. The SQL dump uses a transaction snapshot. Photos are archived
 separately, so run during a period without writes if the database and photos
 need to match at a single point in time.
 
-In the Docker user's crontab, replace `/srv/stock_manager` with the checkout
-path. This runs daily at 04:00 in the server's local time and appends output
-to a log.
+Add a daily job to the Docker user's crontab with `crontab -e`, replacing
+`$HOME/stock_manager` if the release is elsewhere. This runs daily at 04:00 in
+the server's local time and appends output to a log.
 
 ```cron
-0 4 * * * cd /srv/stock_manager && ./scripts/backup_prod.sh >> "$HOME/stock-manager-backup.log" 2>&1
+0 4 * * * cd "$HOME/stock_manager" && ./scripts/backup_prod.sh >> "$HOME/stock-manager-backup.log" 2>&1
+```
+
+Check that the job is installed, and after its first run, that it wrote a new
+backup and logged no errors.
+
+```sh
+crontab -l
+ls -1t "$HOME/backups" | head -3
+tail -n 20 "$HOME/stock-manager-backup.log"
 ```
 
 The default backup directory and Docker's database volume are on the same
