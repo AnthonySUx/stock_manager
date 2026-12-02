@@ -216,12 +216,12 @@ private struct NextShoppingCard: View {
                         .labelsHidden()
                     Spacer()
                     Stepper(value: $store.shoppingIntervalDays, in: 1...30) {
-                        HStack(alignment: .firstTextBaseline, spacing: 2) {
-                            Text("每").font(.subheadline).foregroundStyle(Tone.inkSoft)
-                            Text("\(store.shoppingIntervalDays)").font(.data(.headline)).foregroundStyle(Tone.ink)
-                                .contentTransition(.numericText(value: Double(store.shoppingIntervalDays)))
-                            Text("天").font(.subheadline).foregroundStyle(Tone.inkSoft)
-                        }
+                        let days = store.shoppingIntervalDays
+                        let daysText = Text("\(days)").font(.data(.headline)).foregroundColor(Tone.ink)
+                        Text("每 \(daysText) 天")
+                            .font(.subheadline)
+                            .foregroundStyle(Tone.inkSoft)
+                            .contentTransition(.numericText(value: Double(days)))
                     }
                     .fixedSize()
                     .accessibilityLabel("购物间隔 \(store.shoppingIntervalDays) 天")

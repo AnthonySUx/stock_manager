@@ -123,7 +123,21 @@ private struct PantryPulse: View {
                     if typeSize.isAccessibilitySize {
                         VStack(alignment: .leading, spacing: Space.s) { ForEach(cells) { cell($0) } }
                     } else {
-                        HStack(spacing: 0) { ForEach(cells) { cell($0).frame(maxWidth: .infinity, alignment: .leading) } }
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: Space.s) {
+                                ForEach(cells) {
+                                    cell($0)
+                                        .fixedSize(horizontal: true, vertical: false)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                            }
+                            LazyVGrid(columns: [
+                                GridItem(.flexible(), spacing: Space.s, alignment: .leading),
+                                GridItem(.flexible(), alignment: .leading)
+                            ], alignment: .leading, spacing: Space.s) {
+                                ForEach(cells) { cell($0) }
+                            }
+                        }
                     }
                 }
             }
