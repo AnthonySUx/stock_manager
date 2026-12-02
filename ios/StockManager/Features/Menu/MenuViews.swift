@@ -547,7 +547,7 @@ struct RejectedMenuView: View {
             .animation(Motion.snappy, value: store.rejectedMenu.map(\.id))
         }
         .background(Tone.paper)
-        .navigationTitle("已驳回")
+        .navigationTitle("驳回菜单")
     }
 }
 

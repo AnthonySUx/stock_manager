@@ -541,13 +541,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$@ added “%1$@”. To take it off, reject it in today's menu"
+            "value" : "%2$@ added “%1$@”. To take it off, decline it in today's menu"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」は%@の提案です。外す場合は、今日の献立で「パス」を選んでください。"
+            "value" : "「%@」は%@の提案です。外す場合は、今日の献立で「見送る」を選んでください。"
           }
         }
       }
@@ -3837,13 +3837,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why not?"
+            "value" : "Why decline?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスする理由は？"
+            "value" : "見送る理由は？"
           }
         }
       }
@@ -10937,13 +10937,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejected"
+            "value" : "Declined"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パス済み"
+            "value" : "見送り済み"
           }
         }
       }
@@ -10953,13 +10953,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejected “%@”; the record is kept"
+            "value" : "Declined “%@”; the record is kept"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」をパスしました。記録は残ります。"
+            "value" : "「%@」を見送りました。記録は残ります。"
           }
         }
       }
@@ -16121,13 +16121,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No rejected dishes"
+            "value" : "No declined dishes"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスした料理はありません"
+            "value" : "見送った料理はありません"
           }
         }
       }
@@ -22510,13 +22510,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reject"
+            "value" : "Decline"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パス"
+            "value" : "見送る"
           }
         }
       }
@@ -22526,13 +22526,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejected “%1$@”: %2$@"
+            "value" : "Declined “%1$@”: %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」をパス：%@"
+            "value" : "「%@」を見送り：%@"
           }
         }
       }
@@ -22543,13 +22543,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reject menu"
+            "value" : "Declined dishes"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスした料理"
+            "value" : "見送った料理"
           }
         }
       }
