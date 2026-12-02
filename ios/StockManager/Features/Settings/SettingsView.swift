@@ -92,11 +92,46 @@ struct SettingsView: View {
     }
 
     private func row(_ symbol: String, _ title: String, detail: String?) -> some View {
+        SettingsDetailRow(title, detail: detail, symbol: symbol)
+    }
+}
+
+/// Keep the setting name legible when its summary competes for space.
+struct SettingsDetailRow: View {
+    let title: String
+    let detail: String?
+    let symbol: String?
+
+    init(_ title: String, detail: String?, symbol: String? = nil) {
+        self.title = title
+        self.detail = detail
+        self.symbol = symbol
+    }
+
+    var body: some View {
         HStack {
-            Label { Text(title).foregroundStyle(Tone.ink) } icon: { Image(systemName: symbol).foregroundStyle(.tint) }
-            Spacer()
-            if let detail { Text(detail).font(.subheadline).foregroundStyle(Tone.inkSoft).lineLimit(1) }
+            Group {
+                if let symbol {
+                    Label { Text(title) } icon: { Image(systemName: symbol).foregroundStyle(.tint) }
+                } else {
+                    Text(title)
+                }
+            }
+            .foregroundStyle(Tone.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .layoutPriority(1)
+
+            Spacer(minLength: 0)
+            if let detail, !detail.isEmpty {
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(Tone.inkSoft)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -170,16 +205,16 @@ struct AccountView: View {
             Section {
                 LabeledContent("名字") { TextField("家人怎么称呼你", text: $name).multilineTextAlignment(.trailing) }
                 FieldError(text: error)
-                LabeledContent("家庭账号", value: store.account?.email ?? "")
-                LabeledContent(L("身份"), value: store.isCreator ? L("家庭创建者") : L("家庭成员"))
+                SettingsDetailRow(L("家庭账号"), detail: store.account?.email ?? "")
+                SettingsDetailRow(L("身份"), detail: store.isCreator ? L("家庭创建者") : L("家庭成员"))
             }
             Section {
                 if store.me?.hasPin == true {
-                    LabeledContent(L("进入密码"), value: L("已设（4 位数字）"))
+                    SettingsDetailRow(L("进入密码"), detail: L("已设（4 位数字）"))
                     Button("修改进入密码") { pinMode = .change }
                     Button("取消进入密码", role: .destructive) { pinMode = .remove }
                 } else {
-                    LabeledContent(L("进入密码"), value: L("没设"))
+                    SettingsDetailRow(L("进入密码"), detail: L("没设"))
                     Button("设一个进入密码") { pinMode = .set }
                 }
             } header: { Text("进入密码") } footer: {
@@ -554,10 +589,10 @@ struct ExportView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent(L("库存"), value: L("\(store.items.count) 件"))
-                LabeledContent(L("菜谱"), value: L("\(store.recipes.count) 道"))
-                LabeledContent(L("购物清单"), value: L("\(store.shopping.count) 条"))
-                LabeledContent(L("厨具"), value: L("\(store.cookware.count) 件"))
+                SettingsDetailRow(L("库存"), detail: L("\(store.items.count) 件"))
+                SettingsDetailRow(L("菜谱"), detail: L("\(store.recipes.count) 道"))
+                SettingsDetailRow(L("购物清单"), detail: L("\(store.shopping.count) 条"))
+                SettingsDetailRow(L("厨具"), detail: L("\(store.cookware.count) 件"))
             } header: { Text("将导出") }
             Section {
                 if let fileURL {
@@ -583,6 +618,7 @@ struct ExportView: View {
         }
         .paperBackground()
         .navigationTitle("导出数据")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

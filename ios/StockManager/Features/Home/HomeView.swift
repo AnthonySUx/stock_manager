@@ -102,20 +102,28 @@ private struct PantryPulse: View {
         Card {
             // 收紧一档：主数字 52、行距 16，首屏能多露出今日菜单
             VStack(alignment: .leading, spacing: Space.m) {
-                HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
-                    CountUp(value: attention)
-                        .bigNumber(52)
-                        .foregroundStyle(attention > 0 ? Tone.expired : Tone.ink)
-                    Text("样要先处理").font(.headline).foregroundStyle(Tone.inkSoft)
-                    Spacer(minLength: 0)
-                    HStack(spacing: 2) {
-                        Text("库存")
-                        Image(systemName: "chevron.right").font(.caption2.weight(.bold))
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
+                        attentionHeadline(attention).fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 0)
+                        inventoryLink(showTitle: true).fixedSize()
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Tone.inkSoft)
+                    HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
+                        attentionHeadline(attention).fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 0)
+                        inventoryLink(showTitle: false)
+                    }
+                    VStack(alignment: .trailing, spacing: Space.xxs) {
+                        attentionHeadline(attention)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        inventoryLink(showTitle: true)
+                    }
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(L("\(attention) 样要先处理，库存"))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint(L("打开库存"))
+                .accessibilityAction { store.selectedTab = .inventory }
 
                 distribution
 
@@ -144,8 +152,31 @@ private struct PantryPulse: View {
         }
         .contentShape(Rectangle())
         .onTapGesture { store.selectedTab = .inventory }
-        .accessibilityAction(named: L("打开库存")) { store.selectedTab = .inventory }
         .onAppear { withAnimation(Motion.grow.delay(0.15)) { grown = true } }
+    }
+
+    private func attentionHeadline(_ count: Int) -> some View {
+        HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
+            CountUp(value: count)
+                .bigNumber(52)
+                .foregroundStyle(count > 0 ? Tone.expired : Tone.ink)
+                .fixedSize(horizontal: true, vertical: false)
+            Text(count == 1 ? L("样要先处理（单件）") : L("样要先处理"))
+                .font(.headline)
+                .foregroundStyle(Tone.inkSoft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .layoutPriority(1)
+        }
+    }
+
+    private func inventoryLink(showTitle: Bool) -> some View {
+        HStack(spacing: 2) {
+            if showTitle { Text("库存").lineLimit(1) }
+            Image(systemName: "chevron.right").font(.caption2.weight(.bold))
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Tone.inkSoft)
     }
 
     /// 四段互斥，段长按件数占比

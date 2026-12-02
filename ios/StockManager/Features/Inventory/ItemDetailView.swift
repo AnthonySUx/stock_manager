@@ -3,6 +3,7 @@ import SwiftUI
 struct ItemDetailView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     let itemID: UUID
     @State private var confirmDelete = false
 
@@ -86,7 +87,23 @@ struct ItemDetailView: View {
                     .buttonStyle(SoftButtonStyle(fullWidth: true))
                 Button {
                     store.addToShopping(name: item.name, qty: item.restockQty ?? store.history.first { $0.name == item.name }?.lastQty, unit: item.unit, source: .manual, linkedItemID: item.id)
-                } label: { Label("再买一次", systemImage: "arrow.clockwise").frame(maxWidth: .infinity) }
+                } label: {
+                    if typeSize.isAccessibilitySize {
+                        Label("再买一次", systemImage: "arrow.clockwise")
+                    } else {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: Space.xs) {
+                                Image(systemName: "arrow.clockwise")
+                                Text("再买一次")
+                            }
+                            .fixedSize()
+                            Text("再买一次")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
                     .buttonStyle(SoftButtonStyle(fullWidth: true))
             }
         }
@@ -96,11 +113,23 @@ struct ItemDetailView: View {
     }
 
     private func dataRow<Bar: View>(_ title: String, value: String, tone: Color, @ViewBuilder bar: () -> Bar) -> some View {
-        HStack(spacing: Space.s) {
-            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft).frame(width: 48, alignment: .leading)
-            bar()
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(tone)
-                .frame(minWidth: 72, alignment: .trailing)
+        let label = Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft)
+        let measurement = Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(tone)
+
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.s) {
+                label.fixedSize(horizontal: true, vertical: false)
+                bar().frame(minWidth: 28)
+                measurement.fixedSize(horizontal: true, vertical: false)
+            }
+            VStack(alignment: .leading, spacing: Space.xs) {
+                HStack {
+                    label.layoutPriority(1)
+                    Spacer(minLength: 0)
+                    measurement
+                }
+                bar()
+            }
         }
         .accessibilityElement(children: .combine)
     }

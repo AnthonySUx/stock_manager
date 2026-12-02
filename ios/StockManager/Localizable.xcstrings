@@ -1285,13 +1285,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ threw it out"
+            "value" : "Threw out %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を廃棄"
+            "value" : "%@を捨てた"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扔掉了%@"
           }
         }
       }
@@ -2050,6 +2056,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld人前"
+          }
+        }
+      }
+    },
+    "%lld 样要先处理，库存" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld needs attention, Stock"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld need attention, Stock"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件の要対応、在庫"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 样要先处理，库存"
           }
         }
       }
@@ -6767,6 +6807,28 @@
         }
       }
     },
+    "加购物项（标题）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add item"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い物を追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加购物项"
+          }
+        }
+      }
+    },
     "勾选" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6936,13 +6998,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cook just this"
+            "value" : "Cook this"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この料理だけ作る"
+            "value" : "この料理だけ"
           }
         }
       }
@@ -7131,6 +7193,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キャンセル"
+          }
+        }
+      }
+    },
+    "从菜单取消加入" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り消す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消加入"
           }
         }
       }
@@ -7783,13 +7867,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name, category, owner, location, notes"
+            "value" : "Search stock"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前・カテゴリ・保管場所など"
+            "value" : "在庫を検索"
           }
         }
       }
@@ -10754,6 +10838,28 @@
         }
       }
     },
+    "已选 %lld 项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld selected"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件を選択中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选 %lld 项"
+          }
+        }
+      }
+    },
     "已选 %lld 张照片，点开修改" : {
       "localizations" : {
         "en" : {
@@ -12056,13 +12162,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thrown out"
+            "value" : "Threw it out"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "廃棄済み"
+            "value" : "捨てた"
           }
         }
       }
@@ -12088,7 +12194,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirm deductions"
+            "value" : "Check stock"
           }
         },
         "ja" : {
@@ -15040,18 +15146,40 @@
         }
       }
     },
-    "样要先处理" : {
+    "样要先处理（单件）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "to handle first"
+            "value" : "needs attention"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "件が要対応"
+            "value" : "件の要対応"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "样要先处理"
+          }
+        }
+      }
+    },
+    "样要先处理" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "need attention"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "件の要対応"
           }
         }
       }
@@ -15077,13 +15205,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review stock-in"
+            "value" : "Review"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫登録の内容を確認"
+            "value" : "入庫確認"
           }
         }
       }
@@ -15816,7 +15944,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete permanently"
+            "value" : "Delete all"
           }
         },
         "ja" : {
@@ -18799,13 +18927,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit shopping item"
+            "value" : "Edit item"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物リストの項目を編集"
+            "value" : "項目を編集"
           }
         }
       }
@@ -21809,22 +21937,6 @@
         }
       }
     },
-    "选择食材（%lld）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose ingredients (%lld)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "食材を選択（%lld件）"
-          }
-        }
-      }
-    },
     "选的食材一样都没扣成功，可能已经被别人用掉了" : {
       "localizations" : {
         "en" : {
@@ -21918,22 +22030,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一部だけ購入"
-          }
-        }
-      }
-    },
-    "部分买到：%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partly bought: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一部だけ購入：%@"
           }
         }
       }

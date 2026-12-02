@@ -167,12 +167,17 @@ struct ShoppingView: View {
         HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
             if let tone { Circle().fill(tone).frame(width: 7, height: 7) }
             if folder { Image(systemName: "folder").font(.caption.weight(.semibold)).foregroundStyle(Tone.inkFaint) }
-            Text(title).font(.title(.title3)).foregroundStyle(tone == Tone.urgent ? Tone.urgent : Tone.ink)
+            Text(title)
+                .font(.title(.title3))
+                .foregroundStyle(tone == Tone.urgent ? Tone.urgent : Tone.ink)
+                .lineLimit(1)
+                .layoutPriority(1)
             Text("\(count)").font(.data(.subheadline, weight: .semibold)).foregroundStyle(Tone.inkFaint)
                 .contentTransition(.numericText(value: Double(count)))
+                .fixedSize()
             if let note {
-                Spacer(minLength: 4)
-                Text(note).font(.caption).foregroundStyle(Tone.inkFaint)
+                Spacer(minLength: 0)
+                Text(note).font(.caption).foregroundStyle(Tone.inkFaint).lineLimit(1)
             }
         }
         .textCase(nil)
@@ -184,7 +189,6 @@ struct ShoppingView: View {
 private struct NextShoppingCard: View {
     @Environment(AppStore.self) private var store
     var body: some View {
-        @Bindable var store = store
         let done = store.doneShopping.count
         let total = store.shopping.count
         Card(flat: true) {
@@ -211,23 +215,41 @@ private struct NextShoppingCard: View {
                     }
                     Spacer(minLength: 0)
                 }
-                HStack {
-                    DatePicker("下次购物日期", selection: $store.nextShoppingDate.animation(Motion.snappy), in: Date.day(0)..., displayedComponents: .date)
-                        .labelsHidden()
-                    Spacer()
-                    Stepper(value: $store.shoppingIntervalDays, in: 1...30) {
-                        let days = store.shoppingIntervalDays
-                        let daysText = Text("\(days)").font(.data(.headline)).foregroundColor(Tone.ink)
-                        Text("每 \(daysText) 天")
-                            .font(.subheadline)
-                            .foregroundStyle(Tone.inkSoft)
-                            .contentTransition(.numericText(value: Double(days)))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.xs) {
+                        shoppingDate.fixedSize()
+                        Spacer(minLength: 0)
+                        shoppingInterval.fixedSize()
                     }
-                    .fixedSize()
-                    .accessibilityLabel("购物间隔 \(store.shoppingIntervalDays) 天")
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        shoppingDate
+                        shoppingInterval
+                    }
                 }
             }
         }
+    }
+
+    private var shoppingDate: some View {
+        @Bindable var store = store
+        return DatePicker(
+            "下次购物日期", selection: $store.nextShoppingDate.animation(Motion.snappy),
+            in: Date.day(0)..., displayedComponents: .date
+        )
+        .labelsHidden()
+    }
+
+    private var shoppingInterval: some View {
+        @Bindable var store = store
+        return Stepper(value: $store.shoppingIntervalDays, in: 1...30) {
+            let days = store.shoppingIntervalDays
+            let daysText = Text("\(days)").font(.data(.headline)).foregroundColor(Tone.ink)
+            Text("每 \(daysText) 天")
+                .font(.subheadline)
+                .foregroundStyle(Tone.inkSoft)
+                .contentTransition(.numericText(value: Double(days)))
+        }
+        .accessibilityLabel("购物间隔 \(store.shoppingIntervalDays) 天")
     }
 }
 
@@ -404,7 +426,7 @@ struct ShoppingFormView: View {
                 }
             }
             .paperBackground()
-            .navigationTitle(editingID == nil ? L("加购物项") : L("编辑购物项"))
+            .navigationTitle(editingID == nil ? L("加购物项（标题）") : L("编辑购物项"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
@@ -616,6 +638,8 @@ struct PartialBuySheet: View {
                             QtyStepper(text: $qty, unit: item.unit, context: .stock, title: L("这次买到"))
                         }
                         FieldError(text: error)
+                    } header: {
+                        Text(item.name).textCase(nil)
                     } footer: {
                         if let rem = item.remaining, let v = parseNumber(qty) {
                             Text(v >= rem ? L("买齐了，会自动勾掉。") : L("还剩 \(fmt(rem - v))\(item.unit) 留在清单里。"))
@@ -624,7 +648,7 @@ struct PartialBuySheet: View {
                     Section { Toggle("买到的这部分现在入库", isOn: $stockNow) }
                 }
                 .paperBackground()
-                .navigationTitle("部分买到：\(item.name)")
+                .navigationTitle("部分买到")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }

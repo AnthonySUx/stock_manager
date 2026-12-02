@@ -185,17 +185,34 @@ struct InventoryRow: View {
             ItemGlyph(symbol: store.symbol(for: item), size: 44)
             VStack(alignment: .leading, spacing: 7) {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(item.name).font(.body.weight(.semibold)).foregroundStyle(Tone.ink).lineLimit(1)
+                    Text(item.name)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Tone.ink)
+                        .lineLimit(1)
+                        .layoutPriority(1)
                     if !item.spec.isEmpty { Text(item.spec).font(.caption).foregroundStyle(Tone.inkFaint).lineLimit(1) }
                     if let o = item.ownerID { MemberAvatar(member: store.member(o), size: 16) }
                 }
                 dataLine
                 HStack(spacing: 4) {
                     if let s = status {
-                        Text(s.text).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(s.tone)
-                        if !item.location.isEmpty { Text("·").font(.caption).foregroundStyle(Tone.inkFaint) }
+                        Text(s.text)
+                            .font(.caption.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(s.tone)
+                            .lineLimit(1)
+                            .layoutPriority(1)
                     }
-                    Text(item.location).font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
+                    if !item.location.isEmpty {
+                        ViewThatFits(in: .horizontal) {
+                            Text(status == nil ? item.location : L("· \(item.location)"))
+                                .font(.caption)
+                                .foregroundStyle(Tone.inkSoft)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                            Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+                        }
+                    }
                 }
             }
             Spacer(minLength: Space.xs)

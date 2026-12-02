@@ -32,27 +32,50 @@ private struct NeedsHandlingRow: View {
 
     var body: some View {
         let ago = abs(store.daysLeft(item) ?? 0)
-        HStack(spacing: Space.s) {
-            NavigationLink(value: Route.item(item.id)) {
-                HStack(spacing: Space.s) {
-                    ItemGlyph(symbol: store.symbol(for: item), size: 44)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(item.name).font(.body.weight(.semibold)).foregroundStyle(Tone.ink).lineLimit(1)
-                        HStack(spacing: 4) {
-                            Text("过期 \(ago) 天").foregroundStyle(Tone.expired)
-                            if !item.location.isEmpty { Text("· \(item.location)").foregroundStyle(Tone.inkSoft) }
-                        }
-                        .font(.caption.weight(.medium))
-                        .lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.s) {
+                itemLink(daysOverdue: ago).fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                actions
             }
-            .buttonStyle(PressableStyle())
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(item.name)，过期 \(ago) 天")
+            VStack(alignment: .leading, spacing: Space.xs) {
+                itemLink(daysOverdue: ago)
+                actions.frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .padding(.horizontal, Space.m)
+        .padding(.vertical, Space.s)
+    }
 
+    private func itemLink(daysOverdue ago: Int) -> some View {
+        NavigationLink(value: Route.item(item.id)) {
+            HStack(spacing: Space.s) {
+                ItemGlyph(symbol: store.symbol(for: item), size: 44)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(item.name)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Tone.ink)
+                        .lineLimit(1)
+                    HStack(spacing: 4) {
+                        Text("过期 \(ago) 天")
+                            .foregroundStyle(Tone.expired)
+                            .layoutPriority(1)
+                        if !item.location.isEmpty { Text("· \(item.location)").foregroundStyle(Tone.inkSoft) }
+                    }
+                    .font(.caption.weight(.medium))
+                    .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(item.name)，过期 \(ago) 天")
+    }
+
+    private var actions: some View {
+        AdaptiveStack(spacing: Space.s) {
             // 次级：日期记错了
             Button { store.sheet = .fixExpiry(item.id) } label: {
                 Text("改日期").font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft)
@@ -71,10 +94,9 @@ private struct NeedsHandlingRow: View {
                     .background(Tone.expired.opacity(0.12), in: Capsule())
             }
             .buttonStyle(PressableStyle())
-            .accessibilityLabel("\(item.name) 扔掉了")
+            .accessibilityLabel(L("\(item.name) 扔掉了"))
         }
-        .padding(.horizontal, Space.m)
-        .padding(.vertical, Space.s)
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 

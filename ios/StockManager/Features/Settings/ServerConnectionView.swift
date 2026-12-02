@@ -18,10 +18,10 @@ struct ServerConnectionView: View {
     private var connectedBody: some View {
         Form {
             Section {
-                LabeledContent("服务器", value: store.server?.baseURL.absoluteString ?? "")
-                LabeledContent(L("上次同步"), value: store.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? L("还没有"))
-                LabeledContent(L("数据"), value: L("库存 \(store.items.count) · 购物 \(store.shopping.count) · 菜谱 \(store.recipes.count)"))
-                LabeledContent(L("菜谱详情"), value: L("\(store.recipeDetailsLoaded.count)/\(store.recipes.count) 道已加载"))
+                SettingsDetailRow(L("服务器"), detail: store.server?.baseURL.absoluteString ?? "")
+                SettingsDetailRow(L("上次同步"), detail: store.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? L("还没有"))
+                SettingsDetailRow(L("数据"), detail: L("库存 \(store.items.count) · 购物 \(store.shopping.count) · 菜谱 \(store.recipes.count)"))
+                SettingsDetailRow(L("菜谱详情"), detail: L("\(store.recipeDetailsLoaded.count)/\(store.recipes.count) 道已加载"))
             } footer: {
                 Text("库存、购物清单、菜谱、分类、成员和设置来自服务器。修改写回服务器的功能还在接入；今日菜单、做饭进度和购物分类暂时只存在这台设备上。")
             }
@@ -128,12 +128,12 @@ struct ServerConnectionView: View {
     }
 
     @ViewBuilder private func previewRows(_ p: RemotePreview) -> some View {
-        LabeledContent(L("库存"), value: L("\(p.items) 件 · 过期 \(p.expired) · 快过期 \(p.expiringSoon)"))
-        LabeledContent(L("购物（补货）"), value: L("待买 \(p.restockPending) · 已勾 \(p.restockChecked)"))
-        LabeledContent(L("菜谱"), value: L("\(p.recipes) 道 · 收藏 \(p.favorites)"))
-        LabeledContent(L("分类"), value: L("\(p.categoryGroups) 个大类"))
-        LabeledContent(L("厨具"), value: p.cookware.isEmpty ? L("未设置") : p.cookware.joined(separator: listSep))
-        LabeledContent(L("提醒天数"), value: L("提前 \(p.reminderDays) 天"))
+        SettingsDetailRow(L("库存"), detail: L("\(p.items) 件 · 过期 \(p.expired) · 快过期 \(p.expiringSoon)"))
+        SettingsDetailRow(L("购物（补货）"), detail: L("待买 \(p.restockPending) · 已勾 \(p.restockChecked)"))
+        SettingsDetailRow(L("菜谱"), detail: L("\(p.recipes) 道 · 收藏 \(p.favorites)"))
+        SettingsDetailRow(L("分类"), detail: L("\(p.categoryGroups) 个大类"))
+        SettingsDetailRow(L("厨具"), detail: p.cookware.isEmpty ? L("未设置") : p.cookware.joined(separator: listSep))
+        SettingsDetailRow(L("提醒天数"), detail: L("提前 \(p.reminderDays) 天"))
         if !p.sampleItems.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text("库存示例").font(.footnote).foregroundStyle(Tone.inkSoft)

@@ -35,12 +35,17 @@ struct FamilyView: View {
                             MemberAvatar(member: m, size: 40)
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
-                                    Text(m.name).font(.body.weight(.medium))
+                                    Text(m.name).font(.body.weight(.medium)).lineLimit(1)
                                     if m.id == store.meID { Text("我").font(.caption2.weight(.bold)).foregroundStyle(.tint) }
                                 }
-                                Text(m.hasPin ? L("设了进入密码") : L("没设进入密码")).font(.caption).foregroundStyle(Tone.inkSoft)
+                                Text(m.hasPin ? L("设了进入密码") : L("没设进入密码"))
+                                    .font(.caption)
+                                    .foregroundStyle(Tone.inkSoft)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
                             }
-                            Spacer()
+                            .layoutPriority(1)
+                            Spacer(minLength: 0)
                             if store.family?.creatorID == m.id && !store.isServerMode {
                                 StatusBadge(text: L("创建者"), tone: Tone.soon, symbol: "crown.fill")
                             }
@@ -54,7 +59,7 @@ struct FamilyView: View {
                 } header: { Text("成员 · \(store.familyMembers.count)") }
 
                 Section {
-                    LabeledContent(store.isServerMode ? L("服务器") : L("家庭账号"), value: store.account?.email ?? "")
+                    SettingsDetailRow(store.isServerMode ? L("服务器") : L("家庭账号"), detail: store.account?.email ?? "")
                     Button { newMember = ""; addingMember = true } label: { Label("添加成员", systemImage: "person.badge.plus") }
                 } header: { Text("账号") } footer: {
                     Text("全家用同一个家庭账号登录，进来后在成员选择页点自己。每个人可以在「我的资料」里给自己设进入密码。")
@@ -79,6 +84,7 @@ struct FamilyView: View {
             .paperBackground()
         }
         .navigationTitle("家庭与成员")
+        .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("把 \(removing?.name ?? "") 移出家庭？", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { m in
             Button(L("移除"), role: .destructive) { store.commit("移除成员", toast: L("已移除 \(m.name)")) { store.removeMember(m.id) } }
         } message: { _ in Text("对方将看不到家庭的库存和菜单，TA 之前的操作记录会保留。") }

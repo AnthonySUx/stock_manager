@@ -42,6 +42,38 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(Bundle.main.localizedString(forKey: "库存", value: nil, table: nil), "Stock")
     }
 
+    func testAttentionAndFamilyCountUseSelectedLanguage() {
+        let defaults = UserDefaults.standard
+        let key = AppLanguage.storageKey
+        let saved = defaults.object(forKey: key)
+        let previousOverride = AppLanguage.testOverride
+        defer {
+            AppLanguage.testOverride = previousOverride
+            defaults.set(saved, forKey: key)
+            AppLanguage.applySaved()
+        }
+
+        let family = "Demo"
+        let one = 1
+        let four = 4
+
+        AppLanguage.testOverride = .english
+        AppLanguage.apply(.english)
+        XCTAssertEqual(L("\(one) 样要先处理，库存"), "1 needs attention, Stock")
+        XCTAssertEqual(L("\(four) 样要先处理，库存"), "4 need attention, Stock")
+        XCTAssertEqual(L("\(family) · \(one) 人"), "Demo · 1 person")
+        XCTAssertEqual(L("\(family) · \(four) 人"), "Demo · 4 people")
+
+        AppLanguage.testOverride = .japanese
+        AppLanguage.apply(.japanese)
+        XCTAssertEqual(L("\(four) 样要先处理，库存"), "4件の要対応、在庫")
+        XCTAssertEqual(L("\(family) · \(four) 人"), "Demo · 4人")
+
+        AppLanguage.testOverride = .chinese
+        AppLanguage.apply(.chinese)
+        XCTAssertEqual(L("\(family) · \(four) 人"), "Demo · 4 人")
+    }
+
     func testJapaneseResourcesAreBundled() throws {
         let path = try XCTUnwrap(Bundle.main.path(forResource: "ja", ofType: "lproj"))
         let japanese = try XCTUnwrap(Bundle(path: path))
