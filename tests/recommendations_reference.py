@@ -8,9 +8,9 @@ from stock_manager.api.models import Recipe, RecipeFavorite, RecipeIngredient, R
 from stock_manager.api.recipe_services import (
     RECENT_COOKED_DAYS,
     RECOMMENDATION_SCENES,
-    _build_normalized_set,
-    _match_recipe_ingredients,
-    _normalize_name,
+    _recipe_ingredient_key,
+    _stock_key,
+    is_always_available,
     is_recommendable,
     recipe_matches_scene,
 )
@@ -41,31 +41,9 @@ def get_recommendations(
     from stock_manager.api.category_services import RECIPE_USAGE_ALWAYS, query_recipe_candidate_items
     items = query_recipe_candidate_items(db).all()
 
-    inventory_names = set()
-    expiring_names = set()
-    always_names = set()
-    for item in items:
-        item_lower = item.name.strip().lower()
-        inventory_names.add(item_lower)
-        if item.status == "expiring soon":
-            expiring_names.add(item_lower)
-        if item.category.recipe_usage == RECIPE_USAGE_ALWAYS:
-            always_names.add(item_lower)
-
-    # Also add normalized (synonym-resolved) names, lower-cased for comparison
-    inv_norm = {n.lower() for n in _build_normalized_set(list(inventory_names))}
-    exp_norm = {n.lower() for n in _build_normalized_set(list(expiring_names))}
-    always_norm = {n.lower() for n in _build_normalized_set(list(always_names))}
-
-    def _is_always(ingredient_name: str) -> bool:
-        """True if the matched ingredient comes from an always-usage item.
-
-        Checks both the raw name and its synonym-resolved form, so an
-        always item named e.g. 西红柿 is not down-weighted when matched to
-        a recipe ingredient named 番茄.
-        """
-        raw = ingredient_name.strip().lower()
-        return raw in always_names or _normalize_name(ingredient_name).lower() in always_norm
+    inventory = {_stock_key(item.name) for item in items}
+    expiring = {_stock_key(item.name) for item in items if item.status == "expiring soon"}
+    always = {_stock_key(item.name) for item in items if item.category.recipe_usage == RECIPE_USAGE_ALWAYS}
 
     # Get all recipes in this scene
     recipes = [r for r in db.query(Recipe).order_by(Recipe.id).all() if is_recommendable(r) and recipe_matches_scene(r, scene)]
@@ -99,24 +77,21 @@ def get_recommendations(
     for recipe in recipes:
         ingredients = ingredients_by_recipe[recipe.id]
 
-        matched_rows, missing_rows = _match_recipe_ingredients(
-            ingredients, inventory_names, inv_norm,
-        )
-        matched = [ingredient.ingredient_name for ingredient in matched_rows]
-        missing = [ingredient.ingredient_name for ingredient in missing_rows]
-        expiring_used = [
-            name for name in matched
-            if name.strip().lower() in expiring_names or _normalize_name(name).lower() in exp_norm
-        ]
-
-        score = len(matched) * 10 + len(expiring_used) * 40
-        # Reduce score for conditional (non-always) matched items
-        for m in matched:
-            if not _is_always(m):
-                score -= 4  # +10 becomes +6 for conditional
-        for e in expiring_used:
-            if not _is_always(e):
-                score -= 20  # +40 becomes +20 for conditional
+        matched, missing, expiring_used = [], [], []
+        score = 0
+        for row in ingredients:
+            name = row.ingredient_name
+            if is_always_available(name):
+                continue
+            key = _recipe_ingredient_key(row, recipe.source_path)
+            if key in inventory:
+                matched.append(name)
+                score += 10 if key in always else 6
+                if key in expiring:
+                    expiring_used.append(name)
+                    score += 40 if key in always else 20
+            elif not (row.is_seasoning or row.is_optional):
+                missing.append(name)
         score -= len(missing) * 5
         if recipe.id in fav_ids:
             score += 15

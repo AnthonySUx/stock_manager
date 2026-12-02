@@ -205,6 +205,8 @@ def test_stateless_routes_still_require_space_membership(worlds, monkeypatch):
         assert accepted.status_code == 200, (path, accepted.text)
         if upload:
             assert accepted.json() == {"transcript": "Recorded words", "duration_ms": 50}
+        elif path == "/api/ingredients/lexicon":
+            assert accepted.json()["concepts"]
         elif path == "/api/equipment":
             assert accepted.json()["codes"]
         else:

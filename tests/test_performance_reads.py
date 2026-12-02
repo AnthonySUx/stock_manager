@@ -382,7 +382,9 @@ def test_recommendations_load_ingredients_once(
         assert response.json()["recommendations"]
         for row in response.json()["recommendations"]:
             assert row["cover"]["id"] == covers[row["recipe_id"]]
-        assert len(_selects_from(statements, "recipe_ingredients")) == 1
+        ingredient_queries = _selects_from(statements, "recipe_ingredients")
+        assert len([sql for sql in ingredient_queries if not sql.startswith("select distinct")]) == 1
+        assert len([sql for sql in ingredient_queries if sql.startswith("select distinct")]) == 1
         assert len(_selects_from(statements, "recipe_photos")) == 1
         assert len(statements) == len(baseline) + 1
 
@@ -453,9 +455,9 @@ def test_recipe_summary_timestamp_tracks_child_only_edits(client, field):
     summary, = client.get("/api/recipes").json()
     assert summary["ingredients"] == recipe["ingredients"] == [
         {"ingredient_name": "西红柿", "normalized_name": "番茄", "quantity": "1", "unit": "个",
-         "is_optional": True, "is_seasoning": False, "sort_order": 1},
+         "is_optional": True, "is_seasoning": False, "sort_order": 1, "concept_id": "tomato", "form_id": None},
         {"ingredient_name": "盐", "normalized_name": "盐", "quantity": None, "unit": None,
-         "is_optional": False, "is_seasoning": True, "sort_order": 2},
+         "is_optional": False, "is_seasoning": True, "sort_order": 2, "concept_id": "salt", "form_id": None},
     ]
     assert summary["updated_at"] == recipe["updated_at"]
     assert "steps" not in summary

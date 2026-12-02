@@ -39,7 +39,7 @@ from stock_manager.api.recipe_schemas import (
     CookPreviewResponse,
     CookRecipeRequest,
     CookRecipeResponse,
-    IngredientSchema,
+    IngredientResponse,
     ExploreIdea,
     ExploreRequest,
     ExploreResponse,
@@ -98,9 +98,9 @@ HOWTOCOOK_SOURCE = SourceResponse(
 )
 
 
-def _recipe_ingredients(recipe) -> list[IngredientSchema]:
+def _recipe_ingredients(recipe) -> list[IngredientResponse]:
     return [
-        IngredientSchema.model_validate(ingredient)
+        IngredientResponse.from_row(ingredient, recipe.source_path)
         for ingredient in sorted(recipe.ingredients, key=lambda row: (row.sort_order, row.id))
     ]
 
@@ -190,7 +190,7 @@ def rule_recommendations(
     db: Session = Depends(get_session),
 ):
     """Refresh inventory status and score recipes using recent cooking history."""
-    results = get_recommendations(db, limit=limit, scene=scene)
+    results = get_recommendations(db, limit=limit, scene=scene, include_ingredients=True)
     covers = load_covers(db, [row["recipe_id"] for row in results])
     empty = RecipeCover()
     recommendations = []

@@ -133,6 +133,7 @@ STATE = {
 }
 
 STATELESS = {
+    ("GET", "/api/ingredients/lexicon"): Case("stateless", reason="Static lexicon. It does not read or write space data."),
     ("GET", "/api/recipes/sources"): Case("stateless", reason="Static HowToCook attribution. It does not read or write space data."),
     ("GET", "/api/equipment"): Case("stateless", reason="Static server-wide equipment catalog. It does not read or write space data."),
     ("POST", "/api/speech/transcribe"): Case("stateless", reason="Transcribes the uploaded recording with server-wide ASR. It does not read or write space data."),

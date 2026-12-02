@@ -44,7 +44,9 @@ _RECIPE_CHILDREN = {
     "recipe_step": ("steps", RecipeStep, "step_number"),
     "recipe_equipment": ("equipment", RecipeEquipment, "id"),
 }
-_RECIPE_CHILD_INTERNAL_FIELDS = {"id", "recipe_id", "created_at", "updated_at"}
+_RECIPE_CHILD_INTERNAL_FIELDS = {
+    "id", "recipe_id", "created_at", "updated_at", "concept_id", "form_id", "lexicon_version",
+}
 _PRIVATE_FIELDS = {"pin", "pin_hash", "current_pin", "token", "api_token", "bytes", "metadata_json", "space_id", "account_id", "joined_at", "deleted_at", "deleted_by_member_id"}
 _TEXT_FIELDS = {"note", "notes", "text", "caption", "description", "instruction", "raw_markdown", "taste_notes"}
 _SCOPE = "household_activity"

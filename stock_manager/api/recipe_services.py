@@ -8,7 +8,7 @@ from hashlib import sha256
 from math import isfinite
 from typing import Optional
 
-from sqlalchemy import case, delete, func, select, update
+from sqlalchemy import LargeBinary, cast, case, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -24,6 +24,7 @@ from stock_manager.api.equipment_services import (
     replace_recipe_equipment,
 )
 from stock_manager.api.errors import APIError
+from stock_manager.api.ingredient_lexicon import get_lexicon, ingredient_fields, ingredient_match, normalize, resolve
 from stock_manager.api.localization import household_locale
 from stock_manager.api.meal_services import finish_meal_if_cooked, meal_for_cook
 from stock_manager.api.models import (
@@ -45,7 +46,7 @@ from stock_manager.api.models import (
     RestockItem,
     utcnow,
 )
-from stock_manager.api.recipe_schemas import RecipeCreate, RecipeDraft, RecipeUpdate
+from stock_manager.api.recipe_schemas import IngredientResponse, RecipeCreate, RecipeDraft, RecipeUpdate
 from stock_manager.api.quantity import (
     normalize_unit,
     parse_quantity,
@@ -64,143 +65,52 @@ ALWAYS_AVAILABLE_INGREDIENTS = frozenset({
 })
 
 
-def is_always_available(name: str | None) -> bool:
-    """True for water and ice, which never count as missing or as stock to deduct."""
-    return "".join((name or "").split()) in ALWAYS_AVAILABLE_INGREDIENTS
-
-
-DEFAULT_SYNONYM_MAP: dict[str, list[str]] = {
-    # ── 蔬菜 / Vegetables ──
-    "番茄": ["西红柿", "tomato", "tomatoes", "トマト"],
-    "土豆": ["马铃薯", "洋芋", "potato", "potatoes", "じゃがいも", "ジャガイモ"],
-    "胡萝卜": ["红萝卜", "carrot", "carrots", "にんじん", "ニンジン"],  # not 人参 (ginseng)
-    "西兰花": ["青花菜", "broccoli", "ブロッコリー"],
-    "菠菜": ["spinach", "ほうれん草", "ホウレンソウ"],
-    "白菜": ["大白菜", "Chinese cabbage", "napa cabbage", "ハクサイ"],
-    "卷心菜": ["圆白菜", "包菜", "甘蓝", "cabbage", "キャベツ"],
-    "生菜": ["lettuce", "レタス"],
-    "洋葱": ["onion", "玉ねぎ", "タマネギ"],
-    "大蒜": ["蒜", "garlic", "ニンニク"],
-    "生姜": ["姜", "ginger", "しょうが", "ショウガ"],
-    "葱": ["小葱", "green onion", "scallion", "spring onion", "ねぎ", "ネギ"],
-    "黄瓜": ["青瓜", "cucumber", "きゅうり", "キュウリ"],
-    "茄子": ["eggplant", "aubergine", "なす", "ナス"],
-    "玉米": ["corn", "sweet corn", "とうもろこし", "トウモロコシ"],
-    "青椒": ["甜椒", "bell pepper", "ピーマン"],
-    "辣椒": ["尖椒", "chili", "chilli", "唐辛子", "とうがらし"],
-    "豆芽": ["绿豆芽", "黄豆芽", "bean sprout", "bean sprouts", "もやし"],
-    "芹菜": ["celery", "セロリ"],
-    "韭菜": ["leek", "garlic chives", "にら", "ニラ"],
-    "南瓜": ["pumpkin", "かぼちゃ", "カボチャ"],
-    "山药": ["山藥", "淮山", "Chinese yam", "长芋", "ながいも", "ナガイモ"],
-    "莲藕": ["lotus root", "れんこん", "レンコン"],
-    "豆腐": ["tofu", "とうふ"],
-    "豆角": ["四季豆", "green bean", "green beans", "さやいんげん"],
-    "秋葵": ["okra", "オクラ"],
-    "芦笋": ["asparagus", "アスパラガス"],
-    # ── 肉类 / Meats ──
-    "猪肉": ["pork", "豚肉", "ぶたにく"],
-    "牛肉": ["beef", "ぎゅうにく", "牛肉"],
-    "鸡肉": ["chicken", "鶏肉", "とりにく"],
-    "羊肉": ["lamb", "mutton", "ラム"],
-    "排骨": ["ribs", "spareribs", "rib"],
-    "鸡翅": ["chicken wing", "chicken wings", "手羽先", "てばさき"],
-    "鸡胸肉": ["chicken breast", "鶏むね肉"],
-    "鸡腿": ["chicken leg", "chicken drumstick", "鶏もも肉"],
-    "培根": ["bacon", "ベーコン"],
-    "火腿": ["ham", "ハム"],
-    "香肠": ["sausage", "sausages", "ソーセージ"],
-    "五花肉": ["pork belly"],
-    "里脊肉": ["tenderloin", "loin"],
-    "肉末": ["绞肉", "ground pork", "minced pork", "ひき肉"],
-    # ── 蛋奶 / Eggs & Dairy ──
-    "鸡蛋": ["鸡子", "egg", "eggs", "鶏卵", "たまご", "卵"],
-    "牛奶": ["鲜奶", "milk", "牛乳"],
-    "黄油": ["奶油", "butter", "バター"],
-    "奶酪": ["芝士", "cheese", "起司", "チーズ"],
-    "酸奶": ["yogurt", "ヨーグルト"],
-    "淡奶油": ["鲜奶油", "heavy cream", "whipping cream", "生クリーム"],
-    # ── 水产 / Seafood ──
-    "虾": ["虾仁", "shrimp", "prawn", "prawns", "えび", "エビ"],
-    "鱼": ["鱼片", "fish", "さかな", "サカナ"],
-    "三文鱼": ["salmon", "サーモン"],
-    "金枪鱼": ["tuna", "ツナ", "マグロ"],
-    "带鱼": ["ribbonfish", "太刀魚"],
-    "鱿鱼": ["squid", "いか", "イカ"],
-    "蛤蜊": ["clams", "clam", "あさり"],
-    # ── 主食 / Staples ──
-    "大米": ["白米", "rice", "米", "ライス"],
-    "糯米": ["glutinous rice", "もち米"],
-    "面粉": ["中筋面粉", "低筋面粉", "高筋面粉", "flour", "小麦粉"],
-    "面条": ["面", "挂面", "noodle", "noodles", "麺"],
-    "意面": ["意大利面", "pasta", "spaghetti", "パスタ"],
-    "面包": ["bread", "パン"],
-    "馒头": ["steamed bun", "steamed bread", "饅頭"],
-    "饺子": ["dumpling", "dumplings", "gyoza", "餃子"],
-    "鸡蛋面": ["egg noodle", "egg noodles"],
-    # ── 豆类 / Legumes ──
-    "红豆": ["赤小豆", "red bean", "red beans", "あずき"],
-    "绿豆": ["mung bean", "mung beans", "green gram"],
-    "黄豆": ["大豆", "soybean", "soybeans", "大豆"],
-    "花生": ["peanut", "peanuts", "落花生", "らっかせい"],
-    # ── 干货 / Dry goods ──
-    "木耳": ["黑木耳", "wood ear", "black fungus", "きくらげ"],
-    "香菇": ["干香菇", "shiitake", "椎茸", "しいたけ"],
-    "紫菜": ["海苔", "nori", "seaweed", "のり"],
-    "海带": ["kelp", "昆布"],
-    "银耳": ["白木耳", "snow fungus", "しろきくらげ"],
-    # ── 水果 / Fruits ──
-    "柠檬": ["lemon", "レモン"],
-    "苹果": ["apple", "りんご", "リンゴ"],
-    "香蕉": ["banana", "バナナ"],
-    "草莓": ["strawberry", "strawberries", "いちご"],
-    "葡萄": ["grapes", "grape", "ぶどう"],
-    "橙子": ["orange", "橙", "オレンジ"],
-    # ── 调味品 / Seasonings (basic) ──
-    "盐": ["食盐", "salt", "食塩"],
-    "糖": ["白糖", "sugar", "グラニュー糖"],
-    "酱油": ["生抽", "老抽", "soy sauce", "醤油", "しょうゆ"],
-    "醋": ["vinegar", "酢"],
-    "料酒": ["cooking wine", "料理酒"],
-    "淀粉": ["生粉", "cornstarch", "potato starch", "片栗粉"],
-    "食用油": ["植物油", "菜籽油", "玉米油", "cooking oil", "oil", "サラダ油"],
-    "芝麻油": ["麻油", "香油", "sesame oil", "ごま油"],
-    "蚝油": ["oyster sauce", "オイスターソース"],
-    "豆瓣酱": ["doubanjiang", "toban djan"],
-    "番茄酱": ["ketchup", "tomato sauce", "ケチャップ"],
-    "蜂蜜": ["honey", "はちみつ"],
-    # ── 香料 / Spices ──
-    "胡椒": ["白胡椒", "黑胡椒", "pepper", "black pepper", "white pepper", "こしょう"],
-    "花椒": ["Sichuan pepper", "Szechuan pepper", "山椒"],
-    "八角": ["star anise", "スターアニス"],
-    "桂皮": ["肉桂", "cinnamon", "シナモン"],
-    "香叶": ["bay leaf", "bay leaves", "ローリエ"],
+_ALWAYS_AVAILABLE_CONCEPTS = frozenset({"water", "warm_water", "ice", "ice_water"})
+_ALWAYS_AVAILABLE_NAMES = ALWAYS_AVAILABLE_INGREDIENTS | {
+    "".join(label.lower().split())
+    for concept in _ALWAYS_AVAILABLE_CONCEPTS
+    for words in get_lexicon().concepts[concept].names.values()
+    for label in (words.name, *words.aliases)
 }
 
 
+def is_always_available(name: str | None) -> bool:
+    """Water and ice never count as missing or as stock to deduct."""
+    return name is not None and "".join(name.lower().split()) in _ALWAYS_AVAILABLE_NAMES
+
+
+DEFAULT_SYNONYM_MAP: dict[str, list[str]] = get_lexicon().synonym_map()
 SYNONYM_MAP: dict[str, list[str]] = dict(DEFAULT_SYNONYM_MAP)
 
-def load_synonym_map(map_data: dict[str, list[str]]):
-    """Load a synonym map for ingredient name normalization."""
-    global SYNONYM_MAP
+
+def _synonym_index(mapping: dict[str, list[str]]) -> dict[str, str]:
+    index: dict[str, str] = {}
+    for primary, aliases in mapping.items():
+        for name in (primary, *aliases):
+            index.setdefault(name.lower(), primary)
+    return index
+
+
+_LEGACY_SYNONYM_INDEX = _synonym_index(get_lexicon().document.legacy_server_aliases)
+
+
+def load_synonym_map(map_data: dict[str, list[str]]) -> None:
+    """Replace the exact synonym map for legacy consumers such as title matching."""
+    global SYNONYM_MAP, _LEGACY_SYNONYM_INDEX
     SYNONYM_MAP = map_data
+    _LEGACY_SYNONYM_INDEX = _synonym_index(map_data)
 
 
 def _normalize_name(name: str) -> str:
-    """Return normalized ingredient name using synonym map."""
-    lower = name.strip().lower()
-    for canonical, aliases in SYNONYM_MAP.items():
-        if lower == canonical.lower():
-            return canonical
-        for alias in aliases:
-            if lower == alias.lower():
-                return canonical
-    return name.strip()
+    """Keep exact raw/canonical spellings for shopping and legacy callers."""
+    text = name.strip()
+    return _LEGACY_SYNONYM_INDEX.get(text.lower(), text)
 
 
-def _build_normalized_set(names: list[str]) -> set[str]:
-    """Build a set of normalized names."""
-    return {_normalize_name(n) for n in names}
+def _name_keys(name: str | None) -> set[str]:
+    """Return exact raw and synonym-map keys for non-recipe callers."""
+    text = (name or "").strip()
+    return {text.lower(), _normalize_name(text).lower()} if text else set()
 
 
 # ─── CRUD ────────────────────────────────────────────────────────
@@ -381,6 +291,7 @@ def add_recipe(db: Session, data: RecipeCreate, source_type: str = "user") -> Re
             recipe_id=recipe.id,
             ingredient_name=ing.ingredient_name,
             normalized_name=normalized or ing.ingredient_name,
+            **ingredient_fields(ing.ingredient_name),
             quantity=ing.quantity,
             unit=ing.unit,
             is_optional=ing.is_optional,
@@ -429,6 +340,7 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
                 recipe_id=recipe.id,
                 ingredient_name=ing.ingredient_name,
                 normalized_name=normalized or ing.ingredient_name,
+                **ingredient_fields(ing.ingredient_name),
                 quantity=ing.quantity,
                 unit=ing.unit,
                 is_optional=ing.is_optional,
@@ -568,6 +480,7 @@ def _recipe_copy_rows(db: Session, original: Recipe, *, include_hidden: bool):
         base_recipe_id=base_id,
         ingredients=[RecipeIngredient(
             ingredient_name=ing.ingredient_name, normalized_name=ing.normalized_name,
+            **ingredient_fields(ing.ingredient_name, recipe_path=original.source_path),
             quantity=ing.quantity, unit=ing.unit, is_optional=ing.is_optional,
             is_seasoning=ing.is_seasoning, sort_order=ing.sort_order,
         ) for ing in original.ingredients],
@@ -791,39 +704,53 @@ def recipe_matches_scene(recipe: Recipe, scene: str) -> bool:
     )
 
 
+_IngredientKey = tuple[str, str]
+
+
+def _stock_key(name: str) -> _IngredientKey:
+    match = resolve(name)
+    return ("concept", match.concept_id) if match else ("name", _normalize_name(name).lower())
+
+
+def _recipe_ingredient_key(ingredient: RecipeIngredient, recipe_path: str | None = None) -> _IngredientKey:
+    match = ingredient_match(ingredient, recipe_path=recipe_path)
+    if match:
+        return "concept", match.concept_id
+    return "name", _normalize_name(ingredient.ingredient_name).lower()
+
 
 def _match_recipe_ingredients(
-    ingredients: list[RecipeIngredient], names: set[str], normalized_names: set[str],
+    ingredients: list[RecipeIngredient], stock: set[_IngredientKey], *, recipe_path: str | None = None,
 ) -> tuple[list[RecipeIngredient], list[RecipeIngredient]]:
     """Separate matched ingredients from required ingredients missing from stock."""
     matched, missing = [], []
     for ingredient in ingredients:
-        name = ingredient.ingredient_name
-        if is_always_available(name):
+        if is_always_available(ingredient.ingredient_name):
             continue
-        if name.strip().lower() in names or _normalize_name(name).lower() in normalized_names:
+        if _recipe_ingredient_key(ingredient, recipe_path) in stock:
             matched.append(ingredient)
         elif not (ingredient.is_seasoning or ingredient.is_optional):
             missing.append(ingredient)
     return matched, missing
 
 
-def _recommendation_candidates(db: Session, inventory_names: set[str], normalized_names: set[str]):
+def _recommendation_candidates(db: Session, stock: set[_IngredientKey]):
     ingredient_name = RecipeIngredient.ingredient_name
     sqlite = db.get_bind().dialect.name == "sqlite"
     if sqlite:
         db.connection().connection.driver_connection.create_function(
-            "recipe_whitespace_key", 1, lambda name: "".join(name.split()), deterministic=True,
+            "recipe_whitespace_key", 1, lambda name: "".join(name.lower().split()), deterministic=True,
         )
         available_name = func.recipe_whitespace_key(ingredient_name)
     else:
-        available_name = func.regexp_replace(ingredient_name, r"[[:space:]]+", "")
+        available_name = func.lower(func.regexp_replace(ingredient_name, r"[[:space:]]+", ""))
+    lexicon = get_lexicon()
     required = (
         select(RecipeIngredient.recipe_id, func.count().label("total"))
         .where(
             RecipeIngredient.is_seasoning.is_(False),
             RecipeIngredient.is_optional.is_(False),
-            available_name.notin_(sorted(ALWAYS_AVAILABLE_INGREDIENTS)),
+            available_name.notin_(sorted(_ALWAYS_AVAILABLE_NAMES)),
         )
         .group_by(RecipeIngredient.recipe_id)
         .subquery()
@@ -834,29 +761,33 @@ def _recommendation_candidates(db: Session, inventory_names: set[str], normalize
         .where(required.c.total.is_(None) | (required.c.total <= 1))
     )
     sources = [select(RecipeFavorite.recipe_id)]
-    if inventory_names:
-        # Expand current aliases back to raw names. Imported rows may lack a
-        # stored normalized name, and older rows may use a previous synonym map.
-        names = set(inventory_names)
-        seen = set()
-        for canonical, aliases in SYNONYM_MAP.items():
-            raw_names = {name.lower() for name in (canonical, *aliases)}
-            if canonical.lower() in normalized_names:
-                names.update(raw_names - seen)
-            # Like _normalize_name, take the first mapping for a shared alias.
-            seen.update(raw_names)
-
-        if sqlite:
-            # SQLite's built-in lower() handles ASCII only.
-            db.connection().connection.driver_connection.create_function(
-                "recipe_name_key", 1, lambda name: name.strip().lower(), deterministic=True,
-            )
-            name_key = func.recipe_name_key(ingredient_name)
-        else:
-            # Trim surrounding whitespace before applying the database's Unicode lower().
-            name_key = func.lower(func.regexp_replace(ingredient_name, r"^[[:space:]]+|[[:space:]]+$", ""))
-        sources.append(select(RecipeIngredient.recipe_id).where(name_key.in_(sorted(names))))
-
+    concepts = sorted(key for kind, key in stock if kind == "concept")
+    if concepts:
+        sources.append(select(RecipeIngredient.recipe_id).where(RecipeIngredient.concept_id.in_(concepts)))
+    if stock:
+        # Resolve distinct legacy spellings, not complete recipe rows. Keep
+        # this transitional lookup independent of DB Unicode/collation rules.
+        legacy_name = ingredient_name if sqlite else cast(ingredient_name, LargeBinary)
+        legacy_names = db.scalars(
+            select(legacy_name)
+            .join(Recipe, Recipe.id == RecipeIngredient.recipe_id)
+            .where(RecipeIngredient.concept_id.is_(None))
+            .distinct()
+        )
+        spellings = [name if isinstance(name, str) else name.decode("utf-8") for name in legacy_names]
+        matching_names = {name for name in spellings if _stock_key(name) in stock}
+        contextual_keys = {
+            normalize(alias)
+            for path, aliases in lexicon.document.recipe_aliases.items()
+            for alias in aliases
+            if (match := lexicon.resolve(alias, recipe_path=path)) is not None
+            and ("concept", match.concept_id) in stock
+        }
+        matching_names.update(name for name in spellings if normalize(name) in contextual_keys)
+        if matching_names:
+            sources.append(select(RecipeIngredient.recipe_id).where(
+                RecipeIngredient.concept_id.is_(None), ingredient_name.in_(sorted(matching_names)),
+            ))
     return short_recipes.union(*sources).cte("recommendation_candidates")
 
 
@@ -864,6 +795,8 @@ def get_recommendations(
     db: Session,
     limit: int = 10,
     scene: str = "all",
+    *,
+    include_ingredients: bool = False,
 ) -> list[dict]:
     """Generate rule-based recipe recommendations from inventory.
 
@@ -893,33 +826,18 @@ def get_recommendations(
     from stock_manager.api.category_services import RECIPE_USAGE_ALWAYS, query_recipe_candidate_items
     items = query_recipe_candidate_items(db).all()
 
-    inventory_names = set()
-    expiring_names = set()
-    always_names = set()
+    stock: set[_IngredientKey] = set()
+    expiring: set[_IngredientKey] = set()
+    always: set[_IngredientKey] = set()
     for item in items:
-        item_lower = item.name.strip().lower()
-        inventory_names.add(item_lower)
+        key = _stock_key(item.name)
+        stock.add(key)
         if item.status == "expiring soon":
-            expiring_names.add(item_lower)
+            expiring.add(key)
         if item.category.recipe_usage == RECIPE_USAGE_ALWAYS:
-            always_names.add(item_lower)
+            always.add(key)
 
-    # Also add normalized (synonym-resolved) names, lower-cased for comparison
-    inv_norm = {n.lower() for n in _build_normalized_set(list(inventory_names))}
-    exp_norm = {n.lower() for n in _build_normalized_set(list(expiring_names))}
-    always_norm = {n.lower() for n in _build_normalized_set(list(always_names))}
-
-    def _is_always(ingredient_name: str) -> bool:
-        """True if the matched ingredient comes from an always-usage item.
-
-        Checks both the raw name and its synonym-resolved form, so an
-        always item named e.g. 西红柿 is not down-weighted when matched to
-        a recipe ingredient named 番茄.
-        """
-        raw = ingredient_name.strip().lower()
-        return raw in always_names or _normalize_name(ingredient_name).lower() in always_norm
-
-    candidates = _recommendation_candidates(db, inventory_names, inv_norm)
+    candidates = _recommendation_candidates(db, stock)
     recipes = [
         recipe for recipe in db.query(Recipe)
         .join(candidates, candidates.c.id == Recipe.id)
@@ -958,23 +876,18 @@ def get_recommendations(
         ingredients = ingredients_by_recipe[recipe.id]
 
         matched_rows, missing_rows = _match_recipe_ingredients(
-            ingredients, inventory_names, inv_norm,
+            ingredients, stock, recipe_path=recipe.source_path,
         )
         matched = [ingredient.ingredient_name for ingredient in matched_rows]
         missing = [ingredient.ingredient_name for ingredient in missing_rows]
-        expiring_used = [
-            name for name in matched
-            if name.strip().lower() in expiring_names or _normalize_name(name).lower() in exp_norm
-        ]
-
-        score = len(matched) * 10 + len(expiring_used) * 40
-        # Reduce score for conditional (non-always) matched items
-        for m in matched:
-            if not _is_always(m):
-                score -= 4  # +10 becomes +6 for conditional
-        for e in expiring_used:
-            if not _is_always(e):
-                score -= 20  # +40 becomes +20 for conditional
+        expiring_used = []
+        score = 0
+        for row in matched_rows:
+            key = _recipe_ingredient_key(row, recipe.source_path)
+            score += 10 if key in always else 6
+            if key in expiring:
+                expiring_used.append(row.ingredient_name)
+                score += 40 if key in always else 20
         score -= len(missing) * 5
         if recipe.id in fav_ids:
             score += 15
@@ -1001,7 +914,14 @@ def get_recommendations(
 
     # Highest score first; ties keep recipe id order, so results are stable.
     scored.sort(key=lambda x: (-x["score"], x["recipe_id"]))
-    return scored[:limit]
+    results = scored[:limit]
+    if include_ingredients:
+        paths = {recipe.id: recipe.source_path for recipe in recipes}
+        for result in results:
+            recipe_id = result["recipe_id"]
+            rows = sorted(ingredients_by_recipe[recipe_id], key=lambda row: (row.sort_order, row.id))
+            result["ingredients"] = [IngredientResponse.from_row(row, paths[recipe_id]) for row in rows]
+    return results
 
 
 def _restock_recipe_ingredient(db: Session, ingredient: RecipeIngredient) -> RestockItem:
@@ -1036,9 +956,8 @@ def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool 
 
     # This query may commit a status refresh. Finish it before staging any restock rows.
     inventory = query_recipe_candidate_items(db).all()
-    names = {item.name.strip().lower() for item in inventory}
-    normalized_names = {name.lower() for name in _build_normalized_set(list(names))}
-    _, missing = _match_recipe_ingredients(recipe.ingredients, names, normalized_names)
+    stock = {_stock_key(item.name) for item in inventory}
+    _, missing = _match_recipe_ingredients(recipe.ingredients, stock, recipe_path=recipe.source_path)
 
     created, skipped = [], []
     if not missing:
@@ -1048,10 +967,10 @@ def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool 
         pending = db.query(RestockItem).filter(RestockItem.status == "pending").with_for_update()
         pending_by_name = defaultdict(list)
         for row in pending:
-            pending_by_name[_normalize_name(row.name).lower()].append(row)
+            pending_by_name[_stock_key(row.name)].append(row)
         marked_at = utcnow() if needed_now else None
         for ingredient in missing:
-            name = _normalize_name(ingredient.ingredient_name).lower()
+            name = _recipe_ingredient_key(ingredient, recipe.source_path)
             if name in pending_by_name:
                 skipped_entry = {"name": ingredient.ingredient_name, "reason": "already_pending"}
                 if needed_now:
@@ -1087,15 +1006,6 @@ def _recipe_quantity_text(quantity: Optional[str], unit: Optional[str]) -> Optio
     return q
 
 
-def _name_keys(name: Optional[str]) -> set[str]:
-    """Lower-cased forms a name matches by: as written and its synonym-map
-    canonical name. Empty for a missing name."""
-    text = (name or "").strip()
-    if not text:
-        return set()
-    return {text.lower(), _normalize_name(text).lower()}
-
-
 def get_consume_preview(db: Session, recipe_id: int) -> Optional[dict]:
     """Preview which inventory items would be consumed for a recipe.
     Refreshes stored statuses without consuming inventory.
@@ -1126,7 +1036,7 @@ def _load_preview_batches(db: Session) -> list[Item]:
 class _PreviewNeed:
     name: str
     unit: str | None
-    key: tuple[str, str]
+    key: tuple[_IngredientKey, str]
     needed: Decimal | None
     recipe_id: int
     allocated: Decimal = Decimal(0)
@@ -1138,7 +1048,7 @@ def _preview_recipe(
     batches: list[Item],
     remaining: dict[int, Decimal],
 ) -> tuple[dict, list[_PreviewNeed]]:
-    names_by_item = {item.id: _name_keys(item.name) for item in batches}
+    names_by_item = {item.id: _stock_key(item.name) for item in batches}
     used_in_recipe: set[int] = set()
     suggestions, unmatched = [], []
     needs: list[_PreviewNeed] = []
@@ -1156,15 +1066,14 @@ def _preview_recipe(
         name = ingredient.ingredient_name
         need = _PreviewNeed(
             name, shortage_unit,
-            (_normalize_name(name).lower(), normalize_unit(shortage_unit)),
+            (_recipe_ingredient_key(ingredient, recipe.source_path), normalize_unit(shortage_unit)),
             needed, recipe.id,
         )
         needs.append(need)
-        names = _name_keys(name)
         matches = [
             item for item in batches
             if item.id not in used_in_recipe and remaining[item.id] > 0
-            and names & names_by_item[item.id]
+            and need.key[0] == names_by_item[item.id]
         ]
         if not matches:
             unmatched.append(ingredient.ingredient_name)
@@ -1235,7 +1144,7 @@ def get_cook_preview(db: Session, recipe_ids: list[int]) -> dict:
     batches = _load_preview_batches(db)
     remaining = {item.id: item.quantity_value for item in batches}
     previews = []
-    needs_by_key: dict[tuple[str, str], list[_PreviewNeed]] = defaultdict(list)
+    needs_by_key: dict[tuple[_IngredientKey, str], list[_PreviewNeed]] = defaultdict(list)
     for recipe_id in recipe_ids:
         preview, needs = _preview_recipe(
             recipes[recipe_id], ingredients_by_recipe[recipe_id], batches, remaining,
@@ -1248,14 +1157,13 @@ def get_cook_preview(db: Session, recipe_ids: list[int]) -> dict:
 
 
 def _cook_shortages(
-    needs_by_key: dict[tuple[str, str], list[_PreviewNeed]],
+    needs_by_key: dict[tuple[_IngredientKey, str], list[_PreviewNeed]],
     batches: list[Item],
 ) -> list[dict]:
-    names_by_item = {item.id: _name_keys(item.name) for item in batches}
+    names_by_item = {item.id: _stock_key(item.name) for item in batches}
     shortages = []
-    for (_, unit), needs in needs_by_key.items():
-        names = set().union(*(_name_keys(need.name) for need in needs))
-        matching = [item for item in batches if names & names_by_item[item.id]]
+    for (key, unit), needs in needs_by_key.items():
+        matching = [item for item in batches if key == names_by_item[item.id]]
         compatible = [item for item in matching if same_unit(unit, item.quantity_unit)]
         if matching and not compatible:
             continue

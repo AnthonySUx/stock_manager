@@ -1225,6 +1225,7 @@ def import_howtocook(
 
     from stock_manager.api import media
     from stock_manager.api.equipment_services import replace_recipe_equipment
+    from stock_manager.api.ingredient_lexicon import ingredient_fields
     from stock_manager.api.models import Recipe, RecipeIngredient, RecipeStep, utcnow
 
     if with_photos or prune_non_recipes:
@@ -1269,6 +1270,9 @@ def import_howtocook(
                     print(f"  ⚠ Skipping {rel_path}: no title found")
                     error_count += 1
                     continue
+
+                for ingredient in recipe_data["ingredients"]:
+                    ingredient.update(ingredient_fields(ingredient["ingredient_name"], recipe_path=recipe_path))
 
                 recipe = session.query(Recipe).filter(
                     Recipe.source_path == rel_path, Recipe.source_type == "howtocook",
@@ -1380,6 +1384,7 @@ def import_howtocook(
 
 _INGREDIENT_FIELDS = (
     "ingredient_name", "normalized_name", "quantity", "unit", "is_seasoning", "is_optional", "sort_order",
+    "concept_id", "form_id", "lexicon_version",
 )
 
 
@@ -1770,7 +1775,8 @@ def main():
             sys.exit(audit_howtocook(Path(args.howtocook_path), args.report))
         except (RuntimeError, OSError) as exc:
             parser.exit(1, f"Error: {exc}\n")
-    _load_env()
+    if not args.db_url:
+        _load_env()
     try:
         import_howtocook(
             args.howtocook_path, args.db_url, args.prune_non_recipes, with_photos=args.with_photos,
