@@ -325,6 +325,11 @@ struct IngredientPickerSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if !draft.isEmpty {
+                    Text("已选 \(draft.count) 项")
+                        .font(.subheadline)
+                        .foregroundStyle(Tone.inkSoft)
+                }
                 ForEach(groups, id: \.0) { g in
                     Section(g.0) {
                         ForEach(g.1) { item in
@@ -334,10 +339,16 @@ struct IngredientPickerSheet: View {
                                 HStack {
                                     Image(systemName: draft.contains(item.name) ? "checkmark.circle.fill" : "circle")
                                         .foregroundStyle(draft.contains(item.name) ? AnyShapeStyle(.tint) : AnyShapeStyle(Tone.inkFaint))
-                                    Text(item.name).foregroundStyle(Tone.ink)
-                                    Text("\(fmt(item.quantity))\(item.unit)").font(.caption).foregroundStyle(Tone.inkSoft)
-                                    Spacer()
-                                    if store.isExpiringSoon(item) { StatusBadge(text: store.expiryLabel(item) ?? "", tone: store.expiryTone(item)) }
+                                    Text(item.name).foregroundStyle(Tone.ink).lineLimit(1).layoutPriority(1)
+                                    Text("\(fmt(item.quantity))\(item.unit)")
+                                        .font(.caption)
+                                        .foregroundStyle(Tone.inkSoft)
+                                        .lineLimit(1)
+                                    Spacer(minLength: 0)
+                                    if store.isExpiringSoon(item) {
+                                        StatusBadge(text: store.expiryLabel(item) ?? "", tone: store.expiryTone(item))
+                                            .fixedSize(horizontal: true, vertical: false)
+                                    }
                                 }
                             }
                         }
@@ -346,7 +357,7 @@ struct IngredientPickerSheet: View {
             }
             .paperBackground()
             .searchable(text: $search, prompt: "搜索食材")
-            .navigationTitle("选择食材（\(draft.count)）")
+            .navigationTitle("食材")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }

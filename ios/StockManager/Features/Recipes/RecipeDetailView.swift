@@ -118,21 +118,34 @@ struct RecipeDetailView: View {
                     Label("开始烹饪", systemImage: "flame.fill")
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                AdaptiveStack(spacing: Space.xs) {
-                    Button { store.toggleMenu(r.id, origin: .library) } label: {
-                        Label(store.meal(of: r.id).map { L("已在\($0.title)") } ?? L("加入今日菜单"), systemImage: store.isOnMenu(r.id) ? "checkmark" : "text.badge.plus")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(SoftButtonStyle(fullWidth: true))
-                    .accessibilityHint(store.isOnMenu(r.id) ? L("再点一下取消加入") : "")
-                    if !e.missing.isEmpty {
-                        Button { addMissing(r, e) } label: {
-                            Label("缺的加入清单", systemImage: "cart.badge.plus").frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(SoftButtonStyle(fullWidth: true))
-                    }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.xs) { menuActions(r, e, singleLine: true) }
+                    VStack(spacing: Space.xs) { menuActions(r, e, singleLine: false) }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func menuActions(_ recipe: Recipe, _ evaluation: RecipeEval, singleLine: Bool) -> some View {
+        // 收窄横排按钮的内容留白，保留原胶囊高度及两端对齐。
+        let labelInset: CGFloat = singleLine ? -Space.s : 0
+        Button { store.toggleMenu(recipe.id, origin: .library) } label: {
+            Label(store.meal(of: recipe.id).map { L("已在\($0.title)") } ?? L("加入今日菜单"), systemImage: store.isOnMenu(recipe.id) ? "checkmark" : "text.badge.plus")
+                .fixedSize(horizontal: singleLine, vertical: false)
+                .padding(.horizontal, labelInset)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(SoftButtonStyle(fullWidth: true))
+        .accessibilityHint(store.isOnMenu(recipe.id) ? L("再点一下取消加入") : "")
+        if !evaluation.missing.isEmpty {
+            Button { addMissing(recipe, evaluation) } label: {
+                Label("缺的加入清单", systemImage: "cart.badge.plus")
+                    .fixedSize(horizontal: singleLine, vertical: false)
+                    .padding(.horizontal, labelInset)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(SoftButtonStyle(fullWidth: true))
         }
     }
 
@@ -160,11 +173,11 @@ struct RecipeDetailView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("食材").font(.title(.title2)).foregroundStyle(Tone.ink)
                 Spacer()
-                HStack(alignment: .firstTextBaseline, spacing: 1) {
-                    Text("\(have)").font(.data(.title3)).foregroundStyle(Tone.ink)
-                        .contentTransition(.numericText(value: Double(have)))
-                    Text("/\(e.checks.count) 样在家").font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft)
-                }
+                let available = Text("\(have)").font(.data(.title3)).foregroundColor(Tone.ink)
+                Text("\(available)/\(e.checks.count) 样在家")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Tone.inkSoft)
+                    .contentTransition(.numericText(value: Double(have)))
             }
             SegmentBar(total: e.checks.count, filled: have, tone: e.canMake ? Tone.fresh : Tone.restock)
             Card(padding: 0) {

@@ -251,10 +251,12 @@ struct SoftButtonStyle: ButtonStyle {
 
 struct SmallPillButtonStyle: ButtonStyle {
     var tone: Color? = nil
+    var fullWidth = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.footnote.weight(.semibold))
             .padding(.vertical, 7).padding(.horizontal, 13)
+            .frame(maxWidth: fullWidth ? .infinity : nil)
             .foregroundStyle(tone.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.tint))
             .background((tone.map { AnyShapeStyle($0.opacity(0.12)) } ?? AnyShapeStyle(.tint.opacity(0.12))), in: Capsule())
             .scaleEffect(configuration.isPressed ? 0.95 : 1)

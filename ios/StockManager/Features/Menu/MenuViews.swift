@@ -84,16 +84,13 @@ private struct MealTabs: View {
                 let on = m == selection
                 let n = counts[m] ?? 0
                 Button { select(m) } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: m.symbol).font(.caption.weight(.semibold))
-                            .foregroundStyle(on ? Tone.accent : Tone.inkFaint)
-                        Text(m.title).font(.subheadline.weight(on ? .semibold : .medium))
-                            .foregroundStyle(on ? Tone.ink : Tone.inkSoft)
-                        if n > 0 {
-                            Text("\(n)").font(.data(.caption, weight: .semibold))
-                                .foregroundStyle(on ? Tone.inkSoft : Tone.inkFaint)
-                                .contentTransition(.numericText(value: Double(n)))
-                        }
+                    ViewThatFits(in: .horizontal) {
+                        tabLabel(m, count: n, selected: on, showsSymbol: true)
+                            .fixedSize(horizontal: true, vertical: false)
+                        tabLabel(m, count: n, selected: on, showsSymbol: false)
+                            .fixedSize(horizontal: true, vertical: false)
+                        tabLabel(m, count: 0, selected: on, showsSymbol: false)
+                            .minimumScaleFactor(0.75)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
@@ -114,6 +111,24 @@ private struct MealTabs: View {
         .padding(3)
         .background(Tone.wash, in: Capsule())
         .animation(Motion.snappy, value: selection)
+    }
+
+    private func tabLabel(_ meal: MealSlot, count: Int, selected: Bool, showsSymbol: Bool) -> some View {
+        HStack(spacing: 5) {
+            if showsSymbol {
+                Image(systemName: meal.symbol).font(.caption.weight(.semibold))
+                    .foregroundStyle(selected ? Tone.accent : Tone.inkFaint)
+            }
+            Text(meal.title)
+                .font(.subheadline.weight(selected ? .semibold : .medium))
+                .foregroundStyle(selected ? Tone.ink : Tone.inkSoft)
+                .lineLimit(1)
+            if count > 0 {
+                Text("\(count)").font(.data(.caption, weight: .semibold))
+                    .foregroundStyle(selected ? Tone.inkSoft : Tone.inkFaint)
+                    .contentTransition(.numericText(value: Double(count)))
+            }
+        }
     }
 }
 
@@ -301,6 +316,7 @@ struct MenuStatusBadge: View {
 
 struct MenuEntryRow: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     let entry: MenuEntry
     @State private var showWho = false
 
@@ -317,23 +333,40 @@ struct MenuEntryRow: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     NavigationLink(value: Route.recipe(r.id)) {
                         VStack(alignment: .leading, spacing: 4) {
-                            HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                                Text(r.name).font(.headline).foregroundStyle(Tone.ink).lineLimit(1)
-                                Spacer(minLength: 4)
-                                MenuStatusBadge(status: entry.status)
-                            }
+                            Text(r.name).font(.headline).foregroundStyle(Tone.ink).lineLimit(1)
                             HStack(spacing: 6) {
                                 MemberAvatar(member: store.member(entry.proposedBy), size: 18)
                                 Text(byline).font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
+                                if entry.isRejected || entry.isCooked {
+                                    Spacer(minLength: 0)
+                                    MenuStatusBadge(status: entry.status).fixedSize(horizontal: true, vertical: false)
+                                }
                             }
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PressableStyle())
-                    actions(r)
                 }
             }
             .padding(.horizontal, Space.m).padding(.top, Space.s)
+            if !entry.isRejected && !entry.isCooked {
+                if typeSize.isAccessibilitySize {
+                    actions(r)
+                        .padding(.horizontal, Space.m)
+                        .padding(.top, Space.xs)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: Space.s) {
+                            Color.clear.frame(width: 64, height: 0).accessibilityHidden(true)
+                            actions(r).fixedSize(horizontal: true, vertical: false)
+                        }
+                        actions(r)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Space.m)
+                    .padding(.top, Space.xs)
+                }
+            }
             // 家人的意见：挂在这道菜下面，占满整行宽，只是参考
             ReactionBar(entry: entry, expanded: $showWho)
                 .padding(.horizontal, Space.m).padding(.top, Space.xs).padding(.bottom, Space.s)
@@ -349,25 +382,36 @@ struct MenuEntryRow: View {
         }
     }
 
+    private func actions(_ recipe: Recipe) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+            : AnyLayout(HStackLayout(spacing: Space.xs))
+        return layout { actionButtons(recipe) }
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+            .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.8)
+    }
+
     @ViewBuilder
-    private func actions(_ r: Recipe) -> some View {
-        let mine = entry.proposedBy == store.meID
-        switch entry.status {
-        case .proposed, .confirmed:
-            HStack(spacing: Space.xs) {
-                // 单独做这一道：次一级的样式，主操作留给「开始做这顿饭」
-                Button { store.sheet = .cook(r.id, entry.id) } label: { Label("单做这道", systemImage: "flame") }
-                    .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
-                if mine {
-                    // 自己加的：改主意直接取消，不走驳回
-                    Button("取消加入") { store.cancelMyMenuEntry(entry.id) }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
-                } else {
-                    // 别人加的：做饭的人自己决定要不要拿下
-                    Button("驳回") { store.sheet = .reject(entry.id) }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
-                }
+    private func actionButtons(_ recipe: Recipe) -> some View {
+        let style = SmallPillButtonStyle(tone: Tone.inkSoft, fullWidth: typeSize.isAccessibilitySize)
+        // 单独做这一道：次一级的样式，主操作留给「开始做这顿饭」
+        Button { store.sheet = .cook(recipe.id, entry.id) } label: {
+            Label {
+                Text("单做这道")
+            } icon: {
+                Image(systemName: "flame")
+                    .fixedSize()
             }
-        default:
-            EmptyView()
+        }
+        .buttonStyle(style)
+        if entry.proposedBy == store.meID {
+            // 自己加的：改主意直接取消，不走驳回
+            Button(L("从菜单取消加入")) { store.cancelMyMenuEntry(entry.id) }
+                .buttonStyle(style)
+        } else {
+            // 别人加的：做饭的人自己决定要不要拿下
+            Button("驳回") { store.sheet = .reject(entry.id) }
+                .buttonStyle(style)
         }
     }
 }
@@ -503,7 +547,7 @@ struct RejectedMenuView: View {
             .animation(Motion.snappy, value: store.rejectedMenu.map(\.id))
         }
         .background(Tone.paper)
-        .navigationTitle("已驳回")
+        .navigationTitle("驳回菜单")
     }
 }
 

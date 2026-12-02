@@ -352,12 +352,12 @@ struct DeductionPage<Extra: View>: View {
             VStack(alignment: .leading, spacing: Space.xl) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(eyebrow).eyebrow()
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("核对").font(.display(.largeTitle)).foregroundStyle(Tone.ink)
-                        Text("\(counted)").font(.data(.largeTitle, weight: .heavy)).foregroundStyle(Tone.accent)
-                            .contentTransition(.numericText(value: Double(counted)))
-                        Text("样库存").font(.display(.largeTitle)).foregroundStyle(Tone.ink)
-                    }
+                    let countText = Text("\(counted)")
+                        .font(.data(.largeTitle, weight: .heavy)).foregroundColor(Tone.accent)
+                    Text("核对 \(countText) 样库存")
+                        .font(.display(.largeTitle))
+                        .foregroundStyle(Tone.ink)
+                        .contentTransition(.numericText(value: Double(counted)))
                 }
                 Card(padding: 0) {
                     VStack(spacing: 0) {

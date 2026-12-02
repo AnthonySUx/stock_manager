@@ -79,7 +79,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : " · 「%@」をもとに作成"
+            "value" : " · 「%@」から複製"
           }
         }
       }
@@ -169,7 +169,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピの詳細がまだ読み込まれておらず、現在保存できません。"
+            "value" : "レシピの詳細を読み込むまでは保存できません。"
           }
         }
       }
@@ -197,7 +197,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "、%lld件のアイテムも更新しました"
+            "value" : "、%lld件のアイテムも更新済み"
           }
         }
       }
@@ -225,7 +225,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "、%lld件の保管場所を未設定にしました"
+            "value" : "、%lld件の保管場所を解除しました"
           }
         }
       }
@@ -269,7 +269,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "、%lld件はすでに買い物リストにあります"
+            "value" : "、%lld件は買い物リストに追加済み"
           }
         }
       }
@@ -285,7 +285,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "、%lld件を買い物リストに追加しました"
+            "value" : "、%lld件を買い物リストに追加済み"
           }
         }
       }
@@ -301,7 +301,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "、不足分を買い物リストに戻しました"
+            "value" : "、不足分を未購入に戻しました"
           }
         }
       }
@@ -483,7 +483,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」ができました"
+            "value" : "「%@」の調理が完了"
           }
         }
       }
@@ -499,7 +499,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」ができました"
+            "value" : "「%@」の調理が完了"
           }
         }
       }
@@ -515,7 +515,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」はすでに完成しています。"
+            "value" : "「%@」は調理済み"
           }
         }
       }
@@ -531,7 +531,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」はすでに在庫に登録済みです。重複して追加されません。"
+            "value" : "「%@」は在庫に登録済みのため、追加しません。"
           }
         }
       }
@@ -541,13 +541,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$@ added “%1$@”. To take it off, reject it in today's menu"
+            "value" : "%2$@ added “%1$@”. To take it off, decline it in today's menu"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」は%@が追加しました。外すには、今日の献立で却下してください。"
+            "value" : "「%@」は%@の提案です。外す場合は、今日の献立で「見送る」を選んでください。"
           }
         }
       }
@@ -563,7 +563,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」は基本の調理器具として各家庭にある扱いです。サーバーにはオーブン、エアフライヤー、蒸し器などの特別な調理器具を登録します。"
+            "value" : "「%@」はどの家族グループにもある基本の調理器具として扱います。サーバーに登録するのは、オーブンやエアフライヤー、蒸し器などです。"
           }
         }
       }
@@ -627,7 +627,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」の「詳細未分類」は大カテゴリ自体を表すため、削除できません。"
+            "value" : "「%@」の「小カテゴリなし」は大カテゴリ自体を表すため、削除できません。"
           }
         }
       }
@@ -643,7 +643,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」のカテゴリをサーバーが認識できません。「朝食」「肉料理」「野菜料理」などから選び直してください。"
+            "value" : "「%@」のカテゴリに対応していません。「朝食」「肉料理」「野菜料理」などから選び直してください。"
           }
         }
       }
@@ -675,7 +675,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」の食材と手順を読み込んでいます。しばらくしてから編集してください。"
+            "value" : "「%@」の食材と手順を読み込み中です。読み込みが終わってから編集してください。"
           }
         }
       }
@@ -691,7 +691,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」は自宅のサーバーに書き込む必要がありますが、このステップはまだ接続中で、今回は保存されていません。"
+            "value" : "「%@」は自宅のサーバーに保存する必要がありますが、この操作にはまだ対応していません。今回は保存されていません。"
           }
         }
       }
@@ -799,7 +799,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「すべてのデータを削除」すると、家族データがクリアされ、再確認が必要です。"
+            "value" : "「すべてのデータを削除」を選ぶと、家族グループのデータがすべて消去されます。削除するにはもう一度確認が必要です。"
           }
         }
       }
@@ -913,7 +913,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "/ %lld件取得"
+            "value" : "/%lld品の準備完了"
           }
         }
       }
@@ -928,18 +928,18 @@
         }
       }
     },
-    "/%lld 样在家" : {
+    "%@/%lld 样在家" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "/%lld at home"
+            "value" : "%1$@/%2$lld at home"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "/%lld種類が在庫にあります"
+            "value" : "在庫 %1$@/%2$lld品"
           }
         }
       }
@@ -1227,7 +1227,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ フィールドタイプが一致しません：%@"
+            "value" : "%@の入力形式が一致しません：%@"
           }
         }
       }
@@ -1243,7 +1243,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@は買い物リストにあります"
+            "value" : "%@は買い物リストに追加済み"
           }
         }
       }
@@ -1259,7 +1259,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を「購入済み」に移動しました"
+            "value" : "%@を購入済みに移動"
           }
         }
       }
@@ -1275,7 +1275,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ は期限切れで、対象外です"
+            "value" : "%@は期限切れのため対象外です"
           }
         }
       }
@@ -1285,13 +1285,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ threw it out"
+            "value" : "Threw out %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 捨てました"
+            "value" : "%@を捨てた"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扔掉了%@"
           }
         }
       }
@@ -1355,7 +1361,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 追加"
+            "value" : "%@が追加"
           }
         }
       }
@@ -1371,7 +1377,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@のログイン用パスコード"
+            "value" : "%@の暗証番号"
           }
         }
       }
@@ -1419,7 +1425,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ フィールドがありません %@（%@）"
+            "value" : "%@に「%@」の項目がありません（%@）"
           }
         }
       }
@@ -1479,7 +1485,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@、%lld道"
+            "value" : "%@、%lld品"
           }
         }
       }
@@ -1527,7 +1533,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@、すでにあります"
+            "value" : "%@は追加済み"
           }
         }
       }
@@ -1683,7 +1689,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@（先に%@を計測）"
+            "value" : "%@（先に%@を使用）"
           }
         }
       }
@@ -1811,7 +1817,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ができました"
+            "value" : "%@の調理が完了"
           }
         }
       }
@@ -1827,7 +1833,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@はできましたか？"
+            "value" : "%@の調理は完了？"
           }
         }
       }
@@ -1843,7 +1849,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@は最近作りました"
+            "value" : "%@は最近調理済み"
           }
         }
       }
@@ -1859,7 +1865,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に買い物。逃すと次は%@"
+            "value" : "買い物は%@。逃すと次回は%@"
           }
         }
       }
@@ -1891,7 +1897,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@開封"
+            "value" : "%@に開封"
           }
         }
       }
@@ -1907,7 +1913,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の家"
+            "value" : "%@家"
           }
         }
       }
@@ -1939,7 +1945,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@まだ決まっていません"
+            "value" : "%@は未定"
           }
         }
       }
@@ -2054,6 +2060,40 @@
         }
       }
     },
+    "%lld 样要先处理，库存" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld needs attention, Stock"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld need attention, Stock"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件の要対応、在庫"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 样要先处理，库存"
+          }
+        }
+      }
+    },
     "%lld 件" : {
       "localizations" : {
         "en" : {
@@ -2121,7 +2161,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld件の在庫は大カテゴリ（「食品」など）のみ選択されています。各大カテゴリの「詳細未分類」に振り分けます。"
+            "value" : "%lld件の在庫に大カテゴリ（「食品」など）だけが設定されています。各大カテゴリの「小カテゴリなし」に入ります。"
           }
         }
       }
@@ -2337,7 +2377,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld件を買い物リストに追加しました"
+            "value" : "%lld件を買い物リストに追加済み"
           }
         }
       }
@@ -2715,7 +2755,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIの読み取り結果を確認してください"
+            "value" : "AIの読み取り結果をご確認ください"
           }
         }
       }
@@ -2731,7 +2771,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIでお手伝い"
+            "value" : "AIにまかせる"
           }
         }
       }
@@ -2747,7 +2787,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIで在庫登録"
+            "value" : "AIで在庫に登録"
           }
         }
       }
@@ -2763,7 +2803,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIで在庫登録やレシピ提案を使うには、サーバー管理者がAIキーを設定する必要があります。設定後、「設定 → 自宅のサーバー」で「更新」をタップしてください。"
+            "value" : "AIで在庫に登録したり、料理の提案を受けたりするには、サーバー管理者がAIキーを設定する必要があります。設定後、「設定」＞「自宅のサーバー」で「更新」をタップしてください。"
           }
         }
       }
@@ -2811,7 +2851,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIアシスタントが無効です"
+            "value" : "AIアシスタントはオフ"
           }
         }
       }
@@ -2827,7 +2867,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIは解析のみを行います"
+            "value" : "AIは読み取りのみ"
           }
         }
       }
@@ -2875,7 +2915,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIは現在"
+            "value" : "AIが処理中"
           }
         }
       }
@@ -2955,7 +2995,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIの提案ができました"
+            "value" : "AIの提案を作成済み"
           }
         }
       }
@@ -3035,7 +3075,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ネットワークが切断され、AIで読み取れませんでした"
+            "value" : "接続が切れたため、AIで読み取れませんでした"
           }
         }
       }
@@ -3051,7 +3091,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "読み取りが完了しました。内容を確認してください。"
+            "value" : "読み取りが完了しました。内容をご確認ください。"
           }
         }
       }
@@ -3079,7 +3119,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "読み取り完了：%lld件の内容を確認してください"
+            "value" : "読み取り完了：%lld件の確認が必要です"
           }
         }
       }
@@ -3095,7 +3135,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIで読み取れませんでした"
+            "value" : "AIの読み取りに失敗"
           }
         }
       }
@@ -3111,7 +3151,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIへのリクエストが多すぎます。少し待ってからお試しください。"
+            "value" : "AIへのリクエストが集中しています。しばらくしてからお試しください。"
           }
         }
       }
@@ -3143,7 +3183,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI：文字%@ · 画像認識%@ · 音声%@"
+            "value" : "AI：文字%@ · 画像%@ · 音声%@"
           }
         }
       }
@@ -3192,7 +3232,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ご家庭で同じトークンを使います。接続後に自分のプロフィールを選んでください。"
+            "value" : "1つの家族グループで同じ家族トークンを使います。接続後に自分のプロフィールを選んでください。"
           }
         }
       }
@@ -3240,7 +3280,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "期限が近い食材をまとめて選ぶ"
+            "value" : "期限間近の食材をまとめて選択"
           }
         }
       }
@@ -3272,7 +3312,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前のステップ"
+            "value" : "前へ"
           }
         }
       }
@@ -3369,7 +3409,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次のステップ"
+            "value" : "次へ"
           }
         }
       }
@@ -3385,7 +3425,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次へ：在庫登録の内容を確認"
+            "value" : "在庫登録の内容を確認"
           }
         }
       }
@@ -3401,7 +3441,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次のステップ：減額の確認"
+            "value" : "使う在庫の確認"
           }
         }
       }
@@ -3465,7 +3505,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "調理器具の設定を再度通知しません"
+            "value" : "調理器具の設定を今後表示しない"
           }
         }
       }
@@ -3481,7 +3521,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "書かないでください"
+            "value" : "書かない"
           }
         }
       }
@@ -3545,7 +3585,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "位置を入力しないでください"
+            "value" : "保管場所を指定しない"
           }
         }
       }
@@ -3561,7 +3601,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "食べたくありません"
+            "value" : "今回はパス"
           }
         }
       }
@@ -3625,7 +3665,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "必要ない"
+            "value" : "使わない"
           }
         }
       }
@@ -3641,7 +3681,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真は不要です"
+            "value" : "写真を使わない"
           }
         }
       }
@@ -3657,7 +3697,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これらの写真はもう必要ありませんか？"
+            "value" : "選択した写真を外しますか？"
           }
         }
       }
@@ -3689,7 +3729,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この新しい写真はご遠慮ください"
+            "value" : "新しい写真を使わない"
           }
         }
       }
@@ -3721,7 +3761,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定されていません"
+            "value" : "設定しない"
           }
         }
       }
@@ -3754,7 +3794,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2回一致した場合にのみ保存されます"
+            "value" : "2回とも一致すると保存されます"
           }
         }
       }
@@ -3797,13 +3837,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Why not?"
+            "value" : "Why decline?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "なぜ食べたくないのですか？"
+            "value" : "見送る理由は？"
           }
         }
       }
@@ -3885,7 +3925,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何を買いましたか、例えば：にんにく"
+            "value" : "購入したもの（例：にんにく）"
           }
         }
       }
@@ -3901,7 +3941,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何を買ったか、好きに書いて"
+            "value" : "購入したものを入力"
           }
         }
       }
@@ -3917,7 +3957,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入しました %@"
+            "value" : "%@を購入済みに変更"
           }
         }
       }
@@ -3933,7 +3973,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一部を購入しました %@（%@%@）"
+            "value" : "%@を一部購入（%@%@）"
           }
         }
       }
@@ -3949,7 +3989,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入したこの部分は現在入庫しています。"
+            "value" : "購入した分を在庫に登録"
           }
         }
       }
@@ -3981,7 +4021,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "誰に管理を委ねますか？"
+            "value" : "管理を引き継ぐメンバーは？"
           }
         }
       }
@@ -3997,7 +4037,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "人分"
+            "value" : "人前"
           }
         }
       }
@@ -4029,7 +4069,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コレクションのみ"
+            "value" : "お気に入りのみ"
           }
         }
       }
@@ -4061,7 +4101,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日は食べたくありません。"
+            "value" : "今日はパス"
           }
         }
       }
@@ -4077,7 +4117,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日は料理が足りない"
+            "value" : "今日の料理に足りないもの"
           }
         }
       }
@@ -4141,7 +4181,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リストから削除"
+            "value" : "買い物リストから削除"
           }
         }
       }
@@ -4158,7 +4198,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アルバムからレシートまたは商品写真を選択し、AI入庫認識に使用します。"
+            "value" : "写真ライブラリからレシートや商品の写真を選び、AIで読み取って在庫に登録します。"
           }
         }
       }
@@ -4190,7 +4230,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "トークンがキーチェーンに保存されていません。もう一度お試しください。"
+            "value" : "家族トークンをキーチェーンに保存できませんでした。もう一度お試しください。"
           }
         }
       }
@@ -4222,7 +4262,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今後、あなたを選ぶ際は、まずそれを入力してください。"
+            "value" : "次回からこのプロフィールを選ぶときに暗証番号が必要です。"
           }
         }
       }
@@ -4238,7 +4278,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "優先消費"
+            "value" : "優先して使う"
           }
         }
       }
@@ -4254,7 +4294,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族の在庫、買い物リスト、今日の献立、自作レシピ、調理器具をすべて削除します。すべてのメンバーに影響します。"
+            "value" : "家族グループの在庫、買い物リスト、今日の献立、自作レシピ、調理器具をすべて削除します。すべてのメンバーに影響します。"
           }
         }
       }
@@ -4270,7 +4310,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この調理のメモとして保存され、家族が閲覧できます。在庫を減らさず手順だけ見る場合は、調理履歴もメモも残りません。"
+            "value" : "今回の調理のメモとして保存し、家族グループの全員が閲覧できます。在庫を減らさず手順だけ見る場合は、調理履歴もメモも残りません。"
           }
         }
       }
@@ -4286,7 +4326,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物リストの「%@」を手軽にチェックします。"
+            "value" : "買い物リストの「%@」も購入済みにします"
           }
         }
       }
@@ -4352,7 +4392,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "位置の名称変更"
+            "value" : "保管場所名を変更"
           }
         }
       }
@@ -4368,7 +4408,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなたは作成者です"
+            "value" : "この家族グループの作成者"
           }
         }
       }
@@ -4384,7 +4424,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなたは唯一のメンバーです。解散後、家族データは削除されます。"
+            "value" : "メンバーはあなただけです。解散すると家族グループのデータが消去されます。"
           }
         }
       }
@@ -4416,7 +4456,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入力された文字、音声、写真は本解析のみに使用され、保存もトレーニングにも使用されません。"
+            "value" : "入力した文字、音声、写真は今回の読み取りにだけ使い、保存や学習には使いません。"
           }
         }
       }
@@ -4464,7 +4504,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存後は「処理が必要」から外れ、新しい日付で在庫に戻ります。"
+            "value" : "保存すると「要対応」の一覧から外れ、在庫の期限が更新されます。"
           }
         }
       }
@@ -4545,7 +4585,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "鮮度の目安"
+            "value" : "保存期間"
           }
         }
       }
@@ -4561,7 +4601,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "修正 %@"
+            "value" : "%@を編集"
           }
         }
       }
@@ -4577,7 +4617,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピ「%@」を修正しました"
+            "value" : "レシピ「%@」を更新"
           }
         }
       }
@@ -4609,7 +4649,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族名を変更する"
+            "value" : "家族グループ名を変更"
           }
         }
       }
@@ -4625,7 +4665,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫を変更する"
+            "value" : "在庫を編集"
           }
         }
       }
@@ -4641,7 +4681,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メンバーを編集 %@"
+            "value" : "メンバー「%@」を編集"
           }
         }
       }
@@ -4657,7 +4697,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピ「%@」を修正"
+            "value" : "レシピ「%@」を編集"
           }
         }
       }
@@ -4673,7 +4713,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入力パスワードを変更する"
+            "value" : "暗証番号を変更"
           }
         }
       }
@@ -4753,7 +4793,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次の作業を行ってください：%@"
+            "value" : "次に作る料理：%@"
           }
         }
       }
@@ -4769,7 +4809,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完了しました"
+            "value" : "完成"
           }
         }
       }
@@ -4785,7 +4825,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」が完了しました。"
+            "value" : "「%@」が完成"
           }
         }
       }
@@ -4802,7 +4842,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "終わりました"
+            "value" : "調理完了"
           }
         }
       }
@@ -4818,7 +4858,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完了しました%@"
+            "value" : "%@の調理が完了"
           }
         }
       }
@@ -4898,7 +4938,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先に止めてください"
+            "value" : "いったん中断"
           }
         }
       }
@@ -4914,7 +4954,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まず、何を買ったかを書いてください。"
+            "value" : "購入したものを入力"
           }
         }
       }
@@ -4930,7 +4970,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まず、追加する数量を入力してください。"
+            "value" : "追加する数量を入力"
           }
         }
       }
@@ -4946,7 +4986,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫やレシピのサンプルを用意する"
+            "value" : "サンプルの在庫とレシピを使う"
           }
         }
       }
@@ -4962,7 +5002,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お試しで使う：「林家小厨」のデモを開く"
+            "value" : "「林家小厨」のデモを試す"
           }
         }
       }
@@ -4978,7 +5018,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先に編集してから保存してください。"
+            "value" : "編集してから保存"
           }
         }
       }
@@ -4994,7 +5034,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まず管理権を譲渡する"
+            "value" : "先に管理を引き継ぐ"
           }
         }
       }
@@ -5010,7 +5050,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まず現在のパスワードを入力してください。"
+            "value" : "現在の暗証番号を入力"
           }
         }
       }
@@ -5026,7 +5066,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫"
+            "value" : "在庫に登録"
           }
         }
       }
@@ -5042,7 +5082,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫 %@"
+            "value" : "%@を在庫に登録"
           }
         }
       }
@@ -5070,7 +5110,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫 %lld 項目"
+            "value" : "%lld件を在庫に登録"
           }
         }
       }
@@ -5118,7 +5158,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫数量"
+            "value" : "登録する数量"
           }
         }
       }
@@ -5150,7 +5190,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫には保管場所または所有者を記入する必要があります。"
+            "value" : "在庫に登録するには、保管場所か持ち主を指定してください。"
           }
         }
       }
@@ -5166,7 +5206,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫に登録するにはカテゴリを選んでください"
+            "value" : "登録するカテゴリを選択"
           }
         }
       }
@@ -5182,7 +5222,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族全員"
+            "value" : "メンバー全員"
           }
         }
       }
@@ -5210,7 +5250,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全家共用 · %lld件"
+            "value" : "メンバー全員で共有 · %lld件"
           }
         }
       }
@@ -5226,7 +5266,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ご家族全員がこのアカウントでログインし、入室後はそれぞれご自身をご選択ください。"
+            "value" : "家族グループの全員が同じアカウントでログインし、それぞれのプロフィールを選びます。"
           }
         }
       }
@@ -5242,7 +5282,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全員が同じ家族アカウントでログインし、入室後はメンバー選択ページで自分をタップしてください。 誰でも「マイプロフィール」で自分のパスワードを設定できます。"
+            "value" : "家族グループの全員が同じアカウントでログインします。ログイン後は自分のプロフィールを選びます。「プロフィール」で各自の暗証番号を設定できます。"
           }
         }
       }
@@ -5258,7 +5298,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ご家族全員が見えなくなり、次回「%@」を購入する際にも再び表示されません。"
+            "value" : "メンバー全員に表示されなくなります。次回「%@」を購入しても表示されません。"
           }
         }
       }
@@ -5290,7 +5330,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全てのおすすめ"
+            "value" : "すべてのおすすめ"
           }
         }
       }
@@ -5306,7 +5346,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全て使い切ってください"
+            "value" : "すべて使い切る"
           }
         }
       }
@@ -5322,7 +5362,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "閉じても問題ありません。ホームに「閲覧」の入口が表示されますので、戻ってからご確認ください。"
+            "value" : "閉じても、ホームの「確認」から戻って内容を確認できます。"
           }
         }
       }
@@ -5370,7 +5410,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "他の家族が入ってきたら、「設定 › 家族とメンバー」に追加してください。"
+            "value" : "ほかのメンバーは「設定」＞「家族グループとメンバー」から追加できます。"
           }
         }
       }
@@ -5386,7 +5426,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう一度購入してください"
+            "value" : "もう一度買う"
           }
         }
       }
@@ -5418,7 +5458,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう一度、あなたの態度を撤回してください"
+            "value" : "もう一度タップすると反応を取り消せます"
           }
         }
       }
@@ -5434,7 +5474,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう一度お試しください"
+            "value" : "再試行"
           }
         }
       }
@@ -5450,7 +5490,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう一度入力して確認してください。"
+            "value" : "確認のためもう一度入力"
           }
         }
       }
@@ -5514,7 +5554,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近の修正"
+            "value" : "最近の変更"
           }
         }
       }
@@ -5530,7 +5570,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近の動向"
+            "value" : "最近の操作"
           }
         }
       }
@@ -5546,7 +5586,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近食べました"
+            "value" : "最近食べた"
           }
         }
       }
@@ -5562,7 +5602,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最長で2分です。 録音は文字の変換にのみ使用されます。"
+            "value" : "録音は最長2分です。文字起こしにだけ使います。"
           }
         }
       }
@@ -5578,7 +5618,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何を買うかを書いてください。"
+            "value" : "買うものを入力"
           }
         }
       }
@@ -5594,7 +5634,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "書きすぎですので、何度かに分けて認識してください。"
+            "value" : "入力が長すぎます。何回かに分けて読み取ってください。"
           }
         }
       }
@@ -5610,7 +5650,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "冷蔵庫で冷凍"
+            "value" : "冷凍庫"
           }
         }
       }
@@ -5626,7 +5666,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "冷蔵庫の冷蔵"
+            "value" : "冷蔵庫"
           }
         }
       }
@@ -5674,7 +5714,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "減少する"
+            "value" : "減らす"
           }
         }
       }
@@ -5722,7 +5762,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分類名"
+            "value" : "カテゴリ名"
           }
         }
       }
@@ -5754,7 +5794,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループ化"
+            "value" : "グループ分け"
           }
         }
       }
@@ -5770,7 +5810,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループ化方式：%@"
+            "value" : "グループ分け：%@"
           }
         }
       }
@@ -5802,7 +5842,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族構成を切り替える、現在：%@"
+            "value" : "メンバーを切り替え。現在：%@"
           }
         }
       }
@@ -5818,7 +5858,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メンバーを切り替える"
+            "value" : "メンバー切替"
           }
         }
       }
@@ -5866,7 +5906,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族グループ「%@」を作成しました"
+            "value" : "家族グループ「%@」を作成"
           }
         }
       }
@@ -5882,7 +5922,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "作成して入る"
+            "value" : "作成して続ける"
           }
         }
       }
@@ -5914,7 +5954,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この画像を削除してください。"
+            "value" : "削除"
           }
         }
       }
@@ -5946,7 +5986,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除 %@"
+            "value" : "%@を削除"
           }
         }
       }
@@ -5962,7 +6002,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」を削除しますか？"
+            "value" : "「%@」を削除？"
           }
         }
       }
@@ -5978,7 +6018,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除しました %@"
+            "value" : "%@を削除済み"
           }
         }
       }
@@ -5994,7 +6034,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "調理器具を削除しました：%@"
+            "value" : "調理器具を削除済み：%@"
           }
         }
       }
@@ -6010,7 +6050,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保管場所「%@」を削除しました"
+            "value" : "保管場所「%@」を削除済み"
           }
         }
       }
@@ -6026,7 +6066,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族の在庫、買い物リスト、自作レシピをすべて削除しました"
+            "value" : "家族グループの在庫、買い物リスト、自作レシピをすべて削除しました"
           }
         }
       }
@@ -6042,7 +6082,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピ「%@」を削除しました。"
+            "value" : "レシピ「%@」を削除済み"
           }
         }
       }
@@ -6058,7 +6098,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "位置を削除"
+            "value" : "保管場所を削除"
           }
         }
       }
@@ -6090,7 +6130,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのデータを削除しますか？"
+            "value" : "すべてのデータを削除？"
           }
         }
       }
@@ -6188,7 +6228,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この調理器具を削除してください。"
+            "value" : "調理器具を削除"
           }
         }
       }
@@ -6204,7 +6244,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このアイテムを削除してください。"
+            "value" : "アイテムを削除"
           }
         }
       }
@@ -6220,7 +6260,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この画像を削除してください。"
+            "value" : "写真を削除"
           }
         }
       }
@@ -6236,7 +6276,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このメモ写真を削除しますか？"
+            "value" : "このメモ写真を削除？"
           }
         }
       }
@@ -6340,7 +6380,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残り %lld日"
+            "value" : "残り%lld日"
           }
         }
       }
@@ -6368,7 +6408,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残り%lld日分の使用量時のリマインダー"
+            "value" : "残り%lld日分で通知"
           }
         }
       }
@@ -6444,7 +6484,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "食材を1足してください"
+            "value" : "食材を追加"
           }
         }
       }
@@ -6460,7 +6500,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一歩足してください"
+            "value" : "手順を追加"
           }
         }
       }
@@ -6477,7 +6517,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一つ加えてください"
+            "value" : "料理を追加"
           }
         }
       }
@@ -6509,7 +6549,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "料理を一品追加してください"
+            "value" : "料理を追加"
           }
         }
       }
@@ -6525,7 +6565,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」を追加しました"
+            "value" : "「%@」を追加済み"
           }
         }
       }
@@ -6585,7 +6625,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に参加"
+            "value" : "%@に追加"
           }
         }
       }
@@ -6601,7 +6641,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に参加する"
+            "value" : "%@に追加"
           }
         }
       }
@@ -6633,7 +6673,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メニューに追加"
+            "value" : "献立に追加"
           }
         }
       }
@@ -6698,7 +6738,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫を追加"
+            "value" : "在庫に登録"
           }
         }
       }
@@ -6714,7 +6754,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫を半分まで補充する"
+            "value" : "在庫登録が途中です"
           }
         }
       }
@@ -6730,7 +6770,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加第は同じです"
+            "value" : "最初の1品を追加"
           }
         }
       }
@@ -6746,7 +6786,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "追加購入"
+            "value" : "買い足す"
           }
         }
       }
@@ -6763,6 +6803,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "買い物リストに追加"
+          }
+        }
+      }
+    },
+    "加购物项（标题）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add item"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い物を追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加购物项"
           }
         }
       }
@@ -6795,7 +6857,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@にチェックしてください"
+            "value" : "%@を選択"
           }
         }
       }
@@ -6846,7 +6908,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "半製品"
+            "value" : "下ごしらえ済み"
           }
         }
       }
@@ -6878,7 +6940,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "単位、例えば：頭"
+            "value" : "単位（例：個）"
           }
         }
       }
@@ -6926,7 +6988,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "単位は「斤」で、グラムに自動的に換算されません。"
+            "value" : "単位「斤」はグラムに自動換算しません。"
           }
         }
       }
@@ -6936,13 +6998,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cook just this"
+            "value" : "Cook this"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この料理だけ作る"
+            "value" : "この料理だけ"
           }
         }
       }
@@ -7034,7 +7096,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "履歴記録"
+            "value" : "履歴"
           }
         }
       }
@@ -7082,7 +7144,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "厨房"
+            "value" : "キッチン"
           }
         }
       }
@@ -7114,7 +7176,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開いてください"
+            "value" : "設定を開く"
           }
         }
       }
@@ -7130,7 +7192,29 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取り消し"
+            "value" : "キャンセル"
+          }
+        }
+      }
+    },
+    "从菜单取消加入" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り消す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消加入"
           }
         }
       }
@@ -7146,7 +7230,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "参加を取り消す"
+            "value" : "追加を取り消す"
           }
         }
       }
@@ -7178,7 +7262,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お気に入り解除"
+            "value" : "お気に入りから削除"
           }
         }
       }
@@ -7194,7 +7278,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計時をキャンセル"
+            "value" : "タイマーをキャンセル"
           }
         }
       }
@@ -7210,7 +7294,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "識別を取り消す"
+            "value" : "読み取りをキャンセル"
           }
         }
       }
@@ -7226,7 +7310,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードの入力をキャンセル"
+            "value" : "暗証番号を解除"
           }
         }
       }
@@ -7258,7 +7342,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "味が合わない"
+            "value" : "好みの味ではない"
           }
         }
       }
@@ -7274,7 +7358,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "味と備考"
+            "value" : "味付けとメモ"
           }
         }
       }
@@ -7290,7 +7374,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "味が偏っています %@"
+            "value" : "味付け：%@"
           }
         }
       }
@@ -7322,7 +7406,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中華鍋やスープ鍋以外の特別な調理器具のみを列挙してください。 「または…」と相互に置き換えられるものを使用し、いずれか一つでも実行可能です。"
+            "value" : "炒め鍋や鍋など、どの家にもある調理器具は追加不要です。代わりに使える調理器具は「または…」で追加できます。いずれか1つあれば作れます。"
           }
         }
       }
@@ -7338,7 +7422,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家庭内でのみ共有"
+            "value" : "家族グループ内でのみ共有"
           }
         }
       }
@@ -7386,7 +7470,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%@のみ使用"
+            "value" : "%@%@だけ使う"
           }
         }
       }
@@ -7482,7 +7566,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先に他のことを行ってください。認識はバックグラウンドで引き続き実行され、完了したらお知らせします。"
+            "value" : "ほかの画面に移動しても読み取りを続けます。終わったらお知らせします。"
           }
         }
       }
@@ -7498,7 +7582,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "品目（野菜、肉、日用品）や店（市場、スーパー）で分類できます。「優先して買う」と「購入済み」には適用されません。タップで名前を変更、左にスワイプで削除、「並べ替え」を選んでドラッグで順序を変えられます。"
+            "value" : "品目（野菜、肉、日用品）や店（市場、スーパー）ごとにカテゴリを作れます。「優先して買う」と「購入済み」にはカテゴリが適用されません。タップで名前を変更、左スワイプで削除、「並べ替え」からドラッグで順序を変更できます。"
           }
         }
       }
@@ -7514,7 +7598,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除された可能性があります。 「完了」をタップして、この料理を終了してください。"
+            "value" : "この料理は削除された可能性があります。「完了」をタップして調理を終了してください。"
           }
         }
       }
@@ -7546,7 +7630,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択可 · 家にありません"
+            "value" : "任意 · 在庫なし"
           }
         }
       }
@@ -7562,7 +7646,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択可能：購入したいモデルの写真を撮ってください"
+            "value" : "任意：購入したい商品の写真"
           }
         }
       }
@@ -7578,7 +7662,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選択可能な情報"
+            "value" : "任意の項目"
           }
         }
       }
@@ -7627,7 +7711,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マージ：既存の数量に直接追加"
+            "value" : "既存の在庫に数量を足す"
           }
         }
       }
@@ -7693,7 +7777,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "データ処理に関する同意の説明"
+            "value" : "データの取り扱いに同意"
           }
         }
       }
@@ -7709,7 +7793,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同意データ処理の説明（解析のみ使用し、訓練は行いません）"
+            "value" : "データの取り扱いに同意（読み取り専用・学習には使用しない）"
           }
         }
       }
@@ -7741,7 +7825,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前、例えば：おばあさん"
+            "value" : "名前（例：おばあちゃん）"
           }
         }
       }
@@ -7783,13 +7867,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name, category, owner, location, notes"
+            "value" : "Search stock"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名称、分類、所有者、位置、備考"
+            "value" : "在庫を検索"
           }
         }
       }
@@ -7821,7 +7905,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前と数量を入力してください"
+            "value" : "名前と数量を入力"
           }
         }
       }
@@ -7853,7 +7937,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バックエンドはまだ家庭の調理器具を設定していません。"
+            "value" : "サーバーで調理器具が未設定です。"
           }
         }
       }
@@ -7869,7 +7953,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聞いた言葉"
+            "value" : "文字起こしの結果"
           }
         }
       }
@@ -7885,7 +7969,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIアシスタントを有効にする"
+            "value" : "AIアシスタントをオンにする"
           }
         }
       }
@@ -7901,7 +7985,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "和"
+            "value" : "と"
           }
         }
       }
@@ -7950,7 +8034,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この段階に戻ります"
+            "value" : "この手順に戻る"
           }
         }
       }
@@ -7966,7 +8050,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プロフィール選択へ戻る"
+            "value" : "選び直す"
           }
         }
       }
@@ -7998,7 +8082,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「エクスポートデータ」では、すべての家庭データのテキストコピーをエクスポートできます。"
+            "value" : "「データをエクスポート」から、家族グループの全データをテキストで書き出せます。"
           }
         }
       }
@@ -8042,7 +8126,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バックエンドで書きます。完了したらお知らせします。"
+            "value" : "画面を閉じても作成を続けます。できたらお知らせします。"
           }
         }
       }
@@ -8058,7 +8142,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アドレスは stock_manager のバックエンドのコンピュータで実行され、ホストとポートのみでも構いません。/api が自動的に追加されます。 トークンはバックエンドの .env にある API_TOKEN であり、このデバイスのキーチェーンにのみ存在します。"
+            "value" : "stock_managerのサーバーが動作しているコンピュータのアドレスを入力します。ホストとポートだけでも入力でき、/apiは自動で補われます。家族トークンはサーバーの.envにあるAPI_TOKENです。この端末のキーチェーンにのみ保存されます。"
           }
         }
       }
@@ -8074,7 +8158,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アドレスはバックエンドのコンピュータに入力し、ホストとポートだけを記述すれば問題ありません。 トークンはバックエンドの .env にある API_TOKEN であり、このデバイスのキーチェーンにのみ存在します。"
+            "value" : "サーバーが動作しているコンピュータのアドレスを入力します。ホストとポートだけでも入力できます。家族トークンはサーバーの.envにあるAPI_TOKENです。この端末のキーチェーンにのみ保存されます。"
           }
         }
       }
@@ -8122,7 +8206,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "位置名を入力してください"
+            "value" : "保管場所名を入力"
           }
         }
       }
@@ -8138,7 +8222,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "0より大きい数字を入力してください"
+            "value" : "0より大きい数値を入力"
           }
         }
       }
@@ -8154,7 +8238,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "整数の日数を入力してください、例えば3"
+            "value" : "日数を整数で入力（例：3）"
           }
         }
       }
@@ -8202,7 +8286,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メールアドレス、または11桁の電話番号をご入力ください"
+            "value" : "メールアドレスまたは電話番号を入力（11桁）"
           }
         }
       }
@@ -8218,7 +8302,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "増加"
+            "value" : "増やす"
           }
         }
       }
@@ -8234,7 +8318,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "備考"
+            "value" : "メモ"
           }
         }
       }
@@ -8310,7 +8394,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "復刻"
+            "value" : "複製"
           }
         }
       }
@@ -8391,7 +8475,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "十分です"
+            "value" : "在庫あり"
           }
         }
       }
@@ -8407,7 +8491,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "十分です%@"
+            "value" : "%@"
           }
         }
       }
@@ -8423,7 +8507,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大分類"
+            "value" : "大カテゴリ"
           }
         }
       }
@@ -8520,7 +8604,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "よし"
+            "value" : "OK"
           }
         }
       }
@@ -8536,7 +8620,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オッケーです"
+            "value" : "完了"
           }
         }
       }
@@ -8552,7 +8636,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "はい、%@、考えております…"
+            "value" : "%@さん、料理を考えています…"
           }
         }
       }
@@ -8584,7 +8668,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "はい、%@、いくつかご提案いたします："
+            "value" : "%@さん、料理の提案です："
           }
         }
       }
@@ -8680,7 +8764,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完了、計時をキャンセル"
+            "value" : "完了してタイマーをキャンセル"
           }
         }
       }
@@ -8708,7 +8792,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完了後、この料理が終了したら、%lldの計時は一緒にキャンセルされます。"
+            "value" : "調理を終了すると、%lld個のタイマーもキャンセルされます。"
           }
         }
       }
@@ -8724,7 +8808,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この食事の調理を完了"
+            "value" : "この食事の調理を終える"
           }
         }
       }
@@ -8740,7 +8824,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実際に購入しました"
+            "value" : "購入した分"
           }
         }
       }
@@ -8756,7 +8840,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ご家族はあなたを何と呼びますか？"
+            "value" : "表示する名前"
           }
         }
       }
@@ -8772,7 +8856,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ご家族はあなたを何と呼びますか？"
+            "value" : "表示する名前"
           }
         }
       }
@@ -8788,7 +8872,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族は同じ家族アカウントでログインし、ログイン後に自分を選択してください。"
+            "value" : "家族グループで同じアカウントを使い、ログイン後に自分のプロフィールを選びます。"
           }
         }
       }
@@ -8820,7 +8904,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族"
+            "value" : "家族グループ"
           }
         }
       }
@@ -8836,7 +8920,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族：%@"
+            "value" : "家族グループ：%@"
           }
         }
       }
@@ -8852,7 +8936,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族とメンバー"
+            "value" : "家族グループとメンバー"
           }
         }
       }
@@ -8868,7 +8952,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家庭用トークン"
+            "value" : "家族トークン"
           }
         }
       }
@@ -8916,7 +9000,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族名"
+            "value" : "家族グループ名"
           }
         }
       }
@@ -8932,7 +9016,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族のメンバー"
+            "value" : "家族グループのメンバー"
           }
         }
       }
@@ -8948,7 +9032,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族アカウント"
+            "value" : "家族グループのアカウント"
           }
         }
       }
@@ -8964,7 +9048,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族アカウント %@"
+            "value" : "家族グループのアカウント：%@"
           }
         }
       }
@@ -8980,7 +9064,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族のアカウントでログイン"
+            "value" : "家族グループでログイン"
           }
         }
       }
@@ -8996,7 +9080,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家の中 %@%@"
+            "value" : "在庫 %@%@"
           }
         }
       }
@@ -9012,7 +9096,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族の最近の操作"
+            "value" : "家族グループの履歴"
           }
         }
       }
@@ -9028,7 +9112,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ご自宅でこのようなものの写真を加工している方がいらっしゃいますので、後ほど再度お試しください。"
+            "value" : "別のメンバーがこの商品の写真を編集中です。しばらくしてからお試しください。"
           }
         }
       }
@@ -9044,7 +9128,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家にあるもの、今日の献立、足りないもの。\n家族みんなで確認できます。"
+            "value" : "家にあるものと今日の献立。\n足りないものも、みんなで確認。"
           }
         }
       }
@@ -9088,7 +9172,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家の%lldキッチン用品"
+            "value" : "家にある調理器具%lld点"
           }
         }
       }
@@ -9120,7 +9204,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自宅のサーバーはまだ起動していません、AI"
+            "value" : "自宅のサーバーでAIがオフ"
           }
         }
       }
@@ -9136,7 +9220,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家のレシピ"
+            "value" : "家族グループのレシピ"
           }
         }
       }
@@ -9168,7 +9252,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードが正しくありません。もう一度お試しください。"
+            "value" : "入力内容が違います。もう一度お試しください。"
           }
         }
       }
@@ -9184,7 +9268,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードが正しくありません。もう一度お試しください（デモパスワード 123456）"
+            "value" : "パスワードが違います（デモ用：123456）。"
           }
         }
       }
@@ -9200,7 +9284,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードは6文字以上です"
+            "value" : "パスワードは6文字以上"
           }
         }
       }
@@ -9216,7 +9300,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードが何度も間違っておりますので、%lld分後に再度お試しください。"
+            "value" : "暗証番号の入力に何度も失敗しました。%lld分後にもう一度お試しください。"
           }
         }
       }
@@ -9232,7 +9316,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "相手は家庭の在庫やメニューを見ることができず、TA の以前の操作記録は保持されます。"
+            "value" : "相手はこの家族グループの在庫や献立を見られなくなります。過去の操作履歴は残ります。"
           }
         }
       }
@@ -9248,7 +9332,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自宅の在庫と照らし合わせる"
+            "value" : "在庫と照合"
           }
         }
       }
@@ -9280,7 +9364,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エクスポートファイルが生成されました"
+            "value" : "エクスポートの準備完了"
           }
         }
       }
@@ -9296,7 +9380,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エクスポート時間：%@"
+            "value" : "エクスポート日時：%@"
           }
         }
       }
@@ -9328,7 +9412,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "表紙の色 %@"
+            "value" : "カバーの色：%@"
           }
         }
       }
@@ -9344,7 +9428,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を家庭から削除しました"
+            "value" : "%@を家族グループから除外"
           }
         }
       }
@@ -9376,7 +9460,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エクスポートします"
+            "value" : "エクスポート内容"
           }
         }
       }
@@ -9441,7 +9525,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小さなコツ、家族の好み…"
+            "value" : "調理のコツやメンバーの好み…"
           }
         }
       }
@@ -9489,7 +9573,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう少しで"
+            "value" : "あと少し"
           }
         }
       }
@@ -9521,7 +9605,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld件を購入済み、合計 %lld件"
+            "value" : "購入済み%lld件／全%lld件"
           }
         }
       }
@@ -9553,7 +9637,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存済み（変更しない場合は空欄にしてください）"
+            "value" : "保存済み（変更しないなら空欄）"
           }
         }
       }
@@ -9569,7 +9653,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変更が保存されました"
+            "value" : "変更を保存済み"
           }
         }
       }
@@ -9585,7 +9669,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "停止しました"
+            "value" : "停止済み"
           }
         }
       }
@@ -9617,7 +9701,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫済み"
+            "value" : "在庫に登録済み"
           }
         }
       }
@@ -9645,7 +9729,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫済み %lld 項目"
+            "value" : "%lld件を在庫に登録済み"
           }
         }
       }
@@ -9661,7 +9745,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫済み%@%@"
+            "value" : "%@%@を在庫に登録済み"
           }
         }
       }
@@ -9677,7 +9761,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "閉鎖されました"
+            "value" : "オフ"
           }
         }
       }
@@ -9693,7 +9777,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除されました"
+            "value" : "削除済み"
           }
         }
       }
@@ -9709,7 +9793,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除されました %@"
+            "value" : "%@を削除済み"
           }
         }
       }
@@ -9737,7 +9821,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除されました、%lld件のアイテムの位置はクリアされました"
+            "value" : "削除済み。%lld件の保管場所を解除しました"
           }
         }
       }
@@ -9765,7 +9849,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除されました、%lld件のアイテムが「%@」に移動しました"
+            "value" : "削除済み。%lld件を「%@」に移動しました"
           }
         }
       }
@@ -9781,7 +9865,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」は削除されました。"
+            "value" : "「%@」を削除済み"
           }
         }
       }
@@ -9797,7 +9881,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」を削除しました。中身は未分類にしました。"
+            "value" : "「%@」を削除し、中のアイテムを「カテゴリ未設定」に移動しました"
           }
         }
       }
@@ -9813,7 +9897,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのデータが削除されました"
+            "value" : "すべてのデータを削除済み"
           }
         }
       }
@@ -9829,7 +9913,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldの上限に達しました。1枚削除してから再度追加できます。"
+            "value" : "上限の%lld枚に達しました。追加するには先に1枚削除してください。"
           }
         }
       }
@@ -9857,7 +9941,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld件を追加しました"
+            "value" : "%lld件を追加済み"
           }
         }
       }
@@ -9873,7 +9957,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に加入しました。全員が閲覧可能です。"
+            "value" : "%@に追加しました。メンバー全員が閲覧できます。"
           }
         }
       }
@@ -9889,7 +9973,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫に追加されました：%@"
+            "value" : "在庫に登録済み：%@"
           }
         }
       }
@@ -9905,7 +9989,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物リストに追加されました"
+            "value" : "買い物リストに追加済み"
           }
         }
       }
@@ -9921,7 +10005,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」の追加を取り消しました"
+            "value" : "「%@」の追加を取り消し"
           }
         }
       }
@@ -9937,7 +10021,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスコードを解除しました。プロフィールを選ぶとそのまま入れます。"
+            "value" : "暗証番号を解除しました。次回はプロフィールを選ぶだけで続けられます。"
           }
         }
       }
@@ -9953,7 +10037,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "結合済み：%@ +%@%@"
+            "value" : "在庫をまとめました：%@ +%@%@"
           }
         }
       }
@@ -9969,7 +10053,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに%@にあります"
+            "value" : "%@に追加済み"
           }
         }
       }
@@ -9985,7 +10069,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@にすでにいます。タップして参加をキャンセルしてください。"
+            "value" : "%@に追加済み。タップして取り消す"
           }
         }
       }
@@ -10001,7 +10085,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに買い物リストにあります"
+            "value" : "買い物リストに追加済み"
           }
         }
       }
@@ -10017,7 +10101,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自作レシピとして保存されています"
+            "value" : "自作レシピとして保存済み"
           }
         }
       }
@@ -10033,7 +10117,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有効になっています"
+            "value" : "オン"
           }
         }
       }
@@ -10049,7 +10133,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物予定の優先表示を有効にしました"
+            "value" : "買い物予定の優先表示はオン"
           }
         }
       }
@@ -10081,7 +10165,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デモデータが復元されました"
+            "value" : "デモデータを復元済み"
           }
         }
       }
@@ -10097,7 +10181,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに捨てました %@"
+            "value" : "%@を廃棄済み"
           }
         }
       }
@@ -10141,7 +10225,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」に変更されました"
+            "value" : "「%@」に変更済み"
           }
         }
       }
@@ -10157,7 +10241,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」はすでに撤回されました"
+            "value" : "「%@」の提案を取り消し"
           }
         }
       }
@@ -10173,7 +10257,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お気に入りに登録済み。タップして解除"
+            "value" : "お気に入りに追加済み。タップして解除"
           }
         }
       }
@@ -10189,7 +10273,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前を変更しました"
+            "value" : "名前を変更済み"
           }
         }
       }
@@ -10217,7 +10301,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前が変更されました、%lldのアイテムが変更されました"
+            "value" : "名前を変更し、%lld件のアイテムにも反映しました"
           }
         }
       }
@@ -10233,7 +10317,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の期限を変更しました"
+            "value" : "%@の期限を更新"
           }
         }
       }
@@ -10265,7 +10349,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに %@ %@%@"
+            "value" : "在庫にあり：%@ %@%@"
           }
         }
       }
@@ -10281,7 +10365,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "既に「%@ %@%@」があり、重複を避けてください。"
+            "value" : "「%@ %@%@」が在庫にあります。重複しないように確認してください。"
           }
         }
       }
@@ -10297,7 +10381,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が追加されました"
+            "value" : "%@を追加済み"
           }
         }
       }
@@ -10325,7 +10409,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld件の調理器具が追加されました"
+            "value" : "調理器具を%lld点追加済み"
           }
         }
       }
@@ -10341,7 +10425,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」が追加されました"
+            "value" : "「%@」を追加済み"
           }
         }
       }
@@ -10357,7 +10441,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに使い切られました"
+            "value" : "使い切り"
           }
         }
       }
@@ -10373,7 +10457,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@が確認されました」"
+            "value" : "「%@」を確認済み"
           }
         }
       }
@@ -10389,7 +10473,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」に移動しました"
+            "value" : "「%@」に移動済み"
           }
         }
       }
@@ -10405,7 +10489,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「未分類」に移動しました"
+            "value" : "「カテゴリ未設定」に移動済み"
           }
         }
       }
@@ -10421,7 +10505,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が削除されました"
+            "value" : "%@を削除済み"
           }
         }
       }
@@ -10437,7 +10521,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の献立にすでにあります"
+            "value" : "今日の献立に追加済み"
           }
         }
       }
@@ -10453,7 +10537,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに買い物リストにあります"
+            "value" : "買い物リストに追加済み"
           }
         }
       }
@@ -10469,7 +10553,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに「%@」があります。"
+            "value" : "「%@」は登録済み"
           }
         }
       }
@@ -10485,7 +10569,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに同一の在庫が1つあります。"
+            "value" : "同じアイテムが在庫にあります。"
           }
         }
       }
@@ -10501,7 +10585,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに同名のメンバーがいます。"
+            "value" : "同じ名前のメンバーがいます"
           }
         }
       }
@@ -10517,7 +10601,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに使い切ってしまいました。"
+            "value" : "使い切り"
           }
         }
       }
@@ -10533,7 +10617,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでに使い切ってしまいました。毎日%@%@を約使用しています。"
+            "value" : "使い切りました。1日に約%@%@を使っていました。"
           }
         }
       }
@@ -10549,7 +10633,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "既に使用済みまたは廃棄された在庫は、これ以上変更できません。"
+            "value" : "使い切ったり廃棄したりした在庫は編集できません。"
           }
         }
       }
@@ -10565,7 +10649,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "終了しました「%@」"
+            "value" : "「%@」を終了"
           }
         }
       }
@@ -10593,7 +10677,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@は終了しましたが、未実施の%lldはまだメニューにあります。"
+            "value" : "「%@」を終了しました。まだ作っていない%lld品は今日の献立に残っています。"
           }
         }
       }
@@ -10609,7 +10693,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記録済み：使用済み %@%@"
+            "value" : "使用量を記録：%@%@"
           }
         }
       }
@@ -10625,7 +10709,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入を記録しました %@%@"
+            "value" : "購入数を記録：%@%@"
           }
         }
       }
@@ -10657,7 +10741,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 桁が入力されました、合計4桁です。"
+            "value" : "4桁のうち%lld桁を入力済み"
           }
         }
       }
@@ -10717,7 +10801,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接続済み · バックエンド %@"
+            "value" : "接続済み · サーバー %@"
           }
         }
       }
@@ -10749,7 +10833,29 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接続済み %@"
+            "value" : "%@に接続済み"
+          }
+        }
+      }
+    },
+    "已选 %lld 项" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld selected"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件を選択中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选 %lld 项"
           }
         }
       }
@@ -10777,7 +10883,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldの写真が選択されました。タップして変更してください。"
+            "value" : "写真を%lld枚選択済み。タップして変更"
           }
         }
       }
@@ -10821,7 +10927,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日の献立に戻しました"
+            "value" : "今日の献立に復帰済み"
           }
         }
       }
@@ -10831,13 +10937,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejected"
+            "value" : "Declined"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "却下済み"
+            "value" : "見送り済み"
           }
         }
       }
@@ -10847,13 +10953,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejected “%@”; the record is kept"
+            "value" : "Declined “%@”; the record is kept"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」は却下され、記録は保存されています。"
+            "value" : "「%@」を見送りました。記録は残ります。"
           }
         }
       }
@@ -10951,7 +11057,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫 %lld · 買い物 %lld · レシピ %lld"
+            "value" : "在庫%lld件 · 買い物%lld件 · レシピ%lld件"
           }
         }
       }
@@ -10967,7 +11073,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫、レシピ、買い物リスト、調理器具、今日の献立は家族のメンバーだけが閲覧できます。SNS、共有、コメントの機能はありません。"
+            "value" : "在庫、レシピ、買い物リスト、調理器具、今日の献立は家族グループのメンバーだけが閲覧できます。SNS、公開共有、コメントの機能はありません。"
           }
         }
       }
@@ -10983,7 +11089,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫、買い物リスト、レシピ、カテゴリ、メンバー、および設定はサーバーから取得されます。 サーバーへの書き戻し機能の変更はまだ導入中です；今日の献立、料理の進捗、ショッピングカテゴリは、現在このデバイスにのみ存在します。"
+            "value" : "在庫、買い物リスト、レシピ、カテゴリ、メンバー、設定はサーバーから取得します。変更をサーバーに保存する機能は準備中です。今日の献立、調理の進み具合、買い物カテゴリはこの端末にのみ保存されます。"
           }
         }
       }
@@ -10999,7 +11105,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫所有者「%@」はアプリ内の家族メンバーではなく、全員で共有表示されます。"
+            "value" : "在庫の持ち主「%@」はアプリのメンバーに登録されていないため、メンバー全員の共有として表示します。"
           }
         }
       }
@@ -11015,7 +11121,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫例"
+            "value" : "在庫の入力例"
           }
         }
       }
@@ -11047,7 +11153,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫にはすでに「%@ %@%@」がございます。"
+            "value" : "在庫に「%@ %@%@」があります"
           }
         }
       }
@@ -11063,7 +11169,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫が揃っています"
+            "value" : "在庫で作れる"
           }
         }
       }
@@ -11079,7 +11185,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "応用"
+            "value" : "適用"
           }
         }
       }
@@ -11111,7 +11217,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家を建てる"
+            "value" : "家族グループを作成"
           }
         }
       }
@@ -11127,7 +11233,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIを有効にすると、あなたが積極的に送信したテキスト、音声、写真は当該認識のみに使用され、保存されたり訓練に使用されたりすることはありません。"
+            "value" : "AIをオンにすると、送信した文字、音声、写真をその回の読み取りにだけ使います。保存や学習には使いません。"
           }
         }
       }
@@ -11143,7 +11249,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開始する"
+            "value" : "作り始める"
           }
         }
       }
@@ -11247,7 +11353,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "料理を開始します"
+            "value" : "作り始める"
           }
         }
       }
@@ -11263,7 +11369,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計時を開始します"
+            "value" : "タイマーを開始"
           }
         }
       }
@@ -11279,7 +11385,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計時開始 %@"
+            "value" : "タイマーを開始：%@"
           }
         }
       }
@@ -11295,7 +11401,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "認識を開始"
+            "value" : "読み取りを開始"
           }
         }
       }
@@ -11403,7 +11509,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開封の日"
+            "value" : "開封日"
           }
         }
       }
@@ -11419,7 +11525,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所属者が合いませんので、もう一度選択してください。"
+            "value" : "持ち主が一致しません。選び直してください。"
           }
         }
       }
@@ -11451,7 +11557,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "録音が長すぎます。最大で2分です。"
+            "value" : "録音が長すぎます。最長2分です。"
           }
         }
       }
@@ -11467,7 +11573,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "録音が完了できませんでした。再試行してください。"
+            "value" : "録音に失敗。もう一度録音"
           }
         }
       }
@@ -11483,7 +11589,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "録音がアップロードされていませんので、もう一度録音してください。"
+            "value" : "録音を送信できませんでした。もう一度録音してください。"
           }
         }
       }
@@ -11515,7 +11621,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "形態は代替可能です"
+            "value" : "形状の異なる食材で代用可"
           }
         }
       }
@@ -11547,7 +11653,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入待ち %lld · チェック済み %lld"
+            "value" : "未購入%lld件 · チェック済み%lld件"
           }
         }
       }
@@ -11692,7 +11798,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デモデータを復元する"
+            "value" : "デモデータを復元"
           }
         }
       }
@@ -11725,7 +11831,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "食べたいです"
+            "value" : "食べたい"
           }
         }
       }
@@ -11741,7 +11847,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何か食べたいですか？"
+            "value" : "食べたい料理は？"
           }
         }
       }
@@ -11757,7 +11863,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "意見はあくまで参考であり、何をするかは料理人が決めます。"
+            "value" : "反応は参考です。何を作るかは作るメンバーが決めます。"
           }
         }
       }
@@ -11789,7 +11895,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メンバー · %lld"
+            "value" : "メンバー · %lld人"
           }
         }
       }
@@ -11838,7 +11944,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "私たちはご自宅のデータをどのように扱うべきですか？"
+            "value" : "データの取り扱い"
           }
         }
       }
@@ -11854,7 +11960,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "私の家"
+            "value" : "自宅"
           }
         }
       }
@@ -11870,7 +11976,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "私の調理器具"
+            "value" : "家の調理器具"
           }
         }
       }
@@ -11886,7 +11992,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "私の資料"
+            "value" : "プロフィール"
           }
         }
       }
@@ -11902,7 +12008,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "私のプロフィール ・ 入力パスワードを設定しました"
+            "value" : "プロフィール · 暗証番号設定済み"
           }
         }
       }
@@ -11918,7 +12024,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プロフィール · パスコード未設定"
+            "value" : "プロフィール · 暗証番号未設定"
           }
         }
       }
@@ -11998,7 +12104,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "手動で1点追加"
+            "value" : "手動で1件追加"
           }
         }
       }
@@ -12014,7 +12120,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「AI アシスタント」スイッチをオンにする"
+            "value" : "「AIアシスタント」をオンにする"
           }
         }
       }
@@ -12030,7 +12136,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「進菜譜」のカテゴリを開くことで、初めてレシピマッチングに参加できる。"
+            "value" : "「レシピの照合に使う」をオンにしたカテゴリだけを照合します。"
           }
         }
       }
@@ -12056,13 +12162,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thrown out"
+            "value" : "Threw it out"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "捨てました"
+            "value" : "捨てた"
           }
         }
       }
@@ -12078,7 +12184,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "期限切れの%@を廃棄しました"
+            "value" : "期限切れの%@を廃棄"
           }
         }
       }
@@ -12088,7 +12194,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirm deductions"
+            "value" : "Check stock"
           }
         },
         "ja" : {
@@ -12143,7 +12249,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫から減らす"
+            "value" : "在庫を減らす"
           }
         }
       }
@@ -12159,7 +12265,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この項目を在庫から減らす"
+            "value" : "この項目の在庫を減らす"
           }
         }
       }
@@ -12175,7 +12281,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ %@%@ を買い物リストに追加してください。"
+            "value" : "%@ %@%@を買い物リストに追加"
           }
         }
       }
@@ -12191,7 +12297,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を買い物リストに追加しました。"
+            "value" : "%@を買い物リストに追加済み"
           }
         }
       }
@@ -12223,7 +12329,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を家族グループから外しますか？"
+            "value" : "%@を家族グループから外す？"
           }
         }
       }
@@ -12239,7 +12345,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の不足分（%@%@）を買い物リストに戻しました"
+            "value" : "%@の不足分（%@%@）を未購入に戻しました"
           }
         }
       }
@@ -12255,7 +12361,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%@を買い物リストに追加してください"
+            "value" : "%@%@を買い物リストに追加"
           }
         }
       }
@@ -12271,7 +12377,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」を在庫に追加"
+            "value" : "「%@」を在庫に登録"
           }
         }
       }
@@ -12287,7 +12393,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を%@に追加してください"
+            "value" : "%@を%@に追加"
           }
         }
       }
@@ -12319,7 +12425,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文章、レシート、商品の写真から在庫に登録する項目を読み取ります"
+            "value" : "文章、レシート、商品の写真から在庫に登録する品物を読み取ります"
           }
         }
       }
@@ -12335,7 +12441,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "位置「%@」を「%@」に変更してください。"
+            "value" : "保管場所「%@」の名前を「%@」に変更"
           }
         }
       }
@@ -12351,7 +12457,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "それらを移動してください"
+            "value" : "移動先を選択"
           }
         }
       }
@@ -12395,7 +12501,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理権を委ねました %@"
+            "value" : "%@に管理を引き継ぎ済み"
           }
         }
       }
@@ -12411,7 +12517,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名称、数量、単位を分割してください"
+            "value" : "名前・数量・単位を読み取る"
           }
         }
       }
@@ -12444,7 +12550,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物のレシートを撮影してください"
+            "value" : "レシートを撮影"
           }
         }
       }
@@ -12460,7 +12566,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入したばかりの商品を撮影する"
+            "value" : "購入した商品を撮影"
           }
         }
       }
@@ -12476,7 +12582,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "商品を撮影する"
+            "value" : "商品を撮影"
           }
         }
       }
@@ -12509,7 +12615,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシートや商品を撮影し、AI入庫認識に使用します。"
+            "value" : "レシートや商品を撮影し、AIで読み取って在庫に登録します。"
           }
         }
       }
@@ -12541,7 +12647,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真撮影とアルバムは混在して使用でき、最大で%lld枚までです。"
+            "value" : "カメラと写真ライブラリから合わせて%lld枚まで選べます"
           }
         }
       }
@@ -12573,7 +12679,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "撮影認識"
+            "value" : "写真を読み取る"
           }
         }
       }
@@ -12657,7 +12763,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に従って、一般的に%lld日を算出し、包装を確認してください。"
+            "value" : "%@の一般的な保存期間（%lld日）を目安に算出しました。パッケージの表示もご確認ください。"
           }
         }
       }
@@ -12685,7 +12791,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前回購入した%@で%lld日数を算出し、梱包を確認してください。"
+            "value" : "前回の%@の保存期間（%lld日）を目安に算出しました。パッケージの表示もご確認ください。"
           }
         }
       }
@@ -12702,7 +12808,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "位置別に"
+            "value" : "保管場所別"
           }
         }
       }
@@ -12752,7 +12858,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "緊急度に応じて"
+            "value" : "緊急度順"
           }
         }
       }
@@ -12768,7 +12874,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピに従って %@%@"
+            "value" : "レシピの分量：%@%@"
           }
         }
       }
@@ -12784,7 +12890,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "別のものに交換してください"
+            "value" : "別の提案"
           }
         }
       }
@@ -12800,7 +12906,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真を別のものに変更してください"
+            "value" : "写真を変更"
           }
         }
       }
@@ -12816,7 +12922,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "別のロットに交換してください"
+            "value" : "他の候補"
           }
         }
       }
@@ -12832,7 +12938,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "手配が完了しました"
+            "value" : "並べ替え完了"
           }
         }
       }
@@ -12848,7 +12954,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ソート"
+            "value" : "並べ替え"
           }
         }
       }
@@ -12881,7 +12987,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次に"
+            "value" : "次に作る料理"
           }
         }
       }
@@ -12897,7 +13003,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "続けて行ってください"
+            "value" : "調理を再開"
           }
         }
       }
@@ -12913,7 +13019,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "続けて入力してください"
+            "value" : "入力を再開"
           }
         }
       }
@@ -12929,7 +13035,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "続けて撮影してください"
+            "value" : "撮影を続ける"
           }
         }
       }
@@ -12945,7 +13051,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "事前に%@日"
+            "value" : "%@日前"
           }
         }
       }
@@ -12973,7 +13079,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "事前に%lld日"
+            "value" : "%lld日前"
           }
         }
       }
@@ -12989,7 +13095,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提案%@は「%@」を食べる"
+            "value" : "%@に「%@」を提案"
           }
         }
       }
@@ -13005,7 +13111,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リマインダーと設定"
+            "value" : "通知と設定"
           }
         }
       }
@@ -13021,7 +13127,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "期限通知のタイミング"
+            "value" : "期限通知の日数"
           }
         }
       }
@@ -13038,7 +13144,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リマインダー設定"
+            "value" : "通知設定"
           }
         }
       }
@@ -13054,7 +13160,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リマインダー閾値"
+            "value" : "通知の目安"
           }
         }
       }
@@ -13070,7 +13176,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "都市を検索してください。例：成都"
+            "value" : "都市を検索（例：東京）"
           }
         }
       }
@@ -13118,7 +13224,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」の提案を撤回しました"
+            "value" : "「%@」の提案を取り消し"
           }
         }
       }
@@ -13135,7 +13241,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提案を撤回する"
+            "value" : "提案を取り消す"
           }
         }
       }
@@ -13151,7 +13257,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "撤回"
+            "value" : "取り消す"
           }
         }
       }
@@ -13183,7 +13289,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存されていません：%@"
+            "value" : "お気に入りに保存できませんでした：%@"
           }
         }
       }
@@ -13215,7 +13321,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "片付けて、はい、私を呼んでください"
+            "value" : "閉じる（できたら通知）"
           }
         }
       }
@@ -13231,7 +13337,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "意見明細を折りたたむ"
+            "value" : "反応の詳細を閉じる"
           }
         }
       }
@@ -13247,7 +13353,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "改める"
+            "value" : "変更"
           }
         }
       }
@@ -13263,7 +13369,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@の期限を変更しました"
+            "value" : "%@の期限を更新"
           }
         }
       }
@@ -13311,7 +13417,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "修正後"
+            "value" : "変更後"
           }
         }
       }
@@ -13327,7 +13433,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日付を変更する"
+            "value" : "日付を変更"
           }
         }
       }
@@ -13343,7 +13449,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この項目を変更してください。"
+            "value" : "この項目を編集"
           }
         }
       }
@@ -13359,7 +13465,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードを変更する"
+            "value" : "暗証番号を変更"
           }
         }
       }
@@ -13375,7 +13481,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初の1枚に置いてください"
+            "value" : "最初の写真に設定"
           }
         }
       }
@@ -13391,7 +13497,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "放棄する"
+            "value" : "破棄"
           }
         }
       }
@@ -13407,7 +13513,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "放棄：%@"
+            "value" : "破棄：%@"
           }
         }
       }
@@ -13423,7 +13529,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先ほど変更した内容を放棄しますか？"
+            "value" : "変更を破棄？"
           }
         }
       }
@@ -13439,7 +13545,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編集を諦めますか？"
+            "value" : "編集を破棄？"
           }
         }
       }
@@ -13503,7 +13609,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量は負の数にできません。"
+            "value" : "数量は0以上"
           }
         }
       }
@@ -13519,7 +13625,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量を整数に入力してください"
+            "value" : "数量は整数で入力"
           }
         }
       }
@@ -13535,7 +13641,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量は0より大きい数字を入力するか、空欄にしてください。"
+            "value" : "数量を入力する場合は0より大きい数値にしてください。"
           }
         }
       }
@@ -13551,7 +13657,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量は数字で入力してください。例えば、2や0.5です。"
+            "value" : "数量を数値で入力（例：2、0.5）"
           }
         }
       }
@@ -13567,7 +13673,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "整理結果"
+            "value" : "読み取り結果"
           }
         }
       }
@@ -13632,7 +13738,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切断し、トークンをクリアする"
+            "value" : "切断して家族トークンを削除"
           }
         }
       }
@@ -13648,7 +13754,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーを切断する"
+            "value" : "サーバーから切断"
           }
         }
       }
@@ -13681,7 +13787,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保管場所「%@」を追加しました"
+            "value" : "保管場所「%@」を追加済み"
           }
         }
       }
@@ -13697,7 +13803,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "位置を追加"
+            "value" : "保管場所を追加"
           }
         }
       }
@@ -13745,7 +13851,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいレシピ「%@」を作成しました。"
+            "value" : "レシピ「%@」を作成済み"
           }
         }
       }
@@ -13761,7 +13867,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい場所"
+            "value" : "保管場所を作成"
           }
         }
       }
@@ -13777,7 +13883,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい位置を作成…"
+            "value" : "保管場所を作成…"
           }
         }
       }
@@ -13809,7 +13915,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいカテゴリを作成…"
+            "value" : "カテゴリを新規作成…"
           }
         }
       }
@@ -13841,7 +13947,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい大分類を作成"
+            "value" : "大カテゴリを作成"
           }
         }
       }
@@ -13937,7 +14043,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日平均消費"
+            "value" : "1日あたりの使用量"
           }
         }
       }
@@ -13953,7 +14059,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1日あたりの消費量を数値で入力してください"
+            "value" : "1日あたりの使用量は数値で入力"
           }
         }
       }
@@ -13969,7 +14075,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日常品はすべて購入済みです"
+            "value" : "日用品はすべて購入済み"
           }
         }
       }
@@ -14066,7 +14172,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タイムゾーンが%@に変更されました"
+            "value" : "タイムゾーンを%@に変更"
           }
         }
       }
@@ -14082,7 +14188,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "時間が合いません"
+            "value" : "時間が合わない"
           }
         }
       }
@@ -14098,7 +14204,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "時間です"
+            "value" : "タイマー終了"
           }
         }
       }
@@ -14114,7 +14220,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "時間が来ました：%@"
+            "value" : "タイマー終了：%@"
           }
         }
       }
@@ -14227,7 +14333,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一時的に読み込めません"
+            "value" : "読み込めませんでした"
           }
         }
       }
@@ -14275,7 +14381,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "さらに操作"
+            "value" : "その他の操作"
           }
         }
       }
@@ -14308,7 +14414,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あります"
+            "value" : "あり"
           }
         }
       }
@@ -14324,7 +14430,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あります · %@ %@%@"
+            "value" : "あり · %@ %@%@"
           }
         }
       }
@@ -14340,7 +14446,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%@があります。単位が異なるため、実施時に確認してください。"
+            "value" : "%@%@の在庫があります。単位が違うため、調理時に確認してください。"
           }
         }
       }
@@ -14356,7 +14462,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "項目がすべて記入されていません（名称、分類、数量、単位、位置はすべて記入してください）"
+            "value" : "入力が足りない項目があります。名前、カテゴリ、数量、単位、保管場所を確認してください。"
           }
         }
       }
@@ -14372,7 +14478,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入力内容に誤りがあります"
+            "value" : "入力内容を確認"
           }
         }
       }
@@ -14388,7 +14494,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真が大きすぎますので、別の写真に変えてみてください。"
+            "value" : "写真が大きすぎます。別の写真をお試しください。"
           }
         }
       }
@@ -14404,7 +14510,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真が読めませんので、別の写真に変えてみてください。"
+            "value" : "写真を読み込めません。別の写真をお試しください。"
           }
         }
       }
@@ -14421,7 +14527,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "挑戦があります"
+            "value" : "難しめ"
           }
         }
       }
@@ -14469,7 +14575,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーにはまだ家族メンバーがいませんので、まずご自身を追加してください。"
+            "value" : "サーバーにメンバーがいません。まず自分を追加してください。"
           }
         }
       }
@@ -14485,7 +14591,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーは理解できない内容に返信しました。"
+            "value" : "サーバーからの応答を読み取れませんでした。"
           }
         }
       }
@@ -14517,7 +14623,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーのアドレスが正しくありません。形式は http://192.168.1.5:8000"
+            "value" : "サーバーアドレスが正しくありません（例：http://192.168.1.5:8000）。"
           }
         }
       }
@@ -14533,7 +14639,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーデータとアプリが合いません：%@"
+            "value" : "サーバーのデータがアプリと一致しません：%@"
           }
         }
       }
@@ -14549,7 +14655,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーは一時的に利用できません。あなたの問題ではありません。 少々お待ちいただいてから、再度お試しください。"
+            "value" : "サーバーを一時的に利用できません。しばらくしてからお試しください。"
           }
         }
       }
@@ -14565,7 +14671,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーで写真保存が無効です"
+            "value" : "サーバーで写真の保存がオフ"
           }
         }
       }
@@ -14581,7 +14687,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーで写真保存ができず、メモ写真は使用できません。"
+            "value" : "サーバーで写真の保存がオフのため、メモ写真を使えません。"
           }
         }
       }
@@ -14597,7 +14703,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーはまだ「%@」というタイムゾーンを認識していません。"
+            "value" : "サーバーはタイムゾーン「%@」に対応していません。"
           }
         }
       }
@@ -14613,7 +14719,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーでAIが無効です"
+            "value" : "サーバーでAIがオフ"
           }
         }
       }
@@ -14629,7 +14735,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーはまだ%@を開いておらず、現在は%@のみ使用可能です。"
+            "value" : "サーバーでは%@がオフです。現在使えるのは%@だけです。"
           }
         }
       }
@@ -14645,7 +14751,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーはまだ画像認識が起動していませんので、まず文字または音声で入力してください。"
+            "value" : "サーバーで画像の読み取りがオフです。文字か音声で入力してください。"
           }
         }
       }
@@ -14661,7 +14767,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバーはまだ音声から文字への変換が起動していませんので、まず文字で入力してください。"
+            "value" : "サーバーで文字起こしがオフです。文字で入力してください。"
           }
         }
       }
@@ -14693,7 +14799,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未分類"
+            "value" : "カテゴリ未設定"
           }
         }
       }
@@ -14741,7 +14847,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未入力の位置"
+            "value" : "保管場所未設定"
           }
         }
       }
@@ -14757,7 +14863,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無効"
+            "value" : "オフ"
           }
         }
       }
@@ -14774,7 +14880,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "詳細未分類"
+            "value" : "小カテゴリなし"
           }
         }
       }
@@ -14806,7 +14912,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "材料はすべて揃いましたので、減額をご確認ください。"
+            "value" : "食材の準備ができたら、使う在庫を確認してください。"
           }
         }
       }
@@ -14838,7 +14944,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫品から"
+            "value" : "在庫から"
           }
         }
       }
@@ -14854,7 +14960,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫品です。ここでは削除できません。"
+            "value" : "在庫から引き継いだ写真のため、ここでは削除できません。"
           }
         }
       }
@@ -14871,7 +14977,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "探索から"
+            "value" : "AIの提案から"
           }
         }
       }
@@ -14987,7 +15093,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "閲覧"
+            "value" : "確認"
           }
         }
       }
@@ -15003,7 +15109,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@をご覧ください"
+            "value" : "%@を確認"
           }
         }
       }
@@ -15040,18 +15146,24 @@
         }
       }
     },
-    "样库存" : {
+    "样要先处理（单件）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "stock items"
+            "value" : "needs attention"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "件の在庫"
+            "value" : "件の要対応"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "样要先处理"
           }
         }
       }
@@ -15061,29 +15173,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "to handle first"
+            "value" : "need attention"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "件の対応が必要です"
+            "value" : "件の要対応"
           }
         }
       }
     },
-    "核对" : {
+    "核对 %@ 样库存" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check"
+            "value" : "Check %@ stock items"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "確認対象"
+            "value" : "%@件の在庫を確認"
           }
         }
       }
@@ -15093,13 +15205,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review stock-in"
+            "value" : "Review"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫登録の内容を確認"
+            "value" : "入庫確認"
           }
         }
       }
@@ -15115,7 +15227,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前に基づいて推測されたので、変更可能です。"
+            "value" : "名前から推定（変更可）"
           }
         }
       }
@@ -15131,7 +15243,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイデアと在庫ストリームに基づいてレシピのインスピレーションを生成する"
+            "value" : "希望と在庫をもとに、料理の候補を順に提案します"
           }
         }
       }
@@ -15195,7 +15307,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "シミュレーターで撮影"
+            "value" : "シミュレーターのカメラ"
           }
         }
       }
@@ -15211,7 +15323,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "シミュレーション撮影 %lld\n\n%@"
+            "value" : "テスト撮影 %lld\n%@"
           }
         }
       }
@@ -15227,7 +15339,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ネットワーク切断をシミュレートする"
+            "value" : "オフラインを再現"
           }
         }
       }
@@ -15243,7 +15355,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音声のシミュレーション"
+            "value" : "音声入力を再現"
           }
         }
       }
@@ -15275,7 +15387,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この料理を取る手順…"
+            "value" : "調理手順を読み込み中…"
           }
         }
       }
@@ -15291,7 +15403,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聞いています…"
+            "value" : "録音中…"
           }
         }
       }
@@ -15307,7 +15419,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聞いています…残り%lld秒"
+            "value" : "録音中…残り%lld秒"
           }
         }
       }
@@ -15323,7 +15435,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日は何ができるか考えています…"
+            "value" : "今日作れる料理を考えています…"
           }
         }
       }
@@ -15355,7 +15467,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "おっしゃったことを整理しております"
+            "value" : "音声入力を確認中"
           }
         }
       }
@@ -15403,7 +15515,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "商品を識別しています"
+            "value" : "商品を読み取り中"
           }
         }
       }
@@ -15419,7 +15531,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシートを認識しています"
+            "value" : "レシートを読み取り中"
           }
         }
       }
@@ -15435,7 +15547,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字に変換中です…"
+            "value" : "文字起こし中…"
           }
         }
       }
@@ -15451,7 +15563,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接続中です…"
+            "value" : "接続中…"
           }
         }
       }
@@ -15467,7 +15579,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自宅のサーバーに接続しています…"
+            "value" : "自宅のサーバーに接続中…"
           }
         }
       }
@@ -15484,7 +15596,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正常"
+            "value" : "通常"
           }
         }
       }
@@ -15500,7 +15612,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "主な食事"
+            "value" : "食事向け"
           }
         }
       }
@@ -15538,18 +15650,18 @@
         }
       }
     },
-    "每" : {
+    "每 %@ 天" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every"
+            "value" : "Every %@ days"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "毎"
+            "value" : "%@日ごと"
           }
         }
       }
@@ -15565,7 +15677,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "毎日%@%@を約使用し、残りは%@%@、%@が使い切られました。"
+            "value" : "1日に約%@%@使用 · 残り%@%@ · %@に使い切る見込み"
           }
         }
       }
@@ -15581,7 +15693,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば3"
+            "value" : "例：3"
           }
         }
       }
@@ -15597,7 +15709,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば：スライス、500g入り"
+            "value" : "例：スライス、500g入り"
           }
         }
       }
@@ -15613,7 +15725,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば：土鶏の卵"
+            "value" : "例：卵"
           }
         }
       }
@@ -15629,7 +15741,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば、祖母の紅焼きスペアリブ"
+            "value" : "例：おばあちゃんの肉じゃが"
           }
         }
       }
@@ -15645,7 +15757,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば：小周の家"
+            "value" : "例：田中家"
           }
         }
       }
@@ -15661,7 +15773,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば、砂糖を少なめに入れ、次回は火をもう少し弱くしてください。"
+            "value" : "例：砂糖を少なめに。次はもう少し弱火で"
           }
         }
       }
@@ -15677,7 +15789,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば、酸味と甘味で食欲をそそるものが食べたい場合、15分で済ませることができます。"
+            "value" : "例：さっぱりした甘酸っぱい料理を15分で"
           }
         }
       }
@@ -15693,7 +15805,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば：菜市場"
+            "value" : "例：スーパー"
           }
         }
       }
@@ -15709,7 +15821,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば：青果市場、スーパーマーケット、薬局"
+            "value" : "例：スーパー、八百屋、ドラッグストア"
           }
         }
       }
@@ -15725,7 +15837,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば、小包装のものが必要です。"
+            "value" : "例：小分け包装"
           }
         }
       }
@@ -15741,7 +15853,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば：バルコニーの収納キャビネット"
+            "value" : "例：ベランダの収納棚"
           }
         }
       }
@@ -15757,7 +15869,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば：たこ焼き鍋"
+            "value" : "例：たこ焼き器"
           }
         }
       }
@@ -15773,7 +15885,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば：パクチー"
+            "value" : "例：パクチー"
           }
         }
       }
@@ -15789,7 +15901,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例えば、卵30個、牛乳2箱、ブロッコリー1個、そしてティッシュ1ティー"
+            "value" : "例：卵10個、牛乳2本、ブロッコリー1個、箱ティッシュ1パック"
           }
         }
       }
@@ -15805,7 +15917,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リストより少ない%@%@、まだ欲しいですか？"
+            "value" : "リストより%@%@少なく購入しました。不足分はどうしますか？"
           }
         }
       }
@@ -15832,7 +15944,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete permanently"
+            "value" : "Delete all"
           }
         },
         "ja" : {
@@ -15871,7 +15983,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量が記載されていません"
+            "value" : "数量の記載なし"
           }
         }
       }
@@ -15887,7 +15999,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量が記載されていないので、まず1で処理してください。"
+            "value" : "数量の記載がないため、いったん1として扱います。"
           }
         }
       }
@@ -15903,7 +16015,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聞き取れませんでした。もう一度話してください。"
+            "value" : "聞き取れませんでした。もう一度お話しください。"
           }
         }
       }
@@ -15935,7 +16047,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "適切な料理が思いつきませんでした。"
+            "value" : "合う料理が見つかりません"
           }
         }
       }
@@ -15951,7 +16063,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」が見つかりませんでした"
+            "value" : "「%@」が見つかりません"
           }
         }
       }
@@ -15967,7 +16079,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "既成の写真はありませんか？ 例を使って試してみてください："
+            "value" : "写真がない場合は、サンプルをお試しください："
           }
         }
       }
@@ -15983,7 +16095,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "条件を満たすレシピはありません"
+            "value" : "条件に合うレシピはありません"
           }
         }
       }
@@ -15999,7 +16111,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "条件に合致する商品がありません"
+            "value" : "絞り込み条件に合うアイテムはありません"
           }
         }
       }
@@ -16009,13 +16121,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No rejected dishes"
+            "value" : "No declined dishes"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "却下されていない料理"
+            "value" : "見送った料理はありません"
           }
         }
       }
@@ -16047,7 +16159,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この家族アカウントが見つかりません。先に登録してください。"
+            "value" : "家族グループのアカウントが見つかりません。先に登録してください。"
           }
         }
       }
@@ -16063,7 +16175,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫が必要なものはありません"
+            "value" : "在庫に登録するものはありません"
           }
         }
       }
@@ -16079,7 +16191,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "理解できなかった部分"
+            "value" : "読み取れなかった部分"
           }
         }
       }
@@ -16095,7 +16207,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピを書けませんでした：%@"
+            "value" : "レシピを作成できませんでした：%@"
           }
         }
       }
@@ -16111,7 +16223,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ファイルが生成できませんでした：ネットワークに接続できません。 復元後にもう一度タップしてください。"
+            "value" : "ネットワークに接続できず、ファイルを作成できませんでした。接続が戻ったらお試しください。"
           }
         }
       }
@@ -16175,7 +16287,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫に登録するものを読み取れませんでした。"
+            "value" : "登録する品物を読み取れません"
           }
         }
       }
@@ -16191,7 +16303,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入庫すべきものが認識できませんでした（理解できませんでした：%@）"
+            "value" : "在庫に登録する品物を読み取れませんでした（読み取れなかった内容：%@）"
           }
         }
       }
@@ -16223,7 +16335,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入力パスワードが設定されていません"
+            "value" : "暗証番号未設定"
           }
         }
       }
@@ -16239,7 +16351,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族アカウントを登録する"
+            "value" : "家族グループのアカウントを登録"
           }
         }
       }
@@ -16255,7 +16367,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "登録して入る"
+            "value" : "登録して続ける"
           }
         }
       }
@@ -16288,7 +16400,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "淡い色"
+            "value" : "ライト"
           }
         }
       }
@@ -16304,7 +16416,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "テスト接続"
+            "value" : "接続をテスト"
           }
         }
       }
@@ -16320,7 +16432,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗"
+            "value" : "使用"
           }
         }
       }
@@ -16336,7 +16448,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消費 %@"
+            "value" : "使用：%@"
           }
         }
       }
@@ -16352,7 +16464,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消費と補充"
+            "value" : "使用量と補充"
           }
         }
       }
@@ -16385,7 +16497,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "濃い色"
+            "value" : "ダーク"
           }
         }
       }
@@ -16449,7 +16561,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "追加しました %@ %@%@"
+            "value" : "%@ %@%@を追加"
           }
         }
       }
@@ -16465,7 +16577,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "調理器具を追加しました：%@"
+            "value" : "調理器具を追加：%@"
           }
         }
       }
@@ -16481,7 +16593,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メンバー%@を追加しました"
+            "value" : "メンバー「%@」を追加"
           }
         }
       }
@@ -16513,7 +16625,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "調理器具を追加する"
+            "value" : "調理器具を追加"
           }
         }
       }
@@ -16529,7 +16641,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自宅の調理器具を追加する"
+            "value" : "家にある調理器具を追加"
           }
         }
       }
@@ -16545,7 +16657,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫を追加"
+            "value" : "在庫に登録"
           }
         }
       }
@@ -16577,7 +16689,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メンバーを追加 %@"
+            "value" : "メンバー「%@」を追加"
           }
         }
       }
@@ -16593,7 +16705,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "私の調理器具を追加してください"
+            "value" : "調理器具を追加"
           }
         }
       }
@@ -16609,7 +16721,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リスト上"
+            "value" : "買い物リストでの数量"
           }
         }
       }
@@ -16625,7 +16737,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リスト上 %@%@"
+            "value" : "買い物リスト：%@%@"
           }
         }
       }
@@ -16641,7 +16753,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物リストにすでにあります"
+            "value" : "買い物リストに追加済み"
           }
         }
       }
@@ -16673,7 +16785,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リストに数量が記載されていません。"
+            "value" : "買い物リストに数量の記載がありません。"
           }
         }
       }
@@ -16689,7 +16801,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リスト外補足登録"
+            "value" : "リストにない品物を追加登録"
           }
         }
       }
@@ -16705,7 +16817,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物リストに「%@」がすでにあります"
+            "value" : "買い物リストに「%@」を追加済み"
           }
         }
       }
@@ -16721,7 +16833,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リストにすでにあります：どの項目を変更しますか、それとも新たに1つ追加しますか？"
+            "value" : "買い物リストに同じ品物があります。既存の項目を編集しますか？ それとも別の項目として追加しますか？"
           }
         }
       }
@@ -16737,7 +16849,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リストにないものも「購入済み」に追加できます。内容を確認して在庫に登録してください。"
+            "value" : "買い物リストにない品物は「購入済み」に追加できます。内容を確認して在庫に登録してください。"
           }
         }
       }
@@ -16753,7 +16865,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "位置をクリア"
+            "value" : "保管場所を解除"
           }
         }
       }
@@ -16769,7 +16881,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてクリア"
+            "value" : "すべて解除"
           }
         }
       }
@@ -16867,7 +16979,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デモレシピの写真はWikimedia Commonsからのもので、4:3にカットされています。"
+            "value" : "デモ用レシピの写真はWikimedia Commonsのもので、4:3に切り取っています。"
           }
         }
       }
@@ -16900,7 +17012,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "インスピレーション"
+            "value" : "料理の提案"
           }
         }
       }
@@ -16916,7 +17028,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "中華鍋、スープ鍋、フライパンなどの基本的な調理器具は、基本的にどの家庭にも揃っており、追加する必要はありません。"
+            "value" : "中華鍋、鍋、フライパンなどの基本の調理器具は、どの家にもあるものとして扱うため追加不要です。"
           }
         }
       }
@@ -16948,7 +17060,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タップすると%@を示します"
+            "value" : "タップして%@の反応を送る"
           }
         }
       }
@@ -16964,7 +17076,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タップすると削除できます。"
+            "value" : "写真をタップすると削除できます。"
           }
         }
       }
@@ -16980,7 +17092,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真を開くと、削除するか、最初の1枚に配置できます。 保存後、家族全員が見ることができます。"
+            "value" : "写真をタップして削除するか、先頭に設定できます。保存後は、家族グループのメンバー全員が閲覧できます。"
           }
         }
       }
@@ -16996,7 +17108,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1つ選択するか、名前を入力してください。"
+            "value" : "品物を選択するか、名前を入力します。"
           }
         }
       }
@@ -17046,7 +17158,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真が多すぎます。一度に最大8枚までです。"
+            "value" : "一度に選べる写真は8枚までです。"
           }
         }
       }
@@ -17062,7 +17174,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真が大きすぎます。最大で5 MBです。"
+            "value" : "写真が大きすぎます。最大5MBです。"
           }
         }
       }
@@ -17094,7 +17206,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真は商品に連動しています：購入後、リストから削除してもまだ残っており、次回同じ商品を追加すると再び表示されます。"
+            "value" : "写真は品物にひも付きます。購入後に買い物リストから外しても、同じ品物を追加すると再び表示されます。"
           }
         }
       }
@@ -17111,7 +17223,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "蒸し鍋"
+            "value" : "蒸し器"
           }
         }
       }
@@ -17127,7 +17239,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "特殊調理器具（複数選択可）"
+            "value" : "特別な調理器具（複数選択可）"
           }
         }
       }
@@ -17175,7 +17287,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今すぐできます"
+            "value" : "今すぐ作れる"
           }
         }
       }
@@ -17223,7 +17335,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在のパスワードが正しくありません。"
+            "value" : "現在の暗証番号が違います"
           }
         }
       }
@@ -17239,7 +17351,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在覚えているのは%@です。"
+            "value" : "登録済み：%@"
           }
         }
       }
@@ -17255,7 +17367,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在、%@%@"
+            "value" : "在庫：%@%@"
           }
         }
       }
@@ -17271,7 +17383,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "既存の調理器具で作ることができます"
+            "value" : "家の調理器具で作れる"
           }
         }
       }
@@ -17320,7 +17432,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デザート飲料"
+            "value" : "デザート・飲み物"
           }
         }
       }
@@ -17336,7 +17448,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エクスポートファイルを生成する"
+            "value" : "エクスポートファイルを作成"
           }
         }
       }
@@ -17352,7 +17464,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "生成時は「持っているキッチン用品だけを使用する」ことを遵守してください。"
+            "value" : "料理を提案するときに「家にある調理器具だけを使う」の設定を反映します。"
           }
         }
       }
@@ -17384,7 +17496,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ と %@ を使用してください"
+            "value" : "%@を使う · %@"
           }
         }
       }
@@ -17400,7 +17512,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@を使用してください：%@"
+            "value" : "%@を使う：%@"
           }
         }
       }
@@ -17416,7 +17528,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@をご利用ください"
+            "value" : "%@を使う"
           }
         }
       }
@@ -17432,7 +17544,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用後 %@%@"
+            "value" : "%@%@を使い切る"
           }
         }
       }
@@ -17480,7 +17592,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このパックを使い終わったら%@%@"
+            "value" : "残りの%@%@を使い切る"
           }
         }
       }
@@ -17528,7 +17640,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "半分使い切ってください"
+            "value" : "半分使う"
           }
         }
       }
@@ -17544,7 +17656,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用しました %@ %@%@"
+            "value" : "%@を%@%@使用"
           }
         }
       }
@@ -17560,7 +17672,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "どれくらい使いましたか？"
+            "value" : "使用量を入力"
           }
         }
       }
@@ -17576,7 +17688,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所要時間 %lld分"
+            "value" : "所要時間：%lld分"
           }
         }
       }
@@ -17592,7 +17704,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真を表紙に使用する"
+            "value" : "写真をカバーに設定"
           }
         }
       }
@@ -17609,7 +17721,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音声で何を購入したかを述べ、AI入庫認識に使用します。"
+            "value" : "購入した品物を音声で入力し、AIで読み取って在庫に登録します。"
           }
         }
       }
@@ -17625,7 +17737,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この%lld張をご使用ください"
+            "value" : "この%lld枚を使う"
           }
         }
       }
@@ -17653,7 +17765,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この位置の%lldアイテムは一緒に変更されます。"
+            "value" : "この保管場所のアイテム%lld件にも変更が反映されます。"
           }
         }
       }
@@ -17685,7 +17797,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コンマまたはピリホで区切ります。例：微辛、下飯"
+            "value" : "「、」や「,」で区切ります（例：ピリ辛、ご飯に合う）"
           }
         }
       }
@@ -17701,7 +17813,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "カンマまたはピリオドで区切ります：やや辛く、ご飯が進む、油分が少ない"
+            "value" : "「、」や「,」で区切ります（例：ピリ辛、ご飯に合う、油控えめ）"
           }
         }
       }
@@ -17734,7 +17846,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "電動卵ホイッパー"
+            "value" : "ハンドミキサー"
           }
         }
       }
@@ -17768,7 +17880,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "電子はかり"
+            "value" : "デジタルスケール"
           }
         }
       }
@@ -17865,7 +17977,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログイン後に自分が誰であるかを選択してください。 デモ家族アカウント：%@ / %@"
+            "value" : "ログイン後に自分のプロフィールを選びます。デモ用アカウント：%@ / %@"
           }
         }
       }
@@ -17881,7 +17993,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アルバム"
+            "value" : "写真ライブラリ"
           }
         }
       }
@@ -17897,7 +18009,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのおすすめをご覧ください"
+            "value" : "すべてのおすすめを見る"
           }
         }
       }
@@ -17929,7 +18041,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "誰がどのような態度かを見る"
+            "value" : "メンバーの反応を見る"
           }
         }
       }
@@ -17945,7 +18057,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "わかった"
+            "value" : "OK"
           }
         }
       }
@@ -17994,7 +18106,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@が「%@」を食べることを確認しました"
+            "value" : "%@の献立に「%@」を確定"
           }
         }
       }
@@ -18010,7 +18122,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "確認後、この食事は終了し、ホームに表示されなくなります。"
+            "value" : "確定すると、この食事は終了し、ホームに表示されなくなります。"
           }
         }
       }
@@ -18026,7 +18138,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫確認"
+            "value" : "在庫を減らして開始"
           }
         }
       }
@@ -18042,7 +18154,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫から減らして追加"
+            "value" : "在庫を減らして追加"
           }
         }
       }
@@ -18058,7 +18170,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫から減らして調理を開始"
+            "value" : "在庫を減らして開始"
           }
         }
       }
@@ -18075,7 +18187,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メニューを確認"
+            "value" : "献立を確定"
           }
         }
       }
@@ -18108,7 +18220,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "カテゴリへ移動"
+            "value" : "カテゴリを変更"
           }
         }
       }
@@ -18140,7 +18252,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入待ちに戻す %@"
+            "value" : "%@を未購入に戻す"
           }
         }
       }
@@ -18173,7 +18285,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メンバーを削除"
+            "value" : "メンバーを外す"
           }
         }
       }
@@ -18189,7 +18301,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メンバーを削除する %@"
+            "value" : "メンバー「%@」を外す"
           }
         }
       }
@@ -18205,7 +18317,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フィルタを削除：%@"
+            "value" : "絞り込みを解除：%@"
           }
         }
       }
@@ -18221,7 +18333,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "後ほど"
+            "value" : "あとで"
           }
         }
       }
@@ -18270,7 +18382,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すぐに更新"
+            "value" : "今すぐ更新"
           }
         }
       }
@@ -18286,7 +18398,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第%lld 張、%@"
+            "value" : "%lld枚目、%@"
           }
         }
       }
@@ -18302,7 +18414,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第%lld張、タップして大きな画像をご覧ください"
+            "value" : "%lld枚目。タップして拡大"
           }
         }
       }
@@ -18318,7 +18430,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第%lldのメモ写真です。タップして大きな画像をご覧ください。"
+            "value" : "メモ写真%lld枚目。タップして拡大"
           }
         }
       }
@@ -18334,7 +18446,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第 %lld ステップ · %@"
+            "value" : "手順%lld · %@"
           }
         }
       }
@@ -18350,7 +18462,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選別"
+            "value" : "絞り込み"
           }
         }
       }
@@ -18366,7 +18478,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "絞り込み、%lld項目が選択されています"
+            "value" : "絞り込み · %lld件選択中"
           }
         }
       }
@@ -18415,7 +18527,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保管場所を管理する"
+            "value" : "保管場所を管理"
           }
         }
       }
@@ -18431,7 +18543,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理権は%@に委ねられました"
+            "value" : "%@に管理を引き継ぎ"
           }
         }
       }
@@ -18463,7 +18575,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "穀物・油脂の調味"
+            "value" : "穀物・油・調味料"
           }
         }
       }
@@ -18547,7 +18659,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "約%lld日"
+            "value" : "約%lld日分"
           }
         }
       }
@@ -18597,7 +18709,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に%@%@を補充しました"
+            "value" : "%@に%@%@を補充済み"
           }
         }
       }
@@ -18613,7 +18725,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に代替可能な調理器具を1つ追加してください。"
+            "value" : "%@の代わりに使える調理器具を追加"
           }
         }
       }
@@ -18629,7 +18741,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@に料理を追加してください。"
+            "value" : "%@に料理を追加"
           }
         }
       }
@@ -18645,7 +18757,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今晩試すことができるアイデアを3つ差し上げます："
+            "value" : "今夜のおすすめ3品："
           }
         }
       }
@@ -18661,7 +18773,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本日試すことができるいくつかのアイデアをご提供いたします："
+            "value" : "今日のおすすめ："
           }
         }
       }
@@ -18677,7 +18789,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この料理に名前を付けてください。"
+            "value" : "料理名を入力"
           }
         }
       }
@@ -18709,7 +18821,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この食事を作り続けてください"
+            "value" : "調理を再開"
           }
         }
       }
@@ -18773,7 +18885,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "調理器具の編集"
+            "value" : "調理器具を編集"
           }
         }
       }
@@ -18815,13 +18927,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit shopping item"
+            "value" : "Edit item"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物リストの項目を編集"
+            "value" : "項目を編集"
           }
         }
       }
@@ -18837,7 +18949,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この項目を編集する"
+            "value" : "この項目を編集"
           }
         }
       }
@@ -18949,7 +19061,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "足りない食材を買い物リストに追加"
+            "value" : "不足分を追加"
           }
         }
       }
@@ -18997,7 +19109,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ネットワークが切断されたようです。 Wi‐Fiまたはセルラーデータを確認し、再試行をタップしてください。"
+            "value" : "ネットワーク接続が切れたようです。Wi-Fiまたはモバイルデータ通信を確認し、「再試行」をタップしてください。"
           }
         }
       }
@@ -19013,7 +19125,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ネットワークが切断され、認識が完了していません。"
+            "value" : "接続が切れたため読み取りを中断"
           }
         }
       }
@@ -19029,7 +19141,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ネットワークに接続できません。「%@」はまだ保存されていません。 ご入力いただいた内容はすべて残っています。ネットワークが復旧したら、再試行をタップしてください。"
+            "value" : "ネットワークに接続できず、「%@」を保存できませんでした。入力内容は残っています。接続が戻ったら「再試行」をタップしてください。"
           }
         }
       }
@@ -19045,7 +19157,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ネットワークに接続できず、ログインできません。 ネットワークを確認してから、もう一度お試しください。"
+            "value" : "ネットワークに接続できず、ログインできませんでした。接続を確認してからお試しください。"
           }
         }
       }
@@ -19061,7 +19173,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "肉卵水産"
+            "value" : "肉・卵・魚介"
           }
         }
       }
@@ -19077,7 +19189,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "それで作れる料理"
+            "value" : "これで作れる料理"
           }
         }
       }
@@ -19093,7 +19205,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "期限間近の食材を使える"
+            "value" : "期限間近を使う"
           }
         }
       }
@@ -19174,7 +19286,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "少なくとも6名"
+            "value" : "6文字以上"
           }
         }
       }
@@ -19337,7 +19449,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピ %@"
+            "value" : "レシピ：%@"
           }
         }
       }
@@ -19370,7 +19482,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピ例"
+            "value" : "レシピの入力例"
           }
         }
       }
@@ -19386,7 +19498,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピの草稿"
+            "value" : "レシピの下書き"
           }
         }
       }
@@ -19402,7 +19514,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピの草稿が完成しました。"
+            "value" : "レシピの下書きが完成"
           }
         }
       }
@@ -19450,7 +19562,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "補足文（任意）"
+            "value" : "補足（任意）"
           }
         }
       }
@@ -19467,7 +19579,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "補登"
+            "value" : "追加登録"
           }
         }
       }
@@ -19483,7 +19595,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "追加で1件登録"
+            "value" : "1件追加登録"
           }
         }
       }
@@ -19499,7 +19611,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リスト外で購入したものを補填しました %@ %@%@"
+            "value" : "買い物リストにない%@を%@%@追加登録"
           }
         }
       }
@@ -19547,7 +19659,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "補充量は0より大きい数字を入力してください。"
+            "value" : "補充量は0より大きい数値で入力してください。"
           }
         }
       }
@@ -19575,7 +19687,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "補充閾値：デフォルト %lld日"
+            "value" : "補充の目安：既定は残り%lld日分"
           }
         }
       }
@@ -19592,7 +19704,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "表明"
+            "value" : "反応"
           }
         }
       }
@@ -19625,7 +19737,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "はい、不足分を買い物リストに戻す"
+            "value" : "不足分を未購入に戻す"
           }
         }
       }
@@ -19641,7 +19753,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何を買いますか？"
+            "value" : "買うもの"
           }
         }
       }
@@ -19657,7 +19769,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "どれくらい購入しますか？"
+            "value" : "購入する数量"
           }
         }
       }
@@ -19673,7 +19785,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "特定のブランドや特定の商品を購入したい場合、文字がはっきりしないときは、代わりに購入してくれる方に見せるために撮影してください。"
+            "value" : "ブランドや商品を文字で伝えにくい場合は、買う人がわかるように写真を追加してください。"
           }
         }
       }
@@ -19689,7 +19801,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "特定のブランドや特定の商品を購入する際は、購入者に見せるために写真を撮ります。 写真はこのようなものですので、次回ご購入の際もまだあります。"
+            "value" : "ブランドや商品を指定したい場合は、買う人がわかるように写真を追加します。同じ品物を次に買うときも写真が表示されます。"
           }
         }
       }
@@ -19705,7 +19817,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先にカテゴリを選んでください"
+            "value" : "カテゴリを選択"
           }
         }
       }
@@ -19721,7 +19833,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先に購入する必要があります"
+            "value" : "買い足しが必要"
           }
         }
       }
@@ -19769,7 +19881,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIの入庫とAIの探索を使用する必要があり、まだ不足しています："
+            "value" : "AIで在庫に登録したり、料理の提案を受けたりするために必要なこと："
           }
         }
       }
@@ -19785,7 +19897,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "仕様、消費速度、補充、備考"
+            "value" : "規格、使用ペース、補充、メモ"
           }
         }
       }
@@ -19817,7 +19929,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族を解散する"
+            "value" : "家族グループを解散"
           }
         }
       }
@@ -19833,7 +19945,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族を解散しますか？"
+            "value" : "家族グループを解散？"
           }
         }
       }
@@ -19849,7 +19961,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計時"
+            "value" : "タイマー"
           }
         }
       }
@@ -19865,7 +19977,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行ったこととして記録する"
+            "value" : "調理済みとして記録"
           }
         }
       }
@@ -19881,7 +19993,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」を行ったと記録する"
+            "value" : "「%@」を調理済みとして記録"
           }
         }
       }
@@ -19897,7 +20009,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4桁のパスコードを設定"
+            "value" : "4桁の暗証番号を設定"
           }
         }
       }
@@ -19913,7 +20025,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入力パスワードを設定してください"
+            "value" : "暗証番号を設定"
           }
         }
       }
@@ -19929,7 +20041,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オプションの食材に設定"
+            "value" : "任意の食材にする"
           }
         }
       }
@@ -19945,7 +20057,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定した後、メンバー選択ページであなたをタップする際は、まずパスワードを入力する必要があります。設定していない場合は、そのまま入ってください。 このデバイス上で他の人があなたの身分を使用できるかどうかだけ気にしてください。"
+            "value" : "設定すると、メンバー選択画面で自分のプロフィールを開くときに暗証番号が必要になります。未設定ならそのまま開けます。この端末でのプロフィール切替にだけ適用します。"
           }
         }
       }
@@ -19961,7 +20073,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログイン用パスコードを設定しました"
+            "value" : "暗証番号設定済み"
           }
         }
       }
@@ -19993,7 +20105,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定後、レコメンデーションに調理器具で作れない料理がない場合、最後に並べます。"
+            "value" : "設定すると、手持ちの調理器具では作れない料理はおすすめの最後に表示されます。"
           }
         }
       }
@@ -20009,7 +20121,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入力パスワードを設定"
+            "value" : "暗証番号を設定"
           }
         }
       }
@@ -20025,7 +20137,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "認識された場合"
+            "value" : "読み取った内容"
           }
         }
       }
@@ -20057,7 +20169,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真内の商品を識別する"
+            "value" : "写真の商品を読み取る"
           }
         }
       }
@@ -20073,7 +20185,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第%lld/%lldバッチの写真を識別"
+            "value" : "写真を読み取り中（%lld/%lld組）"
           }
         }
       }
@@ -20137,7 +20249,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音声から文字への変換が一時的にエラーです。後ほど再度お試しください。"
+            "value" : "文字起こしに失敗しました。しばらくしてからお試しください。"
           }
         }
       }
@@ -20153,7 +20265,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ご家族のアカウント（メールアドレスまたは電話番号）をご記入ください。"
+            "value" : "家族グループのアカウントを入力（メールアドレスまたは電話番号）"
           }
         }
       }
@@ -20169,7 +20281,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族トークン（バックエンド .env の API_TOKEN）をご入力ください。"
+            "value" : "家族トークンを入力（サーバーの.envにあるAPI_TOKEN）"
           }
         }
       }
@@ -20217,7 +20329,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「削除」という二文字を入力してください。"
+            "value" : "確認のため「削除」と入力"
           }
         }
       }
@@ -20233,7 +20345,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなたが書いた内容を読み解く"
+            "value" : "入力内容を読み取る"
           }
         }
       }
@@ -20249,7 +20361,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "誰が%@を使っていますか？"
+            "value" : "%@を使うメンバーは？"
           }
         }
       }
@@ -20266,7 +20378,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量を調整する"
+            "value" : "数量を調整"
           }
         }
       }
@@ -20282,7 +20394,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量を調整し、現在は%@%@です。"
+            "value" : "数量を%@%@に調整"
           }
         }
       }
@@ -20378,7 +20490,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入備考の写真"
+            "value" : "買い物のメモ写真"
           }
         }
       }
@@ -20455,7 +20567,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "買い物項目"
+            "value" : "買い物リストの項目"
           }
         }
       }
@@ -20472,7 +20584,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "資料"
+            "value" : "プロフィール"
           }
         }
       }
@@ -20488,7 +20600,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族が見てわかる名前を付けてください"
+            "value" : "メンバーにわかる名前を入力"
           }
         }
       }
@@ -20520,7 +20632,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "身分"
+            "value" : "役割"
           }
         }
       }
@@ -20536,7 +20648,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "管理権の譲渡"
+            "value" : "管理を引き継ぐ"
           }
         }
       }
@@ -20585,7 +20697,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4桁の数字を入力してください"
+            "value" : "4桁の数字を入力"
           }
         }
       }
@@ -20601,7 +20713,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「削除」と入力して確認してください"
+            "value" : "「削除」と入力"
           }
         }
       }
@@ -20661,7 +20773,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有効期限"
+            "value" : "期限"
           }
         }
       }
@@ -20677,7 +20789,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有効期限は購入日より早くなることはできません。"
+            "value" : "期限は購入日以降の日付を選択"
           }
         }
       }
@@ -20693,7 +20805,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "戻る 修正"
+            "value" : "編集に戻る"
           }
         }
       }
@@ -20709,7 +20821,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ%@%@がリストに残っています。"
+            "value" : "%@%@は買い物リストに残ります。"
           }
         }
       }
@@ -20737,7 +20849,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ実行中の%lldの計時は一緒にキャンセルされます。"
+            "value" : "実行中のタイマー%lld個もキャンセルされます。"
           }
         }
       }
@@ -20753,7 +20865,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ%@は足り、%@で買い物に行きます；今回を逃すと%@まで待たなければならず、その時点ですでに使い切られていました。"
+            "value" : "残り%@。買い物は%@です。逃すと次は%@で、その頃には使い切っている見込みです。"
           }
         }
       }
@@ -20769,7 +20881,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "やはり新たに1つ追加いたします"
+            "value" : "別の項目として追加"
           }
         }
       }
@@ -20841,7 +20953,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ計時が走っています"
+            "value" : "実行中のタイマーあり"
           }
         }
       }
@@ -20857,7 +20969,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだです、続けてください。"
+            "value" : "調理を続ける"
           }
         }
       }
@@ -20873,7 +20985,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ保存されていません"
+            "value" : "未保存"
           }
         }
       }
@@ -20889,7 +21001,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ名前を書いていません"
+            "value" : "名前が未入力"
           }
         }
       }
@@ -20921,7 +21033,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ、メモ写真があるものはありません。 買い物リストで1点を開くと、画像を添付できます。"
+            "value" : "メモ写真はありません。買い物リストの品物を開いて、写真を追加できます。"
           }
         }
       }
@@ -20937,7 +21049,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ写真がありません"
+            "value" : "写真はありません"
           }
         }
       }
@@ -20969,7 +21081,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ調理器具を追加していません。"
+            "value" : "調理器具は未登録"
           }
         }
       }
@@ -20985,7 +21097,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ表明していません"
+            "value" : "反応なし"
           }
         }
       }
@@ -21001,7 +21113,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ調理器具は設定しておらず、現在は制限しておりません。"
+            "value" : "調理器具が未設定のため絞り込んでいません。"
           }
         }
       }
@@ -21017,7 +21129,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだ接続されていません"
+            "value" : "未接続"
           }
         }
       }
@@ -21033,7 +21145,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このロットは多すぎます。一度に最大100項目です。"
+            "value" : "一度に登録できるのは100件までです。"
           }
         }
       }
@@ -21049,7 +21161,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この手順は取り消すことができません。"
+            "value" : "この操作は取り消せません"
           }
         }
       }
@@ -21065,7 +21177,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このステップで何をしますか？"
+            "value" : "手順の内容を入力"
           }
         }
       }
@@ -21081,7 +21193,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このカテゴリにはまだレシピがありません。"
+            "value" : "このカテゴリにレシピはありません"
           }
         }
       }
@@ -21097,7 +21209,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この項目はすでに在庫に登録されています"
+            "value" : "在庫に登録済み"
           }
         }
       }
@@ -21145,7 +21257,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この家族アカウントはすでに登録されていますので、直接ログインしてください。"
+            "value" : "この家族グループのアカウントは登録済みです。ログインしてください。"
           }
         }
       }
@@ -21161,7 +21273,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このメンバーはすでにいませんので、もう一度選択してください。"
+            "value" : "このメンバーは見つかりません。選び直してください。"
           }
         }
       }
@@ -21177,7 +21289,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この日付はまだ期限切れですので、「処理が必要」に残ります。"
+            "value" : "変更後も期限切れのため、「要対応」に残ります。"
           }
         }
       }
@@ -21193,7 +21305,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "こちらはすでに使い切ってしまいました。"
+            "value" : "この品物は使い切り"
           }
         }
       }
@@ -21209,7 +21321,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この在庫はもうありません。"
+            "value" : "この在庫はありません"
           }
         }
       }
@@ -21225,7 +21337,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この品物はもうありません。"
+            "value" : "この品物はありません"
           }
         }
       }
@@ -21241,7 +21353,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このデバイスはログインページに戻ります。 家族データは保持され、再度ログインした後も残ります。 別の人用に変更したい場合は、「メンバー切替」をタップすれば完了です。"
+            "value" : "この端末はログイン画面に戻ります。家族グループのデータは再ログイン後も残ります。別のメンバーに切り替えるだけなら、「メンバー切替」を選んでください。"
           }
         }
       }
@@ -21257,7 +21369,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この写真はもうありません。"
+            "value" : "この写真はありません"
           }
         }
       }
@@ -21273,7 +21385,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このバッチはすべて不要です"
+            "value" : "すべて破棄"
           }
         }
       }
@@ -21289,7 +21401,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この件はすでに他の方に処理されています。"
+            "value" : "別のメンバーがすでに処理済みです。"
           }
         }
       }
@@ -21305,7 +21417,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この記録はもうありません。"
+            "value" : "この記録はありません"
           }
         }
       }
@@ -21337,7 +21449,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このようなものは最大で3枚のメモ写真です。まず1枚削除してから追加してください。"
+            "value" : "メモ写真は品物ごとに3枚までです。追加するには先に1枚削除してください。"
           }
         }
       }
@@ -21353,7 +21465,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今回購入しました"
+            "value" : "今回の購入分"
           }
         }
       }
@@ -21369,7 +21481,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今回の料理の料理が見つかりません。"
+            "value" : "調理中のレシピが見つかりません"
           }
         }
       }
@@ -21385,7 +21497,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今回はまず注意喚起しません %@"
+            "value" : "今回は%@の通知を表示しない"
           }
         }
       }
@@ -21417,7 +21529,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この品はできました"
+            "value" : "この料理が完成"
           }
         }
       }
@@ -21433,7 +21545,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このレシピは削除できません（インポートしたレシピは非表示にするしかなく、削除できません）"
+            "value" : "取り込んだレシピは削除できません。非表示にはできます。"
           }
         }
       }
@@ -21449,7 +21561,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このレシピは削除されました。"
+            "value" : "このレシピは削除済み"
           }
         }
       }
@@ -21465,7 +21577,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードを入力してください"
+            "value" : "暗証番号"
           }
         }
       }
@@ -21481,7 +21593,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログインパスワードは設定済みです"
+            "value" : "暗証番号設定済み"
           }
         }
       }
@@ -21497,7 +21609,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシピに表示"
+            "value" : "レシピの照合に使う"
           }
         }
       }
@@ -21513,7 +21625,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接続はできましたが、データの読み取りに失敗しました：%@"
+            "value" : "サーバーに接続しましたが、データを読み込めませんでした：%@"
           }
         }
       }
@@ -21659,7 +21771,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」から退出しますか？"
+            "value" : "「%@」から退出？"
           }
         }
       }
@@ -21675,7 +21787,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出すると、この家族のデータは表示されませんので、招待コードを使用して再度参加できます。"
+            "value" : "退出するとこの家族グループのデータを閲覧できなくなります。招待コードがあれば再参加できます。"
           }
         }
       }
@@ -21708,7 +21820,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族アカウントからログアウト"
+            "value" : "ログアウト"
           }
         }
       }
@@ -21724,7 +21836,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "家族アカウントからログアウトしますか？"
+            "value" : "家族グループのアカウントからログアウト？"
           }
         }
       }
@@ -21772,7 +21884,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不足分を買い物リストに戻しますか？"
+            "value" : "不足分を未購入に戻す？"
           }
         }
       }
@@ -21788,7 +21900,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "カテゴリを選択してください"
+            "value" : "カテゴリを選択"
           }
         }
       }
@@ -21804,7 +21916,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "理由を一つ選んでください、あるいは一文を書いてください。"
+            "value" : "理由を選ぶか、ひと言入力"
           }
         }
       }
@@ -21821,22 +21933,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選択"
-          }
-        }
-      }
-    },
-    "选择食材（%lld）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose ingredients (%lld)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "食材を選ぶ（%lld）"
           }
         }
       }
@@ -21868,7 +21964,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選んだ食材のうち、すでに使い切っているものや料理ができなくなっているものもありますので、再度選んでください。"
+            "value" : "使い切りなどで調理に使えない食材があります。選び直してください。"
           }
         }
       }
@@ -21884,7 +21980,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "量を選択"
+            "value" : "使用量を選択"
           }
         }
       }
@@ -21934,22 +22030,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一部だけ購入"
-          }
-        }
-      }
-    },
-    "部分买到：%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partly bought: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一部だけ購入：%@"
           }
         }
       }
@@ -22047,7 +22127,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "内部の内容は削除されず、「未分類」に分類されます。"
+            "value" : "品物は削除せず、「カテゴリ未設定」に移動します。"
           }
         }
       }
@@ -22128,7 +22208,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "しきい値は整数日数で入力してください"
+            "value" : "補充の目安を整数の日数で入力"
           }
         }
       }
@@ -22192,7 +22272,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プライバシーに関する説明"
+            "value" : "プライバシーについて"
           }
         }
       }
@@ -22208,7 +22288,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "随時削除"
+            "value" : "いつでも削除"
           }
         }
       }
@@ -22224,7 +22304,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "いつでも持ち帰ってください"
+            "value" : "いつでもエクスポート"
           }
         }
       }
@@ -22256,7 +22336,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "処理が必要です"
+            "value" : "要対応"
           }
         }
       }
@@ -22289,7 +22369,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバー上のデータをプレビュー"
+            "value" : "サーバーのデータをプレビュー"
           }
         }
       }
@@ -22337,7 +22417,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "食材があまり新鮮ではありません。"
+            "value" : "食材の鮮度が気になる"
           }
         }
       }
@@ -22370,7 +22450,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "食事区分"
+            "value" : "食事"
           }
         }
       }
@@ -22430,13 +22510,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reject"
+            "value" : "Decline"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "却下"
+            "value" : "見送る"
           }
         }
       }
@@ -22446,13 +22526,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejected “%1$@”: %2$@"
+            "value" : "Declined “%1$@”: %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」を却下しました：%@"
+            "value" : "「%@」を見送り：%@"
           }
         }
       }
@@ -22463,13 +22543,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reject menu"
+            "value" : "Declined dishes"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "却下した献立"
+            "value" : "見送った料理"
           }
         }
       }
@@ -22485,7 +22565,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "確認してパスコードを解除"
+            "value" : "確認して暗証番号を解除"
           }
         }
       }
@@ -22501,7 +22581,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "確認して新しいパスコードを設定"
+            "value" : "確認して新しい暗証番号を設定"
           }
         }
       }
