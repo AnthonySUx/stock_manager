@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "レシートや商品を撮影し、AIで読み取って在庫に登録するために使います。";
+"NSLocalNetworkUsageDescription" = "ご家庭のStock Managerサーバーに接続するために使います。";
+"NSMicrophoneUsageDescription" = "購入したものを音声で入力し、AIで読み取って在庫に登録するために使います。";
+"NSPhotoLibraryUsageDescription" = "写真ライブラリからレシートや商品の写真を選び、AIで読み取って在庫に登録するために使います。";

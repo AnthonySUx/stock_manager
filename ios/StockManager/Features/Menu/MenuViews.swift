@@ -55,9 +55,8 @@ struct TodayMenuSection: View {
                     NavigationLink(value: Route.rejectedMenu) {
                         HStack(spacing: 4) {
                             Text("已驳回").foregroundStyle(Tone.inkSoft)
-                            Text("\(store.rejectedMenu.count)").font(.data(.subheadline)).foregroundStyle(Tone.expired)
+                            Text("\(store.rejectedMenu.count) 道").font(.data(.subheadline)).foregroundStyle(Tone.expired)
                                 .contentTransition(.numericText(value: Double(store.rejectedMenu.count)))
-                            Text(verbatim: AppLanguage.current.isEnglish ? (store.rejectedMenu.count == 1 ? "dish" : "dishes") : "道").foregroundStyle(Tone.inkSoft)
                             Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Tone.inkFaint)
                         }
                         .font(.subheadline.weight(.medium))

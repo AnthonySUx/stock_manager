@@ -2,11 +2,12 @@ import Foundation
 import ObjectiveC
 
 /// App 的显示语言（#74）。选一次，界面文字、后端编码的说法、错误提示和 AI 输出都跟着它。
-/// 选择只存在这台设备上；「跟随系统」时系统是中文就用中文，否则用英文。
+/// 选择只存在这台设备上；「跟随系统」时识别中文和日语，其他语言回退到英文。
 enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
     case system
     case chinese = "zh-Hans"
     case english = "en"
+    case japanese = "ja"
 
     var id: String { rawValue }
 
@@ -16,22 +17,37 @@ enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
         case .system: return L("跟随系统")
         case .chinese: return "简体中文"
         case .english: return "English"
+        case .japanese: return "日本語"
         }
     }
 
-    /// 实际用的语言：zh-Hans 或 en
-    var resolved: AppLanguage {
+    /// 实际显示的语言。手动设置优先于系统语言。
+    func resolved(preferredLanguage: String?) -> AppLanguage {
         guard self == .system else { return self }
-        return Locale.preferredLanguages.first?.hasPrefix("zh") == true ? .chinese : .english
+        let code = preferredLanguage?.split(separator: "-").first?.lowercased()
+        switch code {
+        case "zh": return .chinese
+        case "ja": return .japanese
+        default: return .english
+        }
     }
 
-    var isEnglish: Bool { resolved == .english }
+    var resolved: AppLanguage { resolved(preferredLanguage: Locale.preferredLanguages.first) }
 
     /// 日期、数字的格式
-    var locale: Locale { Locale(identifier: isEnglish ? "en_US" : "zh_Hans_CN") }
+    var locale: Locale {
+        switch resolved {
+        case .chinese: return Locale(identifier: "zh_Hans_CN")
+        case .japanese: return Locale(identifier: "ja_JP")
+        case .system, .english: return Locale(identifier: "en_US")
+        }
+    }
 
     /// 发给服务器的语言（Accept-Language、AI 请求里的 locale）
-    var serverLocale: String { isEnglish ? "en" : "zh-CN" }
+    var serverLocale: String {
+        let language = resolved
+        return language == .chinese ? "zh-CN" : language.rawValue
+    }
 
     // MARK: 存储与生效
 
@@ -41,10 +57,13 @@ enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
     // for each localized string rebuilds the entire environment dictionary.
     private static let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
 
+    /// 测试里临时换语言用（比如检查日语请求头）。只在单元测试里生效，App 运行时不读
+    nonisolated(unsafe) static var testOverride: AppLanguage?
+
     /// 当前选择（各处都可以读，包括网络层）
     static var current: AppLanguage {
         // 单元测试断言的是中文文案：测试里固定用中文，不跟模拟器的系统语言走
-        if isRunningTests { return .chinese }
+        if isRunningTests { return testOverride ?? .chinese }
         return UserDefaults.standard.string(forKey: storageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
     }
 
