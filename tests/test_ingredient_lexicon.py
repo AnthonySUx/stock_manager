@@ -141,14 +141,14 @@ def test_backfill_dry_run_and_version_refresh(tmp_path, capsys):
         assert capsys.readouterr().out.splitlines() == [
             "Rows: 3; matched: 2; unmatched: 1", "1\tunknown fixture",
         ]
-        rows = lambda: db.scalars(select(RecipeIngredient).order_by(RecipeIngredient.id)).all()
-        assert [row.concept_id for row in rows()] == [None, "old", None]
+        query = select(RecipeIngredient).order_by(RecipeIngredient.id)
+        assert [row.concept_id for row in db.scalars(query)] == [None, "old", None]
         backfill_main(["--db-url", url])
         db.expire_all()
-        assert [(row.concept_id, row.form_id) for row in rows()] == [
+        assert [(row.concept_id, row.form_id) for row in db.scalars(query)] == [
             ("egg", None), ("pork", "belly"), (None, None),
         ]
-        assert {row.lexicon_version for row in rows()} == {get_lexicon().version}
+        assert {row.lexicon_version for row in db.scalars(query)} == {get_lexicon().version}
         capsys.readouterr()
         backfill_main(["--db-url", url, "--dry-run"])
         assert "Rows: 1; matched: 0; unmatched: 1" in capsys.readouterr().out
