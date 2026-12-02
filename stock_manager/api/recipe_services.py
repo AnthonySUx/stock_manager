@@ -285,13 +285,14 @@ def add_recipe(db: Session, data: RecipeCreate, source_type: str = "user") -> Re
     db.add(recipe)
     db.flush()
 
+    locale = household_locale(db)
     for ing in data.ingredients:
         normalized = _normalize_name(ing.ingredient_name)
         db.add(RecipeIngredient(
             recipe_id=recipe.id,
             ingredient_name=ing.ingredient_name,
             normalized_name=normalized or ing.ingredient_name,
-            **ingredient_fields(ing.ingredient_name),
+            **ingredient_fields(ing.ingredient_name, locale=locale),
             quantity=ing.quantity,
             unit=ing.unit,
             is_optional=ing.is_optional,
@@ -334,13 +335,14 @@ def update_recipe(db: Session, recipe_id: int, data: RecipeUpdate, *, member=Non
         )
         activity.note_deleted(db, previous.with_for_update().all())
         previous.delete()
+        locale = household_locale(db)
         for ing in data.ingredients:
             normalized = _normalize_name(ing.ingredient_name)
             db.add(RecipeIngredient(
                 recipe_id=recipe.id,
                 ingredient_name=ing.ingredient_name,
                 normalized_name=normalized or ing.ingredient_name,
-                **ingredient_fields(ing.ingredient_name),
+                **ingredient_fields(ing.ingredient_name, locale=locale),
                 quantity=ing.quantity,
                 unit=ing.unit,
                 is_optional=ing.is_optional,
@@ -707,8 +709,9 @@ def recipe_matches_scene(recipe: Recipe, scene: str) -> bool:
 _IngredientKey = tuple[str, str]
 
 
-def _stock_key(name: str) -> _IngredientKey:
-    match = resolve(name)
+def _stock_key(name: str, locale: str | None = None) -> _IngredientKey:
+    """`locale` is the household language; it only matters for kanji-only names (人参)."""
+    match = resolve(name, locale=locale)
     return ("concept", match.concept_id) if match else ("name", _normalize_name(name).lower())
 
 
@@ -734,7 +737,7 @@ def _match_recipe_ingredients(
     return matched, missing
 
 
-def _recommendation_candidates(db: Session, stock: set[_IngredientKey]):
+def _recommendation_candidates(db: Session, stock: set[_IngredientKey], locale: str | None = None):
     ingredient_name = RecipeIngredient.ingredient_name
     sqlite = db.get_bind().dialect.name == "sqlite"
     if sqlite:
@@ -775,7 +778,7 @@ def _recommendation_candidates(db: Session, stock: set[_IngredientKey]):
             .distinct()
         )
         spellings = [name if isinstance(name, str) else name.decode("utf-8") for name in legacy_names]
-        matching_names = {name for name in spellings if _stock_key(name) in stock}
+        matching_names = {name for name in spellings if _stock_key(name, locale) in stock}
         contextual_keys = {
             normalize(alias)
             for path, aliases in lexicon.document.recipe_aliases.items()
@@ -826,18 +829,19 @@ def get_recommendations(
     from stock_manager.api.category_services import RECIPE_USAGE_ALWAYS, query_recipe_candidate_items
     items = query_recipe_candidate_items(db).all()
 
+    locale = household_locale(db)
     stock: set[_IngredientKey] = set()
     expiring: set[_IngredientKey] = set()
     always: set[_IngredientKey] = set()
     for item in items:
-        key = _stock_key(item.name)
+        key = _stock_key(item.name, locale)
         stock.add(key)
         if item.status == "expiring soon":
             expiring.add(key)
         if item.category.recipe_usage == RECIPE_USAGE_ALWAYS:
             always.add(key)
 
-    candidates = _recommendation_candidates(db, stock)
+    candidates = _recommendation_candidates(db, stock, locale)
     recipes = [
         recipe for recipe in db.query(Recipe)
         .join(candidates, candidates.c.id == Recipe.id)
@@ -956,7 +960,8 @@ def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool 
 
     # This query may commit a status refresh. Finish it before staging any restock rows.
     inventory = query_recipe_candidate_items(db).all()
-    stock = {_stock_key(item.name) for item in inventory}
+    locale = household_locale(db)
+    stock = {_stock_key(item.name, locale) for item in inventory}
     _, missing = _match_recipe_ingredients(recipe.ingredients, stock, recipe_path=recipe.source_path)
 
     created, skipped = [], []
@@ -967,7 +972,7 @@ def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool 
         pending = db.query(RestockItem).filter(RestockItem.status == "pending").with_for_update()
         pending_by_name = defaultdict(list)
         for row in pending:
-            pending_by_name[_stock_key(row.name)].append(row)
+            pending_by_name[_stock_key(row.name, locale)].append(row)
         marked_at = utcnow() if needed_now else None
         for ingredient in missing:
             name = _recipe_ingredient_key(ingredient, recipe.source_path)
@@ -1020,7 +1025,7 @@ def get_consume_preview(db: Session, recipe_id: int) -> Optional[dict]:
 
     batches = _load_preview_batches(db)
     remaining = {item.id: item.quantity_value for item in batches}
-    preview, _ = _preview_recipe(recipe, ingredients, batches, remaining)
+    preview, _ = _preview_recipe(recipe, ingredients, batches, remaining, household_locale(db))
     return preview
 
 
@@ -1047,8 +1052,9 @@ def _preview_recipe(
     ingredients: list[RecipeIngredient],
     batches: list[Item],
     remaining: dict[int, Decimal],
+    locale: str | None = None,
 ) -> tuple[dict, list[_PreviewNeed]]:
-    names_by_item = {item.id: _stock_key(item.name) for item in batches}
+    names_by_item = {item.id: _stock_key(item.name, locale) for item in batches}
     used_in_recipe: set[int] = set()
     suggestions, unmatched = [], []
     needs: list[_PreviewNeed] = []
@@ -1143,24 +1149,26 @@ def get_cook_preview(db: Session, recipe_ids: list[int]) -> dict:
 
     batches = _load_preview_batches(db)
     remaining = {item.id: item.quantity_value for item in batches}
+    locale = household_locale(db)
     previews = []
     needs_by_key: dict[tuple[_IngredientKey, str], list[_PreviewNeed]] = defaultdict(list)
     for recipe_id in recipe_ids:
         preview, needs = _preview_recipe(
-            recipes[recipe_id], ingredients_by_recipe[recipe_id], batches, remaining,
+            recipes[recipe_id], ingredients_by_recipe[recipe_id], batches, remaining, locale,
         )
         previews.append(preview)
         for need in needs:
             needs_by_key[need.key].append(need)
 
-    return {"recipes": previews, "shortages": _cook_shortages(needs_by_key, batches)}
+    return {"recipes": previews, "shortages": _cook_shortages(needs_by_key, batches, locale)}
 
 
 def _cook_shortages(
     needs_by_key: dict[tuple[_IngredientKey, str], list[_PreviewNeed]],
     batches: list[Item],
+    locale: str | None = None,
 ) -> list[dict]:
-    names_by_item = {item.id: _stock_key(item.name) for item in batches}
+    names_by_item = {item.id: _stock_key(item.name, locale) for item in batches}
     shortages = []
     for (key, unit), needs in needs_by_key.items():
         matching = [item for item in batches if key == names_by_item[item.id]]

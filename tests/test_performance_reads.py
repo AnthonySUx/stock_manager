@@ -437,7 +437,8 @@ def test_recommendations_query_budget_and_result_parity_for_1000_recipes(client,
     ]
     assert [recipe["recipe_id"] for recipe in expected] == candidate_ids
     assert loaded_ids == candidate_ids
-    assert len(statements) <= 11
+    # One extra settings read picks the household language for name matching.
+    assert len(statements) <= 12
 
 
 @pytest.mark.parametrize("field", ["ingredients", "steps"])

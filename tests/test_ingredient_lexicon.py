@@ -153,3 +153,114 @@ def test_backfill_dry_run_and_version_refresh(tmp_path, capsys):
         backfill_main(["--db-url", url, "--dry-run"])
         assert "Rows: 1; matched: 0; unmatched: 1" in capsys.readouterr().out
     engine.dispose()
+
+
+# English and Japanese never use substring matching: each of these used to
+# resolve to the ingredient hidden inside the name (juice -> ice, crumbs -> rum).
+@pytest.mark.parametrize(("name", "expected"), [
+    ("juice", "juice"), ("lemon juice", "lemon_juice"), ("apple juice", "apple_juice"),
+    ("crumbs", None), ("rump steak", None), ("sweet potato", "sweet_potato"),
+    ("watermelon", "watermelon"), ("licorice", None), ("salted egg", None), ("saltines", None),
+    ("ice cream", "ice_cream"), ("sugar snap peas", "sugar_snap_peas"), ("corn syrup", "corn_syrup"),
+    ("popcorn", None), ("almond milk", "almond_milk"), ("ginger ale", None), ("allspice", None),
+    ("graham crackers", None), ("shampoo", None), ("meatballs", None), ("chicken nuggets", None),
+    ("beef jerky", None), ("potato chips", None), ("rice paper", None), ("fish balls", None),
+    ("cottage cheese", None), ("half and half", None), ("eggplant", "eggplant"),
+    ("egg noodles", "egg_noodles"), ("pineapple", "pineapple"), ("grapefruit", "grapefruit"),
+    ("teabag", None),
+    ("green tea", "green_tea"), ("coconut oil", "coconut_oil"), ("red wine", "red_wine"),
+    ("steak", "beef_steak"), ("peppercorns", "pepper"),
+    # Listed modifiers are dropped only before a second exact lookup.
+    ("hard boiled eggs", "egg"), ("boiled egg", "egg"), ("large eggs", "egg"),
+    ("unsalted butter", "butter"), ("chopped onion", "onion"),
+    ("boneless skinless chicken breast", "chicken_breast"), ("canned corn", "corn"),
+    # Japanese
+    ("アイスクリーム", "ice_cream"), ("トマトソース", None), ("スイートポテト", None),
+    ("玉子焼き", None), ("卵焼き", None), ("ゆで卵", "egg"), ("おろし生姜", "ginger"),
+    ("チューブにんにく", "garlic"), ("減塩醤油", "soy_sauce"), ("無塩バター", "butter"),
+    ("たけのこ水煮", "bamboo_shoot"), ("さば缶", "mackerel"), ("りんごジュース", "apple_juice"),
+    ("豚バラスライス", "pork"), ("豚肉切り落とし", "pork"), ("冷凍うどん", "udon"),
+])
+def test_english_and_japanese_do_not_match_substrings(name, expected):
+    match = resolve(name, locale="ja" if not name.isascii() else "en")
+    assert (match.concept_id if match else None) == expected
+
+
+@pytest.mark.parametrize(("name", "expected"), [
+    # Chinese keeps substring matching, but not when a product suffix follows.
+    ("苹果汁", "apple_juice"), ("杏仁奶", "almond_milk"), ("玉米糖浆", "corn_syrup"),
+    ("葡萄酒", "wine"), ("柚子醋", "ponzu"), ("海带芽", "wakame"), ("牛肉高汤", "beef_stock"),
+    ("鸡胸肉丁", "chicken_breast"), ("土鸡蛋", "egg"), ("嫩豆腐", "tofu"),
+    ("牛肉丸", None), ("豆腐干", None), ("饺子皮", None), ("橙皮", None),
+])
+def test_chinese_substrings_skip_derived_products(name, expected):
+    match = resolve(name)
+    assert (match.concept_id if match else None) == expected
+
+
+@pytest.mark.parametrize(("name", "chinese", "japanese"), [
+    ("人参", "ginseng", "carrot"),
+    ("酒", "liquor", "sake"),
+    ("米粉", "rice_noodle", "rice_flour"),
+    ("柚子", "pomelo", "yuzu"),
+])
+def test_kanji_meaning_depends_on_language(name, chinese, japanese):
+    assert resolve(name).concept_id == chinese
+    assert resolve(name, locale="zh-CN").concept_id == chinese
+    assert resolve(name, locale="ja").concept_id == japanese
+    assert get_lexicon().ambiguous[name] == {"zh-CN": chinese, "ja": japanese}
+
+
+@pytest.mark.parametrize(("name", "concept", "form"), [
+    ("豚こま", "pork", "slice"), ("牛こま", "beef", "slice"), ("合いびき肉", "mixed_ground_meat", None),
+    ("牛すじ", "beef_tendon", None), ("さば", "mackerel", None), ("しらす", "whitebait", None),
+    ("えのき", "enoki", None), ("まいたけ", "maitake", None), ("エリンギ", "king_oyster_mushroom", None),
+    ("ウインナー", "sausage", None), ("白飯", "rice", "cooked"), ("甜面醤", "sweet_bean_sauce", None),
+    ("鶏ガラスープの素", "chicken_powder", None), ("天ぷら粉", "tempura_flour", None),
+    ("明太子", "mentaiko", None), ("たらこ", "cod_roe", None), ("ぶり", "yellowtail", None),
+    ("あじ", "horse_mackerel", None), ("いわし", "sardine", None), ("ささみ", "chicken_tender", None),
+    ("大葉", "shiso", None), ("みょうが", "myoga", None), ("はんぺん", "hanpen", None),
+    ("めんつゆ", "mentsuyu", None), ("中濃ソース", "tonkatsu_sauce", None), ("中華麺", "noodle", None),
+    ("コンソメ", "stock_cube", None), ("カレールー", "curry_roux", None), ("菜の花", "nanohana", None),
+])
+def test_japanese_household_staples(name, concept, form):
+    assert resolve(name, locale="ja") == (concept, form)
+
+
+def test_lexicon_rejects_conflicts_within_one_language_only():
+    def concept(id_, zh, ja):
+        return {"id": id_, "kind": "ingredient", "names": {
+            "zh-CN": {"name": zh, "aliases": []}, "ja": {"name": ja, "aliases": []},
+            "en": {"name": id_, "aliases": []},
+        }}
+
+    document = {"version": 1, "substitutes": [], "form_fit": []}
+    lexicon = load(json.dumps({**document, "concepts": [concept("ginseng", "人参", "高麗人参"), concept("carrot", "胡萝卜", "人参")]}))
+    assert lexicon.resolve("人参").concept_id == "ginseng"
+    assert lexicon.resolve("人参", locale="ja").concept_id == "carrot"
+    with pytest.raises(ValueError, match="alias conflict"):
+        load(json.dumps({**document, "concepts": [concept("one", "同", "a"), concept("two", "同", "b")]}))
+
+
+def test_japanese_household_matches_carrot_recipe(client, db_session):
+    recipe = _create_recipe(client, "Carrot dish", ["胡萝卜", "牛肉", "西红柿"])
+    _create_item(client, db_session, "人参", "vegetables")
+    url = "/api/recipes/recommendations"
+
+    def matched():
+        rows = [row for row in client.get(url).json()["recommendations"] if row["recipe_id"] == recipe["id"]]
+        return rows[0]["matched_inventory_items"] if rows else []
+
+    # Without a household language, 人参 is read as Chinese (ginseng).
+    assert "胡萝卜" not in matched()
+    assert client.patch("/api/settings", json={"default_locale": "ja"}).status_code == 200
+    assert matched() == ["胡萝卜"]
+
+
+def test_latin_spellings_live_under_english():
+    # Latin-script names only reach the English index, so they must be filed there.
+    for concept in get_lexicon().document.concepts:
+        for locale in ("zh-CN", "ja"):
+            names = concept.names[locale]
+            assert not [name for name in [names.name, *names.aliases] if name.isascii()], concept.id
+    assert resolve("paprika").concept_id == "paprika_powder"

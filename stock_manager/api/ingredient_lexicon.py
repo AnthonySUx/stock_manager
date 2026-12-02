@@ -54,6 +54,26 @@ def normalize(name: str) -> str:
     return "".join(re.sub(r"[a-z]+$", singular, text.rstrip()).split())
 
 
+_KANA = re.compile(r"[぀-ゟ゠-ヿㇰ-ㇿ]")
+_WORD_SPLIT = re.compile(r"[\s\-_,/&+]+")
+
+
+def _strip_brackets(text: str) -> str:
+    while (clean := _BRACKETS.sub("", text)) != text:
+        text = clean
+    return text
+
+
+def script_of(name: str) -> Literal["ja", "en", "han"]:
+    """Which spelling rules apply: kana means Japanese, plain ASCII means English."""
+    text = _strip_brackets(unicodedata.normalize("NFKC", name))
+    if _KANA.search(text):
+        return "ja"
+    if text.isascii() and any(char.isalpha() for char in text):
+        return "en"
+    return "han"
+
+
 class _Schema(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -94,6 +114,19 @@ class LegacyAlias(_Schema):
     form: Id | None = None
 
 
+class Affixes(_Schema):
+    """Spelling rules applied only after an exact lookup fails."""
+
+    # Japanese: stripped from either end, then the remainder is looked up exactly.
+    ja_prefixes: list[Word] = Field(default_factory=list)
+    ja_suffixes: list[Word] = Field(default_factory=list)
+    # English: whole words dropped before a second exact lookup ("hard boiled eggs" -> "eggs").
+    en_modifiers: list[Word] = Field(default_factory=list)
+    # Chinese: a substring match is rejected when one of these follows it,
+    # because the name is then a product made from the ingredient (苹果汁, 杏仁奶).
+    zh_derived_suffixes: list[Word] = Field(default_factory=list)
+
+
 class Document(_Schema):
     version: Annotated[int, Field(gt=0)]
     concepts: Annotated[list[Concept], Field(min_length=1)]
@@ -104,6 +137,7 @@ class Document(_Schema):
     recipe_aliases: dict[str, dict[str, Word]] = Field(default_factory=dict)
     unresolved: list[Word] = Field(default_factory=list)
     alias_priority: dict[str, Id] = Field(default_factory=dict)
+    affixes: Affixes = Field(default_factory=Affixes)
 
 
 class Match(NamedTuple):
@@ -116,7 +150,9 @@ class Lexicon:
         self.document = document
         self.version = document.version
         self.concepts: dict[str, Concept] = {}
-        candidates: dict[str, set[Match]] = {}
+        # Each language has its own exact index: the same spelling may mean
+        # different things (人参 is ginseng in Chinese and carrot in Japanese).
+        candidates: dict[str, dict[str, set[Match]]] = {locale: {} for locale in _LOCALES}
         excluded: set[str] = set()
         forms: dict[str, set[str]] = {}
         priorities = {normalize(alias): concept for alias, concept in document.alias_priority.items()}
@@ -129,43 +165,65 @@ class Lexicon:
             if len(forms[concept.id]) != len(concept.forms):
                 raise ValueError(f"duplicate form id in {concept.id!r}")
             labels = set()
-            for names in concept.names.values():
+            for locale, names in concept.names.items():
                 for label in (names.name, *names.aliases):
-                    self._add_alias(candidates, labels, label, Match(concept.id))
+                    self._add_alias(candidates[locale], labels, label, Match(concept.id))
             for form in concept.forms:
                 self._check_languages(form.names, f"{concept.id}/{form.id}")
-                for names in form.names.values():
+                for locale, names in form.names.items():
                     for label in names:
-                        self._add_alias(candidates, labels, label, Match(concept.id, form.id))
+                        self._add_alias(candidates[locale], labels, label, Match(concept.id, form.id))
             for label in concept.no_substring:
                 key = normalize(label)
                 if key not in labels:
                     raise ValueError(f"no_substring {label!r} is not an alias of {concept.id!r}")
                 excluded.add(key)
-        self._exact = {}
-        self._lookup = lru_cache(maxsize=8192)(self._resolve_key)
         used_priorities = set()
-        for key, values in candidates.items():
-            ids = {value.concept_id for value in values}
-            if len(ids) > 1:
-                priority = priorities.get(key)
-                if priority not in ids:
-                    raise ValueError(f"alias conflict {key!r} between {sorted(ids)}")
-                values = {value for value in values if value.concept_id == priority}
-                used_priorities.add(key)
-            explicit = [value for value in values if value.form_id]
-            if len(explicit) > 1:
-                raise ValueError(f"alias {key!r} points to multiple forms")
-            self._exact[key] = explicit[0] if explicit else next(iter(values))
+        self._by_locale: dict[str, dict[str, Match]] = {}
+        for locale, table in candidates.items():
+            index = {}
+            for key, values in table.items():
+                ids = {value.concept_id for value in values}
+                if len(ids) > 1:
+                    priority = priorities.get(key)
+                    if priority not in ids:
+                        raise ValueError(f"alias conflict {key!r} between {sorted(ids)} in {locale}")
+                    values = {value for value in values if value.concept_id == priority}
+                    used_priorities.add(key)
+                explicit = [value for value in values if value.form_id]
+                if len(explicit) > 1:
+                    raise ValueError(f"alias {key!r} points to multiple forms")
+                index[key] = explicit[0] if explicit else next(iter(values))
+            self._by_locale[locale] = index
         if priorities.keys() - used_priorities:
             raise ValueError(f"unused alias priority: {sorted(priorities.keys() - used_priorities)}")
+        # Language-free view for callers that cannot tell the language:
+        # Chinese wins, then Japanese, then English.
+        self._exact: dict[str, Match] = {}
+        for locale in ("en", "ja", "zh-CN"):
+            self._exact.update(self._by_locale[locale])
+        self.ambiguous: dict[str, dict[str, str]] = {}
+        for key in self._exact:
+            meanings = {
+                locale: index[key].concept_id for locale, index in self._by_locale.items() if key in index
+            }
+            if len(set(meanings.values())) > 1:
+                self.ambiguous[key] = meanings
         self._unresolved = {normalize(name) for name in document.unresolved}
         if self._unresolved & self._exact.keys():
             raise ValueError("unresolved entries cannot also be aliases")
+        # Only Chinese takes part in substring matching: Chinese names put the
+        # ingredient last (猪肉丝, 嫩豆腐). In English and Japanese, substrings
+        # mislead (juice -> ice, sweet potato -> potato, アイスクリーム -> cream).
         self._substrings = sorted(
-            (key for key in self._exact if len(key) >= 2 and key not in excluded),
+            (key for key in self._by_locale["zh-CN"] if len(key) >= 2 and key not in excluded),
             key=lambda key: (-len(key), key),
         )
+        affixes = document.affixes
+        self._ja_prefixes = ("", *sorted({normalize(word) for word in affixes.ja_prefixes}, key=len, reverse=True))
+        self._ja_suffixes = ("", *sorted({normalize(word) for word in affixes.ja_suffixes}, key=len, reverse=True))
+        self._en_modifiers = {word.casefold() for word in affixes.en_modifiers}
+        self._zh_derived = tuple(sorted({normalize(word) for word in affixes.zh_derived_suffixes}, key=len, reverse=True))
         for rule in document.substitutes:
             self._check_languages(rule.note, "substitute")
             if rule.want == rule.have or {rule.want, rule.have} - self.concepts.keys():
@@ -186,6 +244,7 @@ class Lexicon:
                     raise ValueError(f"unknown recipe alias target {target!r} in {path!r}")
                 lookup[normalize(alias)] = found
             self._recipe_aliases[path] = lookup
+        self._lookup = lru_cache(maxsize=8192)(self._resolve_uncached)
 
     @staticmethod
     def _check_languages(mapping: dict, where: str) -> None:
@@ -200,17 +259,79 @@ class Lexicon:
         candidates.setdefault(key, set()).add(match)
         labels.add(key)
 
-    def _resolve_key(self, key: str) -> Match | None:
-        if key in self._unresolved:
-            return None
-        if key in self._exact:
-            return self._exact[key]
-        return next((self._exact[alias] for alias in self._substrings if alias in key), None)
-
-    def resolve(self, name: str, *, recipe_path: str | None = None) -> Match | None:
+    def _resolve_uncached(self, name: str, locale: str | None) -> Match | None:
         key = normalize(name)
-        contextual = self._recipe_aliases.get(recipe_path or "", {}).get(key)
-        return contextual or self._lookup(key)
+        if not key or key in self._unresolved:
+            return None
+        script = script_of(name)
+        if script == "en":
+            return self._resolve_english(name, key)
+        if script == "ja":
+            return self._resolve_japanese(key)
+        return self._resolve_han(key, locale)
+
+    def _resolve_english(self, name: str, key: str) -> Match | None:
+        index = self._by_locale["en"]
+        if key in index:
+            return index[key]
+        words = [word for word in _WORD_SPLIT.split(_strip_brackets(unicodedata.normalize("NFKC", name).casefold())) if word]
+        kept = [word for word in words if word not in self._en_modifiers]
+        if kept and len(kept) < len(words):
+            reduced = normalize(" ".join(kept))
+            if reduced not in self._unresolved:
+                return index.get(reduced)
+        return None
+
+    def _resolve_japanese(self, key: str) -> Match | None:
+        index, chinese = self._by_locale["ja"], self._by_locale["zh-CN"]
+        if key in index:
+            return index[key]
+        rests = set()
+        for prefix in self._ja_prefixes:
+            if not key.startswith(prefix):
+                continue
+            head = key[len(prefix):]
+            for suffix in self._ja_suffixes:
+                if suffix and not head.endswith(suffix):
+                    continue
+                rest = head[:len(head) - len(suffix)] if suffix else head
+                if rest and rest != key and rest not in self._unresolved:
+                    rests.add(rest)
+        # Prefer the spelling that strips the least.
+        for rest in sorted(rests, key=lambda text: (-len(text), text)):
+            match = index.get(rest) or (chinese.get(rest) if not _KANA.search(rest) else None)
+            if match:
+                return match
+        return None
+
+    def _resolve_han(self, key: str, locale: str | None) -> Match | None:
+        order = ("ja", "zh-CN") if locale == "ja" else ("zh-CN", "ja")
+        for language in order:
+            match = self._by_locale[language].get(key)
+            if match:
+                return match
+        chinese = self._by_locale["zh-CN"]
+        for alias in self._substrings:
+            at = key.rfind(alias)
+            if at < 0:
+                continue
+            if key[at + len(alias):].startswith(self._zh_derived):
+                continue
+            return chinese[alias]
+        # Kanji-only Japanese names can still carry a Japanese prefix (減塩醤油).
+        return self._resolve_japanese(key)
+
+    def resolve(
+        self, name: str, *, recipe_path: str | None = None, locale: str | None = None,
+    ) -> Match | None:
+        """Resolve a name to a concept.
+
+        `locale` is the language the name was written in, when known. It only
+        matters for kanji-only names that mean different things in Chinese and
+        Japanese; kana and ASCII names identify their own language.
+        """
+        contextual = self._recipe_aliases.get(recipe_path or "", {}).get(normalize(name))
+        return contextual or self._lookup(name, locale if locale in _LOCALES else None)
 
     def synonym_map(self) -> dict[str, list[str]]:
         """Exact spellings for legacy title and duplicate matching."""
@@ -242,13 +363,13 @@ def get_lexicon() -> Lexicon:
         raise RuntimeError(f"Invalid ingredient lexicon {file}: {exc}") from exc
 
 
-def resolve(name: str) -> Match | None:
-    return get_lexicon().resolve(name)
+def resolve(name: str, *, locale: str | None = None) -> Match | None:
+    return get_lexicon().resolve(name, locale=locale)
 
 
-def ingredient_fields(name: str, *, recipe_path: str | None = None) -> dict:
+def ingredient_fields(name: str, *, recipe_path: str | None = None, locale: str | None = None) -> dict:
     lexicon = get_lexicon()
-    match = lexicon.resolve(name, recipe_path=recipe_path)
+    match = lexicon.resolve(name, recipe_path=recipe_path, locale=locale)
     return {
         "concept_id": match.concept_id if match else None,
         "form_id": match.form_id if match else None,
@@ -256,7 +377,7 @@ def ingredient_fields(name: str, *, recipe_path: str | None = None) -> dict:
     }
 
 
-def ingredient_match(row, *, recipe_path: str | None = None) -> Match | None:
+def ingredient_match(row, *, recipe_path: str | None = None, locale: str | None = None) -> Match | None:
     if row.concept_id:
         return Match(row.concept_id, row.form_id)
-    return get_lexicon().resolve(row.ingredient_name, recipe_path=recipe_path)
+    return get_lexicon().resolve(row.ingredient_name, recipe_path=recipe_path, locale=locale)

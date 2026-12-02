@@ -1,5 +1,5 @@
 {
-  "version": 20261202,
+  "version": 20261203,
   "concepts": [
     {
       "id": "aburaage",
@@ -420,9 +420,9 @@
           ]
         },
         "ja": {
-          "name": "白酒",
+          "name": "パイチュウ",
           "aliases": [
-            "パイチュウ"
+            "中国白酒"
           ]
         },
         "en": {
@@ -741,7 +741,12 @@
               "牛肉片"
             ],
             "ja": [
-              "牛薄切り"
+              "牛薄切り",
+              "牛こま",
+              "牛こま切れ",
+              "牛小間切れ",
+              "牛肉切り落とし",
+              "牛切り落とし"
             ],
             "en": [
               "beef slices"
@@ -778,11 +783,17 @@
         },
         "ja": {
           "name": "牛ステーキ肉",
-          "aliases": []
+          "aliases": [
+            "ステーキ肉",
+            "ステーキ"
+          ]
         },
         "en": {
           "name": "beef steak",
-          "aliases": []
+          "aliases": [
+            "steak",
+            "steaks"
+          ]
         }
       }
     },
@@ -1676,7 +1687,8 @@
         "ja": {
           "name": "にんじん",
           "aliases": [
-            "ニンジン"
+            "ニンジン",
+            "人参"
           ]
         },
         "en": {
@@ -2036,7 +2048,11 @@
         },
         "ja": {
           "name": "鶏だし粉末",
-          "aliases": []
+          "aliases": [
+            "鶏ガラスープの素",
+            "鶏がらスープの素",
+            "鶏ガラ顆粒"
+          ]
         },
         "en": {
           "name": "chicken bouillon powder",
@@ -2054,7 +2070,9 @@
         },
         "ja": {
           "name": "鶏だし",
-          "aliases": []
+          "aliases": [
+            "鶏ガラスープ"
+          ]
         },
         "en": {
           "name": "chicken stock",
@@ -3033,7 +3051,9 @@
         },
         "ja": {
           "name": "カレールウ",
-          "aliases": []
+          "aliases": [
+            "カレールー"
+          ]
         },
         "en": {
           "name": "curry roux",
@@ -3736,7 +3756,9 @@
         "ja": {
           "name": "えのき茸",
           "aliases": [
-            "エノキタケ"
+            "エノキタケ",
+            "えのき",
+            "えのきだけ"
           ]
         },
         "en": {
@@ -5574,7 +5596,9 @@
       "names": {
         "zh-CN": {
           "name": "日式鱼糕",
-          "aliases": []
+          "aliases": [
+            "鱼板"
+          ]
         },
         "ja": {
           "name": "かまぼこ",
@@ -5788,7 +5812,9 @@
       "names": {
         "zh-CN": {
           "name": "魔芋豆腐",
-          "aliases": []
+          "aliases": [
+            "魔芋"
+          ]
         },
         "ja": {
           "name": "こんにゃく",
@@ -6190,9 +6216,9 @@
           "aliases": []
         },
         "ja": {
-          "name": "酒",
+          "name": "酒類",
           "aliases": [
-            "お酒"
+            "アルコール"
           ]
         },
         "en": {
@@ -7145,7 +7171,10 @@
         "ja": {
           "name": "麺",
           "aliases": [
-            "めん"
+            "めん",
+            "中華麺",
+            "中華めん",
+            "焼きそば麺"
           ]
         },
         "en": {
@@ -7639,9 +7668,7 @@
       "names": {
         "zh-CN": {
           "name": "甜椒粉",
-          "aliases": [
-            "paprika"
-          ]
+          "aliases": []
         },
         "ja": {
           "name": "パプリカパウダー",
@@ -7649,7 +7676,9 @@
         },
         "en": {
           "name": "paprika powder",
-          "aliases": []
+          "aliases": [
+            "paprika"
+          ]
         }
       }
     },
@@ -7876,7 +7905,10 @@
         },
         "en": {
           "name": "pepper",
-          "aliases": []
+          "aliases": [
+            "peppercorn",
+            "peppercorns"
+          ]
         }
       }
     },
@@ -8212,7 +8244,8 @@
         "zh-CN": {
           "name": "日式柑橘醋",
           "aliases": [
-            "柑橘酱油"
+            "柑橘酱油",
+            "柚子醋"
           ]
         },
         "ja": {
@@ -8288,7 +8321,12 @@
             "ja": [
               "豚薄切り",
               "豚肉の薄切り",
-              "豚肉スライス"
+              "豚肉スライス",
+              "豚こま",
+              "豚こま切れ",
+              "豚小間切れ",
+              "豚肉切り落とし",
+              "豚切り落とし"
             ],
             "en": [
               "pork slices",
@@ -9044,7 +9082,9 @@
             ],
             "ja": [
               "ご飯",
-              "ごはん"
+              "ごはん",
+              "白飯",
+              "白ごはん"
             ],
             "en": [
               "cooked rice"
@@ -9087,7 +9127,11 @@
         },
         "ja": {
           "name": "うるち米粉",
-          "aliases": []
+          "aliases": [
+            "米粉",
+            "こめこ",
+            "上新粉"
+          ]
         },
         "en": {
           "name": "rice flour",
@@ -9399,7 +9443,9 @@
         "ja": {
           "name": "日本酒",
           "aliases": [
-            "清酒"
+            "清酒",
+            "酒",
+            "お酒"
           ]
         },
         "en": {
@@ -9529,7 +9575,11 @@
         },
         "ja": {
           "name": "ソーセージ",
-          "aliases": []
+          "aliases": [
+            "ウインナー",
+            "ウィンナー",
+            "ウインナーソーセージ"
+          ]
         },
         "en": {
           "name": "sausage",
@@ -10074,19 +10124,25 @@
       "names": {
         "zh-CN": {
           "name": "紫苏叶",
-          "aliases": []
+          "aliases": [
+            "紫苏",
+            "青紫苏"
+          ]
         },
         "ja": {
           "name": "しそ",
           "aliases": [
             "シソ",
-            "紫蘇"
+            "紫蘇",
+            "大葉",
+            "青じそ"
           ]
         },
         "en": {
           "name": "shiso",
           "aliases": [
-            "perilla leaves"
+            "perilla leaves",
+            "perilla"
           ]
         }
       }
@@ -10926,7 +10982,11 @@
         },
         "ja": {
           "name": "固形ブイヨン",
-          "aliases": []
+          "aliases": [
+            "コンソメ",
+            "固形コンソメ",
+            "ブイヨン"
+          ]
         },
         "en": {
           "name": "stock cube",
@@ -11089,7 +11149,8 @@
         "ja": {
           "name": "甜麺醤",
           "aliases": [
-            "テンメンジャン"
+            "テンメンジャン",
+            "甜面醤"
           ]
         },
         "en": {
@@ -11736,7 +11797,9 @@
       "names": {
         "zh-CN": {
           "name": "日式梅干",
-          "aliases": []
+          "aliases": [
+            "梅干"
+          ]
         },
         "ja": {
           "name": "梅干し",
@@ -11908,7 +11971,9 @@
       "names": {
         "zh-CN": {
           "name": "裙带菜",
-          "aliases": []
+          "aliases": [
+            "海带芽"
+          ]
         },
         "ja": {
           "name": "わかめ",
@@ -12008,7 +12073,9 @@
         "ja": {
           "name": "水",
           "aliases": [
-            "みず"
+            "みず",
+            "お湯",
+            "湯"
           ]
         },
         "en": {
@@ -12497,13 +12564,15 @@
         "zh-CN": {
           "name": "香橙",
           "aliases": [
-            "柚子果"
+            "柚子果",
+            "日本柚子"
           ]
         },
         "ja": {
           "name": "ゆず",
           "aliases": [
-            "ユズ"
+            "ユズ",
+            "柚子"
           ]
         },
         "en": {
@@ -12551,6 +12620,663 @@
           "aliases": [
             "courgette"
           ]
+        }
+      }
+    },
+    {
+      "id": "nanohana",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "油菜花",
+          "aliases": [
+            "菜苔"
+          ]
+        },
+        "ja": {
+          "name": "菜の花",
+          "aliases": [
+            "菜花",
+            "なばな"
+          ]
+        },
+        "en": {
+          "name": "canola greens",
+          "aliases": [
+            "rapini",
+            "broccoli rabe"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mackerel",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "鲭鱼",
+          "aliases": [
+            "青花鱼",
+            "鲐鱼"
+          ]
+        },
+        "ja": {
+          "name": "さば",
+          "aliases": [
+            "鯖",
+            "真鯖"
+          ]
+        },
+        "en": {
+          "name": "mackerel",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "whitebait",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "银鱼",
+          "aliases": [
+            "小银鱼",
+            "吻仔鱼"
+          ]
+        },
+        "ja": {
+          "name": "しらす",
+          "aliases": [
+            "しらす干し"
+          ]
+        },
+        "en": {
+          "name": "whitebait",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "maitake",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "舞茸",
+          "aliases": [
+            "灰树花"
+          ]
+        },
+        "ja": {
+          "name": "まいたけ",
+          "aliases": []
+        },
+        "en": {
+          "name": "maitake",
+          "aliases": [
+            "hen of the woods"
+          ]
+        }
+      }
+    },
+    {
+      "id": "king_oyster_mushroom",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "杏鲍菇",
+          "aliases": []
+        },
+        "ja": {
+          "name": "エリンギ",
+          "aliases": []
+        },
+        "en": {
+          "name": "king oyster mushroom",
+          "aliases": [
+            "king trumpet mushroom",
+            "eryngii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mixed_ground_meat",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "猪牛混合肉馅",
+          "aliases": [
+            "混合肉馅"
+          ]
+        },
+        "ja": {
+          "name": "合いびき肉",
+          "aliases": [
+            "合挽き肉",
+            "合い挽き肉",
+            "合挽肉"
+          ]
+        },
+        "en": {
+          "name": "mixed ground meat",
+          "aliases": [
+            "ground beef and pork"
+          ]
+        }
+      }
+    },
+    {
+      "id": "beef_tendon",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "牛筋",
+          "aliases": [
+            "牛蹄筋"
+          ]
+        },
+        "ja": {
+          "name": "牛すじ",
+          "aliases": [
+            "牛筋"
+          ]
+        },
+        "en": {
+          "name": "beef tendon",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "tempura_flour",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "天妇罗粉",
+          "aliases": []
+        },
+        "ja": {
+          "name": "天ぷら粉",
+          "aliases": [
+            "てんぷら粉"
+          ]
+        },
+        "en": {
+          "name": "tempura flour",
+          "aliases": [
+            "tempura batter mix"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mentaiko",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "明太子",
+          "aliases": [
+            "辣味鳕鱼子"
+          ]
+        },
+        "ja": {
+          "name": "明太子",
+          "aliases": [
+            "辛子明太子"
+          ]
+        },
+        "en": {
+          "name": "mentaiko",
+          "aliases": [
+            "spicy cod roe"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cod_roe",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "鳕鱼子",
+          "aliases": []
+        },
+        "ja": {
+          "name": "たらこ",
+          "aliases": [
+            "鱈子"
+          ]
+        },
+        "en": {
+          "name": "cod roe",
+          "aliases": [
+            "tarako"
+          ]
+        }
+      }
+    },
+    {
+      "id": "yellowtail",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "鰤鱼",
+          "aliases": [
+            "五条鰤"
+          ]
+        },
+        "ja": {
+          "name": "ぶり",
+          "aliases": [
+            "鰤"
+          ]
+        },
+        "en": {
+          "name": "yellowtail",
+          "aliases": [
+            "Japanese amberjack"
+          ]
+        }
+      }
+    },
+    {
+      "id": "horse_mackerel",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "竹荚鱼",
+          "aliases": []
+        },
+        "ja": {
+          "name": "あじ",
+          "aliases": [
+            "鯵"
+          ]
+        },
+        "en": {
+          "name": "horse mackerel",
+          "aliases": [
+            "jack mackerel"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sardine",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "沙丁鱼",
+          "aliases": []
+        },
+        "ja": {
+          "name": "いわし",
+          "aliases": [
+            "鰯"
+          ]
+        },
+        "en": {
+          "name": "sardine",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "chicken_tender",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "鸡小胸",
+          "aliases": [
+            "鸡柳"
+          ]
+        },
+        "ja": {
+          "name": "ささみ",
+          "aliases": [
+            "鶏ささみ",
+            "ささ身"
+          ]
+        },
+        "en": {
+          "name": "chicken tenderloin",
+          "aliases": [
+            "chicken tenders"
+          ]
+        }
+      }
+    },
+    {
+      "id": "myoga",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "茗荷",
+          "aliases": [
+            "阳荷"
+          ]
+        },
+        "ja": {
+          "name": "みょうが",
+          "aliases": [
+            "茗荷"
+          ]
+        },
+        "en": {
+          "name": "myoga",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "hanpen",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "日式鱼糕饼",
+          "aliases": [
+            "半片"
+          ]
+        },
+        "ja": {
+          "name": "はんぺん",
+          "aliases": []
+        },
+        "en": {
+          "name": "hanpen",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "mentsuyu",
+      "kind": "seasoning",
+      "names": {
+        "zh-CN": {
+          "name": "日式面汁",
+          "aliases": [
+            "面露"
+          ]
+        },
+        "ja": {
+          "name": "めんつゆ",
+          "aliases": [
+            "麺つゆ"
+          ]
+        },
+        "en": {
+          "name": "mentsuyu",
+          "aliases": [
+            "noodle soup base"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tonkatsu_sauce",
+      "kind": "seasoning",
+      "names": {
+        "zh-CN": {
+          "name": "猪排酱",
+          "aliases": [
+            "炸猪排酱"
+          ]
+        },
+        "ja": {
+          "name": "とんかつソース",
+          "aliases": [
+            "中濃ソース"
+          ]
+        },
+        "en": {
+          "name": "tonkatsu sauce",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "green_tea",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "绿茶",
+          "aliases": [
+            "绿茶叶"
+          ]
+        },
+        "ja": {
+          "name": "緑茶",
+          "aliases": []
+        },
+        "en": {
+          "name": "green tea",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "coconut_oil",
+      "kind": "seasoning",
+      "names": {
+        "zh-CN": {
+          "name": "椰子油",
+          "aliases": [
+            "椰油"
+          ]
+        },
+        "ja": {
+          "name": "ココナッツオイル",
+          "aliases": []
+        },
+        "en": {
+          "name": "coconut oil",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "wine",
+      "kind": "seasoning",
+      "names": {
+        "zh-CN": {
+          "name": "葡萄酒",
+          "aliases": []
+        },
+        "ja": {
+          "name": "ワイン",
+          "aliases": []
+        },
+        "en": {
+          "name": "wine",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "red_wine",
+      "kind": "seasoning",
+      "names": {
+        "zh-CN": {
+          "name": "红酒",
+          "aliases": [
+            "红葡萄酒"
+          ]
+        },
+        "ja": {
+          "name": "赤ワイン",
+          "aliases": []
+        },
+        "en": {
+          "name": "red wine",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "ice_cream",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "冰淇淋",
+          "aliases": [
+            "冰激凌",
+            "雪糕"
+          ]
+        },
+        "ja": {
+          "name": "アイスクリーム",
+          "aliases": [
+            "アイス"
+          ]
+        },
+        "en": {
+          "name": "ice cream",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "sweet_potato",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "红薯",
+          "aliases": [
+            "地瓜",
+            "番薯",
+            "甘薯"
+          ]
+        },
+        "ja": {
+          "name": "さつまいも",
+          "aliases": [
+            "薩摩芋"
+          ]
+        },
+        "en": {
+          "name": "sweet potato",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "watermelon",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "西瓜",
+          "aliases": []
+        },
+        "ja": {
+          "name": "すいか",
+          "aliases": [
+            "西瓜"
+          ]
+        },
+        "en": {
+          "name": "watermelon",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "juice",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "果汁",
+          "aliases": []
+        },
+        "ja": {
+          "name": "ジュース",
+          "aliases": [
+            "フルーツジュース"
+          ]
+        },
+        "en": {
+          "name": "juice",
+          "aliases": [
+            "fruit juice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "apple_juice",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "苹果汁",
+          "aliases": []
+        },
+        "ja": {
+          "name": "りんごジュース",
+          "aliases": [
+            "アップルジュース"
+          ]
+        },
+        "en": {
+          "name": "apple juice",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "almond_milk",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "杏仁奶",
+          "aliases": []
+        },
+        "ja": {
+          "name": "アーモンドミルク",
+          "aliases": []
+        },
+        "en": {
+          "name": "almond milk",
+          "aliases": []
+        }
+      }
+    },
+    {
+      "id": "sugar_snap_peas",
+      "kind": "ingredient",
+      "names": {
+        "zh-CN": {
+          "name": "甜豆",
+          "aliases": [
+            "甜豌豆"
+          ]
+        },
+        "ja": {
+          "name": "スナップエンドウ",
+          "aliases": []
+        },
+        "en": {
+          "name": "sugar snap peas",
+          "aliases": [
+            "snap peas",
+            "sugar snaps"
+          ]
+        }
+      }
+    },
+    {
+      "id": "corn_syrup",
+      "kind": "seasoning",
+      "names": {
+        "zh-CN": {
+          "name": "玉米糖浆",
+          "aliases": []
+        },
+        "ja": {
+          "name": "コーンシロップ",
+          "aliases": []
+        },
+        "en": {
+          "name": "corn syrup",
+          "aliases": []
         }
       }
     }
@@ -14284,6 +15010,100 @@
       "bay leaf",
       "bay leaves",
       "ローリエ"
+    ]
+  },
+  "affixes": {
+    "ja_prefixes": [
+      "国産",
+      "冷凍",
+      "有機",
+      "輸入",
+      "生鮮",
+      "新鮮",
+      "業務用",
+      "無塩",
+      "減塩",
+      "生",
+      "ゆで",
+      "茹で",
+      "おろし",
+      "すりおろし",
+      "チューブ",
+      "刻み",
+      "きざみ",
+      "乾燥",
+      "冷蔵"
+    ],
+    "ja_suffixes": [
+      "切り落とし",
+      "小間切れ",
+      "こま切れ",
+      "細切れ",
+      "ブロック",
+      "スライス",
+      "薄切り",
+      "厚切り",
+      "水煮",
+      "缶詰",
+      "缶",
+      "パック",
+      "の素",
+      "小分け"
+    ],
+    "en_modifiers": [
+      "fresh",
+      "organic",
+      "frozen",
+      "large",
+      "small",
+      "medium",
+      "extra",
+      "jumbo",
+      "whole",
+      "raw",
+      "ripe",
+      "boiled",
+      "hard",
+      "soft",
+      "cooked",
+      "sliced",
+      "chopped",
+      "diced",
+      "cubed",
+      "shredded",
+      "grated",
+      "peeled",
+      "skinless",
+      "boneless",
+      "lean",
+      "unsalted",
+      "canned",
+      "tinned",
+      "plain",
+      "natural",
+      "pure"
+    ],
+    "zh_derived_suffixes": [
+      "汁",
+      "奶",
+      "酱",
+      "油",
+      "粉",
+      "醋",
+      "酒",
+      "膏",
+      "汤",
+      "茶",
+      "干",
+      "皮",
+      "丸",
+      "饼",
+      "酥",
+      "糖浆",
+      "露",
+      "罐头",
+      "面",
+      "糕"
     ]
   }
 }
