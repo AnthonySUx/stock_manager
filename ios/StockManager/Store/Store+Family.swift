@@ -15,7 +15,6 @@ extension AppStore {
         guard !isServerMode else { return }
         let content = MockData.Content(language)
         let demo = MockData.demoFamily(language: content.language)
-        rememberLocalHousehold()
         resetLocalHouseholdState(content)
         apply(demo)
         demoDataLanguage = content.language
@@ -60,28 +59,13 @@ extension AppStore {
         guard pw == password else {
             throw AuthError(field: .password, message: MockData.isDemoEmail(e) ? L("密码不对，再试一次（演示密码 123456）") : L("密码不对，再试一次"))
         }
-        if MockData.isDemoEmail(e) {
-            if !MockData.isDemoEmail(familyAccountEmail) || demoDataLanguage != language.resolved {
-                loginDemo()
-            } else {
-                account = Account(email: MockData.demoEmail)
-                switchMember()
-            }
+        let isDemo = MockData.isDemoEmail(e)
+        if isDemo && (!MockData.isDemoEmail(familyAccountEmail) || demoDataLanguage != language.resolved) {
+            loginDemo()
             return
         }
-        if familyAccountEmail != e {
-            guard let saved = localHouseholds[e] else {
-                throw AuthError(field: .email, message: L("没有这个家庭账号，可以先注册"))
-            }
-            rememberLocalHousehold()
-            resetLocalHouseholdState(MockData.Content(language))
-            saved.restore(to: self)
-            demoDataLanguage = nil
-            loadedKeys.removeAll()
-            familyAccountEmail = e
-        }
-        account = Account(email: e)
-        switchMember()
+        account = Account(email: isDemo ? MockData.demoEmail : e)
+        currentMemberID = nil      // 每次登录都先选人
     }
 
     /// 注册 = 建一个家庭账号 + 家庭 + 第一个成员（你自己）
@@ -92,7 +76,6 @@ extension AppStore {
         guard e.contains("@") || (e.count == 11 && Int(e) != nil) else { throw AuthError(field: .email, message: L("填邮箱，或 11 位手机号")) }
         guard !MockData.isDemoEmail(e), accounts[e] == nil else { throw AuthError(field: .email, message: L("这个家庭账号已经注册过了，直接登录吧")) }
         guard password.count >= 6 else { throw AuthError(field: .password, message: L("密码至少 6 位")) }
-        rememberLocalHousehold()
         let m = Member(name: n, emoji: "", colorHex: colorHex, email: "")
         members = [m]
         accounts[e] = password
@@ -104,17 +87,10 @@ extension AppStore {
 
     /// 退出家庭账号：回到登录页。数据留在内存里，同一账号再登能接着用
     func logout() {
-        rememberLocalHousehold()
         account = nil
         currentMemberID = nil
         homePath = []; inventoryPath = []; shoppingPath = []; recipesPath = []; settingsPath = []
         selectedTab = .home
-    }
-
-    private func rememberLocalHousehold() {
-        guard !isServerMode, let email = familyAccountEmail, !MockData.isDemoEmail(email),
-              accounts[email] != nil else { return }
-        localHouseholds[email] = LocalHouseholdSnapshot(self)
     }
 
     /// 切换成员：回到成员选择页（不退家庭账号）

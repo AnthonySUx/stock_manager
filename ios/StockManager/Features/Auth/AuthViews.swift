@@ -51,11 +51,6 @@ private struct WelcomeView: View {
                             .font(.subheadline)
                     }
                     .padding(.top, 4)
-                    HStack(spacing: Space.m) {
-                        Button("登录本地家庭") { path.append(.login) }
-                        Button("注册本地家庭") { path.append(.register) }
-                    }
-                    .font(.footnote)
                 }
                 .frame(maxWidth: 420)
             }

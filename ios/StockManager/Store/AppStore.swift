@@ -128,7 +128,6 @@ final class AppStore {
     /// 内存里这份家庭数据属于哪个家庭账号（退出登录后再登同一个账号能接着用）
     var familyAccountEmail: String?
     var demoDataLanguage: AppLanguage?
-    @ObservationIgnored var localHouseholds: [String: LocalHouseholdSnapshot] = [:]
     var isDemoFamily: Bool { !isServerMode && MockData.isDemoEmail(account?.email) }
     var account: Account?
     var family: Family?

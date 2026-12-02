@@ -16384,28 +16384,6 @@
         }
       }
     },
-    "注册本地家庭" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create a local household"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカルの家庭を作成"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "注册本地家庭"
-          }
-        }
-      }
-    },
     "注册并进入" : {
       "localizations" : {
         "en" : {
@@ -18012,28 +17990,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ログイン"
-          }
-        }
-      }
-    },
-    "登录本地家庭" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in locally"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ローカルでログイン"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登录本地家庭"
           }
         }
       }

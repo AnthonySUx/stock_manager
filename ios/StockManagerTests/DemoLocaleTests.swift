@@ -65,6 +65,38 @@ final class DemoLocaleTests: XCTestCase {
         }
     }
 
+    func testLocalizedSeedQuantitiesUseWholePackageCountsAndMeasurements() throws {
+        for language in [AppLanguage.japanese, .english] {
+            let sample = MockData.demoFamily(language: language)
+            let store = AppStore()
+            store.apply(sample)
+            for item in sample.items {
+                XCTAssertEqual(item.quantity, item.quantity.rounded(), item.name)
+                if let restock = item.restockQty { XCTAssertEqual(restock, restock.rounded(), item.name) }
+            }
+            for entry in sample.shopping {
+                if let quantity = entry.quantity { XCTAssertEqual(quantity, quantity.rounded(), entry.name) }
+                XCTAssertEqual(entry.boughtQty, entry.boughtQty.rounded(), entry.name)
+                XCTAssertEqual(entry.stockedQty, entry.stockedQty.rounded(), entry.name)
+                if let id = entry.linkedItemID {
+                    let item = try XCTUnwrap(sample.items.first { $0.id == id })
+                    XCTAssertEqual(entry.unit, item.unit, entry.name)
+                }
+            }
+            for suggestion in store.suggestions {
+                XCTAssertEqual(suggestion.qty, suggestion.qty.rounded(), suggestion.item.name)
+            }
+        }
+
+        let english = MockData.demoFamily(language: .english)
+        for name in english.items.map(\.name) + english.shopping.map(\.name) {
+            let initial = try XCTUnwrap(name.first)
+            XCTAssertEqual(String(initial), initial.uppercased(), name)
+        }
+        XCTAssertTrue(english.items.contains { $0.name == "Greek yogurt" && $0.quantity == 4 && $0.unit == "cup" })
+        XCTAssertTrue(english.items.contains { $0.name == "Spinach" && $0.quantity == 10 && $0.unit == "oz" })
+    }
+
     func testRecommendationCountsMatchChineseDemo() throws {
         let summaries = languages.map { language in
             let store = AppStore()
@@ -92,6 +124,7 @@ final class DemoLocaleTests: XCTestCase {
             store.language = .chinese
             try store.login(email: MockData.legacyDemoEmail, password: MockData.demoPassword)
             XCTAssertEqual(store.account?.email, MockData.demoEmail)
+            XCTAssertTrue(store.isDemoFamily)
             XCTAssertEqual(store.family?.name, "林家小厨")
             store.chooseMember(try XCTUnwrap(store.members.first?.id))
             let previousFamily = store.family?.id
@@ -156,36 +189,6 @@ final class DemoLocaleTests: XCTestCase {
         }
     }
 
-    func testRegisteredHouseholdSurvivesAVisitToTheDemo() throws {
-        try withLanguageSettings {
-            let store = AppStore()
-            store.accounts = MockData.accounts()
-            store.language = .japanese
-            let email = "local-test@example.com"
-            try store.registerFamily(familyName: "Local household", email: email, password: "test-only",
-                                     myName: "Alex", colorHex: 0x123456, withSamples: true)
-            store.items[0].note = "Keep my edit"
-            store.managedLocations.append("Utility room")
-            store.expiringDays = 6
-            let categories = store.categories
-            let family = store.family
-            store.logout()
-
-            store.loginDemo()
-            store.language = .english
-            XCTAssertEqual(store.family?.name, "The Parkers")
-            store.logout()
-            try store.login(email: email, password: "test-only")
-
-            XCTAssertEqual(store.phase, .profilePicker)
-            XCTAssertEqual(store.family, family)
-            XCTAssertEqual(store.categories, categories)
-            XCTAssertEqual(store.items[0].note, "Keep my edit")
-            XCTAssertTrue(store.managedLocations.contains("Utility room"))
-            XCTAssertEqual(store.expiringDays, 6)
-        }
-    }
-
     func testLanguageChangeDoesNotRebuildServerHousehold() throws {
         try withLanguageSettings {
             let store = AppStore()
@@ -205,6 +208,7 @@ final class DemoLocaleTests: XCTestCase {
             XCTAssertEqual(store.items, items)
             XCTAssertEqual(store.recipes, recipes)
             XCTAssertTrue(store.isServerMode)
+            XCTAssertFalse(store.isDemoFamily)
         }
     }
 

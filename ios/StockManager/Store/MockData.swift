@@ -86,14 +86,14 @@ enum MockData {
                   spec: String = "", owner: Member? = nil, by: Member, ago: Int = 2, daily: Double? = nil,
                   threshold: Int? = nil, restock: Double? = nil, plan: Bool = false, opened: Int? = nil,
                   afterOpen: Int? = nil, note: String = "") -> InventoryItem {
-            let amount = content.stockAmount(qty, unit: unit, item: name)
-            return InventoryItem(name: content.name(name), spec: content.name(spec), quantity: amount,
-                                 unit: content.unit(unit, for: name), subcategoryID: sid(content.subcategory(sub, for: name)),
+            let stock = content.stock(name)
+            return InventoryItem(name: content.name(name), spec: stock?.spec ?? content.name(spec),
+                                 quantity: stock?.quantity ?? qty, unit: stock?.unit ?? content.unit(unit), subcategoryID: sid(content.subcategory(sub, for: name)),
                                  expiry: exp.map { Date.day($0) }, openedAt: opened.map { Date.day(-$0) }, daysAfterOpen: afterOpen,
                                  location: content.name(loc), ownerID: isDemo ? owner?.id : nil,
                                  createdAt: .day(-ago, hour: 19), createdBy: isDemo ? by.id : lin.id,
-                                 note: content.name(note), dailyUsage: daily.map { content.stockAmount($0, unit: unit, item: name) },
-                                 thresholdDays: threshold, restockQty: restock.map { content.stockAmount($0, unit: unit, item: name) },
+                                 note: content.name(note), dailyUsage: stock?.dailyUsage ?? daily,
+                                 thresholdDays: threshold, restockQty: stock?.restock ?? restock,
                                  planPriority: plan)
         }
 
@@ -240,14 +240,16 @@ enum MockData {
         }
 
         func rid(_ name: String) -> UUID { recipes.first { $0.name == recipeName(name) }!.id }
+        func stockPurchase(_ key: String, _ amount: Double) -> (name: String, amount: Double, unit: String) {
+            let item = stockByName[content.name(key)]!
+            return (item.name, amount, item.unit)
+        }
         let gapItems: [(name: String, amount: Double, unit: String)]
         switch content.language {
         case .japanese:
-            gapItems = [(content.name("土豆"), 2, content.unit("个")),
-                        (content.name("五花肉"), 150, content.unit("g"))]
+            gapItems = [stockPurchase("土豆", 2), stockPurchase("五花肉", 150)]
         case .english:
-            gapItems = [(content.name("西兰花"), 1, content.unit("颗", for: "西兰花")),
-                        (content.name("五花肉"), 8, content.unit("g"))]
+            gapItems = [stockPurchase("西兰花", 1), stockPurchase("五花肉", 1)]
         default:
             gapItems = [("酸菜", 1, "袋"), ("草鱼", 1, "条")]
         }
@@ -264,16 +266,17 @@ enum MockData {
         }
         let gapRecipe = recipeName("妈妈的酸菜鱼")
         let restock = stockByName[content.name("洗洁精")]!
+        let yogurtUnit = content.language == .chinese ? "杯" : stockByName[content.name("老酸奶")]!.unit
         let shopping = [
             shoppingItem(content.name("香菜"), 1, content.unit("把"), by: mom, ago: 90, category: "蔬菜水果"),
             shoppingItem(gapItems[0].name, gapItems[0].amount, gapItems[0].unit, by: zhou, ago: 300,
                          source: .recipeGap(gapRecipe), category: content.language == .chinese ? "粮油调味" : "蔬菜水果").forTodayMeal(),
             shoppingItem(gapItems[1].name, gapItems[1].amount, gapItems[1].unit, by: zhou, ago: 300,
                          source: .recipeGap(gapRecipe), note: content.name("让老板帮忙片好"), category: "肉蛋水产").forTodayMeal(),
-            shoppingItem(restock.name, 2, restock.unit, by: lin, ago: 1500, source: .restock, linkedItemID: restock.id, category: "日用品"),
+            shoppingItem(restock.name, restock.restockQty, restock.unit, by: lin, ago: 1500, source: .restock, linkedItemID: restock.id, category: "日用品"),
             shoppingItem(content.name("牙线"), nil, "", by: zhou, ago: 2000, category: "日用品"),
             shoppingItem(content.name("生日蜡烛"), 1, content.unit("盒"), by: kid, ago: 600, note: content.name("周日给奶奶过生日")),
-            shoppingItem(content.language == .chinese ? "酸奶" : content.name("老酸奶"), 6, content.unit("杯", for: "老酸奶"),
+            shoppingItem(content.language == .chinese ? "酸奶" : content.name("老酸奶"), 6, yogurtUnit,
                          by: kid, ago: 3000, bought: 2, category: "肉蛋水产"),
             shoppingItem(content.name("苹果"), 6, content.unit("个"), by: lin, ago: 4000, bought: 6, stocked: 6,
                          doneBy: lin, category: "蔬菜水果"),
