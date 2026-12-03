@@ -74,6 +74,34 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertEqual(L("\(family) · \(four) 人"), "Demo · 4 人")
     }
 
+    func testRecipeCategoryAndAttributionUseSelectedLanguage() {
+        let defaults = UserDefaults.standard
+        let key = AppLanguage.storageKey
+        let saved = defaults.object(forKey: key)
+        let previousOverride = AppLanguage.testOverride
+        defer {
+            AppLanguage.testOverride = previousOverride
+            defaults.set(saved, forKey: key)
+            AppLanguage.applySaved()
+        }
+
+        let origin = RecipeOrigin(name: "HowToCook")
+        let recipe = Recipe(name: "Stewed Tomatoes", emoji: "", category: "素菜", source: .howToCook,
+                            minutes: 15, servings: 2, difficulty: "简单", ingredients: [], tools: [], steps: [],
+                            origin: origin)
+        for (language, category, attribution) in [
+            (AppLanguage.english, "Vegetable", "Source: HowToCook"),
+            (.japanese, "野菜料理", "出典：HowToCook"),
+            (.chinese, "素菜", "出处：HowToCook"),
+        ] {
+            AppLanguage.testOverride = language
+            AppLanguage.apply(language)
+            XCTAssertEqual(recipe.displayCategory, category)
+            XCTAssertEqual(recipe.origin?.displayAttribution, attribution)
+            XCTAssertEqual(recipe.category, "素菜")
+        }
+    }
+
     func testJapaneseResourcesAreBundled() throws {
         let path = try XCTUnwrap(Bundle.main.path(forResource: "ja", ofType: "lproj"))
         let japanese = try XCTUnwrap(Bundle(path: path))

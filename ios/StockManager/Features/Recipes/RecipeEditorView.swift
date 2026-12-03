@@ -156,7 +156,7 @@ struct RecipeEditorView: View {
             if store.isServerMode {
                 // 服务器只认 10 个固定分类
                 Picker("分类", selection: $r.category) {
-                    ForEach(RecipeCategoryCode.titles, id: \.title) { Text($0.title).tag($0.title) }
+                    ForEach(RecipeCategoryCode.titles, id: \.title) { Text(LD($0.title)).tag($0.title) }
                 }
             } else {
                 LabeledContent("分类") {

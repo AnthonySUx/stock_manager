@@ -249,6 +249,10 @@ struct RecipeOrigin: Hashable {
     let name: String
     var url: String?
     var license: String?
+
+    var displayAttribution: String {
+        L("出处：\(name)") + (license.map { " · \($0)" } ?? "")
+    }
 }
 
 struct RecipeContent: Hashable {
@@ -566,6 +570,8 @@ enum RecipeScene: String, CaseIterable, Identifiable, Hashable {
 }
 
 extension Recipe {
+    var displayCategory: String { LD(category) }
+
     var displaySourceTitle: String {
         source == .howToCook && sampleScene != nil ? L("内置示例菜谱") : source.title
     }

@@ -5897,6 +5897,28 @@
         }
       }
     },
+    "出处：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出处：%@"
+          }
+        }
+      }
+    },
     "分类" : {
       "localizations" : {
         "en" : {

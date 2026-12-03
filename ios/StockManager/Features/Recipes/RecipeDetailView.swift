@@ -129,7 +129,7 @@ struct RecipeDetailView: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .top, spacing: Space.s) {
                     VStack(alignment: .leading, spacing: 6) {
-                        if !r.category.isEmpty { Text(r.category).eyebrow(Tone.accent) }
+                        if !r.category.isEmpty { Text(r.displayCategory).eyebrow(Tone.accent) }
                         Text(r.name)
                             .font(.display(.largeTitle))
                             .tracking(-0.6)
@@ -337,9 +337,9 @@ struct RecipeDetailView: View {
             Group {
                 Text(r.displaySourceTitle + (forkSource(r).map { L(" · 复刻自「\($0)」") } ?? ""))
                 if let by = r.createdBy, let m = store.member(by) { Text("\(m.name) · \(r.createdAt.monthDay)") }
-                Text(([r.category] + r.tastes).joined(separator: " · "))
+                Text(([r.displayCategory] + r.tastes).joined(separator: " · "))
                 if let o = r.origin {
-                    Text("出处：\(o.name)" + (o.license.map { " · \($0)" } ?? ""))
+                    Text(o.displayAttribution)
                 }
             }
             .font(.caption)
