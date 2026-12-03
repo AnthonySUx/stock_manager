@@ -130,6 +130,10 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
         return _compare_server_default(context, inspected, metadata, inspected_default, metadata_default, rendered)
 
     def include_object(obj, name, type_, reflected, compare_to):
+        if revision is not None and revision < "0031" and not reflected and (
+            type_ == "column" and (obj.table.name, name) == ("restock_items", "unit_source")
+        ):
+            return False
         if revision is not None and revision < "0030" and not reflected and (
             (type_ == "table" and name == "recipe_translations")
             or (type_ == "column" and (obj.table.name, name) in {
@@ -1357,3 +1361,33 @@ def test_0030_mysql_offline_supports_native_json_and_cascade():
     assert "steps JSON NOT NULL" in result
     assert "PRIMARY KEY (recipe_id, locale)" in result
     assert "REFERENCES recipes (id) ON DELETE CASCADE" in result
+
+
+def test_0031_adds_nullable_restock_unit_source_and_preserves_existing_rows(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0030")
+    restock = sa.Table("restock_items", sa.MetaData(), autoload_with=engine)
+    spaces = Base.metadata.tables["spaces"]
+    with engine.begin() as connection:
+        space_id = connection.scalar(sa.select(spaces.c.id).where(spaces.c.legacy.is_(True)))
+        item_id, = connection.execute(restock.insert().values(
+            name="Original item", space_id=space_id, status="pending",
+        )).inserted_primary_key
+
+    command.upgrade(config, "0031")
+    assert _schema_diff(engine) == []
+    column, = [column for column in inspect(engine).get_columns("restock_items") if column["name"] == "unit_source"]
+    assert column["nullable"]
+    assert column["type"].length == 16
+    current = Base.metadata.tables["restock_items"]
+    with engine.begin() as connection:
+        row = connection.execute(sa.select(current.c.name, current.c.unit_source).where(current.c.id == item_id)).one()
+        assert tuple(row) == ("Original item", None)
+        connection.execute(current.update().where(current.c.id == item_id).values(unit_source="localized"))
+
+    command.downgrade(config, "0030")
+    assert _schema_diff(engine) == []
+    assert "unit_source" not in {column["name"] for column in inspect(engine).get_columns("restock_items")}
+    with engine.connect() as connection:
+        assert connection.scalar(sa.select(restock.c.name).where(restock.c.id == item_id)) == "Original item"

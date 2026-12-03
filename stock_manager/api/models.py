@@ -323,6 +323,7 @@ class RestockItem(Trashable, Base):
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=True)
     quantity_value = Column(Numeric(12, 3), nullable=True)
     quantity_unit = Column(String(50), nullable=True)
+    unit_source = Column(String(16), nullable=True)
     source_item_id = Column(Integer, ForeignKey("items.id"), nullable=True)
     status = Column(
         String(20),

@@ -597,6 +597,8 @@ def create_restock_item(db: Session, item_data: dict, *, member=None, operation_
     fields = _with_stock_quantity(item_data).copy()
     if fields.pop("needed_now", False):
         fields["needed_now_at"] = utcnow()
+    if fields.get("unit_source") == "stored":
+        fields["unit_source"] = None
     item = RestockItem(**fields)
     db.add(item)
     db.commit()
@@ -614,6 +616,12 @@ def update_restock_item(
         return None
 
     fields = _with_stock_quantity(item_data).copy()
+    if fields.get("unit_source") == "stored" or (
+        "unit_source" not in fields
+        and "quantity_unit" in fields
+        and fields["quantity_unit"] != item.quantity_unit
+    ):
+        fields["unit_source"] = None
     if "needed_now" in fields:
         if item.status == "done":
             raise RestockAlreadyDoneError(item_id)

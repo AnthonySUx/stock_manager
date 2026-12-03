@@ -53,7 +53,7 @@ final class QuantityDisplayTests: XCTestCase {
         XCTAssertEqual(qtyText(1.01, "pcs", language: .english), "1 pcs")
         XCTAssertEqual(qtyText(2, "pcs", language: .english), "2 pcs")
         XCTAssertEqual(qtyText(1, "pcs", language: .chinese), "1pcs")
-        XCTAssertEqual(qtyText(1, "pcs", language: .japanese), "1pcs")
+        XCTAssertEqual(qtyText(1, "pcs", language: .japanese), "1個")
     }
 
     func testEnglishSpacingDependsOnFirstCharacter() {
@@ -62,7 +62,7 @@ final class QuantityDisplayTests: XCTestCase {
         XCTAssertEqual(qtyText(12, "pcs", language: .english), "12 pcs")
         XCTAssertEqual(qtyText(2, "L", language: .english), "2 L")
         XCTAssertEqual(qtyText(2, "échantillon", language: .english), "2 échantillon")
-        XCTAssertEqual(qtyText(2, "袋", language: .english), "2袋")
+        XCTAssertEqual(qtyText(2, "袋", language: .english), "2 bags")
         XCTAssertEqual(qtyText(2, "パック", language: .english), "2パック")
         XCTAssertEqual(qtyText(2, "％", language: .english), "2％")
         XCTAssertEqual(qtyText(2, "", language: .english), "2")
@@ -138,6 +138,76 @@ final class QuantityDisplayTests: XCTestCase {
             XCTAssertEqual(qtyText(4, "枚", language: language), "4枚")
             XCTAssertEqual(qtyText(2, "", language: language), "2")
         }
+    }
+
+    func testStoredUnitsUseDirectTranslationsBeforeAliases() {
+        let cases = [
+            ("个", "2個", "2"), ("盒", "2パック", "2 boxes"), ("袋", "2袋", "2 bags"),
+            ("包", "2パック", "2 packs"), ("瓶", "2本", "2 bottles"), ("听", "2缶", "2 cans"),
+            ("支", "2本", "2 sticks"), ("提", "2パック", "2 multipacks"), ("勺", "2大さじ", "2 tbsp"),
+            ("杯", "2カップ", "2 cups"), (" K G ", "2 K G ", "2 K G "),
+            (" KG ", "2kg", "2 kg"),
+        ]
+        for (unit, japanese, english) in cases {
+            XCTAssertEqual(qtyText(2, unit, language: .chinese), "2\(unit)", unit)
+            XCTAssertEqual(qtyText(2, unit, language: .japanese), japanese, unit)
+            XCTAssertEqual(qtyText(2, unit, language: .english), english, unit)
+        }
+        for unit in ["g", "kg", "ml", "L"] {
+            XCTAssertEqual(qtyText(2, unit, language: .japanese), "2\(unit)")
+            XCTAssertEqual(qtyText(2, unit, language: .english), "2 \(unit)")
+        }
+        XCTAssertEqual(qtyText(1, "盒", language: .english), "1 box")
+    }
+
+    func testLocalizedRecipeUnitsSkipTheStoredUnitTable() {
+        for unit in ["個", "本", "枚", "杯", "袋", "g"] {
+            let ingredient = RecipeIngredient(name: "食材", amount: 2, unit: unit, sourceName: "食材")
+            XCTAssertEqual(ingredient.quantityText(language: .japanese), "2\(unit)")
+        }
+        XCTAssertEqual(qtyText(2, "枚", source: .localized, language: .english), "2枚")
+        XCTAssertEqual(qtyText(2, "slice", source: .localized, language: .english), "2 slices")
+        XCTAssertEqual(qtyText(2, "slices", source: .localized, language: .english), "2 slices")
+        XCTAssertEqual(qtyText(2, "g", source: .localized, language: .english), "2 g")
+
+        let use = PrepUse(recipeName: "料理", ingredient: RecipeIngredient(name: "食材", amount: 1,
+                                                                         unit: "杯", sourceName: "食材"))
+        let line = PrepLine(id: "ingredient", name: "食材", item: nil, options: [], uses: [use, use])
+        let previousLanguage = AppLanguage.testOverride
+        AppLanguage.testOverride = .japanese
+        defer { AppLanguage.testOverride = previousLanguage }
+        XCTAssertEqual(line.totalText, "2杯")
+    }
+
+    func testMarketUnitsShowGramEquivalentsOnlyForStoredUnits() {
+        XCTAssertEqual(qtyText(1.5, "斤", language: .english), "1.5 jin (750 g)")
+        XCTAssertEqual(qtyText(2, "斤", language: .english), "2 jin (1000 g)")
+        XCTAssertEqual(qtyText(1.5, "斤", language: .japanese), "1.5斤（750g）")
+        XCTAssertEqual(qtyText(1.5, "两", language: .english), "1.5 liang (75 g)")
+        XCTAssertEqual(qtyText(1.5, "两", language: .japanese), "1.5两（75g）")
+        XCTAssertEqual(qtyText("", "斤", language: .english), "jin (500 g)")
+        XCTAssertEqual(qtyText("", "斤", language: .japanese), "斤（500g）")
+        XCTAssertEqual(qtyText("", "两", language: .english), "liang (50 g)")
+        XCTAssertEqual(qtyText("", "两", language: .japanese), "两（50g）")
+        XCTAssertEqual(qtyText(1.5, "斤", language: .chinese), "1.5斤")
+        XCTAssertEqual(qtyText("", "两", language: .chinese), "两")
+        XCTAssertEqual(qtyText(2, "斤", source: .localized, language: .japanese), "2斤")
+
+        let range = RecipeIngredient(name: "肉", amount: nil, unit: "斤", rawQuantity: "1-2")
+        XCTAssertEqual(range.quantityText(language: .english), "1–2 jin (500–1000 g)")
+        let fraction = RecipeIngredient(name: "肉", amount: 0.5, unit: "两", rawQuantity: "1/2")
+        XCTAssertEqual(fraction.quantityText(language: .english), "1/2 liang (25 g)")
+    }
+
+    func testStandaloneUnitLabelsUsePieceForEmptyEnglishCountSuffixes() {
+        for unit in ["个", "只", "颗", "枚"] {
+            XCTAssertEqual(QuantityDisplay.unitLabel(unit, language: .english), "piece")
+            XCTAssertEqual(qtyText(3, unit, language: .english), "3")
+            XCTAssertEqual(QuantityDisplay.unitLabel(unit, language: .chinese), unit)
+        }
+        XCTAssertEqual(QuantityDisplay.unitLabel("袋", language: .japanese), "袋")
+        XCTAssertEqual(QuantityDisplay.unitLabel("袋", language: .english), "bag")
+        XCTAssertEqual(QuantityDisplay.unitLabel("custom", language: .english), "custom")
     }
 
     func testPreformattedNumbersKeepTheirOriginalDigits() {

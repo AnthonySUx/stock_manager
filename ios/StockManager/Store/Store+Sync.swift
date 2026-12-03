@@ -187,7 +187,8 @@ extension AppStore {
                 continue
             }
             if s.offList || stockedNames.contains(s.name) { continue }
-            if s.name != old.name || s.quantity != old.quantity || s.unit != old.unit || s.note != old.note {
+            if s.name != old.name || s.quantity != old.quantity || s.unit != old.unit ||
+                s.unitSource != old.unitSource || s.note != old.note {
                 let body = mapper.restockUpdate(s)
                 enqueue(L("修改 \(s.name)")) { client, store in
                     guard let bid = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }

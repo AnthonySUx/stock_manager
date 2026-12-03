@@ -354,6 +354,14 @@ struct ShoppingItem: Identifiable, Hashable {
     var offList = false
     /// Recipe gaps display the translated name while matching the original ingredient.
     var sourceName: String?
+    /// The origin of the unit's display spelling, independent of the ingredient name.
+    var unitSource: UnitSource = .stored
+
+    mutating func setUnit(_ unit: String) {
+        guard self.unit != unit else { return }
+        self.unit = unit
+        unitSource = .stored
+    }
 
     var matchName: String { sourceName ?? name }
 

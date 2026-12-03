@@ -134,7 +134,10 @@
     },
     "枚": {
       "ja": "枚",
-      "en": "sheet"
+      "en": "sheet",
+      "display": {
+        "en": ""
+      }
     },
     "头": {
       "ja": "玉",
@@ -215,7 +218,57 @@
     "斤": {
       "ja": "g",
       "en": "g",
-      "factor": 500
+      "factor": 500,
+      "display": {
+        "ja": "斤",
+        "en": "jin"
+      },
+      "grams": 500
+    },
+    "两": {
+      "ja": "g",
+      "en": "g",
+      "factor": 50,
+      "display": {
+        "ja": "两",
+        "en": "liang"
+      },
+      "grams": 50
+    },
+    "個": {
+      "ja": "個",
+      "en": ""
+    },
+    "本": {
+      "ja": "本",
+      "en": ""
+    },
+    "pc": {
+      "ja": "個",
+      "en": "pc"
+    },
+    "pcs": {
+      "ja": "個",
+      "en": "pc",
+      "display": {
+        "en": "pcs"
+      }
+    },
+    "提": {
+      "ja": "パック",
+      "en": "multipack"
+    },
+    "支": {
+      "ja": "本",
+      "en": "stick"
+    },
+    "听": {
+      "ja": "缶",
+      "en": "can"
+    },
+    "勺": {
+      "ja": "大さじ",
+      "en": "tbsp"
     }
   },
   "quantities": {

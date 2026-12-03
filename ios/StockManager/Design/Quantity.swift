@@ -1,30 +1,83 @@
 import SwiftUI
 
+/// The source controls display only. Stored units still drive matching and conversion.
+enum UnitSource: String, Codable {
+    case stored
+    case localized
+}
+
 /// 单位只在显示时处理，存储和换算仍使用原值。
-func qtyText(_ value: Double, _ unit: String, language: AppLanguage = .current) -> String {
-    qtyText(fmt(value), unit, value: value, language: language)
+func qtyText(_ value: Double, _ unit: String, source: UnitSource = .stored, language: AppLanguage = .current) -> String {
+    qtyText(fmt(value), unit, value: value, source: source, language: language)
 }
 
 /// 保留已有的数字格式，例如草稿中的手填数字和服务器预览的本地数字格式。
-func qtyText(_ number: String, _ unit: String, value: Double? = nil, language: AppLanguage = .current) -> String {
-    guard !number.isEmpty else { return unit }
-    guard !unit.isEmpty else { return number }
-    let display = QuantityDisplay(unit, value: value ?? parseNumber(number), language: language)
+func qtyText(_ number: String, _ unit: String, value: Double? = nil, source: UnitSource = .stored,
+             language: AppLanguage = .current) -> String {
+    let value = value ?? parseNumber(number)
+    let display = QuantityDisplay(unit, value: value, source: source, language: language)
+    return formattedQuantity(number, display: display)
+}
+
+private func formattedQuantity(_ number: String, display: QuantityDisplay) -> String {
+    guard !number.isEmpty else { return display.unit }
+    guard !display.unit.isEmpty else { return number }
     return number + (display.usesSpace ? " " : "") + display.unit
 }
 
+fileprivate enum UnitAmount {
+    case value(Double)
+    case fraction(Double)
+    case range(Double, Double)
+
+    var isSingular: Bool {
+        switch self {
+        case .value(let value): return value == 1
+        case .fraction(let value): return value > 0 && value <= 1
+        case .range: return false
+        }
+    }
+
+    func gramsText(perUnit: Double, language: AppLanguage) -> String {
+        func format(_ value: Double) -> String {
+            value.formatted(.number.locale(Locale(identifier: "en_US_POSIX"))
+                .grouping(.never).precision(.fractionLength(0...9)))
+        }
+
+        switch self {
+        case .value(let value), .fraction(let value): return format(value * perUnit)
+        case .range(let lower, let upper):
+            let separator = language == .japanese ? "〜" : "–"
+            return format(lower * perUnit) + separator + format(upper * perUnit)
+        }
+    }
+}
+
 extension RecipeIngredient {
+    var unitSource: UnitSource { sourceName == nil ? .stored : .localized }
+
     func quantityText(language: AppLanguage = .current) -> String {
         if let rawQuantity {
-            if let range = rawQuantity.firstMatch(of: /^([0-9]+(?:\.[0-9]+)?)\s*[-–—~～－〜到至]\s*([0-9]+(?:\.[0-9]+)?)$/) {
+            if let range = rawQuantity.firstMatch(of: /^([0-9]+(?:\.[0-9]+)?)\s*[-–—~～－〜到至]\s*([0-9]+(?:\.[0-9]+)?)$/),
+               let lower = Double(range.1), let upper = Double(range.2) {
                 let text = language.resolved == .english ? "\(range.1)–\(range.2)" : rawQuantity
-                return qtyText(text, unit, value: 2, language: language)
+                let display = QuantityDisplay(unit, amount: .range(lower, upper), source: unitSource, language: language)
+                return formattedQuantity(text, display: display)
             }
             // A proper fraction takes the singular unit in English ("1/2 cup").
-            let value = amount.map { rawQuantity.contains("/") && $0 > 0 && $0 < 1 ? 1 : $0 }
-            return qtyText(rawQuantity, unit, value: value, language: language)
+            let parsed = amount ?? parseNumber(rawQuantity)
+            let quantity = parsed.map { rawQuantity.contains("/") ? UnitAmount.fraction($0) : .value($0) }
+            let display = QuantityDisplay(unit, amount: quantity, source: unitSource, language: language)
+            return formattedQuantity(rawQuantity, display: display)
         }
-        return amount.map { qtyText($0, unit, language: language) } ?? unit
+        return amount.map { qtyText($0, unit, source: unitSource, language: language) }
+            ?? qtyText("", unit, source: unitSource, language: language)
+    }
+}
+
+extension ShoppingItem {
+    func quantityText(_ quantity: Double, language: AppLanguage = .current) -> String {
+        qtyText(quantity, unit, source: unitSource, language: language)
     }
 }
 
@@ -39,22 +92,39 @@ struct QuantityDisplay {
         "ring": "rings", "section": "sections", "handful": "handfuls", "pinch": "pinches",
         "capful": "capfuls", "small piece": "small pieces", "short section": "short sections",
         "small box": "small boxes", "thumb-sized piece": "thumb-sized pieces",
+        "multipack": "multipacks", "stick": "sticks",
     ]
 
     let unit: String
     let usesSpace: Bool
 
-    init(_ unit: String, value: Double?, language: AppLanguage = .current) {
-        usesSpace = language.resolved == .english && unit.range(of: #"^\p{Latin}"#, options: .regularExpression) != nil
-        if usesSpace, let value {
-            if value == 1 {
-                self.unit = unit == "pcs" ? "pc" : unit
+    init(_ unit: String, value: Double?, source: UnitSource = .stored, language: AppLanguage = .current) {
+        self.init(unit, amount: value.map(UnitAmount.value), source: source, language: language)
+    }
+
+    fileprivate init(_ unit: String, amount: UnitAmount?, source: UnitSource, language: AppLanguage) {
+        let language = language.resolved
+        let entry = language != .chinese && source == .stored ? RecipeUnitTable.bundled.entry(for: unit) : nil
+        let name = entry?.name(in: language) ?? unit
+        usesSpace = language == .english && name.range(of: #"^\p{Latin}"#, options: .regularExpression) != nil
+        if let grams = entry?.grams {
+            let total = (amount ?? .value(1)).gramsText(perUnit: grams, language: language)
+            self.unit = language == .japanese ? "\(name)（\(total)g）" : "\(name) (\(total) g)"
+        } else if usesSpace, let amount {
+            if amount.isSingular {
+                self.unit = name == "pcs" ? "pc" : name
             } else {
-                self.unit = Self.plurals[unit] ?? unit
+                self.unit = Self.plurals[name] ?? name
             }
         } else {
-            self.unit = unit
+            self.unit = name
         }
+    }
+
+    /// A standalone option needs a readable label even when the count suffix is empty.
+    static func unitLabel(_ unit: String, language: AppLanguage = .current) -> String {
+        let display = QuantityDisplay(unit, value: nil, language: language)
+        return language.resolved == .english && !unit.isEmpty && display.unit.isEmpty ? "piece" : display.unit
     }
 
     /// 基线对齐的数值组件保留中日现有字距。
@@ -93,6 +163,7 @@ enum QuantityStep {
 struct QtyStepper: View {
     @Binding var value: Double?
     var unit: String
+    var unitSource: UnitSource = .stored
     var context: QuantityContext = .stock
     var perDay = false
     var min: Double = 0
@@ -116,7 +187,7 @@ struct QtyStepper: View {
     }
 
     var body: some View {
-        let display = QuantityDisplay(unit, value: value)
+        let display = QuantityDisplay(unit, value: value, source: unitSource)
         let displayUnit = formattedUnit(display.unit)
         HStack(spacing: 0) {
             button("minus", enabled: value.map { $0 > min + 0.0001 || emptyLabel != nil } ?? false) {
@@ -143,7 +214,7 @@ struct QtyStepper: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(title)：\(value.map { perDay ? L("\(qtyText($0, unit))/天") : qtyText($0, unit) } ?? (emptyLabel ?? L("未填")))，点按输入")
+            .accessibilityLabel("\(title)：\(value.map { perDay ? L("\(qtyText($0, unit, source: unitSource))/天") : qtyText($0, unit, source: unitSource) } ?? (emptyLabel ?? L("未填")))，点按输入")
             button("plus", enabled: max.map { (value ?? 0) < $0 - 0.0001 } ?? true) {
                 set((value ?? (min > 0 ? min - step : 0)) + step)
             }
@@ -160,7 +231,7 @@ struct QtyStepper: View {
                 else if let v = parseNumber(t) { set(v) }
             }
         } message: {
-            if let max { Text(L("最多 \(qtyText(max, unit))")) }
+            if let max { Text(L("最多 \(qtyText(max, unit, source: unitSource))")) }
         }
     }
 
@@ -190,10 +261,10 @@ struct QtyStepper: View {
 
 extension QtyStepper {
     /// 表单里的数量是字符串：包一层
-    init(text: Binding<String>, unit: String, context: QuantityContext = .stock, perDay: Bool = false, min: Double = 0, max: Double? = nil,
-         emptyLabel: String? = nil, title: String = L("数量")) {
+    init(text: Binding<String>, unit: String, unitSource: UnitSource = .stored, context: QuantityContext = .stock,
+         perDay: Bool = false, min: Double = 0, max: Double? = nil, emptyLabel: String? = nil, title: String = L("数量")) {
         self.init(value: Binding(get: { parseNumber(text.wrappedValue) },
                                  set: { text.wrappedValue = $0.map(fmt) ?? "" }),
-                  unit: unit, context: context, perDay: perDay, min: min, max: max, emptyLabel: emptyLabel, title: title)
+                  unit: unit, unitSource: unitSource, context: context, perDay: perDay, min: min, max: max, emptyLabel: emptyLabel, title: title)
     }
 }

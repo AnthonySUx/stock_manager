@@ -203,7 +203,8 @@ struct RemoteMapper {
             isDone: bought,
             addedBy: actingMemberID,
             addedAt: APIDate.timestamp(r.createdAt) ?? .now,
-            note: r.notes ?? ""
+            note: r.notes ?? "",
+            unitSource: r.unitSource ?? .stored
         )
         s.linkedItemID = r.sourceItemId.map { RemoteID.uuid(.item, $0) }
         s.notePhotoCount = r.notePhotoCount ?? 0
@@ -403,13 +404,14 @@ extension RemoteMapper {
     }
 
     func restockUpdate(_ s: ShoppingItem) -> API.RestockUpdate {
-        API.RestockUpdate(name: s.name, quantityValue: s.quantity, quantityUnit: s.unit.isEmpty ? nil : s.unit,
+        API.RestockUpdate(name: s.name, quantityValue: s.quantity,
+                          quantityUnit: s.unit.isEmpty ? .null : .value(s.unit), unitSource: s.unitSource,
                           notes: s.note.isEmpty ? nil : s.note)
     }
 
     func restockCreate(_ s: ShoppingItem) -> API.RestockCreate {
         API.RestockCreate(name: s.name, quantityValue: s.quantity, quantityUnit: s.unit.isEmpty ? nil : s.unit,
-                          sourceItemId: s.linkedItemID.flatMap { RemoteID.backendID($0, as: .item) },
+                          unitSource: s.unitSource, sourceItemId: s.linkedItemID.flatMap { RemoteID.backendID($0, as: .item) },
                           notes: s.note.isEmpty ? nil : s.note)
     }
 

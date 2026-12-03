@@ -88,7 +88,7 @@ def test_preview_matching_fractional_batches_fill_the_requested_amount(client, c
 
 def test_missing_to_restock_creates_required_gaps_once_and_skips_synonyms(client, category_id):
     _stock(client, category_id, "西红柿")
-    existing = _created(client, "/api/restock", make_restock_create_payload(name="马铃薯"))
+    existing = _created(client, "/api/restock", make_restock_create_payload(name="马铃薯", unit_source="localized"))
     recipe = _recipe(
         client, _ingredient("番茄"), _ingredient("土豆"),
         _ingredient("Carrot", "300 g", None), _ingredient("Parsley", is_optional=True),
@@ -107,6 +107,8 @@ def test_missing_to_restock_creates_required_gaps_once_and_skips_synonyms(client
         "name": "Carrot", "quantity_value": 300, "quantity_unit": "g",
         "status": "pending", "source_item_id": None,
     }
+    assert created["unit_source"] == "stored"
+    assert existing["unit_source"] == "localized"
     assert first.json()["skipped"] == [
         {"name": "土豆", "reason": "already_pending"},
         {"name": "carrot", "reason": "already_pending"},
