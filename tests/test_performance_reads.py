@@ -474,3 +474,33 @@ def test_recipe_summary_timestamp_tracks_child_only_edits(client, field):
     summary, = client.get("/api/recipes").json()
     assert summary["ingredients"] == detail["ingredients"]
     assert summary["updated_at"] == detail["updated_at"] > recipe["updated_at"]
+
+
+@pytest.mark.parametrize("endpoint", ["/api/recipes", "/api/recipes/recommendations"])
+def test_localized_recipe_reads_add_at_most_one_batch_query(client, db_session, endpoint):
+    from stock_manager.api.models import RecipeTranslation
+
+    recipes = [Recipe(title=f"菜谱 {i}", source_path=f"dishes/soup/{i}.md", source_sha256="a" * 64)
+               for i in range(30)]
+    db_session.add_all(recipes)
+    db_session.flush()
+    db_session.add_all(
+        RecipeTranslation(
+            recipe_id=recipe.id, locale="ja", title=f"スープ {index}", steps=[], ingredients=[],
+            source_sha256="a" * 64, translator="human", reviewed=True, lexicon_version=1,
+        )
+        for index, recipe in enumerate(recipes)
+    )
+    db_session.commit()
+    for limit in (2, 30):
+        with count_sql() as baseline:
+            assert client.get(endpoint, params={"limit": limit}).is_success
+        with count_sql() as statements:
+            response = client.get(endpoint, params={"limit": limit}, headers={"Accept-Language": "ja"})
+        assert response.is_success, response.text
+        data = response.json()
+        rows = data["recommendations"] if isinstance(data, dict) else data
+        assert len(rows) == limit
+        assert all(row["title"].startswith("スープ") for row in rows)
+        assert len(_selects_from(statements, "recipe_translations")) == 1
+        assert len(statements) == len(baseline) + 1

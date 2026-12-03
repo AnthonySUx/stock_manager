@@ -7,7 +7,7 @@ import re
 from tempfile import SpooledTemporaryFile
 from typing import Annotated, Literal, Optional
 
-from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
@@ -25,10 +25,13 @@ from stock_manager.api.members import ActivityActor
 from stock_manager.api.db import get_session
 from stock_manager.api.equipment_services import (
     get_household_equipment,
+    get_recipe_read_context,
     load_recipe_equipment,
     missing_equipment,
 )
 from stock_manager.api.errors import APIError
+from stock_manager.api.localization import display_language_preference, display_locale, household_locale
+from stock_manager.api.recipe_translations import aligned_translation, display_fields, load_translations, translate_ingredients
 from stock_manager.api.photo_schemas import RecipeCover
 from stock_manager.api.photo_services import load_covers
 from stock_manager.api import recipe_archive
@@ -98,6 +101,20 @@ HOWTOCOOK_SOURCE = SourceResponse(
 )
 
 
+def _display_language(
+    response: Response, locale: str | None = Query(None), accept_language: str | None = Header(None),
+) -> str | None:
+    response.headers.append("Vary", "Accept-Language")
+    return display_language_preference(locale, accept_language)
+
+
+RequestedLanguage = Annotated[str | None, Depends(_display_language)]
+
+
+def _reader_language(db: Session, requested: str | None) -> str:
+    return requested or display_locale(None, None, household_locale(db))
+
+
 def _recipe_ingredients(recipe) -> list[IngredientResponse]:
     return [
         IngredientResponse.from_row(ingredient, recipe.source_path)
@@ -107,45 +124,55 @@ def _recipe_ingredients(recipe) -> list[IngredientResponse]:
 
 def _recipe_to_summary(
     recipe, favorite_ids: set[int], cooked_ids: set[int], cover: RecipeCover,
-    equipment: list[list[str]], owned: set[str] | None,
+    equipment: list[list[str]], owned: set[str] | None, language, translation,
 ) -> RecipeSummary:
+    ingredients = _recipe_ingredients(recipe)
+    translation = aligned_translation(translation, ingredients)
     return RecipeSummary(
         created_by_member_id=recipe.created_by_member_id, created_by=recipe.created_by,
         id=recipe.id, source_type=recipe.source_type, source_name=recipe.source_name,
-        title=recipe.title, category=recipe.category, difficulty=recipe.difficulty,
+        category=recipe.category, difficulty=recipe.difficulty,
         cook_time_minutes=recipe.cook_time_minutes, is_user_created=recipe.is_user_created,
         base_recipe_id=recipe.base_recipe_id, is_favorite=recipe.id in favorite_ids,
         has_been_cooked=recipe.id in cooked_ids,
         equipment=equipment, missing_equipment=missing_equipment(equipment, owned),
-        ingredients=_recipe_ingredients(recipe),
+        ingredients=translate_ingredients(ingredients, translation),
+        **{"title": recipe.title, **display_fields(language, recipe.title, translation)},
         created_at=recipe.created_at, updated_at=recipe.updated_at, cover=cover.cover, cover_mode=cover.cover_mode,
     )
 
 
-def _recipe_to_response(recipe, db: Session) -> RecipeResponse:
+def _recipe_to_response(recipe, db: Session, language: str = "zh-CN") -> RecipeResponse:
     cover = load_covers(db, [recipe.id]).get(recipe.id, RecipeCover())
     equipment = load_recipe_equipment(db, [recipe.id]).get(recipe.id, [])
     codes, configured = get_household_equipment(db)
+    translation = load_translations(db, [recipe.id], language).get(recipe.id) if recipe.source_type == "howtocook" else None
+    ingredients = _recipe_ingredients(recipe)
+    translation = aligned_translation(translation, ingredients)
+    steps = recipe.steps
+    if translation and len(translation.steps) != len(steps):
+        translation = None
     return RecipeResponse(
         created_by_member_id=recipe.created_by_member_id, created_by=recipe.created_by,
         equipment=equipment, missing_equipment=missing_equipment(equipment, set(codes) if configured else None),
         id=recipe.id, source_type=recipe.source_type, source_name=recipe.source_name,
         source_url=recipe.source_url, source_path=recipe.source_path,
-        license_name=recipe.license_name, title=recipe.title, category=recipe.category,
+        license_name=recipe.license_name, category=recipe.category,
+        **{"title": recipe.title, **display_fields(language, recipe.title, translation)},
         description=recipe.description, difficulty=recipe.difficulty,
         servings=recipe.servings, cook_time_minutes=recipe.cook_time_minutes,
         raw_markdown=recipe.raw_markdown, is_user_created=recipe.is_user_created,
         base_recipe_id=recipe.base_recipe_id, is_favorite=is_favorite(db, recipe.id),
         has_been_cooked=has_been_cooked(db, recipe.id),
-        ingredients=_recipe_ingredients(recipe),
+        ingredients=translate_ingredients(ingredients, translation),
         steps=[
             {
                 "step_number": step.step_number,
-                "instruction": step.instruction,
-                "timers": parse_step_timers(step.instruction),
+                "instruction": translation.steps[index] if translation else step.instruction,
+                "timers": parse_step_timers(step.instruction, locale=language),
             }
-            for step in recipe.steps
-        ] if recipe.steps else [],
+            for index, step in enumerate(steps)
+        ],
         created_at=recipe.created_at, updated_at=recipe.updated_at,
         cover=cover.cover, cover_mode=cover.cover_mode,
     )
@@ -158,12 +185,15 @@ def list_sources():
 
 @router.get("", response_model=list[RecipeSummary])
 def list_recipes(
+    requested_language: RequestedLanguage,
     source_type: Optional[str] = Query(None, pattern="^(howtocook|user|ai_saved)$"),
     category: Optional[str] = None, query: Optional[str] = None,
     favorite_only: bool = False, cookable_only: bool = False, limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0), db: Session = Depends(get_session),
 ):
-    recipes = get_recipes(db, source_type=source_type, category=category,
+    codes, configured, fallback_locale = get_recipe_read_context(db)
+    language = display_locale(requested_language, None, fallback_locale)
+    recipes = get_recipes(db, display_language=language, source_type=source_type, category=category,
         query=query, favorite_only=favorite_only, cookable_only=cookable_only, limit=limit, offset=offset)
     # Flags for the whole page in two queries, not two per recipe (#48).
     recipe_ids = [r.id for r in recipes]
@@ -172,17 +202,21 @@ def list_recipes(
         return []
     covers = load_covers(db, recipe_ids)
     equipment = load_recipe_equipment(db, recipe_ids)
-    codes, configured = get_household_equipment(db)
     owned = set(codes) if configured else None
     empty = RecipeCover()
+    translations = load_translations(db, (r.id for r in recipes if r.source_type == "howtocook"), language)
     return [
-        _recipe_to_summary(r, favorite_ids, cooked_ids, covers.get(r.id, empty), equipment.get(r.id, []), owned)
+        _recipe_to_summary(
+            r, favorite_ids, cooked_ids, covers.get(r.id, empty), equipment.get(r.id, []), owned,
+            language, translations.get(r.id),
+        )
         for r in recipes
     ]
 
 
 @router.get("/recommendations", response_model=RecipeRecommendationResponse)
 def rule_recommendations(
+    requested_language: RequestedLanguage,
     limit: int = Query(10, ge=1, le=50),
     scene: Literal["all", "breakfast", "meal", "dessert_drink"] = Query(
         "all", description="breakfast | meal (lunch/dinner) | dessert_drink | all"
@@ -190,7 +224,9 @@ def rule_recommendations(
     db: Session = Depends(get_session),
 ):
     """Refresh inventory status and score recipes using recent cooking history."""
-    results = get_recommendations(db, limit=limit, scene=scene, include_ingredients=True)
+    results = get_recommendations(
+        db, limit=limit, scene=scene, include_ingredients=True, localize_display=True, requested_language=requested_language,
+    )
     covers = load_covers(db, [row["recipe_id"] for row in results])
     empty = RecipeCover()
     recommendations = []
@@ -200,7 +236,7 @@ def rule_recommendations(
     return RecipeRecommendationResponse(source_notice=HOWTOCOOK_SOURCE.notice, recommendations=recommendations)
 
 
-async def _prepare_explore(db: Session, data: ExploreRequest, accept_language: Optional[str]) -> dict:
+async def _prepare_explore(db: Session, data: ExploreRequest, accept_language: Optional[str], query_locale: str | None):
     """Inventory, locale and prompt inputs for Explore; raises 400 for bad ids."""
     from starlette.concurrency import run_in_threadpool
     from stock_manager.api.localization import resolve_locale
@@ -211,32 +247,47 @@ async def _prepare_explore(db: Session, data: ExploreRequest, accept_language: O
     inv_dicts, bad_ids, setting_locale = await run_in_threadpool(
         _load_explore_inventory, db, selected_ids
     )
-    recipes = await run_in_threadpool(_load_recipe_titles, db)
     if bad_ids:
         raise APIError(
             missing_id_status(db, 400), "recipe_inventory_invalid",
             f"Inventory items not found or not usable for recipes: {bad_ids}",
         )
     locale, warnings = resolve_locale(data.locale, accept_language, setting_locale)
+    language = display_locale(query_locale or data.locale, accept_language, setting_locale)
+    recipes, localized = await run_in_threadpool(_load_recipe_titles, db, language, locale)
     # ExploreRequest guarantees exactly one of structured / natural_language is set.
     return {
         "inventory_items": inv_dicts, "structured": structured,
         "natural_language": data.natural_language, "locale": locale, "warnings": warnings,
         "recipes": recipes,
-    }
+    }, localized
 
 
-def _load_recipe_titles(db: Session) -> list[tuple[int, str]]:
-    """(id, title) of every local recipe, for linking Explore ideas to
-    existing recipes (#66 part 6)."""
+def _load_recipe_titles(db: Session, language: str, generated_language: str):
+    """Index both source titles and current translations for Explore linking."""
     from stock_manager.api.models import Recipe
 
-    return [(row.id, row.title) for row in db.query(Recipe.id, Recipe.title)]
+    rows = db.query(Recipe.id, Recipe.title, Recipe.source_type).all()
+    builtin_ids = [row.id for row in rows if row.source_type == "howtocook"]
+    translations = load_translations(db, builtin_ids, language)
+    titles = [(row.id, row.title) for row in rows]
+    titles.extend((key, row.title) for key, row in translations.items())
+    if generated_language != language:
+        matching = load_translations(db, builtin_ids, generated_language)
+        titles.extend((key, row.title) for key, row in matching.items())
+    fields = {row.id: display_fields(language, row.title, translations.get(row.id)) for row in rows}
+    return titles, fields
+
+
+def _localize_explore_idea(idea: dict, fields: dict[int, dict]) -> dict:
+    return {**idea, **fields.get(idea.get("recipe_id"), {})}
 
 
 @router.post("/explore", response_model=ExploreResponse, dependencies=[Depends(require_ai_quota)])
 async def explore_recipes_endpoint(
     data: ExploreRequest,
+    response: Response,
+    locale: str | None = Query(None),
     db: Session = Depends(get_session),
     accept_language: Optional[str] = Header(None),
 ):
@@ -253,7 +304,10 @@ async def explore_recipes_endpoint(
     """
     from stock_manager.api.explore_services import explore_ideas
 
-    return await explore_ideas(**await _prepare_explore(db, data, accept_language))
+    response.headers.append("Vary", "Accept-Language")
+    arguments, fields = await _prepare_explore(db, data, accept_language, locale)
+    result = await explore_ideas(**arguments)
+    return {**result, "ideas": [_localize_explore_idea(idea, fields) for idea in result["ideas"]]}
 
 
 # Seconds between keep-alive comments on /explore/stream.
@@ -264,7 +318,7 @@ def _sse(event: str, data) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-async def _explore_events(events, path: str):
+async def _explore_events(events, path: str, fields: dict[int, dict] | None = None):
     """Server-sent events for /explore/stream, with a heartbeat while the AI
     is busy. Ideas are re-checked against ExploreIdea before they are sent."""
     queue: asyncio.Queue = asyncio.Queue()
@@ -297,7 +351,7 @@ async def _explore_events(events, path: str):
                 return
             kind, value = item
             if kind == "idea":
-                value = ExploreIdea.model_validate(value).model_dump(mode="json")
+                value = ExploreIdea.model_validate(_localize_explore_idea(value, fields or {})).model_dump(mode="json")
             elif kind == "done":
                 value = {**value, "warnings": [AIWarning.model_validate(w).model_dump() for w in value["warnings"]]}
             yield _sse(kind, value)
@@ -319,6 +373,7 @@ async def _explore_events(events, path: str):
 async def explore_stream_endpoint(
     request: Request,
     data: ExploreRequest,
+    locale: str | None = Query(None),
     db: Session = Depends(get_session),
     accept_language: Optional[str] = Header(None),
 ):
@@ -337,17 +392,18 @@ async def explore_stream_endpoint(
 
     if not ai_client.is_available():
         raise ai_client.AIUnavailableError("AI is not configured")
-    arguments = await _prepare_explore(db, data, accept_language)
+    arguments, fields = await _prepare_explore(db, data, accept_language, locale)
     return StreamingResponse(
-        _explore_events(explore_stream(**arguments), request.url.path),
+        _explore_events(explore_stream(**arguments), request.url.path, fields),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "Vary": "Accept-Language"},
     )
 
 
 @router.post("/explore/expand", response_model=ExpandResponse, dependencies=[Depends(require_ai_quota)])
 async def explore_expand_endpoint(
     data: ExpandRequest,
+    response: Response,
     db: Session = Depends(get_session),
     accept_language: Optional[str] = Header(None),
 ):
@@ -371,6 +427,7 @@ async def explore_expand_endpoint(
         data.idea.model_dump(), inventory_items=inv_dicts, locale=locale, warnings=warnings
     )
     draft = RecipeDraft.model_validate(result["recipe_draft"])
+    response.headers.append("Vary", "Accept-Language")
     return {**result, "recipe_draft": draft, "draft_hash": recipe_draft_hash(draft)}
 
 
@@ -392,19 +449,19 @@ async def submit_recipe_text_job(
 
 
 @router.post("/cook-preview", response_model=CookPreviewResponse)
-def cook_preview_endpoint(data: CookPreviewRequest, db: Session = Depends(get_session)):
+def cook_preview_endpoint(data: CookPreviewRequest, requested_language: RequestedLanguage, db: Session = Depends(get_session)):
     """Preview several recipes against the same stock pool."""
-    return get_cook_preview(db, data.recipe_ids)
+    return get_cook_preview(db, data.recipe_ids, requested_language=requested_language)
 
 
 @router.get("/{recipe_id}/consume-preview", response_model=ConsumePreviewResponse)
 def consume_preview_endpoint(
-    recipe_id: int,
+    recipe_id: int, requested_language: RequestedLanguage,
     db: Session = Depends(get_session),
 ):
     """Preview which inventory items would be consumed for a recipe."""
     from stock_manager.api.recipe_services import get_consume_preview as _preview
-    result = _preview(db, recipe_id)
+    result = _preview(db, recipe_id, requested_language=requested_language)
     if result is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
     return result
@@ -415,11 +472,12 @@ def consume_preview_endpoint(
     response_model_exclude_unset=True,
 )
 def missing_to_restock_endpoint(
-    recipe_id: int, actor: ActivityActor, data: MissingToRestockRequest | None = None, db: Session = Depends(get_session),
+    recipe_id: int, actor: ActivityActor, requested_language: RequestedLanguage, data: MissingToRestockRequest | None = None, db: Session = Depends(get_session),
 ):
     """Queue missing ingredients and optionally mark them needed now."""
     result = add_recipe_gaps_to_restock(
-        db, recipe_id, needed_now=data.needed_now if data else False, member=actor.member, operation_id=actor.operation_id,
+        db, recipe_id, needed_now=data.needed_now if data else False, member=actor.member,
+        operation_id=actor.operation_id, requested_language=requested_language,
     )
     if result is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
@@ -510,11 +568,11 @@ async def import_recipes_endpoint(
 
 
 @router.get("/{recipe_id}", response_model=RecipeResponse)
-def get_recipe_endpoint(recipe_id: int, db: Session = Depends(get_session)):
+def get_recipe_endpoint(recipe_id: int, requested_language: RequestedLanguage, db: Session = Depends(get_session)):
     recipe = get_recipe(db, recipe_id)
     if recipe is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
-    return _recipe_to_response(recipe, db)
+    return _recipe_to_response(recipe, db, _reader_language(db, requested_language))
 
 
 @router.post("", response_model=RecipeResponse, status_code=201)
@@ -541,8 +599,11 @@ def delete_recipe_endpoint(recipe_id: int, actor: ActivityActor, db: Session = D
 
 
 @router.post("/{recipe_id}/fork", response_model=RecipeResponse)
-def fork_recipe_endpoint(recipe_id: int, actor: ActivityActor, db: Session = Depends(get_session)):
-    recipe = fork_recipe(db, recipe_id, member=actor.member, operation_id=actor.operation_id)
+def fork_recipe_endpoint(recipe_id: int, actor: ActivityActor, requested_language: RequestedLanguage, db: Session = Depends(get_session)):
+    recipe = fork_recipe(
+        db, recipe_id, member=actor.member, operation_id=actor.operation_id,
+        display_language=_reader_language(db, requested_language),
+    )
     if recipe is None:
         raise APIError(404, "recipe_not_found", "Recipe not found")
     return _recipe_to_response(recipe, db)
@@ -551,9 +612,13 @@ def fork_recipe_endpoint(recipe_id: int, actor: ActivityActor, db: Session = Dep
 @router.post("/{recipe_id}/copy", response_model=RecipeResponse, status_code=201)
 def copy_recipe_endpoint(
     recipe_id: int, data: CrossSpaceRequest, auth: CrossSpaceAuth, actor: ActivityActor,
+    requested_language: RequestedLanguage,
     db: Session = Depends(get_session),
 ):
-    copied_id = copy_recipe(db, recipe_id, auth, data.target_space_id, actor.operation_id)
+    copied_id = copy_recipe(
+        db, recipe_id, auth, data.target_space_id, actor.operation_id,
+        display_language=_reader_language(db, requested_language),
+    )
     with use_space(db, data.target_space_id):
         return _recipe_to_response(get_recipe(db, copied_id), db)
 

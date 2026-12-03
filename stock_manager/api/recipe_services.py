@@ -25,7 +25,7 @@ from stock_manager.api.equipment_services import (
 )
 from stock_manager.api.errors import APIError
 from stock_manager.api.ingredient_lexicon import get_lexicon, ingredient_fields, ingredient_match, normalize, resolve
-from stock_manager.api.localization import household_locale
+from stock_manager.api.localization import display_locale, household_locale
 from stock_manager.api.meal_services import finish_meal_if_cooked, meal_for_cook
 from stock_manager.api.models import (
     DiningNote,
@@ -42,11 +42,16 @@ from stock_manager.api.models import (
     RecipePhoto,
     RecipePhotoHidden,
     RecipeStep,
+    RecipeTranslation,
     RecipeUsageHistory,
     RestockItem,
     utcnow,
 )
 from stock_manager.api.recipe_schemas import IngredientResponse, RecipeCreate, RecipeDraft, RecipeUpdate
+from stock_manager.api.recipe_translations import (
+    active_translation, aligned_translation, display_fields, ingredient_names, ingredients_by_id,
+    load_translations, ordered_ingredients, translate_ingredients,
+)
 from stock_manager.api.quantity import (
     normalize_unit,
     parse_quantity,
@@ -126,6 +131,7 @@ def get_recipes(
     cookable_only: bool = False,
     limit: int = 20,
     offset: int = 0,
+    display_language: str = "zh-CN",
 ) -> list[Recipe]:
     """Return recipes matching filters. Sorted by user relevance when query is provided.
 
@@ -149,11 +155,18 @@ def get_recipes(
         q = q.filter(Recipe.source_type == source_type)
     if category:
         q = q.filter(func.lower(Recipe.category) == category.lower())
+    translated_title = None
+    title_hit = title_exact = None
     if query:
-        q = q.filter(
-            contains_ci(Recipe.title, query)
-            | contains_ci(func.coalesce(Recipe.description, ""), query)
-        )
+        title_hit = contains_ci(Recipe.title, query)
+        title_exact = func.lower(Recipe.title) == query.lower().strip()
+        if display_language in ("ja", "en"):
+            translated_title = select(RecipeTranslation.title).where(
+                *active_translation(display_language),
+            ).correlate(Recipe).scalar_subquery()
+            title_hit = title_hit | contains_ci(translated_title, query)
+            title_exact = title_exact | (func.lower(translated_title) == query.lower().strip())
+        q = q.filter(title_hit | contains_ci(func.coalesce(Recipe.description, ""), query))
     if favorite_only:
         q = q.filter(is_fav)
     if cookable_only:
@@ -173,7 +186,9 @@ def get_recipes(
             # Plain substring test (not LIKE), so % and _ are literal.
             return func.instr(func.lower(column), q_lower) > 0
 
-        title = func.lower(Recipe.title)
+        title_contains = contains(Recipe.title)
+        if translated_title is not None:
+            title_contains = title_contains | contains(translated_title)
         ingredient_hit = (
             select(RecipeIngredient.id)
             .where(
@@ -189,7 +204,7 @@ def get_recipes(
             case((Recipe.is_user_created, 100), else_=0)
             + case((is_fav, 80), else_=0)
             + case((is_cooked, 60), else_=0)
-            + case((title == q_lower, 50), (contains(Recipe.title), 40), else_=0)
+            + case((title_exact, 50), (title_contains, 40), else_=0)
             + case((ingredient_hit, 25), else_=0)
             + case((has_description & contains(Recipe.description), 10), else_=0)
         )
@@ -456,7 +471,7 @@ def delete_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None
     return True
 
 
-def _recipe_copy_rows(db: Session, original: Recipe, *, include_hidden: bool):
+def _recipe_copy_rows(db: Session, original: Recipe, *, include_hidden: bool, display_language: str):
     # Materialize source data before switching the session to another space.
     builtin = not is_user_editable(original)
     if builtin:
@@ -467,11 +482,30 @@ def _recipe_copy_rows(db: Session, original: Recipe, *, include_hidden: bool):
         base_id = original.base_recipe_id and db.scalar(select(Recipe.id).where(
             Recipe.id == original.base_recipe_id, Recipe.space_id.is_(None),
         ))
+    translation = load_translations(db, [original.id], display_language).get(original.id) if builtin else None
+    translated = ingredients_by_id(translation, original.ingredients)
+    if translation and (len(translation.steps) != len(original.steps) or len(translated) != len(original.ingredients)):
+        translation, translated = None, {}
+
+    def ingredient_copy(ing):
+        localized = translated.get(ing.id)
+        fields = ingredient_fields(ing.ingredient_name, recipe_path=original.source_path)
+        if localized:
+            fields.update(concept_id=ing.concept_id, form_id=ing.form_id, lexicon_version=ing.lexicon_version)
+        return RecipeIngredient(
+            ingredient_name=localized.name if localized else ing.ingredient_name,
+            normalized_name=normalize(localized.name) if localized else ing.normalized_name,
+            **fields,
+            quantity=localized.quantity if localized else ing.quantity,
+            unit=localized.unit if localized else ing.unit,
+            is_optional=ing.is_optional, is_seasoning=ing.is_seasoning, sort_order=ing.sort_order,
+        )
+
     recipe = Recipe(
         source_type="user" if builtin else original.source_type,
         source_name="User" if builtin else original.source_name,
         source_url=original.source_url,
-        title=original.title,
+        title=translation.title if translation else original.title,
         category=recipe_dish_category(original) if builtin else original.category,
         description=original.description,
         difficulty=original.difficulty,
@@ -480,14 +514,11 @@ def _recipe_copy_rows(db: Session, original: Recipe, *, include_hidden: bool):
         raw_markdown=original.raw_markdown,
         is_user_created=True,
         base_recipe_id=base_id,
-        ingredients=[RecipeIngredient(
-            ingredient_name=ing.ingredient_name, normalized_name=ing.normalized_name,
-            **ingredient_fields(ing.ingredient_name, recipe_path=original.source_path),
-            quantity=ing.quantity, unit=ing.unit, is_optional=ing.is_optional,
-            is_seasoning=ing.is_seasoning, sort_order=ing.sort_order,
-        ) for ing in original.ingredients],
-        steps=[RecipeStep(step_number=step.step_number, instruction=step.instruction)
-               for step in original.steps],
+        ingredients=[ingredient_copy(ing) for ing in original.ingredients],
+        steps=[RecipeStep(
+            step_number=step.step_number,
+            instruction=translation.steps[index] if translation else step.instruction,
+        ) for index, step in enumerate(original.steps)],
     )
     equipment = load_recipe_equipment(db, [original.id]).get(original.id, [])
     query = select(RecipePhoto).where(
@@ -529,27 +560,27 @@ def _save_recipe_copy(db: Session, recipe, equipment, photos, cover_id, hidden_i
 
 @media.file_transaction()
 @activity.audited()
-def fork_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None) -> Optional[Recipe]:
+def fork_recipe(db: Session, recipe_id: int, *, member=None, operation_id=None, display_language="zh-CN") -> Optional[Recipe]:
     """Fork a built-in recipe into a user-editable copy."""
     original = db.query(Recipe).filter(Recipe.id == recipe_id).with_for_update().first()
     if original is None or is_user_editable(original):
         return original
 
-    recipe = _save_recipe_copy(db, *_recipe_copy_rows(db, original, include_hidden=False))
+    recipe = _save_recipe_copy(db, *_recipe_copy_rows(db, original, include_hidden=False, display_language=display_language))
     db.commit()
     db.refresh(recipe)
     return recipe
 
 
 @media.file_transaction()
-def copy_recipe(db: Session, recipe_id: int, auth: AuthContext, target_id: int, operation_id: str):
+def copy_recipe(db: Session, recipe_id: int, auth: AuthContext, target_id: int, operation_id: str, *, display_language="zh-CN"):
     source_id = current_space(db)
     with target_space(db, auth, target_id) as member:
         with use_space(db, source_id):
             original = get_recipe(db, recipe_id) if 0 < recipe_id <= 2**63 - 1 else None
             if original is None:
                 raise APIError(404, "recipe_not_found", "Recipe not found")
-            rows = _recipe_copy_rows(db, original, include_hidden=True)
+            rows = _recipe_copy_rows(db, original, include_hidden=True, display_language=display_language)
         recipe = _save_recipe_copy(db, *rows, creator_id=member.id)
         copied_id = recipe.id
         activity.record(
@@ -800,6 +831,8 @@ def get_recommendations(
     scene: str = "all",
     *,
     include_ingredients: bool = False,
+    requested_language: str | None = None,
+    localize_display: bool = False,
 ) -> list[dict]:
     """Generate rule-based recipe recommendations from inventory.
 
@@ -919,12 +952,22 @@ def get_recommendations(
     # Highest score first; ties keep recipe id order, so results are stable.
     scored.sort(key=lambda x: (-x["score"], x["recipe_id"]))
     results = scored[:limit]
-    if include_ingredients:
-        paths = {recipe.id: recipe.source_path for recipe in recipes}
-        for result in results:
-            recipe_id = result["recipe_id"]
-            rows = sorted(ingredients_by_recipe[recipe_id], key=lambda row: (row.sort_order, row.id))
-            result["ingredients"] = [IngredientResponse.from_row(row, paths[recipe_id]) for row in rows]
+    language = display_locale(requested_language, None, locale) if localize_display else "zh-CN"
+    translations = load_translations(
+        db, (row["recipe_id"] for row in results if row["source_type"] == "howtocook"), language,
+    )
+    paths = {recipe.id: recipe.source_path for recipe in recipes} if include_ingredients else {}
+    for result in results:
+        recipe_id = result["recipe_id"]
+        rows = ordered_ingredients(ingredients_by_recipe[recipe_id])
+        translation = aligned_translation(translations.get(recipe_id), rows)
+        result.update(display_fields(language, result["title"], translation))
+        if translation:
+            names = ingredient_names(translation)
+            result["missing_ingredients"] = [names.get(name, name) for name in result["missing_ingredients"]]
+        if include_ingredients:
+            originals = [IngredientResponse.from_row(row, paths[recipe_id]) for row in rows]
+            result["ingredients"] = translate_ingredients(originals, translation)
     return results
 
 
@@ -950,7 +993,7 @@ def _restock_recipe_ingredient(db: Session, ingredient: RecipeIngredient) -> Res
 
 
 @activity.audited()
-def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool = False, member=None, operation_id=None) -> dict | None:
+def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool = False, member=None, operation_id=None, requested_language: str | None = None) -> dict | None:
     """Queue missing required ingredients using the recommendation match rules."""
     from stock_manager.api.category_services import query_recipe_candidate_items
 
@@ -967,25 +1010,37 @@ def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool 
     created, skipped = [], []
     if not missing:
         return {"created": created, "skipped": skipped}
+    language = display_locale(requested_language, None, locale)
+    translation = load_translations(db, [recipe_id], language).get(recipe_id)
+    translated = ingredients_by_id(translation, recipe.ingredients)
 
     try:
         pending = db.query(RestockItem).filter(RestockItem.status == "pending").with_for_update()
         pending_by_name = defaultdict(list)
         for row in pending:
-            pending_by_name[_stock_key(row.name, locale)].append(row)
+            key = ("concept", row.concept_id) if row.concept_id else _stock_key(row.name, locale)
+            pending_by_name[key].append(row)
         marked_at = utcnow() if needed_now else None
         for ingredient in missing:
             name = _recipe_ingredient_key(ingredient, recipe.source_path)
-            if name in pending_by_name:
-                skipped_entry = {"name": ingredient.ingredient_name, "reason": "already_pending"}
+            localized = translated.get(ingredient.id)
+            existing = pending_by_name.get(name)
+            if not existing and localized:
+                existing = pending_by_name.get(_stock_key(localized.name, language))
+            if existing:
+                skipped_entry = {"name": localized.name if localized else ingredient.ingredient_name, "reason": "already_pending"}
                 if needed_now:
-                    for row in pending_by_name[name]:
+                    for row in existing:
                         if row.needed_now_at is None:
                             row.needed_now_at = marked_at
                     skipped_entry["marked_needed_now"] = True
                 skipped.append(skipped_entry)
                 continue
+            match = ingredient_match(ingredient, recipe_path=recipe.source_path)
             entry = _restock_recipe_ingredient(db, ingredient)
+            if localized:
+                entry.name = localized.name
+            entry.concept_id = match.concept_id if match else None
             entry.needed_now_at = marked_at
             created.append(entry)
             pending_by_name[name].append(entry)
@@ -1011,7 +1066,7 @@ def _recipe_quantity_text(quantity: Optional[str], unit: Optional[str]) -> Optio
     return q
 
 
-def get_consume_preview(db: Session, recipe_id: int) -> Optional[dict]:
+def get_consume_preview(db: Session, recipe_id: int, *, requested_language: str | None = None) -> Optional[dict]:
     """Preview which inventory items would be consumed for a recipe.
     Refreshes stored statuses without consuming inventory.
     """
@@ -1025,7 +1080,10 @@ def get_consume_preview(db: Session, recipe_id: int) -> Optional[dict]:
 
     batches = _load_preview_batches(db)
     remaining = {item.id: item.quantity_value for item in batches}
-    preview, _ = _preview_recipe(recipe, ingredients, batches, remaining, household_locale(db))
+    locale = household_locale(db)
+    language = display_locale(requested_language, None, locale)
+    translation = load_translations(db, [recipe.id], language).get(recipe.id)
+    preview, _ = _preview_recipe(recipe, ingredients, batches, remaining, locale, language, translation)
     return preview
 
 
@@ -1045,6 +1103,7 @@ class _PreviewNeed:
     needed: Decimal | None
     recipe_id: int
     allocated: Decimal = Decimal(0)
+    display_name: str | None = None
 
 
 def _preview_recipe(
@@ -1053,13 +1112,19 @@ def _preview_recipe(
     batches: list[Item],
     remaining: dict[int, Decimal],
     locale: str | None = None,
+    display_language: str = "zh-CN",
+    translation: RecipeTranslation | None = None,
 ) -> tuple[dict, list[_PreviewNeed]]:
     names_by_item = {item.id: _stock_key(item.name, locale) for item in batches}
     used_in_recipe: set[int] = set()
     suggestions, unmatched = [], []
     needs: list[_PreviewNeed] = []
 
+    translated = ingredients_by_id(translation, ingredients)
+    if len(translated) != len(ingredients):
+        translation = None
     for ingredient in ingredients:
+        localized = translated.get(ingredient.id)
         if ingredient.is_seasoning or ingredient.is_optional or is_always_available(ingredient.ingredient_name):
             continue
         number, recipe_unit = parse_quantity(ingredient.quantity, ingredient.unit)
@@ -1073,7 +1138,7 @@ def _preview_recipe(
         need = _PreviewNeed(
             name, shortage_unit,
             (_recipe_ingredient_key(ingredient, recipe.source_path), normalize_unit(shortage_unit)),
-            needed, recipe.id,
+            needed, recipe.id, display_name=localized.name if localized else None,
         )
         needs.append(need)
         matches = [
@@ -1082,7 +1147,7 @@ def _preview_recipe(
             and need.key[0] == names_by_item[item.id]
         ]
         if not matches:
-            unmatched.append(ingredient.ingredient_name)
+            unmatched.append(localized.name if localized else name)
             continue
 
         compatible = [item for item in matches if same_unit(recipe_unit, item.quantity_unit)]
@@ -1107,12 +1172,15 @@ def _preview_recipe(
             used_in_recipe.add(first.id)
 
         suggestions.append({
-            "ingredient_name": ingredient.ingredient_name,
+            "ingredient_name": localized.name if localized else name,
+            **({"source_name": name} if localized else {}),
             "item_id": first.id,
             "item_name": first.name,
             "available_quantity": available_quantity,
             "available_unit": first.quantity_unit,
-            "recipe_quantity": _recipe_quantity_text(ingredient.quantity, ingredient.unit),
+            "recipe_quantity": _recipe_quantity_text(
+                localized.quantity if localized else ingredient.quantity, localized.unit if localized else ingredient.unit,
+            ),
             "suggested_quantity": allocations[0]["quantity"] if allocations else None,
             "unit": first.quantity_unit,
             "allocations": allocations,
@@ -1125,12 +1193,13 @@ def _preview_recipe(
     return {
         "recipe_id": recipe.id,
         "title": recipe.title,
+        **display_fields(display_language, recipe.title, translation),
         "suggestions": suggestions,
         "unmatched_ingredients": unmatched,
     }, needs
 
 
-def get_cook_preview(db: Session, recipe_ids: list[int]) -> dict:
+def get_cook_preview(db: Session, recipe_ids: list[int], *, requested_language: str | None = None) -> dict:
     recipes = {
         recipe.id: recipe for recipe in
         db.scalars(select(Recipe).where(Recipe.id.in_(recipe_ids)))
@@ -1150,11 +1219,13 @@ def get_cook_preview(db: Session, recipe_ids: list[int]) -> dict:
     batches = _load_preview_batches(db)
     remaining = {item.id: item.quantity_value for item in batches}
     locale = household_locale(db)
+    language = display_locale(requested_language, None, locale)
+    translations = load_translations(db, recipe_ids, language)
     previews = []
     needs_by_key: dict[tuple[_IngredientKey, str], list[_PreviewNeed]] = defaultdict(list)
     for recipe_id in recipe_ids:
         preview, needs = _preview_recipe(
-            recipes[recipe_id], ingredients_by_recipe[recipe_id], batches, remaining, locale,
+            recipes[recipe_id], ingredients_by_recipe[recipe_id], batches, remaining, locale, language, translations.get(recipe_id),
         )
         previews.append(preview)
         for need in needs:
@@ -1186,8 +1257,10 @@ def _cook_shortages(
         elif matching:
             continue
 
+        localized_need = next((need for need in needs if need.display_name is not None), None)
         shortages.append({
-            "name": needs[0].name,
+            "name": localized_need.display_name if localized_need else needs[0].name,
+            **({"source_name": localized_need.name} if localized_need else {}),
             "unit": needs[0].unit,
             "total_needed": float(total_needed) if total_needed is not None else None,
             "total_available": float(sum(item.quantity_value for item in compatible)),
