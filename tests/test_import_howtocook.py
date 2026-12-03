@@ -1717,3 +1717,14 @@ def test_pruning_releases_dining_note_recipe_reference(importer, repo, db, monke
     session.refresh(dining)
     assert dining.recipe_id is None
     assert session.query(ActivityLog).count() == 0
+
+
+@pytest.mark.parametrize("recipe_path", ["dishes/meat_dish/葱烧鸡腿.md", "dishes/meat_dish/清蒸鳜鱼/清蒸鳜鱼.md"])
+def test_reviewed_aliases_keep_leeks_and_scallions_apart(importer, tmp_path, recipe_path):
+    # Both link to 葱 globally; without the local exclusion they chain into one row.
+    source = tmp_path / "recipe.md"
+    source.write_text(
+        "# 葱烧\n## 必备原料\n- 大葱\n- 小葱\n## 计算\n- 大葱 1 根\n- 小葱 3 根\n", encoding="utf-8",
+    )
+    rows = importer.parse_recipe_md(str(source), recipe_path=recipe_path)["ingredients"]
+    assert [(row["ingredient_name"], row["quantity"]) for row in rows] == [("大葱", "1"), ("小葱", "3")]

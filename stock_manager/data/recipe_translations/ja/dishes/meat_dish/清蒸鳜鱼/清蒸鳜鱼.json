@@ -20,6 +20,12 @@
     {
       "source_name": "大葱",
       "name": "長ねぎ",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
       "quantity": "2",
       "unit": "本"
     },

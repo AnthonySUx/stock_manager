@@ -32,6 +32,12 @@
     {
       "source_name": "大葱",
       "name": "Chinese green onion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
       "quantity": "3-4",
       "unit": ""
     },
