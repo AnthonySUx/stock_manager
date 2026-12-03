@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock Manager — 家族で共有する冷蔵庫ノート</title>
+  <meta name="description" content="家の在庫、買い物、レシピを家族で共有する iPhone アプリと自前サーバー。日本語・英語・中国語に対応。">
+  <meta property="og:title" content="Stock Manager — 家族で共有する冷蔵庫ノート">
+  <meta property="og:description" content="家の在庫、買い物、レシピを家族で共有する iPhone アプリと自前サーバー。日本語・英語・中国語に対応。">
+  <meta name="theme-color" content="#c0502e">
+  <link rel="alternate" hreflang="en" href="../">
+  <link rel="alternate" hreflang="ja" href="../ja/">
+  <link rel="alternate" hreflang="zh-CN" href="../zh/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23c0502e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="../ja/"><span class="brand-mark" aria-hidden="true">S</span>Stock Manager</a>
+      <nav class="lang" aria-label="Language">
+        <a href="../" hreflang="en">English</a><span>日本語</span><a href="../zh/" hreflang="zh-CN">中文</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>家にあるもの、今日作るもの、<em>次に買うもの</em>。</h1>
+        <p class="lead">Stock Manager は、在庫・買い物リスト・レシピを一つにまとめて、家族みんなの iPhone で共有します。</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/AnthonySUx/stock_manager/blob/main/README.ja.md">GitHub で見る</a>
+          <a class="btn ghost" href="https://github.com/AnthonySUx/stock_manager/blob/main/docs/app/mac-quickstart.md">Mac で動かす（英語）</a>
+        </div>
+        <p class="note">個人プロジェクトで、App Store にはまだ出ていません。サーバーは自分で用意します。</p>
+      </div>
+      <div class="phones" aria-hidden="true">
+        <div class="phone back"><img src="../screens/ja-inventory.webp" alt="" width="590" height="1283"></div>
+        <div class="phone front"><img src="../screens/ja-home.webp" alt="" width="590" height="1283"></div>
+      </div>
+    </section>
+
+    <div class="strip" role="img" aria-label="ホーム画面で、先に片付けるべきものが分かります。">
+      <div class="c1"><b>3</b><span>期限切れ</span></div>
+      <div class="c2"><b>7</b><span>期限間近</span></div>
+      <div class="c3"><b>4</b><span>補充待ち</span></div>
+      <div class="c4"><b>28</b><span>通常</span></div>
+    </div>
+
+    <section>
+      <h2>台所のことを、ひとつのアプリで</h2>
+      <p class="sub">画面はアプリに入っているデモ家族「佐藤家」のものです。</p>
+    <div class="feature">
+      <div>
+        <span class="kicker">在庫</span>
+        <h3>傷む前に、何があるか分かる</h3>
+        <ul>
+          <li>数量、保管場所、持ち主、期限をひとつずつ記録。</li>
+          <li>期限切れ・期限間近・残りわずかが先頭に並びます。</li>
+          <li>文章、音声、レシートの写真から AI が下書きを作り、確認して登録します。</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="../screens/ja-inventory.webp" alt="Stock" loading="lazy" width="590" height="1283"></div>
+    </div>
+    <div class="feature flip">
+      <div>
+        <span class="kicker">買い物</span>
+        <h3>リストが自然に埋まる</h3>
+        <ul>
+          <li>レシピに足りない食材や、残りわずかなものが自動で入ります。</li>
+          <li>次の買い物日を決め、それぞれがあと何日もつかを確認できます。</li>
+          <li>買ったものにチェックを入れると、そのまま在庫へ。</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="../screens/ja-shopping.webp" alt="Shopping" loading="lazy" width="590" height="1283"></div>
+    </div>
+    <div class="feature">
+      <div>
+        <span class="kicker">レシピを探す</span>
+        <h3>迷ったら、聞いてみる</h3>
+        <ul>
+          <li>「さっぱりした甘酸っぱい料理を 15 分で」のように伝えるだけ。</li>
+          <li>使い切りたい食材を選ぶか、期限間近のものをまとめて選べます。</li>
+          <li>気に入った案はレシピの下書きとして保存。</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="../screens/ja-explore.webp" alt="Explore" loading="lazy" width="590" height="1283"></div>
+    </div>
+    <div class="feature flip">
+      <div>
+        <span class="kicker">ホーム</span>
+        <h3>今日の献立を家族で決める</h3>
+        <ul>
+          <li>朝・昼・夜の献立に、家族それぞれがリアクション。</li>
+          <li>HowToCook の家庭料理 約 370 品と、自分のレシピ。</li>
+          <li>期限が近い食材を使える料理を、家の調理器具に合わせて提案します。</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="../screens/ja-home.webp" alt="Home" loading="lazy" width="590" height="1283"></div>
+    </div>
+    </section>
+
+    <div class="grid">
+      <div class="card"><div class="ico" aria-hidden="true">⏱</div><h4>調理モード</h4><p>手順ごとの表示と、同時に動かせる複数のタイマー。作り終えたら使った食材を在庫から差し引きます。</p></div>
+      <div class="card"><div class="ico" aria-hidden="true">👪</div><h4>家族</h4><p>家族グループのアカウントは一つ。メンバーごとにプロフィールと 4 桁の PIN（任意）を設定できます。</p></div>
+      <div class="card"><div class="ico" aria-hidden="true">🌏</div><h4>3 か国語</h4><p>日本語・English・简体中文。単位も翻訳され、「2 斤」は「2斤（1000g）」と表示されます。</p></div>
+    </div>
+
+    <section>
+      <h2>仕組み</h2>
+      <p class="sub">アプリは、自宅やクラウドで動かす小さなサーバーとやり取りします。データはそのサーバーに保存されます。</p>
+      <div class="flow">
+      <div class="node">iPhone / iPad<small>SwiftUI</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="node">Caddy<small>HTTPS</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="node">FastAPI<small>Python</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="node">MySQL<small>Docker</small></div>
+      <span class="arrow" aria-hidden="true">⇢</span>
+      <div class="node opt">AI モデル<small>任意・OpenAI 互換</small></div>
+      </div>
+    </section>
+
+    <section class="start">
+      <h2>試してみる</h2>
+      <ol>
+        <li>Xcode で iOS アプリをビルドし、オフラインのデモ家族を選びます。サーバーは不要です。</li>
+        <li>実際に使うときは <a href="https://github.com/AnthonySUx/stock_manager/blob/main/docs/app/mac-quickstart.md">Mac quick start</a>（英語）に沿って、Mac で MySQL と API を動かします。</li>
+        <li>外出先でも家族で使うなら <a href="https://github.com/AnthonySUx/stock_manager/blob/main/docs/app/deploy.md">Production deployment</a>（英語）を参照してください。</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>レシピは <a href="https://github.com/Anduin2017/HowToCook">HowToCook</a>（The Unlicense）。日本語版と英語版は機械翻訳で、人によるチェックはまだです。</p>
+      <p>デモ用の料理写真は Wikimedia Commons のものです。作者とライセンスは <a href="https://github.com/AnthonySUx/stock_manager/blob/main/ios/CREDITS.md">ios/CREDITS.md</a> にあります。</p>
+      <p><a href="https://github.com/AnthonySUx/stock_manager">github.com/AnthonySUx/stock_manager</a></p>
+    </footer>
+  </div>
+</body>
+</html>

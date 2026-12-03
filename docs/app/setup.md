@@ -421,7 +421,7 @@ ipconfig getifaddr en0
 ./ios/scripts/build.sh test
 ```
 
-See the root [README](../../README.md#native-ios-deployment-step-by-step) for the complete first-time walkthrough, device signing, and troubleshooting.
+See the [Mac quick start](mac-quickstart.md) for the complete first-time walkthrough, device signing, and troubleshooting.
 
 ---
 

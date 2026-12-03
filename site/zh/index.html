@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock Manager — 一家人共用的厨房账本</title>
+  <meta name="description" content="管理家里库存、购物清单和菜谱的 iPhone App 与自部署服务器，支持中文、日文和英文。">
+  <meta property="og:title" content="Stock Manager — 一家人共用的厨房账本">
+  <meta property="og:description" content="管理家里库存、购物清单和菜谱的 iPhone App 与自部署服务器，支持中文、日文和英文。">
+  <meta name="theme-color" content="#c0502e">
+  <link rel="alternate" hreflang="en" href="../">
+  <link rel="alternate" hreflang="ja" href="../ja/">
+  <link rel="alternate" hreflang="zh-CN" href="../zh/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23c0502e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="../zh/"><span class="brand-mark" aria-hidden="true">S</span>Stock Manager</a>
+      <nav class="lang" aria-label="Language">
+        <a href="../" hreflang="en">English</a><a href="../ja/" hreflang="ja">日本語</a><span>中文</span>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>家里有什么、今天吃什么、<em>还缺什么</em>。</h1>
+        <p class="lead">Stock Manager 把库存、购物清单和菜谱放在一起，家里每个人的 iPhone 上看到的都是同一份。</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/AnthonySUx/stock_manager/blob/main/README.zh-CN.md">在 GitHub 上查看</a>
+          <a class="btn ghost" href="https://github.com/AnthonySUx/stock_manager/blob/main/docs/app/mac-quickstart.md">在 Mac 上运行（英文）</a>
+        </div>
+        <p class="note">个人项目，还没有上架 App Store。服务器需要自己部署。</p>
+      </div>
+      <div class="phones" aria-hidden="true">
+        <div class="phone back"><img src="../screens/zh-inventory.webp" alt="" width="590" height="1283"></div>
+        <div class="phone front"><img src="../screens/zh-home.webp" alt="" width="590" height="1283"></div>
+      </div>
+    </section>
+
+    <div class="strip" role="img" aria-label="首页先告诉你哪些东西要先处理。">
+      <div class="c1"><b>3</b><span>已过期</span></div>
+      <div class="c2"><b>7</b><span>即将过期</span></div>
+      <div class="c3"><b>4</b><span>待补货</span></div>
+      <div class="c4"><b>28</b><span>正常</span></div>
+    </div>
+
+    <section>
+      <h2>厨房里的事，一个 App 管起来</h2>
+      <p class="sub">下面的截图来自 App 内置的演示家庭「林家小厨」。</p>
+    <div class="feature">
+      <div>
+        <span class="kicker">库存</span>
+        <h3>东西坏掉之前，先知道家里有什么</h3>
+        <ul>
+          <li>每样东西记数量、位置、归谁、过期日。</li>
+          <li>已过期、快过期、快用完的排在最前面。</li>
+          <li>打一句话、说一段话或拍一张小票，AI 整理成草稿，核对后一次入库。</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="../screens/zh-inventory.webp" alt="Stock" loading="lazy" width="590" height="1283"></div>
+    </div>
+    <div class="feature flip">
+      <div>
+        <span class="kicker">购物</span>
+        <h3>清单自己会长出来</h3>
+        <ul>
+          <li>做菜缺的食材、快用完的东西会自动加进来。</li>
+          <li>定好下次购物的日子，看每样东西还够用几天。</li>
+          <li>勾掉买到的东西，直接进库存。</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="../screens/zh-shopping.webp" alt="Shopping" loading="lazy" width="590" height="1283"></div>
+    </div>
+    <div class="feature">
+      <div>
+        <span class="kicker">菜谱</span>
+        <h3>先用冰箱里已有的</h3>
+        <ul>
+          <li>内置 HowToCook 约 370 道家常菜，也可以自建菜谱。</li>
+          <li>每道菜标出哪些在家、哪些快过期、还缺什么。</li>
+          <li>今日推荐优先用掉快过期的食材，并按家里的厨具筛选。</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="../screens/zh-recipe.webp" alt="Recipe" loading="lazy" width="590" height="1283"></div>
+    </div>
+    <div class="feature flip">
+      <div>
+        <span class="kicker">首页</span>
+        <h3>今天吃什么，一家人一起定</h3>
+        <ul>
+          <li>早中晚的今日菜单，每个人都可以表态。</li>
+          <li>想不好吃什么？在「探索」里说说口味，AI 给出灵感，可以存成菜谱草稿。</li>
+          <li>已驳回的菜、做过的菜都有记录。</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="../screens/zh-home.webp" alt="Home" loading="lazy" width="590" height="1283"></div>
+    </div>
+    </section>
+
+    <div class="grid">
+      <div class="card"><div class="ico" aria-hidden="true">⏱</div><h4>做饭模式</h4><p>一步一步看，可以同时开几个计时。做完按用量扣库存。</p></div>
+      <div class="card"><div class="ico" aria-hidden="true">👪</div><h4>家庭</h4><p>一个家庭账号，每个成员有自己的资料，可以设 4 位进入密码。还有家里动态。</p></div>
+      <div class="card"><div class="ico" aria-hidden="true">🌏</div><h4>三种语言</h4><p>简体中文、日本語、English。单位也会翻译，「2 斤」在英文里显示为 2 jin (1000 g)。</p></div>
+    </div>
+
+    <section>
+      <h2>怎么运作</h2>
+      <p class="sub">App 连接一台你自己在家里或云上运行的小服务器，数据都存在那里。</p>
+      <div class="flow">
+      <div class="node">iPhone / iPad<small>SwiftUI</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="node">Caddy<small>HTTPS</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="node">FastAPI<small>Python</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="node">MySQL<small>Docker</small></div>
+      <span class="arrow" aria-hidden="true">⇢</span>
+      <div class="node opt">AI 模型<small>可选，兼容 OpenAI 接口</small></div>
+      </div>
+    </section>
+
+    <section class="start">
+      <h2>试一试</h2>
+      <ol>
+        <li>用 Xcode 构建 iOS App，选择离线的演示家庭，不需要服务器。</li>
+        <li>真正用起来，按 <a href="https://github.com/AnthonySUx/stock_manager/blob/main/docs/app/mac-quickstart.md">Mac quick start</a>（英文）在 Mac 上启动 MySQL 和 API。</li>
+        <li>想让家人在外面也能用，看 <a href="https://github.com/AnthonySUx/stock_manager/blob/main/docs/app/deploy.md">Production deployment</a>（英文）。</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>菜谱来自 <a href="https://github.com/Anduin2017/HowToCook">HowToCook</a>（The Unlicense）。日文和英文版本是机器翻译，还没有人工校对。</p>
+      <p>演示菜品照片来自 Wikimedia Commons，作者和许可见 <a href="https://github.com/AnthonySUx/stock_manager/blob/main/ios/CREDITS.md">ios/CREDITS.md</a>。</p>
+      <p><a href="https://github.com/AnthonySUx/stock_manager">github.com/AnthonySUx/stock_manager</a></p>
+    </footer>
+  </div>
+</body>
+</html>
