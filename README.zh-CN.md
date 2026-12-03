@@ -49,20 +49,27 @@ flowchart LR
 
 ## 开始使用
 
-部署文档是英文的。
-
-| 想做的事 | 看这里 |
+| 想做的事 | 怎么做 |
 |---|---|
-| 在 Mac 上跑起全部（模拟器或自己的 iPhone） | [Mac quick start](docs/app/mac-quickstart.md) |
-| 查配置和后端细节 | [Backend setup](docs/app/setup.md) |
-| 部署到一台小云服务器 | [Production deployment](docs/app/deploy.md) |
-| 构建和测试 iOS App | [ios/README.md](ios/README.md) |
+| 使用 App | 计划上架 App Store。在那之前可以自己构建，先试试离线的演示家庭。 |
+| 给自己家部署 | 从源码构建 App，运行自己的服务器；要用 AI 就自备 AI 服务商。先看 [Mac quick start](docs/app/mac-quickstart.md)，长期运行看 [Production deployment](docs/app/deploy.md)。仅限个人、非商业用途（见[许可证](#许可证)）。 |
+| 参与开发 | [Mac quick start](docs/app/mac-quickstart.md)、[Server configuration](docs/app/setup.md)、[ios/README.md](ios/README.md) |
+
+部署文档是英文的。App Store 版不会连接自建服务器；自己部署需要用本仓库构建 iOS App。
 
 ## 状态
 
-这是一个个人项目，一家人每天都在用。还没有上架 App Store。遇到问题欢迎开 issue。
+这是一个个人项目，一家人每天都在用。遇到问题欢迎开 issue。目前不接受外部代码贡献。
+
+## 许可证
+
+源代码以 [PolyForm Noncommercial License 1.0.0](LICENSE.md) 公开。个人及其他非商业用途（比如给自己家用）可以使用、修改和分享。出售，或用于收费产品、服务，需要作者另行许可。
+
+这不是 OSI 认可的开源许可证。
 
 ## 致谢
+
+第三方内容遵循各自的许可：
 
 - 菜谱：[HowToCook](https://github.com/Anduin2017/HowToCook)（Anduin2017 及贡献者，The Unlicense）。日文和英文版本是机器翻译，还没有人工校对。
 - 演示菜品照片来自 Wikimedia Commons（CC0、CC BY、CC BY-SA），作者和许可见 [ios/CREDITS.md](ios/CREDITS.md)。

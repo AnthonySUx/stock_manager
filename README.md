@@ -49,37 +49,39 @@ flowchart LR
 
 ## Getting started
 
-| I want to… | Read |
+| I want to… | How |
 |---|---|
-| Run everything on my Mac (simulator or my own iPhone) | [Mac quick start](docs/app/mac-quickstart.md) |
-| Look up configuration and backend details | [Backend setup](docs/app/setup.md) |
-| Host it on a small cloud server | [Production deployment](docs/app/deploy.md) |
-| Build and test the iOS app | [ios/README.md](ios/README.md) |
+| Use the app | An App Store release is planned. Until then, build it yourself and try the offline demo household. |
+| Host it for my own household | Build the app from source and run your own server, with your own AI provider if you want AI. Start with the [Mac quick start](docs/app/mac-quickstart.md), then move to [Production deployment](docs/app/deploy.md) for an always-on server. Personal, noncommercial use only (see [License](#license)). |
+| Work on the code | [Mac quick start](docs/app/mac-quickstart.md), [Server configuration](docs/app/setup.md) and [ios/README.md](ios/README.md). |
 
-The short version, for a Mac with Docker, Python 3.10+ and Xcode:
-
-```bash
-cp .env.example .env    # fill in the passwords and API_TOKEN
-docker compose up -d
-python3 -m venv .venv
-.venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m alembic upgrade head
-.venv/bin/python -m uvicorn stock_manager.api.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Then open `ios/StockManager.xcodeproj`, run it, and connect to `http://localhost:8000` with your `API_TOKEN`.
+The App Store version will not connect to self-hosted servers. Self-hosting
+means building the iOS app from this repository.
 
 ## Documentation
 
-- [App documentation index](docs/app.md): features, recipes, family, AI intake, accounts, errors
+- [Documentation index](docs/app.md): setup, deployment and how each part of the server works
 - [Troubleshooting](docs/app/troubleshooting.md)
 - [Legacy command-line tool](docs/cli.md) (SQLite, not synced with the app)
 
 ## Status
 
-This is a personal project that one family uses every day. It is not on the App Store yet. Expect rough edges, and open an issue if something breaks.
+This is a personal project that one family uses every day. Expect rough
+edges, and open an issue if something breaks. Code contributions are not
+accepted for now.
+
+## License
+
+The source is available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
+You may use, change and share it for personal and other noncommercial
+purposes, such as running it for your own household. Selling it, or using it
+in a paid product or service, needs separate permission from the author.
+
+This is not an OSI-approved open source license.
 
 ## Credits
+
+Third-party content keeps its own license:
 
 - Recipe library: [HowToCook](https://github.com/Anduin2017/HowToCook) by Anduin2017 and contributors (The Unlicense). The Japanese and English versions are machine translations and have not been reviewed by a person.
 - Demo dish photos come from Wikimedia Commons under CC0, CC BY or CC BY-SA. Authors and licences are listed in [ios/CREDITS.md](ios/CREDITS.md).

@@ -1,6 +1,6 @@
 # Production deployment
 
-This guide runs Stock Manager on an Ubuntu Tencent Cloud Lighthouse instance
+This guide runs Stock Manager on a small Ubuntu server. It has been tested
 with 2 vCPUs and 2 GB of RAM. MySQL and the API use private Docker networks.
 Caddy is the public entry point. The API runs a single Uvicorn worker because
 login limits, request quotas, and background AI jobs are held in process memory.
@@ -12,7 +12,7 @@ login limits, request quotas, and background AI jobs are held in process memory.
    Verify the installation with `docker version` and `docker compose version`.
 2. Point the domain's DNS A record at the server's public IPv4 address. Add
    an AAAA record only if the server also serves the domain over IPv6.
-3. In the Tencent Cloud firewall, allow inbound TCP 22, 80, and 443. Restrict
+3. In your cloud provider's firewall, allow inbound TCP 22, 80, and 443. Restrict
    SSH to your administration IP when possible. Apply the same inbound rules
    in Ubuntu. Allow SSH before enabling UFW:
 
@@ -49,6 +49,7 @@ login limits, request quotas, and background AI jobs are held in process memory.
 | `MEDIA_DIR` | Use `/var/lib/stock-manager/media`, the path where the production stack mounts the photo volume. |
 | `EMAIL_DELIVERY` | Use `smtp` for account verification and recovery by email, or `disabled` when intentionally running without email. |
 | `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | Sender address and mail server settings for SMTP. Configure the provider's DNS records as described in [Accounts](accounts.md). |
+| `AI_RECIPE_ENABLED`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` and other `AI_*` keys | Optional. Turns on AI intake, Explore and voice input. See [Server configuration](setup.md#ai). |
 
 The production stack uses the `mysql_data`, `media_data`, and `caddy_data`
 named volumes for the database, photos, and certificates. It also persists
@@ -82,6 +83,17 @@ are applied when the database volume is first initialized.
    ```
 
    Replace `stock.example.com` with your hostname.
+
+4. Import the recipe library and publish its translations. Clone
+   [HowToCook](https://github.com/Anduin2017/HowToCook) on the server, then
+   run both commands in one-off containers. The import is safe to repeat.
+
+   ```sh
+   git clone --depth 1 https://github.com/Anduin2017/HowToCook.git ~/HowToCook
+   docker compose -f docker-compose.prod.yml run --rm -e PYTHONPATH=/app \
+     -v "$HOME/HowToCook:/howtocook:ro" api python scripts/import_howtocook.py /howtocook
+   docker compose -f docker-compose.prod.yml run --rm api python -m scripts.sync_recipe_translations
+   ```
 
 ## Routine upgrades
 
@@ -146,7 +158,7 @@ are applied when the database volume is first initialized.
    data stays in the `mysql_data` volume.
 
 6. Run any follow-up steps the release notes list, such as the ingredient
-   backfill in [Ingredients](ingredients.md#数据库迁移及回填). Run one-off
+   backfill in [Ingredients](ingredients.md#migration-and-backfill). Run one-off
    scripts in a container from the new image, for example
    `docker compose -f docker-compose.prod.yml run --rm api python -m scripts.backfill_ingredient_concepts --dry-run`.
 

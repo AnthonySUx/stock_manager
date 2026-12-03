@@ -348,3 +348,6 @@ Batch removal of records that are no longer needed in daily views:
 - Confirmation before deleting
 
 Expired items are not automatically deleted by default because an expired item may still physically exist and require user action.
+
+`POST /api/items/clean` accepts `consumed` and `expired`. `POST /api/restock/clean` accepts `done`.
+Other statuses return `400`.

@@ -49,20 +49,27 @@ flowchart LR
 
 ## はじめかた
 
-手順書は英語です。
-
-| やりたいこと | 読むもの |
+| やりたいこと | 方法 |
 |---|---|
-| Mac で全部動かす（シミュレーターまたは自分の iPhone） | [Mac quick start](docs/app/mac-quickstart.md) |
-| 設定とバックエンドの詳細 | [Backend setup](docs/app/setup.md) |
-| 小さなクラウドサーバーで運用する | [Production deployment](docs/app/deploy.md) |
-| iOS アプリのビルドとテスト | [ios/README.md](ios/README.md) |
+| アプリを使う | App Store で公開する予定です。それまでは自分でビルドして、オフラインのデモ家族を試せます。 |
+| 自分の家族用にホストする | アプリをソースからビルドし、自分のサーバーを動かします。AI を使うなら AI プロバイダーも自分で用意します。まず [Mac quick start](docs/app/mac-quickstart.md)、常時運用は [Production deployment](docs/app/deploy.md) へ。個人・非商用の利用に限ります（[ライセンス](#ライセンス)）。 |
+| 開発する | [Mac quick start](docs/app/mac-quickstart.md)、[Server configuration](docs/app/setup.md)、[ios/README.md](ios/README.md) |
+
+手順書は英語です。App Store 版は自前のサーバーには接続しません。自分でホストする場合は、このリポジトリから iOS アプリをビルドしてください。
 
 ## 状況
 
-ひとつの家族が毎日使っている個人プロジェクトです。App Store にはまだ出ていません。不具合があれば issue でお知らせください。
+ひとつの家族が毎日使っている個人プロジェクトです。不具合があれば issue でお知らせください。今のところコードの寄稿は受け付けていません。
+
+## ライセンス
+
+ソースコードは [PolyForm Noncommercial License 1.0.0](LICENSE.md) で公開しています。自分の家族のために動かすなど、個人・非商用の目的なら使用・改変・共有できます。販売や有料の製品・サービスでの利用には作者の許可が必要です。
+
+OSI 承認のオープンソースライセンスではありません。
 
 ## クレジット
+
+第三者のコンテンツはそれぞれのライセンスに従います。
 
 - レシピ：[HowToCook](https://github.com/Anduin2017/HowToCook)（Anduin2017 とコントリビューター、The Unlicense）。日本語版と英語版は機械翻訳で、人によるチェックはまだです。
 - デモ用の料理写真は Wikimedia Commons のもの（CC0、CC BY、CC BY-SA）です。作者とライセンスは [ios/CREDITS.md](ios/CREDITS.md) にあります。

@@ -1,7 +1,8 @@
 # HowToCook recipe translations
 
 The checked-in JSON files are the source of truth. The API serves a published
-copy from the database. Phase 2a includes one hand-written example per language.
+copy from the database. Japanese and English translations exist for all
+imported dishes. They are machine translations and have not been reviewed by a person.
 
 ## Files and review
 

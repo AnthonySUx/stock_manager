@@ -612,12 +612,12 @@ Earlier saved recipes keep their existing source.
 
 ### AI Boundary
 
-Currently AI is used **only** for Explore Recipes. Today Recommendations use local scoring (decided in PR #14).
+AI powers Explore, Expand, AI intake and speech transcription. Today Recommendations use local scoring, not AI.
 
 - `GET /api/capabilities` (needs the API token) tells the app what is available:
   `{"ai": {"text": true, "vision": false, "asr": false}}`. `text` is true when AI is enabled and
-  configured; use it to decide whether to show Explore. `vision` and `asr` turn on with intake
-  (#63) and speech (#32).
+  configured; use it to decide whether to show Explore and text intake. `vision` enables photo
+  and receipt intake, and `asr` enables speech transcription.
 - If AI is disabled or fails, Explore and Expand return `503` / `502` (see above).
 - `POST /api/recipes/ai/today` was removed in #66 (deprecated since PR #14). Use
   `GET /api/recipes/recommendations`.
