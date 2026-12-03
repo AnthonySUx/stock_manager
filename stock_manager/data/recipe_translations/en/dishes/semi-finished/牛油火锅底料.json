@@ -5,9 +5,9 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "Butter Hot Pot Base",
+  "title": "Beef Tallow Hot Pot Base",
   "steps": [
-    "Place a wok over high heat, add butter, and heat to 80% hot (240±10°C); add ginger, large scallion, onion, and garlic (100 g each); fry until dry (to absorb off-odors (the gamey smell of butter)), then remove and discard.",
+    "Place a wok over high heat, add beef tallow, and heat to 80% hot (240±10°C); add ginger, large scallion, onion, and garlic (100 g each); fry until dry (to absorb off-odors (the gamey smell of beef tallow)), then remove and discard.",
     "Add cooking oil and lard; when the oil temperature drops to 50% hot (150±10°C), add chopped chili paste and stir-fry continuously for 5-8 minutes.",
     "Add doubanjiang and stir to break it up; turn to medium-low heat and stir slowly until the residue is slightly white and sandy (makes a rustling sound).",
     "When the oil looks cherry red, add ginger slices (150 g) and garlic (100 g) and stir-fry until fragrant, about 15 seconds.",
@@ -25,7 +25,7 @@
   "ingredients": [
     {
       "source_name": "牛油",
-      "name": "butter",
+      "name": "beef tallow",
       "quantity": "4500",
       "unit": "g"
     },
