@@ -29,8 +29,8 @@ struct IngredientCheck: Identifiable, Equatable {
         case .enough:
             if let b = best { return L("有 · \(b.item.name) \(qtyText(b.item.quantity, b.item.unit))") }
             return L("有")
-        case .partial(let m): return L("差 \(qtyText(m, ingredient.unit))")
-        case .missing: return ingredient.optional ? L("可选 · 家里没有") : (ingredient.amount.map { L("缺 \(qtyText($0, ingredient.unit))") } ?? L("缺"))
+        case .partial(let m): return L("差 \(qtyText(m, ingredient.unit, source: ingredient.unitSource))")
+        case .missing: return ingredient.optional ? L("可选 · 家里没有") : (ingredient.amount.map { L("缺 \(qtyText($0, ingredient.unit, source: ingredient.unitSource))") } ?? L("缺"))
         case .unitMismatch:
             if let b = best { return L("有 \(qtyText(b.item.quantity, b.item.unit)) · 单位不同，做时确认") }
             return L("单位不同")

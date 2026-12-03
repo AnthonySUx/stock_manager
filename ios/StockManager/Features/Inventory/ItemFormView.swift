@@ -183,17 +183,20 @@ struct ItemFormView: View {
     }
 
     private var unitMenu: some View {
-        Menu {
-            ForEach(Matcher.commonUnits, id: \.self) { u in Button(u) { draft.unit = u } }
+        let selectedUnit = QuantityDisplay.unitLabel(draft.unit)
+        return Menu {
+            ForEach(Matcher.commonUnits, id: \.self) { unit in
+                Button(QuantityDisplay.unitLabel(unit)) { draft.unit = unit }
+            }
         } label: {
             HStack(spacing: 2) {
-                Text(draft.unit.isEmpty ? L("单位") : draft.unit).foregroundStyle(draft.unit.isEmpty ? Tone.inkFaint : Tone.ink)
+                Text(draft.unit.isEmpty ? L("单位") : selectedUnit).foregroundStyle(draft.unit.isEmpty ? Tone.inkFaint : Tone.ink)
                 Image(systemName: "chevron.up.chevron.down").font(.caption2).foregroundStyle(Tone.inkFaint)
             }
             .padding(.horizontal, 10).padding(.vertical, 5)
             .background(Tone.wash, in: Capsule())
         }
-        .accessibilityLabel("单位：\(draft.unit.isEmpty ? "未选" : draft.unit)")
+        .accessibilityLabel("单位：\(draft.unit.isEmpty ? "未选" : selectedUnit)")
     }
 
     private var common: some View {

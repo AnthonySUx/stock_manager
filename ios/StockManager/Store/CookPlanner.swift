@@ -36,7 +36,7 @@ struct PrepLine: Identifiable {
 
     /// 合并后的总量：同单位相加，不同单位并列（“3个 + 适量”）
     var totalText: String {
-        var parts: [(key: String, unit: String, sum: Double)] = []
+        var parts: [(key: String, unit: String, source: UnitSource, sum: Double)] = []
         if uses.count == 1, let use = uses.first { return use.text }
         var vague: [String] = []
         for u in uses {
@@ -45,9 +45,9 @@ struct PrepLine: Identifiable {
                 continue
             }
             let k = Matcher.unitKey(u.unit)
-            if let i = parts.firstIndex(where: { $0.key == k }) { parts[i].sum += a } else { parts.append((k, u.unit, a)) }
+            if let i = parts.firstIndex(where: { $0.key == k }) { parts[i].sum += a } else { parts.append((k, u.unit, u.ingredient.unitSource, a)) }
         }
-        let totals = parts.map { qtyText($0.sum, $0.unit) }
+        let totals = parts.map { qtyText($0.sum, $0.unit, source: $0.source) }
         return (totals.isEmpty ? vague : totals).joined(separator: " + ")
     }
 
@@ -141,7 +141,7 @@ enum CookPlanner {
         if vagueOnly {
             basis = L("适量，默认不扣")
         } else if unknown {
-            basis = L("\(useText)，和库存单位「\(item.unit)」对不上")
+            basis = L("\(useText)，和库存单位「\(QuantityDisplay.unitLabel(item.unit))」对不上")
         } else {
             let v = Matcher.roundFor(unit: item.unit, sum)
             if v > item.quantity + 0.0001 {
