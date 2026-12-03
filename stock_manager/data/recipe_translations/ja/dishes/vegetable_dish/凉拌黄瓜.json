@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌黄瓜.md",
+  "source_sha256": "2b1798821af132fdaf09cfae8381513dfcdbe2810288e1012137c93d8d82eea7",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "きゅうりの冷製和え",
+  "steps": [
+    "包丁できゅうりを叩いてつぶし、長さ3センチメートルのぶつ切りにする",
+    "砕いたきゅうりをボウルに入れる",
+    "にんにくを叩いてつぶし、みじん切りにする",
+    "ボウルに5グラムの砂糖を加えてよく混ぜ、15分間漬ける（砂糖で漬けるとよりおいしくなり、色つやもよくなってしなびない）",
+    "酢、しょうゆ、塩、オイスターソース、にんにくを順にボウルに入れてよく混ぜる",
+    "ごま油をボウルに入れてよく混ぜる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄瓜",
+      "name": "きゅうり",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "7.5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "3",
+      "unit": "片"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "0.4",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

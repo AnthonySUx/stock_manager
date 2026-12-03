@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/meat_dish/肉饼炖蛋.md",
+  "source_sha256": "063e9b28e531b0425f9d1697104d908ac90db2089c03a20732ef234041662788",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "豚ひき肉の卵蒸し",
+  "steps": [
+    "ボウルに豚ひき肉、料理酒、中華薄口醤油、白こしょう、卵、ごま油を加え、よく混ぜる。",
+    "味付けした豚ひき肉を皿に広げ、肉の中央にスプーンでくぼみを作り、くぼみに卵1個を割り入れる。",
+    "鍋に高さ1/4まで水を入れ、水が沸騰したら皿を鍋に入れ、ふたをして15分蒸す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪肉末",
+      "name": "豚ひき肉",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "白こしょう",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻香油",
+      "name": "ごま油",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

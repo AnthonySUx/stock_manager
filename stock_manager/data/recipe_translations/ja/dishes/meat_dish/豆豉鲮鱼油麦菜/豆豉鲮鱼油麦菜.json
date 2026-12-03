@@ -1,0 +1,51 @@
+{
+  "source_path": "dishes/meat_dish/豆豉鲮鱼油麦菜/豆豉鲮鱼油麦菜.md",
+  "source_sha256": "c681e57c88a55666cbbadd2e29b7d5e0e016bea5070ab642bcd7b6898212d2cb",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "豆豉とドジョウ科の魚の缶詰の油麦菜炒め",
+  "steps": [
+    "食材処理：油麦菜を洗って切る。ドジョウ科の魚の缶詰を開け、主刺を除いて小さく切る。にんにくを刻む。",
+    "炒め：鍋を熱して食用油を入れ、油麦菜を加えて萎れて水が出るまで炒め、取り出す。出た水分を捨てる。鍋を再度熱し、缶詰の油を加え、にんにくを入れて香りが出るまで炒める。缶詰の豆豉を加えて混ぜ、刻んだ魚を加えて再び混ぜる。混ぜたら油麦菜を加え、中華薄口醤油と砂糖で味を調える。味を調えたら軽く混ぜて皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "油麦菜",
+      "name": "油麦菜",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "甘竹牌鲮鱼罐头",
+      "name": "ドジョウ科の魚の缶詰",
+      "quantity": "1",
+      "unit": "缶"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "4",
+      "unit": "片"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "source_path": "dishes/staple/米饭/煮锅蒸米饭.md",
+  "source_sha256": "0e9d2218d45694002cea57acad64b4f21353d290e06e8b701cd1fcebe5129285",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cooking Rice in a Pot",
+  "steps": [
+    "Rinse the rice.",
+    "Add the rice and water to the pot.",
+    "Cook over high heat until the water boils.",
+    "Stir the bottom to prevent sticking.",
+    "Cover the pot, reduce to low heat, and cook for 10-15 minutes (depending on desired softness); do not open the lid during cooking.",
+    "Turn off the heat and let stand for 5 minutes.",
+    "Enjoy :)"
+  ],
+  "ingredients": [
+    {
+      "source_name": "北方大米",
+      "name": "rice",
+      "quantity": "100-200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

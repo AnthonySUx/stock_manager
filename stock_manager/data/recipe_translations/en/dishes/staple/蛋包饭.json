@@ -1,0 +1,89 @@
+{
+  "source_path": "dishes/staple/蛋包饭.md",
+  "source_sha256": "0bb9649672e61e8de3e9d50f1978e22619922de18e8ea4daa377a9ef07db969a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Omurice",
+  "steps": [
+    "Dice onion, carrot, sausage, or chicken breast; set aside.",
+    "Heat the pan, pour 10 ml cooking oil into the pan, and wait 10 seconds to heat.",
+    "First add diced onion and stir-fry for 1 minute; after fragrant, add carrot, corn kernels, and green peas and continue stir-frying for 2 minutes.",
+    "Add diced sausage or chicken breast and stir-fry until color changes.",
+    "Add cooked rice and stir to separate grains, then add 20 ml ketchup and stir-fry evenly; fried rice is done, transfer out and set aside.",
+    "Beat eggs, add 10 ml milk, and mix well.",
+    "Put 5 ml cooking oil in the pan, pour in egg mixture, and gently swirl the pan bottom to spread egg mixture evenly over the pan surface.",
+    "Heat over low heat; when egg mixture surface is half-cooked, place fried rice in the center of egg mixture.",
+    "Use a spatula to fold egg wrapper over rice, forming an oval shape.",
+    "Gently push onto plate with spatula, shape it, and optionally squeeze a small amount of ketchup on the surface for decoration."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米粒",
+      "name": "corn kernels",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "青豆",
+      "name": "green pea",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "火腿肠",
+      "name": "sausage",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡胸肉",
+      "name": "chicken breast",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "米饭",
+      "name": "cooked rice",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

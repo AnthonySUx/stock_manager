@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/meat_dish/黔式腊肠娃娃菜/黔式腊肠娃娃菜.md",
+  "source_sha256": "e2f9a6d66824886063740947eccc258497d0da508037d96c3ec15e910a9bf341",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "中華腸詰めと白菜",
+  "steps": [
+    "鍋に水750mlを入れて火にかけ、沸騰させる",
+    "中華腸詰めを入れ、13分計る",
+    "白菜を入れ、2分計る",
+    "火を止め、中華腸詰めと白菜を取り出す",
+    "白菜をざく切りにし、中華腸詰めを薄切りにして皿に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "黔式腊肠",
+      "name": "中華腸詰め",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "娃娃菜",
+      "name": "白菜",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "750",
+      "unit": "ml"
+    }
+  ]
+}

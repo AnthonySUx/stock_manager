@@ -1,0 +1,63 @@
+{
+  "source_path": "dishes/vegetable_dish/椒盐玉米/椒盐玉米.md",
+  "source_sha256": "89a6d5a30bf8a19e16214d510be63945a032cdace78c6c418c5a7f8180ffeb84",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pepper Salt Corn",
+  "steps": [
+    "The corn kernels are already shelled; just thaw them directly. Soak them in warm water for 15 minutes or boil them on the stove for 5 minutes.",
+    "Take out a plastic winnowing basket, assume it is BoxA, line it with oil-absorbing paper, and pour in the thawed corn kernels.",
+    "Shake, shake, shake! until the oil-absorbing paper is completely wet.",
+    "Take out a second plastic winnowing basket, BoxB, line it with oil-absorbing paper, and pour all the corn kernels from BoxA into BoxB.",
+    "Shake, shake, shake! until the oil-absorbing paper is completely wet.",
+    "Repeat the above operation multiple times until there are no clearly visible water droplets on the corn surface but it remains moist.",
+    "Pour in a large amount of starch, enough to completely cover the corn kernels.",
+    "Shake, shake, shake! until the starch coats the corn kernels.",
+    "Turn on the stove - place the pan - pour in cooking oil, try to cover the bottom of the pan, but do not use too much.",
+    "Heat the cooking oil to 8/10 hot, then pour in the starch-coated corn kernels.",
+    "Over medium heat, fry for 30 s first; do not stir-fry, or the starch will fall off.",
+    "Lightly stir-fry for 3 minutes, then remove from the pan.",
+    "The most important step: sprinkle on 3 g pepper salt and sprinkle on sesame seeds!",
+    "The fragrant \"pepper salt corn\" is ready."
+  ],
+  "ingredients": [
+    {
+      "source_name": "玉米粒",
+      "name": "corn kernels",
+      "quantity": "350",
+      "unit": "g"
+    },
+    {
+      "source_name": "椒盐",
+      "name": "pepper salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻粒",
+      "name": "sesame seeds",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "40-70",
+      "unit": "g"
+    },
+    {
+      "source_name": "塑料簸箕",
+      "name": "plastic winnowing basket",
+      "quantity": "2",
+      "unit": ""
+    }
+  ]
+}

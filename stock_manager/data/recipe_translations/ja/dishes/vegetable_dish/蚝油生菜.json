@@ -1,0 +1,63 @@
+{
+  "source_path": "dishes/vegetable_dish/蚝油生菜.md",
+  "source_sha256": "57b98c706328b39991f03f7694baff06d8ca0b5bbd2fd5921a99cec9c3493ab6",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "レタスのオイスターソースがけ",
+  "steps": [
+    "レタスを洗い、傷んだ葉を取り除く。",
+    "鍋を熱し、先に1 Lの水（冷たい）を入れ、次に鍋に2 ml - 3 mlの食用油と0.5 gの塩を入れ、鍋の水が沸騰するのを待つ。",
+    "水が沸騰したらレタスを入れ、レタスの葉を1枚ずつ10 sさっとゆでる。",
+    "レタスを取り出して水気を切り、皿に盛る。",
+    "たれを調える：中華薄口醤油10 ml、オイスターソース6-8 ml、塩0.5 g、砂糖1 gをボウルに入れてよく混ぜ、さらに10-15 mlの水（冷たい）を加えてかき混ぜる。",
+    "再び火をつけて鍋を熱し、食用油5-8 mlを入れ、油が熱くなったらにんにくのすりおろしを入れる。",
+    "にんにくの香りがしてきたら、調えたたれを注ぎ、沸騰したらすぐに火を止める。",
+    "鍋のたれをレタスに均一にかける。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "生菜",
+      "name": "レタス",
+      "quantity": "1",
+      "unit": "株"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "6-8",
+      "unit": "ml"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "4-5",
+      "unit": "片"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "0.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "5-8",
+      "unit": "ml"
+    }
+  ]
+}

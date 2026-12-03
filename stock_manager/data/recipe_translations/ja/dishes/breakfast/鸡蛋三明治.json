@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/breakfast/鸡蛋三明治.md",
+  "source_sha256": "27c400d50141e164b651848e41be79cea4f84bb12f75b99c15bd95152993d9d1",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "卵サンドイッチ",
+  "steps": [
+    "食パンの四辺を切り落とし、取っておく。",
+    "卵をゆでて、つぶす。",
+    "卵、マヨネーズ、塩、黒こしょうを混ぜる。",
+    "フライパンにバターを入れ、ベーコンを焼く。",
+    "食パン2枚の間に、作った卵のマヨネーズ和えとベーコンを挟んで組み立てる。",
+    "四角い食パンを三角形に切り、皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "吐司",
+      "name": "食パン",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "培根",
+      "name": "ベーコン",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蛋黄酱",
+      "name": "マヨネーズ",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "黒こしょう",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

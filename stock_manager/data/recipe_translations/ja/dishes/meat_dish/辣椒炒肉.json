@@ -1,0 +1,76 @@
+{
+  "source_path": "dishes/meat_dish/辣椒炒肉.md",
+  "source_sha256": "8f5e1bc1aa149abf2a9e0b5b7a9a9a636d9dd5d8afa15464d9af7b7cdc277d4d",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ピーマンと豚肉の炒め物",
+  "steps": [
+    "ピーマンを洗い、へたと種を取り除き、乱切りにして備える。",
+    "にんにくを包丁でたたき、横に切る。しょうがをみじん切りにする。",
+    "豚肉を繊維に沿って薄切りにする（包丁と肉の繊維を水平にし、切り身の筋が「川」字になるように切る）。",
+    "切った豚肉を洗い、空のボウルに入れ、計量した中華薄口醤油、オイスターソース、塩を加えて混ぜ、10分間漬ける。",
+    "鍋を熱し、油は入れず、切ったピーマンを入れ、強火で乾煎りして虎皮状になるまで加熱し、塩2gを加えてさらに1分間炒め、取り出す。",
+    "鍋を洗わず、強火で熱し、人数分×8mlの油を加え、30秒待ち、にんにく、しょうがを加えて15秒炒める。",
+    "漬けた豚肉を鍋に加えて2分間炒め、乾煎りしたピーマンを加えて1分間炒める。",
+    "好みに応じて豆豉を加え、最後にしょうゆを加えて、さらに30秒炒める。",
+    "鍋から取り出し、皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪瘦肉",
+      "name": "豚肉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆豉",
+      "name": "豆豉",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

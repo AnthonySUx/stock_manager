@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌莴笋/凉拌莴笋.md",
+  "source_sha256": "3ac67ce68b0837211daf0d62671806453aa5670e254ed53c19ac22d8f531acb7",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cold Tossed Celtuce",
+  "steps": [
+    "Peel celtuce and cut into small strips. Cut daikon into strips, put both into a large bowl, add salt, mix, and let sit for 10 minutes.",
+    "Wash the celtuce with water 1-2 times after resting.",
+    "Heat water in a pot, add celtuce, boil for 1 minute, remove, drain well, and put into a large bowl.",
+    "Heat cooking oil in a pot, add ginger slices, garlic cloves, and chili, stir-fry for 30-45 seconds, and pour over the celtuce.",
+    "Mix thoroughly and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "莴笋",
+      "name": "celtuce",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "萝卜",
+      "name": "daikon",
+      "quantity": "0.25",
+      "unit": ""
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "25",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "source_path": "dishes/aquatic/红烧鲤鱼.md",
+  "source_sha256": "b22e4b0f04b80fc437e896a57ee40a05a3eafb232a7608b047bee2955baf4488",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "コイの紅焼き",
+  "steps": [
+    "注：下記の魚は購入時に売り手が簡単に処理したもので、鱗は取り除かれ内臓は除去済み。",
+    "長ねぎ、しょうが、にんにく、干し唐辛子をそれぞれ洗う。",
+    "長ねぎの白い部分を約4cmの長さに切り、各切り口を四つ割りにする。",
+    "しょうがを約3mm厚さに切る。",
+    "にんにく1個を叩いてみじん切りにし、残りは2つ割りにする。",
+    "干し唐辛子を4等分に切る。",
+    "豚バラを約4cm×4cmに切る。",
+    "コイを洗う。",
+    "コイの背の厚い部分に斜めに数回切り込みを入れて味をしみ込みやすくする。",
+    "鍋に食用油を多めに注ぎ、7割熱（煙が出始めた程度）まで熱し、コイを入れて1分揚げ、魚皮が少し固くなったら取り出して置く（鍋に入れた直後にいじらず、しばらく揚げてから動かしたり裏返したりする）。揚げ油は別に取り、鍋に少量の油を残す。",
+    "鍋の底油を熱し、豚バラを入れて香りが出るまで炒める。",
+    "干し唐辛子、長ねぎ、しょうが、にんにくを入れ、1分炒める。",
+    "揚げたコイを鍋に入れる。",
+    "鍋の縁から50mlの料理酒、50mlの黒酢、50mlの中華薄口醤油、20mlの老抽を色付け用に、5mlのオイスターソースを旨味用に、5gの塩、50gの砂糖を加え、コイが隠れるまで水を注ぐ。",
+    "中火にして水を沸騰させる。",
+    "弱火にしてじっくり煮込み、味をしみ込ませる。",
+    "15分後、鍋のふたを開け、鍋の中の長ねぎ、しょうが、にんにく、干し唐辛子を取り除く。",
+    "強火にして煮汁を煮詰め、煮汁が1/4になったらにんにくのみじん切りを少し振り、火を止めて器に盛る。",
+    "コイの紅焼きの完成！"
+  ],
+  "ingredients": [
+    {
+      "source_name": "大葱",
+      "name": "長ねぎ",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "3-4",
+      "unit": "個"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "陈醋",
+      "name": "黒酢",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "鲤鱼",
+      "name": "コイ",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "五花肉",
+      "name": "豚バラ",
+      "quantity": "100",
+      "unit": "g"
+    }
+  ]
+}

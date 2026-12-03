@@ -1,0 +1,71 @@
+{
+  "source_path": "dishes/vegetable_dish/素炒豆角.md",
+  "source_sha256": "25bd80eaf19f3e9ccc786e4af8daeea295538ed6d0aee22ca85eefd60d204ae6",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "さやいんげんの炒め物",
+  "steps": [
+    "ねぎを小口切りにし、にんにくをみじん切りにして、用意する。",
+    "中華薄口醤油、老抽、オイスターソース、塩を混ぜて合わせ調味料を作り、用意する。",
+    "唐辛子を輪切りにし、用意する。",
+    "さやいんげんの筋を取り、45°の斜め切りで4～10cmの長さに切り、用意する。",
+    "鍋に油(10ml～15ml)を入れて熱し、煙が出たらねぎ、唐辛子を入れて、香りが立つまで炒める。",
+    "さやいんげんを加え、30秒炒める。",
+    "合わせ調味料を加え、強火で2分炒める。",
+    "水150mlを注ぐ。",
+    "中弱火に切り替え、鍋の蓋をして8～10分蒸し煮にする。",
+    "にんにくのみじん切りを加え、鍋から出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "豆角",
+      "name": "さやいんげん",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "3",
+      "unit": "輪"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "耗油",
+      "name": "オイスターソース",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "6",
+      "unit": "g"
+    }
+  ]
+}

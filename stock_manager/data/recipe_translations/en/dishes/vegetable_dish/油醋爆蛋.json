@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/vegetable_dish/油醋爆蛋.md",
+  "source_sha256": "101f2ae70ddd003749c6ee921426b629dc951461a2c512de1a2e1ca47f58baf4",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Vinegar-Glazed Fried Eggs",
+  "steps": [
+    "Do not beat the egg; crack it directly into a bowl and set aside.",
+    "Cut the scallion into 3 cm sections.",
+    "Put the garlic and chili into a garlic chopper and mince.",
+    "Add the vinegar, light soy sauce, oyster sauce, sugar, and water to a small bowl and stir well to make the sweet-and-sour sauce.",
+    "Heat the cooking oil and pour in the egg; after the egg sets, break it into large pieces, add the minced garlic and minced chili, and pour in the sweet-and-sour sauce.",
+    "Reduce the sauce over high heat; just before serving, add the scallion sections."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "35-50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香醋",
+      "name": "vinegar",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "0-5",
+      "unit": "g"
+    }
+  ]
+}

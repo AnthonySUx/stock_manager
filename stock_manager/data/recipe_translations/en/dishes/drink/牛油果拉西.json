@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/drink/牛油果拉西.md",
+  "source_sha256": "3587dbe4b12b819db3d24f9f4c2be59dda17afd0cfc2e8abbf888030dae7cf18",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Avocado Lassi",
+  "steps": [
+    "Cut the avocado in half, remove the pit, peel off the skin, cut the flesh into small pieces, and set aside.",
+    "Add 120ml yogurt, the chopped avocado, 1 tablespoon honey, and 60ml cold milk to a blender.",
+    "(Optional) Add a pinch of cardamom for a unique flavor.",
+    "Start the blender and blend for about 1 minute until the liquid is completely smooth and creamy.",
+    "Pour the blended drink into a glass.",
+    "(Optional) Top with a few mint leaves or sprinkle with 5g chopped mixed nuts as garnish."
+  ],
+  "ingredients": [
+    {
+      "source_name": "原味酸奶",
+      "name": "yogurt",
+      "quantity": "120",
+      "unit": "ml"
+    },
+    {
+      "source_name": "熟透的牛油果",
+      "name": "avocado",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蜂蜜",
+      "name": "honey",
+      "quantity": "1",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "冷牛奶",
+      "name": "milk",
+      "quantity": "60",
+      "unit": "ml"
+    },
+    {
+      "source_name": "小豆蔻粉",
+      "name": "cardamom",
+      "quantity": "1",
+      "unit": "pinch"
+    },
+    {
+      "source_name": "薄荷叶",
+      "name": "mint",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "坚果碎",
+      "name": "mixed nuts",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

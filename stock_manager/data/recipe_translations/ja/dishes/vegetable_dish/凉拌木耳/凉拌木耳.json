@@ -1,0 +1,79 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌木耳/凉拌木耳.md",
+  "source_sha256": "1fb8a605ac51d7ff2f64d3d4451731b13396fb0d2aad9444e3aeae6f329d9735",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "きくらげの冷たい和え物",
+  "steps": [
+    "きくらげを水で戻す。水量は約400ml、戻す時間は約45分。（戻したきくらげはこの手順を省略する）",
+    "戻したきくらげの根を取り除き（図4、5、6）、徹底的に洗う。",
+    "鍋に水を入れて沸騰させ、沸騰後きくらげを入れ、強火で1.5〜2分煮る。",
+    "にんにくと唐辛子を刻んでボウルに入れ（中または大きめのボウルでよい）、塩、砂糖、中華薄口醤油、酢、ごま油、からしを順に加える。分量は上記のとおり。",
+    "きくらげをすくい出して水を切り、前の手順のボウルに入れる。",
+    "十分に混ぜて皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "干木耳",
+      "name": "きくらげ",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "にんにく",
+      "quantity": "2-3",
+      "unit": "個"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芥末",
+      "name": "からし",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "湿木耳",
+      "name": "きくらげ",
+      "quantity": "120",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "source_path": "dishes/aquatic/酱炖蟹.md",
+  "source_sha256": "6c38db78acdc84c0cca7d7bbddd595d5ed9cd9c6f66ef963040d4dd9b59bfd10",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "カニのソース煮込み",
+  "steps": [
+    "カニをブラシで洗い、まな板の上で半割りに切る。",
+    "鍋に食用油を入れる。しょうがのみじん切りと豆板醤を炒めて香りを出し、氷砂糖を加えて溶かす。小さな泡が出たら取り出す。",
+    "皿にソースを薄く敷き、切ったカニを切り口を下にしてきれいに並べる。",
+    "小ねぎのざく切りとしょうがの薄切りを少しのせ、卵を割り入れるか、皿の底に豚ひき肉を敷くのがおすすめ。",
+    "鍋にのせて10〜12分蒸す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "螃蟹",
+      "name": "カニ",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "30-50",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "0-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "菜油",
+      "name": "食用油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ケチャップ",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老姜",
+      "name": "しょうが",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "猪肉末",
+      "name": "豚ひき肉",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "500",
+      "unit": "ml"
+    }
+  ]
+}

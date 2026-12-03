@@ -1,0 +1,33 @@
+{
+  "source_path": "dishes/semi-finished/速冻水饺.md",
+  "source_sha256": "a73cd85543a0c4e373cf75a463462e733a6b50dc7466c237fe592a7c94a5b11b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Frozen Dumplings",
+  "steps": [
+    "Over medium heat, pour water into pot and wait for water to boil.",
+    "Add dumplings to pot.",
+    "Before adding to pot, rinse dumplings lightly with water if desired.",
+    "After adding dumplings, stir the water with a wok spoon or spatula, but avoid touching dumplings, to prevent them from sticking to pot and tearing skins or sticking together and leaving undercooked spots.",
+    "Do not stir too often; on average, stir for 3 seconds every 30 seconds; stop this step after dumplings float.",
+    "After dumplings float and water boils again, lift one dumpling with a wok spoon to check; if wrapper is undercooked, add 80 ml cold water with the wok spoon to cool water, then continue boiling; repeat checking and stirring, and add water at most twice to cook fully.",
+    "After all dumplings float (about 8 minutes after adding dumplings), transfer dumplings to a plate or bowl with a spatula or slotted spoon; serve after plating.",
+    "After eating dumplings, wait for water in pot to cool, pour out water, and promptly scrub pot with dish soap; otherwise cooked flour will form sticky residue on pot walls over time."
+  ],
+  "ingredients": [
+    {
+      "source_name": "速冻水饺",
+      "name": "dumpling",
+      "quantity": "1",
+      "unit": "bag"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

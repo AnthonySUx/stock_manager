@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/staple/肉蛋盖饭.md",
+  "source_sha256": "1873f50188bed9fe114ae7271631f5ccaa6521b7500e8789f22ebaf79b973cd2",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "肉卵丼",
+  "steps": [
+    "ご飯を炊く。通常は米購入時に付属する計量カップを使い、米1カップは240g。",
+    "鍋に食用油30mlを入れる。",
+    "豚ひき肉を入れ、中火にして両面が少し焦げるまで焼く。",
+    "卵を鍋に割り入れ、溶かさずに蓋をする。",
+    "碗だれを作る。碗に計算どおりの量の老抽、中華薄口醤油、酢、砂糖、エシャロット油を入れ、よく混ぜる。",
+    "蓋を開け、碗だれを鍋に注ぎ、3分待つ。",
+    "火を止め、豚ひき肉と卵をご飯にのせる。",
+    "安全確認をし、丼を食べ始める。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "米饭",
+      "name": "ご飯",
+      "quantity": "240",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "肉馅",
+      "name": "豚ひき肉",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "红葱油",
+      "name": "エシャロット油",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

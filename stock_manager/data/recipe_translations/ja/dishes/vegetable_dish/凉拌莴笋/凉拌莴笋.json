@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌莴笋/凉拌莴笋.md",
+  "source_sha256": "3ac67ce68b0837211daf0d62671806453aa5670e254ed53c19ac22d8f531acb7",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "茎レタスの冷製和え",
+  "steps": [
+    "茎レタスの皮をむき、細切りにする。大根を細切りにし、一緒に大きめのボウルに入れ、塩を加えて混ぜ、10分間置く",
+    "置いた茎レタスを水で1〜2回洗う",
+    "鍋に湯を沸かし、茎レタスを入れ、1分間ゆでて取り出し、水気を切り、大きめのボウルに入れる",
+    "フライパンに油を熱し、しょうがの薄切り、にんにく、唐辛子を入れ、30〜45秒間炒め、茎レタスに回しかける",
+    "よく混ぜ、皿に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "莴笋",
+      "name": "茎レタス",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "萝卜",
+      "name": "大根",
+      "quantity": "0.25",
+      "unit": "本"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "1",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "粒"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "25",
+      "unit": "ml"
+    }
+  ]
+}

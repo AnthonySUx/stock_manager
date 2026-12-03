@@ -1,0 +1,67 @@
+{
+  "source_path": "dishes/vegetable_dish/松仁玉米.md",
+  "source_sha256": "b99130478840b83495f3e20014a3feabbcf13844eaf4d2df16e774f809b9fa6c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pine Nut Corn",
+  "steps": [
+    "Blanch corn kernels and diced carrot for 1 minute in advance; remove and drain.",
+    "Heat the wok, add cooking oil, briefly stir-fry diced carrot, then add corn kernels and stir-fry.",
+    "Add sugar and salt; stir well.",
+    "Mix water and starch to make a slurry; pour into the wok and stir-fry quickly until the sauce thickens slightly.",
+    "Add cooked pine nuts; stir-fry evenly.",
+    "Remove from heat and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "玉米粒",
+      "name": "corn kernels",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "熟松子仁",
+      "name": "pine nuts",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "20",
+      "unit": "ml"
+    }
+  ]
+}

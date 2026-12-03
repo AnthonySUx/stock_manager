@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/姜炒鸡/姜炒鸡.md",
+  "source_sha256": "08edc8550ace0dac55a00228d2c175e52f43770dfacc8e71096d4b05ac09e5d3",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Ginger Stir-Fried Chicken",
+  "steps": [
+    "Chop the chicken into pieces about 1 cm small, wash and drain, then marinate with light soy sauce and cooking wine for 30 minutes.",
+    "First heat the wok over high heat until it just starts to smoke, add cooking oil, and wait 5 seconds.",
+    "Add ginger slices, turn to medium heat, and stir-fry for 30 seconds.",
+    "Add chicken pieces and stir-fry for 3 minutes until the moisture evaporates and the chicken fat renders.",
+    "Add various chopped chili and garlic, add salt and dark soy sauce, and continue stir-frying for 30 seconds.",
+    "Pour in beer, cover, and simmer over medium-low heat for 2 minutes.",
+    "Turn to high heat to reduce the sauce, then transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡",
+      "name": "chicken",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "0.5",
+      "unit": "bottle"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "0-5",
+      "unit": ""
+    },
+    {
+      "source_name": "美人辣",
+      "name": "chili",
+      "quantity": "0-5",
+      "unit": ""
+    },
+    {
+      "source_name": "泡椒",
+      "name": "pickled chili",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "head"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

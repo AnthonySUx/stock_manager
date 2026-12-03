@@ -1,0 +1,79 @@
+{
+  "source_path": "dishes/meat_dish/洋葱炒猪肉.md",
+  "source_sha256": "8e1d7319527b7365b2d0af4f283631719e9490b1de929c1106de3ad8c1c2cc0f",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "玉ねぎと豚薄切りの炒め物",
+  "steps": [
+    "玉ねぎを薄切りにする。豚薄切りを用意し、にんにくをつぶし、上記の調味料を混ぜておく。",
+    "炒め鍋に食用油大さじ1を入れ（10秒待って油温を上げる）、豚薄切りを入れる。",
+    "色が変わるまで炒めたら、にんにくを加えて香りが出るまで炒め、取り出しておく。",
+    "同じ鍋に玉ねぎを入れ、3〜4分炒めたら調味料を加えて炒め合わせる。",
+    "先ほど取り出しておいた豚薄切りを戻し、豚肉に火が通るまで炒める。",
+    "豚肉に火が通ったら、さらに1、2分炒めてから鍋から取り出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "猪肉片",
+      "name": "豚薄切り",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "蕃茄酱",
+      "name": "ケチャップ",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "麻油",
+      "name": "ごま油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "にんにく",
+      "quantity": "3",
+      "unit": "片"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "黒こしょう",
+      "quantity": "1.25",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

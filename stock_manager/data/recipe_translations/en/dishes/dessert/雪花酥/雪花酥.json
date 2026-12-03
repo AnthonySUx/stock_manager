@@ -1,0 +1,57 @@
+{
+  "source_path": "dishes/dessert/雪花酥/雪花酥.md",
+  "source_sha256": "d143844bcb0bfc15a4c2d2f717e0a8c0e924e56708ddce92c860369b4bd589d0",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Snowflake Crisp",
+  "steps": [
+    "Cut cookies larger than a 1-yuan coin into small pieces first.",
+    "Add butter to the pot and heat over low heat until the butter is completely melted.",
+    "Add marshmallow to the pot and stir with a spatula until the marshmallow melts and combines evenly with the butter.",
+    "Add 20 g milk powder to the pot and stir with a spatula; after the milk powder and butter-marshmallow mixture are evenly mixed, turn off the heat immediately.",
+    "Add all prepared mixed nuts and cookies to the pot while hot and stir with a spatula.",
+    "Stir until the temperature drops to a hand-touchable temperature, wear disposable plastic gloves, knead in the pot or pick up with both hands and stretch, so the cookies, mixed nuts, and marshmallow-butter-milk powder mixture are evenly distributed.",
+    "Press the mixture from the above steps into the mold, compact the edges and corners, flatten with a rolling pin, and press the unfilled side with your hand as much as possible to form a straight edge.",
+    "Cool at room temperature; after completely cooled, unmold, cut into pieces following the mold pattern, or cut into your preferred size, sprinkle with the remaining milk powder, and try to coat every side of the snowflake crisp with milk powder."
+  ],
+  "ingredients": [
+    {
+      "source_name": "雪花酥",
+      "name": "snowflake crisp",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "无盐黄油",
+      "name": "butter",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "棉花糖",
+      "name": "marshmallow",
+      "quantity": "75",
+      "unit": "g"
+    },
+    {
+      "source_name": "全脂奶粉",
+      "name": "milk powder",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "混合坚果",
+      "name": "mixed nuts",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "饼干",
+      "name": "cookie",
+      "quantity": "75",
+      "unit": "g"
+    }
+  ]
+}

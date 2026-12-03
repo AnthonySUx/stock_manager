@@ -1,0 +1,106 @@
+{
+  "source_path": "dishes/meat_dish/澳门湿版免治牛肉饭/澳门湿版免治牛肉饭.md",
+  "source_sha256": "d419dece780f20b838d9642b89378e389dd604b2c4a269a308657a4f00878595",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Macau-Style Wet Ground Beef Rice",
+  "steps": [
+    "Put 200g ground beef in a bowl, add 1 tbsp light soy sauce, 1/2 tbsp sugar and 2g black pepper, mix well, and marinate for 10 minutes.",
+    "Cut half an onion into small dice and set aside.",
+    "Make the sauce: in a bowl, add 2 tbsp light soy sauce, 2 tbsp ketchup, 1 tbsp cooking wine, 1 tbsp starch, 1/2 tbsp dark soy sauce and 50ml water, mix well, and set aside.",
+    "In another pan, make a poached egg or soft-set fried egg and set aside.",
+    "Heat a pan and add 10g butter. After the butter melts, add the diced onion and cook over low heat until fragrant.",
+    "Add the marinated ground beef and stir-fry with the onion until the beef changes color.",
+    "Pour in the prepared sauce, sprinkle with 2g black pepper, and continue stir-frying until the sauce thickens, then turn off the heat.",
+    "Spoon the cooked ground beef over hot cooked rice and top with the reserved poached egg or soft-set fried egg.",
+    "(Optional) Sprinkle 5g chopped scallion on top for garnish."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉末",
+      "name": "ground beef",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "3",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "0.5",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "2",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "0.5",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "1",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "black pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "1",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "米饭",
+      "name": "cooked rice",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "source_path": "dishes/meat_dish/番茄红酱.md",
+  "source_sha256": "43837da6cf30e8719c83740abed7879be2c52a5ea732ff17592a25f0dcc4ee06",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "トマトソース",
+  "steps": [
+    "にんじん、セロリ、玉ねぎをみじん切りにし、にんにくを薄切りにする。",
+    "オリーブオイル10mlを加え、熱した油に野菜を入れて強火で炒め、少し色づき始めたら取り出す。",
+    "鍋にオリーブオイル10mlを加え、にんにくを10秒炒め、牛ひき肉、砂糖、塩、黒こしょう、バジル、タイムを加え、牛ひき肉をカリッとするまで炒める（粒状感を残す）。",
+    "炒めた野菜とケチャップを加えてさらに炒め、全体を混ぜる。",
+    "牛乳を数回に分けてゆっくり加え、中火から弱火で30分煮る。完成。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "碎牛肉",
+      "name": "牛ひき肉",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "にんじん",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "芹菜",
+      "name": "セロリ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "オリーブオイル",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "塩",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "黒こしょう",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ケチャップ",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "牛乳",
+      "quantity": "300",
+      "unit": "ml"
+    },
+    {
+      "source_name": "干罗勒",
+      "name": "バジル",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "百里香",
+      "name": "タイム",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

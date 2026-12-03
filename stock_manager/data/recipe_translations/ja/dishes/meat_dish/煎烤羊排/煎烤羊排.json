@@ -1,0 +1,106 @@
+{
+  "source_path": "dishes/meat_dish/煎烤羊排/煎烤羊排.md",
+  "source_sha256": "00d136fbf67efdc1361f0ac5984c80fb3ec8db5e119d088aa8554d9ec7951a11",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ラムリブの煎り焼き",
+  "steps": [
+    "ラムリブを骨に沿って切り分ける。",
+    "炒め鍋に冷水を入れ、ラムリブをすべて入れる。水が沸騰したら2〜3分ゆで続け、取り出す。",
+    "下ゆでしたラムリブ、シナモン、花椒、八角、白芷、ローリエ、料理酒を鍋（圧力鍋または普通鍋）に入れる。",
+    "飲用水を加えてすべての食材が浸るようにする。圧力鍋を使う場合は、圧力がかかってから30分加圧する。普通鍋を使う場合は80分煮込む。",
+    "煮込み終えたラムリブを取り出し、水気を切って、油と水分のない炒め鍋／フライパンに入れる。",
+    "中強火で6〜7分焼き、ラムリブの脂が溶け出して表面がきつね色でカリッとするまで焼く。",
+    "鍋に焼き出したラムの脂を残し、唐辛子粉、クミン、バーベキュー用調味料、クミン、ごまを加えて炒め合わせる。",
+    "砂糖と塩（煮込み工程で加えていない場合）を加え、炒め合わせる。",
+    "炒め合わせたら火を止め、皿に盛り付ける。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "羊排",
+      "name": "ラムリブ",
+      "quantity": "750",
+      "unit": "g"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "白芷",
+      "name": "白芷",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "唐辛子粉",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粒",
+      "name": "クミン",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "烧烤撒料",
+      "name": "バーベキュー用調味料",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "クミン",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "ごま",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "1",
+      "unit": "g"
+    }
+  ]
+}

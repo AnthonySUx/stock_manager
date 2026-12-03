@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/姜炒鸡/姜炒鸡.md",
+  "source_sha256": "08edc8550ace0dac55a00228d2c175e52f43770dfacc8e71096d4b05ac09e5d3",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "鶏肉のしょうが炒め",
+  "steps": [
+    "鶏肉をできるだけ1cm角に切る。洗って水気を切り、中華薄口醤油と料理酒に30分漬ける。",
+    "鍋を軽く煙が出るまで熱し、食用油を入れて5秒待つ。",
+    "しょうがを薄切りにして加え、中火に切り替えて30秒炒める。",
+    "鶏肉を加えて3分炒め、水分を飛ばして鶏の脂を出す。",
+    "各種の刻んだ唐辛子とにんにくを加え、塩と老抽を加えてさらに30秒炒める。",
+    "ビールを注ぎ、中弱火で2分煮込む。",
+    "強火で汁気を飛ばし、皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡",
+      "name": "鶏肉",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "生姜",
+      "name": "しょうが",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "ビール",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": "0-5",
+      "unit": "個"
+    },
+    {
+      "source_name": "美人辣",
+      "name": "唐辛子",
+      "quantity": "0-5",
+      "unit": "個"
+    },
+    {
+      "source_name": "泡椒",
+      "name": "唐辛子の漬物",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "3",
+      "unit": "玉"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

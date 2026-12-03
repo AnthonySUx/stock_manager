@@ -1,0 +1,29 @@
+{
+  "source_path": "dishes/semi-finished/懒人蛋挞/懒人蛋挞.md",
+  "source_sha256": "0c3ba0ff42c7d658dc010e3cb3bb5a17be6b542ca3c11ed72f80df70b8545faf",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Lazy Egg Tarts",
+  "steps": [
+    "Preheat the oven to 200°C for 10 minutes.",
+    "Place the tart shells on a baking tray. Pour about 10 ml egg tart filling into each tart shell; the exact amount depends on the tart shell size—usually fill to 4/5.",
+    "Put the baking tray into the oven and bake with top and bottom heat at 190°C for 10–20 minutes. To quickly get browned spots on the egg tart filling, increase the top heat, usually to 200–210°C.",
+    "Bake until the egg tart filling has browned spots and the tart shells are fully puffed and oozing oil."
+  ],
+  "ingredients": [
+    {
+      "source_name": "网购蛋挞液",
+      "name": "egg tart filling",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蛋挞皮",
+      "name": "tart shell",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

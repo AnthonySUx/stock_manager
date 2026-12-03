@@ -1,0 +1,99 @@
+{
+  "source_path": "dishes/meat_dish/粉蒸肉.md",
+  "source_sha256": "085c428d4ed1d501053088e249953fd278f8652b7a7fc55253515efc71968c63",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Pork Belly with Rice Flour",
+  "steps": [
+    "Rinse pork belly and cut into slices about 5 cm long, 3 cm wide, and 0.5 cm thick.",
+    "Finely chop ginger and garlic into pieces no larger than 1 mm in diameter.",
+    "Take a large bowl and add the cut pork belly, 15 ml light soy sauce, 10 ml dark soy sauce, 15 ml cooking wine, 10 g doubanjiang, 10 g ginger, 10 g garlic, and 5 g sugar.",
+    "Mix well with chopsticks, cover with plastic wrap, and let marinate at room temperature (20°C–25°C) for 30 minutes.",
+    "After marinating, add 100 g seasoned rice flour for steaming meat and continue tossing for 2 minutes, ensuring each slice is evenly coated with flour.",
+    "Peel potato, cut into slices about 0.8 cm thick, about 5 cm x 5 cm each, total weight 300 g.",
+    "Line the bottom of a deep 20 cm bowl with potato slices, avoiding overlap as much as possible.",
+    "Spread the flour-coated pork belly evenly over the potato slices and press down firmly.",
+    "Add 2000 ml water to a steamer, heat until the water surface bubbles continuously (100°C).",
+    "Place the bowl with ingredients into the steamer and cover with the lid.",
+    "Steam over medium heat for 60 minutes (keep at a sustained boil, about 600 W heating power).",
+    "After the time is up, insert a chopstick into the center of a pork slice; if it passes through easily with no obvious resistance, it is cooked.",
+    "If not, continue heating for 10–15 minutes until the meat is tender and the fat has rendered.",
+    "Remove and transfer to a plate; serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒸肉米粉",
+      "name": "seasoned rice flour for steaming meat",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "7.5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "7.5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "郫县豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜末",
+      "name": "ginger",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜末",
+      "name": "garlic",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "2.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "2000",
+      "unit": "ml"
+    },
+    {
+      "source_name": "南瓜",
+      "name": "pumpkin",
+      "quantity": "150",
+      "unit": "g"
+    }
+  ]
+}

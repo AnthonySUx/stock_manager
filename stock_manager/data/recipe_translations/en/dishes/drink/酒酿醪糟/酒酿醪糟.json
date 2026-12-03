@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/drink/酒酿醪糟/酒酿醪糟.md",
+  "source_sha256": "30d9194f3d09c7d97d5a40fb2a7d814b685940849e977f3ee3d957fd90983f8d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Fermented Glutinous Rice (Jiuniang/Laochao)",
+  "steps": [
+    "Rinse 800g glutinous rice, place in a rice cooker, add 720g water, and select the rice-cooking mode.",
+    "After steaming, pour out the rice and spread it to cool; use clean tools to spread it to 30°C (preferably measure with a thermometer; it should feel warm but not hot to the touch).",
+    "Dissolve 8g sweet rice wine starter in 20ml warm water (about 30°C), sprinkle evenly over the glutinous rice, and mix well while turning.",
+    "Add 600g water to the glutinous rice to help mix the starter evenly. Let sit for 2–3 minutes until the glutinous rice absorbs enough water. This addition of water helps the fermented glutinous rice have plenty of liquid in the first fermentation.",
+    "Use a rolling pin to make a small hole in the center of the glutinous rice (to allow wine to seep out).",
+    "Put the mixed rice into a clean container, gently press the surface flat, and seal well with a lid or plastic wrap.",
+    "Place in a 28–32°C environment and ferment for 24–48 hours. Do not shake or move it vigorously during fermentation.",
+    "The fermentation is successful when clear rice wine seeps into the central indentation, the overall aroma is slightly wine-like, and there is no off-odor or sourness.",
+    "After fermentation, refrigerate immediately for storage (osmanthus can be added during the process). Use clean utensils to take out each serving; it can be refrigerated for 7–10 days.",
+    "It can undergo a second fermentation; add 500ml water to increase the yield of fermented glutinous rice (keep within 800g water).",
+    "Fermented glutinous rice will continue to ferment. To stop fermentation, steam it for 10 minutes to sterilize, or refrigerate it.",
+    "[Advanced version 1: pre-soaked rice version] Rinse 800g glutinous rice clean, soak in water for 6–8 hours (8–10 hours recommended in winter), until the grains are plump.",
+    "Drain the glutinous rice, place in a steaming cloth, and steam over water for 40–60 minutes. Open the lid and turn once every 20 minutes to ensure even cooking.",
+    "After steaming, pour out the rice and spread to cool, add the starter, and follow the same steps as above.",
+    "[Advanced version 2: mixed rice] Of course, experienced makers can freely try different rice combinations. Replace 20% of the glutinous rice with millet, oats, yellow rice, red glutinous rice, etc."
+  ],
+  "ingredients": [
+    {
+      "source_name": "糯米",
+      "name": "glutinous rice",
+      "quantity": "800",
+      "unit": "g"
+    },
+    {
+      "source_name": "安琪甜酒曲",
+      "name": "sweet rice wine starter",
+      "quantity": "1",
+      "unit": "pack"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "720",
+      "unit": "g"
+    },
+    {
+      "source_name": "干净密封玻璃",
+      "name": "clean sealed glass jar",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

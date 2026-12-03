@@ -1,0 +1,49 @@
+{
+  "source_path": "dishes/meat_dish/烤鸡翅.md",
+  "source_sha256": "ffd8f772f2aeab8127b79229fbbb59f5fab1cb2ee81c67f62dd9e85da8460e40",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Roasted Chicken Wings",
+  "steps": [
+    "[Prep the chicken wingettes] Put the chicken wingettes in a bowl.",
+    "Add salt, black pepper, soy sauce, and cooking wine; marinate for 30-40 minutes.",
+    "[Roasting] Preheat the oven to 200℃.",
+    "Arrange the marinated chicken wingettes evenly on a baking tray.",
+    "Place the baking tray in the middle rack of the oven and bake for 15-20 minutes.",
+    "Remove the baking tray, flip the chicken wingettes, and bake for another 15-20 minutes until cooked through."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡翅中",
+      "name": "chicken wingette",
+      "quantity": "3-4",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒粉",
+      "name": "black pepper",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "3",
+      "unit": "ml"
+    }
+  ]
+}

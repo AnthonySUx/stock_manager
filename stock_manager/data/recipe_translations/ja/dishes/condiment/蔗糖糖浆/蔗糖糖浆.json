@@ -1,0 +1,27 @@
+{
+  "source_path": "dishes/condiment/蔗糖糖浆/蔗糖糖浆.md",
+  "source_sha256": "39c41d22e9352849a05d541d7d225091f2e06ffc84fb9a87b72f287b5e83b287",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "蔗糖シロップ",
+  "steps": [
+    "計量した砂糖と水を容器に入れて混ぜる",
+    "容器に蓋をして冷蔵庫で冷やす"
+  ],
+  "ingredients": [
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "100",
+      "unit": "g"
+    }
+  ]
+}

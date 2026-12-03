@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/drink/杨枝甘露.md",
+  "source_sha256": "ac34bad25252905dab73f947b9e20c3842961e2c7783daf182f24779d3d60c18",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mango Pomelo Sago",
+  "steps": [
+    "Soak chia seeds in milk for 10 minutes.",
+    "While the chia seeds soak, peel and dice half a mango and the grapefruit, and place them in a cup.",
+    "Cut half a mango into small pieces, add to a blender with ice and coconut milk, and blend into a puree.",
+    "Pour into the cup and add garnish (if any).",
+    "Enjoy while coding!!"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰块",
+      "name": "ice",
+      "quantity": "2",
+      "unit": "small piece"
+    },
+    {
+      "source_name": "奇亚籽",
+      "name": "chia seeds",
+      "quantity": "24",
+      "unit": "g"
+    },
+    {
+      "source_name": "芒果",
+      "name": "mango",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "葡萄柚",
+      "name": "grapefruit",
+      "quantity": "1/2",
+      "unit": ""
+    },
+    {
+      "source_name": "椰奶",
+      "name": "coconut milk",
+      "quantity": "150",
+      "unit": "ml"
+    }
+  ]
+}

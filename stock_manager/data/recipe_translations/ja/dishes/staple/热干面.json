@@ -1,0 +1,97 @@
+{
+  "source_path": "dishes/staple/热干面.md",
+  "source_sha256": "de82449d41b2bab191c727d0415590f39558918b79a8eaa4a0ddcbaff44c403e",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "熱干麺",
+  "steps": [
+    "水を沸騰させ、かんすい麺を加えて25秒間ゆでて取り出す",
+    "塩、鶏だし粉末、黒こしょうをふる",
+    "練りごまを90mlの水で薄めてよく混ぜ、加える",
+    "しょうゆ5mlを加え、肉汁30mlとにんにく水を加える",
+    "切り干し大根、豚ひき肉、ささげの漬物、小ねぎを加える",
+    "全体をよく混ぜ合わせてから食べる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "热干面特有的碱水面",
+      "name": "かんすい麺",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸豆角",
+      "name": "ささげの漬物",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉末",
+      "name": "豚ひき肉",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜水",
+      "name": "にんにく水",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "肉汤汁",
+      "name": "肉汁",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "萝卜干",
+      "name": "切り干し大根",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻酱",
+      "name": "練りごま",
+      "quantity": "40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "ラー油",
+      "quantity": "0-10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "黒こしょう",
+      "quantity": "0-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "0-3",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "source_path": "dishes/breakfast/燕麦鸡蛋饼.md",
+  "source_sha256": "d006d502a2ee2da36da4a6a9252180b7bb4a5fced5bbb8efc5cce42439ae70d6",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Oat Egg Pancake",
+  "steps": [
+    "Mix milk with dry oats and stir until thick.",
+    "Stir egg until uniform in color.",
+    "Pour egg mixture into oat-milk mixture and continue stirring until thick and uniform.",
+    "Add a layer of butter to a frying pan and spread evenly.",
+    "Add mixed ingredients and spread into a pancake shape.",
+    "Heat over low heat for 2 to 3 minutes. To add vegetables, add chopped leafy greens during heating.",
+    "Flip and continue heating for 2 minutes.",
+    "Remove from pan and serve with remaining milk as breakfast."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "燕麦",
+      "name": "oats",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "50-100",
+      "unit": "g"
+    },
+    {
+      "source_name": "蔬菜碎叶",
+      "name": "leafy greens",
+      "quantity": "1",
+      "unit": "handful"
+    }
+  ]
+}

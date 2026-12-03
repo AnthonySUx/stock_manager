@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/vegetable_dish/葱煎豆腐.md",
+  "source_sha256": "e9be582d6f84daf9c638c2b3f6fe238c28eea106ff4f69a2d4c568d4aa2bf811",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ねぎ入り煎り豆腐",
+  "steps": [
+    "豆腐を洗う。約5mm厚さに切り、皿に置く。",
+    "ねぎを洗い、根を除き、小口切りにして準備する。",
+    "青唐辛子を洗い、切り開いて種を取り、1cm×1cm状に切って準備する。",
+    "鍋を熱し、人数分×9mlの油を加える。",
+    "油が鍋に入ったら鍋底に均一に広げ、豆腐を均等に並べ、弱火で黄金色になるまで焼いて裏返す。",
+    "両面が黄金色になったら、皿に盛って準備する。",
+    "油を鍋底を覆うまで足し、青唐辛子を入れて強火で炒め、3分間へらで押しつぶしながら炒める。",
+    "豆腐を入れて炒め、塩と鶏だし粉末を加え、中火で1分間炒めた後、10 MLの水を入れ、強火で汁気を飛ばす。",
+    "火を止める前に、先に計量した小口切りのねぎを散らし、鍋から上げて皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "白豆腐",
+      "name": "豆腐",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "青辣椒",
+      "name": "青唐辛子",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

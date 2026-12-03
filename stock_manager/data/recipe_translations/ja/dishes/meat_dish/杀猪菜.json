@@ -1,0 +1,120 @@
+{
+  "source_path": "dishes/meat_dish/杀猪菜.md",
+  "source_sha256": "1c9ca8883715a8a9144f8c7f2d90f4ad71d74a6ba4b462616f145e2dc79d8aee",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "殺猪菜（豚肉と白菜漬けの煮込み）",
+  "steps": [
+    "血のソーセージに爪楊枝で小穴を多数開け、水に入れて弱火で10分煮る。水を沸騰させずに80度を保つ。そうしないと血のソーセージが非常に破裂しやすい。",
+    "煮た血のソーセージを切っておく。",
+    "豚スペアリブを料理酒を加えた湯で下茹でし、水気を切っておく。",
+    "鍋に食用油を入れ、にんにく、唐辛子、ジンジャーパウダーを加えて香りが出るまで炒める。",
+    "豚スペアリブを加え、表面がきつね色になるまで炒める。",
+    "白菜の漬物を洗って水気を絞り、鍋に入れ、ごま油を加えて炒める。ごま油は酸味をよく取り除き、白菜の漬物をより香ばしくする。強火で2分炒める。",
+    "600ミリリットルの湯を加える。",
+    "電気圧力鍋に移し、ローリエ、八角、ねぎ、塩を加える。",
+    "濃香モードで40分加圧する。",
+    "時間になったら圧を抜いて蓋を開ける。血のソーセージとクコの実を加え、蓋をして2分蒸らす。血のソーセージは加熱済みなので、再加熱する必要はない。",
+    "ボウルに移し、上記の表に従って付けだれを作り、食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "血肠",
+      "name": "血のソーセージ",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸菜",
+      "name": "白菜の漬物",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "排骨",
+      "name": "豚スペアリブ",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "唐辛子",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "葱结",
+      "name": "ねぎ",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": "12",
+      "unit": "g"
+    },
+    {
+      "source_name": "菜籽油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "姜粉",
+      "name": "ジンジャーパウダー",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "ラー油",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜蓉",
+      "name": "おろしにんにく",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

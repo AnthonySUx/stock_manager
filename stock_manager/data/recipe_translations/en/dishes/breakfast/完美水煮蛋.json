@@ -1,0 +1,38 @@
+{
+  "source_path": "dishes/breakfast/完美水煮蛋.md",
+  "source_sha256": "689cd1b9ee39a857be1f3bfe7ff7feea88214e9bc4eb73e7d5ca05f32f97c885",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Perfect Boiled Egg",
+  "steps": [
+    "Prepare two pots of water: keep Pot A at 100°C boiling water and Pot B at 30°C warm water.",
+    "Use a slotted spoon to place the eggs in Pot A and start the timer.",
+    "Transfer the eggs to the other pot of water precisely every 2 minutes.",
+    "Repeat the transfer 16 times in total (total time 32 minutes).",
+    "After the final transfer, let the eggs rest in Pot B for 30 seconds.",
+    "Immediately place in ice water (0°C) to stop the cooking (hold for 30 seconds).",
+    "When peeling, start at the blunt-end air cell and peel the egg membrane along the longitudinal axis."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "沸水",
+      "name": "water",
+      "quantity": "1500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "温水",
+      "name": "warm water",
+      "quantity": "1500",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "source_path": "dishes/staple/西红柿鸡蛋挂面/西红柿鸡蛋挂面.md",
+  "source_sha256": "f3084cc2ebfcc50d29dc0ca9f7c137d54b760b78d1dcaad9cd67a01dc72f75c1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tomato and Egg Dried Noodles",
+  "steps": [
+    "[Ingredient prep] Prep ingredients ahead: no matter what dish, prepping prevents panic during cooking and makes the process enjoyable—perhaps this is why the kitchen needs a separate prep station.",
+    "Wash the scallion and chop it into scallion pieces.",
+    "Cut the tomato into chunks; if unsure how to cut it, search Baidu first.",
+    "Cut the green bell pepper into diamond-shaped pieces.",
+    "Crack the egg into a small bowl and beat it; if the egg has a slight odor, add 2g white vinegar to remove it.",
+    "[Egg prep] Heat a wok, add 15–20g cooking oil; use a bit more oil for tender, smooth egg and leave some base oil for stir-frying the tomato later.",
+    "When the oil is about 70% hot (hold your palm about 10cm above and feel the heat), pour in the egg mixture and quickly stir to break it up.",
+    "When the egg is set and no liquid egg remains, transfer it to a small bowl and set aside; leave some base oil in the pan. (No photo of the egg; use an online image instead.)",
+    "[Make tomato egg sauce] Leave base oil in the pan, add scallion whites and minced garlic, and stir-fry until fragrant.",
+    "Add tomato chunks and green bell pepper; stir-fry until the tomato releases some juice.",
+    "At this point quickly add 5g soy sauce and 2g sugar.",
+    "Stir-fry for a dozen seconds, then add a bowl of water (just enough to almost cover the tomato).",
+    "After it boils, add the cooked egg and 5g oyster sauce or 2g chicken bouillon powder to enhance umami.",
+    "Reduce the sauce over medium-low heat; stir to prevent sticking. When reduced as shown in the picture, add a little chopped scallion (remaining green parts) and sesame oil (optional). The sauce is ready.",
+    "[Finally cook noodles] No need to wash the pan; directly add 500ml water.",
+    "Bring to a boil, add dried noodles; after the noodles soften, add 100ml water.",
+    "After it boils again, if the noodles float, add another 100ml water.",
+    "After boiling, check whether both sides of the noodles are translucent; if translucent, they are cooked.",
+    "Transfer the noodles to the bowl with the sauce and mix; ready to serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "挂面",
+      "name": "dried noodles",
+      "quantity": "1",
+      "unit": "handful"
+    },
+    {
+      "source_name": "鲜面条也行",
+      "name": "noodle",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "西红柿",
+      "name": "tomato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1-2",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "5-8",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "g"
+    }
+  ]
+}

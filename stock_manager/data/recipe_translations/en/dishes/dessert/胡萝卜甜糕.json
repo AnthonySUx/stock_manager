@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/dessert/胡萝卜甜糕.md",
+  "source_sha256": "ffe7e6fc04c41c7562563fb58b412d0b528ea1a53374c58c50503f46829d1ef1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Carrot Halwa",
+  "steps": [
+    "Peel the carrots and grate them into fine shreds.",
+    "Pour 20 g ghee (half the total amount) into a heavy-bottomed pot and melt over medium heat.",
+    "Add the grated carrots and stir-fry for 3-5 minutes until softened and fragrant.",
+    "Pour in 500 ml milk and stir well.",
+    "Bring to a boil over high heat, then reduce to medium-low and maintain a gentle simmer.",
+    "Stir continuously for 25-30 minutes until the milk is almost completely absorbed and evaporated by the carrots (this is the most critical step; be patient and stir constantly to prevent sticking).",
+    "When almost no liquid remains in the pot, add 80 g sugar and stir well.",
+    "After adding sugar, liquid will release again; continue stir-frying over medium-low heat for 5-8 minutes until the moisture evaporates again.",
+    "Add the remaining 20 g ghee and 3 g cardamom, and stir-fry for 2 minutes.",
+    "In another small pot, fry the cashews, almond slices, and raisins separately in a little ghee until golden (about 1 minute); note that the raisins will expand.",
+    "Mix half of the fried nuts and raisins into the carrot halwa.",
+    "Plate, and sprinkle the remaining nuts and raisins on top as garnish."
+  ],
+  "ingredients": [
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "全脂牛奶",
+      "name": "milk",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "酥油",
+      "name": "ghee",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "小豆蔻粉",
+      "name": "cardamom",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "腰果",
+      "name": "cashew",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "杏仁",
+      "name": "almond",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "葡萄干",
+      "name": "raisin",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

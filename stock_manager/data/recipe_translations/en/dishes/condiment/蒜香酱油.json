@@ -1,0 +1,41 @@
+{
+  "source_path": "dishes/condiment/蒜香酱油.md",
+  "source_sha256": "4bb77a2455d08cd2bf5d621a75c3aacdc08f1d89f9174ddd60f797ca1ae17192",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Garlic Soy Sauce",
+  "steps": [
+    "Crush garlic.",
+    "Add soy sauce to dipping sauce dish.",
+    "Heat pan, add cooking oil, wait until oil is very hot, add crushed garlic, fry for 30 seconds.",
+    "After 30 seconds, turn off heat, pour hot oil into dipping sauce dish, stir with chopsticks."
+  ],
+  "ingredients": [
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "sesame seeds",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "花生油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "30",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "source_path": "dishes/meat_dish/淄博烧烤/淄博烧烤.md",
+  "source_sha256": "f7a4814f8adc51985e78db476e1cd453d67d524cc8eff5249f7dc4ceef54420a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Zibo Barbecue",
+  "steps": [
+    "Cut pork belly into pieces no more than 2 cm thick and skewer them. (Pork belly can be marinated in advance for better flavor.)",
+    "Cut large scallion into 5 cm long sections; set aside.",
+    "Thin sesame paste with 10 ml warm water, mix evenly with sweet bean sauce, and set aside. (Can substitute with sesame salt.)",
+    "Light the charcoal fire and wait until the charcoal burns red-hot with no open flame (about 15 minutes).",
+    "Arrange pork belly skewers evenly on the grill net; grill until the bottom is browned and oil renders, then flip.",
+    "Continue grilling for about 2–3 minutes, until both sides are browned and the edges are slightly charred, then remove.",
+    "Lay one small flatbread flat and spread 3–4 g mixed sauce on it.",
+    "Add the grilled pork belly slices and 1–2 large scallion sections, roll up, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪五花肉",
+      "name": "pork belly",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "小薄饼",
+      "name": "flatbread",
+      "quantity": "5",
+      "unit": "sheet"
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "芝麻酱",
+      "name": "sesame paste",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜面酱",
+      "name": "sweet bean sauce",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻盐",
+      "name": "sesame salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "炭火",
+      "name": "charcoal fire",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "燃气",
+      "name": "gas",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

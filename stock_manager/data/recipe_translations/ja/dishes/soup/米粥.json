@@ -1,0 +1,37 @@
+{
+  "source_path": "dishes/soup/米粥.md",
+  "source_sha256": "538a5fb1becb4d6143f01ccfc98a2685b50de71918e53fd2a1cc7f08616849f5",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "米粥",
+  "steps": [
+    "（任意）Mo mlの植物油を洗った米と混ぜ、米粒一つ一つに少なくとも少量の油が付くよう完全に混ぜる。",
+    "（任意）米と植物油の混合物をTcの間冷蔵保存する。",
+    "米と水を鍋に入れる。",
+    "強火にかけ、T1まで加熱する。",
+    "T1に達する前に火を弱める。この手順を忘れると、水が吹きこぼれて炎が消えることがある。非常に危険！",
+    "Trまで加熱する。Trで火を止める。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "米",
+      "name": "米",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "植物油",
+      "name": "植物油",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "source_path": "dishes/aquatic/蛏抱蛋/蛏抱蛋.md",
+  "source_sha256": "328e71351946eb93ba64dbf49021639bf66aacbb495755c97f9ce8d824d6b962",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "マテ貝の卵とじ",
+  "steps": [
+    "湯を沸かし、マテ貝を入れて2分茹で、引き上げて殻を外し、大きめのボウルに入れる。",
+    "大きめのボウルに玉ねぎ、中華薄口醤油、料理酒、鶏だし粉末、でんぷんを加え、よく混ぜる。",
+    "大きめのボウルに卵2個を割り入れ、さらに混ぜる。",
+    "フライパンに食用油を熱し、ボウルの中身を流し入れ、片面がきつね色になるまで焼き、裏返してさらに焼く。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "蛏子",
+      "name": "マテ貝",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "0.25",
+      "unit": "個"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "でんぷん",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "source_path": "dishes/soup/皮蛋瘦肉粥.md",
+  "source_sha256": "89b7c3fa44c7195fad86bd61b1716ad3360d7e94fede903b9e53203d8e41e267",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Century Egg and Pork Congee",
+  "steps": [
+    "[Main ingredients] Rinse rice; put into rice cooker inner pot; add 1 L water.",
+    "Rinse pork; drain briefly; add 10 ml cooking oil; rub evenly; put into rice cooker inner pot.",
+    "Shell century eggs; rinse; cut in half; separate whites and yolks; roughly chop whites into pieces; mash yolks; put into rice cooker inner pot.",
+    "Rinse ginger; peel; remove wilted or blackened inedible parts; julienne; put into rice cooker inner pot.",
+    "[Toppings] Rinse scallion; remove roots; remove wilted or blackened inedible parts; chop; put into small bowl and set aside.",
+    "Rinse cilantro; remove roots; remove wilted or blackened inedible parts; chop; put into small bowl and set aside.",
+    "Rinse lettuce; remove roots; remove wilted or blackened inedible parts; chop; put into small bowl and set aside.",
+    "[Sauce] Mix soy sauce, oyster sauce, salt, and black pepper evenly; put into small bowl and set aside.",
+    "[Cooking process] Cook main ingredients using rice cooker porridge mode until done.",
+    "Toppings: after main ingredients are cooked, blanch lettuce separately in hot water once, then open the lid and add lettuce with the remaining toppings to main ingredients; stir evenly.",
+    "Sauce: after main ingredients are cooked, open the lid and add sauce together with the remaining toppings to main ingredients; stir evenly."
+  ],
+  "ingredients": [
+    {
+      "source_name": "饮用水",
+      "name": "water",
+      "quantity": "1",
+      "unit": "L"
+    },
+    {
+      "source_name": "皮蛋",
+      "name": "century egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "瘦肉",
+      "name": "pork",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "大米",
+      "name": "rice",
+      "quantity": "150",
+      "unit": "ml"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "生菜",
+      "name": "lettuce",
+      "quantity": "4",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "thumb-sized piece"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "black pepper",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

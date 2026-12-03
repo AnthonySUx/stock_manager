@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/condiment/葱油.md",
+  "source_sha256": "f82dac14b82f901a8556d6b24b58f3cd428d618b0482d766db3c25edf5aaebe3",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Scallion Oil",
+  "steps": [
+    "Soak dried shrimp in 50°C warm water, add 10 ml cooking wine to remove fishiness, soak for 10 minutes, then remove and drain.",
+    "Wash scallion and cilantro, cut into 5 cm lengths, and pat dry the surface moisture.",
+    "Slice onion, boil in a pot with hot water for 5 minutes, then remove and drain.",
+    "Peel ginger and slice.",
+    "Pour all cooking oil into the pot, add the preprocessed ingredients above, and fry over medium-low heat for 20 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "开洋",
+      "name": "dried shrimp",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

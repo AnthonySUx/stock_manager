@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/staple/炸酱面.md",
+  "source_sha256": "dc8249046f936141ba2e95c0a6d206825692c42c5eedb2f443245c174375ed99",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Fried Sauce Noodles",
+  "steps": [
+    "Cut the vegetables into thin strips and set aside.",
+    "Chop the scallion. Heat oil in a wok, add the scallion and pork, and stir-fry until the pork is fully cooked (no redness).",
+    "Add the doubanjiang and sweet bean sauce, and continue stir-frying until slightly thick. Remove from the wok; this is the fried sauce.",
+    "Take a large bowl, add cold water, and set aside.",
+    "Boil the noodles until just cooked (no white core), then transfer them into the bowl with cold water from step 4.",
+    "Immediately drain and remove the noodles, then place them into a clean bowl.",
+    "Take the fried sauce from step 3, pour it into the bowl, and mix well. Then take the vegetables from step 1, add them to the bowl, and mix well."
+  ],
+  "ingredients": [
+    {
+      "source_name": "肉丁",
+      "name": "pork",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉末",
+      "name": "ground pork",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "面条",
+      "name": "noodle",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "菜码",
+      "name": "vegetables",
+      "quantity": "35",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜面酱",
+      "name": "sweet bean sauce",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

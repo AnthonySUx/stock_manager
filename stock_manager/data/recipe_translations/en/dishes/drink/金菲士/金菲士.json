@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/drink/金菲士/金菲士.md",
+  "source_sha256": "c1bcf9095e59f72382af9d896287e6855fb748f6faa26989465c405156c2c02f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Gin Fizz",
+  "steps": [
+    "Prepare the lemon.",
+    "Cut the lemon in half (knife perpendicular to the line between the lemon’s ends), then cut one slice from one half and set aside.",
+    "Cut the lemon halves in half again, squeeze juice from the resulting 4 lemon quarters with a juicer into a container, and set aside; begin mixing (without a shaker).",
+    "Choose a glass; a clear glass with 350–400 ml capacity is recommended.",
+    "Place 100 g ice at the bottom of the glass.",
+    "Pour in 30–40 ml gin.",
+    "Pour in 20 ml lemon juice (add more or all if you prefer sour).",
+    "Pour in 30–40 g sugar syrup.",
+    "Stir well with a spoon.",
+    "Place the reserved lemon slice.",
+    "Slowly pour sparkling water along the inside of the glass until full (do not pour onto ice to avoid losing carbonation).",
+    "Gently lift and lower with a spoon to mix the liquid (do not stir in circles to avoid losing carbonation).",
+    "Place leafy greens on the surface for garnish (optional); if using a shaker, replace steps 2–6 above with the following steps.",
+    "Add ice, gin, lemon juice, and sugar syrup to a shaker; shake well.",
+    "Pour the well-shaken mixture into the glass (if the ice inside is too crushed, optionally strain out the ice and add fresh ice to the glass)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "金酒",
+      "name": "gin",
+      "quantity": "30-40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "苏打气泡水",
+      "name": "sparkling water",
+      "quantity": "1",
+      "unit": "can"
+    },
+    {
+      "source_name": "柠檬",
+      "name": "lemon",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蔗糖糖浆",
+      "name": "sugar syrup",
+      "quantity": "30-40",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰块",
+      "name": "ice",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "绿叶",
+      "name": "leafy greens",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

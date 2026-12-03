@@ -1,0 +1,116 @@
+{
+  "source_path": "dishes/aquatic/鳊鱼炖豆腐/鳊鱼炖豆腐.md",
+  "source_sha256": "9251244cee7014524ffbfc0426d47b2f16cdde8d4881e54e3cae4522629715a1",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ペキンブリームと木綿豆腐の煮込み",
+  "steps": [
+    "ペキンブリームに切り込みを入れ、しょうがの薄切りと料理酒をのせて5〜10分漬ける。",
+    "木綿豆腐を一口大に切って水に入れ、準備しておく。",
+    "鍋に食用油を入れて塩を少し加え、焦げ付き防止をする。漬けたペキンブリームの水分をキッチンペーパーで拭き、鍋に入れて両面を焼く。",
+    "両面が焼けたら、ペキンブリームを鍋の端に寄せ、空いた場所にねぎ、しょうが、にんにく、干し唐辛子、ローリエ、八角を入れて香りが出るまで炒める。",
+    "薬味の香りが出たら、料理酒、中華薄口醤油、老抽、氷砂糖、シナモンを加え、水を注ぐ。水量はペキンブリームとほぼ同じか少なめにする。",
+    "強火で煮立てたら、木綿豆腐を入れ、豆腐を鍋の縁に寄せ、塩を加えて弱火にする。",
+    "弱火で10〜15分煮て、最後に強火で汁気を少し飛ばし、器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鳊鱼",
+      "name": "ペキンブリーム",
+      "quantity": "550",
+      "unit": "g"
+    },
+    {
+      "source_name": "老豆腐",
+      "name": "木綿豆腐",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "5",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "4-6",
+      "unit": "個"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "4",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5-8",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "1-3",
+      "unit": "枚"
+    },
+    {
+      "source_name": "热水",
+      "name": "水",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

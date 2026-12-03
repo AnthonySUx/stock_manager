@@ -1,0 +1,40 @@
+{
+  "source_path": "dishes/soup/排骨苦瓜汤/排骨苦瓜汤.md",
+  "source_sha256": "36d75f3cbd182307c485074117fabbfccf2235aabc27f6a573d50036ab6eb29a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pork Ribs and Bitter Melon Soup",
+  "steps": [
+    "Rinse pork ribs and cut into small pieces about 4 cm ± 2 cm × 3 ± 2 cm (if you do not have a tool to chop pork ribs, ask the vendor for help).",
+    "Pour 700 ml cold water into a wok, add pork ribs, heat to a boil, turn off the heat, and remove the pork ribs.",
+    "Cut bitter melon in half lengthwise, remove the seeds and pith completely, cut into 0.5 ± 0.3 cm bitter melon strips, and rinse; to cook in a soup pot, pour 1100 ml water and pork ribs into the soup pot over high heat; after the water boils, add bitter melon and dried tiny shrimp, reduce to low heat, and simmer for 120–240 minutes (after 120 minutes, remove one piece of meat and taste; if the meat separates from the bone relatively easily, turn off the heat); when serving, add salt and white pepper, recommended amount per 250 ml: 0.3 to 0.6 g salt and 0.1 to 0.5 g white pepper; to cook in an electric pressure cooker, pour in 1000 ml water, pork ribs, dried tiny shrimp, and bitter melon; select the soup/stew function and cook (generally pressure-cook for 45 minutes); when done, add salt and pepper as for the soup pot."
+  ],
+  "ingredients": [
+    {
+      "source_name": "排骨",
+      "name": "pork ribs",
+      "quantity": "250-500",
+      "unit": "g"
+    },
+    {
+      "source_name": "苦瓜",
+      "name": "bitter melon",
+      "quantity": "100-200",
+      "unit": "g"
+    },
+    {
+      "source_name": "虾皮",
+      "name": "dried tiny shrimp",
+      "quantity": "5-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "5-10",
+      "unit": "g"
+    }
+  ]
+}

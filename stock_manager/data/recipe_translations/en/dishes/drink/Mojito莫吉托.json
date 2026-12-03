@@ -1,0 +1,66 @@
+{
+  "source_path": "dishes/drink/Mojito莫吉托.md",
+  "source_sha256": "7640669db9ff0609665a2b8e0dfa7210ec14733bac4f2324e4235d12e32e5188",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mojito",
+  "steps": [
+    "Cut one lime half into small pieces, place in a highball glass, and muddle with a muddler to extract juice.",
+    "Rub 3-4 sprigs mint around the rim of the glass, then place them in the glass.",
+    "Add 20 ml sugar syrup.",
+    "Add 45 ml rum.",
+    "Squeeze the juice from the remaining lime half into the glass.",
+    "Stir gently until the sugar syrup is half incorporated.",
+    "Add crushed ice until it fills 3/4 of the glass.",
+    "Add chilled sparkling water until it just covers the crushed ice.",
+    "Stir by rotating for half a minute.",
+    "Top up the highball glass with crushed ice.",
+    "Slap the remaining 1 sprig mint to wake it up, insert it into the crushed ice, and garnish."
+  ],
+  "ingredients": [
+    {
+      "source_name": "打碎的冰块",
+      "name": "ice",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冰镇苏打水",
+      "name": "sparkling water",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "青柠",
+      "name": "lime",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "五珠薄荷叶",
+      "name": "mint",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖浆",
+      "name": "sugar syrup",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "金色朗姆酒",
+      "name": "rum",
+      "quantity": "45",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蓝天原味伏特加",
+      "name": "vodka",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "source_path": "dishes/dessert/提拉米苏/提拉米苏.md",
+  "source_sha256": "32ed5bcd667f2019cfe267952e7114bf2130ef8245d0412f624c4d4b01121066",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tiramisu",
+  "steps": [
+    "Separate egg yolks and whites.",
+    "Add 10g sugar to the bowl with the egg whites and whip to soft peaks.",
+    "Add 40g sugar to the bowl with the egg yolks in three additions and stir until smooth.",
+    "Add mascarpone to the egg yolks in three additions and stir until smooth.",
+    "Finally add rum to the egg yolks and stir until smooth.",
+    "Add the whipped egg whites to the egg yolk-mascarpone mixture in three additions.",
+    "Dip both sides of ladyfingers in espresso and lay flat in a container.",
+    "Alternate two layers of mascarpone mixture and two layers of ladyfingers in the container (adjust as desired and according to container height).",
+    "Refrigerate for 4 hours (take out earlier if impatient).",
+    "Remove and dust the surface with cocoa powder, then enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "马斯卡彭芝士",
+      "name": "mascarpone",
+      "quantity": "450",
+      "unit": "g"
+    },
+    {
+      "source_name": "手指饼干",
+      "name": "ladyfingers",
+      "quantity": "1",
+      "unit": "pack"
+    },
+    {
+      "source_name": "放凉浓缩咖啡",
+      "name": "espresso",
+      "quantity": "350",
+      "unit": "ml"
+    },
+    {
+      "source_name": "无菌鸡蛋",
+      "name": "egg",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "可可粉",
+      "name": "cocoa powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "朗姆酒",
+      "name": "rum",
+      "quantity": "35",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "source_path": "dishes/dessert/龟苓膏/龟苓膏.md",
+  "source_sha256": "3cd91e6e63df6d88cdb9f1bf542e22dc28fc80a9972f65e5cf9db53c491b825f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Herbal Turtle Jelly",
+  "steps": [
+    "Pour 25 g herbal turtle jelly powder and 120 ml cold water into a pot and stir thoroughly until no lumps remain.",
+    "Add 100 g sugar to another container, pour in 500 ml boiling water, and stir until the sugar is completely dissolved.",
+    "Slowly pour the sugar water into the herbal turtle jelly powder liquid and stir immediately and evenly to avoid lumps.",
+    "Put the mixed liquid into a pot, heat over medium-low heat, and stir continuously to prevent sticking.",
+    "Heat until the liquid becomes thick and small bubbles begin to appear, then turn off the heat.",
+    "Quickly pour the liquid into molds and let cool naturally to set. Refrigerate for 1–2 hours before eating for a better texture."
+  ],
+  "ingredients": [
+    {
+      "source_name": "龟苓膏粉",
+      "name": "herbal turtle jelly powder",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "冷水",
+      "name": "water",
+      "quantity": "120",
+      "unit": "ml"
+    },
+    {
+      "source_name": "开水",
+      "name": "water",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "搅拌工具",
+      "name": "stirring tool",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

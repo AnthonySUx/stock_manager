@@ -1,0 +1,56 @@
+{
+  "source_path": "dishes/dessert/玛格丽特饼干/玛格丽特饼干.md",
+  "source_sha256": "7bfed2870e38d0e34d2eda7ad55ed7db33d81b1d3aa847f0aefc94d95f14b89f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Marguerite Cookies",
+  "steps": [
+    "Melt the butter over hot water and crush the egg yolk; set aside.",
+    "Add the sugar, salt, and crushed egg yolk to the melted butter; mix well.",
+    "Add the cake flour and cornstarch; knead into dough.",
+    "Divide the dough evenly into small dough pieces about 8 g each, then roll them into balls.",
+    "Press each small dough ball lightly with a thumb to form cracks.",
+    "Preheat the oven to 150°C; place the small dough balls in the oven and bake for 20 minutes.",
+    "Cool slightly and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "熟蛋黄",
+      "name": "egg yolk",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "低筋面粉",
+      "name": "cake flour",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "cornstarch",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

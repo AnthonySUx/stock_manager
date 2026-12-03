@@ -1,0 +1,76 @@
+{
+  "source_path": "dishes/meat_dish/黑椒牛柳/黑椒牛柳.md",
+  "source_sha256": "fd7eda5bb2548cbbdf388b11983d95484492f3c0a1765165ddf2d552e24eabad",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Black Pepper Beef",
+  "steps": [
+    "Cut the beef into strips, preferably no longer than 8 cm, about 5-10 mm thick, and about 1 cm wide (not strict).",
+    "Marinate the beef with black pepper marinade, mix evenly, and let stand; refer to the product instructions for amount and time; you may extend but not shorten.",
+    "If using a liquid marinade, sprinkle a layer of black pepper 3 minutes before the marinating ends, then add starch, mix evenly again, and let stand for 20 minutes.",
+    "Turn on the heat, heat the pan, and add cooking oil.",
+    "When a wisp of smoke can be seen from the oil in the pan, add the beef and stir-fry.",
+    "Turn to medium-high heat and stir-fry for 2 minutes until the outside of the beef changes color (i.e., no obvious blood color; blood-colored parts mean the stir-frying is insufficient) (be careful of oil splatter here).",
+    "Add onion and green bell pepper and stir-fry for 2 minutes.",
+    "Add salt, sprinkle another portion of black pepper, stir-fry for 30 seconds, and mix evenly.",
+    "Once the onion has softened, turn off the heat, remove from the pan, and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉",
+      "name": "beef",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "1/12",
+      "unit": ""
+    },
+    {
+      "source_name": "菜椒",
+      "name": "green bell pepper",
+      "quantity": "1/12",
+      "unit": ""
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "black pepper",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑椒",
+      "name": "black pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "花生油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黑椒腌料",
+      "name": "black pepper marinade",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

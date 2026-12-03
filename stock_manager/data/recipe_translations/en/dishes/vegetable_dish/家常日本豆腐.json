@@ -1,0 +1,112 @@
+{
+  "source_path": "dishes/vegetable_dish/家常日本豆腐.md",
+  "source_sha256": "11527a98aa700b05dfe9760ba71d0a517cc3390151f6ac20ee4f8eb2eb894758",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Home-Style Egg Tofu",
+  "steps": [
+    "Slice the carrot, cut the green bell pepper into thin pieces, and finely chop the onion and garlic.",
+    "Open the package of egg tofu and cut it into cylinders about 1 cm thick.",
+    "Put the starch on a flat plate to coat the tofu.",
+    "Gently place the tofu on the starch and coat the top, bottom, and sides, being careful not to make the coating too thick.",
+    "Pour 150 ml cooking oil into a frying pan; the oil should cover more than half of the tofu. When the edges turn golden brown, flip and pan-fry.",
+    "When both sides are pan-fried, remove and place on a clean plate for later use.",
+    "Pour 10-15 ml cooking oil into a wok, add the onion and garlic, and after they release their aroma, add the green bell pepper, carrot, sausage, and wood ear mushroom.",
+    "Add oyster sauce, light soy sauce, salt, chicken bouillon powder, sugar, and ketchup.",
+    "Gently stir-fry until the color is even."
+  ],
+  "ingredients": [
+    {
+      "source_name": "日本豆腐",
+      "name": "egg tofu",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "火腿肠",
+      "name": "sausage",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑木耳",
+      "name": "wood ear mushroom",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "生粉",
+      "name": "starch",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "160-165",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "8",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

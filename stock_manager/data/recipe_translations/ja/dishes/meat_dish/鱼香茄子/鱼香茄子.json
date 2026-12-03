@@ -1,0 +1,104 @@
+{
+  "source_path": "dishes/meat_dish/鱼香茄子/鱼香茄子.md",
+  "source_sha256": "3b1304b832bf2c010bc55d0de647d49f776545dfed24ec2c99869cdc5027707e",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "魚香なす",
+  "steps": [
+    "なすを棒状に切る。",
+    "豚ひき肉を細かく刻み、小ねぎ・しょうが・にんにくをみじん切りにし、唐辛子を小口切りにする。",
+    "魚香だれを作る：器に塩、グルタミン酸ナトリウム、砂糖、中華薄口醤油、老抽、酢、水溶きでんぷんを入れてよく混ぜる。",
+    "鍋に300mlの油を注ぎ、弱火にかける（弱火は火加減を調整しやすい）。油温が七割熱（弱火で約40秒、煙が出る）になったらなすを入れ、2分揚げる。なすの縁が薄黄色になったら取り出す。余った油は取り出し、後で炒め物に使う。",
+    "鍋に15-30mlの油を残し、豚ひき肉を入れて色が白くなるまで炒め、取り出す。",
+    "鍋に15-30mlの油を注ぎ、豆板醤、小ねぎ（白い部分）、しょうが、にんにくを入れて香りが出るまで炒め、次に豚ひき肉を入れて全体を炒め合わせる。",
+    "80-150mlの水を加え（水面がなすの八割の高さになるのを目安にする）、なすを入れ、魚香だれを注ぎ、強火でさっと炒めて味をなじませ、汁気を飛ばす。最後に小ねぎを入れて全体を炒め合わせ、火から下ろす。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "茄子",
+      "name": "なす",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "肉末",
+      "name": "豚ひき肉",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3-5",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "グルタミン酸ナトリウム",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水淀粉",
+      "name": "水溶きでんぷん",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "20-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

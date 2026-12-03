@@ -1,0 +1,32 @@
+{
+  "source_path": "dishes/vegetable_dish/清蒸南瓜.md",
+  "source_sha256": "00708225f67ba4aa10a61b7ea3885487f63bc0b9d4e6d01afa57325bb05d495f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Pumpkin",
+  "steps": [
+    "Wash the pumpkin skin, remove the pulp and seeds.",
+    "Cut the pumpkin into slices about 2 cm thick and set aside.",
+    "Add 1000 ml water to the steamer pot.",
+    "Arrange the cut pumpkin slices evenly on a plate.",
+    "Once the water in the steamer boils, place the plate with the pumpkin into the steamer.",
+    "Cover with the lid and steam over high heat for 15-20 minutes, until the pumpkin is soft and can be easily pierced with chopsticks.",
+    "Turn off the heat and carefully remove the plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "南瓜",
+      "name": "pumpkin",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "water",
+      "quantity": "1000",
+      "unit": "ml"
+    }
+  ]
+}

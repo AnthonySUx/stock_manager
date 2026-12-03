@@ -1,0 +1,92 @@
+{
+  "source_path": "dishes/staple/韩式拌饭/韩式拌饭.md",
+  "source_sha256": "5aab8b71de5f31652b4bfaea571316cc6a3b6c0e0cbca8ab1bfa0c0f4484188b",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "韓国風ビビンバ",
+  "steps": [
+    "野菜を洗い、千切りにして鍋で炒める。食材が柔らかくなったら取り出す。",
+    "水を沸かす。沸騰したら牛バラ薄切りをさっとゆでる。約3分ゆでて取り出す。",
+    "卵を半熟に焼く。",
+    "ご飯を茶碗に入れ、その後大きなどんぶりにひっくり返す。",
+    "準備した野菜と牛バラ薄切りを順に円を描くようにご飯の上に置く。焼いた卵を中央に置く。",
+    "ソースを用意する：コチュジャン10ml（甘辛口）＋中華薄口醤油5ml＋スプライト2キャップ（ダイエット中なら無糖スプライト可）＋ごま10g＋ごま油5ml。上記ソースを混ぜ、中華薄口醤油と塩を追加してもよい。",
+    "用意したソースを盛り付けた器にかける。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "米饭",
+      "name": "ご飯",
+      "quantity": "1",
+      "unit": "杯"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "火锅牛肉卷",
+      "name": "牛バラ薄切り",
+      "quantity": "6",
+      "unit": "巻き"
+    },
+    {
+      "source_name": "豆芽",
+      "name": "もやし",
+      "quantity": "1",
+      "unit": "束"
+    },
+    {
+      "source_name": "蘑菇",
+      "name": "きのこ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "にんじん",
+      "quantity": "1/4",
+      "unit": "本"
+    },
+    {
+      "source_name": "西葫芦",
+      "name": "ズッキーニ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "韩式辣酱",
+      "name": "コチュジャン",
+      "quantity": "25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "雪碧",
+      "name": "スプライト",
+      "quantity": "2",
+      "unit": "キャップ"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "ごま",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻油",
+      "name": "ごま油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

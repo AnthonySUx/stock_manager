@@ -1,0 +1,69 @@
+{
+  "source_path": "dishes/vegetable_dish/蒲烧茄子.md",
+  "source_sha256": "d8fb3a323f82c6ad45bc7379b6082739a1aa196fa920a9903f22b526b08995de",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Kabayaki Eggplant",
+  "steps": [
+    "Peel the eggplant and cut it crosswise into 2 pieces.",
+    "Steam for 5 minutes.",
+    "Cut lengthwise without cutting all the way through; score each of the two cut surfaces with 2–3 cuts until the eggplant can be flattened.",
+    "Fry until golden brown on both sides.",
+    "Pour kabayaki sauce over the eggplant until it reaches 1/2 the height of the eggplant.",
+    "Fry until the back side browns, then flip; reduce the sauce at the same time. If it cannot be reduced, add a water-starch slurry (starch-to-water ratio 1:4 to 1:10, depending on the reduction).",
+    "Pour the remaining kabayaki sauce over the eggplant.",
+    "Remove from the pan; one serving of eggplant with kabayaki sauce is ready."
+  ],
+  "ingredients": [
+    {
+      "source_name": "茄子",
+      "name": "eggplant",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蒲烧汁",
+      "name": "kabayaki sauce",
+      "quantity": "1",
+      "unit": "serving"
+    },
+    {
+      "source_name": "蜂蜜",
+      "name": "honey",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "100",
+      "unit": "ml"
+    }
+  ]
+}

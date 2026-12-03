@@ -1,0 +1,105 @@
+{
+  "source_path": "dishes/meat_dish/葱烧鸡腿.md",
+  "source_sha256": "9ba8b308170d314462f5d88ab03c78c1c4291bf08fce3924826b9b4d73a9658d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Scallion-Braised Chicken Legs",
+  "steps": [
+    "Debone the chicken leg: insert scissors from the thick end of the chicken leg, cut along the bone to open the meat, make two cuts along the bone to separate the meat from the bone, then pull out the whole bone. This is safer than deboning with a knife.",
+    "Cut the deboned chicken leg meat into 2-3cm pieces.",
+    "Cut the large scallion into thick slices (about 0.5cm thick); cut the small scallion into 1cm-long sections.",
+    "Add 10ml cooking wine, 5ml light soy sauce, 2g salt, and 1g white pepper to the diced chicken leg; mix well and marinate for 10 minutes.",
+    "Prepare the sauce in a small bowl: mix 10ml light soy sauce + 5ml dark soy sauce + 10ml oyster sauce + 5g sugar; stir well and set aside.",
+    "Heat a pan and add 15-20ml cooking oil.",
+    "Add ginger slices and Sichuan pepper; keep on low heat and fry until the ginger slices are slightly golden and the Sichuan pepper darkens.",
+    "Remove the ginger slices and Sichuan pepper with a slotted spoon and discard; keep the flavored oil.",
+    "Keep over medium-high heat; lay the marinated diced chicken leg flat in the pan and do not stir immediately.",
+    "Wait 2-3 minutes for the bottom of the diced chicken leg to form a browned crust, then stir-fry until all sides change color and the chicken is fully cooked.",
+    "Add the large scallion slices; keep over medium-high heat and stir-fry for 1 minute to release the scallion aroma.",
+    "Pour in the prepared sauce; stir-fry evenly, then cover with a lid.",
+    "Wait 2 minutes to let the sauce and scallion aroma fully blend into the chicken.",
+    "Uncover; add the small scallion sections and 2g toasted white sesame (optional); stir-fry for 5-10 seconds, then turn off the heat and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿",
+      "name": "chicken leg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": "3-4",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "花雕酒",
+      "name": "Shaoxing wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15-20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "3-4",
+      "unit": "slice"
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "10",
+      "unit": ""
+    }
+  ]
+}

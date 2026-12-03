@@ -1,0 +1,43 @@
+{
+  "source_path": "dishes/dessert/酸奶意式奶冻/酸奶意式奶冻.md",
+  "source_sha256": "ed525430319710507b1d72d5fad7594dddcfd67649c8150c546ce1c411bbc018",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Yogurt Panna Cotta",
+  "steps": [
+    "Cut the gelatin into small pieces and soak in cold water",
+    "Put the heavy cream and sugar in a pot and heat to 60 degrees",
+    "Turn off the heat, remove the gelatin from the water, drain well, add it to the hot heavy cream, and stir until evenly mixed",
+    "Cool the heavy cream to 40 degrees, add the yogurt, and stir until evenly mixed",
+    "Pass the mixture through a sieve twice",
+    "Divide into suitable containers and refrigerate for at least 4 hours"
+  ],
+  "ingredients": [
+    {
+      "source_name": "淡奶油",
+      "name": "heavy cream",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "原味酸奶",
+      "name": "yogurt",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "吉利丁片",
+      "name": "gelatin",
+      "quantity": "6",
+      "unit": "g"
+    }
+  ]
+}

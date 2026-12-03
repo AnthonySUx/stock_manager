@@ -1,0 +1,118 @@
+{
+  "source_path": "dishes/meat_dish/广式萝卜牛腩/广式萝卜牛腩.md",
+  "source_sha256": "47301c4e88951cfadabf0af4ef2b5ec1ba737cd1cb6b170a2138e2a25944e4d2",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "広東風大根と牛バラの煮込み",
+  "steps": [
+    "【調理開始】大根を乱切りにして取っておく。",
+    "牛バラ塊肉を塊のまま下ゆでする。しょうがの薄切り2枚と結んだねぎ1束を加え、沸騰後5～10分煮て、取り出して切り分ける。",
+    "牛バラ塊肉を好みの大きさに切る（下ゆで済みなので煮込んでもほとんど縮まない。大きめに切ると煮込み時間を少し長めにする）。",
+    "牛バラを煮込む合わせ調味料を準備する。腐乳、柱侯醤、しょうゆ、オイスターソース、氷砂糖、塩を上記の分量で混ぜ合わせる（氷砂糖がなかったため上白糖で代用）。",
+    "鍋を熱して油を入れ、しょうがとにんにくを香りが出るまで炒める。牛バラ塊肉を加え、水分が飛ぶまで炒め、合わせ調味料を加えて香りが出るまで炒める。色を濃くしたい場合は老抽を少し加えて色付けする。",
+    "調味料がよく混ざったら熱湯を注ぐ。",
+    "牛バラ塊肉をスープ鍋に移し、シナモン、八角、ローリエ、干し唐辛子を入れ、約2時間煮込む。",
+    "牛バラ塊肉が半分柔らかくなったら大根を加え、さらに30分煮込む。",
+    "大根が柔らかくなれば完成。濃厚で香り豊かな大根と牛バラの煮込みができあがる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛腩",
+      "name": "牛バラ塊肉",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "白萝卜",
+      "name": "大根",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "姜片",
+      "name": "しょうがの薄切り",
+      "quantity": "8",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "にんにく",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "1",
+      "unit": "束"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": "1",
+      "unit": "小片"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "南乳",
+      "name": "腐乳",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "柱侯酱",
+      "name": "柱侯醤",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

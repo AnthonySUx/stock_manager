@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/湘祁米夫鸭/湘祁米夫鸭.md",
+  "source_sha256": "c2f4dcb20f2276f6d03fa8452e8fcc9eeff2480fad728acd5401aec08bf585d3",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Xiangqi Rice-Coated Duck",
+  "steps": [
+    "Put the glutinous rice flour, rice flour, seasoned rice flour for steaming meat, ground chili, 5 g salt, and white pepper together and mix well.",
+    "Ask the helpful vendor to chop the duck into pieces for steaming; slice the ginger, peel the garlic, and slice the pork belly.",
+    "Heat the wok, add cold oil, and stir-fry the pork belly until it releases oil; add the cooking oil and heat, then add the duck and stir-fry.",
+    "Stir-fry the duck until the skin is browned and changes color; add the ginger and garlic and salt and continue stir-frying until fragrant.",
+    "Turn to low heat, add the rice flour and stir-fry; coat the duck evenly with the rice flour, then add water in small amounts several times, stirring while adding.",
+    "Stir-fry until the duck and rice flour are moist; scoop into a bowl, add water to a pressure cooker, and steam for 20-25 minutes.",
+    "Before serving, sprinkle with chopped scallions and enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸭子",
+      "name": "duck",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "糯米粉",
+      "name": "glutinous rice flour",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "粘米粉",
+      "name": "rice flour",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒸肉粉",
+      "name": "seasoned rice flour for steaming meat",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "细辣椒粉",
+      "name": "ground chili",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜蒜",
+      "name": "ginger and garlic",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "water",
+      "quantity": "100",
+      "unit": "g"
+    }
+  ]
+}

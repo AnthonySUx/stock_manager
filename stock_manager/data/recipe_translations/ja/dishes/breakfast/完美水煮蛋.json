@@ -1,0 +1,38 @@
+{
+  "source_path": "dishes/breakfast/完美水煮蛋.md",
+  "source_sha256": "689cd1b9ee39a857be1f3bfe7ff7feea88214e9bc4eb73e7d5ca05f32f97c885",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "完璧なゆで卵",
+  "steps": [
+    "二つの鍋を準備する：A鍋は100°Cの水を沸騰状態に保ち、B鍋は30°Cのぬるま湯に保つ",
+    "穴あきお玉で卵をA鍋に入れ、タイマーを開始する",
+    "正確に2分ごとに卵を別の鍋の水へ移す",
+    "移す操作を合計16回繰り返す（総時間32分）",
+    "最後の移動後、B鍋で30秒静置する",
+    "直ちに氷水（0°C）に入れて加熱を終了する（30秒維持する）",
+    "殻をむくときは鈍端の気室から始め、縦軸に沿って卵膜を剥がす"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "沸水",
+      "name": "水",
+      "quantity": "1500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "温水",
+      "name": "ぬるま湯",
+      "quantity": "1500",
+      "unit": "ml"
+    }
+  ]
+}

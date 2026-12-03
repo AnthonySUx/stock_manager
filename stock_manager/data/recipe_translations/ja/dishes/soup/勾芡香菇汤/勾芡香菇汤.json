@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/soup/勾芡香菇汤/勾芡香菇汤.md",
+  "source_sha256": "b4358b1495e95703a0b5d9ded54ef7ec765e5e90931ad56179a149ed0f900fd1",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "水溶きでんぷんでとろみをつけたしいたけスープ",
+  "steps": [
+    "しいたけを切る（各切片の厚さ 0.5-1 cm、厚い方が薄いより歯ごたえがある）。大きなどんぶりに入れ、塩 2g を入れて 15 分浸す",
+    "でんぷんを小さな器に入れ、水 50ml を加え、でんぷんが溶けて粒がなくなるまで混ぜる（水溶きでんぷん）",
+    "器の塩水を捨て、しいたけ自体の水分を適度に除く（次の焼き工程を容易にする）【任意】",
+    "弱火で食用油を注ぎ、油が小さな泡立ち始めたら（弱火 30 秒、各鍋の出力による）、しいたけを入れ、各面を 10 秒焼く【任意】",
+    "水 300ml を注ぎ、中火にしてさらに 3-5 分煮る",
+    "水溶きでんぷんを注ぎ、鍋の汁を適度にかき混ぜた後、塩 3g、鶏だし粉末 3g を加え、最後に小ねぎを散らして完成"
+  ],
+  "ingredients": [
+    {
+      "source_name": "香菇",
+      "name": "しいたけ",
+      "quantity": "2",
+      "unit": "房"
+    },
+    {
+      "source_name": "香葱",
+      "name": "小ねぎ",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "生粉",
+      "name": "でんぷん",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "水",
+      "quantity": "350",
+      "unit": "ml"
+    }
+  ]
+}

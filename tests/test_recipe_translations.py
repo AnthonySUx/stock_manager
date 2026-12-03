@@ -74,7 +74,9 @@ def test_schema_and_handwritten_examples(tmp_path):
         load_file(path)
     samples = [load_file(path) for path in ROOT.rglob("*.json")]
     assert {doc.locale for doc in samples} == {"ja", "en"}
-    assert all(doc.translator == "human" for doc in samples)
+    # The handwritten examples stay human; generated files are machine output awaiting review.
+    assert {doc.source_path for doc in samples if doc.translator == "human"} == {"dishes/vegetable_dish/皮蛋豆腐.md"}
+    assert all(doc.translator.startswith("ai:") and not doc.reviewed for doc in samples if doc.translator != "human")
 
 
 @pytest.mark.parametrize("field", ["steps", "ingredients"])

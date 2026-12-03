@@ -1,0 +1,45 @@
+{
+  "source_path": "dishes/vegetable_dish/菠菜炒鸡蛋/菠菜炒鸡蛋.md",
+  "source_sha256": "5f9053270d84462f8006f3bb69a9132d7c3d4f46497d39f6f31cb312c70e1bf7",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Spinach and Egg Stir-Fry",
+  "steps": [
+    "Remove the roots from the spinach, wash, place in a basket, and blanch.",
+    "Crack the eggs into a bowl and whisk until combined.",
+    "Heat a pan and add 10 ml cooking oil.",
+    "Once the oil is hot, pour in the beaten egg, stir-fry over medium heat for 15 seconds; first cook into an omelet, then cut into small pieces with a spatula.",
+    "Turn off the heat, transfer the egg pieces to a plate; do not wash the pan.",
+    "Turn on the heat again and add 5 ml cooking oil; once the oil is hot, add the spinach and stir-fry over high heat for 15 seconds, then add the egg pieces and stir-fry evenly.",
+    "Add 5 g salt and 100 ml drinking water; stir-fry over high heat for 10 seconds.",
+    "Turn off the heat and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "菠菜",
+      "name": "spinach",
+      "quantity": "350",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

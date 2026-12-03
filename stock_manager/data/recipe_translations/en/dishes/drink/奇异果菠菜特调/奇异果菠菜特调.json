@@ -1,0 +1,51 @@
+{
+  "source_path": "dishes/drink/奇异果菠菜特调/奇异果菠菜特调.md",
+  "source_sha256": "751a436128405b70ea9f51f51ebebed6399f498101032c5117d62f73c6d5c374",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Kiwi Spinach Special Blend",
+  "steps": [
+    "Cut the kiwi fruit in half, then cut each half into 4 small pieces.",
+    "Dice the apple.",
+    "Remove the stems from the spinach leaves, keeping only the leaves.",
+    "Chop the spinach.",
+    "Pour everything into the blender cup.",
+    "Add water.",
+    "Add sugar.",
+    "Start the blender and blend for about 4 rounds of 15 seconds (stop every 15 seconds to check the consistency)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "奇异果",
+      "name": "kiwi fruit",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "苹果",
+      "name": "apple",
+      "quantity": "1/2",
+      "unit": ""
+    },
+    {
+      "source_name": "菠菜叶",
+      "name": "spinach",
+      "quantity": "4",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "700",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "12",
+      "unit": "g"
+    }
+  ]
+}

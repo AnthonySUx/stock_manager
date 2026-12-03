@@ -1,0 +1,120 @@
+{
+  "source_path": "dishes/meat_dish/新疆大盘鸡/新疆大盘鸡.md",
+  "source_sha256": "d74bbe97c0199fccafd9f09831666735118aa3f47045c5c31bb3116630e08e4d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Xinjiang Big Plate Chicken",
+  "steps": [
+    "Chop chicken into chunks first; soak in water + salt for 5 minutes to remove blood and odor, then drain.",
+    "Wash large scallion, garlic, chili, potato, etc.; peel potato.",
+    "Cut white part of large scallion into 4 cm long sections; cut green bell pepper and long chili into chunks.",
+    "Cut potato into roll-cut chunks: cut once, rotate, each piece about 4 cm × 4 cm.",
+    "Make caramel: add cooking oil to pot, then add sugar; stir back and forth with spatula until sugar melts and turns caramel brown; add drained chicken and stir-fry to color.",
+    "Add Sichuan pepper, bay leaf, aromatic spice, dried chili, etc.; stir-fry.",
+    "Add 5 g salt, 7 ml light soy sauce, 10 g oyster sauce, 100 g cooking wine; pour in 1 L water. Cooking wine can be replaced with beer.",
+    "Turn to medium heat and bring water to boil; reduce to medium-low heat and simmer until flavorful.",
+    "When liquid reduces until chicken is almost exposed, place potato on pot surface: do not stir potato, just cover surface, otherwise turning it to the bottom easily sticks to pot. Continue covered simmer; after simmering a while, add large scallion, green bell pepper, and bell pepper; continue simmering.",
+    "When sauce is almost reduced, turn over to let potato absorb sauce; finally turn off heat and serve.",
+    "Note: This method can be served with noodles. Buy thick noodle dough pieces, flatten thick noodle dough pieces, then pull by hand into wide noodles; must be wide noodles. After cooking, add to Big Plate Chicken and mix with sauce; taste excellent."
+  ],
+  "ingredients": [
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香果",
+      "name": "aromatic spice",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干线椒",
+      "name": "dried chili",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡肉",
+      "name": "chicken",
+      "quantity": "1",
+      "unit": "kg"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "750",
+      "unit": "g"
+    },
+    {
+      "source_name": "菜椒",
+      "name": "green bell pepper",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜椒",
+      "name": "bell pepper",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "source_path": "dishes/meat_dish/香菇滑鸡/香菇滑鸡.md",
+  "source_sha256": "66da8a01df33280d8eebad66d613f55293cb6d1826a4b771b6071d7f1ce1b859",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Shiitake Mushroom Chicken",
+  "steps": [
+    "Soak dried shiitake in warm water until softened.",
+    "Cut ginger into small pieces, cut scallion into sections, and halve garlic into small pieces.",
+    "Debone the chicken leg (leaving the bone in is also fine; it only slightly affects a programmer's eating efficiency), and cut into small pieces.",
+    "Quarter the soaked shiitake; reserve the shiitake water.",
+    "Blanch the chicken leg meat for 1 minute to remove blood foam and impurities.",
+    "Add 15 ml cooking wine, 15 ml light soy sauce, 1.5 g salt, and 15 ml dark soy sauce to the chicken leg meat; mix well.",
+    "Heat the oil to 30% hot (3/10), add the chicken leg meat and stir-fry; when the chicken leg meat is golden brown, remove and set aside.",
+    "Leave base oil in the wok; add scallion, ginger, and garlic and stir-fry until fragrant; add shiitake and toss over high heat.",
+    "Wait 20 seconds until the shiitake aroma comes from the wok; then add the stir-fried chicken leg meat, add all the shiitake water (the programmer considers this the soul operation), 15 ml sugar, and 30 ml light soy sauce.",
+    "Turn to medium heat and do not cover; simmer for 2 minutes to thicken the sauce; drizzle in 5 ml sesame oil, sprinkle with chopped scallion, then turn off the heat and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "大鸡腿",
+      "name": "chicken leg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "干香菇",
+      "name": "shiitake",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "温水",
+      "name": "warm water",
+      "quantity": "150",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

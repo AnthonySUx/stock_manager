@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/meat_dish/小炒黄牛肉/小炒黄牛肉.md",
+  "source_sha256": "02b20428ae93648cc9de76dc8040cfa8285fcb2641185418a00aec0d9f104fe5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Yellow Beef",
+  "steps": [
+    "Cut the beef tenderloin into thin slices no more than 3cm wide and 3mm thick, pour in 6ml soy sauce, and mix evenly by hand; set aside.",
+    "Cut the celery into small sections no more than 5cm long; set aside.",
+    "Cut the chili into shreds; set aside.",
+    "Cut the chili into small pieces; set aside.",
+    "Cut the cilantro into small sections no more than 3cm long; set aside.",
+    "Heat a wok, add 15ml cooking oil, and wait 30 seconds over high heat to raise the oil temperature.",
+    "Add the two types of chili and stir-fry until fragrant.",
+    "Add the beef tenderloin and celery, then stir-fry over high heat for 1 minute.",
+    "Turn off the heat, sprinkle with cilantro, and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛里脊",
+      "name": "beef tenderloin",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "芹菜",
+      "name": "celery",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "野山椒",
+      "name": "chili",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "6",
+      "unit": "ml"
+    }
+  ]
+}

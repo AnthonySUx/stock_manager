@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/drink/泰国手标红茶/泰国手标红茶.md",
+  "source_sha256": "76f6e838d6fb8cf85dc0027f3046ac93c58204032cbd183042fb3856258bb3d6",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "タイ手標紅茶",
+  "steps": [
+    "600ccの水を強火で沸騰させる",
+    "濾過袋に20gの粉末茶を入れ、沸騰した湯を濾過袋に注ぎ、20回濾過する",
+    "キッチンスケールで24gの練乳、24gの砂糖、18mlの牛乳を量り、1000ml以上の水差しに入れる",
+    "濾過した茶液を水差しに注ぎ、砂糖が溶けるまで攪拌する",
+    "水差しを冷蔵庫に4時間以上入れる",
+    "飲む前に角氷を6〜8個加える"
+  ],
+  "ingredients": [
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "茶粉",
+      "name": "粉末茶",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "炼乳",
+      "name": "練乳",
+      "quantity": "24",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "24",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "牛乳",
+      "quantity": "18",
+      "unit": "ml"
+    },
+    {
+      "source_name": "克称",
+      "name": "キッチンスケール",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

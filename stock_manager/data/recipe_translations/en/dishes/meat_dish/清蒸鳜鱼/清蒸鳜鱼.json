@@ -1,0 +1,51 @@
+{
+  "source_path": "dishes/meat_dish/清蒸鳜鱼/清蒸鳜鱼.md",
+  "source_sha256": "ad51e761fb8cd83de4632b011fc1de24c6230e8e540b2da3088412496bde4feb",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Mandarin Fish",
+  "steps": [
+    "Ingredient preparation: Cut the mandarin fish open from the belly, remove the gills and innards, scrape off the scales, and use a knife to scrape mucus from the skin (this step can also be done by the fishmonger). Score the mandarin fish, place sliced ginger on it, and if available add a little lard. On the plate, place a chopstick underneath to allow even heating during steaming. Split the large scallion lengthwise, remove the central core, and keep only the outer two layers. Split the small scallion and set aside. Remove the seeds and inner flesh from the chili and set aside. Stack the prepared large scallion, small scallion, and chili together, cut into shreds, soak in water, and set aside.",
+    "Cooking process: Add water to a pot, using a larger amount of water. When the water is hot, add the mandarin fish, cover with a lid, and steam over high heat for 8-10 minutes. Four-character steaming tip: strong steam, sufficient heat. While steaming the fish, heat oil in another pan until it smokes. After steaming, discard the steaming water, remove the sliced ginger, add the shredded scallion, and pour the hot oil over. Then pour in light soy sauce or steamed fish soy sauce and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鳜鱼",
+      "name": "mandarin fish",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "红辣椒",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": "3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    }
+  ]
+}

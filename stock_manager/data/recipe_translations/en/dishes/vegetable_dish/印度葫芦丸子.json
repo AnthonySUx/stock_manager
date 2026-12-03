@@ -1,0 +1,127 @@
+{
+  "source_path": "dishes/vegetable_dish/印度葫芦丸子.md",
+  "source_sha256": "f6864821010c59974d86ec7a9bcf32debce53287d3f907db3a5b552574e8dc2b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Indian Bottle Gourd Dumplings",
+  "steps": [
+    "[Make Dumplings] Peel the bottle gourd and grate it into fine shreds.",
+    "Squeeze the water out of the bottle gourd shreds by hand; squeeze as dry as possible, otherwise the dumplings will not hold shape when fried.",
+    "Add 80 g chickpea flour, 3 g salt, 3 g ground chili, and 3 g cilantro leaf powder to the squeezed bottle gourd shreds.",
+    "Mix thoroughly by hand and knead into a non-sticky dough.",
+    "Roll the mixture into small dumplings about 3 cm in diameter; set aside.",
+    "Pour 500 ml cooking oil into a deep pot and heat over medium heat to about 170°C (a small piece of dough should float quickly and bubble).",
+    "Fry the dumplings in batches for 4–5 minutes until golden and crisp on the surface.",
+    "Drain excess oil from the fried dumplings with kitchen paper; set aside.",
+    "[Make Sauce] Pour 30 ml cooking oil into a frying pan and heat over medium heat for 10 seconds.",
+    "Add chopped onion and stir-fry until golden brown (about 5–7 minutes).",
+    "Add grated ginger and garlic and stir-fry for 1 minute until fragrant.",
+    "Add chopped tomato and stir-fry until completely soft and oil separates (about 5 minutes).",
+    "Add 3 g turmeric, 5 g ground chili, 5 g cilantro leaf powder, 3 g cumin, and 5 g salt.",
+    "Stir-fry for 2 minutes to fully combine the spices with the tomato.",
+    "Add 200 ml water, stir well, bring to a boil, then reduce heat and simmer for 5 minutes.",
+    "Gently add the fried dumplings to the sauce and simmer over low heat for 3–5 minutes so the dumplings absorb the sauce.",
+    "Sprinkle with 3 g masala powder and chopped green chili.",
+    "Turn off the heat, garnish with cilantro leaves, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "瓠瓜",
+      "name": "bottle gourd",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "鹰嘴豆粉",
+      "name": "chickpea flour",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "青辣椒",
+      "name": "green chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜黄粉",
+      "name": "turmeric",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "红辣椒粉",
+      "name": "ground chili",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜粉",
+      "name": "cilantro leaf powder",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "cumin",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "印度综合香料粉",
+      "name": "masala powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "530",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "200",
+      "unit": "ml"
+    }
+  ]
+}

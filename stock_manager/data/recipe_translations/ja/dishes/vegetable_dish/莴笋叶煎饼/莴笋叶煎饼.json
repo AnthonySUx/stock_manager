@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/vegetable_dish/莴笋叶煎饼/莴笋叶煎饼.md",
+  "source_sha256": "ad9ef92dab5e2ab6dcf569714053276dfe163464669c7f4f504483b8d7ee99b5",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "茎レタスの煎餅",
+  "steps": [
+    "茎レタスを刻み、卵、でんぷん、中華薄口醤油、鶏だし粉末を加えてよく混ぜる。",
+    "鍋に食用油を熱し、茎レタスの生地を流し入れ、鍋面に均一に広げる。",
+    "片面を120 S揚げ焼きした後、裏返して60 S揚げ焼きし、取り出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "莴笋叶",
+      "name": "茎レタス",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "でんぷん",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

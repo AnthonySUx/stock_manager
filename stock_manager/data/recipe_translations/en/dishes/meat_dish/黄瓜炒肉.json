@@ -1,0 +1,63 @@
+{
+  "source_path": "dishes/meat_dish/黄瓜炒肉.md",
+  "source_sha256": "433df432c2ac472174832c7989e4fd44a874cdeaa08916d645538be2bf9a31fc",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cucumber Stir-Fried Pork",
+  "steps": [
+    "Slice the lean pork, put it in a bowl, pour in 10 g cooking oil and light soy sauce, mix well, and marinate for 10 minutes.",
+    "Trim 5 cm off both ends of the cucumber, then diagonally cut the remaining part into 0.5 cm thin slices.",
+    "Put the cucumber in a bowl, sprinkle with 8 g salt, mix well, and marinate for 5 minutes.",
+    "Peel the garlic cloves, crush them, and cut into minced garlic; set aside.",
+    "Remove the stems from the chili and cut into even 0.5 cm segments.",
+    "Heat the wok, pour in 40 g oil, wait until the oil smokes, add the minced garlic and chili, and stir-fry 5 times.",
+    "Add the marinated lean pork and stir-fry until the meat is cooked and changes color.",
+    "Add the cucumber, add 2 g salt, and stir-fry evenly over high heat for half a minute, then remove from the heat: if you cannot ensure high heat, it may be slightly raw. Consider increasing to 50 seconds."
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄瓜",
+      "name": "cucumber",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪瘦肉",
+      "name": "pork",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

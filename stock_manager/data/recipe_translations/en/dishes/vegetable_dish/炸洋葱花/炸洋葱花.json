@@ -1,0 +1,88 @@
+{
+  "source_path": "dishes/vegetable_dish/炸洋葱花/炸洋葱花.md",
+  "source_sha256": "d23905dbc18245ff0adaf95b3fb5477484a1225a22fb6f20e09b9c12cf938dde",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Fried Onion Flower",
+  "steps": [
+    "【Cut flower】Peel the dry outer skin from the yellow onion; cut off the top 5 mm, leaving the bottom root base uncut.",
+    "Starting from the top, cut vertically along the diameter until 1 cm from the root base; stop so the root base is not cut through.",
+    "Cut in the same way at intervals of about 45 degrees, for a total of 16 cuts, dividing the whole onion into 16 petals.",
+    "Turn the onion over with the root base facing up; in the same way, make 1 extra cut between every two petals, for a total of 8 extra cuts.",
+    "【Soak】Place the cut onion root base up in ice water and soak for 20 minutes.",
+    "After soaking, remove and set root base up for 5 minutes to drain.",
+    "【Coat with flour】Take 40 g cake flour and sprinkle it evenly between the onion petals; while sprinkling, spread the petals apart so the inside of every layer of petals is coated with dry flour.",
+    "Mix the remaining 80 g cake flour, 40 g cornstarch, 2 g ground chili, 1 g black pepper, and 3 g salt evenly; set aside.",
+    "Mix 1 egg with 100 ml ice water and whisk for 30 seconds until completely even; set aside.",
+    "Dip the onion root base up into the egg mixture and turn it 3 times so both sides of each petal are coated with egg mixture.",
+    "Place the onion root base up into the mixed flour; use your hand to grab flour and sprinkle it from the center toward the edges into the gaps between petals; turn 3 times.",
+    "Lift the onion and shake off excess flour; check whether the base of the petals shows white; sprinkle mixed flour on any white spots.",
+    "Let stand for 2 minutes so the coating absorbs moisture; at this point the shell should show an even white flour layer.",
+    "【Deep-fry】Pour 1200 ml cooking oil into a deep pot and heat over medium heat to 170°C.",
+    "Place the onion root base down into the oil; the oil surface will bubble vigorously.",
+    "Keep frying at 165°C–175°C for 3 minutes; during this time, use a slotted spoon to scoop hot oil and repeatedly pour it over the top of the onion.",
+    "Turn the onion over with the root base up and continue frying for 2 minutes.",
+    "When the petals are golden brown and the shell becomes hard, remove; the criteria are that the onion can float on the oil surface and the petals are fully open.",
+    "Place on a slotted spoon to drain oil for 2 minutes.",
+    "【Plate】Place the onion root base down on a plate and let the petals spread naturally.",
+    "Place 30 ml dipping sauce (ketchup, mayonnaise, or honey mustard are all fine) in the center."
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄洋葱",
+      "name": "onion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "低筋面粉",
+      "name": "cake flour",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "cornstarch",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "ground chili",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒粉",
+      "name": "black pepper",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "1200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰水",
+      "name": "ice water",
+      "quantity": "100",
+      "unit": "ml"
+    }
+  ]
+}

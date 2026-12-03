@@ -1,0 +1,162 @@
+{
+  "source_path": "dishes/aquatic/混合烤鱼/烤鱼.md",
+  "source_sha256": "5cb20d1ec1869fee18ab7b498ffc106560fb240c4e777c87c3788d1d42df1dca",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "焼き魚",
+  "steps": [
+    "ソウギョ（通常3斤）を背中から切り開き、両面の背中側に沿って下へ数回切り込みを入れる。魚の腹皮までは切らない（型崩れしやすくなるため）。熱湯を魚にかけてぬめりを洗い流すか、流水の下で刷毛を使って絶えず洗い、触ってぬるぬるしなくなるまで洗う。",
+    "魚を容器に入れ、料理酒、10gの白こしょう、5gの塩を加えてよく塗り込み、20分漬けて味をなじませる。",
+    "長ねぎ半本をぶつ切りにし、にんにく粒を真ん中から切り、八角、ローリエ、シナモンと一緒に容器に入れる。",
+    "干し唐辛子を半分に切り、パプリカと同じ容器に入れる。",
+    "セロリを小口切りにする。",
+    "もやしを下茹でする。",
+    "干し豆腐を下茹でし、細切りにする。",
+    "玉ねぎを細切りにする。",
+    "魚を焼く：オーブンがある場合は天板に底油を塗り、魚皮を下にして両面がきつね色になるまで焼き、クミンパウダーをふる。オーブンがない場合は鍋を熱して油を熱し、鍋の両側に2gの塩をふり、ソウギョを入れて焼く。入れた直後は慌てて動かさず、片面が固まってから裏返し、両面がきつね色になるまで焼いてクミンパウダーをふり、皿に盛って準備する。",
+    "鍋に20mlの食用油を回し入れ、油が熱くなったら長ねぎ、にんにく、八角、ローリエを入れて香りが出るまで炒める。",
+    "火鍋の素1袋の半量と15-20gの豆板醤を加え、赤い油が出るまで炒める。",
+    "5gの砂糖、10gの塩、5mlの生抽（薄口醤油）を加えて味を調え、具材と同じ高さになるまで水を注いで煮立てる。",
+    "セロリ、もやし、干し豆腐の細切りを順に入れ、煮込まずにさっと湯通ししたら玉ねぎの細切りを敷き、焼いた魚をのせる。",
+    "干し唐辛子、パプリカ、青花椒を加える。",
+    "別の鍋で油を熱し、熱くなった油を加えた干し唐辛子とパプリカの上に回しかけて香りを引き出す。",
+    "最後に落花生、刻んだ長ねぎ、ごま、パクチーをふる。",
+    "5〜6分煮て、完成する。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "草鱼",
+      "name": "ソウギョ",
+      "quantity": "1500",
+      "unit": "g"
+    },
+    {
+      "source_name": "大葱",
+      "name": "長ねぎ",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "白こしょう",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "塩",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "8",
+      "unit": "個"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "青花椒",
+      "name": "青花椒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干辣椒段",
+      "name": "干し唐辛子",
+      "quantity": "10",
+      "unit": "個"
+    },
+    {
+      "source_name": "灯笼椒",
+      "name": "パプリカ",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "火锅底料",
+      "name": "火鍋の素",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "千张",
+      "name": "干し豆腐",
+      "quantity": "1",
+      "unit": "枚"
+    },
+    {
+      "source_name": "绿豆芽",
+      "name": "もやし",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "芹菜段",
+      "name": "セロリ",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "熟花生米",
+      "name": "落花生",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "ごま",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "20",
+      "unit": "ml"
+    }
+  ]
+}

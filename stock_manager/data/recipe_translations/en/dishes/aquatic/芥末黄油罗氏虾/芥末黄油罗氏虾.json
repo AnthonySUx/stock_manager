@@ -1,0 +1,92 @@
+{
+  "source_path": "dishes/aquatic/芥末黄油罗氏虾/芥末黄油罗氏虾.md",
+  "source_sha256": "d970f49cc663ea364df5607c890bf0ae5b7808c1df05e8d174c4afe5d786c530",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mustard Butter Giant River Prawns",
+  "steps": [
+    "Trim the sharp spines from the heads and tails, the antennae, and the legs of the giant river prawns; use scissors to slit the prawn backs open and remove the digestive tract.",
+    "Mix the mustard sauce in advance: light soy sauce, oyster sauce, mustard, salt, and sugar; stir until well combined.",
+    "Rinse the cilantro, cut into sections, and set aside.",
+    "Drain the giant river prawns. Add oil to the pan, add the prawns directly, and fry over medium heat until golden on the outside; remove.",
+    "Add the minced garlic and use the remaining oil from frying the prawns to continue frying over high heat. When white steam rises from the pan and the garlic is fragrant, add the prawns and butter; let the prawns fully absorb the butter aroma.",
+    "Add the prepared sauce and continue to boil over high heat. Stir-fry the prawns until the sauce reduces. Add alcohol (cooking wine or beer: 30 g is fine; rum has a strong flavor, so 15 g is enough).",
+    "Wait until the sauce reduces slightly, add the cilantro and stir-fry briefly, then remove from the pan."
+  ],
+  "ingredients": [
+    {
+      "source_name": "罗氏虾",
+      "name": "giant river prawn",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "芥末",
+      "name": "mustard",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "朗姆酒",
+      "name": "rum",
+      "quantity": "15-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "15-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "5",
+      "unit": ""
+    }
+  ]
+}

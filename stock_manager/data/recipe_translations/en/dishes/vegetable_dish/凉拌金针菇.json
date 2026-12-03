@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌金针菇.md",
+  "source_sha256": "3ffc9ae8bf9ffe5bb388fa98dd763a8a250f96042d04e05a5d4c2c1f6a04211f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cold Tossed Enoki Mushrooms",
+  "steps": [
+    "Cut off the root of the enoki mushroom, rinse clean with water, and set aside.",
+    "Rinse the scallion, chop into spring onion pieces, and set aside.",
+    "Peel the garlic, mince into garlic, and set aside.",
+    "Add 1000 ml drinking water to a pot and bring to a boil over high heat.",
+    "Add the enoki mushroom and cook for 1-2 minutes until softened.",
+    "Remove the cooked enoki mushroom, drain well, put into a large bowl, and set aside.",
+    "In another clean small bowl, add 15 ml light soy sauce, 10 ml vinegar, 3 g sugar (optional), and 5 ml sesame oil (optional).",
+    "Add the minced garlic.",
+    "Stir well until the sugar is fully dissolved and the sauce is evenly mixed.",
+    "Evenly drizzle the prepared sauce over the enoki mushroom.",
+    "Sprinkle with the chopped scallion.",
+    "Drizzle with 5 ml chili oil (optional) according to personal preference.",
+    "Gently mix well with chopsticks and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "金针菇",
+      "name": "enoki mushroom",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "chili oil",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

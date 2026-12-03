@@ -1,0 +1,31 @@
+{
+  "source_path": "dishes/drink/冬瓜茶.md",
+  "source_sha256": "aaa50c51c372d94f2c786aade68c07aadd9fbef7921b3e813c6d62a3615661f5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Winter Melon Tea",
+  "steps": [
+    "Prepare the winter melon: Peel, seed, and cut the winter melon into small pieces (each piece no larger than 4 cm).",
+    "Add the rock sugar: Add the rock sugar to the winter melon, stir until evenly mixed, cover with plastic wrap, and refrigerate for at least 2 hours.",
+    "Cook the winter melon: The winter melon should now have released a lot of water. Pour it into a pot, bring to a boil over high heat, then reduce to medium-low heat and simmer slowly for 1–2 hours, stirring frequently to prevent burning.",
+    "Strain the winter melon tea: Use a strainer to strain the cooked winter melon tea liquid, remove the winter melon pieces, and keep only the tea liquid.",
+    "Cool: Let the winter melon tea liquid cool, pour into a clean container, and refrigerate.",
+    "Enjoy: The cooked winter melon tea liquid is a concentrate. Add water or other drinks according to personal preference; it is suitable both cold and hot."
+  ],
+  "ingredients": [
+    {
+      "source_name": "冬瓜",
+      "name": "winter melon",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "300",
+      "unit": "g"
+    }
+  ]
+}

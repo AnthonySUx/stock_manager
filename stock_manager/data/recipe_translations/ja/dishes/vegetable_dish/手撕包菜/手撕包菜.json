@@ -1,0 +1,93 @@
+{
+  "source_path": "dishes/vegetable_dish/手撕包菜/手撕包菜.md",
+  "source_sha256": "47368bd94f44883f9b2bfc8dac2b8a5378f9ec466d26001ca9383cff71e23a4b",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "手ちぎりキャベツ",
+  "steps": [
+    "キャベツを半分に切る。中央の白い部分を取り除く【図1参照】",
+    "キャベツを手で裂く。ボウルに 2 g の塩を入れ、キャベツを洗って水気を切り、備える【図2参照】",
+    "しょうが、にんにく、唐辛子、葉にんにくを下処理して備える【図3参照】",
+    "豚バラを薄切りにし、水で洗って備える",
+    "鍋に 30 ml の食用油を入れ、キャベツを加えて強火で 1 分炒める。3 g の塩を加え、さらに 2 分炒めて取り出す",
+    "鍋に 30 ml の食用油を入れ、豚バラを加えて強火で 1 分炒める",
+    "しょうがなどの材料を加え、1 分炒める",
+    "キャベツを加えて炒め、酢、料理酒、鶏だし粉末、料理酒を加え、強火でさらに炒める。2 分後に鍋から出す"
+  ],
+  "ingredients": [
+    {
+      "source_name": "包菜",
+      "name": "キャベツ",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "五花肉",
+      "name": "豚バラ",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "60",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香醋",
+      "name": "酢",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "粒"
+    },
+    {
+      "source_name": "蒜苗",
+      "name": "葉にんにく",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

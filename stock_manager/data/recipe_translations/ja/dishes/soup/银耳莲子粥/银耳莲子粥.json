@@ -1,0 +1,50 @@
+{
+  "source_path": "dishes/soup/银耳莲子粥/银耳莲子粥.md",
+  "source_sha256": "26b2d70247e989e283a21319280f9f2e38bab15b21be2019127717cf6235d404",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "白きくらげと蓮の実のお粥",
+  "steps": [
+    "白きくらげと蓮の実を水に2時間浸す。なつめを10～20分浸す。クコの実を洗う。",
+    "鍋に600mlの水を入れ、沸騰したら白きくらげ、蓮の実、なつめを順に入れる。",
+    "再び沸騰するのを待ち、鍋のふたをして中火で煮続ける。",
+    "約1時間煮たら、氷砂糖5g～10gとクコの実5g～6gを入れ、弱火に切り替えて煮る。",
+    "弱火で30分煮続ける。この時、白きくらげがとろみを帯び始める。",
+    "再び氷砂糖5g～10gを入れ、スプーンで5～10分かき混ぜる。",
+    "火を止め、スプーンですくい出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "银耳",
+      "name": "白きくらげ",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "去心莲子",
+      "name": "蓮の実",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "红枣",
+      "name": "なつめ",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "枸杞",
+      "name": "クコの実",
+      "quantity": "5-6",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "10-20",
+      "unit": "g"
+    }
+  ]
+}

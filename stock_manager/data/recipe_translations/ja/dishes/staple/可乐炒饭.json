@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/staple/可乐炒饭.md",
+  "source_sha256": "87d892fa9eaed3e9ec7e02b3b74127d924886ce493ef6286eec777a5ed5b1165",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "コーラ炒飯",
+  "steps": [
+    "鍋を熱する。25 ml の食用油を加える。卵を2個入れる。底面が完全に固まるまで焼く。",
+    "裏返す。両面が完全に固まるまで焼く。",
+    "火を止める。卵を取り出す。2-5 cm² の小さな塊に切る。鍋に戻す（ヘラで直接崩してもよい）。",
+    "再び火をつける。コーラ、中華薄口醤油、老抽、豆板醤、オイスターソースを加える。均一に混ぜる。",
+    "鍋内の液体が 1/3 になるまで加熱する。ご飯とソーセージを加える。炒める。",
+    "均一に炒めた後、弱火にする。鍋内の食材の中心に穴を開ける。卵を1個割り入れる。蓋をする。2 分間蒸し焼きにする。",
+    "蓋を開ける。3個目の卵に完全に火が通るまで炒める。小ねぎと黒こしょうを振る。器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "米饭",
+      "name": "ご飯",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "可乐",
+      "name": "コーラ",
+      "quantity": "160",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "火腿肠",
+      "name": "ソーセージ",
+      "quantity": "20-100",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "7.5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "7.5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱花",
+      "name": "小ねぎ",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "黒こしょう",
+      "quantity": "1",
+      "unit": "g"
+    }
+  ]
+}

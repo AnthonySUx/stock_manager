@@ -1,0 +1,95 @@
+{
+  "source_path": "dishes/breakfast/微波炉蛋糕.md",
+  "source_sha256": "7484296b690dd4cb2f9756617035a6099185d8a56462e69ad13840bdfcdd11f2",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Microwave Cake",
+  "steps": [
+    "Add the following ingredients, being careful not to exceed 3/4 of the container: scoop in a piece of butter half the size of an egg and microwave for 15 seconds until melted; melt the chocolate/mash the banana into pieces/paste; crack in one egg and beat to combine; add 15 g sugar (add more if you have a sweet tooth) (see note 4); add 1 g salt (adjust yourself if later flavor ingredients contain salt); add 2.5 g baking powder; add 15 g all-purpose flour (gluten strength has little effect); add any favorite flavor ingredients! (do not add dry ingredients such as mixed nuts and cookie now); stir until thick yogurt-like with no visible dry flour; add optional dry ingredients (excluding instant drink powder) on top",
+    "Praise yourself 🥰",
+    "Microwave (high power) for 1 minute (until fluffy cake form).",
+    "Take out the cup (hot! hot! hot! ↑), post to Moments, and eat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "泡打粉",
+      "name": "baking powder",
+      "quantity": "2.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "咖啡粉",
+      "name": "ground coffee",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "巧克力",
+      "name": "chocolate",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "麦片",
+      "name": "oats",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "坚果",
+      "name": "mixed nuts",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "饼干屑",
+      "name": "cookie",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香蕉",
+      "name": "banana",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

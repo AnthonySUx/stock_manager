@@ -1,0 +1,59 @@
+{
+  "source_path": "dishes/dessert/红柚蛋糕/红柚蛋糕.md",
+  "source_sha256": "819fa32ac3b9dae57aa98106c20b8fa245c015c2caaf3a8cf388a6892c2bdd4a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Red Grapefruit Cake",
+  "steps": [
+    "Crack 2 eggs into the aluminum foil pan and add 20 g grapefruit.",
+    "Pour 15 ml cooking oil into the aluminum foil pan and shake the pan to evenly coat the bottom.",
+    "Add 10 g sugar, 40 g all-purpose flour, and 40 ml water to the aluminum foil pan.",
+    "Stir clockwise with chopsticks until a light-yellow batter forms.",
+    "Add 5 g sugar, 40 g all-purpose flour, and 40 ml water to the aluminum foil pan.",
+    "Continue stirring with chopsticks until a light-yellow batter forms.",
+    "Place the aluminum foil pan on the air fryer basket and cook at 180 degrees Celsius for 15 minutes.",
+    "Open the air fryer, carefully remove the aluminum foil pan, and flip the cake with chopsticks or a spoon.",
+    "Continue cooking at 180 degrees Celsius for 8 minutes.",
+    "Remove and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "红柚果肉",
+      "name": "grapefruit",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "80",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/breakfast/桂圆红枣粥.md",
+  "source_sha256": "0a732e4d4674dd6d60d5f6f0d9f2d548fc7cb3d6e2f619afc8966998db67909f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Longan and Jujube Porridge",
+  "steps": [
+    "Remove the longan flesh, wash twice with clean water, and soak in a bowl for 10 minutes.",
+    "Wash the jujube twice with clean water and soak in a bowl for 10 minutes.",
+    "Put the glutinous rice in the rice cooker, rinse the rice twice with clean water, and add 2000 ml water.",
+    "Add the longan and jujube to the rice cooker.",
+    "Turn on the rice cooker's rice cooking mode; the porridge is ready after 1 hour."
+  ],
+  "ingredients": [
+    {
+      "source_name": "糯米",
+      "name": "glutinous rice",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "红枣",
+      "name": "jujube",
+      "quantity": "15",
+      "unit": ""
+    },
+    {
+      "source_name": "桂圆",
+      "name": "longan",
+      "quantity": "15",
+      "unit": ""
+    }
+  ]
+}

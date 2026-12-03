@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/staple/肉蛋盖饭.md",
+  "source_sha256": "1873f50188bed9fe114ae7271631f5ccaa6521b7500e8789f22ebaf79b973cd2",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Meat and Egg Rice Bowl",
+  "steps": [
+    "Prepare cooked rice; usually use the measuring cup included with the purchased rice; one cup of rice is 240 g",
+    "Add 30 ml cooking oil to the pot",
+    "Add ground pork; set to medium heat and pan-fry until both sides are slightly browned",
+    "Crack the egg into the pot; do not beat; cover with the lid",
+    "Make a bowl sauce; put the corresponding calculated amounts of dark soy sauce, light soy sauce, vinegar, sugar, and shallot oil into a bowl; stir until well combined",
+    "Open the lid; pour the bowl sauce into the pot; wait 3 minutes",
+    "Turn off the heat; top the cooked rice with the ground pork and egg",
+    "Safety check; start eating the rice bowl"
+  ],
+  "ingredients": [
+    {
+      "source_name": "米饭",
+      "name": "cooked rice",
+      "quantity": "240",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "肉馅",
+      "name": "ground pork",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "红葱油",
+      "name": "shallot oil",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "source_path": "dishes/meat_dish/血浆鸭/血浆鸭.md",
+  "source_sha256": "8045edf311564436599563ad0d3485151febb8e0dfd08b25badf486ff59e1a06",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Blood Duck",
+  "steps": [
+    "Cut duck into about 3 cm pieces; add cooking wine and ginger slices; remove blood water.",
+    "Heat wok; add about 100 ml cooking oil; heat over high heat until oil is hot; add marinated duck; stir continuously.",
+    "Cook until duck is completely colored (visibly whitish); add liquor; add 200 ml boiling water, just enough to submerge duck; cover; cook over medium heat for 15 minutes.",
+    "After water boils, open lid; add ginger and garlic; stir once; cover; continue heating for 10 minutes.",
+    "Open lid; add chili; stir continuously; cook until chili is visibly softened; add duck blood; stir continuously to ensure every piece of duck and every slice of chili is coated with duck blood (this is the essence of blood duck).",
+    "Stir until duck blood is visibly all black; add salt, chicken bouillon powder, and scallion; (if you like mountain pepper oil, also add 3-6 drops of mountain pepper oil at this point); stir once or twice more.",
+    "Remove from wok; plate; serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鲜仔鸭肉",
+      "name": "duck",
+      "quantity": "2000",
+      "unit": "g"
+    },
+    {
+      "source_name": "鲜鸭血",
+      "name": "duck blood",
+      "quantity": "250",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "6",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜仔",
+      "name": "garlic",
+      "quantity": "6",
+      "unit": "clove"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "辣椒",
+      "name": "chili",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "酒",
+      "name": "liquor",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "米酒",
+      "name": "rice wine",
+      "quantity": "200",
+      "unit": "ml"
+    }
+  ]
+}

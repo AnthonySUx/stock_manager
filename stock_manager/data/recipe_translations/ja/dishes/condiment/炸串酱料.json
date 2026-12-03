@@ -1,0 +1,77 @@
+{
+  "source_path": "dishes/condiment/炸串酱料.md",
+  "source_sha256": "4db122f6e6a4098bbab9fafada352aa062d9f9fe5756d0f6a27e5f7e2cb7343e",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "串揚げ用ソース",
+  "steps": [
+    "すべての材料を容器に入れ、よく混ぜる。",
+    "鍋で油を熱する。油の量は、容器の中で材料全体が浸る程度が望ましい。",
+    "熱した油を3回に分けて注ぎ、1回につき1/3ずつ加えながら混ぜる。",
+    "最後にごま油10ml、淡口醤油10ml、花椒油10ml、オイスターソース10mlを加える。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "干辣椒面",
+      "name": "唐辛子粉",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "クミン",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "黒こしょう",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "五香粉",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒粉",
+      "name": "花椒粉",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "十三香",
+      "name": "十三香",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "麻辣鲜",
+      "name": "麻辣調味料",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "ごま",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "塩",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "8",
+      "unit": "g"
+    }
+  ]
+}

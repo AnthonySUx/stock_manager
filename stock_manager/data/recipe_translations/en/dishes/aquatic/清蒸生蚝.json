@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/aquatic/清蒸生蚝.md",
+  "source_sha256": "82ffa51a226b8e31d95ca5184f63cd76c4e40ab10cd4ec89e18ee0828cfc6fca",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Oysters",
+  "steps": [
+    "Clean the oysters with a brush (use a toothbrush if no brush).",
+    "Add water to the steamer, place the steamer rack, arrange 6 oysters flat on the rack, use 50% power, and steam for 3 minutes.",
+    "Using your right hand holding a wet cloth, lift the hot lid, remove half of each oyster shell, place each oyster convex side down and flat side up, and put 1 shred of ginger and 10 g minced garlic on each oyster.",
+    "Close the hot lid and steam at 100% power for 3.5 minutes.",
+    "Stop the heat, using your right hand holding a cloth lift the hot lid, and add 5 ml soy sauce to each oyster.",
+    "Plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "生蚝",
+      "name": "oyster",
+      "quantity": "6",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "6",
+      "unit": "clove"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "small piece"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "1",
+      "unit": "ml"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "water",
+      "quantity": "1",
+      "unit": "L"
+    }
+  ]
+}

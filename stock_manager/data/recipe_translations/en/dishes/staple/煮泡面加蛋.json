@@ -1,0 +1,38 @@
+{
+  "source_path": "dishes/staple/煮泡面加蛋.md",
+  "source_sha256": "e787fb6d8f3bceba3a17d0a61ad08c57b190d4eeb11e45324db716e82ef8485a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Instant Noodles with Egg",
+  "steps": [
+    "Heat water to a boil (heat level is not strict; using hot water is faster).",
+    "Place the noodle block into the pot.",
+    "Add the included seasoning packet to the pot.",
+    "Use chopsticks to stir lightly so the seasoning dissolves fully and the noodle block is fully soaked and heated.",
+    "Cover the pot and wait about 1 minute until the water in the pot boils again.",
+    "Add the shelled egg to the pot.",
+    "Wait about 3 to 4 minutes, and it is ready."
+  ],
+  "ingredients": [
+    {
+      "source_name": "泡面",
+      "name": "instant noodle",
+      "quantity": "1",
+      "unit": "pack"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

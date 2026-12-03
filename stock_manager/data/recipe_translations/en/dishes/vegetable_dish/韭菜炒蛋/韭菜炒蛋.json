@@ -1,0 +1,46 @@
+{
+  "source_path": "dishes/vegetable_dish/韭菜炒蛋/韭菜炒蛋.md",
+  "source_sha256": "b6adaa156b2a5d821069e12fd84544e323e02f7fe305c65645dc93fb03669561",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Scrambled Eggs with Garlic Chive",
+  "steps": [
+    "Rinse garlic chive and drain well.",
+    "Cut garlic chive into small sections about 3 cm long; these are garlic chive sections.",
+    "Crack egg into a bowl and whisk well; this is beaten egg.",
+    "Heat a pan and add cooking oil.",
+    "After the oil is hot, pour in beaten egg and stir-fry quickly until egg sets into pieces; transfer out and set aside; these are scrambled egg.",
+    "Add 5 ml cooking oil to the pan, add garlic chive sections, and stir-fry quickly over high heat for 30 seconds.",
+    "Add scrambled egg to the pan and stir-fry evenly.",
+    "Add salt and stir-fry evenly.",
+    "Turn off the heat and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "韭菜",
+      "name": "garlic chive",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "source_path": "dishes/staple/微波炉腊肠煲仔饭/微波炉腊肠煲仔饭.md",
+  "source_sha256": "854102c03d1874b1f06669894bbbda166e96bdbb3be9a77c7823d65d739d9cf6",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Microwave Chinese Sausage Claypot Rice",
+  "steps": [
+    "Rinse the rice well, put it into the rice bowl, add 400 ml water, and cover with a lid.",
+    "Put it in the microwave on high heat for 6 minutes. While the rice cooks, prepare the ingredients: slice the Chinese sausage; wash the greens; slice the carrot; chop the scallion; put the greens and carrot slices into the vegetable bowl, pour in 10 ml cooking oil, and add 5 g salt; pour 10 ml light soy sauce and 5 ml cooking oil into the small bowl.",
+    "After 6 minutes, remove the bowl with a towel or oven mitts; the rice should be about 80% cooked.",
+    "Arrange the sliced Chinese sausage on the rice and continue microwaving on high heat for 2 minutes.",
+    "Take out the sausage rice, put the vegetable bowl in, and microwave on high heat for 4-5 minutes.",
+    "Arrange the greens on the sausage rice, crack in the egg, and continue microwaving on high heat for 40-60 seconds, depending on preference.",
+    "Take out the sausage rice; it is basically done at this point.",
+    "Put the small bowl in and continue microwaving on high heat for 30 seconds.",
+    "Drizzle the heated light soy sauce over the sausage rice and sprinkle with chopped scallion.",
+    "Dip any extra greens in soy sauce and eat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "米",
+      "name": "rice",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "腊肠",
+      "name": "Chinese sausage",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "红萝卜",
+      "name": "carrot",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

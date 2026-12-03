@@ -1,0 +1,38 @@
+{
+  "source_path": "dishes/staple/煮泡面加蛋.md",
+  "source_sha256": "e787fb6d8f3bceba3a17d0a61ad08c57b190d4eeb11e45324db716e82ef8485a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "インスタント麺に卵を加えて煮る",
+  "steps": [
+    "まず水を沸騰させる（火加減は厳密でなくてよい。熱湯を使うとより早い）",
+    "取り出したインスタント麺を鍋に入れる",
+    "インスタント麺に付属の調味料を鍋に入れる",
+    "箸で軽くほぐし、調味料を十分に溶かし、麺に十分に熱が通るようにする",
+    "鍋に蓋をして、鍋の水が再び沸騰するまで約1分待つ",
+    "卵の殻を割り、中身を鍋に加える",
+    "約3〜4分待てば出来上がる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "泡面",
+      "name": "インスタント麺",
+      "quantity": "1",
+      "unit": "パック"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

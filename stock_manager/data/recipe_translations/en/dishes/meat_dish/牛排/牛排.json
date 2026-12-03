@@ -1,0 +1,115 @@
+{
+  "source_path": "dishes/meat_dish/牛排/牛排.md",
+  "source_sha256": "708bf0f9096217237f4bdea9dddc647323044773f01523455b16fe053d2ef02f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Beef Steak",
+  "steps": [
+    "[Preparation] Remove beef steak from refrigerator to thaw. If beef steak is frozen, transfer to refrigerator one night in advance, and place at room temperature 30 minutes before cooking. Do not place beef steak in water or thaw by heating.",
+    "Wash cherry tomato, potato, and button mushroom; cut in half and set aside.",
+    "Peel garlic, keep 5-8 larger cloves, crush flat with the back of a knife, and set aside.",
+    "Preprocess beef steak: For ribeye steak (see How to Choose Different Types of Beef Steak), insert kitchen scissors vertically into the connective tissue at the center of the ribeye steak and cut 1-2 times. This is because the eye (this connective tissue) contracts sharply at high temperature, deforming beef steak and preventing even heating. For striploin steak, if you do not like the fat along the edge, slowly trim it off with a knife. Then wrap beef steak with kitchen paper and absorb all water attached to beef steak until no obvious water marks remain after lifting beef steak from the cutting board.",
+    "[Cooking] Note: This process is suitable for making beef steak 2-3 cm thick at 5-7 doneness (medium to medium-well). If you prefer a different doneness, consider increasing or shortening the first searing time by 20-30% from this base.",
+    "Turn stove to high heat (see appendix for heat level explanation), add olive oil to pan, and heat pan 15-30 seconds.",
+    "Season beef steak. Sprinkle salt and black pepper evenly over the entire surface of beef steak and rub with hands, pressing salt and black pepper granules into the meat as much as possible. Note: After seasoning, beef steak needs to go into the pan immediately; pre-seasoning beef steak is not recommended. This is because salt applied to the surface draws water out of beef, affecting cooking and losing flavor.",
+    "Heat pan until oil temperature reaches 6-8 tenths (see tips for judging oil temperature), then slowly place beef steak into pan from near to far.",
+    "If using potato as vegetables, put potato in bowl, microwave 10 minutes, or boil in boiling water 3-5 minutes.",
+    "Sear one side 1.5 minutes (this time applies to beef steak about 2-3 cm thick. If beef steak is thinner, consider shortening this time to 1 minute. If beef steak is thicker, consider increasing this time to 2-2.5 minutes).",
+    "Flip and sear another 1.5 minutes. For striploin steak and fillet steak, use chopsticks or spatula to stand beef steak upright and sear its side about 30 seconds.",
+    "Switch stove to medium heat, then quickly add butter, garlic, and thyme in order. Push butter around pan with spatula until completely melted. Press garlic under beef steak to increase flavor.",
+    "Tilt frying pan on stove so oil flows to one side of pan.",
+    "Place spices and garlic on beef steak, use tablespoon to scoop oil from pan and continuously baste beef steak. Continue this process 30 seconds, then flip beef steak and repeat this process 30 seconds. You can judge current heat by observing how oil behaves when basting beef steak surface. If oil bubbles when poured over beef steak and oil color has not turned dark brown, oil temperature is suitable. If beef steak was not wiped dry, or thawed using an unrecommended method, or pre-seasoned with salt, a large amount of water will appear in pan at this time, causing beef steak to be boiled and lose flavor. If a large amount of oil bubbles appears on beef steak surface and oil color turns dark brown, oil temperature is too high; move pan off stove, wait a moment, and continue basting.",
+    "Transfer beef steak out and place on cutting board, wrap with aluminum foil, and wait 5-10 minutes. This process (called resting) uses beef steak's own temperature to continue heating and lock in moisture.",
+    "Pour vegetables (potato, cherry tomato, button mushroom) into pan, turn to medium heat, and sear 5 minutes.",
+    "Remove beef steak, cut into 1.5 cm wide strips with knife; at this point you can observe beef doneness.",
+    "Remove vegetables, plate, and drizzle with remaining oil in pan or steak sauce (optional)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "汤匙",
+      "name": "tablespoon",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "牛排",
+      "name": "beef steak",
+      "quantity": "450-500",
+      "unit": "g"
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "olive oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "20-25",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒粉",
+      "name": "black pepper",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "香料",
+      "name": "spices",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "预制牛排酱汁",
+      "name": "steak sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "配菜",
+      "name": "vegetables",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "口蘑",
+      "name": "button mushroom",
+      "quantity": "5-10",
+      "unit": ""
+    },
+    {
+      "source_name": "小土豆",
+      "name": "potato",
+      "quantity": "5-10",
+      "unit": ""
+    },
+    {
+      "source_name": "小番茄",
+      "name": "cherry tomato",
+      "quantity": "5-10",
+      "unit": ""
+    },
+    {
+      "source_name": "百里香",
+      "name": "thyme",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "source_path": "dishes/soup/金针菇汤.md",
+  "source_sha256": "b68d4c0b7410c0e649006006ea17c8b094d31592515474780ac02d4fb39a6100",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "えのき茸のスープ",
+  "steps": [
+    "えのき茸を手でほぐす。よくほぐすほどよい（歯に挟まりやすいため）。洗う。",
+    "包丁または果物ナイフで上記のえのき茸を切る。長さは好みでよいが、5 cm を超えないようにする。",
+    "えのき茸を鍋に入れ、食材全体の高さの約 1.1 倍まで水を加える。沸騰後 3 分待つ。",
+    "グルタミン酸ナトリウムと塩を加えて混ぜる。",
+    "さらに約 30 秒加熱し、火を止めて皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "金针菇",
+      "name": "えのき茸",
+      "quantity": "400-500",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食盐",
+      "name": "塩",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "グルタミン酸ナトリウム",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

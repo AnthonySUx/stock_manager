@@ -1,0 +1,65 @@
+{
+  "source_path": "dishes/dessert/魔芋蛋糕/魔芋蛋糕.md",
+  "source_sha256": "5aa6c84dc18d8c80c1dbd743fe2665f5cbd9ade1c924a170aefb65b20eb5fc61",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Konjac Cake",
+  "steps": [
+    "[Preheat oven] Before preparing the cake batter, start preheating the oven to 350 °F (150 °C) to save time.",
+    "[Initial separation] Take the fresh eggs out of the refrigerator.",
+    "Prepare two containers and dry them; use them to hold the egg whites and egg yolks separately.",
+    "For the container holding the egg whites, a few water droplets are acceptable, but there must be no oil; the container holding the egg yolks must have no water droplets.",
+    "Crack the eggs, by hand or using an egg separator, and separate the egg whites and egg yolks into the two containers.",
+    "During separation, do not break the egg yolks, and do not mix any egg yolk into the egg whites; otherwise whipping will be seriously affected. (The white chalaza may enter the egg whites; this does not matter.)",
+    "(Note: if not using a stand mixer, the container holding the egg whites is also the whipping container; to avoid overflow, after adding all the egg whites do not exceed 1/8 of the container.)",
+    "[Whip egg whites] Add 1 g cream of tartar to the egg whites.",
+    "With the mixer on high speed, whip the egg whites until large coarse bubbles form, then add 50 g erythritol.",
+    "With the mixer on medium-low speed, whip the egg whites to stiff peaks (when lifting the mixer head, short upright peaks form; when inverting the container, the egg whites stick to it and do not fall out).",
+    "At this point the egg whites are whipped enough: keep the mixer as close to the bottom of the container as possible to prevent a situation where the top layer is whipped while the bottom is still liquid.",
+    "[Mix other ingredients] Add the separated egg yolks to the whipped egg whites and mix evenly with the mixer on medium-low speed.",
+    "Add 10 g cocoa powder and 10 g konjac powder to the egg whites; first fold with a table knife, because mixing directly with the mixer will cause the powder to splash.",
+    "The folding method is: first hold the spatula in your right hand and insert it from the center of the mixing bowl to the bottom of the batter; scrape toward the 8 o'clock direction until touching the bowl wall, then scoop up the batter into the air and return it to the center of the bowl; hold the mixing bowl with your left hand and turn it from the 9 o'clock direction to the 7 o'clock direction, exactly 60 degrees, completing 1 cycle; the speed is about 2 strokes per 1 second; this method comes from Kojima-sensei's Cake Classroom. In plain terms, fold like stir-frying.",
+    "After folding, mix evenly with the mixer on low speed.",
+    "[Bake] Line the mold with baking paper, fitting it to the bottom and inner walls.",
+    "Pour the cake batter into the mold, smooth it with a table knife, then shake it a few times to avoid large bubbles.",
+    "Bake for 25 minutes.",
+    "After baking, wear heatproof gloves and take it out.",
+    "[Cool and unmold] (Optional) Drop the mold from a height to release the hot air.",
+    "Invert the mold for 10 minutes to let the cake cool: unmolding a cake before it cools will damage it; this operation may burn your hands, so be careful to wear heatproof gloves.",
+    "Unmold and cut into pieces with a table knife to serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "赤藓糖醇",
+      "name": "erythritol",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "可可粉",
+      "name": "cocoa powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "魔芋粉",
+      "name": "konjac powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "塔塔粉",
+      "name": "cream of tartar",
+      "quantity": "1",
+      "unit": "g"
+    }
+  ]
+}

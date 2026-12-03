@@ -1,0 +1,47 @@
+{
+  "source_path": "dishes/breakfast/美式炒蛋.md",
+  "source_sha256": "5e2a165dc354be04e757353654fcb2e849ec34ced081fcbd30caa3aefa5c7571",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "アメリカ風スクランブルエッグ",
+  "steps": [
+    "卵を大きめのボウルに割り入れ、塩を加えて泡立つまで混ぜ、15分置く",
+    "バターを小さく切って鍋に入れ、卵液を注ぎ、弱火で絶えず混ぜる",
+    "バターが溶けたらすぐに卵液を素早く混ぜ、細かい状態にほぐし、卵液がほぼ固まる前に火を止める",
+    "牛乳を加えて15秒混ぜ、スクランブルエッグがしっとり滑らかになったら皿に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "全脂牛奶",
+      "name": "牛乳",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "奶油",
+      "name": "クリーム",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "1",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "source_path": "dishes/meat_dish/冬瓜桑拿鸡.md",
+  "source_sha256": "2f4db5aa65f051d789cafe73e2b067de4e615074469677a9651777ebb4321e5d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Winter Melon Sauna Chicken",
+  "steps": [
+    "Cut chicken into pieces, add ginger, light soy sauce, oyster sauce, salt, and cooking oil, rub evenly, and marinate for 20 minutes.",
+    "Slice winter melon into thin slices and spread on the bottom of a plate.",
+    "Spread a layer of soaked cordyceps flower over it.",
+    "Spread the marinated chicken over the cordyceps flower.",
+    "Bring water to a boil, place in a steamer, steam for 15 minutes after steam rises, then remove and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡肉",
+      "name": "chicken",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜丝",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冬瓜",
+      "name": "winter melon",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "虫草花",
+      "name": "cordyceps flower",
+      "quantity": "30",
+      "unit": "g"
+    }
+  ]
+}

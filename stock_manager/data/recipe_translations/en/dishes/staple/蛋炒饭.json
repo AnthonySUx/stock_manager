@@ -1,0 +1,110 @@
+{
+  "source_path": "dishes/staple/蛋炒饭.md",
+  "source_sha256": "4b061d24b4e8c6a3dd3791f84de5303b3ff38ab41f8560c5226d76a3e56554e1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Egg Fried Rice",
+  "steps": [
+    "Break the cooked rice into small pieces with a spatula in advance.",
+    "Slice or cut the ham, carrot, cucumber, etc. into pieces as needed.",
+    "If you have meat at home, prepare it; it improves the flavor.",
+    "Separate the egg whites and egg yolks into two large bowls; whisk each. Do not add salt at this step.",
+    "Heat the wok over high heat; when it starts to smoke, add cooking oil and the egg whites; when mostly set, remove and set aside.",
+    "If there is enough cooking oil, add the egg yolks directly; if not, add cooking oil and heat it until the wok is hot over high heat.",
+    "When the egg yolks are mostly set, reduce to medium-low heat; add the ham, meat, carrot, cucumber, and other prepared ingredients; stir-fry for 10 seconds until fragrant.",
+    "Return the egg whites and stir-fry for 5 seconds; quickly add the cooked rice and stir-fry over high heat so every grain is coated with egg.",
+    "While stir-frying, break up the clumps of cooked rice; this takes longer; once all clumps are broken up, stir-fry until evenly mixed.",
+    "Reduce to low heat; add salt, black pepper, and light soy sauce.",
+    "Stir-fry further until evenly mixed; when some cooked rice starts to “jump” in the wok, it is almost done.",
+    "Finally add the scallion and stir-fry for 10 seconds.",
+    "Turn off the heat; transfer to a bowl."
+  ],
+  "ingredients": [
+    {
+      "source_name": "冷饭",
+      "name": "cooked rice",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "火腿",
+      "name": "ham",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "黄瓜",
+      "name": "cucumber",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "12",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "black pepper",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "灯影牛肉丝",
+      "name": "shredded beef jerky",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "午餐肉",
+      "name": "luncheon meat",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "腊肠",
+      "name": "Chinese sausage",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "卤肉...等熟肉",
+      "name": "meat",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

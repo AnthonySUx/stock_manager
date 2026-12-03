@@ -1,0 +1,40 @@
+{
+  "source_path": "dishes/breakfast/太阳蛋.md",
+  "source_sha256": "a6974fd35f7ac1b37657b7dd0c3809ec11b7151cdf02e9a8f8d7e3eca8157bb8",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sunny-Side-Up Egg",
+  "steps": [
+    "[Controllable-heat microwave] Prepare a small bowl, pour in the cooking oil calculated in the previous step, sprinkle salt, and stir well. Tilt the bowl to coat the inside surface with cooking oil.",
+    "Take an egg and crack it into the small bowl.",
+    "Poke holes in the yolk surface: 5 holes with a toothpick or 1 hole with a chopstick.",
+    "Place in the microwave and cook on medium heat for 3 minutes.",
+    "[Uncontrollable-heat microwave] Prepare a small bowl, pour in the cooking oil calculated in the previous step, sprinkle salt, and stir well. Tilt the bowl to coat the inside surface with cooking oil.",
+    "Take an egg and crack it into the small bowl.",
+    "Poke holes in the yolk surface: 5 holes with a toothpick or 1 hole with a chopstick.",
+    "Place in the microwave for 1 minute.",
+    "While the sunny-side-up egg is not mostly solid, microwave for 30 seconds."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

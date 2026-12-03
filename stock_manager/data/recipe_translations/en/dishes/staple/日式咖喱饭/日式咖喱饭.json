@@ -1,0 +1,90 @@
+{
+  "source_path": "dishes/staple/日式咖喱饭/日式咖喱饭.md",
+  "source_sha256": "e91033b268e47a08ace3e821cd95b040f0767b9c9c882c2b843b245d294c240e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Japanese Curry Rice",
+  "steps": [
+    "[Ingredient Preparation] Trim both ends of carrot, peel, and cut into irregular chunks.",
+    "Peel the outer layer of onion, remove the core, and cut into crescent shapes.",
+    "Peel potato and cut into large chunks.",
+    "Cut meat into chunks.",
+    "Peel garlic, crush flat, and chop.",
+    "Chop curry roux to increase surface area and speed dissolving.",
+    "[Cooking Process] Heat oil in a pan, add garlic and meat, and stir-fry quickly until the meat surface turns white.",
+    "Add carrot and stir-fry quickly until evenly heated.",
+    "Add onion and stir-fry quickly until onion turns translucent.",
+    "Add potato and keep stirring until potato softens (check with chopsticks).",
+    "Add water to cover all ingredients; after boiling, wait 15 minutes.",
+    "Turn off heat, add curry roux, and stir.",
+    "Wait for curry roux to melt, then turn heat on again; stir slowly for 10 minutes to prevent burning.",
+    "When the appearance becomes thick, turn off heat and finish cooking.",
+    "[Reheating after Refrigeration] Take out the portion of refrigerated curry to eat each time; heat and pour over rice.",
+    "Microwave: high heat 2-3 minutes for one serving.",
+    "Pot: add an extra 50 ml water; keep stirring while heating."
+  ],
+  "ingredients": [
+    {
+      "source_name": "咖喱块",
+      "name": "curry roux",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "肉",
+      "name": "meat",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "2-3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "花椰菜",
+      "name": "cauliflower",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "培根",
+      "name": "bacon",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "煎蛋",
+      "name": "fried egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "太阳蛋",
+      "name": "fried egg",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

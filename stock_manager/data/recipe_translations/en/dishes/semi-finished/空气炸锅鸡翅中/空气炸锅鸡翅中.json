@@ -1,0 +1,34 @@
+{
+  "source_path": "dishes/semi-finished/空气炸锅鸡翅中/空气炸锅鸡翅中.md",
+  "source_sha256": "7014e67fb1cae7fe75006b6f403e7b4a7fd7bcbd895f2ae260e09b5d0a7a4d66",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Air Fryer Chicken Wingettes",
+  "steps": [
+    "Take the chicken wingettes out of the refrigerator, place them skin-side down on a foil-lined baking tray, sprinkle with basil, cover with plastic wrap, and thaw naturally for 20 minutes.",
+    "Sprinkle with basil and air fry at 200°C for 10 minutes.",
+    "Flip them, sprinkle with basil, and air fry at 200°C for 7 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡翅中",
+      "name": "chicken wingette",
+      "quantity": "6",
+      "unit": ""
+    },
+    {
+      "source_name": "罗勒碎",
+      "name": "basil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "云南单山蘸水",
+      "name": "Yunnan chili dipping spice",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

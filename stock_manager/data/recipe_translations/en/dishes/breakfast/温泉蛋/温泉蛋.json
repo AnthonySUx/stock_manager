@@ -1,0 +1,38 @@
+{
+  "source_path": "dishes/breakfast/温泉蛋/温泉蛋.md",
+  "source_sha256": "2fac5da5044dac69c687da52938d1dddce974d716dc71e6b3d5d9fde83dc918e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Onsen Tamago",
+  "steps": [
+    "[Boiling Eggs] Fill a pot with enough tap water to cover the eggs by about 3 cm, and insert a thermometer into the water.",
+    "Turn on the heat or induction cooker, and gradually adjust the induction cooker power or flame size to keep the water temperature at 70°C.",
+    "Place the eggs in the pot. Do not stack the eggs; keep them all on the bottom with space to move around.",
+    "Maintain the current temperature for 25 minutes.",
+    "Prepare a cup of ice water.",
+    "Remove the eggs and immediately place them in the ice water; wait 3 minutes.",
+    "Crack the eggs into a small bowl and finish."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "昆布酱油",
+      "name": "kelp soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

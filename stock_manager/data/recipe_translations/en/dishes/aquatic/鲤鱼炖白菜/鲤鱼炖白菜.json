@@ -1,0 +1,97 @@
+{
+  "source_path": "dishes/aquatic/鲤鱼炖白菜/鲤鱼炖白菜.md",
+  "source_sha256": "d8296a55129d022054f274f45f296ffb4294133116160b0398cae535472dc203",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Carp Stewed with Napa Cabbage",
+  "steps": [
+    "Clean the carp and score it (make several cuts on the fish to help it absorb flavor).",
+    "Clean the napa cabbage, put it on a plate, and set aside.",
+    "Add cooking oil to the pot; when the oil is hot, add a little salt, ginger, garlic, doubanjiang, cinnamon, and star anise; stir-fry until fragrant.",
+    "Put the carp in the pot and pan-fry (3 minutes); turn it over every (30 seconds).",
+    "Add water (use enough to almost level with the carp; a little less is okay), then add light soy sauce, dark soy sauce, and napa cabbage.",
+    "Stew over high heat for 15-20 minutes; when the broth is almost dry, add salt and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "鲤鱼",
+      "name": "carp",
+      "quantity": "600",
+      "unit": "g"
+    },
+    {
+      "source_name": "白菜心",
+      "name": "napa cabbage",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "娃娃菜",
+      "name": "napa cabbage",
+      "quantity": "13",
+      "unit": "slice"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5-8",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "郫县豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "4-6",
+      "unit": ""
+    }
+  ]
+}

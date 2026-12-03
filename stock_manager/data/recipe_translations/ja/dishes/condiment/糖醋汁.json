@@ -1,0 +1,53 @@
+{
+  "source_path": "dishes/condiment/糖醋汁.md",
+  "source_sha256": "f2d9d1c359cc708270406f36e6c2fbfddab7ef6dd91ec627bcb3dbdfa495f37b",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "甘酢ソース",
+  "steps": [
+    "割合に従って各調味料を小さなボウルでよく混ぜる",
+    "各料理の手順で下ごしらえを終えた後、調合した甘酢ソースを鍋に注ぐ",
+    "各料理に応じて5〜10分煮る",
+    "強火で煮詰め、料理の濃度、香り、照りを増す"
+  ],
+  "ingredients": [
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "白醋",
+      "name": "ホワイトビネガー",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "米醋",
+      "name": "米酢",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "40",
+      "unit": "ml"
+    }
+  ]
+}

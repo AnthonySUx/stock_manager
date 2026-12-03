@@ -1,0 +1,46 @@
+{
+  "source_path": "dishes/vegetable_dish/韭菜炒蛋/韭菜炒蛋.md",
+  "source_sha256": "b6adaa156b2a5d821069e12fd84544e323e02f7fe305c65645dc93fb03669561",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "にらと卵の炒め物",
+  "steps": [
+    "にらを洗い、水気を切る",
+    "にらを約3cmの長さに切る（にら段）",
+    "卵を碗に割り入れ、溶きほぐす（溶き卵）",
+    "フライパンを熱し、食用油を加える",
+    "油が熱したら溶き卵を入れ、卵が固まって塊になるまで素早く炒め、取り出しておく（炒めた卵）",
+    "鍋に食用油5mlを追加し、にら段を入れ、強火で30秒素早く炒める",
+    "鍋に炒めた卵を加え、均一に炒める",
+    "塩を加え、均一に炒める",
+    "火を止め、皿に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "韭菜",
+      "name": "にら",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

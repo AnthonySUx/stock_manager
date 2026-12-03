@@ -1,0 +1,51 @@
+{
+  "source_path": "dishes/staple/意式肉酱面/意式肉酱面.md",
+  "source_sha256": "02329109acd923c6466382e8e3b34c5ca3cd7b6befa3f45d15e25ef3fbecae6e",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ミートソースパスタ",
+  "steps": [
+    "鍋に水を入れて沸騰させ、パスタを入れる（6〜12分待つ）",
+    "湯を沸かしている間に以下の手順を行うが、パスタのゆで時間に注意する",
+    "玉ねぎを小さめの角切りにする",
+    "空の鍋に食用油を入れ、中火で玉ねぎを炒める",
+    "絶えずかき混ぜ、玉ねぎが焦げないように注意しながら、半透明になるまで炒める",
+    "豚ひき肉を加え、ほぐしながら混ぜ続け、肉の色が茶色になるまで炒める",
+    "パスタソースを加え、軽く混ぜるだけでよい",
+    "ゆでたパスタの水気を切り、肉ソースに入れて全体をよく混ぜる（または、できた肉ソースをパスタにかけてもよい）"
+  ],
+  "ingredients": [
+    {
+      "source_name": "意大利面",
+      "name": "パスタ",
+      "quantity": "180",
+      "unit": "g"
+    },
+    {
+      "source_name": "意大利面酱",
+      "name": "パスタソース",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉沫",
+      "name": "豚ひき肉",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "白洋葱",
+      "name": "玉ねぎ",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "source_path": "dishes/meat_dish/糖醋排骨/糖醋排骨.md",
+  "source_sha256": "a8d978851b23eb937adf7c3ee34224b9ed1e13afbad77773f18aa8c82dad8031",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sweet and Sour Pork Ribs",
+  "steps": [
+    "Put pork ribs and sliced ginger into cold water, heat over high heat until the water boils and a lot of foam appears, then reduce to medium heat; when the water keeps boiling, reduce to low heat and blanch for 2–3 minutes, then remove and set aside.",
+    "Rinse the pork ribs repeatedly with boiling water 2–3 times to ensure the blood foam is thoroughly removed.",
+    "Pour enough cooking oil into the pot for deep-frying (the amount depends on the pot size; about 300 ml is recommended for general home use). When the oil temperature reaches about 170°C, add the pork ribs and fry for 3–5 minutes until the surface is slightly golden brown, then remove and drain the oil.",
+    "Take another clean pot, place over low heat, heat 50 ml hot water, add 30 g sugar, and stir gently until the sugar is completely dissolved and slightly pale yellow. The key to this step is to observe whether the sugar has dissolved; do not rely too much on color change.",
+    "Pour the fried pork ribs into the pot with the sugar water, quickly stir-fry for 30 seconds, then add 5 ml vinegar, 5 ml light soy sauce, 5 ml oyster sauce, 2 g chicken bouillon powder, 10 g ketchup, and 0.5 g five-spice powder in order. Stir-fry again for 30 seconds to evenly coat the pork ribs with the seasonings, then add boiling water until it just covers the pork ribs.",
+    "Bring the liquid in the pot to a boil over high heat, add 5 ml dark soy sauce to color, and quickly reduce the sauce; if the pork rib pieces are large, reduce to low heat and simmer for 5–10 minutes for better flavor absorption. Do not use medium heat to stew for a long time for 20 minutes, to avoid damaging the texture.",
+    "Remove from the pot and plate, sprinkle with 2 g sesame seeds, and enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "排骨",
+      "name": "pork ribs",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "300-350",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "sesame seeds",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "香醋",
+      "name": "vinegar",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "0.5",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "source_path": "dishes/staple/炒意大利面/炒意大利面.md",
+  "source_sha256": "1f2afa3384002d5c86dd1430853366ae5d28e2a840e37d8e0e6b408f12c733eb",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Pasta",
+  "steps": [
+    "Add 250 g water per person.",
+    "Wait for the water to boil, add the pasta, and cook over medium heat for 15–20 minutes (this pasta is usually quite firm; taste it before removing it from the water; if the center is still slightly hard, continue cooking).",
+    "Remove the pasta, put it on a plate, and set it aside.",
+    "Heat a pan, pour in cooking oil, wait until the oil is medium-hot, add the pasta, and stir-fry for 1 minute (if it is too dry, add a small amount of water).",
+    "Add 10 g ketchup and fatty beef slices, add 2 g salt, and continue stir-frying for 1 minute.",
+    "Remove from the heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "意大利面",
+      "name": "pasta",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "肥牛片",
+      "name": "fatty beef slices",
+      "quantity": "5",
+      "unit": "slice"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "黑胡椒酱",
+      "name": "steak sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "菜籽油",
+      "name": "cooking oil",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

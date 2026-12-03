@@ -1,0 +1,93 @@
+{
+  "source_path": "dishes/meat_dish/红烧猪蹄/红烧猪蹄.md",
+  "source_sha256": "56293bbe0ead63b520fd618bba0796d8cd8cb39a6f5808c89617dc559cdc4c00",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Braised Pig Trotters",
+  "steps": [
+    "Put the pig trotters into a pot of cold water, add 20 ml cooking wine, scallion, and ginger, and boil for 15 minutes to remove the gamey smell.",
+    "Heat the wok, add 30 ml cooking oil, add 7–8 pieces of rock sugar, reduce to low heat, and caramelize for about 2 minutes, pressing the rock sugar with a spatula.",
+    "After caramelizing, add the blanched pig trotters, keep on low heat, and stir-fry until both sides are slightly golden.",
+    "Add 2 bay leaves, 1 piece cinnamon, 4 star anise, 20 ml light soy sauce, 20 ml dark soy sauce, 10 ml cooking wine, 3 slices ginger, and 8 g salt; turn to medium heat and stir-fry for 1 minute.",
+    "Add boiling water or cold water to cover the pig trotters, cover with a lid, bring to a boil over high heat, then turn off the heat.",
+    "Pour all contents from the wok into a pressure cooker and cook for 15 minutes (if no pressure cooker, simmer in a pot over high heat then low heat).",
+    "After 15 minutes, pour the pressure cooker contents into the wok, turn to high heat, and reduce the sauce; taste with chopsticks and add 2–3 g salt if bland.",
+    "The reduction time depends on the water in the wok, usually 30 seconds; leaving more sauce is fine—braised pig trotter sauce goes well with rice."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪蹄",
+      "name": "pig trotter",
+      "quantity": "2-3",
+      "unit": ""
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "5",
+      "unit": "slice"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "7-8",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "30",
+      "unit": "ml"
+    }
+  ]
+}

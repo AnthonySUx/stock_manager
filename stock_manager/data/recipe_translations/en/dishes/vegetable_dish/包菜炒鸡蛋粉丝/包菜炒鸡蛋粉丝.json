@@ -1,0 +1,96 @@
+{
+  "source_path": "dishes/vegetable_dish/包菜炒鸡蛋粉丝/包菜炒鸡蛋粉丝.md",
+  "source_sha256": "fb541726293a9f75400f609ae5731dc3fc9dd4b67818ed40a37f22c1c9005361",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cabbage, Egg, and Glass Noodle Stir-Fry",
+  "steps": [
+    "Cut carrot and cabbage into thin strips; set aside.",
+    "Soak glass noodle in cold water for 1 hour. Then put glass noodle into a pot, add boiling water, and boil until softened; remove and set aside.",
+    "Crack egg into a bowl, add salt, and stir for 15 seconds.",
+    "Cut scallion, garlic, and dried chili into small pieces; set aside.",
+    "Heat cooking oil in a wok, pour in egg, scramble, and cook through; remove.",
+    "Pour in more cooking oil, add scallion, garlic, and dried chili; stir-fry for 8 seconds.",
+    "Add carrot and cabbage strips; stir-fry for 30 seconds.",
+    "Add glass noodle.",
+    "Add seasonings: light soy sauce 15 ml, dark soy sauce 10 ml, oyster sauce 10 ml, and salt 2 g.",
+    "Add the previously cooked egg; stir-fry for about 15 seconds.",
+    "Remove from wok and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "包菜",
+      "name": "cabbage",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "粉丝",
+      "name": "glass noodle",
+      "quantity": "1",
+      "unit": "handful"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "菜籽油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

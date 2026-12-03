@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌豆腐.md",
+  "source_sha256": "82f49ea08a9ea1c7fe51f8175af142ebc3aae480b745244b15302252ecf1688c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cold Tossed Tofu",
+  "steps": [
+    "Cut tofu into 2 cm cubes; set aside.",
+    "Add 500 ml drinking water to a pot; bring to a boil over high heat.",
+    "Add tofu cubes; boil for 1-2 minutes to remove the beany taste and make the tofu firmer.",
+    "Remove boiled tofu cubes; drain well; place in a bowl; set aside.",
+    "Wash scallion; chop into small pieces; set aside.",
+    "Peel garlic; mince; set aside.",
+    "Add 15 ml light soy sauce, 5 ml sesame oil, 5 ml vinegar (optional), and 2 g sugar (optional) to a clean small bowl.",
+    "Add minced garlic.",
+    "Stir well until sugar fully dissolves and the sauce is evenly mixed.",
+    "Pour prepared sauce evenly over tofu cubes.",
+    "Sprinkle with chopped scallion.",
+    "Drizzle 5 ml chili oil (optional) according to personal preference.",
+    "Gently toss with chopsticks or a spoon; serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "豆腐",
+      "name": "tofu",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "2-3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "chili oil",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

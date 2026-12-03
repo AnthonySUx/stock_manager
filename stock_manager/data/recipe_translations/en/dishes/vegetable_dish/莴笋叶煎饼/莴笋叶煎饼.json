@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/vegetable_dish/莴笋叶煎饼/莴笋叶煎饼.md",
+  "source_sha256": "ad9ef92dab5e2ab6dcf569714053276dfe163464669c7f4f504483b8d7ee99b5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Celtuce Leaf Pancake",
+  "steps": [
+    "Mince the celtuce, add egg, starch, light soy sauce, and chicken bouillon powder, and mix well.",
+    "Heat oil in a pan, pour in the celtuce mixture, and spread it evenly over the pan surface.",
+    "Fry the first side for 120 S, then flip and fry for another 60 S, then remove from the pan."
+  ],
+  "ingredients": [
+    {
+      "source_name": "莴笋叶",
+      "name": "celtuce",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

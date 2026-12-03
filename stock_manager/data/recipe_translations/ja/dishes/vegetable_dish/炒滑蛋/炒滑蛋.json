@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/vegetable_dish/炒滑蛋/炒滑蛋.md",
+  "source_sha256": "3991146afc3f3a34b6ba8a420f80c3aceb95927ecbc4733fc2c2a51015aa0d9d",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "滑らか炒り卵",
+  "steps": [
+    "卵に牛乳と食用油5mlを加えてよく混ぜる。",
+    "フライパンを強火で約30秒熱し、食用油5mlを加える。",
+    "30秒加熱して弱火にし、混ぜた卵を加える。",
+    "鍋中で5秒静置した後、ヘラで卵液を端からゆっくり中央へ寄せる。",
+    "卵がほぼ固まるまで炒め、火を止めて皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "牛乳",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

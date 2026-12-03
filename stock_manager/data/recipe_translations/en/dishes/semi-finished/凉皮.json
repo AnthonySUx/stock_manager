@@ -1,0 +1,112 @@
+{
+  "source_path": "dishes/semi-finished/凉皮.md",
+  "source_sha256": "7e827ab9f8746d90dc366802532e1930d9bb1ed0877f2d6609a5f665e3dddc1c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Liangpi Noodles",
+  "steps": [
+    "[Prep] Add 500ml water to a pot. Bring to a boil.",
+    "Put bean sprouts into the pot and cook over high heat for 60 seconds. Remove bean sprouts, rinse with cold water, and place on a plate; set aside.",
+    "Cut cucumber into shreds and place on a plate; set aside.",
+    "Peel 10g garlic cloves, put into a mortar, add 1g salt. Pound into garlic paste, add 10g tap water. Set aside.",
+    "Note: Store-bought liangpi noodles usually have cooking oil on the surface; rinse with tap water. Do the same for wheat gluten pieces.",
+    "Note: After rinsing the wheat gluten pieces, squeeze out most of the water by hand (do not press too hard).",
+    "[Salt water mix] Prepare a small bowl; add 3g salt, 2g chicken bouillon powder, 5g light soy sauce, 1g dark soy sauce, 1g sesame oil, 2g oyster sauce, and 5g vinegar. (Adjust salt and vinegar to taste; the amounts above are for average taste.)",
+    "Add 25-35g warm water to the seasonings above (depending on desired saltiness), mix well with chopsticks until dissolved. Set aside to cool.",
+    "[Sesame paste mix] Note: The following amounts are for one serving; if serving n people, multiply the amounts by n.",
+    "Take out a small bowl and put the prepared sesame paste into it.",
+    "Add 4g salt, 3g chicken bouillon powder, 5g light soy sauce, 1g dark soy sauce, and 3g oyster sauce.",
+    "Use chopsticks to mix the seasonings with the sesame paste until combined.",
+    "Add 10g water and mix well.",
+    "Repeat the previous step 2-3 times (the number of times depends on desired sesame paste thickness).",
+    "[Final steps] Take out the previously prepared small basin and add the previously prepared liangpi noodles.",
+    "Pour in the salt water and mix well with chopsticks. Then transfer to a small bowl (pour the salt water into the bowl as well).",
+    "Place bean sprouts on the liangpi noodles, then add wheat gluten pieces.",
+    "Pour the prepared sesame paste over the wheat gluten pieces.",
+    "Sprinkle with shredded cucumber.",
+    "If desired, add chili oil.",
+    "The homestyle liangpi noodles with color, aroma, and taste are ready!"
+  ],
+  "ingredients": [
+    {
+      "source_name": "凉皮",
+      "name": "liangpi noodles",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "面筋",
+      "name": "wheat gluten pieces",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香醋",
+      "name": "vinegar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "芝麻酱",
+      "name": "sesame paste",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "黄瓜",
+      "name": "cucumber",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "绿豆芽",
+      "name": "bean sprout",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

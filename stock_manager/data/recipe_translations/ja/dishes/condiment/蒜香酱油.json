@@ -1,0 +1,41 @@
+{
+  "source_path": "dishes/condiment/蒜香酱油.md",
+  "source_sha256": "4bb77a2455d08cd2bf5d621a75c3aacdc08f1d89f9174ddd60f797ca1ae17192",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "にんにく醤油",
+  "steps": [
+    "にんにくを叩きつぶす",
+    "つけだれ用の小皿にしょうゆを入れる",
+    "鍋を熱して食用油を入れ、油が十分に熱くなったら叩きつぶしたにんにくを加え、30秒揚げる",
+    "30秒後、火を止め、熱い油をつけだれ用の小皿に注ぎ、箸で混ぜる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "蒜头",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "片"
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "ごま",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "花生油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "30",
+      "unit": "ml"
+    }
+  ]
+}

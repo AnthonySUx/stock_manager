@@ -1,0 +1,111 @@
+{
+  "source_path": "dishes/meat_dish/乡村啤酒鸭.md",
+  "source_sha256": "44a1dfea1b3ccdcd169c5f3364cb45f81f53385e9983fa2386bf59ab23b2cddd",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Country-style Beer Duck",
+  "steps": [
+    "【Blanch duck to remove odor and blood】Rinse duck once and put into pot",
+    "Add clear water to cover duck",
+    "Add 20 ml cooking wine",
+    "Add 1 reserved large scallion",
+    "Add crushed ginger (2 cm)",
+    "Turn on heat and bring to a boil",
+    "Skim off foam",
+    "Remove duck, rinse clean with clear water, and set aside",
+    "【Start cooking】Wash pot clean, heat it, and add 60 ml peanut oil",
+    "When oil temperature reaches 60 degrees, add a handful of Sichuan peppercorns (30)",
+    "Add duck and stir-fry 4 minutes: after 2 minutes add all spices; at 3 minutes add all aromatics (ginger, garlic, chili)",
+    "Add 1000 ml beer",
+    "Cook duck 30 minutes: at 10 minutes add salt (3 g), light soy sauce (10 ml), and dark soy sauce (5 ml); at 20 minutes add all auxiliary ingredients (green bell pepper and chili segments); at 29 minutes add green garlic segments and large scallion segments; stir-fry 1 minute",
+    "Serve"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸭肉",
+      "name": "duck",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "1000",
+      "unit": "ml"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "红椒",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜苗",
+      "name": "green garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "草果",
+      "name": "tsaoko",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "6",
+      "unit": ""
+    }
+  ]
+}

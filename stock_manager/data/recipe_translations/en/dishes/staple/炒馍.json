@@ -1,0 +1,70 @@
+{
+  "source_path": "dishes/staple/炒馍.md",
+  "source_sha256": "c9cab2c9546a305d4e6c8a4e61c4f16d3880213d34fbd7214e8e24cbd64df998",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-fried Steamed Bun",
+  "steps": [
+    "Cut the steamed bun into small pieces or small slices.",
+    "If using eggs, crack the eggs into a bowl and beat them (optionally add 1 g each of salt and five-spice powder, or omit and add during stir-frying).",
+    "Pour the egg over the steamed bun and mix well; do not use too much egg.",
+    "Heat the wok over high heat and add cooking oil (if worried about damaging a stainless steel wok, you can add the oil first and heat until the oil is hot).",
+    "Add the steamed bun pieces and stir-fry until evenly mixed.",
+    "Reduce the heat and stir-fry until the steamed bun pieces are golden brown.",
+    "Add salt, pepper, and five-spice powder.",
+    "Finally add the chopped spring onion and stir-fry a few times.",
+    "Turn off the heat and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "馒头",
+      "name": "steamed bun",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "cumin",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "ground chili",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

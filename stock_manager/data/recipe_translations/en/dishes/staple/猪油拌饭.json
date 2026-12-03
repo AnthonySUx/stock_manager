@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/staple/猪油拌饭.md",
+  "source_sha256": "ff92fd105af1b1f205b529183fee8daf66d00a033f7d3c21973d7df775528513",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Lard Rice",
+  "steps": [
+    "Spread lard on the bottom of a bowl.",
+    "Add cooked rice.",
+    "Drizzle with light soy sauce and oyster sauce.",
+    "Sprinkle with scallion and pork crackling.",
+    "Mix well."
+  ],
+  "ingredients": [
+    {
+      "source_name": "米饭",
+      "name": "cooked rice",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油",
+      "name": "lard",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱花",
+      "name": "scallion",
+      "quantity": "0-12",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油渣",
+      "name": "pork crackling",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

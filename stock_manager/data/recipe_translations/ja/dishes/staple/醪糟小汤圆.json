@@ -1,0 +1,48 @@
+{
+  "source_path": "dishes/staple/醪糟小汤圆.md",
+  "source_sha256": "1449462c523baf3e63113536b271ef31045b0dd308577b1117fd9c0229455c39",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "甘酒用発酵もち米と白玉団子",
+  "steps": [
+    "水を鍋に入れて沸騰させる",
+    "白玉団子を入れて8分煮る",
+    "甘酒用発酵もち米とクコの実を入れてさらに2分煮る",
+    "碗に盛り、好みに応じて砂糖を加えてよく混ぜる",
+    "食べる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "小汤圆",
+      "name": "白玉団子",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "醪糟",
+      "name": "甘酒用発酵もち米",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "枸杞",
+      "name": "クコの実",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "300",
+      "unit": "ml"
+    }
+  ]
+}

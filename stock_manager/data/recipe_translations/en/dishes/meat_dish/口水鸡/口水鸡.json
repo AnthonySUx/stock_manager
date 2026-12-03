@@ -1,0 +1,115 @@
+{
+  "source_path": "dishes/meat_dish/口水鸡/口水鸡.md",
+  "source_sha256": "331e18f5de20a5091df167ea9b85d5a00a32216789e62780909b1b74fdc6c701",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mouthwatering Chicken",
+  "steps": [
+    "Slice ginger; set aside 1 scallion and 15 Sichuan peppers.",
+    "Wash the chicken; put it in a pot; add water to cover the chicken; add ginger slices, scallion, and Sichuan peppers; bring to a boil over high heat.",
+    "After boiling over high heat, reduce to medium-low heat for 20 minutes and turn off the heat.",
+    "Remove the chicken and put it in ice water until cold.",
+    "Remove the chicken, cut it into pieces, arrange on a plate, and set aside.",
+    "Heat a pan over low heat; add peanuts; roast until the skins crack. (Stir constantly; do not burn.)",
+    "Cut 1 scallion into segments; crush garlic into minced; prepare 15 Sichuan peppers; peel and finely chop peanuts.",
+    "Heat cooking oil in a pan; add scallion segments, Sichuan peppers, and half the minced garlic; stir-fry until fragrant.",
+    "Stir-fry until the oil is 8/10 hot (80%); turn off the heat and strain out the hot oil.",
+    "Pour the hot oil into a bowl with ground chili; stir; strain out the red oil.",
+    "Add the remaining minced garlic, light soy sauce, vinegar, salt, monosodium glutamate, sugar, sesame oil, and ground Sichuan pepper to the red oil. Mix well and let cool.",
+    "Sprinkle chopped peanuts over the chicken; pour the red oil over the cut chicken; sprinkle with cilantro. Plate and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡",
+      "name": "chicken",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "ground chili",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "30",
+      "unit": ""
+    },
+    {
+      "source_name": "花生",
+      "name": "peanut",
+      "quantity": "10",
+      "unit": ""
+    },
+    {
+      "source_name": "葱姜蒜",
+      "name": "scallion, ginger and garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "small piece"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "花椒粉",
+      "name": "ground Sichuan pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

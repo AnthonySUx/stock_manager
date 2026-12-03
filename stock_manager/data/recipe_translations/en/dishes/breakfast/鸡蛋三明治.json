@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/breakfast/鸡蛋三明治.md",
+  "source_sha256": "27c400d50141e164b651848e41be79cea4f84bb12f75b99c15bd95152993d9d1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Egg Sandwich",
+  "steps": [
+    "Cut crusts off sliced bread; set aside.",
+    "Boil egg; mash.",
+    "Mix egg, mayonnaise, salt, black pepper.",
+    "Add butter to pan; cook bacon.",
+    "Assemble sandwich; place egg mixture and bacon between two slices of sliced bread.",
+    "Cut square sandwich into triangles; plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "吐司",
+      "name": "sliced bread",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "培根",
+      "name": "bacon",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蛋黄酱",
+      "name": "mayonnaise",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "black pepper",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

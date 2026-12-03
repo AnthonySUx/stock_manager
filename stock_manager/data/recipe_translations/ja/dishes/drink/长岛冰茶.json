@@ -1,0 +1,80 @@
+{
+  "source_path": "dishes/drink/长岛冰茶.md",
+  "source_sha256": "22aff653edf1aa3007b5ade82a7ec3b39510e274fbec9845f83122cf93e29300",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ロングアイランドアイスティー",
+  "steps": [
+    "レモンを半分に切る。30mlのレモン果汁を搾ってグラスに入れる。",
+    "15mlのジン、15mlのテキーラ、15mlのウォッカ、15mlのラム酒、15mlのオレンジリキュールを順にグラスに加える。",
+    "20mlのメープルシロップをグラスにゆっくり注ぎ、注ぎながら混ぜる。",
+    "75mlのコーラをグラスに加える。",
+    "グラスが満杯になるまで氷を加える。",
+    "20秒間、軽く混ぜる。",
+    "いただく。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "金酒",
+      "name": "ジン",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "龙舌兰酒",
+      "name": "テキーラ",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "伏特加",
+      "name": "ウォッカ",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白朗姆酒",
+      "name": "ラム酒",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "橙味甜酒",
+      "name": "オレンジリキュール",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "柠檬",
+      "name": "レモン",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "枫糖浆",
+      "name": "メープルシロップ",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "可乐",
+      "name": "コーラ",
+      "quantity": "75",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰块",
+      "name": "氷",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "柠檬汁",
+      "name": "レモン果汁",
+      "quantity": "30",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "source_path": "dishes/staple/滕州菜煎饼.md",
+  "source_sha256": "342c863d80c6e78c6d2d8ab28f4503cd72c03921ccff95c1d90a164daca2424d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tengzhou Vegetable Flatbread",
+  "steps": [
+    "Soak starch noodles in warm water for 10 minutes until soft, drain, cut into segments no longer than 5 cm, and set aside.",
+    "Rinse napa cabbage and cut into thin strips no wider than 1 cm; peel carrot and cut into thin strips no wider than 1 cm; cut tofu into small cubes no larger than 1 cm; rinse garlic chive and cut into segments no longer than 1 cm. Put all into a mixing bowl.",
+    "Add 15 ml cooking oil, 2 g salt, 1 g monosodium glutamate, 2 g cumin, 1 g black pepper, and 2 g ground chili to the mixing bowl in order, and stir evenly with chopsticks so the vegetables are evenly coated with seasoning; set aside.",
+    "Preheat a flat-bottom pan (or griddle) over medium heat, pour in 5 ml cooking oil, and swirl the pan so the oil covers the surface. Crack in egg, break up egg white and yolk with a spatula, and spread into a thin round egg sheet slightly smaller than the flatbread.",
+    "Take 1 flatbread and lay it flat on the egg sheet so the egg sheet sticks to the flatbread; flip the flatbread together with the egg sheet (egg sheet facing up), and turn to low heat; set aside.",
+    "Spread the mixed vegetables evenly over the surface of the flatbread (egg sheet facing up), leaving about 1 cm at the edge without vegetables to prevent leakage when folding.",
+    "Take the 2nd flatbread and cover it over the vegetables; press gently with a spatula so the 2 layers of flatbread stick together.",
+    "Turn to medium-low heat and heat for 2 minutes until the bottom is slightly yellow; flip the whole vegetable flatbread with a spatula and continue heating for 2 minutes until the other side is slightly yellow and glossy with oil.",
+    "Turn to lowest heat and continue heating for 1 minute until both sides are golden brown and the vegetables are cooked through (insert chopsticks into the center to confirm there is no resistance from raw vegetables).",
+    "Turn off heat, fold both sides of the vegetable flatbread toward the center into a rectangle about 10 cm wide, cut in half from the middle with a spatula or knife, and serve on a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "白面煎饼",
+      "name": "flatbread",
+      "quantity": "2",
+      "unit": "sheet"
+    },
+    {
+      "source_name": "白菜",
+      "name": "napa cabbage",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "粉条",
+      "name": "starch noodles",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆腐",
+      "name": "tofu",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "韭菜",
+      "name": "garlic chive",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "火腿肠",
+      "name": "sausage",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "cumin",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "ground chili",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒粉",
+      "name": "black pepper",
+      "quantity": "1",
+      "unit": "g"
+    }
+  ]
+}

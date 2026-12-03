@@ -1,0 +1,122 @@
+{
+  "source_path": "dishes/soup/罗宋汤.md",
+  "source_sha256": "9aa5821a268ab24e65f45981c4b3fb929f4e4616e540b6231daa7bc4aa93dc1d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Borscht",
+  "steps": [
+    "[Prep] Cut onion, carrot, and parsley into 1 cm dice.",
+    "Cut sausage and potato into 2 cm pieces.",
+    "Remove cabbage stems, then tear into 2 cm pieces.",
+    "Season beef with 3 g salt and 3 g black pepper; marinate for 5 minutes.",
+    "[Frying] Heat a frying pan and add vegetable oil.",
+    "Fry beef until the surface is browned (it may remain rare; do not burn it), then remove and set aside.",
+    "[Cooking process 1 (first hour)] Heat a soup pot and add olive oil, diced onion, diced carrot, and diced parsley.",
+    "Sauté until onion is translucent; add tomato paste and canned tomato.",
+    "Add beef and diced potato; stir-fry until evenly mixed.",
+    "Add water to cover the ingredients; cook over medium heat for 1 hour.",
+    "[Cooking process 2 (second half hour)] Uncover, add diced cabbage and diced sausage, and stir well.",
+    "Cook over medium heat for half an hour.",
+    "Uncover, add the remaining 15 g salt, mix well, and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "蔬菜高汤",
+      "name": "vegetable stock",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "牛肉高汤",
+      "name": "beef stock",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "牛肉",
+      "name": "beef",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "番茄罐头",
+      "name": "canned tomato",
+      "quantity": "2",
+      "unit": "can"
+    },
+    {
+      "source_name": "番茄膏",
+      "name": "tomato paste",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "马铃薯",
+      "name": "potato",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "欧芹",
+      "name": "parsley",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "包菜",
+      "name": "cabbage",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "红肠",
+      "name": "sausage",
+      "quantity": "100-200",
+      "unit": "g"
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "olive oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "植物油",
+      "name": "vegetable oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "18",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "black pepper",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

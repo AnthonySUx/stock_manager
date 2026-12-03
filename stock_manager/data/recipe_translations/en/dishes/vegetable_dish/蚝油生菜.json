@@ -1,0 +1,63 @@
+{
+  "source_path": "dishes/vegetable_dish/蚝油生菜.md",
+  "source_sha256": "57b98c706328b39991f03f7694baff06d8ca0b5bbd2fd5921a99cec9c3493ab6",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Oyster Sauce Lettuce",
+  "steps": [
+    "Rinse the lettuce and remove any rotten leaves.",
+    "Heat the wok, first add 1 L cold water, then add 2 ml - 3 ml cooking oil and 0.5 g salt to the wok, and wait for the water to boil.",
+    "After the water boils, add the lettuce and blanch each lettuce leaf for 10 s.",
+    "Remove the lettuce, drain well, and arrange on a plate.",
+    "Make the sauce: put 10 ml light soy sauce, 6-8 ml oyster sauce, 0.5 g salt, and 1 g sugar in a bowl and mix well; add 10-15 ml cold water and stir until combined.",
+    "Turn on the heat again, heat the wok, add 5-8 ml cooking oil, and when the oil is hot, add minced garlic.",
+    "Wait until the garlic aroma comes out, pour in the prepared sauce, bring to a boil, and turn off the heat immediately.",
+    "Evenly pour the sauce from the wok over the lettuce."
+  ],
+  "ingredients": [
+    {
+      "source_name": "生菜",
+      "name": "lettuce",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "6-8",
+      "unit": "ml"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4-5",
+      "unit": "clove"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "0.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "5-8",
+      "unit": "ml"
+    }
+  ]
+}

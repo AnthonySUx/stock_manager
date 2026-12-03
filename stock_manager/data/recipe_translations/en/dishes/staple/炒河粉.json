@@ -1,0 +1,126 @@
+{
+  "source_path": "dishes/staple/炒河粉.md",
+  "source_sha256": "ce1db3a27306600f6706b4b02094f1e9fb2a3026eefce5be06f5e217d2edfca0",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Wide Rice Noodles",
+  "steps": [
+    "[Prep] Chop the scallion (separate the white and green parts); crush the garlic; place on the cutting board and set aside.",
+    "Beat the egg; scoop a little egg white into one bowl; put the rest into another bowl and set aside.",
+    "Put the bean sprout into the pot; boil over high heat for 60 seconds. Remove the bean sprout; rinse with cold water; place on a plate and set aside.",
+    "Julienne the cucumber; place on a plate and set aside; can put together with the bean sprout.",
+    "Prepare the wheat gluten pieces; place separately on a plate.",
+    "Cut the meat into thin strips; add starch, the egg white from the bowl, and black pepper; mix clockwise until evenly combined.",
+    "Note: Store-bought rice noodles usually have cooking oil on the surface; rinse with tap water. Do the same for the wheat gluten pieces.",
+    "Note: After rinsing the wheat gluten pieces, squeeze out excess water by hand (do not squeeze too hard).",
+    "[Stir-Fry Meat in Hot Wok] Add cooking oil; when the wok is hot, pour out.",
+    "Add the prepared meat; stir-fry evenly until it changes color; pour into a bowl and set aside.",
+    "[Stir-Fry Wide Rice Noodles] While the wok is hot, add 20 g cooking oil (people with high blood pressure can reduce the amount); add the white parts of the scallion and garlic; stir-fry until fragrant.",
+    "Add the wide rice noodles; drizzle in dark soy sauce for color; stir-fry evenly; then add the wide rice noodle stir-fry seasoning; continue stir-frying.",
+    "When the wide rice noodles are about to become translucent, add the stir-fried meat strips and wheat gluten pieces; add light soy sauce to enhance flavor; stir-fry briefly twice.",
+    "Add the bean sprout and cucumber strips; stir-fry until the wide rice noodles are completely translucent.",
+    "Turn off the heat!",
+    "[Final Steps] Sprinkle with the scallion greens to garnish; lift the wok.",
+    "Pour onto a plate; start eating."
+  ],
+  "ingredients": [
+    {
+      "source_name": "炒河粉",
+      "name": "wide rice noodles",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪肉",
+      "name": "pork",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "牛肉",
+      "name": "beef",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "cumin",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "black pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "黄瓜",
+      "name": "cucumber",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "面筋块",
+      "name": "wheat gluten pieces",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "绿豆芽",
+      "name": "bean sprout",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

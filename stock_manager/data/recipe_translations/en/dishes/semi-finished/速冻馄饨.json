@@ -1,0 +1,57 @@
+{
+  "source_path": "dishes/semi-finished/速冻馄饨.md",
+  "source_sha256": "09e3d026b9bffacc414465cb0748550f7c791a87501c5d0edd737498f25e8f3b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Frozen Wontons",
+  "steps": [
+    "Pour water into the rice cooker and run it on stew or cook mode for 35 minutes; when you open the rice cooker, the water should be boiling.",
+    "Carefully add the frozen wontons to the water, taking care not to scald yourself.",
+    "Rinse them briefly with water before adding to the rice cooker if desired.",
+    "If the wontons include a seasoning packet, add it to the water at this time.",
+    "Cover the rice cooker and run it on the same stew or cook mode for 20 minutes.",
+    "Transfer all the wontons, along with enough water to cover all of them, into a bowl.",
+    "If you did not add the seasoning packet earlier, season to taste with salt, chicken bouillon powder, black pepper, and sesame oil.",
+    "Optionally sprinkle 5–8 cilantro leaves for flavor (only for people not sensitive to cilantro flavor)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "未过期的",
+      "name": "unexpired",
+      "quantity": "1",
+      "unit": "bag"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "black pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

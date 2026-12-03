@@ -1,0 +1,66 @@
+{
+  "source_path": "dishes/vegetable_dish/烤茄子/烤茄子.md",
+  "source_sha256": "c190f31061f860d07c6eaadf649fc3ff28599eef19a36ad4434753cf96791396",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Roasted Eggplant",
+  "steps": [
+    "Place soy sauce, cumin, salt, garlic paste, and chopped chili in a bowl, mix evenly, and set aside.",
+    "Wash the eggplant and dry the surface moisture with a paper towel.",
+    "Poke one side of the eggplant 4-8 times with a fork.",
+    "Coat the entire surface of the eggplant with 15-25 ml cooking oil.",
+    "Set the oven temperature to 200℃ (turn on the oven fan, high heat) and preheat for 2 minutes.",
+    "Place the eggplant on the middle or upper rack and bake for 12-15 minutes (until the eggplant surface wrinkles and can be pressed 0.3-0.5 cm deep).",
+    "Remove the eggplant and make a vertical slit on the eggplant with a knife. Center the slit, 1-1.5 cm from the top and bottom.",
+    "Insert a small knife or fork into the slit and cut the inside of the eggplant vertically.",
+    "Slightly open the slit and pour in the sauce prepared in step 1.",
+    "Put the eggplant into the oven again, set the oven temperature to 200℃, and bake for 4-7 minutes.",
+    "Remove and turn off the oven power."
+  ],
+  "ingredients": [
+    {
+      "source_name": "茄子",
+      "name": "eggplant",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20-30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "4-6",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜蓉",
+      "name": "garlic paste",
+      "quantity": "3-4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "孜然",
+      "name": "cumin",
+      "quantity": "1-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "0.5-2",
+      "unit": "g"
+    }
+  ]
+}

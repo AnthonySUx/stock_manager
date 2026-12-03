@@ -1,0 +1,37 @@
+{
+  "source_path": "dishes/staple/米饭/电饭煲蒸米饭.md",
+  "source_sha256": "f65532dde2c9b84f1ba5d5c9e66ad1f2f9be06ed48797c13b64ad4e1f4b5b6ad",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Rice in a Rice Cooker",
+  "steps": [
+    "Rinse rice.",
+    "Add rice and water to the rice cooker.",
+    "Plug in the rice cooker and set to heating mode. Wait about 30 minutes.",
+    "Wait until the rice cooker automatically switches to keep-warm mode.",
+    "Let rice steam in the rice cooker for 10-15 minutes.",
+    "Serve rice."
+  ],
+  "ingredients": [
+    {
+      "source_name": "江南米",
+      "name": "rice",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "北方大米",
+      "name": "rice",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

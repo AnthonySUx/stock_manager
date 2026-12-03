@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/meat_dish/香煎五花肉/香煎五花肉.md",
+  "source_sha256": "5e29124f9e5db5b0b6aa6305c4ee1bd0308162d3d4a057285572a7b2822f300b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pan-Fried Pork Belly",
+  "steps": [
+    "Slice the pork belly lengthwise into 1 mm–1.5 mm thick slices; set aside.",
+    "Place the sliced pork belly in a bowl; add 8 g soy sauce, 1 g salt, 1 g monosodium glutamate, 10 g cooking wine, 2 slices of ginger, and 2 crushed garlic cloves in order; marinate for 10 minutes.",
+    "Tear off the lettuce leaves by hand, wash well, and set aside.",
+    "Heat a pan and pour in 5 ml cooking oil. When the oil begins to smoke lightly, add the pork belly. Fry one side until golden brown, then flip and do the same for the other side.",
+    "Remove the pork belly from the pan and arrange on a plate.",
+    "Spread doubanjiang on the lettuce leaves, roll with the pork belly, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉条",
+      "name": "pork belly",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生菜",
+      "name": "lettuce",
+      "quantity": "1",
+      "unit": "floret"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜蒜",
+      "name": "ginger and garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

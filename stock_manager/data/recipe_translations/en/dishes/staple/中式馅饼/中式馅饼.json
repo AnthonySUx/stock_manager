@@ -1,0 +1,103 @@
+{
+  "source_path": "dishes/staple/中式馅饼/中式馅饼.md",
+  "source_sha256": "938e755f1d1462e9f2469c93a87e3caafd12ebc488e5596f7ee9bf53ff38626c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Chinese-style Stuffed Pancake",
+  "steps": [
+    "[Prep ingredients] Take the ground pork (thawed), add 1/2 of all the above seasonings (cooking oil, salt, sugar, soy sauce, seasoning) and all the starch, stir until evenly mixed, and marinate for 30 minutes.",
+    "Add the all-purpose flour to a bowl, add the egg, add the remaining 1/2 of all the above seasonings, add water equal to 1/2 of the flour (so the mixture is relatively thick but pourable), and stir until evenly mixed.",
+    "Mince the garlic.",
+    "Cut the large scallion into sections.",
+    "Mince the carrot (for the filling, so make it as fine as possible; a rough chop is acceptable).",
+    "[Cook] Heat the pan and add cold oil; use a generous amount of oil.",
+    "After the oil is hot, add the minced garlic and sauté until fragrant.",
+    "Add the marinated ground pork and stir-fry until just cooked through.",
+    "Add the minced carrot to the ground pork and stir-fry together until the oil turns golden yellow (to extract the carrot's flavor).",
+    "Turn off the heat. Let cool for 2 minutes.",
+    "Pour the stir-fried ground pork into the raw batter and stir until evenly mixed.",
+    "Turn the heat on again and coat the bottom of a flat pan with oil.",
+    "Turn to low heat, pour the batter into the pan, and spread it evenly. Make sure it is not too thick. You can lift the pan and let the batter flow across the bottom to do this.",
+    "While the surface of the pancake is still liquid, sprinkle on the large scallion sections.",
+    "Keep on low heat until the bottom is set.",
+    "Flip the pancake and continue cooking on low heat until the other side is set.",
+    "After that, cook each side for an additional 20 seconds.",
+    "Turn off the heat and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉沫",
+      "name": "ground pork",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "风味调料",
+      "name": "seasoning",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": "1/4",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

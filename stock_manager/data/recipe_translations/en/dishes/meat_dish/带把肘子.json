@@ -1,0 +1,103 @@
+{
+  "source_path": "dishes/meat_dish/带把肘子.md",
+  "source_sha256": "eda995bce6d0df7478e008ebe978a53f3e3e7d27a67555e4c63ec20be1b1281b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pork Hock with Handle",
+  "steps": [
+    "Scrape and wash the pork hock clean; place it on the cutting board with the hock head facing outward, the hock handle (trotter) facing inward, and the skin facing down.",
+    "Use a knife to slit the skin down the center from the hock head to the handle along the leg bone; remove the meat from both sides of the leg bone (separate the meat on three sides), leaving the bone connected to the meat at the bottom and exposing the bone; then break the two leg-bone segments in the middle with the back of the knife (or use a small axe).",
+    "Put the pork hock in a cooking pot and boil until 70% cooked; remove (normal appearance outside, light red inside), wipe dry with a clean cloth, and while hot brush the meat skin with red soy sauce.",
+    "Take a steamer and put star anise and cinnamon on the bottom; first break the joint of the hock handle by hand without damaging the skin, then place the pork hock skin-side down in the steamer; when placing it, according to the size of the hock, press the hock handle against the edge of the steamer and curl it into the steamer to form a circle.",
+    "Sprinkle with salt, cover the meat with sterilized clean gauze, then spread sweet bean sauce (50 g), scallion (75 g), fermented bean curd, red soy sauce, white soy sauce, ginger, garlic, etc. over the gauze; steam over high heat for about 3 hours (until thoroughly tender).",
+    "After steaming, remove, take off the gauze, invert onto a plate, and pick out the star anise; when serving, bring scallion sections and a small dish of sweet bean sauce separately (or spread sweet bean sauce on the surface of the hock and serve with a small dish of scallion sections)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "带脚",
+      "name": "with foot",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "爪猪前肘",
+      "name": "pork hock",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "红豆腐乳",
+      "name": "fermented bean curd",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "甜面酱",
+      "name": "sweet bean sauce",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "精盐",
+      "name": "salt",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "红酱油",
+      "name": "red soy sauce",
+      "quantity": "35",
+      "unit": "g"
+    },
+    {
+      "source_name": "白酱油",
+      "name": "white soy sauce",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜片",
+      "name": "garlic",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜末",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "小斧头",
+      "name": "small axe",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

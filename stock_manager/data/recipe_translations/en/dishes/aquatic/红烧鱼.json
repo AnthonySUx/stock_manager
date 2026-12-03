@@ -1,0 +1,116 @@
+{
+  "source_path": "dishes/aquatic/红烧鱼.md",
+  "source_sha256": "1697e99fcdeefac939c8e9473e44d1deee82cf9baf8dd4a9d86953e685579c83",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Braised Fish",
+  "steps": [
+    "【Ingredient preparation】Prepare ginger and garlic; chop finely.",
+    "Finely chop dried chili; combine with ginger and garlic.",
+    "【Final steps】Add 30–50 ml cooking oil; wait for the pan to heat...",
+    "Add the fish, patted dry (if you do not want to be splattered by hot oil); swirl the pan and fry the fish in the hot oil; keep the heat on low throughout.",
+    "Flip the fish and repeat the frying process above.",
+    "Add ginger, garlic, and dried chili; stir-fry until fragrant.",
+    "Pour in cooking wine, slightly more; be careful during this step, as a lot of oily smoke will rise.",
+    "Pour in vinegar (add a little more if you like vinegar).",
+    "Then add sugar and soy sauce (dark soy sauce).",
+    "Add cold water, just enough to cover the fish; set heat to medium; cover with a lid; after about 1 minute, flip the fish and cover again.",
+    "After 3–4 minutes, add salt, chili, and oyster sauce (monosodium glutamate, chicken bouillon, etc.); cover again and continue flipping the fish later.",
+    "When the sauce in the pan has reduced to just below the fin along the fish’s back (or when there is not much sauce left), turn heat to low, add cilantro and scallion, cover for 20 seconds, and turn off the heat.",
+    "Remove from the pan."
+  ],
+  "ingredients": [
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "2-3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "garlic",
+      "quantity": "3-4",
+      "unit": ""
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "2-3",
+      "unit": ""
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鱼",
+      "name": "fish",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1-2",
+      "unit": ""
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "1-2",
+      "unit": null
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

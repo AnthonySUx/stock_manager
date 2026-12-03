@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/breakfast/手抓饼.md",
+  "source_sha256": "beabe3569bde8a2149a357ee7158ff3447c2fd56f0c255b6295b22be5382fb88",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "手抓餅",
+  "steps": [
+    "中力粉をボウルに入れ、水を加えてそぼろ状にし、さらに水を加えて滑らかな生地になるまでこね、濡れ布巾をかけて20分間置く。",
+    "生地を1個約100 gに分け、丸め、薄く伸ばす。",
+    "表面に食用油を均一に塗り、塩をふり、渦巻き状に巻き、10分間休ませる。",
+    "生地を再度薄い餅状に伸ばし、厚さを均一にする。",
+    "熱した鍋に食用油を注ぎ、弱火で両面がきつね色になり泡立つまで焼く。",
+    "焼いた餅に順に焼いた卵、レタス、ハム、チーズなどをのせ、巻く。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "普通面粉",
+      "name": "中力粉",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "水",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冷水",
+      "name": "水",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "生菜",
+      "name": "レタス",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "火腿",
+      "name": "ハム",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝士片",
+      "name": "チーズ",
+      "quantity": "1",
+      "unit": "枚"
+    }
+  ]
+}

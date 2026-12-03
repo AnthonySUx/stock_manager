@@ -1,0 +1,66 @@
+{
+  "source_path": "dishes/meat_dish/姜葱捞鸡/姜葱捞鸡.md",
+  "source_sha256": "cf54de8a4ba26efcd84a9c549758cec1ded911a0193ea553e87042475021dcf0",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Ginger Scallion Tossed Chicken",
+  "steps": [
+    "Rinse 4 chicken legs clean and put them in a bowl.",
+    "Add salt-baked chicken seasoning and 5 ml cooking oil to the bowl and mix well.",
+    "Let the chicken legs sit and marinate for 15 minutes; meanwhile, prepare a steamer and bring the water to a boil.",
+    "After the chicken legs are marinated, put them into the steamer with boiling water and steam for 20 minutes.",
+    "Cut the ginger into 1) minced ginger, 2) shredded ginger, or 3) diced ginger according to personal preference.",
+    "Cut the scallion into 0.5 cm small sections.",
+    "Put the scallion and ginger into a dipping sauce bowl, and add salt and sugar.",
+    "Pour the remaining cooking oil into another pan and heat to 60–70% hot.",
+    "Pour the hot oil into the scallion-ginger bowl.",
+    "After the chicken legs are steamed, tear them into chicken shreds; they do not need to be very fine, about 1 cm thick is fine.",
+    "Pour the ginger-scallion oil over the chicken shreds and mix well."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿肉",
+      "name": "chicken leg",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "盐焗鸡粉",
+      "name": "salt-baked chicken seasoning",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "35",
+      "unit": "ml"
+    }
+  ]
+}

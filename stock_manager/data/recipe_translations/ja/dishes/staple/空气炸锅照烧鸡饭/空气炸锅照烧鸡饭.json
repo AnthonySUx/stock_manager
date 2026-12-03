@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/staple/空气炸锅照烧鸡饭/空气炸锅照烧鸡饭.md",
+  "source_sha256": "3142a870e7b4080f1ab7832c445ac6912d28a4d3800b799d209501beb20e1247",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "エアフライヤー照り焼きチキンご飯",
+  "steps": [
+    "しょうゆ、砂糖、ホワイトビネガーを混ぜ合わせ、たれをよく混ぜる",
+    "別のボウルに鶏肉、卵、1/2のたれ、砕いたリッツを入れてよく混ぜる",
+    "エアフライヤーにアルミホイルの器を敷き、肉だねを入れて残りのたれを均等にかける",
+    "350°F(177°C)で40分調理する。ご飯にのせて食べるのがよい",
+    "きつね色でサクサクになったら取り出し、切って皿に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "丽滋饼干",
+      "name": "リッツ",
+      "quantity": "16",
+      "unit": "個"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "100-125",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "60-65",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡肉",
+      "name": "鶏肉",
+      "quantity": "900",
+      "unit": "g"
+    },
+    {
+      "source_name": "白醋",
+      "name": "ホワイトビネガー",
+      "quantity": "30-35",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    }
+  ]
+}

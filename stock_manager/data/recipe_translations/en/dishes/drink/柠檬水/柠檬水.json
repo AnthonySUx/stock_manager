@@ -1,0 +1,37 @@
+{
+  "source_path": "dishes/drink/柠檬水/柠檬水.md",
+  "source_sha256": "616ddb33e28fd5bb741b2de561113ff9478ece9f6e11f49506489eaa5f802a09",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Lemonade",
+  "steps": [
+    "Weigh 40–45 g lemon and put it in a shaker.",
+    "Cover the shaker with its lid and pound about 10 times.",
+    "Add 40–45 g fruit syrup.",
+    "Add water.",
+    "Shake well.",
+    "Finally, add ice to taste."
+  ],
+  "ingredients": [
+    {
+      "source_name": "柠檬",
+      "name": "lemon",
+      "quantity": "40-45",
+      "unit": "g"
+    },
+    {
+      "source_name": "果蜜",
+      "name": "fruit syrup",
+      "quantity": "40-45",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰",
+      "name": "ice",
+      "quantity": "a few",
+      "unit": "piece"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "source_path": "dishes/condiment/油酥.md",
+  "source_sha256": "7b03cb02058bbca9d01ba206735ac06eba6c6f6dd6cc0b65a83e834f37589b54",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "油酥",
+  "steps": [
+    "中力粉を小さなボウルに入れ、塩を加える。",
+    "200度の熱い食用油を加える。",
+    "箸で固形物がなくなるまで混ぜてペースト状にする。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "面粉",
+      "name": "中力粉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/湘祁米夫鸭/湘祁米夫鸭.md",
+  "source_sha256": "c2f4dcb20f2276f6d03fa8452e8fcc9eeff2480fad728acd5401aec08bf585d3",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "湘祁米夫鴨",
+  "steps": [
+    "もち米粉、うるち米粉、蒸し肉用米粉、唐辛子粉、塩5グラム、白こしょうを一緒に入れて混ぜる",
+    "鴨肉は親切な店主に蒸し煮用のぶつ切りにしてもらう。しょうがは薄切りにし、にんにくは皮をむき、豚バラは薄切りにする",
+    "熱した鍋に冷たい油を入れ、豚バラを炒めて脂を出す。さらに食用油を加えて熱し、鴨肉を入れて炒める",
+    "鴨肉の表皮が焦げ色になるまで炒め、しょうがとにんにくと塩を加え、香りが出るまで炒め続ける",
+    "火を弱め、米粉を入れて炒める。鴨肉に米粉が均一にまぶれるまで炒め、水を少量ずつ数回に分けて加え、加えながら炒める",
+    "鴨肉と米粉を炒めてしっとり感が出たら、器に移し、圧力鍋に水を入れて20～25分蒸す",
+    "火を止める前に小口切りのねぎを少し振れば、そのまま食べられる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸭子",
+      "name": "鴨肉",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "糯米粉",
+      "name": "もち米粉",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "粘米粉",
+      "name": "うるち米粉",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒸肉粉",
+      "name": "蒸し肉用米粉",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "细辣椒粉",
+      "name": "唐辛子粉",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "白こしょう",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "五花肉",
+      "name": "豚バラ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜蒜",
+      "name": "しょうがとにんにく",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "水",
+      "quantity": "100",
+      "unit": "g"
+    }
+  ]
+}

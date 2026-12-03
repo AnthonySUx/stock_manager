@@ -1,0 +1,114 @@
+{
+  "source_path": "dishes/soup/生汆丸子汤.md",
+  "source_sha256": "73a132d9016052772efc256ea02b8b3188da00bca821c35a8920d4d3ac88cd82",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "肉団子のスープ",
+  "steps": [
+    "【肉を刻む】豚肩ロースを切り分け、脂身と赤身を3対7の割合にする。",
+    "包丁で叩き、包丁の背で叩いて、肉の筋を開いてほぐす。",
+    "包丁で叩き、包丁の背で叩き、ミンチ状になるまで刻む。おいしく作るには自分で刻む必要があり、機械で挽くと粘りが出すぎる。",
+    "【味付け】肉1斤につき、塩6g、黒こしょう1g。",
+    "手でよく混ぜる。",
+    "ねぎしょうが花椒水を数回に分けて加え、加えながら混ぜ、手でよく揉み込んで肉に水を吸わせる。ひき肉1斤につきねぎしょうが花椒水80g。",
+    "卵白を加え、引き続き一方向に混ぜる。",
+    "片栗粉40gを加え、よく混ぜる。",
+    "植物油を加える。これは柔らかく滑らかで弾力のある状態を保つため。",
+    "【肉団子を茹でる】鍋に湯を沸かし、沸騰したら弱火にして、沸騰寸前の状態にする。",
+    "手で肉団子を絞り出す。",
+    "すべて浮き上がったら、弱火で1分煮る。",
+    "【肉団子スープを作る】春雨を器の底に入れる。",
+    "きくらげ、金針菜、ねぎを加え、塩、黒こしょう、鶏だし粉末で下味をつける。",
+    "スープごと肉団子を器に注ぎ入れる。",
+    "ごま油を3～5滴かける。",
+    "パクチーを小さめに1株加える。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "前腿肉",
+      "name": "豚肩ロース",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "黒こしょう",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱姜花椒水",
+      "name": "ねぎしょうが花椒水",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡蛋的鸡蛋清",
+      "name": "卵白",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "土豆淀粉",
+      "name": "片栗粉",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "熟豆油",
+      "name": "植物油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "木耳",
+      "name": "きくらげ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "黄花",
+      "name": "金針菜",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小香葱",
+      "name": "ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "泡好的粉丝",
+      "name": "春雨",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡粉",
+      "name": "鶏だし粉末",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

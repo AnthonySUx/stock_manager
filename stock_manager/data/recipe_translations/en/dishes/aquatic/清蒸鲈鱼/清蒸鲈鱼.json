@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/aquatic/清蒸鲈鱼/清蒸鲈鱼.md",
+  "source_sha256": "fe51b4171a90f9f8f2b194f24ac8da7e1966518ca7f437935418bf339a21ff1a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Sea Bass",
+  "steps": [
+    "Slice ginger, then cut into strips. Cut white parts of scallion into segments and green parts into strips; soak the strips in cold water and set aside.",
+    "Rinse prepared sea bass, dry with kitchen paper, score both sides a few times, wash off slime with salt, rub 10 g salt over inside and outside of sea bass, and marinate for at least 10 minutes.",
+    "Score and arrange sea bass so it stands upright for steaming: make cuts so it stands upright, ensuring even heating and easier eating without flipping.",
+    "Stuff ginger and white parts of scallion into fish belly; scatter ginger and white parts of scallion over fish body, using half of the set-aside amount. Use chopsticks to separate sea bass from steaming dish.",
+    "Heat water until warm, then add sea bass.",
+    "Steam over high heat for 10 minutes.",
+    "Transfer steamed sea bass to a clean plate and remove ginger and garlic from fish.",
+    "Pour 15 ml seasoned soy sauce over sea bass.",
+    "Sprinkle ginger and shredded scallion over sea bass again. Heat 10 ml cooking oil in a pan and pour over sea bass; serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鲈鱼",
+      "name": "sea bass",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒸鱼豉油",
+      "name": "seasoned soy sauce",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "5-10",
+      "unit": "g"
+    }
+  ]
+}

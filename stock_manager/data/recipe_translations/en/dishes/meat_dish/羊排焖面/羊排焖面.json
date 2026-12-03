@@ -1,0 +1,77 @@
+{
+  "source_path": "dishes/meat_dish/羊排焖面/羊排焖面.md",
+  "source_sha256": "6d853018bbcb1c951cfecf299e2756e03cd38b69835cb4e72aef39f28f029154",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Braised Lamb Ribs with Noodles",
+  "steps": [
+    "Blanch lamb ribs in cold water. After the water boils, skim off the blood foam and remove the lamb ribs.",
+    "Slice ginger (4 slices). Put dried chili and Sichuan pepper in a bowl and set aside.",
+    "Add oil to the wok. (A little more is fine.)",
+    "After the oil is hot, add sugar and fry the lamb ribs until caramel-colored.",
+    "After the lamb ribs' moisture is cooked off, add salt, dark soy sauce, and the prepared seasonings.",
+    "Add clear water to cover the lamb ribs. After bringing to a boil over high heat, continue boiling for 10 minutes, then simmer over low heat for 30 minutes.",
+    "During this time, make the dough. The amount and method for making the dough are explained in the additional content *(Note 1).",
+    "Add green bell pepper, bell pepper, large scallion, and noodle sheets and stir-fry.",
+    "Stir-fry until evenly mixed, then serve.",
+    "*Note 1: You can substitute supermarket noodles, but try to choose wide noodles."
+  ],
+  "ingredients": [
+    {
+      "source_name": "带皮羊排肉",
+      "name": "lamb ribs",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "甜椒",
+      "name": "bell pepper",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

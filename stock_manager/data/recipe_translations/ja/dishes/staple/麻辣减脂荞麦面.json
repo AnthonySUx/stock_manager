@@ -1,0 +1,84 @@
+{
+  "source_path": "dishes/staple/麻辣减脂荞麦面.md",
+  "source_sha256": "842c2e5a99448688cdbff763e1e56e3908c2d8e28f285396ba0e9541249ee6ce",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "麻辣ダイエットそば",
+  "steps": [
+    "白菜とレタスを洗い、用意する。",
+    "鍋に水500mlを入れて強火にかけ、そばと白菜を入れ、沸騰するまで待つ。",
+    "沸騰したら弱火にし、火鍋の素、ピーナッツバター、牛乳、中華薄口醤油、ラー油を加え、再び沸騰したら5分煮る。",
+    "レタスを加え、さらに2分煮る。",
+    "酢、花椒油を加えて火を止め、そのまま小鍋で食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "火锅底料",
+      "name": "火鍋の素",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "花生酱",
+      "name": "ピーナッツバター",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "全脂牛奶",
+      "name": "牛乳",
+      "quantity": "150",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "ラー油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "花椒油",
+      "name": "花椒油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "半干荞麦面",
+      "name": "そば",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "娃娃菜",
+      "name": "白菜",
+      "quantity": "8",
+      "unit": "枚"
+    },
+    {
+      "source_name": "生菜",
+      "name": "レタス",
+      "quantity": "6",
+      "unit": "枚"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "500",
+      "unit": "ml"
+    }
+  ]
+}

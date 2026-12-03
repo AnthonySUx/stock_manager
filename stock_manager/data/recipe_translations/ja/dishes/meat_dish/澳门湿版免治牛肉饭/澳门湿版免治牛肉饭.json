@@ -1,0 +1,106 @@
+{
+  "source_path": "dishes/meat_dish/澳门湿版免治牛肉饭/澳门湿版免治牛肉饭.md",
+  "source_sha256": "d419dece780f20b838d9642b89378e389dd604b2c4a269a308657a4f00878595",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "マカオ風しっとり牛ひき肉ご飯",
+  "steps": [
+    "牛ひき肉200gをボウルに入れ、中華薄口醤油大さじ1、砂糖大さじ1/2、黒こしょう2gを加え、よく混ぜて10分間漬け込む。",
+    "玉ねぎ1/2個を小さく角切りにする。",
+    "合わせ調味料を作る：ボウルに中華薄口醤油大さじ2、ケチャップ大さじ2、料理酒大さじ1、でんぷん大さじ1、老抽大さじ1/2、水50mlを加え、よく混ぜる。",
+    "別の鍋で、卵1個を使ってポーチドエッグまたは半熟目玉焼きを作り、置いておく。",
+    "フライパンを熱し、バター10gを入れる。バターが溶けたら玉ねぎの角切りを入れ、弱火で香りが出るまで炒める。",
+    "漬け込んだ牛ひき肉を加え、玉ねぎと一緒に牛肉の色が変わるまで炒める。",
+    "合わせ調味料を注ぎ、黒こしょう2gをふり、汁気がとろみを持つまで炒め続けてから火を止める。",
+    "炒めた牛ひき肉を温かいご飯の上にかけ、事前に用意したポーチドエッグまたは半熟目玉焼きをのせる。",
+    "（任意）小ねぎ5gを小口切りにしたものを表面に散らして飾る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉末",
+      "name": "牛ひき肉",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "3",
+      "unit": "大さじ"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "0.5",
+      "unit": "大さじ"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ケチャップ",
+      "quantity": "2",
+      "unit": "大さじ"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "0.5",
+      "unit": "大さじ"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "1",
+      "unit": "大さじ"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "黒こしょう",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "淀粉",
+      "name": "でんぷん",
+      "quantity": "1",
+      "unit": "大さじ"
+    },
+    {
+      "source_name": "米饭",
+      "name": "ご飯",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

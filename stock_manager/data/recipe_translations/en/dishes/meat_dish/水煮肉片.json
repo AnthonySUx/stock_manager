@@ -1,0 +1,157 @@
+{
+  "source_path": "dishes/meat_dish/水煮肉片.md",
+  "source_sha256": "e43cd5a4206a11c65d6ce0ca96d7ace90ab5b7e2e9ed3788d65e9e285ebdd607",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Water-Boiled Pork Slices",
+  "steps": [
+    "Cut pork loin into small pieces, then cut into 2 mm thin slices (adjust to your preferred texture); put in a bowl, add water, wash 2 times to remove blood and impurities, remove and squeeze dry for later use.",
+    "Add salt 1.5 g, black pepper 1 g, light soy sauce 5 g, and cooking wine 3 g to the bowl; then stir in 1 direction for 2 minutes to season.",
+    "Prepare another bowl, add 1 egg white, add 7 g potato starch, stir evenly in 1 direction, pour into the pork; stir evenly again in 1 direction (a lubricating film forms on the meat surface, making the meat more tender); finally add 30 g vegetable oil and stir gently (to prevent the slices from sticking).",
+    "Measure bean sprout 100 g; cut sword lettuce 1 stalk into small strips; cut celery 3 stalks into small sections; crush green garlic 2 stalks and cut into small sections.",
+    "Mince garlic 20 g; mince a small piece of ginger; mince pickled chili 20 g.",
+    "Prepare dried chili 15 g and green Sichuan pepper 3 g; add oil to a wok to coat it; when the oil is slightly hot, pour out the excess and reserve, leaving 50 g base oil; add dried chili and Sichuan pepper, fry over low heat until fragrant; be careful not to burn them (the color should just turn black); pour out onto a cutting board and mince finely.",
+    "Heat the wok, add 100 g vegetable oil and heat to 6/10 hot; add 2 g green Sichuan pepper and dried chili and fry until fragrant; add the prepared vegetables, add 1 g salt, stir-fry until just cooked, then transfer to a bowl and set aside as the base.",
+    "Wash the wok clean, add 150 g vegetable oil and heat to 6/10 hot; add the prepared ginger, garlic, and pickled chili; after frying until fragrant, add 10 g red oil doubanjiang; fry over low heat until the doubanjiang is fragrant and red oil is released.",
+    "Add 800 ml water (adjust as needed); bring to a boil over high heat, then turn to low heat and season; add salt 2.5 g, chicken bouillon powder 1.5 g, sugar 1 g to enhance freshness, black pepper 1 g, and 5 g water starch (adjust as needed); reduce the broth until slightly thick.",
+    "After the broth boils, reduce to low heat and add the marinated pork slices separately one by one; then turn to medium heat and cook the slices until done; gently push with a wok spatula to prevent sticking; when the broth boils and the pork slices are cooked, remove them and place on the vegetables in the bowl; then pour the original broth over (do not exceed the ingredients).",
+    "Evenly sprinkle knife-cut chili, minced garlic, and chopped scallion over the bowl.",
+    "Wash the wok clean, add 200 g cooking oil and heat to 7/10 hot; then pour it evenly over the pork slices in the bowl all at once (be careful of safety); the dish is complete."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪里脊肉",
+      "name": "pork loin",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "black pepper",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽酱油",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋清",
+      "name": "egg white",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "土豆淀粉",
+      "name": "potato starch",
+      "quantity": "7",
+      "unit": "g"
+    },
+    {
+      "source_name": "植物油",
+      "name": "vegetable oil",
+      "quantity": "280",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆芽",
+      "name": "bean sprout",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "凤尾",
+      "name": "sword lettuce",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "芹菜",
+      "name": "celery",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜苗",
+      "name": "green garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "红泡椒",
+      "name": "pickled chili",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "青花椒",
+      "name": "green Sichuan pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "红油豆瓣",
+      "name": "red oil doubanjiang",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "1.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "菜籽油",
+      "name": "cooking oil",
+      "quantity": "200",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "source_path": "dishes/vegetable_dish/金针菇日本豆腐煲.md",
+  "source_sha256": "63e116fba2f6f6fa079fa1a998ef81ecedb7d9231e640b3f71e2e67b8e8cd036",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Enoki Mushroom and Egg Tofu Clay Pot",
+  "steps": [
+    "Slice egg tofu; pan-fry over low heat until golden brown on both sides, then remove and set aside.",
+    "Mince garlic; combine light soy sauce, oyster sauce, dark soy sauce, sugar, and 100 ml water into a sauce and set aside.",
+    "Heat cooking oil in a pan; once hot, add chili and minced garlic and sauté until fragrant; add enoki mushroom and stir-fry until softened; spread fried egg tofu evenly over enoki mushroom; pour in sauce from #2; cover and simmer 5 minutes; reduce sauce over high heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "金针菇",
+      "name": "enoki mushroom",
+      "quantity": "1-2",
+      "unit": "handful"
+    },
+    {
+      "source_name": "日本豆腐",
+      "name": "egg tofu",
+      "quantity": "2",
+      "unit": "bag"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "3-5",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2-3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "3",
+      "unit": "ml"
+    }
+  ]
+}

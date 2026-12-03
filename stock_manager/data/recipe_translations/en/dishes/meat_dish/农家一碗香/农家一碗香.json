@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/meat_dish/农家一碗香/农家一碗香.md",
+  "source_sha256": "7dddee256e59a120fc0c17e0401f0e911a3ef3f27e55dbd6bcf88bf674561ef9",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Farmhouse One-Bowl Fragrance",
+  "steps": [
+    "Prep stage: slice the pork, preferably separating the fatty and lean parts. Cut the green bell pepper and chili into segments, crush the garlic with the back of a knife into minced garlic, and cut the ginger into shreds. Crack the eggs into a small bowl and beat with chopsticks.",
+    "Once prep is done, start cooking. Pour oil into the wok and set to low heat. After the oil is hot, pour in the beaten eggs and stir-fry until just cooked, then return them to the small bowl and set aside.",
+    "Add a little more oil to the wok and keep low heat. After the wok is hot, add the previously sliced fatty pork to render out the pork fat.",
+    "When the fatty pork turns golden, increase the heat to medium and add the lean pork; stir-fry together.",
+    "When the lean pork has completely changed color, add the prepared ginger shreds, minced garlic, and doubanjiang; stir-fry evenly to color the pork.",
+    "Add the green bell pepper, chili, and cooked eggs, then add the soy sauce and sugar; continue stir-frying until the green bell pepper is slightly cooked while keeping a crisp texture.",
+    "Plate and serve!"
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪肉",
+      "name": "pork",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜片",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "2",
+      "unit": "slice"
+    }
+  ]
+}

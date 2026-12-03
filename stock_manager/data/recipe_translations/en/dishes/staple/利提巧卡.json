@@ -1,0 +1,156 @@
+{
+  "source_path": "dishes/staple/利提巧卡.md",
+  "source_sha256": "6ee6f6cc5954c6691445ea5119d5429f5526fdf441fdf53abcd1c38174b565c6",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Litti Chokha",
+  "steps": [
+    "[Make the litti filling] Mix 120 g chickpea flour, chopped onion, green chili, and ginger in a bowl.",
+    "Add 3 g cumin, 5 g sesame seeds, 3 g ground chili, 3 g Indian black salt, and 3 g salt.",
+    "Add 15 ml mustard oil, 10 ml lemon juice, and chopped cilantro.",
+    "Mix thoroughly; the filling should be loose but hold together when pressed. Set aside.",
+    "[Make the litti dough] Put 200 g whole wheat flour in a large bowl.",
+    "Gradually add warm water, kneading as you add, until a smooth and soft dough forms.",
+    "Rest the dough for 15 minutes.",
+    "Divide the dough into 8 equal portions.",
+    "Press each portion by hand into a round disc about 8 cm in diameter (slightly thicker in the center).",
+    "Place about 15 g filling in the center of each disc.",
+    "Bring the edges of the disc together to enclose the filling, pinch the seam tightly, and roll into a ball.",
+    "[Bake the litti] Preheat the oven to 200°C.",
+    "Place the litti on a baking tray and bake for 25–30 minutes, turning once, until the surface is golden brown and cracked.",
+    "If using a direct flame: place the litti directly over charcoal or a low gas flame and turn constantly until evenly browned.",
+    "While still hot, brush each litti with ghee and let it soak in.",
+    "[Make the chokha] Roast the eggplant, tomato, and potato directly over a flame, or in a 200°C oven for 20–25 minutes, until the skins are charred and the insides are completely soft.",
+    "After roasting, peel and mash the eggplant, tomato, and potato separately with a fork or by hand.",
+    "Mix the mashed vegetables together.",
+    "Add chopped garlic, green chili, 4 g salt, and 15 ml mustard oil.",
+    "Stir thoroughly until well combined.",
+    "Garnish with cilantro.",
+    "[Serve] Plate the litti and place the chokha vegetable mash alongside.",
+    "Eat while hot, breaking open the litti by hand and dipping it in the chokha."
+  ],
+  "ingredients": [
+    {
+      "source_name": "全麦面粉",
+      "name": "whole wheat flour",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "烤鹰嘴豆粉",
+      "name": "chickpea flour",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "茄子",
+      "name": "eggplant",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "青辣椒",
+      "name": "green chili",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "柠檬",
+      "name": "lemon",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "芥末油",
+      "name": "mustard oil",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "孜然籽",
+      "name": "cumin",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "印度黑盐",
+      "name": "Indian black salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "红辣椒粉",
+      "name": "ground chili",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "sesame seeds",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "酥油",
+      "name": "ghee",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "7",
+      "unit": "g"
+    },
+    {
+      "source_name": "柠檬汁",
+      "name": "lemon juice",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "温水",
+      "name": "warm water",
+      "quantity": "100",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "source_path": "dishes/meat_dish/小炒肉.md",
+  "source_sha256": "020664019cc79e82f8619b8e5cdc66c39aa83abc83ff6bdbec22a767a68842c6",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Pork Belly",
+  "steps": [
+    "Slice pork belly.",
+    "Place meat in a container, add starch, dark soy sauce, and salt, mix, and marinate for 30 minutes.",
+    "Cut scallion into sections.",
+    "Cut chili diagonally.",
+    "Heat the pan and pour in cooking oil.",
+    "After the oil is hot, add pork belly and stir-fry. Stir-fry until it changes color, then remove.",
+    "Add garlic to the pan and stir-fry until fragrant, add fermented black beans, and stir-fry evenly.",
+    "Add doubanjiang and stir-fry evenly.",
+    "Add the stir-fried pork belly and continue stir-frying evenly.",
+    "Add chili and scallion sections and stir-fry for 40 seconds.",
+    "Serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "朝天椒",
+      "name": "chili",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "豆豉",
+      "name": "fermented black beans",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1-2",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "0.5-1",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

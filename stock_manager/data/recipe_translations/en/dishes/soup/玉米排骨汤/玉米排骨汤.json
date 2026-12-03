@@ -1,0 +1,89 @@
+{
+  "source_path": "dishes/soup/玉米排骨汤/玉米排骨汤.md",
+  "source_sha256": "8358b596b156a615ca980b74754c673f43e9ea2d18e6561037941ff1e8aa85ac",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Corn and Pork Rib Soup",
+  "steps": [
+    "[Prep] Cut large scallion into 3-4 cm sections and smash with the back of a knife.",
+    "Chop corn into small pieces.",
+    "Cut carrot into roll-cut chunks.",
+    "Peel ginger and cut into large slices.",
+    "Chop fresh pork ribs into small pieces.",
+    "[Cook] Put pork ribs into a pot with cold water, add large scallion, ginger, and cooking wine, and blanch. Bring to a boil over high heat, skim off foam, remove pork ribs, and drain well.",
+    "Heat the wok, add cooking oil, then add large ginger slices and pork ribs and stir-fry together. When the pork ribs are slightly browned on the surface, add vinegar (to help tenderize the meat) and continue stir-frying for one minute.",
+    "Pour in water, enough at one time; do not add more afterward. Bring to a boil over high heat.",
+    "Add corn first, add black pepper, cover, and simmer over low heat for 20 minutes. Then add carrot, cover, and continue simmering over low heat for 40 minutes.",
+    "Seasoning is simple: 3 minutes before serving, add nothing except salt; finally sprinkle with a small handful of chopped scallion."
+  ],
+  "ingredients": [
+    {
+      "source_name": "排骨",
+      "name": "pork ribs",
+      "quantity": "500-800",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米",
+      "name": "corn",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黑胡椒粉",
+      "name": "black pepper",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "10-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "water",
+      "quantity": "1000",
+      "unit": "ml"
+    }
+  ]
+}

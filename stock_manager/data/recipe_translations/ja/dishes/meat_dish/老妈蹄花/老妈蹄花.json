@@ -1,0 +1,116 @@
+{
+  "source_path": "dishes/meat_dish/老妈蹄花/老妈蹄花.md",
+  "source_sha256": "1a65ea8cb8dd1df65acb41aedd557c8155bda16bfe1797d536eda184bec70f00",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "お袋の豚足花",
+  "steps": [
+    "【調理開始】200gの白いんげん豆を一晩清水に浸して準備する。",
+    "豚足（前足）を用意し、買い物時に店の人に真ん中から割ってもらい、バーナーで毛穴を焼き取り、家に持ち帰って洗う。",
+    "冷水鍋に豚足、ねぎのぶつ切り、しょうがの薄切り、料理酒を入れ、10分下茹でしてアクを取り、取り出して洗う。",
+    "圧力鍋に豚足、当帰、白芷、白こしょう、しょうがの薄切りを入れ、圧がかかってから30分加圧し、白いんげん豆を入れてさらに10分加圧する。このときスープが乳白色なら正解（途中で水を加える場合は湯だけを加える）。",
+    "蓋を開けて塩、鶏だし粉末、刻みねぎを加えて味を調える。",
+    "特製たれを作る：ねぎ、にんにく、唐辛子、白こしょう、中華薄口醤油、酢、ラー油、花椒油、豚足の煮汁を入れる。",
+    "特製たれをかける。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪蹄",
+      "name": "豚足",
+      "quantity": "3",
+      "unit": "本"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芷",
+      "name": "白芷",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "当归",
+      "name": "当帰",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "白こしょう",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香醋",
+      "name": "酢",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒油",
+      "name": "花椒油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油泼辣子",
+      "name": "ラー油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白芸豆",
+      "name": "白いんげん豆",
+      "quantity": "200",
+      "unit": "g"
+    }
+  ]
+}

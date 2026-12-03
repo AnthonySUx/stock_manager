@@ -1,0 +1,168 @@
+{
+  "source_path": "dishes/staple/鹰嘴豆炸饼.md",
+  "source_sha256": "cf7f8a6ca8af929c4cd4f174c408cac0a9a849151c6c39cca665cdb6abd4bd3c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Chickpea Fritters",
+  "steps": [
+    "[Preparation (8 hours ahead)] Soak dried chickpeas in water overnight (at least 8 hours); after soaking, they will expand to about twice their volume.",
+    "[Cook chickpeas] Drain the soaked chickpeas.",
+    "Put in a pot; add 500 ml water and 1 black tea bag (for color).",
+    "Bring to a boil over high heat, then reduce to medium heat and cook 25–30 minutes until chickpeas can be easily crushed with fingers.",
+    "Remove the black tea bag; reserve the cooking liquid; set aside.",
+    "[Cook curry sauce] Pour 30 ml cooking oil into a frying pan; heat over medium heat.",
+    "Add chopped onion; stir-fry until golden brown (about 6–8 minutes).",
+    "Add grated ginger and garlic; stir-fry 1 minute.",
+    "Add chopped tomato; stir-fry until tomato is completely soft and oil separates (about 5 minutes).",
+    "Add 3 g turmeric, 5 g ground chili, 8 g cilantro leaf powder, 5 g cumin, 6 g salt.",
+    "Stir-fry 2 minutes to fully release the spice aroma.",
+    "Pour the cooked chickpeas with the cooking liquid into the pan.",
+    "Add green chili; mix well.",
+    "Bring to a boil over high heat, then reduce to low heat and simmer 15–20 minutes; during simmering, crush some chickpeas with the back of a spatula to thicken the sauce.",
+    "Add 5 g masala powder and 3 g pomegranate powder (or 15 ml lemon juice).",
+    "Mix well and turn off the heat; set aside.",
+    "[Make fritter dough] In a large bowl, mix 250 g all-purpose flour, 2 g baking soda, 3 g salt.",
+    "Add 60 ml yogurt and 15 ml cooking oil.",
+    "Gradually add warm water, kneading while adding, until a smooth, soft dough forms (the dough should be slightly softer than normal dough).",
+    "Cover the dough with a wet cloth; rest 30 minutes.",
+    "[Fry flatbreads] Divide the dough into 8 equal small portions.",
+    "Take one portion; grease hands with a little cooking oil; roll into a round flatbread about 15 cm in diameter and 3 mm thick.",
+    "Pour 500 ml cooking oil into a deep pot; heat over medium-high heat to about 180°C.",
+    "Gently slide the flatbread into the hot oil; press gently with a skimmer to make it puff up.",
+    "Fry 1–2 minutes; flip and fry until both sides are golden brown.",
+    "Remove; drain excess oil with kitchen paper.",
+    "[Serve] Reheat the chickpea curry.",
+    "Serve the flatbreads hot with the chickpea curry.",
+    "Serve with sliced onion, green chili, and lemon wedges."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鹰嘴豆",
+      "name": "chickpea",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "中筋面粉",
+      "name": "all-purpose flour",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸奶",
+      "name": "yogurt",
+      "quantity": "60",
+      "unit": "ml"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "青辣椒",
+      "name": "green chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "红茶包",
+      "name": "black tea",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "545",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜黄粉",
+      "name": "turmeric",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "红辣椒粉",
+      "name": "ground chili",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜粉",
+      "name": "cilantro leaf powder",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "cumin",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "印度综合香料粉",
+      "name": "masala powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "石榴粉",
+      "name": "pomegranate powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "9",
+      "unit": "g"
+    },
+    {
+      "source_name": "小苏打",
+      "name": "baking soda",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "温水",
+      "name": "warm water",
+      "quantity": "60",
+      "unit": "ml"
+    }
+  ]
+}

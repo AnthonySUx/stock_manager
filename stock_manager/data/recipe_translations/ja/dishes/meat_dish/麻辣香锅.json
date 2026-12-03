@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/meat_dish/麻辣香锅.md",
+  "source_sha256": "790d1a655b355c92ada1a1157230e2e414a96e4594594eaab38f95c6c91e5c18",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "麻辣香鍋",
+  "steps": [
+    "鍋に水を入れて沸騰させる（手順2〜4の食材が浸る程度の水量でよい）。",
+    "沸騰した湯に葉物野菜を入れて5分茹で、取り出しておく。",
+    "沸騰した湯に肉類を入れて4分茹で、取り出しておく。",
+    "沸騰した湯にインスタント麺を入れて2分煮て、取り出しておく。",
+    "湯を捨て、鍋を拭いて乾かし、食用油105gを入れて強火で30秒加熱する。",
+    "麻辣炒めの素を入れて20秒炒める。",
+    "干し唐辛子を入れて10秒炒める。",
+    "下茹でした葉物野菜を入れ、中火に変えて3分炒める。",
+    "下茹でした肉類を入れて3分炒める。",
+    "煮たインスタント麺を入れ、菜箸で1分かき混ぜる。",
+    "火を止め、器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "青菜",
+      "name": "葉物野菜",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "无骨肉",
+      "name": "肉類",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干豆腐",
+      "name": "干し豆腐",
+      "quantity": "152",
+      "unit": "g"
+    },
+    {
+      "source_name": "北京麻辣方便面",
+      "name": "インスタント麺",
+      "quantity": "1",
+      "unit": "袋"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "麻辣香锅调料",
+      "name": "麻辣炒めの素",
+      "quantity": "110",
+      "unit": "g"
+    }
+  ]
+}

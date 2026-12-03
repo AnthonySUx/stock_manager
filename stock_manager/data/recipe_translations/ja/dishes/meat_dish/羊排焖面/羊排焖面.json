@@ -1,0 +1,77 @@
+{
+  "source_path": "dishes/meat_dish/羊排焖面/羊排焖面.md",
+  "source_sha256": "6d853018bbcb1c951cfecf299e2756e03cd38b69835cb4e72aef39f28f029154",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ラムリブ煮込み麺",
+  "steps": [
+    "ラムリブを冷水に入れて下茹でし、沸騰したら灰汁を取ってラムリブを取り出す。",
+    "しょうがを4枚に切る。干し唐辛子と花椒を器に入れておく。",
+    "炒め鍋に油を加える（多めでもよい）。",
+    "油が熱くなったら砂糖を加え、ラムリブを炒めてカラメル色にする。",
+    "ラムリブの水分が飛ぶまで炒め、塩、老抽、準備した調味料を加える。",
+    "ラムリブが浸るまで水を加え、強火で沸騰させ、そのまま10分煮て、その後弱火で30分煮込む。",
+    "この間に麺生地をこねてもよい。麺生地の量と作り方は付録で説明する（注1）。",
+    "ピーマン、パプリカ、長ねぎ、麺の皮を加えて炒める。",
+    "全体を炒め合わせたら、鍋から出す。",
+    "*注1：スーパーの麺で代用してもよいが、なるべく幅広麺を選ぶ。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "带皮羊排肉",
+      "name": "ラムリブ",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "甜椒",
+      "name": "パプリカ",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "大葱",
+      "name": "長ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生姜",
+      "name": "しょうが",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

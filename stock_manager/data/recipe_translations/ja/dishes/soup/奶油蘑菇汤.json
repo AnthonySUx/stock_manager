@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/soup/奶油蘑菇汤.md",
+  "source_sha256": "f8196d66afeca699f6fb9fd33f348138c988f63fb905453832d0473040643d3c",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "マッシュルームクリームスープ",
+  "steps": [
+    "マッシュルームを薄切りにする。玉ねぎをみじん切りにする。",
+    "フライパンにバターを入れ、弱火で溶かした後、玉ねぎを加えて透明になるまで炒める。",
+    "マッシュルームを加えて水が出て柔らかくなるまで炒め、中力粉を振り入れて混ぜる。",
+    "牛乳と水を加えて混ぜ合わせた後、弱火で煮立たせ、焦げ付きを防ぐために混ぜ続ける。",
+    "弱火で約10分煮て、スープを濃厚にする。",
+    "生クリームを加えてさらに1分加熱し、塩と黒こしょうで味を調える。",
+    "火を止めた後、ミキサーでなめらかな濃いスープにする（任意）。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "白蘑菇",
+      "name": "マッシュルーム",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "面粉",
+      "name": "中力粉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "牛乳",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淡奶油",
+      "name": "生クリーム",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黑胡椒碎",
+      "name": "黒こしょう",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "100",
+      "unit": "ml"
+    }
+  ]
+}

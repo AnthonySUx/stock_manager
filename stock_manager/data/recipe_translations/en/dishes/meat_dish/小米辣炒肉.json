@@ -1,0 +1,95 @@
+{
+  "source_path": "dishes/meat_dish/小米辣炒肉.md",
+  "source_sha256": "8bd75d7ec3191a2e2de137f1dfdd9064af65b2249ce6fdc9ac691235baa0ded8",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-fried Pork with Chili",
+  "steps": [
+    "Wash chili and cut diagonally into larger pieces.",
+    "Cut meat into shreds or slices as desired, add light soy sauce, oyster sauce, and salt, and marinate for 5 minutes.",
+    "Heat pan and add cooking oil, stir-fry meat first, then remove and set aside.",
+    "Sauté ginger and garlic until fragrant, add doubanjiang and stir-fry, add cut chili, then add pork, stir-fry briefly, add light soy sauce, chicken bouillon powder, salt, and sugar, and stir-fry."
+  ],
+  "ingredients": [
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "20",
+      "unit": ""
+    },
+    {
+      "source_name": "花生油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "瘦肉",
+      "name": "pork",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1-2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜蒜",
+      "name": "ginger and garlic",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

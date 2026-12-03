@@ -1,0 +1,92 @@
+{
+  "source_path": "dishes/meat_dish/徽派红烧肉/徽派红烧肉.md",
+  "source_sha256": "cd0dccda7739ad948f3c0ca8e92091f8a8c7475363b5ca54367482910a06680d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Huizhou-Style Braised Pork Belly",
+  "steps": [
+    "Cut pork belly into pieces, each 2-3 cm in size.",
+    "Add 150 ml cooking oil to a pot, add pork belly, fry for 2 minutes, add salt, stir-fry pork belly, and remove from pot after 2 minutes.",
+    "Add 50 ml cooking oil to the pot, add sugar, and stir-fry until brown.",
+    "Add pork belly, stir-fry for 30 seconds, add sliced ginger and garlic, then stir-fry for 30 seconds.",
+    "Add cooking wine, five-spice powder, and scallion, add water until it covers the pork belly, cover the pot, and cook for 10 minutes.",
+    "Add light soy sauce, dark soy sauce, and oyster sauce, and cook over medium heat for 20 minutes.",
+    "Uncover, reduce the sauce over high heat, and serve on a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

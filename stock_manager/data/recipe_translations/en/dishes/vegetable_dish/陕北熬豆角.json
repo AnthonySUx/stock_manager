@@ -1,0 +1,96 @@
+{
+  "source_path": "dishes/vegetable_dish/陕北熬豆角.md",
+  "source_sha256": "0199e1d4886ae2d653f69d33f2e2e74e339397861995800c1a78c4272d34a670",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Shaanbei Simmered Green Beans",
+  "steps": [
+    "Chop scallion, mince garlic, shred ginger; set aside.",
+    "Remove strings from green bean, cut into 2–10 cm pieces; set aside.",
+    "Peel potato, cut into 1 cm³ cubes; set aside.",
+    "Peel tomato, cut into 1 cm³ cubes; set aside.",
+    "Remove seeds from chili, cut into 0.15 cm-wide strips; set aside.",
+    "Heat oil (10 ml - 15 ml) in a pot; after it smokes, add scallion, ginger, and garlic, and stir-fry until fragrant.",
+    "Add green bean, stir-fry until color changes (from green to bright green).",
+    "Add potato cubes, stir-fry for 30 s.",
+    "Add hot water (water surface just covers the vegetables), cover with lid, and simmer until potato becomes soft (confirm with chopsticks).",
+    "Add tomato cubes, add salt, light soy sauce, oyster sauce, five-spice powder, and chili, and simmer until tomato becomes sauce (stir to prevent burning).",
+    "Add cilantro, remove from heat, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "豆角",
+      "name": "green bean",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "西红柿",
+      "name": "tomato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "螺丝椒",
+      "name": "chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "3",
+      "unit": "ring"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "香菜碎",
+      "name": "cilantro",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

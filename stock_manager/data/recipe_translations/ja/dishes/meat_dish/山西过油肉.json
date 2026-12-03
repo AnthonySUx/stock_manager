@@ -1,0 +1,104 @@
+{
+  "source_path": "dishes/meat_dish/山西过油肉.md",
+  "source_sha256": "d4bfb0aea9760e17a040d539de124356f4d57e30d9576a1af01ff61ac9d22352",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "山西過油肉",
+  "steps": [
+    "きくらげを事前に戻す。急ぐ場合は湯で戻す。",
+    "豚ロースを薄切りにしてボウルに入れ、しょうゆ20ml、料理酒、花椒粉を加え、卵1個を割り入れて手でよく混ぜる。でんぷん（さつまいもでんぷん推奨）を加えて混ぜ、食用油300mlを注いで肉を油で覆い、15分漬ける。",
+    "にんにくの芽を約3cmの長さに切る。エシャロットはひし形に切る。",
+    "鍋に多めの油を入れて熱する。油温五成熱で漬けた豚ロースを入れ、肉をほぐして取り出し、油を切る。",
+    "鍋の余分な油を捨て、食用油10mlを残す。油温七成熱にする。",
+    "ねぎ・しょうが・にんにくを入れて香りが出るまで炒め、まずにんにくの芽をさっと火が通るまで炒める。次にきくらげとエシャロットを入れ、しょうゆと花椒粉を加えて数回炒め、先に油通しした豚ロースを加えて炒める。",
+    "塩10gを加え、火から下ろす前に黒酢10mlと鶏だし粉末を加え、鍋から取り出して皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪里脊",
+      "name": "豚ロース",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜苔",
+      "name": "にんにくの芽",
+      "quantity": "6",
+      "unit": "本"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱姜蒜",
+      "name": "ねぎ・しょうが・にんにく",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "でんぷん",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "300",
+      "unit": "ml"
+    },
+    {
+      "source_name": "木耳",
+      "name": "きくらげ",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱头",
+      "name": "エシャロット",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "陈醋",
+      "name": "黒酢",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒粉",
+      "name": "花椒粉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

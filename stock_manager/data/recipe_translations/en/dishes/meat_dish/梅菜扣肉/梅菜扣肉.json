@@ -1,0 +1,88 @@
+{
+  "source_path": "dishes/meat_dish/梅菜扣肉/梅菜扣肉.md",
+  "source_sha256": "e104b5fee4a148c929a628bb14a86f79b658595d325613aa1f2da616916da937",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pork Belly with Preserved Mustard Greens",
+  "steps": [
+    "Soak preserved mustard greens in clean water for 1 hour.",
+    "Pour 50 ml cooking oil into a pot; place the whole pork belly skin-side down in the pot for 1 minute; remove and scrape the pork skin [optional].",
+    "Add boiling water to the pot, add pork belly, and boil over high heat for 20 minutes (chopsticks can pierce the pork belly); remove pork belly.",
+    "Evenly coat the pork belly surface with dark soy sauce, five-spice powder, and sugar; let stand for 15 minutes.",
+    "Heat oil in a pot, add pork belly, and deep-fry over medium heat until both sides are golden brown (3–5 minutes).",
+    "Heat oil in a pot, add preserved mustard greens, chili, garlic, chicken bouillon powder, and salt; stir-fry until the moisture in the preserved mustard greens is dried.",
+    "Slice pork belly (thickness 0.5–1 cm), place in a large bowl, and scatter preserved mustard greens over the top.",
+    "Steam over medium heat for 45 minutes.",
+    "Cover the large bowl of pork belly with a plate and invert the pork belly onto the plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "梅菜",
+      "name": "preserved mustard greens",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "300",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜末",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

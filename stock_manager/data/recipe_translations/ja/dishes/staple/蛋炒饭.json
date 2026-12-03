@@ -1,0 +1,110 @@
+{
+  "source_path": "dishes/staple/蛋炒饭.md",
+  "source_sha256": "4b061d24b4e8c6a3dd3791f84de5303b3ff38ab41f8560c5226d76a3e56554e1",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "卵チャーハン",
+  "steps": [
+    "ご飯を事前にしゃもじで小さな塊に砕く",
+    "ハム、にんじん、きゅうりなどを必要に応じて薄切りまたは塊状に切る",
+    "家庭に肉類の調理済み肉があれば用意すると味がより良くなる",
+    "卵白と卵黄を分け、それぞれ大きなボウルに割り入れて、それぞれよく混ぜる。注意：この段階で塩を加えない",
+    "強火で鍋を熱し、鍋から煙が立ったら食用油を入れて卵白を加え、卵白が固まったら取り出して備える",
+    "油が足りればそのまま卵黄を入れ、足りなければ食用油を入れて強火で鍋が熱くなるまで加熱する",
+    "卵黄が固まったら火を中弱火に落とし、ハム、肉類、にんじん、きゅうりなどの準備した材料を入れて10秒間炒める（香りが出るまで）",
+    "再び卵白を入れ、5秒間炒め、すぐにご飯を入れて強火で炒める。目的は一粒一粒のご飯に卵を絡めること",
+    "炒める過程でご飯の塊を潰す。この工程はやや長い。ご飯をすべて潰したら全体を均一に炒める",
+    "弱火に落とし、塩、黒こしょう、中華薄口醤油を加える",
+    "さらに均一に炒め、ご飯が鍋の中で「跳ねる」のが見えたら、ほぼ完成",
+    "最後に小ねぎを入れて10秒間炒める",
+    "火を止め、器に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "冷饭",
+      "name": "ご飯",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "火腿",
+      "name": "ハム",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "黄瓜",
+      "name": "きゅうり",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "にんじん",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "12",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "黒こしょう",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香葱",
+      "name": "小ねぎ",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "灯影牛肉丝",
+      "name": "牛肉ジャーキーの細切り",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "午餐肉",
+      "name": "ランチョンミート",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "腊肠",
+      "name": "中華腸詰め",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "卤肉...等熟肉",
+      "name": "肉類",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

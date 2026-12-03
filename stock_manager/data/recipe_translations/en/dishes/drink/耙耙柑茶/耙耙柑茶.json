@@ -1,0 +1,40 @@
+{
+  "source_path": "dishes/drink/耙耙柑茶/耙耙柑茶.md",
+  "source_sha256": "408982d0c228db76543739cb6a333993666beda4499e7ac5ae6b14c93272006a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mandarin Orange Tea",
+  "steps": [
+    "Jasmine green tea preparation (recommended ratio => tea : water : ice = 1~2 : 50 : 30): weigh 2~4 g tea leaves into a container, add 100 ml boiling water, and steep for 6 minutes; add 60 g ice to the brewed green tea to cool it, stirring to speed cooling if desired; after the ice disappears, filter out the tea leaves to obtain about 160 ml jasmine green tea.",
+    "Final preparation: choose a cup, preferably a clear glass cup with a capacity of about 300 ml; remove the segments from the mandarin orange and peel off the skin to obtain the flesh; put 130 g flesh and 130 ml jasmine green tea into a blender; pour in 10 g sugar syrup (optional; add if you like it sweet); cover and start the blender, blend for 20 seconds, then pour the blended mixture into the cup; tear a little flesh into pieces and sprinkle on the surface of the liquid.",
+    "Enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "耙耙柑",
+      "name": "mandarin orange",
+      "quantity": "1-2",
+      "unit": ""
+    },
+    {
+      "source_name": "茉莉绿茶",
+      "name": "jasmine green tea",
+      "quantity": "2-4",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰块",
+      "name": "ice",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "蔗糖糖浆",
+      "name": "sugar syrup",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

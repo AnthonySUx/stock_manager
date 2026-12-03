@@ -1,0 +1,71 @@
+{
+  "source_path": "dishes/staple/炒年糕.md",
+  "source_sha256": "ada23e2c0120b77c6ae0784c724035be297c2776bf9bfac0f99c58aaf32cefc1",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "炒め餅",
+  "steps": [
+    "鍋に水を加えて沸騰させ、餅を茹でる。器に水を入れて餅がくっつかないようにし、餅をすくい上げておく。",
+    "ねぎを刻む（白い部分と葉を分ける）。葉物野菜を短く切っておく。",
+    "（任意）炒り卵を作る。トマトと卵の炒め物を参照する。",
+    "鍋を熱し、食用油 30ml を加える。",
+    "ねぎの白い部分を鍋に入れ、大部分がきつね色になり香りが出るまで加熱し、ねぎ油を取り出しておく。",
+    "再び鍋を熱し、食用油 20ml を加える。",
+    "すべての具材（卵、葉物野菜など）を加え、均一に炒める。",
+    "餅の水を捨て、鍋に餅を加える。",
+    "しょうゆと塩を加え、均一に炒める。",
+    "火を止め、ねぎ油を加えて均一に炒め、皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "年糕",
+      "name": "餅",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "白粿",
+      "name": "米粉の蒸し餅",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "青菜",
+      "name": "葉物野菜",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

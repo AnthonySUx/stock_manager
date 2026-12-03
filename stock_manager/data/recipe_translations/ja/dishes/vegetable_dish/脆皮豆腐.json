@@ -1,0 +1,63 @@
+{
+  "source_path": "dishes/vegetable_dish/脆皮豆腐.md",
+  "source_sha256": "5340e493a47aa2b3b98e6f31658b4df3782422bcb266378d03cb62f91505e46d",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "カリカリ豆腐",
+  "steps": [
+    "卵を溶いて卵液を作り、置いておく",
+    "合わせ調味料を作る（中華薄口醤油20 g＋オイスターソース10 g＋老抽5 g＋砂糖10 g＋コーンスターチ10 g＋水200 ml）",
+    "木綿豆腐を切る（個人の提案、参考までに：1人あたり5切れ、厚さ1.2 cm）",
+    "コーンスターチを皿に広げ、木綿豆腐をコーンスターチにまぶしてから卵液を付け、脇に置く",
+    "鍋を熱し、鍋に食用油18 mlを入れる。10秒待って油温を上げる",
+    "卵液を付けた木綿豆腐を鍋に均等に並べ、鍋底を覆い、弱火でこんがりきつね色になるまで焼いて裏返す",
+    "両面がきつね色になるまで焼いたら、合わせ調味料を注ぎ、木綿豆腐の各切れに調味料を絡め、強火で3分煮てたれを濃くする",
+    "火を止める"
+  ],
+  "ingredients": [
+    {
+      "source_name": "老豆腐",
+      "name": "木綿豆腐",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "コーンスターチ",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

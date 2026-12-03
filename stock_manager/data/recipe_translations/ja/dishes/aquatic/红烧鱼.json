@@ -1,0 +1,116 @@
+{
+  "source_path": "dishes/aquatic/红烧鱼.md",
+  "source_sha256": "1697e99fcdeefac939c8e9473e44d1deee82cf9baf8dd4a9d86953e685579c83",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "魚の紅焼き",
+  "steps": [
+    "【材料の準備】しょうがとにんにくを用意し、みじん切りにする。",
+    "干し唐辛子を刻み、しょうが・にんにくと合わせる。",
+    "【仕上げ】食用油 30-50ml を加え、鍋が熱くなるまで待つ。",
+    "水気を拭き取った魚を入れ（熱い油が跳ねるのを避けたい場合）、鍋を揺らしながら熱い油で魚を焼く。この工程は必ず弱火で行う。",
+    "魚を裏返し、上記の油焼きを繰り返す。",
+    "しょうが、にんにく、干し唐辛子を入れ、香りが出るまで炒める。",
+    "料理酒をやや多めに注ぐ。この工程では大量の煙が出るため、安全に注意する。",
+    "酢を注ぐ（酢が好きなら少し多めに入れる）。",
+    "次に砂糖、しょうゆ（老抽）を入れる。",
+    "冷水を加え、魚の身がちょうど浸る程度にする。中火にし、鍋に蓋をして約1分後に魚を裏返し、再び蓋をする。",
+    "3-4分後に塩、唐辛子、オイスターソース（グルタミン酸ナトリウム、鶏だしの素など）を加え、再び蓋をする。その後も引き続き裏返す。",
+    "鍋内の煮汁が魚の背中の線上のひれの少し下まで煮詰まったら（または煮汁が少なくなったら）、弱火にし、パクチー、ねぎのみじん切りを加え、蓋をして20秒後、火を止める。",
+    "鍋から取り出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "2-3",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "にんにく",
+      "quantity": "3-4",
+      "unit": "個"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "2-3",
+      "unit": "個"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鱼",
+      "name": "魚",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "1-2",
+      "unit": "本"
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": "1-2",
+      "unit": null
+    },
+    {
+      "source_name": "味精",
+      "name": "グルタミン酸ナトリウム",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

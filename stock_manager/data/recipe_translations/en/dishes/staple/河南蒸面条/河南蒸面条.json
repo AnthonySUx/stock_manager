@@ -1,0 +1,123 @@
+{
+  "source_path": "dishes/staple/河南蒸面条/河南蒸面条.md",
+  "source_sha256": "5cbe8158982cbdc7cbf5eec9d13a2a8b51cadc8961a3f59c250c1aaac240dec4",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Henan Steamed Noodles",
+  "steps": [
+    "【First steaming】Add water to 7/10 of the pot; bring to a boil; place the steamer rack.",
+    "Spread the dried noodles evenly; drizzle 5 ml cooking oil and spread evenly; steam 15 minutes.",
+    "Remove the dried noodles and steamer rack; set aside; pour out the water in the pot.",
+    "【Cutting vegetables】Cut the pork belly into 2 mm thick slices.",
+    "Cut the garlic scapes into 3 cm segments.",
+    "Cut the scallion into 0.2 cm thin slices.",
+    "Cut the ginger into 1 mm x 1 mm x 3 cm fine shreds.",
+    "Smash the garlic on the cutting board; cut into 1 mm pieces.",
+    "【Stir-frying】Heat the pot until dry; add 3 ml cooking oil.",
+    "Hold the pot handle and shake the pot so the cooking oil coats 2/3 of the pot.",
+    "Over medium heat, add the pork belly slices; stir-fry 1 minute.",
+    "Add the scallion, ginger, garlic, and cooking wine; continue stir-frying 1 minute.",
+    "Add the garlic scape segments to the pot; stir-fry 1 minute.",
+    "Season: add dark soy sauce, light soy sauce, oyster sauce, salt, chicken bouillon powder, and thirteen-spice powder; stir-fry 1 minute.",
+    "Add 500 ml water to cover the vegetables; simmer 1 minute.",
+    "Add the steamed dried noodles; stir continuously 3 minutes until all the dried noodles are evenly colored; turn off the heat.",
+    "Pour all the mixed dried noodles and vegetables into a separate basin.",
+    "【Second steaming】Heat the pot; add cold water to 7/10; place the steamer rack; spread the mixed noodles and vegetables evenly on it.",
+    "After the water boils, steam over high heat 15 minutes; remove from the pot.",
+    "Drizzle with 10 g sesame oil; serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "挂面",
+      "name": "dried noodles",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "350",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜薹",
+      "name": "garlic scapes",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "十三香",
+      "name": "thirteen-spice powder",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "麻油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

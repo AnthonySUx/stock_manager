@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/aquatic/咖喱炒蟹.md",
+  "source_sha256": "6232e6eadea7e0186e05d621bee159a652afcb3a475d57b1ed1e57d3a147341b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Curry Fried Crab",
+  "steps": [
+    "Remove the shell from the crab, then cut it in half. Lightly crack the crab claws with the back of a knife. Dip the cut surfaces and crab claws in starch, not too much. Sprinkle 5g starch into the crab shell to cover the crab roe; set aside.",
+    "Mince the onion; set aside.",
+    "Mince the garlic; set aside.",
+    "Boil a kettle of water; set aside.",
+    "Heat a wok, add about 20ml cooking oil, and wait 10 seconds for the oil to heat up.",
+    "Place the crab cut-side down gently in the wok and fry for 20 seconds to seal in the crab roe and crab meat. Then flip and fry each side for 10 seconds. Remove the crab and set aside.",
+    "Place the crab shell in the wok, spoon hot oil over the shell, and fry for 20 seconds to seal the crab roe in the shell. Remove and set aside.",
+    "Do not wash the wok. Add 10ml cooking oil and heat over high heat until the oil slightly smokes. Add the minced garlic and minced onion and stir-fry for 10 seconds.",
+    "Add the curry roux to the wok and stir until melted (10 seconds). Add the fried crab and stir-fry until evenly coated.",
+    "Pour in 300ml boiling water and simmer for 3 minutes.",
+    "After simmering, pour in the coconut milk and egg white, turn off the heat, and keep stirring until the sauce thickens.",
+    "Serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "青蟹",
+      "name": "mud crab",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "咖喱块",
+      "name": "curry roux",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "椰浆",
+      "name": "coconut milk",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "生粉",
+      "name": "starch",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "5",
+      "unit": "clove"
+    },
+    {
+      "source_name": "肉蟹",
+      "name": "crab",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

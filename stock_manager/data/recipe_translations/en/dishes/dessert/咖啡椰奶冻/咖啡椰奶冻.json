@@ -1,0 +1,69 @@
+{
+  "source_path": "dishes/dessert/咖啡椰奶冻/咖啡椰奶冻.md",
+  "source_sha256": "b5bb0774195d6b6826612a183bc51cc4275fbd11ed443cdefcaa11a1e162fe36",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Coffee Coconut Milk Jelly",
+  "steps": [
+    "Mix the measured heavy cream, coconut drink, espresso, and coconut water; set aside.",
+    "Heat the mixture for 1 minute until it reaches 50-60°C.",
+    "(Optional) Add extra sugar if you prefer it sweeter.",
+    "Pour in the gelatin, stir until dissolved, and cook for 1 minute.",
+    "(Optional) Strain the mixture; this step makes the coconut milk jelly smoother.",
+    "Pour into molds.",
+    "(Optional) Skim off the surface bubbles; this improves the texture and appearance of the coconut milk jelly.",
+    "Refrigerate for 3 hours."
+  ],
+  "ingredients": [
+    {
+      "source_name": "淡奶油",
+      "name": "heavy cream",
+      "quantity": "125",
+      "unit": "ml"
+    },
+    {
+      "source_name": "椰树牌椰汁",
+      "name": "coconut drink",
+      "quantity": "250",
+      "unit": "ml"
+    },
+    {
+      "source_name": "意式浓缩",
+      "name": "espresso",
+      "quantity": "35",
+      "unit": "ml"
+    },
+    {
+      "source_name": "椰子水",
+      "name": "coconut water",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "吉利丁",
+      "name": "gelatin",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蓝莓",
+      "name": "blueberry",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "咖啡粉",
+      "name": "ground coffee",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

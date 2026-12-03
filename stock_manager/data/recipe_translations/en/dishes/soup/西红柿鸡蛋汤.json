@@ -1,0 +1,69 @@
+{
+  "source_path": "dishes/soup/西红柿鸡蛋汤.md",
+  "source_sha256": "27692a58fc1659aee6d67ce67bf5cfebf114b12540370ba2a2ef9950a5dd5bc5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tomato Egg Soup",
+  "steps": [
+    "Wash tomato and cut into chunks.",
+    "Mince scallion, ginger, and garlic.",
+    "Crack egg into a bowl and mix well with chopsticks (or a whisk).",
+    "Heat a pan, add 15 ml oil, and when a wisp of smoke appears from the oil, add scallion, ginger, and garlic and stir-fry for 30 seconds.",
+    "Add tomato and stir-fry for 1 minute.",
+    "Pour in water until the water level is about 1.2 times the height of the ingredients in the pan, and add salt.",
+    "After the pot comes to a boil, add the beaten egg, break it up with chopsticks, and add monosodium glutamate and sesame oil.",
+    "Wait 30 seconds, turn off the heat, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "西红柿",
+      "name": "tomato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1-2",
+      "unit": ""
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "2",
+      "unit": "drop"
+    },
+    {
+      "source_name": "味素",
+      "name": "monosodium glutamate",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

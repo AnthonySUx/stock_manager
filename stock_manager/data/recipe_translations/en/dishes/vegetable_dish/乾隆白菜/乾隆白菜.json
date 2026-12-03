@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/vegetable_dish/乾隆白菜/乾隆白菜.md",
+  "source_sha256": "cf405213577cf486172da00fd8c157b2a49aa8847574ec753c4d92284cf81783",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Qianlong Cabbage",
+  "steps": [
+    "Take only the tender inner leaves (yellow part) of the napa cabbage; remove the stalks; tear into half-palm-sized pieces by hand; do not cut with a knife (the rough torn surface holds the sauce better).",
+    "Rinse the torn napa cabbage leaves clean and drain thoroughly; residual water will prevent the sauce from clinging.",
+    "Add 30 g sesame paste to a bowl; first add 45 ml black vinegar; stir in one direction; gradually thin the sesame paste until it drips in a thin stream (do not stir back and forth, or the sesame paste will separate and release oil).",
+    "Add 5 g sugar to the sesame paste mixture and stir until combined; then add 1 g salt and stir until combined; finally add 5 ml sesame oil and stir until combined (add each seasoning in stages and stir separately, checking the consistency as you go).",
+    "Evenly drizzle the prepared sesame paste mixture over the napa cabbage leaves; gently toss by hand so each leaf is coated with sauce.",
+    "Sprinkle with sesame seeds; plate and serve; if time permits, let sit for 5 minutes to absorb the flavor before serving."
+  ],
+  "ingredients": [
+    {
+      "source_name": "大白菜",
+      "name": "napa cabbage",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻酱",
+      "name": "sesame paste",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "陈醋",
+      "name": "black vinegar",
+      "quantity": "45",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "熟白芝麻",
+      "name": "sesame seeds",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    }
+  ]
+}

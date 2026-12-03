@@ -1,0 +1,80 @@
+{
+  "source_path": "dishes/meat_dish/奶酪培根通心粉/奶酪培根通心粉.md",
+  "source_sha256": "4884f223feef8c72ff2ead7ac64b537e63965f7b22839c49360e4f827740c094",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cheese Bacon Pasta",
+  "steps": [
+    "Grate the cheese.",
+    "Cut the onion into strips.",
+    "Boil the pasta in lightly salted water for 6 minutes.",
+    "Use medium heat.",
+    "Put the butter in a pan and wait for it to melt.",
+    "Add the onion.",
+    "After the onion softens, add the garlic.",
+    "After the garlic becomes fragrant, add the bacon and wait 5 seconds.",
+    "Use low heat.",
+    "Add the milk in four batches, stirring for 5 seconds after each addition before adding the next.",
+    "Add the all-purpose flour and stir well.",
+    "Add the cheese and stir until evenly combined.",
+    "Stir the pasta and cheese together.",
+    "If not baking, serve directly.",
+    "Baking:",
+    "Preheat the oven to 180°C.",
+    "Spread an extra 50g of cheese over the pasta.",
+    "After the oven has preheated to 180°C, put the pasta in.",
+    "Bake until the surface is golden brown, about 24 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "通心粉",
+      "name": "pasta",
+      "quantity": "100-125",
+      "unit": "g"
+    },
+    {
+      "source_name": "奶酪",
+      "name": "cheese",
+      "quantity": "40-55",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "25-40",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "125",
+      "unit": "ml"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "0.5",
+      "unit": "clove"
+    },
+    {
+      "source_name": "培根",
+      "name": "bacon",
+      "quantity": "100-125",
+      "unit": "g"
+    }
+  ]
+}

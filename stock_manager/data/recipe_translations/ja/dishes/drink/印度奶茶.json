@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/drink/印度奶茶.md",
+  "source_sha256": "90d9cdece8a0793ad0d18fa9cc8e2c1bb4c71a87d0155acb13ed8bd40344f347",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "インド風ミルクティー",
+  "steps": [
+    "しょうがを叩きつぶす（細かく切らず、叩いてしょうがの汁を出す）",
+    "カルダモンを包丁の背で叩き、中の種を出す",
+    "黒こしょうを叩きつぶす",
+    "小鍋に水120mlを注ぐ",
+    "叩いたしょうが、カルダモン、シナモン、クローブ、黒こしょうを入れる",
+    "強火で沸騰させたら弱火にし、2分煮て香辛料の味を十分に引き出す",
+    "紅茶8gを加え、さらに弱火で2分煮て、茶液の色が濃くなるまで煮る",
+    "牛乳120mlを注ぐ",
+    "中火で加熱し、注意して観察し、ミルクティーが泡立って上昇し始めたらすぐ弱火にする（牛乳は非常に吹きこぼれやすい）",
+    "弱火で2〜3分煮る。その間、鍋を持ち上げて注ぎ戻す（3〜4回繰り返す）ことで、茶液と牛乳を十分に融合させる",
+    "砂糖を加え、攪拌して溶かす",
+    "火を止める",
+    "濾し網で茶碗に濾し、茶葉と香辛料の残渣を取り除く",
+    "熱いうちに飲む"
+  ],
+  "ingredients": [
+    {
+      "source_name": "红茶",
+      "name": "紅茶",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "全脂牛奶",
+      "name": "牛乳",
+      "quantity": "120",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生姜",
+      "name": "しょうが",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "小豆蔻",
+      "name": "カルダモン",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "肉桂棒",
+      "name": "シナモン",
+      "quantity": "1",
+      "unit": "小切れ"
+    },
+    {
+      "source_name": "丁香",
+      "name": "クローブ",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "黑胡椒粒",
+      "name": "黒こしょう",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "10-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "120",
+      "unit": "ml"
+    }
+  ]
+}

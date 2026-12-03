@@ -1,0 +1,84 @@
+{
+  "source_path": "dishes/vegetable_dish/上汤娃娃菜/上汤娃娃菜.md",
+  "source_sha256": "3f78058f94d453648d94822db0384aafcb2b24736d8d6f4d60189fc6b21643db",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "上湯白菜",
+  "steps": [
+    "白菜を洗い、縦に切ってから食べやすい長さに切る。",
+    "ねぎ3gを小口切りにする。にんにく10gを薄切りにする。しょうが10gを小さめの薄切りにする。",
+    "ピータンを角切りにする。ハムソーセージまたはランチョンミートを1cm角に切る。",
+    "えのき茸を洗ってほぐす。",
+    "湯を沸かし、白菜を入れて10秒ほどゆでて取り出す。",
+    "鍋を熱し、油を入れて鍋全体に回したら一度捨て、改めて少量の油を入れる。",
+    "弱火にしてねぎ、しょうが、にんにくを加え、香りが出るまで炒める。",
+    "水300gを加え（白菜がかぶる程度）、白菜、えのき茸、ランチョンミートを入れる。",
+    "オイスターソース、砂糖、塩、うま味調味料を加えて沸騰させる。",
+    "3分煮て、煮立ったら器に盛る。白菜を盛った上にピータンをのせ、スープをかければ完成。",
+    "写真の腕は限られているが、味はとても良い。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "娃娃菜",
+      "name": "白菜",
+      "quantity": "700",
+      "unit": "g"
+    },
+    {
+      "source_name": "皮蛋",
+      "name": "ピータン",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "午餐肉",
+      "name": "ランチョンミート",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "淀粉",
+      "name": "でんぷん",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "金针菇",
+      "name": "えのき茸",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

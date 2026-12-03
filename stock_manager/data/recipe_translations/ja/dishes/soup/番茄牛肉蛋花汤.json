@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/soup/番茄牛肉蛋花汤.md",
+  "source_sha256": "968a779af81eb85f75f09afde118a0ffc0a33c5b9bdbcdfa39d887dd6c9a7096",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "トマトと牛肉の卵スープ",
+  "steps": [
+    "【下ごしらえ】牛肉を薄切りにする",
+    "トマトを小さめの角切りにする",
+    "ねぎを小口切りにする",
+    "しょうがを薄切りにする",
+    "にんにくをみじん切りにする",
+    "【牛肉の下味】牛肉をボウルに入れる",
+    "塩、黒こしょうを加えて 15-20 分漬ける",
+    "【スープを煮る】水を加えて煮立てる",
+    "しょうがの薄切りと牛肉を加え、牛肉の色が変わるまで煮る",
+    "トマトを加え、トマトがやわらかくなるまで煮る",
+    "溶き卵を用意し、ゆっくりと鍋に流し入れ、箸でかき混ぜて卵とじにする",
+    "塩と黒こしょうを加えて味を調える",
+    "最後にねぎを加えれば出来上がり"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉",
+      "name": "牛肉",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄",
+      "name": "トマト",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "黒こしょう",
+      "quantity": "0.5",
+      "unit": "g"
+    }
+  ]
+}

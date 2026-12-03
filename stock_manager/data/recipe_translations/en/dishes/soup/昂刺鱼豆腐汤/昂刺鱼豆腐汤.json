@@ -1,0 +1,78 @@
+{
+  "source_path": "dishes/soup/昂刺鱼豆腐汤/昂刺鱼豆腐汤.md",
+  "source_sha256": "7110103995849df347fa9103e1e648e3309780c6a809a438fa153e0a03815918",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Yellow Catfish and Tofu Soup",
+  "steps": [
+    "Clean the fish and wash thoroughly (pay special attention to the blood streaks inside the belly; if not washed clean, it will smell fishy), put in a large bowl, pour in cooking wine, 10 g ginger slices, and 5 g salt, and marinate for 15 minutes.",
+    "Cut tofu into blocks, soak in cold water for 5 minutes, drain, and set aside.",
+    "Before frying the fish, rub the pan with ginger slices to prevent sticking, pour in cooking oil (amount: 15 ml × the number of fish), heat until hot, add the fish, and fry for 2–3 minutes; shake the fish during frying to prevent sticking to the bottom, and turn over once.",
+    "After all the fish are fried, pour in boiling water, 5 ml cooking wine, and ginger slices; turn from low heat to high heat, cover with a lid, and cook over high heat for 10 minutes (use a little more water; some will evaporate later).",
+    "When the soup turns white, pour in the prepared tofu, turn to medium heat, and cook for 5 minutes; add 10 g salt and 3 g black pepper to season, finally sprinkle with chopped scallion and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "昂刺鱼",
+      "name": "yellow catfish",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "沙光鱼",
+      "name": "goby",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "豆腐",
+      "name": "tofu",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "10-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "black pepper",
+      "quantity": "3-5",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "water",
+      "quantity": "1",
+      "unit": "L"
+    }
+  ]
+}

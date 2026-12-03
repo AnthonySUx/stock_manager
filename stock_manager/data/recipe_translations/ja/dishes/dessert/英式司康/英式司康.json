@@ -1,0 +1,68 @@
+{
+  "source_path": "dishes/dessert/英式司康/英式司康.md",
+  "source_sha256": "286fb85e071ee5ed2bc66e28643195902ebcb94f27342b48eb2496a65fcfe8cf",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "英国式スコーン",
+  "steps": [
+    "卵を溶きほぐし、30gの卵液を清潔な容器に量り取り、全量の生クリームとクリームチーズを加えて混ぜる。チーズが硬すぎる場合は湯煎で約40度に温めてから混ぜる。",
+    "薄力粉、塩、砂糖、ベーキングパウダーを清潔な容器に入れて混ぜる。",
+    "バターを小さく切り、前の工程の混合物に加え、手でバターを混合物にすり込む。粗いコーンミール状になるまで行う。",
+    "1番目の卵液と生クリームの混合液を前の工程の粉とバターの混合物に注ぎ、ほぼ混ざるまで混ぜる。折り重ねるように押して均一な生地にする。",
+    "生地をまな板に置き、1.5cm厚に伸ばし、包丁または型で適当な形に切り分ける。",
+    "ハケで残りの20gの卵液をスコーン表面に塗る。",
+    "オーブンを180度に予熱し、27分焼く。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "无盐黄油",
+      "name": "バター",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "低筋面粉",
+      "name": "薄力粉",
+      "quantity": "180",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "泡打粉",
+      "name": "ベーキングパウダー",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "淡奶油",
+      "name": "生クリーム",
+      "quantity": "45",
+      "unit": "g"
+    },
+    {
+      "source_name": "奶油奶酪",
+      "name": "クリームチーズ",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

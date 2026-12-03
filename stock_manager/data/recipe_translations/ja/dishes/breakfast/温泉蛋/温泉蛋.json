@@ -1,0 +1,38 @@
+{
+  "source_path": "dishes/breakfast/温泉蛋/温泉蛋.md",
+  "source_sha256": "2fac5da5044dac69c687da52938d1dddce974d716dc71e6b3d5d9fde83dc918e",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "温泉卵",
+  "steps": [
+    "【卵を煮る】鍋に適量の水道水を入れ、水面が卵の約3cm上になるまで満たし、水中に温度計を差し込む",
+    "火をつけるか電磁調理器をオンにし、電磁調理器の出力または炎の大きさを徐々に調整して、水温を70℃に保つ",
+    "卵を鍋に入れる。卵は重ねず、すべて底に置き、揺れる余地を残す",
+    "現在の温度を25分間保つ",
+    "氷水を1杯用意する",
+    "卵をすくい出し、すぐに氷水に入れて3分間待つ",
+    "卵を小碗に割り入れて、完成"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "昆布酱油",
+      "name": "昆布しょうゆ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香葱",
+      "name": "小ねぎ",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

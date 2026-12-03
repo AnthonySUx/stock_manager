@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/麻婆豆腐/麻婆豆腐.md",
+  "source_sha256": "11547a2586819cd712ccd275aebf7318a724e2bb5d47d10f5f0e6fa71735ba3d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mapo Tofu",
+  "steps": [
+    "Chop garlic and ginger; set aside.",
+    "Slice chili into rings; set aside.",
+    "Mince pork belly (skip if using pre-minced meat).",
+    "Add half of the salt and soy sauce to the minced meat; mix well; set aside.",
+    "Cut salted duck egg vertically in half with a kitchen knife (be careful); remove yolk (must remove, otherwise fishy); mash remaining egg white to about 2 mm * 2 mm; do not over-mash; set aside.",
+    "Open tofu package; use a fruit knife to score tofu in the box into about 2.5 cm * 3 cm pieces; set aside.",
+    "Heat wok; add 10 ml - 15 ml cooking oil; wait 10 seconds for oil temperature to rise.",
+    "Turn to low heat; add garlic, ginger, chili rings, Sichuan pepper, salted duck egg, and hot sauce; stir-fry for 20 seconds until fragrant.",
+    "Turn to medium heat; add minced meat; stir-fry for about 1 minute until meat changes color.",
+    "Turn to low heat; add tofu; sprinkle remaining salt and soy sauce evenly over tofu.",
+    "Pour boiling water from the side of the wok (otherwise tofu breaks easily) until water covers tofu.",
+    "Turn to high heat; as soon as water boils, immediately turn to medium heat; wait about 10 minutes.",
+    "When water is reduced to 1/5 and tofu surface has absorbed color, turn off heat; plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "内脂豆腐",
+      "name": "silken tofu",
+      "quantity": "1",
+      "unit": "box"
+    },
+    {
+      "source_name": "咸鸭蛋",
+      "name": "salted duck egg",
+      "quantity": "1",
+      "unit": "sheet"
+    },
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "20-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "香辣酱",
+      "name": "hot sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "20",
+      "unit": ""
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

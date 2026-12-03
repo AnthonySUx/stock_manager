@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/staple/螺蛳粉.md",
+  "source_sha256": "0e7baf84512c8dfde0ace61363835589ba32468fa27fef46c35593418d38a0da",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "River Snail Rice Noodles",
+  "steps": [
+    "Add water to a pot and bring to a boil.",
+    "Add the rice noodles and cook for 3-5 minutes, stirring with chopsticks to prevent them from sticking together.",
+    "Add the soup seasoning packet to taste.",
+    "Add some topping packets, such as the wood ear topping packet, peanut, and river snail meat packet (these toppings need to simmer for a while to absorb flavor).",
+    "Add the seasoning packet to taste.",
+    "Stir, then lift out and place in a bowl.",
+    "Add the remaining topping packets, such as the pickled bamboo shoot and the tofu skin packet (these toppings should not be soaked in the soup for too long).",
+    "Enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "米粉",
+      "name": "rice noodles",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "螺蛳肉包",
+      "name": "river snail meat packet",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "汤料包",
+      "name": "soup seasoning packet",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酸笋包",
+      "name": "pickled bamboo shoot",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花生包",
+      "name": "peanut",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆皮包",
+      "name": "tofu skin packet",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "木耳包等配料包",
+      "name": "wood ear topping packet",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "醋包",
+      "name": "vinegar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "辣椒油等调味包",
+      "name": "chili oil seasoning packet",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "1",
+      "unit": "L"
+    }
+  ]
+}

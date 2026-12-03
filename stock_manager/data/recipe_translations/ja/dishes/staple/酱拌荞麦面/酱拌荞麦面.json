@@ -1,0 +1,40 @@
+{
+  "source_path": "dishes/staple/酱拌荞麦面/酱拌荞麦面.md",
+  "source_sha256": "ee253318dee83882497b63fa08ec1c6663de135c2e69da5fd0eddd24471f4b72",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "老干媽和えそば",
+  "steps": [
+    "そばを冷水に入れて茹で、8〜10分後に取り出して水気を切る。",
+    "きゅうりとにんじんを細切りにする。",
+    "そば、きゅうり、にんじんを皿に入れ、老干媽をのせて混ぜる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "荞麦面",
+      "name": "そば",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄瓜",
+      "name": "きゅうり",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "红萝卜",
+      "name": "にんじん",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "老干妈",
+      "name": "老干媽",
+      "quantity": "20",
+      "unit": "ml"
+    }
+  ]
+}

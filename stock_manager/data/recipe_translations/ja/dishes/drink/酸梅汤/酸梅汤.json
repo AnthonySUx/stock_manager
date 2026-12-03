@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/drink/酸梅汤/酸梅汤.md",
+  "source_sha256": "12d2de30253a2cea227669aebcb391a608447e14d495fa9d74afd122fc603ef2",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "酸梅湯",
+  "steps": [
+    "材料（キンモクセイの花と氷砂糖を除く）を洗い、1.5 Lの水に常温で2時間以上浸す（キンモクセイの花と氷砂糖を除く）",
+    "中強火で沸騰させ、蓋をして弱火で40分煮て頭煎とする",
+    "氷砂糖を器に入れ、漉した頭煎を熱いうちに注ぎ、氷砂糖が溶けるまでかき混ぜる",
+    "薬材を再び鍋に戻し、600 mLの水を加え、強火で沸騰させ、蓋をして中火でさらに20分煮て二煎とする",
+    "最後に二煎と氷砂糖水を熱いうちに混ぜて完成品とする。完成品が60〜70℃になったらキンモクセイの花を加え（80℃を超えない）、蓋をして冷まし、冷蔵庫で3時間以上冷やす",
+    "飲むときにキンモクセイの花を漉し出す。茶のように細くすする。冷涼感が歯を震わせ、酸味が人を目覚めさせ、甘さは適度で、味わいは豊かで長い"
+  ],
+  "ingredients": [
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "2",
+      "unit": "L"
+    },
+    {
+      "source_name": "乌枣",
+      "name": "黒なつめ",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "乌梅",
+      "name": "烏梅",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "山楂片",
+      "name": "サンザシ",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄冰糖",
+      "name": "氷砂糖",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "甘草",
+      "name": "甘草",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "陈皮",
+      "name": "陳皮",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "红豆蔻",
+      "name": "赤カルダモン",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "干桂花",
+      "name": "キンモクセイの花",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

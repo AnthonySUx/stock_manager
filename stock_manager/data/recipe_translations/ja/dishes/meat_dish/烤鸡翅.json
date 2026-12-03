@@ -1,0 +1,49 @@
+{
+  "source_path": "dishes/meat_dish/烤鸡翅.md",
+  "source_sha256": "ffd8f772f2aeab8127b79229fbbb59f5fab1cb2ee81c67f62dd9e85da8460e40",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "手羽中のオーブン焼き",
+  "steps": [
+    "【手羽中の下準備】手羽中をボウルに入れる",
+    "塩、黒こしょう、しょうゆ、料理酒を加えて30～40分漬け込む",
+    "【焼き工程】オーブンを200℃に予熱する",
+    "下味をつけた手羽中を天板に均等に並べる",
+    "天板をオーブンの中段に入れ、15～20分焼く",
+    "天板を取り出し、手羽中を裏返し、火が通るまでさらに15～20分焼く"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡翅中",
+      "name": "手羽中",
+      "quantity": "3-4",
+      "unit": "個"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒粉",
+      "name": "黒こしょう",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "3",
+      "unit": "ml"
+    }
+  ]
+}

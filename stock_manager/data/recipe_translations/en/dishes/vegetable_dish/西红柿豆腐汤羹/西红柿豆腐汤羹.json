@@ -1,0 +1,78 @@
+{
+  "source_path": "dishes/vegetable_dish/西红柿豆腐汤羹/西红柿豆腐汤羹.md",
+  "source_sha256": "d4d41279075a56094a4e3ef1dcf5db1db68c04f80a9871a25fbf58af6e54c88d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tomato and Tofu Soup",
+  "steps": [
+    "Dice tomato; crack egg into a bowl and beat; cut tofu into chunks and set aside.",
+    "Heat cooking oil in a pot; add ginger slices and cook for 5 S, then add tomato and stir-fry for 30 S.",
+    "Add water to the pot; bring soup to a boil; after 60 S, pour in beaten egg and tofu chunks.",
+    "After soup comes to a boil again, add starch slurry and stir 2 circles in one direction.",
+    "Add chicken bouillon powder, salt, and scallion; after 30 S, remove from heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "西红柿",
+      "name": "tomato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "豆腐",
+      "name": "tofu",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "slice"
+    },
+    {
+      "source_name": "开水",
+      "name": "water",
+      "quantity": "350",
+      "unit": "ml"
+    }
+  ]
+}

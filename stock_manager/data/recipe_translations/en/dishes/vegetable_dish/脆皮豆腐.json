@@ -1,0 +1,63 @@
+{
+  "source_path": "dishes/vegetable_dish/脆皮豆腐.md",
+  "source_sha256": "5340e493a47aa2b3b98e6f31658b4df3782422bcb266378d03cb62f91505e46d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Crispy Tofu",
+  "steps": [
+    "Beat eggs into egg mixture; set aside.",
+    "Mix sauce: 20 g light soy sauce + 10 g oyster sauce + 5 g dark soy sauce + 10 g sugar + 10 g cornstarch + 200 ml water.",
+    "Slice firm tofu (personal suggestion only: 5 slices per person, 1.2 cm thick).",
+    "Pour cornstarch into a plate; coat firm tofu slices with cornstarch, then coat with egg mixture; set aside.",
+    "Heat pan; add 18 ml cooking oil. Wait 10 seconds to let oil temperature rise.",
+    "Place egg-coated firm tofu slices evenly in pan to cover bottom; fry over low heat until golden brown, then flip.",
+    "After both sides are golden brown, pour in sauce and coat every tofu piece; cook over high heat for 3 minutes until sauce thickens.",
+    "Turn off heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "老豆腐",
+      "name": "firm tofu",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "cornstarch",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

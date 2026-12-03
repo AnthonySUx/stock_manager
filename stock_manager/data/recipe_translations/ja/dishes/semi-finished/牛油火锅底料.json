@@ -1,0 +1,231 @@
+{
+  "source_path": "dishes/semi-finished/牛油火锅底料.md",
+  "source_sha256": "778ba058eb951f1017015db302698a8bfcf76c83b47bad089bd2d88b2883e942",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "バター火鍋底料",
+  "steps": [
+    "鍋を強火（大火）にかけ、バターを入れて240±10°Cの八分熱まで加熱し、しょうが、長ねぎ、玉ねぎ、にんにく（各100g）を入れる。乾炸して（バターの生臭さを吸い尽くす）後、取り出して捨てる。",
+    "食用油（色拉油または菜籽油）とラードを入れ、鍋の油温が150±10°Cの五分熱まで下がるのを待ち、刻み唐辛子漬けを入れて5〜8分間継続して炒める。",
+    "豆板醤を入れてほぐしながら炒め、中弱火に切り替え、炒め滓がやや白くなって砂状に返る（シャリシャリ音がする）までゆっくり炒める。",
+    "油が外観上チェリー色になったら、しょうがの薄切り（150g）、にんにく（100g）を入れて香りが出るまで炒める。約15秒。",
+    "豆豉（豆鼓）、豆豉（豆母子）を入れて香りが出るまで炒め、花椒、フェンネルを入れて香りが出るまで炒める。",
+    "（老油）この時点で香辛料（顆粒）を入れる。",
+    "麦芽粉を入れてほぐしながら炒め、パイチュウを入れてほぐしながら炒める。",
+    "【底料として】鍋から取り出して容器に入れ、低温環境（10〜20）に5日間静置した後に使用すると最も効果的。",
+    "【老油として】鍋から取り出して容器に入れ、唐辛子粉を入れてよく混ぜ、24時間置いて老油の完成を待つ。",
+    "底料を鍋に注ぎ、3/5量の熱湯を加え、強火で沸騰させる（底料:2/5、熱湯:3/5）。",
+    "沸騰したら表面に泡が出るので、泡をすくい取って除く。",
+    "中弱火に切り替え、約25〜30分間じっくり煮出して味を出し、濾して滓を除く。",
+    "容器中で油と水が分離するのを待ち、表面の油をすくい取って除き（油を汲み出し）、別の容器に入れる。",
+    "前の工程ですくい出した油を清潔な鍋に再び入れ、油中の水分が完全に飛ぶまで加熱し、鍋から上げて容器に入れれば火鍋老油となる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛油",
+      "name": "バター",
+      "quantity": "4500",
+      "unit": "g"
+    },
+    {
+      "source_name": "色拉油",
+      "name": "食用油",
+      "quantity": "1000",
+      "unit": "ml"
+    },
+    {
+      "source_name": "菜籽油",
+      "name": "食用油",
+      "quantity": "1000",
+      "unit": "ml"
+    },
+    {
+      "source_name": "纯猪油",
+      "name": "ラード",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣",
+      "name": "豆板醤",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "糍粑辣椒",
+      "name": "刻み唐辛子漬け",
+      "quantity": "3000",
+      "unit": "g"
+    },
+    {
+      "source_name": "老姜",
+      "name": "しょうが",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "大葱",
+      "name": "長ねぎ",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆鼓",
+      "name": "豆豉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆母子",
+      "name": "豆豉",
+      "quantity": "140",
+      "unit": "g"
+    },
+    {
+      "source_name": "红花椒",
+      "name": "花椒",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "颗粒香料",
+      "name": "香辛料",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "整形香料",
+      "name": "香辛料",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "麦芽粉",
+      "name": "麦芽粉",
+      "quantity": "12.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白酒",
+      "name": "パイチュウ",
+      "quantity": "150",
+      "unit": "ml"
+    },
+    {
+      "source_name": "干辣椒面",
+      "name": "唐辛子粉",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "山奈",
+      "name": "バンウコン",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "草果",
+      "name": "草果",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉桂",
+      "name": "シナモン",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "丁香",
+      "name": "クローブ",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "小茴香",
+      "name": "フェンネル",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芷",
+      "name": "白芷",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "荜拨",
+      "name": "ヒハツ",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香草",
+      "name": "バニラ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "香果",
+      "name": "香り付けの香辛料",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "山楂",
+      "name": "サンザシ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "陈皮",
+      "name": "陳皮",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香茅",
+      "name": "レモングラス",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "砂仁",
+      "name": "縮砂",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白蔻",
+      "name": "白カルダモン",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

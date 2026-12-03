@@ -1,0 +1,85 @@
+{
+  "source_path": "dishes/meat_dish/酱排骨/酱排骨.md",
+  "source_sha256": "58ad1b84b77ffde771670a23df17cba1eacaba7114902a69e1d00725d1a9f941",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pork Ribs in Sauce",
+  "steps": [
+    "Bring a pot of hot water to a boil, add pork ribs, ginger, and cooking wine. After it boils, skim off the white oil foam with a spoon. Remove after 2-3 minutes.",
+    "Rinse the pork ribs with cold water 2-3 times.",
+    "Heat a pan over low heat, add cooking oil, add sugar, and stir gently until the sugar mixture turns yellow.",
+    "Add the pork ribs and stir-fry for 30 S. Add light soy sauce, oyster sauce, five-spice powder, garlic, and chili, and stir-fry for 30 S. Add clean water until it covers the pork ribs.",
+    "Cook over high heat for 30 minutes, add dark soy sauce for color, and cook for 10 minutes.",
+    "Remove from the pot and arrange on a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "排骨",
+      "name": "pork ribs",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "2",
+      "unit": "slice"
+    }
+  ]
+}

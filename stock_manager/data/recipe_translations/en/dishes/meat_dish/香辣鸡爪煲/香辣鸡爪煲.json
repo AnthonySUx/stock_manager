@@ -1,0 +1,111 @@
+{
+  "source_path": "dishes/meat_dish/香辣鸡爪煲/香辣鸡爪煲.md",
+  "source_sha256": "a17ba665e415af6a9559d8ac4b35fdfe1c45830ccc5af52fa4eaf219f6e8e87f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Spicy Chicken Feet Pot",
+  "steps": [
+    "Trim the nails from the chicken feet. If the chicken feet have only the foot pad part, cut them in half. If using whole chicken feet, debone them. Rinse with clean water.",
+    "Place the chicken feet in a pot with cold water, add scallion, ginger, and cooking wine, and blanch. Bring to a boil and skim off the foam.",
+    "Add bay leaf, star anise, light soy sauce, and dark soy sauce, cover, and simmer over low heat for 30 minutes.",
+    "Remove the chicken feet and reserve a bowl of chicken broth.",
+    "Heat oil in a wok, stir-fry minced ginger, minced garlic, and chili over low heat until fragrant. If you can eat spicy food, add some ground chili. Add light soy sauce, dark soy sauce, oyster sauce, five-spice powder, and salt, and stir-fry until the sauce is fragrant.",
+    "Add the chicken feet, add a little salt to season, and stir-fry for 1 to 2 minutes. Then pour in the chicken broth, stirring while stir-frying.",
+    "Add chicken bouillon powder to enhance flavor, sprinkle in scallion, stir evenly, and serve.",
+    "Note: If adding side ingredients, do so before adding the chicken feet and after stir-frying the base ingredients until fragrant."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡爪",
+      "name": "chicken feet",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "6",
+      "unit": ""
+    },
+    {
+      "source_name": "辣椒面",
+      "name": "ground chili",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

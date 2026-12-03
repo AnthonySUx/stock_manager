@@ -1,0 +1,69 @@
+{
+  "source_path": "dishes/vegetable_dish/蒲烧茄子.md",
+  "source_sha256": "d8fb3a323f82c6ad45bc7379b6082739a1aa196fa920a9903f22b526b08995de",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "なすのかば焼き",
+  "steps": [
+    "なすの皮をむき、横に2等分に切る。",
+    "5分蒸す。",
+    "縦に切り込みを入れて切り離さず、両側の切り口にそれぞれ2〜3本の切り込みを入れて平らに開ける。",
+    "両面がきつね色になるまで焼く。",
+    "なすにかば焼きのたれを、なすの高さの1/2まで注ぐ。",
+    "裏面に焼き色がつくまで焼き、裏返す。同時に煮詰める。煮詰まらない場合は水溶き片栗粉を加える（片栗粉と水の割合は1:4〜1:10、煮詰め具合で調整する）。",
+    "残りのかば焼きのたれをなすにかける。",
+    "火から下ろし、器に盛る。なすのかば焼きの完成。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "茄子",
+      "name": "なす",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "蒲烧汁",
+      "name": "かば焼きのたれ",
+      "quantity": "1",
+      "unit": "人分"
+    },
+    {
+      "source_name": "蜂蜜",
+      "name": "はちみつ",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "100",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/meat_dish/凉拌鸡丝/凉拌鸡丝.md",
+  "source_sha256": "9e61031ea3b77c4686b05fb40bf54f50928c9ff807acd81d9a1dcdf3b1345c18",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cold Tossed Shredded Chicken",
+  "steps": [
+    "Slice ginger; set aside.",
+    "Pour 4 L water into a pot.",
+    "Add chicken breast and ginger slices.",
+    "Pour in 20 ml cooking wine.",
+    "Bring water to a boil over high heat without covering.",
+    "After water boils, reduce to medium heat; skim off foam with a spoon.",
+    "Continue cooking for 5-7 minutes: cook non-frozen meat for 5 minutes, frozen meat for 7 minutes.",
+    "Chicken breast size affects cooking time; insert chopsticks into chicken breast. If they insert easily, chicken is cooked. If not, extend cooking time.",
+    "Rinse chicken breast with water until it reaches room temperature.",
+    "Tear chicken breast into thin shreds along the grain.",
+    "Prepare a bowl.",
+    "Add prepared sesame oil, light soy sauce, vinegar, sugar, and salt to the bowl.",
+    "Stir the sauce until sugar and salt dissolve as much as possible.",
+    "Pour the sauce over the shredded chicken; mix well."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡胸肉",
+      "name": "chicken breast",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "麻油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "4",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香醋",
+      "name": "vinegar",
+      "quantity": "4",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "凉白开水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

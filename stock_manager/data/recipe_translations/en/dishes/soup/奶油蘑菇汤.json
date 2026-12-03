@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/soup/奶油蘑菇汤.md",
+  "source_sha256": "f8196d66afeca699f6fb9fd33f348138c988f63fb905453832d0473040643d3c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Creamy Mushroom Soup",
+  "steps": [
+    "Slice button mushrooms and set aside; mince onion and set aside.",
+    "Put butter in a frying pan, melt over low heat, then add onion and sauté until translucent.",
+    "Add button mushrooms and stir-fry until they release water and soften; sprinkle in all-purpose flour and stir until combined.",
+    "Add milk and water, stir until combined, then bring to a boil over low heat; keep stirring to prevent sticking.",
+    "Reduce to low heat and cook for about 10 minutes until the soup thickens.",
+    "Pour in heavy cream and continue heating for 1 minute; season with salt and black pepper.",
+    "After turning off the heat, blend into a smooth soup with a blender (optional)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "白蘑菇",
+      "name": "button mushroom",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淡奶油",
+      "name": "heavy cream",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黑胡椒碎",
+      "name": "black pepper",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "100",
+      "unit": "ml"
+    }
+  ]
+}

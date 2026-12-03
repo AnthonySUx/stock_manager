@@ -1,0 +1,68 @@
+{
+  "source_path": "dishes/soup/陈皮排骨汤/陈皮排骨汤.md",
+  "source_sha256": "1385f4f1f4ad196a7850a41358e900508647e1261e17fab34332bc9d11b34378",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Dried Tangerine Peel Pork Rib Soup",
+  "steps": [
+    "[Prep] Blanch the pork ribs in hot water to remove blood.",
+    "Rinse the dried tangerine peel, ophiopogon root, polygonatum rhizome, dendrobium stem, and American ginseng clean.",
+    "Wash the soup jar clean.",
+    "[Cook] Open the soup jar and place the pork ribs at the bottom first, then add the dried tangerine peel, ophiopogon root, polygonatum rhizome, dendrobium stem, and American ginseng in order.",
+    "Add hot water to the soup jar; do not fill it too full.",
+    "Add water to the soup-making container and stew for 1.5 hours.",
+    "Add salt and drink while hot."
+  ],
+  "ingredients": [
+    {
+      "source_name": "排骨",
+      "name": "pork ribs",
+      "quantity": "4-5",
+      "unit": "piece"
+    },
+    {
+      "source_name": "陈皮",
+      "name": "dried tangerine peel",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "西洋参",
+      "name": "American ginseng",
+      "quantity": "9",
+      "unit": "slice"
+    },
+    {
+      "source_name": "石斛",
+      "name": "dendrobium stem",
+      "quantity": "6",
+      "unit": ""
+    },
+    {
+      "source_name": "玉竹",
+      "name": "polygonatum rhizome",
+      "quantity": "5",
+      "unit": "slice"
+    },
+    {
+      "source_name": "麦冬",
+      "name": "ophiopogon root",
+      "quantity": "7",
+      "unit": ""
+    },
+    {
+      "source_name": "煲汤盅",
+      "name": "soup jar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

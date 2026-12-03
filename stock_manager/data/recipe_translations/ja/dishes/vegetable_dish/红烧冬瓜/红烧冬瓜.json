@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/vegetable_dish/红烧冬瓜/红烧冬瓜.md",
+  "source_sha256": "7cbc1b2c95167592c2bc80307fb106f24e51b109bdbd7744fc06b219015dff77",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "冬瓜の紅焼き",
+  "steps": [
+    "冬瓜の皮をむき、一辺2cm以下の小さめの角切りにする。",
+    "鍋に食用油を熱し、冬瓜を入れ、ゆっくり転がしながら2分間炒め焼きにし、冬瓜の表面がきつね色になるまで加熱する。",
+    "冬瓜を取り出し、大きめの器に入れておく。",
+    "鍋に残った油を使い、しょうが、中華薄口醤油、オイスターソースを順に入れ、15秒炒める。",
+    "冬瓜を戻し入れて30秒炒めた後、冬瓜が浸るまで熱湯を加え、強火で10分煮る。",
+    "老抽を加えて色付けし、冬瓜が柔らかくなるまで（菜箸がすっと刺さるまで）煮続ける。",
+    "鶏だし粉末、料理酒、小ねぎを加えて30秒炒め、冬瓜を大きめの器に取り出す。",
+    "鍋に残った煮汁を残し、水溶きでんぷんを加え、煮立ったら煮汁を冬瓜の表面にかける。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "冬瓜",
+      "name": "冬瓜",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "でんぷん",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "香葱",
+      "name": "小ねぎ",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "姜末",
+      "name": "しょうが",
+      "quantity": "1",
+      "unit": "粒"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

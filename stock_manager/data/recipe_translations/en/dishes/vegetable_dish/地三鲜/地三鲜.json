@@ -1,0 +1,94 @@
+{
+  "source_path": "dishes/vegetable_dish/地三鲜/地三鲜.md",
+  "source_sha256": "0db707103ad5e9a63677f47628e8719ee46b350a3f820da08cbbfdceda1dd010",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Di San Xian",
+  "steps": [
+    "【Prep ingredients】Wash potato, eggplant, and pointed green pepper.",
+    "Peel potato.",
+    "Cut eggplant and potato into irregular 15g pieces.",
+    "Tear pointed green pepper by hand along the grain into pieces about 25% larger than the potato and eggplant pieces.",
+    "Remove as much surface moisture from the pointed green pepper as possible to avoid splattering during frying. Consider using paper towels or air-drying for half an hour.",
+    "Cut scallion into 0.5cm small segments, total 5g. Mince garlic into garlic paste, take 15g, divide into two portions, 7.5g each. Mince ginger, take 5g.",
+    "Take an empty bowl, add 10ml light soy sauce, 10g sugar, and 8g starch, add 80ml water, stir thoroughly until evenly mixed, and set aside as the sauce bowl.",
+    "【Initial frying】Heat a wok, add 150ml oil.",
+    "Add potato, fry for about 3-4 minutes, until golden brown and a chopstick can pierce through easily.",
+    "Remove potato, leaving the oil.",
+    "Add eggplant, fry for about 2-3 minutes, until about 7/10 cooked, until eggplant becomes soft, edges are slightly charred, and excess oil is released.",
+    "Remove eggplant, leaving the oil. (There may be no residual oil left.)",
+    "If there is no flowing oil left in the wok, consider adding 15ml oil.",
+    "Add pointed green pepper pieces, fry for about 15 seconds, until the edges slightly blister, then immediately remove. Pour out the oil in the wok.",
+    "【Final frying】Reheat the wok, add 15ml fresh base oil.",
+    "Add 5g scallion, 5g ginger, and 7.5g garlic. Stir-fry over medium-low heat until fragrant.",
+    "Add 15ml doubanjiang. Turn to low heat and stir-fry until red oil and sauce aroma come out.",
+    "Pour in the sauce bowl. Immediately turn to high heat and stir quickly to avoid burning the wok! After about 10 seconds, the sauce will start bubbling and become thick.",
+    "Immediately add all the prepared potato, eggplant, and pointed green pepper.",
+    "Stir-fry for 20 seconds so the thick sauce coats the ingredients evenly.",
+    "Turn off the heat, sprinkle in 7.5g garlic. Toss evenly and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "茄子",
+      "name": "eggplant",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "尖椒",
+      "name": "pointed green pepper",
+      "quantity": "3-4",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "8",
+      "unit": "g"
+    }
+  ]
+}

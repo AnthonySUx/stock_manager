@@ -1,0 +1,142 @@
+{
+  "source_path": "dishes/meat_dish/桂林十八酿/桂林十八酿.md",
+  "source_sha256": "7c8d95e01c1e780ce31be66482c2d86d847744eb2ea821b998cb189fcfe88089",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Guilin Eighteen Stuffed Dishes",
+  "steps": [
+    "[Core idea] \"Niang\" means finding a hollow tubular ingredient as a container, stuffing seasoned meat filling into it, then pan-frying or braising until cooked.",
+    "Take two included stuffed dishes as examples:",
+    "Stuffed green bell pepper: Remove seeds and hollow out green bell pepper → Stuff with ground pork or minced shrimp paste → Pan-fry until tiger-skin pattern appears → Braise in sauce.",
+    "Stuffed river snail: Blanch river snail and remove meat → Chop river snail meat and pork, then mix → Stuff back into snail shells → Braise with perilla and mint; replace with another tubular ingredient and repeat the same process to make a new dish. Stuffed bitter melon, stuffed eggplant, stuffed tofu… all follow the same logic.; The filling can also vary:",
+    "Ground pork filling: the most basic universal choice; a 3:7 fat-to-lean ratio gives the best texture.",
+    "Minced shrimp paste filling: sweet, fresh, and springy; commonly used in stuffed green bell pepper.",
+    "River snail meat and pork mixed filling: the soul of stuffed river snail; river snail meat and pork 1:1; add perilla and mint.",
+    "Mixed filling: ground pork + minced shrimp paste mixed together; combines fresh sweetness with rich fat aroma.",
+    "Pair one container with one filling; change one and it becomes a new stuffed dish. Locals say \"everything can be stuffed\"; that is exactly the principle."
+  ],
+  "ingredients": [
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "苦瓜",
+      "name": "bitter melon",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "茄子",
+      "name": "eggplant",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "田螺",
+      "name": "river snail",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆腐",
+      "name": "tofu",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菇",
+      "name": "shiitake",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "南瓜花",
+      "name": "pumpkin flower",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "柚子",
+      "name": "pomelo",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "笋",
+      "name": "bamboo shoot",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冬瓜",
+      "name": "winter melon",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香芋",
+      "name": "taro",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆芽",
+      "name": "bean sprout",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蛋",
+      "name": "egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菌",
+      "name": "shiitake",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪肉馅",
+      "name": "ground pork",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "虾滑馅",
+      "name": "minced shrimp paste",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鱼肉馅",
+      "name": "fish mince",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "混合馅",
+      "name": "mixed filling",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

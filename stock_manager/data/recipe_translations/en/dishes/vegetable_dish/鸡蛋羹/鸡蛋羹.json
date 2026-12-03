@@ -1,0 +1,67 @@
+{
+  "source_path": "dishes/vegetable_dish/鸡蛋羹/鸡蛋羹.md",
+  "source_sha256": "315fa22701bdabd3a35de3546f3f3a08fe325ff75b5dc70c1f519d5e8254d248",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Egg Custard",
+  "steps": [
+    "Beat two eggs in a bowl.",
+    "Add 3 g salt: salt is important for adding base flavor and helping the custard set.",
+    "Add 2 ml white vinegar to remove the eggy smell (optional): rice vinegar also works, but its color may slightly darken the egg; cooking wine also removes the smell and has no sour taste.",
+    "Add 70°C purified water equal to 1-1.5 times the egg volume and stir well: 1 time the water makes the egg more bouncy, 1.5 times the water makes it more tender.",
+    "Filter the egg mixture to remove foam (optional; if not filtered, the steamed egg may have bubbles and look bad).",
+    "Add 300-500 ml water to any pot; after the water boils, place the bowl containing the egg mixture into the pot: cover the steaming bowl with a lid, invert a grooved iron dish over it, or use plastic wrap to reduce steam entering; this prevents a honeycomb texture.",
+    "Steaming steps (choose one).",
+    "Steam over medium heat for 10 minutes; after 10 minutes, turn off the heat and let it sit covered for 5 minutes.",
+    "Steam over high heat for 5 minutes; keep the water in the pot boiling the whole time, otherwise extend the time. Open the lid every 2 minutes to release steam; opening too late makes the custard prone to a honeycomb texture; opening too early or too frequently requires a longer steaming time.",
+    "How to tell it is done?: Shake the bowl; if the custard is no longer liquid and has a jelly-like bouncy texture, it is ready to remove from the pot.",
+    "Remove from the pot.",
+    "Add sesame oil and light soy sauce and enjoy: alternatively use green Sichuan pepper oil instead of sesame oil for a numbing, refreshing taste."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "2-4",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "8",
+      "unit": "ml"
+    },
+    {
+      "source_name": "味极鲜",
+      "name": "light soy sauce",
+      "quantity": "8",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白醋",
+      "name": "white vinegar",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "藤椒油",
+      "name": "green Sichuan pepper oil",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

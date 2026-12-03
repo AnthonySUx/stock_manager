@@ -1,0 +1,65 @@
+{
+  "source_path": "dishes/meat_dish/巴基斯坦牛肉咖喱/巴基斯坦牛肉咖喱.md",
+  "source_sha256": "06197881c945cd4ddfd786b4a9a5e6e3361a66a1fbbae176f5e37e63b866b121",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "パキスタン風牛肉カレー",
+  "steps": [
+    "唐辛子をすべて食べやすい長さに切っておく",
+    "トマトをすべてミキサーでピューレ状にして取っておく",
+    "牛肉を2cm角に切り、洗っておく",
+    "炒め鍋に薄く油をひく（トマトピューレの沸騰蒸発を防ぐため）",
+    "トマトピューレを加え、2〜3分間混ぜ続け、より赤くなるまで待つ",
+    "ガーリックパウダー5g、ジンジャーパウダー5g、マサラ50g（1パック）を加え、よく混ぜる",
+    "牛肉と唐辛子を加え、よく混ぜる",
+    "ヨーグルト1パックを加え（ソース全体にとろみをつけるため）、よく混ぜる",
+    "鍋の材料全体を炊飯器／電気煮込み鍋に移し、水250mlを加え、煮込み／スロークックモードをオンにし、時間を2〜3時間に設定する",
+    "完了まで待ち、蓋を開けて牛肉が柔らかくなっているのを確認してから食べる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "Masala 粉",
+      "name": "マサラ",
+      "quantity": "1",
+      "unit": "パック"
+    },
+    {
+      "source_name": "牛肉",
+      "name": "牛肉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "番茄",
+      "name": "トマト",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "螺丝椒",
+      "name": "唐辛子",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "原味酸奶",
+      "name": "ヨーグルト",
+      "quantity": "1",
+      "unit": "パック"
+    },
+    {
+      "source_name": "蒜粉",
+      "name": "ガーリックパウダー",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜粉",
+      "name": "ジンジャーパウダー",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

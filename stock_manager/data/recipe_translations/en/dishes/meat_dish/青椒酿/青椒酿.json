@@ -1,0 +1,132 @@
+{
+  "source_path": "dishes/meat_dish/青椒酿/青椒酿.md",
+  "source_sha256": "5e43029a5b5aac2827332f5ce873d0864bb020e2ed190056df3c004673c35d2c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stuffed Green Bell Peppers",
+  "steps": [
+    "[Prepare filling] Wash the pork and chop it into ground pork (or use a meat grinder); mince the ginger; chop the scallion.",
+    "Add minced ginger, chopped scallion, light soy sauce 15 ml, dark soy sauce 5 ml, and salt 3 g to the ground pork; mix evenly.",
+    "Optional additions: cooking wine 10 ml, oyster sauce 10 ml, 1 egg, starch 5 g, white pepper 2 g, sugar 5 g.",
+    "Stir the ground pork in one direction until sticky and springy; marinate 10 minutes.",
+    "[Prepare green bell peppers] Wash the green bell peppers; remove the stems; carefully remove the seeds and white membranes inside with chopsticks; keep the green bell peppers intact and unbroken.",
+    "Optional: sprinkle about 5 g dry starch on the inner walls of the green bell peppers and shake to coat evenly, helping the ground pork adhere and not fall out.",
+    "[Stuff in ground pork] Stuff the marinated ground pork into the green bell peppers with chopsticks or a piping bag; fill as full as possible but not too tightly to prevent bursting.",
+    "After all are stuffed, set aside.",
+    "[Make sauce] In a bowl, add light soy sauce 15 ml, dark soy sauce 5 ml, and water 100 ml; mix evenly.",
+    "Optional: add starch 5 g to make the sauce thicker.",
+    "[Pan-fry and simmer] Heat a wok; pour in 30 ml cooking oil; when the oil is 50–60% hot, add the stuffed green bell peppers (meat side down first).",
+    "Pan-fry slowly over medium-low heat, turning so all sides of the green bell peppers are fried until the skin wrinkles and turns tiger-skin color; remove and set aside.",
+    "Leave the base oil in the wok; optional: add minced garlic and sauté until fragrant.",
+    "Pour in the prepared sauce; bring to a boil, then add the fried green bell peppers.",
+    "Turn to medium-low heat, cover, and simmer 5-8 minutes until the sauce thickens and the green bell peppers soften.",
+    "Uncover and reduce over high heat until the sauce is glossy and coats the green bell peppers; remove and plate.",
+    "[Shrimp paste (fork version)] Shrimp paste stuffed green bell peppers are also very common in Guangxi; this is an orthodox way to eat it, not a hack~",
+    "Devein 250 g shrimp; smash with the back of a knife into shrimp paste (keep some texture for better bite; or just buy prepared shrimp paste, buy the triangular piping-bag type and squeeze it in directly).",
+    "Season the shrimp paste filling: minced ginger 5 g, salt 2 g, starch 5 g, light soy sauce 10 ml.",
+    "Optional additions: cooking wine 5 ml, white pepper 1 g, half an egg white.",
+    "Stir in one direction until the shrimp paste becomes sticky and springy; marinate 10 minutes.",
+    "The subsequent stuffing, pan-frying, and simmering steps are the same as the pork version.",
+    "Shrimp paste cooks easily; the simmering time can be shortened to 4-5 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "8",
+      "unit": ""
+    },
+    {
+      "source_name": "猪肉",
+      "name": "pork",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "small piece"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪肉馅",
+      "name": "ground pork",
+      "quantity": "250",
+      "unit": "g"
+    }
+  ]
+}

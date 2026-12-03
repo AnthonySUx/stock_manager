@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌豆腐.md",
+  "source_sha256": "82f49ea08a9ea1c7fe51f8175af142ebc3aae480b745244b15302252ecf1688c",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "冷やし豆腐",
+  "steps": [
+    "豆腐を2 cm角に切り、取っておく。",
+    "鍋に500 mlの水を入れ、強火で沸騰させる。",
+    "豆腐を加え、1〜2分煮て豆臭さを取り除き、豆腐の食感をよりしっかりさせる。",
+    "煮た豆腐を取り出して水気を切り、器に入れて取っておく。",
+    "小ねぎを洗い、小口切りにする。",
+    "にんにくの皮をむき、みじん切りにする。",
+    "清潔な小さな器に、15 mlの中華薄口醤油、5 mlのごま油、5 mlの酢（任意）、2 gの砂糖（任意）を入れる。",
+    "刻んだにんにくを加える。",
+    "よく混ぜ、砂糖を完全に溶かして、たれを均一に混ぜる。",
+    "作ったたれを豆腐に均等にかける。",
+    "刻んだ小ねぎを散らす。",
+    "好みに応じて、5 mlのラー油（任意）をかける。",
+    "箸またはスプーンで軽く混ぜて完成させる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "豆腐",
+      "name": "豆腐",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "2-3",
+      "unit": "片"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "ラー油",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

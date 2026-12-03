@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/staple/茄子肉煎饼/茄子肉煎饼.md",
+  "source_sha256": "b791429b6e60e7154cf5465fe6b415e6cde3844bd0cc00442dc7d41a0de6e5b7",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Eggplant and Salt-Cured Pork Pancakes",
+  "steps": [
+    "Peel and slice the eggplant; slice the salt-cured pork; set aside.",
+    "Add 250 g rice noodles, 50 g all-purpose flour, and 1 egg to a bowl in order.",
+    "Stir with chopsticks while adding water (to adjust thickness) until the rice noodles, all-purpose flour, and egg form a batter; stop adding water when the batter coats eggplant slices and salt-cured pork slices without dripping; then add all eggplant slices and salt-cured pork slices to the batter and coat thoroughly.",
+    "Add 10-30 ml cooking oil to a frying pan and set over low heat.",
+    "Using chopsticks or a spoon, place the batter-coated eggplant slices and salt-cured pork slices into the pan; first fry until golden brown on both sides, then fry for 3-6 minutes (the cooking oil will decrease during frying; add more cooking oil as needed).",
+    "Sprinkle salt, stir-fry evenly, remove from the pan, and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "米粉",
+      "name": "rice noodles",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "小麦粉",
+      "name": "all-purpose flour",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "煮熟的腊肉",
+      "name": "salt-cured pork",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "茄子",
+      "name": "eggplant",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "1-2",
+      "unit": "g"
+    }
+  ]
+}

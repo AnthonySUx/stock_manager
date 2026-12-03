@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/vegetable_dish/拔丝土豆/拔丝土豆.md",
+  "source_sha256": "3cb6e552ffa6e80bb5db737d86dbd1eefed26b8855c338773b8e4bccac9efda7",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "じゃがいもの飴がけ",
+  "steps": [
+    "じゃがいもは皮をむき、均等な小さめの塊に切る。でんぷん（水を加えない）を加えて混ぜ、じゃがいもの表面をでんぷんで覆う。",
+    "鍋に食用油を入れて熱し、じゃがいもを入れ、5〜7分かけてゆっくり転がしながら揚げ焼きし、菜箸がじゃがいもに刺さるまで加熱する。",
+    "じゃがいもを取り出し、大きめのボウルに入れておく。",
+    "鍋に水と砂糖を加え、砂糖の色が褐色になるまで一方向にゆっくり混ぜる。",
+    "じゃがいもを再び加え、30秒炒め合わせてから鍋から出す。",
+    "じゃがいもを皿に盛り、ごまを散らす。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "土豆",
+      "name": "じゃがいも",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "300",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "でんぷん",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "ごま",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/vegetable_dish/雷椒皮蛋.md",
+  "source_sha256": "34c016bbcefff7f48cfe41ac35173271b70c848e0c1f04ebd349e939c473f2e3",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Smashed Green Bell Pepper with Century Egg",
+  "steps": [
+    "Wash the green bell peppers, remove the stems, cut them open from the sides, remove the seeds inside, then press them flat on the cutting board and set aside (be sure to remove the green bell pepper seeds, otherwise they will burst in the pan).",
+    "Cut the scallion into 0.5 cm pieces and set aside.",
+    "Peel the garlic and mince it, then set aside.",
+    "Peel the century eggs and set aside.",
+    "Cut the chilies into 5-10 mm pieces and set aside.",
+    "Heat the pan and add 10 ml-20 ml cooking oil.",
+    "Add all the green bell peppers, reduce to low heat to maintain the pan temperature, and pan-fry until the green bell peppers soften (you can test with chopsticks; it is ready when they pierce through easily).",
+    "Turn off the heat and put the century eggs and green bell peppers into a small metal bowl.",
+    "Method 1: If you have a rolling pin and smashing things will not disturb the neighbors: use one end of the rolling pin to pound the century eggs and green bell peppers in the small bowl until the century eggs and green bell peppers are mixed (optional).",
+    "Method 2: Tear the green bell peppers by hand into strips about 0.5 cm wide, and crush the century eggs with a fork (optional).",
+    "Add the chilies.",
+    "Pour in the light soy sauce, black vinegar, sugar, sesame oil, and the other unused set-aside ingredients.",
+    "Stir evenly."
+  ],
+  "ingredients": [
+    {
+      "source_name": "皮蛋",
+      "name": "century egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "长条青椒",
+      "name": "green bell pepper",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "3-4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "3-4",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15-20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "陈醋",
+      "name": "black vinegar",
+      "quantity": "15-20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "6-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5-7",
+      "unit": "ml"
+    }
+  ]
+}

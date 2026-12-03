@@ -1,0 +1,98 @@
+{
+  "source_path": "dishes/meat_dish/豉汁排骨.md",
+  "source_sha256": "30588f2ca2fccbab5b5df30d659941314dba0db3f8fa0c866cd946d353f96120",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "豆豉蒸しスペアリブ",
+  "steps": [
+    "豚スペアリブを冷水に10分間浸して血水を抜き、水を替えて2回繰り返し、キッチンペーパーで水気を拭き取る。",
+    "豆豉を水に5分間浸す。",
+    "すべての食材を混ぜ（食用油は10 ml入れる）、8〜30分間漬ける。",
+    "湯が沸いたら蒸し器に入れ、18分間蒸す。",
+    "2分間蒸らす。",
+    "鍋に食用油10 mlを入れ、180〜200 ℃まで熱する。",
+    "小ねぎとごまを均一に散らし、熱した油を振りかける。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "肋排",
+      "name": "豚スペアリブ",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "阳江豆豉",
+      "name": "豆豉",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜蓉",
+      "name": "おろしにんにく",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜末",
+      "name": "しょうが",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生粉",
+      "name": "でんぷん",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱花",
+      "name": "小ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "ごま",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

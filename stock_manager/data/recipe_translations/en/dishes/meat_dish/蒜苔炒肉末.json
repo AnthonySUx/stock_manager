@@ -1,0 +1,58 @@
+{
+  "source_path": "dishes/meat_dish/蒜苔炒肉末.md",
+  "source_sha256": "8bfcca2a4b34cd1e68588c9d2433dc9fb01813f24d73dd391f7bb7d05437b154",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Garlic Scapes with Minced Pork",
+  "steps": [
+    "Cut the garlic scapes into 5 cm pieces; set aside.",
+    "Cut the pork belly into 5 mm × 5 cm strips; set aside.",
+    "Crush the garlic cloves and chop into minced garlic; set aside.",
+    "Heat a wok and add 10 ml cooking oil. Wait 10 seconds for the oil temperature to rise.",
+    "Add the minced garlic and stir-fry over medium heat for 10 seconds until fragrant.",
+    "Add the pork belly and 5 ml light soy sauce and stir-fry over medium heat for 30 seconds until the meat is cooked and colored.",
+    "Add the garlic scapes to the wok and add 10 ml light soy sauce; stir-fry for 30 seconds.",
+    "Add 20 g water to the wok and stir-fry over medium heat for 5 minutes until the garlic scapes are slightly softened.",
+    "Finally, add 2 g salt and stir-fry over medium heat for 30 seconds, then remove from the wok and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉薄片",
+      "name": "pork belly",
+      "quantity": "4",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜苔",
+      "name": "garlic scapes",
+      "quantity": "1",
+      "unit": "bunch"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    }
+  ]
+}

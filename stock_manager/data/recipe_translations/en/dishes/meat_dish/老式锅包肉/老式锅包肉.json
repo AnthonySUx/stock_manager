@@ -1,0 +1,123 @@
+{
+  "source_path": "dishes/meat_dish/老式锅包肉/老式锅包肉.md",
+  "source_sha256": "c3ea6710d1eb6109136753a011c9a5264ff4282733dc232f55415a2a6215e512",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Old-Style Guobaorou",
+  "steps": [
+    "Prepare the pork: Cut the pork loin into even 8 mm slices and remove the white fascia. Rinse the pork slices with clean water to remove blood. Optional: Add 5 g baking soda, mix well, and let stand for 5 minutes. Rinse with clean water 1-2 times to remove excess baking soda.",
+    "Marinate the pork slices: Add 3 g salt and 5 ml cooking wine to the pork slices, mix well, and marinate for 15 minutes.",
+    "Coat the pork: Method 1 (recommended): Add 170 g potato starch to an excess of clean water, stir well, and let stand for 60 minutes until the starch settles and separates. Pour off all the clear water on top and keep the starch slurry at the bottom (like a non-Newtonian fluid). Add the pork slices, add 5 ml clean water, add 3 ml cooking oil, and stir evenly. Method 2: Mix 210 g potato starch and 70 g all-purpose flour. Add clean water in several small additions, stirring until yogurt-like; when lifted it forms threads, and the batter can mound in the bowl. Add 10 ml cooking oil and 1 g baking soda, and stir evenly. Add the marinated pork slices to the batter and mix well so each slice is evenly coated.",
+    "Make the sweet-and-sour sauce: Mix 65 g sugar, 55 g white vinegar, 4 g light soy sauce, and 2 g salt, and stir evenly; set aside. Optional: 4 g water and 1.5 g cornstarch, to make the sweet-and-sour sauce thicker.",
+    "Prepare the side ingredients: Julienne the large scallion, ginger, and carrot; cut the cilantro into sections; slice the garlic.",
+    "Fry the pork slices: First fry: Add cooking oil to the pot and heat to 170°C (60% hot). Put the pork slices into the oil one by one and fry until the surface is set, the coating does not stick to chopsticks, the meat floats, and the color is light yellow, about 30 seconds (depending on the size of the pork slices). Remove and set aside. Second fry: Heat the oil to 200°C (70% hot). Put all the pork slices into the oil and fry until the crust is golden and crisp, about 30 seconds. Remove and set aside. Third fry (optional): Heat the oil to 220°C (80% hot). Quickly refry the pork slices until the slices show red through the yellow, about 30 seconds (depending on the oil temperature maintenance capacity), to enhance crispness. Remove and drain the oil.",
+    "Stir-fry: Leave 20 ml base oil in the pot, pour in the prepared sweet-and-sour sauce, heat over high heat to a boil, and simmer until the sauce is thick, about 30-60 seconds. Optional: Remove 1/2 of the sweet-and-sour sauce to make the later stir-frying easier; add the fried pork slices, shredded large scallion, sliced garlic, shredded carrot, and cilantro sections, pour the reserved sweet-and-sour sauce over, and quickly stir-fry 3 times so the sauce evenly coats the pork slices.",
+    "Plate: Transfer the guobaorou to a plate, sprinkle with sesame seeds (optional), and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪通脊肉",
+      "name": "pork loin",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "3-4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白醋",
+      "name": "white vinegar",
+      "quantity": "55",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "65",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "土豆淀粉",
+      "name": "potato starch",
+      "quantity": "170",
+      "unit": "g"
+    },
+    {
+      "source_name": "小苏打",
+      "name": "baking soda",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白熟芝麻",
+      "name": "sesame seeds",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "1000",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "cornstarch",
+      "quantity": "1.5",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "source_path": "dishes/soup/小米粥.md",
+  "source_sha256": "de965ceae0095c73045666f1b126a1eb61dc4806f8be492cea9dfbc7ce26e27d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Millet Porridge",
+  "steps": [
+    "Put 100 g millet in a bowl and rinse gently once with water (stir by hand, then pour off the water; only remove surface dust, do not rub or scrub!!!).",
+    "Bring water to a boil; make sure it is boiling!!!",
+    "When the water is boiling, pour the millet into the pot. (A very important step that is easily overlooked.)",
+    "Stir so the millet does not stick to the bottom of the pot; continue cooking over high heat for 6–10 minutes, stirring a few times in between.",
+    "Switch to medium heat, then low heat, and simmer for 15–20 minutes; leave the lid slightly ajar—never let the millet oil escape—and continue stirring a few times in between; do not let it burn or stick to the bottom."
+  ],
+  "ingredients": [
+    {
+      "source_name": "小米",
+      "name": "millet",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "2000",
+      "unit": "g"
+    }
+  ]
+}

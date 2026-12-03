@@ -1,0 +1,28 @@
+{
+  "source_path": "dishes/semi-finished/炸薯条/炸薯条.md",
+  "source_sha256": "e1728965b37e2fc9e5aea07b3893a63717aa3aa6e6150b190716d0d206557fa1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "French Fries",
+  "steps": [
+    "[Open the French fries] Open a large package of French fries; keep the opening small to effectively reduce frost on the French fries surface during long-term storage.",
+    "[Preheat the air fryer] Plug in and preheat at 200°C for 5 minutes.",
+    "Preheat to ensure the air fryer is already at the required cooking temperature when adding ingredients.",
+    "Take out the French fries after preheating; do not wait for the French fries to soften before frying.",
+    "[Fry the French fries] Take out the French fries, place in the air fryer, and cook at 200°C for 20 minutes.",
+    "When taking out the French fries, note that they already contain oil; use tongs to handle them.",
+    "At 5–10 minutes, take out the basket and shake it to heat the French fries evenly and prevent sticking.",
+    "[Crisping (optional)] At 10–15 minutes, take out the basket and spray 1 layer of oil onto the dried French fries surface, covering 2/3 of their surface area.",
+    "[Remove & plate] For crispy French fries, after removing, hold the basket and shake it to let air pass over the French fries surface, then plate; for soft French fries, plate directly. Serve with dipping sauce or drizzle sauce on top for better results."
+  ],
+  "ingredients": [
+    {
+      "source_name": "半成品薯条",
+      "name": "French fries",
+      "quantity": "1",
+      "unit": "bag"
+    }
+  ]
+}

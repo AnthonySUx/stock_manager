@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/staple/空气炸锅照烧鸡饭/空气炸锅照烧鸡饭.md",
+  "source_sha256": "3142a870e7b4080f1ab7832c445ac6912d28a4d3800b799d209501beb20e1247",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Air Fryer Teriyaki Chicken Rice",
+  "steps": [
+    "Mix soy sauce, sugar, and white vinegar together; stir well to combine the sauce mixture and set aside.",
+    "In another bowl, add chicken, egg, 1/2 of the sauce mixture, and crushed Ritz crackers. Mix well.",
+    "Line the bottom of the air fryer with a foil bowl, add the meatloaf mixture, and pour the remaining sauce mixture evenly over the top.",
+    "Fry at 350°F (177°C) for 40 minutes. Best served over rice.",
+    "Once golden and crispy, remove from the air fryer, cut into pieces, and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "丽滋饼干",
+      "name": "Ritz crackers",
+      "quantity": "16",
+      "unit": ""
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "100-125",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "60-65",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡肉",
+      "name": "chicken",
+      "quantity": "900",
+      "unit": "g"
+    },
+    {
+      "source_name": "白醋",
+      "name": "white vinegar",
+      "quantity": "30-35",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    }
+  ]
+}

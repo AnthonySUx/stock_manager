@@ -1,0 +1,115 @@
+{
+  "source_path": "dishes/staple/蒸卤面.md",
+  "source_sha256": "1c4beaea2b4b130ceed9aeb7add645267f080a2b26f5cb137ae8f93bb177ce3a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Braised Noodles",
+  "steps": [
+    "[Prep] Cut pork belly into 2 cm × 6 cm × 0.5 cm thin slices; set aside.",
+    "Remove celery leaves and 2 cm from the root; halve lengthwise and cut into 2 cm segments; set aside.",
+    "Peel and mince garlic; cut scallion into 0.2 cm thin slices; cut ginger into fine shreds; set aside.",
+    "[Pre-cook] Heat wok until smoking; add 3 ml cooking oil and swirl to coat, then pour off the oil.",
+    "Add cooking oil again; add pork belly slices, scallion, ginger, garlic, and dried chili; stir-fry 1 minute, stirring constantly and evenly.",
+    "Add cooking wine, light soy sauce, and dark soy sauce; stir-fry another 1 minute.",
+    "Add 500 ml hot water. Cover and simmer 3 minutes.",
+    "Add celery and green bell pepper to the wok; season with salt and five-spice powder; cover and continue simmering 3 minutes, then turn off heat.",
+    "Add 1000 ml water to steamer; after boiling and steam rises, spread fresh noodles flat on steamer rack and place in steamer; steam 15 minutes.",
+    "After noodles are steamed, remove; use chopsticks and hands to loosen and spread on cutting board; cool at room temperature.",
+    "[Reprocessing] Put noodles into the vegetable wok and mix; hold chopsticks in one hand and spatula in the other to turn vegetables over noodles; finish when noodles are evenly colored.",
+    "Place mixed noodles on steamer rack again; steam another 10 minutes, then turn off heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪五花肉",
+      "name": "pork belly",
+      "quantity": "350",
+      "unit": "g"
+    },
+    {
+      "source_name": "芹菜",
+      "name": "celery",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "鲜面条",
+      "name": "fresh noodles",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "5",
+      "unit": "clove"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "20",
+      "unit": ""
+    },
+    {
+      "source_name": "干红椒",
+      "name": "dried chili",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "2",
+      "unit": ""
+    }
+  ]
+}

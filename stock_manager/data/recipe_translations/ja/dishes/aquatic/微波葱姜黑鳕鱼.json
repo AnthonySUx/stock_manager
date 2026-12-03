@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/aquatic/微波葱姜黑鳕鱼.md",
+  "source_sha256": "a93c5ee3fde811daa57f8de7806d2d54fb4ccddb733f81656cec6168f5cc27a3",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "電子レンジで作るねぎとしょうがの銀だら",
+  "steps": [
+    "銀だらの切り身をそれぞれ密封袋に入れ、皮を下にして皿に置く。",
+    "ねぎの白い部分25gを細切りにし、皮をむいたしょうが10gを細切りにして混ぜ、半分に分けてそれぞれ袋内の銀だらの切り身にのせる。",
+    "各袋に料理酒2.5mLを注ぐ。",
+    "密封袋の口を閉じて電子レンジに入れ、中火（800ワット）で不透明になりほぐれやすくなるまで（約3.5〜5分）加熱し、袋から銀だらの切り身を取り出す。",
+    "ねぎとしょうがを取り除く。",
+    "しょうゆ25mLとごま油2mLを混ぜ、2枚の銀だらの切り身に均等にかける。",
+    "ねぎの青い部分10gを細切りにし、皮をむいたしょうが3gを細切りにして混ぜ、2等分して銀だらの切り身に振りかける。",
+    "食用油50mLを小鍋で190℃まで熱する。",
+    "熱した油を、ねぎの青い部分をのせた銀だらの切り身にかけ、すぐに食卓に出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "黑鳕鱼",
+      "name": "銀だら",
+      "quantity": "450",
+      "unit": "g"
+    },
+    {
+      "source_name": "青葱",
+      "name": "ねぎ",
+      "quantity": "35",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "13",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芝麻油",
+      "name": "ごま油",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "花生油",
+      "name": "食用油",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

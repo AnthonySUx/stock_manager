@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/meat_dish/肉饼炖蛋.md",
+  "source_sha256": "063e9b28e531b0425f9d1697104d908ac90db2089c03a20732ef234041662788",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Egg with Ground Pork Patty",
+  "steps": [
+    "In a bowl, add ground pork, cooking wine, light soy sauce, white pepper, egg, and sesame oil; mix well.",
+    "Spread the seasoned ground pork on a plate; use a spoon to make a hole in the center of the ground pork; crack 1 egg into the hole.",
+    "Add water to a pot to 1/4 height; after the water boils, place the plate into the pot; cover with a lid; steam for 15 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪肉末",
+      "name": "ground pork",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻香油",
+      "name": "sesame oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

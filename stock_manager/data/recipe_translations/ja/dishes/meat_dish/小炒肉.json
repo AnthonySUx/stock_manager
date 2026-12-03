@@ -1,0 +1,90 @@
+{
+  "source_path": "dishes/meat_dish/小炒肉.md",
+  "source_sha256": "020664019cc79e82f8619b8e5cdc66c39aa83abc83ff6bdbec22a767a68842c6",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "豚バラの炒め物",
+  "steps": [
+    "豚バラを薄切りにする。",
+    "豚バラを器に入れ、でんぷん、老抽、塩を加えて混ぜ、30分漬ける。",
+    "ねぎをざく切りにする。",
+    "唐辛子を斜め切りにする。",
+    "鍋を熱し、食用油を注ぐ。",
+    "食用油が熱したら豚バラを加えて炒める。色が変わったら取り出す。",
+    "鍋ににんにくを加えて香りが出るまで炒め、豆豉を加えて均一に炒める。",
+    "豆板醤を加えて均一に炒める。",
+    "炒めた豚バラを加えてさらに均一に炒める。",
+    "唐辛子とねぎを加えて40秒炒める。",
+    "器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉",
+      "name": "豚バラ",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "朝天椒",
+      "name": "唐辛子",
+      "quantity": "4",
+      "unit": "本"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "豆豉",
+      "name": "豆豉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "でんぷん",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "1-2",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "0.5-1",
+      "unit": "本"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "片"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/drink/B52轰炸机.md",
+  "source_sha256": "2a6dbf5ffa8a629f6cce769561162146d1c7dc70eb08105a93ecb33713368add",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "B52爆撃機",
+  "steps": [
+    "リキュールグラスの最下層にコーヒーリキュールを1/3（10ml）まで注ぐ。",
+    "バースプーンに沿わせてアイリッシュクリームをゆっくり注ぎ、同様に1/3（10ml）まで入れる。層をはっきりさせるため、ゆっくり注ぐ（速すぎるとクリームがコーヒーと混ざる）。",
+    "最後に最上層へウォッカを10ml注ぐ。",
+    "ライターでグラスの縁を軽く温める。",
+    "最後に点火する：淡い青い小さな炎が見えるか。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "甘露咖啡酒",
+      "name": "コーヒーリキュール",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "爱尔兰百利甜酒",
+      "name": "アイリッシュクリーム",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蓝天原味伏特加",
+      "name": "ウォッカ",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

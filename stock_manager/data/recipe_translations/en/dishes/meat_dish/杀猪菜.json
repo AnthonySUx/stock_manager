@@ -1,0 +1,120 @@
+{
+  "source_path": "dishes/meat_dish/杀猪菜.md",
+  "source_sha256": "1c9ca8883715a8a9144f8c7f2d90f4ad71d74a6ba4b462616f145e2dc79d8aee",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Kill Pig Feast",
+  "steps": [
+    "Poke many small holes in the blood sausage with a toothpick, then cook in water over low heat for 10 minutes. Do not let the water boil; keep it at 80°C, otherwise the blood sausage will burst very easily.",
+    "Cut the cooked blood sausage into pieces and set aside.",
+    "Blanch the pork ribs with cooking wine, drain well, and set aside.",
+    "Heat cooking oil in a pot; add garlic, chili, and ground ginger and stir-fry until fragrant.",
+    "Add the pork ribs and stir-fry until golden brown on the surface.",
+    "Wash the Chinese pickled cabbage, squeeze out the water, add to the pot, add sesame oil, and stir-fry; sesame oil removes the sourness better and makes the Chinese pickled cabbage more fragrant. Stir-fry over high heat for 2 minutes.",
+    "Add 600 ml hot water.",
+    "Transfer to an electric pressure cooker; add bay leaf, star anise, scallion, and salt.",
+    "Pressure cook on rich flavor mode for 40 minutes.",
+    "After the time is up, release the pressure and open the lid. Add blood sausage and goji berries, cover with the lid, and let steam for 2 minutes; the blood sausage is cooked and does not need reheating.",
+    "Pour into a basin, prepare the dipping sauce according to the table above, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "血肠",
+      "name": "blood sausage",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸菜",
+      "name": "Chinese pickled cabbage",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "排骨",
+      "name": "pork ribs",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "chili",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "葱结",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "12",
+      "unit": "g"
+    },
+    {
+      "source_name": "菜籽油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "姜粉",
+      "name": "ground ginger",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "chili oil",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜蓉",
+      "name": "garlic paste",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

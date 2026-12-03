@@ -1,0 +1,23 @@
+{
+  "source_path": "dishes/breakfast/空气炸锅面包片.md",
+  "source_sha256": "5c57f5cf967524ec2fab8fc9eaf1d4a90ad45e23d2da9a443d889741d02559f0",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "エアフライヤー食パン",
+  "steps": [
+    "食パンを2枚取り出す（全粒粉食パンを推奨）",
+    "食パンを垂直にエアフライヤーに入れる",
+    "200°Cで5分焼く",
+    "取り出して使用する"
+  ],
+  "ingredients": [
+    {
+      "source_name": "面包片",
+      "name": "食パン",
+      "quantity": "2",
+      "unit": "枚"
+    }
+  ]
+}

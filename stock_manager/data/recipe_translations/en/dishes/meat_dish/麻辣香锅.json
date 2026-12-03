@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/meat_dish/麻辣香锅.md",
+  "source_sha256": "790d1a655b355c92ada1a1157230e2e414a96e4594594eaab38f95c6c91e5c18",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mala Xiang Guo",
+  "steps": [
+    "Bring a pot of water to a boil (enough water to submerge the ingredients in steps 2–4).",
+    "Add the leafy greens to the boiling water, blanch for 5 minutes, then remove and set aside.",
+    "Add the meat to the boiling water, blanch for 4 minutes, then remove and set aside.",
+    "Add the instant noodle to the boiling water, cook for 2 minutes, then remove and set aside.",
+    "Pour out the boiling water, dry the pan, add 105 g cooking oil, and heat over high heat for 30 seconds.",
+    "Add the mala stir-fry seasoning and stir-fry for 20 seconds.",
+    "Add the dried chili and stir-fry for 10 seconds.",
+    "Add the blanched leafy greens, reduce to medium heat, and stir-fry for 3 minutes.",
+    "Add the blanched meat and stir-fry for 3 minutes.",
+    "Add the cooked instant noodle and stir with chopsticks for 1 minute.",
+    "Turn off the heat and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "青菜",
+      "name": "leafy greens",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "无骨肉",
+      "name": "meat",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干豆腐",
+      "name": "dried tofu",
+      "quantity": "152",
+      "unit": "g"
+    },
+    {
+      "source_name": "北京麻辣方便面",
+      "name": "instant noodle",
+      "quantity": "1",
+      "unit": "bag"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "麻辣香锅调料",
+      "name": "mala stir-fry seasoning",
+      "quantity": "110",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "source_path": "dishes/meat_dish/虎皮肘子.md",
+  "source_sha256": "802b5242adf7afa9a4286525d823afacb7eca58c6e2fd8425edc0cb623f7de4a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tiger Skin Pork Hock",
+  "steps": [
+    "[Pretreatment] Soak the thawed pork hock in water for 1 hour to remove blood water.",
+    "If a blowtorch is available, use it to scorch the pork hock skin surface until brown-black to remove pig hairs and destroy sweat glands. Do not scorch the same spot for a long time to avoid burning; stop scorching when the pork hock skin is almost completely brown-black.",
+    "If no blowtorch is available, heat an iron wok to above 200°C, put the pork hock directly into the wok, and use a spatula or chopsticks to make the pork hock skin fully contact the wok surface. When the contact area of the pork hock skin and wok turns brown, change position and continue searing the pork hock skin until the whole pork hock is fully seared. During this process, watch the wok temperature; do not make the wok red-hot.",
+    "Use a scouring ball to scrub the pork hock in water and remove the scorched parts on its surface. After scrubbing, the pork hock should again look as it did before scorching.",
+    "Put the pork hock in an iron wok and add as much cold water as possible, depending on the wok depth and pork hock size; best is to submerge more than 3/4 of the pork hock while ensuring you can still lift the wok and its contents.",
+    "[Deodorize] Cut the white parts of 1 scallion into 3 segments and put them into the wok.",
+    "Take 3 cloves garlic, crush each with the flat of a knife, and put into the wok.",
+    "Take 3 g ginger and put into the wok.",
+    "Add 2 tablespoons cooking wine to the wok.",
+    "After the water in the wok boils, wait 5 minutes, then take out the pork hock, remove all aromatics from the wok, change containers, and keep all the broth for later.",
+    "[Deep-frying] Add cold vegetable oil to the wok. Use the calculated amount: based on the previous water volume, best is to submerge more than 3/5 of the pork hock. Heat over medium heat.",
+    "When the oil temperature reaches 50% hot, turn to low heat, add the pork hock, and deep-fry.",
+    "Pay attention to personal safety during deep-frying.",
+    "During deep-frying, use a spatula or other heat-resistant utensil to evenly ladle the oil in the wok over the parts of the pork hock not submerged; if conditions allow, turn the pork hock at 3-minute intervals so it fries evenly.",
+    "Continue deep-frying for about 20 minutes; when the pork hock skin is completely light brown and the lean meat is slightly charred, remove and set aside.",
+    "The oil after frying can be used to make other fried foods, but do not use it too many times.",
+    "[Make sugar color] Take 200 ml rock sugar from the calculation table and stir-fry to make sugar color; set aside.",
+    "[Stew] Put the pork hock into a pressure cooker and add all the broth, sugar color, bay leaf, cinnamon, cardamom, Sichuan pepper, star anise, dark soy sauce, light soy sauce, and white vinegar. If you like a sweeter taste, additionally add 2-3 g rock sugar.",
+    "Cut the white parts of 1 scallion into 3 segments and put them into the cooker.",
+    "Take 3 cloves garlic, crush each with the flat of a knife, and put into the cooker.",
+    "Take 3 g ginger and put into the cooker.",
+    "Cover the lid and pressure-cook for 40 minutes.",
+    "[Reduce sauce] While stewing, prepare starch slurry. Take 1 bowl, add 1 tablespoon starch and 100 ml water, and stir to make a white suspension.",
+    "After the stewing time ends, open the pressure cooker lid and remove all aromatics from the cooker, keeping only the pork hock.",
+    "Transfer the remaining broth in the pressure cooker to an iron wok, and transfer the pork hock to a plate or basin.",
+    "Place the iron wok on the stove and turn to high heat. During sauce reduction, dip the tip of chopsticks into the broth to check saltiness, and add salt according to taste. Note that the broth tastes milder when there is more broth than when there is less; consider this when adding salt.",
+    "When the broth boils, watch the remaining broth volume.",
+    "When the remaining broth is less than 1/2 of the original broth volume, stir the prepared starch slurry again and add half.",
+    "Wait for the broth to boil, then add the remaining half.",
+    "Wait for the broth to boil; after boiling, wait 1-2 minutes and turn off the heat. At this point the broth in the wok is reddish-brown and thick.",
+    "Ladle the broth with a spoon and evenly pour it over the pork hock, trying to coat every part. If the broth runs out before the pork hock is fully coated, serve directly; otherwise, do not pour the remaining broth and serve directly."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪前肘",
+      "name": "pork hock",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "食用植物油",
+      "name": "vegetable oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1-2",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "1",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "1",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "白醋",
+      "name": "white vinegar",
+      "quantity": "1",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "肉桂皮",
+      "name": "cinnamon",
+      "quantity": "2-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆蔻",
+      "name": "cardamom",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "8-12",
+      "unit": ""
+    },
+    {
+      "source_name": "大料",
+      "name": "star anise",
+      "quantity": "2-4",
+      "unit": ""
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "1",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "6",
+      "unit": ""
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "2",
+      "unit": "tbsp"
+    }
+  ]
+}

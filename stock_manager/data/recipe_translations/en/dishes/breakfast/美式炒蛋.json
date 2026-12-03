@@ -1,0 +1,47 @@
+{
+  "source_path": "dishes/breakfast/美式炒蛋.md",
+  "source_sha256": "5e2a165dc354be04e757353654fcb2e849ec34ced081fcbd30caa3aefa5c7571",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "American-Style Scrambled Eggs",
+  "steps": [
+    "Crack eggs into a large bowl, add salt, whisk until frothy, and let sit for 15 minutes.",
+    "Cut butter into small pieces and add to pan, pour in egg mixture, cook over low heat, and stir constantly.",
+    "As soon as butter melts, quickly stir the egg mixture, break it into fine curds, and turn off heat before the egg mixture is mostly set.",
+    "Add milk and stir for 15 seconds until the scrambled eggs are moist and creamy, then plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "全脂牛奶",
+      "name": "milk",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "奶油",
+      "name": "cream",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    }
+  ]
+}

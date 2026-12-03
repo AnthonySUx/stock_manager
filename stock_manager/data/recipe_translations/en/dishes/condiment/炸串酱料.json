@@ -1,0 +1,77 @@
+{
+  "source_path": "dishes/condiment/炸串酱料.md",
+  "source_sha256": "4db122f6e6a4098bbab9fafada352aa062d9f9fe5756d0f6a27e5f7e2cb7343e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Fried Skewer Sauce",
+  "steps": [
+    "Mix all ingredients in a container and stir until evenly combined.",
+    "Heat oil in a pot; use enough oil to submerge all ingredients in the container.",
+    "Drizzle in hot oil in three additions, 1/3 each time, stirring simultaneously.",
+    "Finally, add 10 ml sesame oil, 10 ml light soy sauce, 10 ml Sichuan pepper oil, and 10 ml oyster sauce."
+  ],
+  "ingredients": [
+    {
+      "source_name": "干辣椒面",
+      "name": "ground chili",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "cumin",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "black pepper",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒粉",
+      "name": "ground Sichuan pepper",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "十三香",
+      "name": "thirteen-spice powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "麻辣鲜",
+      "name": "mala seasoning",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "sesame seeds",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "8",
+      "unit": "g"
+    }
+  ]
+}

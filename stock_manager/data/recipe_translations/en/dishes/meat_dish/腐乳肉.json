@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/腐乳肉.md",
+  "source_sha256": "3a92212a8363cfb0e62aa572b9660aeb6c6a0e44ccb14b43e05a8837ae60e5c8",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Fermented Bean Curd Pork",
+  "steps": [
+    "Cut pork belly into small pieces 2.5 cm long and wide.",
+    "Put cooking wine and ginger slices in cold water, add pork belly, turn on the heat, bring slowly to a boil, then remove.",
+    "Mash fermented bean curd and fermented tofu brine into a paste; add rock sugar and dark soy sauce and mix into a sauce.",
+    "Heat the wok with cold cooking oil, sauté scallion and ginger until fragrant, add pork pieces, and stir-fry until golden.",
+    "Pour in fermented bean curd sauce, stir to combine, add hot water, cover, and simmer.",
+    "Simmer over low heat for 40 minutes.",
+    "Reduce the sauce over high heat; turn off the heat when the sauce forms thick fish-eye bubbles."
+  ],
+  "ingredients": [
+    {
+      "source_name": "带皮五花肉",
+      "name": "pork belly",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "红腐乳",
+      "name": "fermented bean curd",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "腐乳汁",
+      "name": "fermented tofu brine",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱白",
+      "name": "scallion",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

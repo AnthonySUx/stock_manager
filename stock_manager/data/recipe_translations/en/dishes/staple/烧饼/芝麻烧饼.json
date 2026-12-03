@@ -1,0 +1,53 @@
+{
+  "source_path": "dishes/staple/烧饼/芝麻烧饼.md",
+  "source_sha256": "6c7ee42c75c9e3512a7791b8ef5d0e768ad96d24c90e0fda5dc61753eca5f6ea",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sesame Flatbread",
+  "steps": [
+    "Dough: Mix 300 g all-purpose flour, 3 g yeast, 3 g sugar, 180 g warm water, and 20 g cooking oil; rest the dough for 10 minutes.",
+    "Oil paste: Put 30 g all-purpose flour, 2 g salt, 4 g thirteen-spice powder, and 20 g cooking oil in a small bowl; mix well and let stand.",
+    "Make the flatbreads: Roll the dough into a rectangle, spread the prepared oil paste, roll up from one end, cut into 7 dough portions, fold each in half, and pinch closed with the web between thumb and index finger; dip in water first, then in white sesame seeds, and roll into small round flatbreads.",
+    "Cook the flatbreads: Preheat the electric griddle, pour in cold cooking oil (cover the bottom of the pan with oil), place the rolled flatbreads in the electric griddle, brush a little oil on top of each flatbread, spread evenly, cover with the lid, select the flatbread setting, and remove from the pan when it beeps."
+  ],
+  "ingredients": [
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酵母粉",
+      "name": "yeast",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "十三香",
+      "name": "thirteen-spice powder",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "温水",
+      "name": "warm water",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

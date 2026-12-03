@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/staple/酸辣蕨根粉.md",
+  "source_sha256": "bb0c2ae5cf0ef7af900199448eafd0c201c0e65745df676d9a8d0b8fe4e60a1f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Hot and Sour Bracken Starch Noodles",
+  "steps": [
+    "【Boiling the bracken starch powder】Add water to a pot to about 3/5 depth and bring to a boil.",
+    "After the water boils, add the bracken starch powder and cook over medium-low heat for 8 minutes.",
+    "Remove from the pot.",
+    "【Making the sauce】According to the ratio, add soy sauce, vinegar, and chili oil.",
+    "Dip with chopsticks and taste.",
+    "If the soy sauce flavor seems a little strong at this point, add the prepared salt.",
+    "If it is not savory enough at this point, add the prepared sugar.",
+    "Stir thoroughly until most granular seasonings dissolve.",
+    "【Plating and finishing】Take a bowl.",
+    "Add the sauce made in the previous step.",
+    "Rinse the bracken starch powder with cold water, then put it into the sauce.",
+    "Stir thoroughly.",
+    "Chop the prepared scallion, garlic, and chili, then sprinkle over the bracken starch powder.",
+    "Done (｡･∀･)ﾉﾞ"
+  ],
+  "ingredients": [
+    {
+      "source_name": "蕨根粉",
+      "name": "bracken starch powder",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油泼辣子",
+      "name": "chili oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香醋",
+      "name": "vinegar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

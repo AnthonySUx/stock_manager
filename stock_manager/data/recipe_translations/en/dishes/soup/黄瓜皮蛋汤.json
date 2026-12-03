@@ -1,0 +1,67 @@
+{
+  "source_path": "dishes/soup/黄瓜皮蛋汤.md",
+  "source_sha256": "b315493368d8590502fe6f171f52069093269ab2279a3525b30f4f154215800a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cucumber and Century Egg Soup",
+  "steps": [
+    "Rinse cucumber and cut into 0.5–1.2 mm thick slices.",
+    "Rinse scallion and cut into small pieces; smash garlic with a knife a few times, peel, and halve.",
+    "Peel century eggs, then cut each into 6–8 pieces. Pour cooking oil into a pot; add the cut century eggs and garlic.",
+    "Cook over low heat until the surfaces of the century eggs and garlic are slightly browned; add water, turn to high heat, and bring to a boil.",
+    "Add cucumber slices. As soon as the water boils again, immediately turn off the heat; add salt and chicken bouillon powder to season, then serve.",
+    "Transfer to a bowl and sprinkle with chopped scallion."
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄瓜",
+      "name": "cucumber",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "皮蛋",
+      "name": "century egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "0.5-1",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "400-500",
+      "unit": "ml"
+    }
+  ]
+}

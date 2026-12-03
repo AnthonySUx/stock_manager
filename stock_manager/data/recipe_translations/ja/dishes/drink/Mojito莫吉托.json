@@ -1,0 +1,66 @@
+{
+  "source_path": "dishes/drink/Mojito莫吉托.md",
+  "source_sha256": "7640669db9ff0609665a2b8e0dfa7210ec14733bac4f2324e4235d12e32e5188",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "モヒート",
+  "steps": [
+    "半分に切ったライムの1つを小さく切り、ハイボールグラスに入れてマドラーで搗き、果汁を出す。",
+    "3〜4枝のミントでグラスの縁を塗り、その後グラスに入れる。",
+    "砂糖シロップ20mlを加える。",
+    "ゴールドラム酒45mlを加える。",
+    "残りのライム半分を絞り、果汁をグラスに入れる。",
+    "砂糖シロップが半ば溶け合う状態になるまで軽く混ぜる。",
+    "砕いた氷をグラスの3/4まで入れる。",
+    "冷えた炭酸水を、砕いた氷がちょうど浸るまで加える。",
+    "30秒、回すように混ぜる。",
+    "砕いた氷でハイボールグラスを満たす。",
+    "残りのミント1枝を軽く叩いて香りを出し、砕いた氷に挿して飾る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "打碎的冰块",
+      "name": "氷",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冰镇苏打水",
+      "name": "炭酸水",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "青柠",
+      "name": "ライム",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "五珠薄荷叶",
+      "name": "ミント",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖浆",
+      "name": "砂糖シロップ",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "金色朗姆酒",
+      "name": "ラム酒",
+      "quantity": "45",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蓝天原味伏特加",
+      "name": "ウォッカ",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

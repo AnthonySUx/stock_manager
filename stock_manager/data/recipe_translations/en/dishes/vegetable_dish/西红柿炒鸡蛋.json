@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/vegetable_dish/西红柿炒鸡蛋.md",
+  "source_sha256": "6ef54c60c7701866ba212e3e7cbc19a2d84c109e142824084d1f467dc701dc2f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tomato and Egg Stir-fry",
+  "steps": [
+    "Wash the tomato.",
+    "Optional: Remove the tomato skin: blanch the skin with boiling water, then place the tomato in cold water and peel off the skin.",
+    "Remove the tomato stem and cut into small pieces no more than 4 cm on a side, to make tomato chunks.",
+    "Crack the eggs into a bowl, add 1 g x portions of salt, and mix well to make egg mixture. Optional: Add 1 ml vinegar to the eggs to remove the fishy smell and make the eggs fluffier.",
+    "Heat the pan and add cooking oil.",
+    "After the oil is hot, pour in the egg mixture. Stir-fry until the egg is set and slightly yellow, to make partially cooked egg.",
+    "Turn off the heat. Transfer the partially cooked egg to a plate and turn the heat back on. Note: Do not wash the pan.",
+    "Add the tomato chunks, press with a spatula and stir-fry for 20 seconds, or until the tomatoes are soft and broken down.",
+    "Add the partially cooked egg to the pan and stir-fry until evenly mixed. Optional: Add 10 ml ketchup and 50 ml water to add sauce; you can also add some other cooked meat and ingredients.",
+    "Add the remaining salt, sugar (optional, if you prefer a sweeter version), and scallion (optional), and stir-fry evenly.",
+    "Turn off the heat and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "西红柿",
+      "name": "tomato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1.5",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "4",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1.5-2",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "0-2",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱花",
+      "name": "scallion",
+      "quantity": "0-10",
+      "unit": "g"
+    }
+  ]
+}

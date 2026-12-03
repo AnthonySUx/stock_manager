@@ -1,0 +1,122 @@
+{
+  "source_path": "dishes/aquatic/小龙虾/小龙虾.md",
+  "source_sha256": "7ca726dce299f6d522ce22831bfbe59e98cf5f9f7036e8e936bdab764af0e67e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Crayfish",
+  "steps": [
+    "Scrub crayfish clean and devein them; cut scallion into 2 cm sections; mince ginger and garlic.",
+    "Heat cooking oil until slightly hot; add bay leaf, star anise, cinnamon, green Sichuan pepper, Sichuan pepper, and chili.",
+    "After the spices release aroma, add scallion, ginger and garlic to the wok.",
+    "After scallion, ginger and garlic are fragrant, add doubanjiang and soybean paste; stir-fry until red oil appears.",
+    "Add crayfish; stir-fry until the color changes.",
+    "Add beer; after the beer boils, add light soy sauce and salt.",
+    "Remove crayfish from the wok after they are fully cooked."
+  ],
+  "ingredients": [
+    {
+      "source_name": "小龙虾",
+      "name": "crayfish",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "70",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "青花椒",
+      "name": "green Sichuan pepper",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "子弹头辣椒",
+      "name": "chili",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱姜蒜",
+      "name": "scallion, ginger and garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "郫县豆瓣",
+      "name": "doubanjiang",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄豆酱",
+      "name": "soybean paste",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "7",
+      "unit": "clove"
+    }
+  ]
+}

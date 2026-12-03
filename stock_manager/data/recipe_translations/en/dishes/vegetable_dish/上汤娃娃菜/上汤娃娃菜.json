@@ -1,0 +1,84 @@
+{
+  "source_path": "dishes/vegetable_dish/上汤娃娃菜/上汤娃娃菜.md",
+  "source_sha256": "3f78058f94d453648d94822db0384aafcb2b24736d8d6f4d60189fc6b21643db",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Napa Cabbage in Superior Broth",
+  "steps": [
+    "Wash napa cabbage and cut vertically into sections.",
+    "Cut 3 g scallion into small sections. Slice 10 g garlic. Cut 10 g ginger into small slices.",
+    "Dice century egg; dice ham sausage or luncheon meat into 1 cm cubes.",
+    "Wash enoki mushroom and tear apart.",
+    "Heat water to a boil; add napa cabbage for 10 seconds to blanch, then remove.",
+    "Heat the wok; add oil and swirl to coat, pour it out, then add a little oil again.",
+    "Turn to low heat; add scallion, ginger, and garlic; stir-fry until fragrant.",
+    "Add about 300 g water (enough to cover napa cabbage); add napa cabbage, enoki mushroom, and luncheon meat.",
+    "Add seasonings oyster sauce, sugar, salt, and MSG; bring to a boil.",
+    "Cook for 3 minutes; after it boils, start plating. Remove napa cabbage, place century egg on top, and pour the broth over.",
+    "Photography skills are limited, but the taste is quite good."
+  ],
+  "ingredients": [
+    {
+      "source_name": "娃娃菜",
+      "name": "napa cabbage",
+      "quantity": "700",
+      "unit": "g"
+    },
+    {
+      "source_name": "皮蛋",
+      "name": "century egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "午餐肉",
+      "name": "luncheon meat",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "金针菇",
+      "name": "enoki mushroom",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

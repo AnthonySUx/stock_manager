@@ -1,0 +1,32 @@
+{
+  "source_path": "dishes/vegetable_dish/清蒸南瓜.md",
+  "source_sha256": "00708225f67ba4aa10a61b7ea3885487f63bc0b9d4e6d01afa57325bb05d495f",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "かぼちゃの蒸し物",
+  "steps": [
+    "かぼちゃの外皮を洗い、わたと種を取り除く。",
+    "かぼちゃを厚さ約2 cmに切り、取っておく。",
+    "蒸し器の鍋に水1000 mlを入れる。",
+    "切ったかぼちゃを皿に均等に並べる。",
+    "蒸し器の水が沸騰したら、かぼちゃを入れた皿を蒸し器に入れる。",
+    "蓋をし、強火で15-20分蒸し、かぼちゃが柔らかくなり、箸で簡単に突き通せるようになるまで加熱する。",
+    "火を止め、注意して皿を取り出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "南瓜",
+      "name": "かぼちゃ",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "水",
+      "quantity": "1000",
+      "unit": "ml"
+    }
+  ]
+}

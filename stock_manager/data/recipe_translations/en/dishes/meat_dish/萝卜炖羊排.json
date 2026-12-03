@@ -1,0 +1,88 @@
+{
+  "source_path": "dishes/meat_dish/萝卜炖羊排.md",
+  "source_sha256": "05d355d6ef45f629a8f9e0e82e6f230498ae4de4e797d502ef791b04e65b1db1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Daikon and Lamb Rib Stew",
+  "steps": [
+    "Peel the daikon and roll-cut into 3-5cm chunks; set aside.",
+    "Ask the seller to cut the lamb ribs when purchasing, as a household knife generally cannot cut them; set aside.",
+    "Put the lamb ribs in a pot with cold water, add half the cooking wine and half the large scallion and ginger, and boil for 10 minutes to remove the bloody smell; (optional) skim off the blood foam that appears during blanching with a spoon.",
+    "Start another pot of cold water, add the cut daikon and half the rock sugar; after the water boils, cook for 5 minutes to remove the daikon's spicy taste.",
+    "Remove the blanched lamb ribs and put them in a pressure cooker; add water to cover all ingredients, then add about 300ml more water.",
+    "Add the remaining large scallion, ginger, cooking wine, Sichuan pepper, rock sugar, dahurian angelica root (optional), and salt to the pot; cover and start timing after pressure builds, then simmer over medium heat for about 15 minutes. If no pressure cooker, put in a regular pot and simmer for about 40 minutes to 1 hour.",
+    "Turn off the heat and wait for the pressure cooker to release all pressure; open the lid, add the previously blanched daikon and season; add 3-10g salt or water, and taste the soup for saltiness.",
+    "Turn on the heat again over medium heat; with a pressure cooker, simmer for another 10 minutes after pressure builds; with a regular pot, cover and simmer for another 20 minutes.",
+    "Turn off the heat and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "羊排",
+      "name": "lamb ribs",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "白萝卜",
+      "name": "daikon",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "大葱",
+      "name": "large scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "10",
+      "unit": ""
+    },
+    {
+      "source_name": "白芷",
+      "name": "dahurian angelica root",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "30-40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黄酒",
+      "name": "Shaoxing wine",
+      "quantity": "30-40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "2-4",
+      "unit": ""
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "1000",
+      "unit": "ml"
+    }
+  ]
+}

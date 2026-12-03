@@ -1,0 +1,92 @@
+{
+  "source_path": "dishes/aquatic/芥末黄油罗氏虾/芥末黄油罗氏虾.md",
+  "source_sha256": "d970f49cc663ea364df5607c890bf0ae5b7808c1df05e8d174c4afe5d786c530",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "からしバターオニテナガエビ",
+  "steps": [
+    "オニテナガエビの頭と尾の先端の棘、触須、脚を切り、はさみで背開きにして背わたを取る。",
+    "からしソースを事前に混ぜる：中華薄口醤油、オイスターソース、からし、塩、砂糖をよく混ぜる！",
+    "パクチーを洗い、ざく切りにして備える。",
+    "オニテナガエビの水気を切り、鍋に油を入れてオニテナガエビを直接入れ、中火で表面がきつね色になるまで焼いて取り出す。",
+    "にんにくを入れ、強火で、エビを焼いた残りの油を使ってにんにくを炒め続け、鍋から白い湯気が立ち、にんにくの香りが出たら、エビとバターを入れ、エビにバターの香りを十分に吸わせる。",
+    "合わせておいたソースを入れ、引き続き強火で煮立て、エビを炒め、ソースが煮詰まるまで加熱し、酒を加える（料理酒、ビールは30g、ラム酒は香りが強いので15gでよい）。",
+    "ソースが少し煮詰まるのを待ち、パクチーを加えて二回ほど炒め、そのまま取り出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "罗氏虾",
+      "name": "オニテナガエビ",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "芥末",
+      "name": "からし",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "15-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "朗姆酒",
+      "name": "ラム酒",
+      "quantity": "15-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "ビール",
+      "quantity": "15-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": "5",
+      "unit": "本"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "5",
+      "unit": "個"
+    }
+  ]
+}

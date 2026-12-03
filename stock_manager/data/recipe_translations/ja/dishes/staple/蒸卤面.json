@@ -1,0 +1,115 @@
+{
+  "source_path": "dishes/staple/蒸卤面.md",
+  "source_sha256": "1c4beaea2b4b130ceed9aeb7add645267f080a2b26f5cb137ae8f93bb177ce3a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "蒸しルーミェン",
+  "steps": [
+    "【下準備】豚バラは皮を除き、2 cm×6 cm×0.5 cmの薄切りにする。",
+    "セロリは葉を除き、根元を2 cm切り落とし、縦半分に切ってから2 cm幅に切る。",
+    "にんにくは皮をむいてみじん切りにする。ねぎは0.2 cmの薄切りにする。しょうがは細切りにする。",
+    "【下準備】中華鍋を煙が出るまで熱し、食用油3 mlを入れて鍋になじませ、底油を捨てる。",
+    "再び食用油を加え、豚バラの薄切り、ねぎ、しょうが、にんにく、干し唐辛子を加え、1分間炒める。絶えず均一に炒めることに注意する。",
+    "料理酒、中華薄口醤油、老抽を加え、さらに1分間炒める。",
+    "熱湯500 mlを加える。ふたをして3分間煮込む。",
+    "セロリ、ピーマンを鍋に入れ、塩、五香粉で味を調え、ふたをしてさらに3分間煮込んだ後、火を止める。",
+    "蒸し器に水1000 mlを入れ、沸騰して蒸気が上がったら、生麺を蒸し器の段に平らに広げて入れ、15分間蒸す。",
+    "麺が蒸し上がったら取り出し、箸と手でほぐしてまな板の上に広げ、室温で冷ます。",
+    "【再加熱】麺を具材の鍋に入れて混ぜる。片手に箸、片手に鍋返しを持ち、具材を麺の上に返すように混ぜ、麺全体が均一に色づいたら混ぜ終わりとする。",
+    "混ぜた麺を再び蒸し器の段に広げ、さらに10分間蒸して火を止める。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪五花肉",
+      "name": "豚バラ",
+      "quantity": "350",
+      "unit": "g"
+    },
+    {
+      "source_name": "芹菜",
+      "name": "セロリ",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "鲜面条",
+      "name": "生麺",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "5",
+      "unit": "片"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "五香粉",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": "20",
+      "unit": "粒"
+    },
+    {
+      "source_name": "干红椒",
+      "name": "干し唐辛子",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": "2",
+      "unit": "個"
+    }
+  ]
+}

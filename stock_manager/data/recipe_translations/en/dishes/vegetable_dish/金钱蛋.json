@@ -1,0 +1,89 @@
+{
+  "source_path": "dishes/vegetable_dish/金钱蛋.md",
+  "source_sha256": "6a327ef3702f5f5cc30485c4459fd6b50d17851fdbe1a576d73b59be69381dc9",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Golden Coin Eggs",
+  "steps": [
+    "Put the eggs in cold water, bring to a boil over high heat, then reduce to low heat and cook for 8 minutes.",
+    "Rinse with tap water until cool to make peeling easier.",
+    "Mince the garlic (particle size no larger than 1 mm), and cut the chili into small pieces (about 2–3 mm).",
+    "Cut each cooked egg along its short axis into 4 portions of similar volume.",
+    "If planning to coat with cornstarch, coat each egg slice with cornstarch and shake off excess cornstarch.",
+    "Add 25 ml of cooking oil to the pan (use 20 ml if not coating with cornstarch), then add the cooked egg slices.",
+    "Fry until slightly golden brown, add 10 ml of cooking oil (use 10 ml if not coating with cornstarch), and flip.",
+    "After the second side is slightly golden, add the chili and minced garlic and fry for about 1 minute, then flip.",
+    "Then add the doubanjiang and fry for a few tens of seconds, then flip.",
+    "Mix light soy sauce, oyster sauce, and sugar into a sauce, gently toss the pan, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "线椒",
+      "name": "chili",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "6-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "cornstarch",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20-35",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

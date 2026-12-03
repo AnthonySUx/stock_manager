@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/staple/炒凉粉/炒凉粉.md",
+  "source_sha256": "1a94aca8ff16ff2deed087de0cfcc47f51915a70e59b31fa5a238b446eee7ad9",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Starch Jelly",
+  "steps": [
+    "Cut the starch jelly into mahjong-tile-sized pieces.",
+    "Heat cooking oil in a wok over low heat; when the wok is slightly hot, add minced garlic and stir-fry until fragrant, then add doubanjiang and stir-fry until red oil appears.",
+    "Add the starch jelly pieces to the wok and stir-fry for 10 seconds.",
+    "Add light soy sauce to enhance flavor and dark soy sauce to add color; stir-fry evenly, then add ground chili and continue stir-frying evenly.",
+    "Add salt and thirteen-spice powder and continue stir-frying for 10 seconds.",
+    "Add water and stir-fry again for 10 seconds; after the sauce thickens, turn off the heat and transfer to a plate.",
+    "Sprinkle with chopped scallion to finish."
+  ],
+  "ingredients": [
+    {
+      "source_name": "凉粉",
+      "name": "starch jelly",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "十三香",
+      "name": "thirteen-spice powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "中粗辣椒面",
+      "name": "ground chili",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "矿泉水",
+      "name": "water",
+      "quantity": "20",
+      "unit": "ml"
+    }
+  ]
+}

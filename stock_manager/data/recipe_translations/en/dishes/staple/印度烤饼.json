@@ -1,0 +1,120 @@
+{
+  "source_path": "dishes/staple/印度烤饼.md",
+  "source_sha256": "e6b6b426cadd32e560fd5549c85152bd0e73fe722bf1a17e563dacf4e560d9ad",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Indian Flatbread",
+  "steps": [
+    "[Kneading and Fermentation] Dissolve 3 g yeast and 10 g sugar in 100 ml warm water (about 40°C; do not make it too hot).",
+    "Let stand for 5 minutes until fine foam appears on the surface (the yeast is activated).",
+    "Put 300 g all-purpose flour and 5 g salt in a large bowl and mix well.",
+    "Pour in the yeast water, 60 ml yogurt, and 15 ml cooking oil.",
+    "Knead by hand into a smooth, soft dough (the dough should be slightly softer than regular dough; a little stickiness is normal).",
+    "Knead for 8–10 minutes.",
+    "Brush 3 ml oil on the dough surface to prevent drying and cracking.",
+    "Cover the bowl opening with a wet cloth or plastic wrap.",
+    "Place in a warm spot to ferment for at least 1 hour until the dough doubles in size.",
+    "[Dividing and Rolling] Take out the fermented dough and gently knead to release air.",
+    "Divide into 6 equal pieces (about 80 g each).",
+    "Take one piece and coat your hands with 3 ml flour or oil.",
+    "Roll with a rolling pin into a long oval or teardrop-shaped flatbread about 4–5 mm thick.",
+    "If making garlic naan: sprinkle chopped garlic and cilantro leaves on the flatbread surface and gently press with the rolling pin to embed them.",
+    "Sprinkle sesame seeds on the flatbread surface if desired.",
+    "[Cooking] Method 1: Skillet (recommended)",
+    "Heat a skillet (cast iron is best) over high heat until very hot (a drop of water evaporates immediately).",
+    "Brush a thin layer of water on one side of the flatbread.",
+    "Place the flatbread in the pan with the water-brushed side down.",
+    "Cook for 1–2 minutes until golden-brown spots appear on the bottom and the flatbread starts to bubble.",
+    "Flip and continue cooking for 1–2 minutes.",
+    "If using a gas stove: after flipping, use tongs to lift the flatbread and place it directly over an open flame for a few seconds; it will puff up quickly.",
+    "Remove and immediately brush the surface with ghee or butter; Method 2: Oven",
+    "Preheat the oven to its highest temperature (usually 250°C).",
+    "Place the flatbread on a baking sheet.",
+    "Bake for 3–5 minutes until golden and puffed.",
+    "Remove and brush with ghee or butter.",
+    "[Serving] Serve hot.",
+    "Serve with any Indian curry, such as butter chicken or red kidney bean curry."
+  ],
+  "ingredients": [
+    {
+      "source_name": "中筋面粉",
+      "name": "all-purpose flour",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸奶",
+      "name": "yogurt",
+      "quantity": "60",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酵母",
+      "name": "yeast",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "酥油",
+      "name": "ghee",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "温水",
+      "name": "warm water",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黑芝麻",
+      "name": "black sesame seeds",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "sesame seeds",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菜叶",
+      "name": "cilantro",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

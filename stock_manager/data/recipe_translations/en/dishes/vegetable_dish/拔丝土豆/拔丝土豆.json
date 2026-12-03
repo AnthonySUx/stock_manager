@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/vegetable_dish/拔丝土豆/拔丝土豆.md",
+  "source_sha256": "3cb6e552ffa6e80bb5db737d86dbd1eefed26b8855c338773b8e4bccac9efda7",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Candied Potato",
+  "steps": [
+    "Peel the potatoes and cut them into evenly sized small pieces. Add starch (without adding water) and mix so that the starch coats the surface of the potatoes.",
+    "Heat cooking oil in a pan, add the potato pieces, and gently roll and fry for 5-7 minutes until a chopstick can pierce the potatoes.",
+    "Remove the potatoes and place them in a large bowl; set aside.",
+    "Add water and sugar to the pan, and stir the sugar slowly in one direction until the sugar turns brown.",
+    "Return the potatoes to the pan, stir-fry for 30 seconds, then remove from heat.",
+    "Plate the potatoes and sprinkle with sesame seeds."
+  ],
+  "ingredients": [
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "300",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "sesame seeds",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

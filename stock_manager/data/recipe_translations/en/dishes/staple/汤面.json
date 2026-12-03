@@ -1,0 +1,56 @@
+{
+  "source_path": "dishes/staple/汤面.md",
+  "source_sha256": "232755fceba7b0025fc274e81934f34ea09beb1baba2552645d22934aeb157e8",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Noodle Soup",
+  "steps": [
+    "Cut vegetables into chunks with sides no longer than 4 cm so they cook through.",
+    "If using raw meat, put it in cold water, cover the pot, bring to a boil, skim off the top blood foam, turn off the heat, remove the half-cooked meat, and set aside.",
+    "Heat water over high heat until boiling, then reduce to medium heat.",
+    "Add harder-to-cook ingredients to the pot first (such as half-cooked meat, mushrooms, etc.). To ensure they cook through, time 10 minutes after boiling; add 5 more minutes for especially tough large pieces.",
+    "Add noodles to the pot, stir gently to ensure the noodles and soup are in full contact, keep the liquid at a gentle simmer, and cook 5 minutes. After adding noodles, white foam easily forms on the surface; lift the lid slightly to vent or remove the lid.",
+    "Add easy-to-cook ingredients such as leafy greens, stir gently to submerge them fully, and cook 2-5 minutes.",
+    "Turn off the heat, then add salt, pepper, sesame oil, or other seasonings to taste, stir gently, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛羊鱼虾等肉类",
+      "name": "meat",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡蛋鸭蛋鹅蛋鸵鸟蛋等蛋类",
+      "name": "shell egg assortment",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆块豆筋豆腐皮等豆制品类",
+      "name": "soy products",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生菜菠菜油麦菜",
+      "name": "leafy greens",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冷水",
+      "name": "water",
+      "quantity": "200-400",
+      "unit": "ml"
+    },
+    {
+      "source_name": "菜类",
+      "name": "vegetables",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

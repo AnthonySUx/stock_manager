@@ -1,0 +1,108 @@
+{
+  "source_path": "dishes/aquatic/香煎翘嘴鱼/香煎翘嘴鱼.md",
+  "source_sha256": "8feb9301dcb1a5c14fe50fef92f7b7664ec1c8e4b146f91a83be104aacc34eed",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pan-fried Topmouth Culter",
+  "steps": [
+    "Split the fish along the back and clean thoroughly (have the fishmonger kill it; do not slit the belly—make sure to split along the back).",
+    "Rub salt evenly over the fish surface; add about 80 ml cooking wine and 20 g minced ginger; marinate in the refrigerator for 1–2 days.",
+    "Remove the marinated fish and hang it with string to dry until half-dry (about 1–2 days; adjust by temperature and sunlight).",
+    "Before cooking, rinse the fish with water and drain well (to prevent water from splattering in oil).",
+    "Heat the wok over high heat, then quickly reduce to low heat; add cooking oil and coat the wok surface as much as possible; slide the fish along the wok edge into the wok (fry the back side first).",
+    "After the fish enters the wok (and after flipping), do not move it immediately (the skin breaks easily); fry about 30 seconds, then try shaking the wok.",
+    "Fry the back side about 1 minute, flip, and fry about 1–2 minutes until both sides are golden brown.",
+    "When both sides are fried, push the fish slightly to the wok edge; leave space, add doubanjiang and stir-fry until fragrant; add ginger and garlic.",
+    "After the aromatics are fragrant, add cooking wine, light soy sauce, and dark soy sauce; pour in hot water, with the water level equal to the fish or slightly less.",
+    "Turn to medium-high heat and simmer 5–10 minutes; add green bell pepper pieces, sugar, chicken bouillon, thirteen-spice powder, and aged vinegar.",
+    "Turn to low heat for 2–5 minutes; add scallion and cilantro; serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "翘嘴鱼",
+      "name": "topmouth culter",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "4",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "4-6",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "100",
+      "unit": "ml"
+    }
+  ]
+}

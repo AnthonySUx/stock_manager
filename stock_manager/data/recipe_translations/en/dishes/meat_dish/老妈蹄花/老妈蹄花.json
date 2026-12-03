@@ -1,0 +1,116 @@
+{
+  "source_path": "dishes/meat_dish/老妈蹄花/老妈蹄花.md",
+  "source_sha256": "1a65ea8cb8dd1df65acb41aedd557c8155bda16bfe1797d536eda184bec70f00",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mom's Pig Trotter Soup",
+  "steps": [
+    "Start cooking: soak 200g white kidney beans in water overnight; set aside.",
+    "Prepare pig trotters: ask the butcher to split them down the middle, use a blowtorch to remove hair follicles, take home and wash.",
+    "Add pig trotters, scallion sections, ginger slices, and cooking wine to a pot of cold water; blanch for 10 minutes, skim off foam, remove and wash; set aside.",
+    "Put pig trotters, Chinese angelica root, dahurian angelica root, white pepper, and ginger slices into a pressure cooker; after it comes to pressure, cook for 30 minutes; add white kidney beans and cook for another 10 minutes. If the broth is milky white at this point, congratulations, it is correct (if water needs to be added midway, only add hot water).",
+    "Open the lid, add salt, chicken bouillon powder, and chopped scallion to season.",
+    "Make the soul sauce: add scallion, garlic, chili, white pepper, light soy sauce, vinegar, chili oil, Sichuan pepper oil, and original pig trotter broth.",
+    "Drizzle the soul sauce over."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪蹄",
+      "name": "pig trotter",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芷",
+      "name": "dahurian angelica root",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "当归",
+      "name": "Chinese angelica root",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香醋",
+      "name": "vinegar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒油",
+      "name": "Sichuan pepper oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油泼辣子",
+      "name": "chili oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白芸豆",
+      "name": "white kidney bean",
+      "quantity": "200",
+      "unit": "g"
+    }
+  ]
+}

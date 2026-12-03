@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/vegetable_dish/小炒藕丁/小炒藕丁.md",
+  "source_sha256": "be3cea3e09f01471722afe9c845e6dfa570d513562e232a55acf39a65498a669",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "れんこんの炒め物",
+  "steps": [
+    "長ねぎ、唐辛子を小口切りにして備える。",
+    "れんこんの皮をむき、3cm以下の小さめの角切りにして水にさらし、備える（酸化して黒ずむのを防ぐ）。",
+    "炒め鍋に500mlの水を入れ、沸騰させる。",
+    "れんこんを沸騰した湯に入れ、2分ゆでた後、取り出して皿に盛り、備える。",
+    "鍋の湯を捨て、鍋を加熱して乾燥させ、食用油10-15mlを加える。",
+    "油温が上がったら、長ねぎと唐辛子を加え、香りが出るまで炒める。",
+    "下処理したれんこんを鍋に入れ、強火で炒める。",
+    "中華薄口醤油、老抽、オイスターソースを加える。",
+    "2分炒めてから取り出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "大葱",
+      "name": "長ねぎ",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": "1-2",
+      "unit": "本"
+    },
+    {
+      "source_name": "莲藕",
+      "name": "れんこん",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "老抽",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "耗油",
+      "name": "オイスターソース",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "source_path": "dishes/soup/西红柿鸡蛋汤.md",
+  "source_sha256": "27692a58fc1659aee6d67ce67bf5cfebf114b12540370ba2a2ef9950a5dd5bc5",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "トマト卵スープ",
+  "steps": [
+    "トマトを洗い、切る。",
+    "ねぎ、しょうが、にんにくを刻む。",
+    "卵をボウルに割り入れ、箸（または泡立て器）でよく混ぜる。",
+    "鍋を熱し、15 mLの油を入れる。油からわずかに煙が見えたら、ねぎ、しょうが、にんにくを入れて30秒炒める。",
+    "トマトを入れて1分炒める。",
+    "水を注ぎ、水の高さが鍋内の具材の高さの約1.2倍になるようにして、塩を入れる。",
+    "煮立ったら溶き卵を入れ、箸で卵をほぐし、グルタミン酸ナトリウムとごま油を入れる。",
+    "30秒待ち、火を止めて器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "西红柿",
+      "name": "トマト",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1-2",
+      "unit": "個"
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": "2",
+      "unit": "滴"
+    },
+    {
+      "source_name": "味素",
+      "name": "グルタミン酸ナトリウム",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

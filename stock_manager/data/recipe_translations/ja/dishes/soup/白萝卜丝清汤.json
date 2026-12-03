@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/soup/白萝卜丝清汤.md",
+  "source_sha256": "831984fffffa783d7e624c7f48c39c726bccad6cbe50955db98a3cf2e01deb97",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "大根の細切り澄ましスープ",
+  "steps": [
+    "大根の皮をむき、スライサーで細切りにして備える。",
+    "鍋に水800mlを加え、同時に大根の細切りを入れる。",
+    "塩3g、白こしょう2g、グルタミン酸ナトリウム3gを加え、スプーンでよく混ぜる。",
+    "強火で水を沸騰させる。",
+    "沸騰後、火を中弱火に調節し、大根の細切りが柔らかくなり半透明になるまで5分煮る。",
+    "火を止める前にラード3g（またはごま油3g）を加え、よく混ぜてから火を止め、器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "白萝卜",
+      "name": "大根",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "白こしょう",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "グルタミン酸ナトリウム",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油",
+      "name": "ラード",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "水",
+      "quantity": "800",
+      "unit": "ml"
+    }
+  ]
+}

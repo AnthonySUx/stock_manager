@@ -1,0 +1,47 @@
+{
+  "source_path": "dishes/breakfast/煎饺.md",
+  "source_sha256": "dac3578391d6d6c8b17a42aea22b6fb6dca4622d28421b5cb95c83d45650c1a5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pan-fried Dumplings",
+  "steps": [
+    "Take out a frying pan (a non-stick frying pan is best).",
+    "Add 10 ml - 15 ml cooking oil.",
+    "Turn on the heat and add the dumplings (spread them as evenly as possible; do not stack them).",
+    "Immediately add clear water; the water line should cover 1/2 of the average height of the dumplings.",
+    "Cover with a lid (the stove should be on high heat at this point).",
+    "Wait 8 - 10 minutes.",
+    "When only 2 mm of water remains in the pan, turn to medium heat and start pan-frying.",
+    "After the water has completely evaporated, shake the frying pan to heat the dumplings evenly.",
+    "Add black sesame seeds and scallion, then cover and steam for 10s.",
+    "After 1 - 2 minutes, pick out one dumpling and check the bottom; if a golden-brown crispy crust appears, remove immediately."
+  ],
+  "ingredients": [
+    {
+      "source_name": "饺子",
+      "name": "dumpling",
+      "quantity": "1",
+      "unit": "pack"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "sesame seeds",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱花",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "其他配料",
+      "name": "seasoning",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

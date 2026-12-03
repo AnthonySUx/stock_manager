@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/vegetable_dish/洋葱炒鸡蛋/洋葱炒鸡蛋.md",
+  "source_sha256": "d744b2afa5588f756970ee237cbe0393434eaac84d4d0f04f15c773afb9c85b2",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Onion Scrambled Eggs",
+  "steps": [
+    "Crack eggs into a large bowl, add onion slices and salt, and stir for 60 S.",
+    "Heat oil in a pan, pour in eggs, fry one side for 30-45 S, flip and continue stir-frying; repeat for 2-3 minutes, then sprinkle cooking wine and remove from pan.",
+    "Plate eggs and sprinkle with chopped scallion."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "2",
+      "unit": "ml"
+    }
+  ]
+}

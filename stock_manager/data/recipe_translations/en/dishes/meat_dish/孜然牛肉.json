@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/meat_dish/孜然牛肉.md",
+  "source_sha256": "39cffa3035ca2f2094cb09436216e1289753903a2d64c91d85cb336a0cd9adb5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cumin Beef",
+  "steps": [
+    "First chop the chili and grind it together with the cumin in a mortar until granular; this makes it more flavorful. If time is tight, skip the grinding step.",
+    "Cut off the green bell pepper top and remove the seeds (keep them if you like it spicy), then cut into strips. Cut the scallion into sections.",
+    "Thaw the beef in advance, rinse once, drain dry or pat dry with kitchen paper, then cut the beef along the grain into slices.",
+    "Marinate the beef: add light soy sauce, starch, and cooking oil, stir evenly, and let rest for 30 minutes. For the marinating method, you can also refer to the marinating guide.",
+    "Heat cooking oil in a hot pan, add the scallion, fry until fragrant, then add the marinated beef and stir-fry.",
+    "After the beef changes color, evenly add the ground cumin and chili and stir-fry until cooked.",
+    "Then add the green bell pepper strips; after they are just cooked, add salt.",
+    "Stir-fry over high heat for 1 minute, turn off the heat, then stir-fry for another 30 seconds to ensure even heating, then transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛柳",
+      "name": "beef tenderloin",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛肩肉",
+      "name": "beef",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "孜然",
+      "name": "cumin",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽酱油",
+      "name": "light soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

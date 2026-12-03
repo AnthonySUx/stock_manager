@@ -1,0 +1,62 @@
+{
+  "source_path": "dishes/staple/麻油拌面.md",
+  "source_sha256": "051515b5f6888aabc020561a06bd0143bc53d3626899ecd64f9a1066aa4d584b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sesame Oil Noodles",
+  "steps": [
+    "Pour water into a pot and bring to a boil (if you like springy noodles, add 30 g salt to the water; noodles cooked in salted water will be springier).",
+    "Add the instant noodles to the pot and cook for 3 minutes (or refer to the cooking time for the current brand of instant noodles).",
+    "When the noodles start to loosen, stir to heat them evenly.",
+    "Drain the water and transfer the noodles to a bowl.",
+    "Add sesame oil, dark soy sauce, black pepper, and light soy sauce (optional) according to the measurements above.",
+    "Mix well with chopsticks.",
+    "A simple, money-saving lazy sesame oil noodles is ready."
+  ],
+  "ingredients": [
+    {
+      "source_name": "风干快熟面",
+      "name": "instant noodle",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "麻油",
+      "name": "sesame oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "black pepper",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "1",
+      "unit": "L"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

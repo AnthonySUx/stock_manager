@@ -1,0 +1,45 @@
+{
+  "source_path": "dishes/staple/老干妈拌面.md",
+  "source_sha256": "ecef27ed60d0291d10119c27608e030f214c0cf7f2ada25b0dad5138833521b7",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Lao Gan Ma chili crisp noodles",
+  "steps": [
+    "Pour water into a pot and bring to a boil.",
+    "Add noodles evenly to the pot.",
+    "Stir during cooking to prevent the noodles from sticking together into a clump.",
+    "When a noodle picked up with chopsticks slides off naturally, wait 30 seconds, then turn off the heat.",
+    "Transfer the noodles into a bowl.",
+    "Add Lao Gan Ma chili crisp and soy sauce according to the measurements above.",
+    "Mix the noodles, Lao Gan Ma chili crisp, and soy sauce evenly with chopsticks.",
+    "Eat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "面",
+      "name": "noodle",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "老干妈",
+      "name": "Lao Gan Ma chili crisp",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "1",
+      "unit": "L"
+    }
+  ]
+}

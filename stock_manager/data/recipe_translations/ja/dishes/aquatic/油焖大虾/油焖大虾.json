@@ -1,0 +1,76 @@
+{
+  "source_path": "dishes/aquatic/油焖大虾/油焖大虾.md",
+  "source_sha256": "f7d0a6c69cdd4253e3db8816a2d8bacf61fd75bf0ac7c256f4acd2ce42f29c39",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "エビの油煮",
+  "steps": [
+    "エビの額角を根元まで切る。触角と脚をすべて切る。砂袋を取る。背開きにして背わたを取る。洗っておく。",
+    "香味油を作る：油温が3割ほどになったら花椒を入れる。油が熱くなったら火から外す。ねぎとしょうがを入れる（油の色が変わらないようにするのがよい）。ねぎが少し黄色くなったら油を切る（ねぎ油が余ったら和え麺用に取っておく）。",
+    "油をひき、エビをきれいに並べる。両面の色が変わったらエビの頭を軽く押さえる。しょうがのみじん切りを入れる（しょうがを細かい粒に切る）。料理酒 30g、水 小さめの碗2杯、塩 3g、氷砂糖 10g を入れる。",
+    "強火で沸騰させ、弱火にしてふたをし、蒸し煮にする（途中で汁を足さず、ふたを開けない）。",
+    "殻が光り、エビが丸まったら鍋から取り出す。エビを皿に盛る。",
+    "煮汁が1/4残るまで煮詰める（ろ過して鍋に戻し、濃くなるまで煮詰め、ねぎ油を入れる）。",
+    "煮汁をかける。",
+    "完成する。",
+    "食べる✅"
+  ],
+  "ingredients": [
+    {
+      "source_name": "黑虎虾",
+      "name": "エビ",
+      "quantity": "10",
+      "unit": "個"
+    },
+    {
+      "source_name": "明虾",
+      "name": "クルマエビ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "植物油",
+      "name": "植物油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

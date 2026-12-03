@@ -1,0 +1,45 @@
+{
+  "source_path": "dishes/staple/老干妈拌面.md",
+  "source_sha256": "ecef27ed60d0291d10119c27608e030f214c0cf7f2ada25b0dad5138833521b7",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "老干媽まぜ麺",
+  "steps": [
+    "水を鍋に入れて沸騰させる",
+    "麺を鍋に均等に入れる",
+    "煮る間はかき混ぜ、麺が固まってくっつかないようにする",
+    "箸で麺を1本持ち上げ、その麺が自然に箸から滑り落ちたら、さらに30秒待って火を止める",
+    "麺を器に移す",
+    "上記の分量どおりに老干媽としょうゆを入れる",
+    "箸で器の中の麺、老干媽、しょうゆをよく混ぜる",
+    "食べる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "面",
+      "name": "麺",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "老干妈",
+      "name": "老干媽",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "1",
+      "unit": "L"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "source_path": "dishes/meat_dish/咖喱肥牛/咖喱肥牛.md",
+  "source_sha256": "2caf8f28aab2078702e3e6a6620fff325524dd77a03ff2bb998948e9b17beb73",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Curry with Fatty Beef",
+  "steps": [
+    "Cut onion into strips and carrot and potato into chunks; set aside.",
+    "Boil a pot of water. When boiling, add fatty beef slices, skim off scum, set aside to drain, and reserve.",
+    "Heat a pan, add 10ml - 15ml cooking oil, and wait 10 seconds for oil temperature to rise.",
+    "Add onion and stir-fry until onion becomes soft and translucent.",
+    "Add potato and carrot and stir-fry for 2 minutes.",
+    "Add cold water until all ingredients are just covered.",
+    "Add bay leaf and curry roux to the pot, cover with lid, bring water to a boil, reduce heat, and simmer until potato and carrot pieces are soft (check with chopsticks).",
+    "Add fatty beef slices and milk, cover with lid, and simmer over low heat for 2-3 minutes until ready to serve (stir ingredients with a spoon; be gentle to avoid breaking fatty beef slices)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "1",
+      "unit": "slice"
+    },
+    {
+      "source_name": "纯牛奶",
+      "name": "milk",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "肥牛卷",
+      "name": "fatty beef slices",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "咖喱块",
+      "name": "curry roux",
+      "quantity": "2",
+      "unit": "piece"
+    }
+  ]
+}

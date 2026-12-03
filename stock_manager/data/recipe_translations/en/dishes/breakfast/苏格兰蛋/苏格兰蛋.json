@@ -1,0 +1,45 @@
+{
+  "source_path": "dishes/breakfast/苏格兰蛋/苏格兰蛋.md",
+  "source_sha256": "01459abafb904ebc0aa08ae899468dbf1a6a7a65fcce7c95b7801e9b1a7b572a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Scotch Eggs",
+  "steps": [
+    "Put in a pot with cold water, bring to a boil, cook for 3 minutes, then remove.",
+    "Remove eggs and place in ice water; peel faster and more intact.",
+    "Wrap eggs with cheese.",
+    "Wrap eggs with bacon.",
+    "Cut off both ends of shou zhua bing wrapper and wrap eggs into a rectangle.",
+    "Heat oil to 6/10 hot (oil surface ripples, light smoke appears, and bubbles form around a chopstick inserted in the oil — this is 6/10 temperature); deep-fry until golden.",
+    "Air-fry at 160 degrees for 15 minutes.",
+    "Cut open and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "手抓饼皮",
+      "name": "shou zhua bing wrapper",
+      "quantity": "1-2",
+      "unit": "serving"
+    },
+    {
+      "source_name": "芝士",
+      "name": "cheese",
+      "quantity": "1-2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "培根",
+      "name": "bacon",
+      "quantity": "1-2",
+      "unit": "slice"
+    }
+  ]
+}
