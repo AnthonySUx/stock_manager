@@ -10,6 +10,7 @@ from sqlalchemy import update
 from stock_manager.api import ai_client, localization, media
 from stock_manager.api.models import AIJob, DiningNote, utcnow
 from stock_manager.api.routers import ai_jobs
+from tests.ai_job_helpers import finished_job
 from tests.test_recipe_photos import image_bytes
 
 NOTES = "/api/dining-notes"
@@ -48,7 +49,7 @@ def _guess(client, note_id):
 
 
 def _detail(client, job_id):
-    return client.get(f"/api/ai-jobs/{job_id}?wait=25").json()
+    return finished_job(client, job_id)
 
 
 def test_crud_order_filters_and_household_date(dining_client, monkeypatch):
