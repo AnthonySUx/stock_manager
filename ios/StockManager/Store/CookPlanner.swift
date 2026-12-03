@@ -211,12 +211,27 @@ extension Matcher {
         return nil
     }
 
-    /// 个/只/根 这种按整数扣，其余保留一位小数
+    private static let localizedCountUnits: Set<String> = [
+        "個", "本", "枚", "パック", "缶", "袋", "玉", "株",
+        "pcs", "pc", "bottle", "bottles", "box", "boxes", "pack", "packs", "can", "cans",
+        "slice", "slices", "tube", "tubes", "roll", "rolls", "head", "heads", "bulb", "bulbs", "bag", "bags",
+    ]
+    private static let chineseCountUnits: Set<String> = [
+        "个", "根", "瓶", "盒", "包", "罐", "片", "支", "节", "卷", "提", "颗",
+    ]
+    private static let imperialMeasurementUnits: Set<String> = ["oz", "lb", "fl oz"]
+
     static func roundFor(unit: String, _ v: Double) -> Double {
+        // Keep the original unit so Japanese 枚 and 袋 still round up below one.
+        let original = unit.trimmingCharacters(in: .whitespaces).lowercased()
+        if localizedCountUnits.contains(original) { return v.rounded(.up) }
+
         let k = unitKey(unit)
-        if ["个", "根", "瓶", "盒", "包", "罐", "片", "支", "节", "卷", "提", "颗"].contains(k) && v >= 1 { return v.rounded(.up) }
-        if mass[k] != nil || volume[k] != nil { return (v * 10).rounded() / 10 }
-        return max(0.1, (v * 10).rounded() / 10)
+        // Preserve partial use of legacy Chinese count units below one.
+        if chineseCountUnits.contains(k) && v >= 1 { return v.rounded(.up) }
+        let rounded = roundToTenth(v)
+        if mass[k] != nil || volume[k] != nil || imperialMeasurementUnits.contains(k) { return rounded }
+        return max(0.1, rounded)
     }
 }
 

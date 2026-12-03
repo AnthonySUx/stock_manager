@@ -2,6 +2,52 @@ import XCTest
 @testable import StockManager
 
 final class QuantityDisplayTests: XCTestCase {
+    func testRoundingHalfwayValuesForDisplay() {
+        XCTAssertEqual(fmt(0.25), "0.3")
+        XCTAssertEqual(fmt(0.15), "0.2")
+        XCTAssertEqual(fmt(0.05), "0.1")
+        XCTAssertEqual(fmt(-0.25), "-0.3")
+        XCTAssertEqual(fmt(1.0), "1")
+        XCTAssertEqual(fmt(2.5), "2.5")
+    }
+
+    func testDisplayAndDeductionRoundMeasurementsTheSameWay() {
+        for unit in ["g", "kg", "oz", "lb", "ml", "L", "fl oz"] {
+            for value in [0.01, 0.05, 0.15, 0.25, 1.0, 2.5, 2.55] {
+                XCTAssertEqual(fmt(Matcher.roundFor(unit: unit, value)), fmt(value), "\(value) \(unit)")
+            }
+        }
+        XCTAssertEqual(Matcher.roundFor(unit: "lb", 0.25), 0.3)
+    }
+
+    func testJapaneseAndEnglishCountUnitsRoundUpToWholeUnits() {
+        let units = [
+            "個", "本", "枚", "パック", "缶", "袋", "玉", "株",
+            "pcs", "pc", "bottle", "bottles", "box", "boxes", "pack", "packs", "can", "cans",
+            "slice", "slices", "tube", "tubes", "roll", "rolls", "head", "heads", "bulb", "bulbs", "bag", "bags",
+        ]
+        for unit in units {
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 0), 0, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 0.5), 1, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 1), 1, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 1.2), 2, unit)
+        }
+        XCTAssertEqual(Matcher.roundFor(unit: " PCS ", 0.5), 1)
+        XCTAssertEqual(Matcher.roundFor(unit: "盒", 0.5), 0.5)
+        XCTAssertEqual(Matcher.roundFor(unit: "盒", 1.2), 2)
+        XCTAssertEqual(Matcher.roundFor(unit: "cup", 0.5), 0.5)
+    }
+
+    func testEnglishPiecesAbbreviationIsSingularOnlyAtExactlyOne() {
+        XCTAssertEqual(qtyText(1, "pcs", language: .english), "1 pc")
+        XCTAssertEqual(qtyText(0, "pcs", language: .english), "0 pcs")
+        XCTAssertEqual(qtyText(0.5, "pcs", language: .english), "0.5 pcs")
+        XCTAssertEqual(qtyText(1.01, "pcs", language: .english), "1 pcs")
+        XCTAssertEqual(qtyText(2, "pcs", language: .english), "2 pcs")
+        XCTAssertEqual(qtyText(1, "pcs", language: .chinese), "1pcs")
+        XCTAssertEqual(qtyText(1, "pcs", language: .japanese), "1pcs")
+    }
+
     func testEnglishSpacingDependsOnFirstCharacter() {
         XCTAssertEqual(qtyText(300, "g", language: .english), "300 g")
         XCTAssertEqual(qtyText(64, "fl oz", language: .english), "64 fl oz")

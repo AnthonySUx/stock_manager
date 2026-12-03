@@ -518,9 +518,11 @@ extension View {
     }
 }
 
+func roundToTenth(_ value: Double) -> Double { (value * 10).rounded() / 10 }
+
 func fmt(_ d: Double) -> String {
     if d.rounded() == d { return String(Int(d)) }
-    let s = String(format: "%.1f", d)
+    let s = String(format: "%.1f", roundToTenth(d))
     return s.hasSuffix(".0") ? String(s.dropLast(2)) : s
 }
 

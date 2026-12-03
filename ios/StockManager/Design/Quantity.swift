@@ -26,8 +26,12 @@ struct QuantityDisplay {
 
     init(_ unit: String, value: Double?, language: AppLanguage = .current) {
         usesSpace = language.resolved == .english && unit.range(of: #"^\p{Latin}"#, options: .regularExpression) != nil
-        if usesSpace, let value, value != 1 {
-            self.unit = Self.plurals[unit] ?? unit
+        if usesSpace, let value {
+            if value == 1 {
+                self.unit = unit == "pcs" ? "pc" : unit
+            } else {
+                self.unit = Self.plurals[unit] ?? unit
+            }
         } else {
             self.unit = unit
         }
