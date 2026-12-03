@@ -199,8 +199,7 @@ struct CookIngredientsSheet: View {
     }
 
     static func amount(_ g: RecipeIngredient) -> String {
-        if let a = g.amount { return qtyText(a, g.unit) }
-        return g.unit
+        g.quantityText()
     }
 }
 
@@ -220,7 +219,7 @@ struct AddDishToCookSheet: View {
         let inSession = Set(store.cookSession(sessionKey)?.recipeIDs ?? [])
         NavigationStack {
             List {
-                ForEach(store.recommendations.filter { !inSession.contains($0.recipe.id) && (search.isEmpty || $0.recipe.name.contains(search)) }) { e in
+                ForEach(store.recommendations.filter { !inSession.contains($0.recipe.id) && $0.recipe.matchesTitle(search) }) { e in
                     Button { pick(e.recipe) } label: {
                         HStack(spacing: Space.s) {
                             DishThumb(recipe: e.recipe, width: 56)

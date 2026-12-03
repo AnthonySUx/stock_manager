@@ -229,7 +229,7 @@ struct TypeCover: View {
                             .minimumScaleFactor(0.4)
                             .padding(.leading, -h * 0.005)
                         if !category.isEmpty {
-                            Text(category)
+                            Text(LD(category))
                                 .font(.system(size: max(10, w * 0.042), weight: .semibold))
                                 .tracking(2)
                                 .foregroundStyle(tone.ink.opacity(0.7))

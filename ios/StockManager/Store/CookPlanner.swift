@@ -8,12 +8,16 @@ import Foundation
 struct PrepUse: Identifiable, Hashable {
     let id = UUID()
     let recipeName: String
-    let amount: Double?
-    let unit: String
-    let optional: Bool
+    let ingredient: RecipeIngredient
 
+    var amount: Double? { ingredient.amount }
+    var unit: String { ingredient.unit }
+    var optional: Bool { ingredient.optional }
     var isVague: Bool { amount == nil || Matcher.isVague(unit) }
-    var text: String { isVague ? (unit.isEmpty ? L("适量") : unit) : qtyText(amount!, unit) }
+    var text: String {
+        let quantity = ingredient.quantityText()
+        return quantity.isEmpty ? L("适量") : quantity
+    }
 }
 
 /// 备菜清单的一行：一样家里的库存（或一样家里没有的食材）
@@ -24,6 +28,8 @@ struct PrepLine: Identifiable {
     let options: [IngredientMatch]
     var uses: [PrepUse]
 
+    var matchName: String { uses.first?.ingredient.matchName ?? name }
+    var sourceName: String? { uses.first?.ingredient.sourceName }
     var isMissing: Bool { item == nil }
     var optionalOnly: Bool { uses.allSatisfy(\.optional) }
     var location: String { item?.location ?? "" }
@@ -31,15 +37,18 @@ struct PrepLine: Identifiable {
     /// 合并后的总量：同单位相加，不同单位并列（“3个 + 适量”）
     var totalText: String {
         var parts: [(key: String, unit: String, sum: Double)] = []
-        var vague = false
+        if uses.count == 1, let use = uses.first { return use.text }
+        var vague: [String] = []
         for u in uses {
-            guard !u.isVague, let a = u.amount else { vague = true; continue }
+            guard !u.isVague, let a = u.amount else {
+                if !vague.contains(u.text) { vague.append(u.text) }
+                continue
+            }
             let k = Matcher.unitKey(u.unit)
             if let i = parts.firstIndex(where: { $0.key == k }) { parts[i].sum += a } else { parts.append((k, u.unit, a)) }
         }
-        var out = parts.map { qtyText($0.sum, $0.unit) }
-        if vague && out.isEmpty { out.append("适量") }
-        return out.joined(separator: " + ")
+        let totals = parts.map { qtyText($0.sum, $0.unit) }
+        return (totals.isEmpty ? vague : totals).joined(separator: " + ")
     }
 
     /// 同单位能算出来的缺口（库存单位）
@@ -91,12 +100,14 @@ enum CookPlanner {
         for r in recipes {
             for ing in r.ingredients {
                 let opts = store.ingredientMatches(ing).filter { !store.isExpired($0.item) && $0.fit >= .ok }
-                let use = PrepUse(recipeName: r.name, amount: ing.amount, unit: ing.unit, optional: ing.optional)
-                let key = opts.first.map { $0.item.id.uuidString } ?? "missing:" + Matcher.canonical(ing.name).base
+                let use = PrepUse(recipeName: r.name, ingredient: ing)
+                let key = opts.first.map { $0.item.id.uuidString } ?? "missing:" + Matcher.canonical(ing.matchName).base
                 if let i = lines.firstIndex(where: { $0.id == key }) {
                     lines[i].uses.append(use)
                 } else {
-                    lines.append(PrepLine(id: key, name: opts.first?.item.name ?? ing.name, item: opts.first?.item, options: opts, uses: [use]))
+                    let item = opts.first?.item
+                    let name = ing.sourceName == nil ? (item?.name ?? ing.name) : ing.name
+                    lines.append(PrepLine(id: key, name: name, item: item, options: opts, uses: [use]))
                 }
             }
         }

@@ -150,6 +150,8 @@ final class AppStore {
     /// 已经拉过步骤等详情的菜谱与其服务器版本
     var recipeDetailsLoaded: Set<UUID> = []
     var recipeDetailVersions: [UUID: String] = [:]
+    var recipeListLocale: String?
+    var recipeLocaleRevision = 0
     /// 这台设备新建、已经存到服务器上的记录：本机 id → 后端 id
     var createdIDs: [UUID: Int] = [:]
     /// 写回服务器的请求排成一条队，按顺序发
@@ -220,7 +222,16 @@ final class AppStore {
         didSet {
             AppLanguage.apply(language)
             invalidateRecommendations(.scores)
-            if isDemoFamily, demoDataLanguage != language.resolved {
+            if isServerMode && oldValue.serverLocale != language.serverLocale {
+                recipeDetailsLoaded.removeAll()
+                recipeDetailVersions.removeAll()
+                recipeLocaleRevision += 1
+                let revision = recipeLocaleRevision
+                Task { @MainActor in
+                    guard recipeLocaleRevision == revision else { return }
+                    await refreshFromServer()
+                }
+            } else if isDemoFamily, demoDataLanguage != language.resolved {
                 loginDemo()
             }
         }

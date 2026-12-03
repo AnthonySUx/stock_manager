@@ -562,7 +562,7 @@ struct MenuPickerSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(store.recommendations.filter { search.isEmpty || $0.recipe.name.contains(search) }) { e in
+                ForEach(store.recommendations.filter { $0.recipe.matchesTitle(search) }) { e in
                     Button {
                         if store.isOnMenu(e.recipe.id) { store.toggleMenu(e.recipe.id, origin: .library); return }
                         store.propose(e.recipe.id, origin: .library, meal: meal)

@@ -31,6 +31,8 @@ extension AppStore {
         let items: [InventoryItem]
         let shopping: [ShoppingItem]
         let recipes: [Recipe]
+        let recipeListLocale: String?
+        let recipeLocaleRevision: Int
         let members: [Member]
         let expiringDays: Int
         let timezoneCity: String
@@ -39,7 +41,8 @@ extension AppStore {
     }
 
     func syncSnapshot() -> SyncSnapshot {
-        SyncSnapshot(items: items, shopping: shopping, recipes: recipes, members: members,
+        SyncSnapshot(items: items, shopping: shopping, recipes: recipes, recipeListLocale: recipeListLocale,
+                     recipeLocaleRevision: recipeLocaleRevision, members: members,
                      expiringDays: expiringDays, timezoneCity: timezoneCity, cookware: cookware,
                      familyMemberIDs: family?.memberIDs ?? [])
     }
@@ -48,7 +51,9 @@ extension AppStore {
     func restore(_ s: SyncSnapshot) {
         items = s.items
         shopping = s.shopping
-        recipes = s.recipes
+        if s.recipeLocaleRevision == recipeLocaleRevision, s.recipeListLocale == recipeListLocale {
+            recipes = s.recipes
+        }
         members = s.members
         family?.memberIDs = s.familyMemberIDs
         expiringDays = s.expiringDays

@@ -129,6 +129,10 @@ struct RecipeIngredient: Identifiable, Hashable {
     var amount: Double?
     var unit: String
     var optional = false
+    var sourceName: String?
+    var rawQuantity: String?
+
+    var matchName: String { sourceName ?? name }
 }
 
 struct RecipeTool: Identifiable, Hashable {
@@ -187,6 +191,12 @@ struct StepTimer: Hashable, Codable {
     }
 }
 
+struct RecipeTranslation: Hashable {
+    let locale: String
+    let machine: Bool
+    let reviewed: Bool
+}
+
 struct Recipe: Identifiable, Hashable {
     var id = UUID()
     var name: String
@@ -220,6 +230,13 @@ struct Recipe: Identifiable, Hashable {
     var aiDraft: AIDraftOrigin?
     /// Original local samples keep the built-in recipe behavior and carry their scene independently of the stored title.
     var sampleScene: RecipeScene?
+    var originalName: String?
+    var translation: RecipeTranslation?
+
+    func matchesTitle(_ query: String) -> Bool {
+        query.isEmpty || name.localizedCaseInsensitiveContains(query) ||
+            originalName?.localizedCaseInsensitiveContains(query) == true
+    }
 
     /// 会写到服务器的内容（不含收藏、封面、来源记录），用来判断「改没改」
     var content: RecipeContent {
@@ -232,6 +249,10 @@ struct RecipeOrigin: Hashable {
     let name: String
     var url: String?
     var license: String?
+
+    var displayAttribution: String {
+        L("出处：\(name)") + (license.map { " · \($0)" } ?? "")
+    }
 }
 
 struct RecipeContent: Hashable {
@@ -331,6 +352,10 @@ struct ShoppingItem: Identifiable, Hashable {
     var categoryID: UUID?
     /// 清单外补登：买的时候顺手买的，直接记在已买里
     var offList = false
+    /// Recipe gaps display the translated name while matching the original ingredient.
+    var sourceName: String?
+
+    var matchName: String { sourceName ?? name }
 
     /// 打上「现在就要买」（为今天这顿饭临时加购的入口用）
     func forTodayMeal() -> ShoppingItem { var c = self; c.forToday = true; return c }
@@ -545,6 +570,8 @@ enum RecipeScene: String, CaseIterable, Identifiable, Hashable {
 }
 
 extension Recipe {
+    var displayCategory: String { LD(category) }
+
     var displaySourceTitle: String {
         source == .howToCook && sampleScene != nil ? L("内置示例菜谱") : source.title
     }

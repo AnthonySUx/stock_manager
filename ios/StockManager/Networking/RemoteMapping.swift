@@ -236,7 +236,9 @@ struct RemoteMapper {
             origin: r.isUserCreated ? nil : RecipeOrigin(name: r.sourceName, url: r.sourceUrl, license: r.licenseName),
             fromAIDraft: r.sourceType == "ai_saved",
             serverCover: Self.cover(r.coverMode, r.cover)?.imageUrl,
-            serverCoverThumb: Self.cover(r.coverMode, r.cover)?.thumbUrl
+            serverCoverThumb: Self.cover(r.coverMode, r.cover)?.thumbUrl,
+            originalName: r.titleOriginal.map(Self.displayTitle),
+            translation: r.translation.map(Self.recipeTranslation)
         )
     }
 
@@ -273,16 +275,28 @@ struct RemoteMapper {
                difficulty: Self.difficulty(r.difficulty), ingredients: Self.recipeIngredients(r.ingredients ?? [], recipeID: r.id),
                tools: r.equipment.enumerated().map { RecipeTool(id: RemoteID.uuid(.tool, r.id, sub: $0.offset), name: $0.element.map(EquipmentCatalog.name).joined(separator: "或")) },
                steps: [], favorite: r.isFavorite, createdAt: APIDate.timestamp(r.createdAt) ?? .now, fromAIDraft: r.sourceType == "ai_saved",
-               serverCover: Self.cover(r.coverMode, r.cover)?.imageUrl, serverCoverThumb: Self.cover(r.coverMode, r.cover)?.thumbUrl)
+               serverCover: Self.cover(r.coverMode, r.cover)?.imageUrl, serverCoverThumb: Self.cover(r.coverMode, r.cover)?.thumbUrl,
+               originalName: r.titleOriginal.map(Self.displayTitle), translation: r.translation.map(Self.recipeTranslation))
+    }
+
+    private static func recipeTranslation(_ translation: API.Translation) -> RecipeTranslation {
+        RecipeTranslation(locale: translation.locale, machine: translation.machine, reviewed: translation.reviewed)
     }
 
     private static func recipeIngredients(_ ingredients: [API.Ingredient], recipeID: Int) -> [RecipeIngredient] {
         ingredients.sorted { $0.sortOrder < $1.sortOrder }.enumerated().map { index, ingredient in
-            let amount = ingredient.quantity.flatMap(Self.number)
+            let quantity = ingredient.quantity?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let amount = quantity.flatMap(Self.number)
+            let rawQuantity = quantity.flatMap { text in
+                text.isEmpty || Double(text) != nil ? nil : text
+            }
+            // Older Chinese recipes store vague quantities without a unit.
+            let legacyVagueUnit = ingredient.unit == nil ? rawQuantity.flatMap { Matcher.vagueUnits.contains($0) ? $0 : nil } : nil
             return RecipeIngredient(id: RemoteID.uuid(.ingredient, recipeID, sub: index),
                                     name: ingredient.ingredientName, amount: amount,
-                                    unit: ingredient.unit ?? (amount == nil ? (ingredient.quantity ?? "适量") : ""),
-                                    optional: ingredient.isOptional || ingredient.isSeasoning)
+                                    unit: ingredient.unit ?? legacyVagueUnit ?? (amount == nil && rawQuantity == nil ? "适量" : ""),
+                                    optional: ingredient.isOptional || ingredient.isSeasoning,
+                                    sourceName: ingredient.sourceName, rawQuantity: legacyVagueUnit == nil ? rawQuantity : nil)
         }
     }
 
@@ -405,8 +419,8 @@ extension RemoteMapper {
             title: r.name, category: code, description: r.note.isEmpty ? nil : r.note,
             difficulty: r.difficulty, servings: "\(r.servings)", cookTimeMinutes: r.minutes,
             ingredients: r.ingredients.enumerated().map { idx, g in
-                API.Ingredient(ingredientName: g.name, quantity: g.amount.map { $0.formatted() } ?? g.unit,
-                               unit: g.amount == nil ? nil : g.unit, isOptional: g.optional, sortOrder: idx)
+                API.Ingredient(ingredientName: g.name, quantity: g.rawQuantity ?? g.amount.map { $0.formatted() } ?? g.unit,
+                               unit: g.rawQuantity == nil && g.amount == nil ? nil : g.unit, isOptional: g.optional, sortOrder: idx)
             },
             steps: r.steps.enumerated().map { API.Step(stepNumber: $0.offset + 1, instruction: $0.element.text) },
             // 只有后端认识的厨具才能写进去；炒锅等基础锅具会被丢掉

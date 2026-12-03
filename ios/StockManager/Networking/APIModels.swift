@@ -232,6 +232,29 @@ enum API {
         var isOptional = false
         var isSeasoning = false
         var sortOrder = 0
+        var sourceName: String?
+
+        private enum CodingKeys: String, CodingKey {
+            case ingredientName, normalizedName, quantity, unit, isOptional, isSeasoning, sortOrder, sourceName
+        }
+
+        // source_name describes a translated response and is never part of RecipeWrite.
+        func encode(to encoder: Encoder) throws {
+            var fields = encoder.container(keyedBy: CodingKeys.self)
+            try fields.encode(ingredientName, forKey: .ingredientName)
+            try fields.encodeIfPresent(normalizedName, forKey: .normalizedName)
+            try fields.encodeIfPresent(quantity, forKey: .quantity)
+            try fields.encodeIfPresent(unit, forKey: .unit)
+            try fields.encode(isOptional, forKey: .isOptional)
+            try fields.encode(isSeasoning, forKey: .isSeasoning)
+            try fields.encode(sortOrder, forKey: .sortOrder)
+        }
+    }
+
+    struct Translation: Decodable, Hashable {
+        let locale: String
+        let machine: Bool
+        let reviewed: Bool
     }
 
     struct Step: Codable, Hashable {
@@ -258,6 +281,8 @@ enum API {
         let sourceType: String
         let sourceName: String
         let title: String
+        let titleOriginal: String?
+        let translation: Translation?
         let category: String?
         let difficulty: String?
         let cookTimeMinutes: Int?
@@ -282,6 +307,8 @@ enum API {
         let sourceUrl: String?
         let licenseName: String?
         let title: String
+        let titleOriginal: String?
+        let translation: Translation?
         let category: String?
         let description: String?
         let difficulty: String?

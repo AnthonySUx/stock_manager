@@ -305,7 +305,7 @@ enum IdeaEngine {
 
     static func draftText(_ r: Recipe) -> String {
         var s = L("\(r.name) · \(r.minutes) 分钟\n\n食材：")
-        s += r.ingredients.map { ingredient in "\(ingredient.name)\(ingredient.amount.map { qtyText($0, ingredient.unit) } ?? ingredient.unit)" }.joined(separator: listSep)
+        s += r.ingredients.map { ingredient in "\(ingredient.name)\(ingredient.quantityText())" }.joined(separator: listSep)
         if !r.tools.isEmpty { s += L("\n厨具：") + r.tools.map(\.name).joined(separator: listSep) }
         s += "\n\n"
         s += r.steps.enumerated().map { "\($0.offset + 1). \($0.element.text)" }.joined(separator: "\n")

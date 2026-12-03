@@ -112,12 +112,13 @@ struct CookFlowView: View {
         let prep = CookPlanner.prep([r], store: store)
         lines = CookPlanner.deductions(prep, store: store)
         missing = prep.filter(\.isMissing)
-        addMissing = Set(missing.filter { !$0.optionalOnly && store.pendingShopping(named: $0.name) == nil }.map(\.id))
+        addMissing = Set(missing.filter { !$0.optionalOnly && store.pendingShopping(named: $0.matchName) == nil }.map(\.id))
     }
 
     private func confirm(_ r: Recipe, _ deductions: [AppStore.Deduction]) {
-        let shopping = missing.filter { addMissing.contains($0.id) && store.pendingShopping(named: $0.name) == nil }.map { p in
-            ShoppingItem(name: p.name, quantity: p.buyQty.qty, unit: p.buyQty.unit, source: .recipeGap(r.name), addedBy: store.meID).forTodayMeal()
+        let shopping = missing.filter { addMissing.contains($0.id) && store.pendingShopping(named: $0.matchName) == nil }.map { p in
+            ShoppingItem(name: p.name, quantity: p.buyQty.qty, unit: p.buyQty.unit, source: .recipeGap(r.name),
+                         addedBy: store.meID, sourceName: p.sourceName).forTodayMeal()
         }
         let ok = store.commit("扣库存", toast: L("已扣减 \(deductions.count) 项家庭库存") + (shopping.isEmpty ? "" : L("，\(shopping.count) 样进了购物清单"))) {
             store.cook(r.id, deductions: deductions, addToShopping: shopping, menuEntryID: menuEntryID)

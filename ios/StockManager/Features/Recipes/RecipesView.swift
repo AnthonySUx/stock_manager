@@ -126,7 +126,10 @@ struct RecipeLibraryView: View {
         let q = search.trimmingCharacters(in: .whitespaces)
         return store.recipes.map(store.evaluate).filter { e in
             let r = e.recipe
-            if !q.isEmpty && !(r.name.contains(q) || r.ingredients.contains { $0.name.contains(q) || Matcher.sameIngredient($0.name, q) }) { return false }
+            if !r.matchesTitle(q) && !r.ingredients.contains(where: {
+                $0.name.localizedCaseInsensitiveContains(q) || $0.matchName.localizedCaseInsensitiveContains(q) ||
+                    Matcher.sameIngredient($0.matchName, q)
+            }) { return false }
             if !filter.sources.isEmpty && !filter.sources.contains(r.source) { return false }
             if !filter.categories.isEmpty && !filter.categories.contains(r.category) { return false }
             if filter.favoritesOnly && !r.favorite { return false }
@@ -140,7 +143,7 @@ struct RecipeLibraryView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(Array(filter.sources), id: \.self) { s in FilterChip(text: s.title) { filter.sources.remove(s) } }
-                ForEach(Array(filter.categories), id: \.self) { c in FilterChip(text: c) { filter.categories.remove(c) } }
+                ForEach(Array(filter.categories), id: \.self) { c in FilterChip(text: LD(c)) { filter.categories.remove(c) } }
                 if filter.favoritesOnly { FilterChip(text: L("仅收藏")) { filter.favoritesOnly = false } }
                 if filter.cookableWithMyTools { FilterChip(text: L("现有厨具能做")) { filter.cookableWithMyTools = false } }
             }
@@ -241,7 +244,7 @@ struct RecipeFilterSheet: View {
                 Section("分类") {
                     FlowLayout(spacing: 8) {
                         ForEach(store.recipeCategories, id: \.self) { c in
-                            SelectChip(text: c, selected: draft.categories.contains(c)) {
+                            SelectChip(text: LD(c), selected: draft.categories.contains(c)) {
                                 if draft.categories.contains(c) { draft.categories.remove(c) } else { draft.categories.insert(c) }
                             }
                         }

@@ -104,8 +104,8 @@ struct MealCookView: View {
         let short = have.filter { $0.shortage != nil }
         let groups = Dictionary(grouping: have) { $0.location.isEmpty ? L("未填位置") : $0.location }
         let order = (store.locations + [L("未填位置")]).filter { groups[$0] != nil }
-        let toBuy = missing.filter { !carted.contains($0.id) && store.pendingShopping(named: $0.name) == nil }
-            + short.filter { !carted.contains($0.id) && store.pendingShopping(named: $0.name) == nil }
+        let toBuy = missing.filter { !carted.contains($0.id) && store.pendingShopping(named: $0.matchName) == nil }
+            + short.filter { !carted.contains($0.id) && store.pendingShopping(named: $0.matchName) == nil }
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
@@ -160,7 +160,7 @@ struct MealCookView: View {
                             VStack(spacing: 0) {
                                 let rows = missing + optionalMissing
                                 ForEach(Array(rows.enumerated()), id: \.element.id) { idx, p in
-                                    MissingRow(line: p, added: carted.contains(p.id) || store.pendingShopping(named: p.name) != nil) { addAll([p]) }
+                                    MissingRow(line: p, added: carted.contains(p.id) || store.pendingShopping(named: p.matchName) != nil) { addAll([p]) }
                                     if idx < rows.count - 1 { RowDivider(inset: Space.m) }
                                 }
                             }
@@ -187,13 +187,16 @@ struct MealCookView: View {
 
     private func addAll(_ list: [PrepLine]) {
         var new: [ShoppingItem] = []
-        for p in list where store.pendingShopping(named: p.name) == nil {
+        for p in list where store.pendingShopping(named: p.matchName) == nil {
+            guard !new.contains(where: { Matcher.sameIngredient($0.matchName, p.matchName) }) else { continue }
             let dish = p.uses.first?.recipeName ?? ""
             if let item = p.item, let s = p.shortage {
-                new.append(ShoppingItem(name: item.name, quantity: Matcher.roundFor(unit: item.unit, s), unit: item.unit, source: .recipeGap(dish), addedBy: store.meID, linkedItemID: item.id).forTodayMeal())
+                new.append(ShoppingItem(name: p.name, quantity: Matcher.roundFor(unit: item.unit, s), unit: item.unit,
+                                        source: .recipeGap(dish), addedBy: store.meID, linkedItemID: item.id, sourceName: p.sourceName).forTodayMeal())
             } else {
                 let q = p.buyQty
-                new.append(ShoppingItem(name: p.name, quantity: q.qty, unit: q.unit, source: .recipeGap(dish), addedBy: store.meID).forTodayMeal())
+                new.append(ShoppingItem(name: p.name, quantity: q.qty, unit: q.unit, source: .recipeGap(dish),
+                                        addedBy: store.meID, sourceName: p.sourceName).forTodayMeal())
             }
         }
         guard !new.isEmpty else { return }
