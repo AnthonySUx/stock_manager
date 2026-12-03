@@ -585,6 +585,7 @@ struct ShoppingFormView: View {
         if let id = editingID {
             let ok = store.commit("购物项") {
                 if let i = store.shopping.firstIndex(where: { $0.id == id }) {
+                    if store.shopping[i].name != name { store.shopping[i].sourceName = nil }
                     store.shopping[i].name = name
                     store.shopping[i].quantity = qty
                     store.shopping[i].unit = draft.unit

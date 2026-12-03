@@ -318,7 +318,12 @@ private struct IngredientEditRow: View {
                 .keyboardType(.decimalPad)
                 .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 56)
                 .multilineTextAlignment(.trailing)
-                .onChange(of: amountText) { _, v in ing.amount = parseNumber(v) }
+                .onChange(of: amountText) { _, v in
+                    let text = v.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard text != ing.rawQuantity, text != ing.amount.map(fmt) else { return }
+                    ing.amount = parseNumber(text) ?? RemoteMapper.number(text)
+                    ing.rawQuantity = !text.isEmpty && parseNumber(text) == nil ? text : nil
+                }
             TextField("单位", text: $ing.unit)
                 .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 48)
             Button { ing.optional.toggle() } label: {
@@ -329,6 +334,6 @@ private struct IngredientEditRow: View {
             .foregroundStyle(ing.optional ? AnyShapeStyle(.tint) : AnyShapeStyle(Tone.inkSoft))
             .accessibilityLabel(ing.optional ? L("可选食材，点按取消") : L("设为可选食材"))
         }
-        .onAppear { amountText = ing.amount.map(fmt) ?? "" }
+        .onAppear { amountText = ing.rawQuantity ?? ing.amount.map(fmt) ?? "" }
     }
 }

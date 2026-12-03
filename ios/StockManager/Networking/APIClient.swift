@@ -197,7 +197,10 @@ struct APIClient: Sendable {
             if page.count < pageSize { return out }
         }
     }
-    func recipe(_ id: Int) async throws -> API.Recipe { try await get("recipes/\(id)") }
+    func recipe(_ id: Int, locale: String? = nil) async throws -> API.Recipe {
+        let query = locale.map { [URLQueryItem(name: "locale", value: $0)] } ?? []
+        return try await get("recipes/\(id)", query: query)
+    }
     func createRecipe(_ body: API.RecipeWrite) async throws -> API.Recipe { try await send("recipes", method: "POST", body: body) }
     func updateRecipe(_ id: Int, _ body: API.RecipeWrite) async throws -> API.Recipe { try await send("recipes/\(id)", method: "PATCH", body: body) }
     func deleteRecipe(_ id: Int) async throws { let _: API.Message = try await send("recipes/\(id)", method: "DELETE") }

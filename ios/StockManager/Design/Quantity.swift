@@ -8,8 +8,24 @@ func qtyText(_ value: Double, _ unit: String, language: AppLanguage = .current) 
 /// 保留已有的数字格式，例如草稿中的手填数字和服务器预览的本地数字格式。
 func qtyText(_ number: String, _ unit: String, value: Double? = nil, language: AppLanguage = .current) -> String {
     guard !number.isEmpty else { return unit }
+    guard !unit.isEmpty else { return number }
     let display = QuantityDisplay(unit, value: value ?? parseNumber(number), language: language)
     return number + (display.usesSpace ? " " : "") + display.unit
+}
+
+extension RecipeIngredient {
+    func quantityText(language: AppLanguage = .current) -> String {
+        if let rawQuantity {
+            if let range = rawQuantity.firstMatch(of: /^([0-9]+(?:\.[0-9]+)?)\s*[-–—~～－〜到至]\s*([0-9]+(?:\.[0-9]+)?)$/) {
+                let text = language.resolved == .english ? "\(range.1)–\(range.2)" : rawQuantity
+                return qtyText(text, unit, value: 2, language: language)
+            }
+            // A proper fraction takes the singular unit in English ("1/2 cup").
+            let value = amount.map { rawQuantity.contains("/") && $0 > 0 && $0 < 1 ? 1 : $0 }
+            return qtyText(rawQuantity, unit, value: value, language: language)
+        }
+        return amount.map { qtyText($0, unit, language: language) } ?? unit
+    }
 }
 
 struct QuantityDisplay {
@@ -18,7 +34,11 @@ struct QuantityDisplay {
         "roll": "rolls", "bunch": "bunches", "head": "heads", "piece": "pieces",
         "slice": "slices", "tube": "tubes", "cup": "cups", "bulb": "bulbs",
         "fillet": "fillets", "pack": "packs", "carton": "cartons", "jar": "jars",
-        "loaf": "loaves",
+        "loaf": "loaves", "clove": "cloves", "sheet": "sheets", "floret": "florets",
+        "bowl": "bowls", "drop": "drops", "serving": "servings", "leaf": "leaves",
+        "ring": "rings", "section": "sections", "handful": "handfuls", "pinch": "pinches",
+        "capful": "capfuls", "small piece": "small pieces", "short section": "short sections",
+        "small box": "small boxes", "thumb-sized piece": "thumb-sized pieces",
     ]
 
     let unit: String

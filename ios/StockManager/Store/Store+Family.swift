@@ -423,14 +423,14 @@ extension AppStore {
 
     /// 已在清单（未买）里的同名项
     func pendingShopping(named name: String) -> ShoppingItem? {
-        pendingShopping.first { Matcher.sameIngredient($0.name, name) }
+        pendingShopping.first { Matcher.sameIngredient($0.matchName, name) }
     }
 
     /// 清单上（未买）所有和这个名字算同一样东西的
     func pendingShoppingMatches(_ name: String) -> [ShoppingItem] {
         let n = name.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty else { return [] }
-        return pendingShopping.filter { Matcher.sameIngredient($0.name, n) }
+        return pendingShopping.filter { Matcher.sameIngredient($0.matchName, n) }
     }
 
     /// 加购物项时查重（#17）。连服务器时以服务器的规则为准（同名、同义词：egg = 鸡蛋，不做子串匹配，
@@ -454,13 +454,14 @@ extension AppStore {
     }
 
     @discardableResult
-    func addToShopping(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID? = nil, silent: Bool = false) -> Bool {
-        if let existing = pendingShopping(named: name) {
+    func addToShopping(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID? = nil, silent: Bool = false, sourceName: String? = nil) -> Bool {
+        let matchName = sourceName ?? name
+        if let existing = pendingShopping(named: matchName) {
             if !silent { showToast(L("清单里已有「\(existing.name)」"), symbol: "info.circle") }
             return false
         }
-        var s = ShoppingItem(name: name, quantity: qty, unit: unit, source: source, addedBy: meID, linkedItemID: linkedItemID)
-        s.categoryID = guessShoppingCategory(for: name)
+        var s = ShoppingItem(name: name, quantity: qty, unit: unit, source: source, addedBy: meID, linkedItemID: linkedItemID, sourceName: sourceName)
+        s.categoryID = guessShoppingCategory(for: matchName)
         // 菜谱缺料、备菜缺口加进来的，就是为今天这顿饭买的：加入时打上「现在就要买」
         if case .recipeGap = source { s.forToday = true }
         return commit("加入购物清单", toast: silent ? nil : L("已加入购物清单")) {

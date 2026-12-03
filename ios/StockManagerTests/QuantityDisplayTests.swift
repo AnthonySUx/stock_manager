@@ -87,6 +87,49 @@ final class QuantityDisplayTests: XCTestCase {
         XCTAssertEqual(qtyText(2, "bags", language: .english), "2 bags")
     }
 
+    func testTranslatedRecipeCountUnitsUseSingularAndPluralForms() {
+        let units = [
+            ("clove", "cloves"), ("sheet", "sheets"), ("floret", "florets"), ("bowl", "bowls"),
+            ("drop", "drops"), ("serving", "servings"), ("leaf", "leaves"), ("ring", "rings"),
+            ("section", "sections"), ("handful", "handfuls"), ("pinch", "pinches"), ("capful", "capfuls"),
+            ("bunch", "bunches"), ("roll", "rolls"), ("small piece", "small pieces"),
+            ("short section", "short sections"), ("small box", "small boxes"),
+            ("thumb-sized piece", "thumb-sized pieces"),
+        ]
+        for (singular, plural) in units {
+            XCTAssertEqual(qtyText(1, singular, language: .english), "1 \(singular)")
+            XCTAssertEqual(qtyText(2, singular, language: .english), "2 \(plural)")
+            let ingredient = RecipeIngredient(name: "test", amount: nil, unit: singular, rawQuantity: "1-2")
+            XCTAssertEqual(ingredient.quantityText(language: .english), "1–2 \(plural)")
+        }
+    }
+
+    func testRemoteRecipePreservesNonNumericQuantities() throws {
+        let data = Data(#"""
+        {"id":1,"source_type":"howtocook","source_name":"HowToCook","title":"Test",
+         "is_user_created":false,"is_favorite":false,"has_been_cooked":false,
+         "equipment":[],"missing_equipment":[],"steps":[],
+         "ingredients":[
+           {"ingredient_name":"one","quantity":"a few","unit":"","is_optional":false,"is_seasoning":false,"sort_order":0},
+           {"ingredient_name":"two","quantity":"1.5-2","unit":"g","is_optional":false,"is_seasoning":false,"sort_order":1},
+           {"ingredient_name":"three","quantity":"1/2","unit":"cup","is_optional":false,"is_seasoning":false,"sort_order":2},
+           {"ingredient_name":"four","quantity":"to taste","unit":"","is_optional":false,"is_seasoning":false,"sort_order":3},
+           {"ingredient_name":"five","quantity":"適量","unit":"","is_optional":false,"is_seasoning":false,"sort_order":4},
+           {"ingredient_name":"six","quantity":"适量","unit":null,"is_optional":false,"is_seasoning":false,"sort_order":5},
+           {"ingredient_name":"seven","quantity":"1.5～2","unit":"克","is_optional":false,"is_seasoning":false,"sort_order":6}
+         ]}
+        """#.utf8)
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let remote = try decoder.decode(API.Recipe.self, from: data)
+        let ingredients = RemoteMapper(members: [], actingMemberID: UUID()).recipe(remote).ingredients
+        XCTAssertEqual(ingredients.prefix(4).map { $0.quantityText(language: .english) },
+                       ["a few", "1.5–2 g", "1/2 cup", "to taste"])
+        XCTAssertEqual(ingredients[2].amount, 0.5)
+        XCTAssertEqual(ingredients[4].quantityText(language: .japanese), "適量")
+        XCTAssertEqual(ingredients.suffix(2).map { $0.quantityText(language: .chinese) }, ["适量", "1.5～2克"])
+    }
+
     func testChineseAndJapaneseKeepOriginalSpacingAndUnits() {
         for language in [AppLanguage.chinese, .japanese] {
             XCTAssertEqual(qtyText(300, "g", language: language), "300g")

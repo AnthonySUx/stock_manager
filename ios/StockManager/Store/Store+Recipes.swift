@@ -106,7 +106,7 @@ extension AppStore {
     }
 
     private func ingredientMatches(_ ing: RecipeIngredient, inventory: [String: [ScoringItem]]) -> [ScoringMatch] {
-        let want = Matcher.canonical(ing.name)
+        let want = Matcher.canonical(ing.matchName)
         var res: [ScoringMatch] = []
         for entry in inventory[want.base] ?? [] {
             let item = entry.item
@@ -174,7 +174,7 @@ extension AppStore {
         let missingTools = tools.filter { $0.tool.isKey && $0.have == false }
         let substituted = checks.contains { c in
             guard c.satisfied, let b = c.best else { return false }
-            return b.fit < .good || (b.fit == .good && Matcher.canonical(c.ingredient.name).form != nil)
+            return b.fit < .good || (b.fit == .good && Matcher.canonical(c.ingredient.matchName).form != nil)
         }
 
         var score = 0

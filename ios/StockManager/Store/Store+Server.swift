@@ -71,6 +71,8 @@ extension AppStore {
         lastSync = nil
         recipeDetailsLoaded = []
         recipeDetailVersions = [:]
+        recipeListLocale = nil
+        recipeLocaleRevision += 1
         createdIDs = [:]
         syncChain?.cancel(); syncChain = nil
         members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
@@ -105,6 +107,25 @@ extension AppStore {
         syncing = true
         defer { syncing = false }
 
+        // If the language changes during an active refresh, repeat in the new language.
+        while true {
+            let revision = recipeLocaleRevision
+            do {
+                if try await loadServerData(client, firstLoad: firstLoad, revision: revision) { return }
+            } catch {
+                guard revision != recipeLocaleRevision, usesServer(client) else { throw error }
+                if Task.isCancelled {
+                    // A pull-to-refresh task can be cancelled when the language rebuilds the view.
+                    Task { await refreshFromServer() }
+                    throw error
+                }
+            }
+        }
+    }
+
+    @MainActor
+    private func loadServerData(_ client: APIClient, firstLoad: Bool, revision: Int) async throws -> Bool {
+        let locale = language.serverLocale
         async let membersReq = client.members()
         async let treeReq = client.categoryTree()
         async let itemsReq = client.items()
@@ -115,7 +136,11 @@ extension AppStore {
         let (apiMembers, tree, apiItems, restock, summaries, settings) =
             try await (membersReq, treeReq, itemsReq, restockReq, recipesReq, settingsReq)
         // AI 开关不影响能不能用，取不到就当没开
-        serverAI = (try? await capabilitiesReq)?.ai
+        let ai = (try? await capabilitiesReq)?.ai
+        try Task.checkCancellation()
+        guard usesServer(client) else { throw CancellationError() }
+        guard revision == recipeLocaleRevision else { return false }
+        serverAI = ai
 
         let active = apiMembers.filter { !$0.archived }.sorted { $0.position < $1.position }
         let newMembers = active.map(RemoteMapper.member)
@@ -131,7 +156,16 @@ extension AppStore {
 
         categories = mapper.categories(tree)
         items = apiItems.filter { $0.status != .consumed }.map(mapper.item)
-        shopping = restock.map(mapper.shopping)
+        let knownShopping = firstLoad ? [:] : Dictionary(shopping.compactMap { item -> (Int, ShoppingItem)? in
+            backendID(item.id, .restock).map { ($0, item) }
+        }, uniquingKeysWith: { first, _ in first })
+        shopping = restock.map { remote in
+            var item = mapper.shopping(remote)
+            if let previous = knownShopping[remote.id], previous.name == item.name {
+                item.sourceName = previous.sourceName
+            }
+            return item
+        }
 
         // 菜谱：摘要已包含食材，保留版本仍匹配的详情
         let previous = Dictionary(uniqueKeysWithValues: recipes.map { ($0.id, $0) })
@@ -151,6 +185,7 @@ extension AppStore {
         let knownRecipes = Set(recipes.map(\.id))
         recipeDetailsLoaded.formIntersection(knownRecipes)
         recipeDetailVersions = recipeDetailVersions.filter { recipeDetailsLoaded.contains($0.key) }
+        recipeListLocale = locale
 
         // 今日菜单等只存在本机，菜谱 id 却来自服务器。
         // 首次连接：之前看过演示家庭或用过本机家庭的菜单、动态、做饭记录都不属于这个家，清掉
@@ -175,6 +210,11 @@ extension AppStore {
         if firstLoad { loadedKeys.removeAll() }
         if firstLoad { restoreCookState() }
         lastSync = .now
+        return true
+    }
+
+    private func usesServer(_ client: APIClient) -> Bool {
+        server?.baseURL == client.baseURL && server?.token == client.token && server?.session === client.session
     }
 
     /// 打开菜谱或开始做饭时补齐步骤等详情
@@ -183,10 +223,11 @@ extension AppStore {
     func loadRecipeDetail(_ id: UUID) async -> Bool {
         guard recipe(id) != nil else { return false }
         guard recipeNeedsServerDetails(id) else { return true }
+        let revision = recipeLocaleRevision
         guard let client = server, let backendID = backendID(id, .recipe),
               let detail = try? await client.recipe(backendID),
               !Task.isCancelled, detail.id == backendID,
-              server?.baseURL == client.baseURL, server?.token == client.token, server?.session === client.session,
+              usesServer(client), revision == recipeLocaleRevision,
               let index = recipes.firstIndex(where: { $0.id == id }) else { return false }
         // The detail screen and editor may request the same recipe at once.
         if recipeDetailsLoaded.contains(id) { return true }
@@ -197,6 +238,20 @@ extension AppStore {
         recipeDetailsLoaded.insert(id)
         recipeDetailVersions[id] = detail.updatedAt
         return true
+    }
+
+    /// A page can display the source recipe without changing the localized store.
+    @MainActor
+    func fetchOriginalRecipe(_ id: UUID) async throws -> Recipe {
+        guard let client = server, let backendID = backendID(id, .recipe) else { throw AppError.server }
+        let revision = recipeLocaleRevision
+        let detail = try await client.recipe(backendID, locale: AppLanguage.chinese.serverLocale)
+        try Task.checkCancellation()
+        guard usesServer(client), revision == recipeLocaleRevision else { throw CancellationError() }
+        guard detail.id == backendID else { throw AppError.server }
+        var original = RemoteMapper(members: members, actingMemberID: meID).recipe(detail)
+        original.id = id
+        return original
     }
 
     // MARK: 只读阶段就接上的两个写操作（各一个请求，失败就恢复原样）

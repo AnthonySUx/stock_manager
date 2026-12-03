@@ -6,6 +6,11 @@ struct RecipeDetailView: View {
     let recipeID: UUID
     @State private var confirmDelete = false
     @State private var titleShown = false
+    @State private var original: Recipe?
+    @State private var showingOriginal = false
+    @State private var originalFailed = false
+    @State private var detailFailed = false
+    @State private var detailRetry = 0
     @Environment(\.horizontalSizeClass) private var hSize
 
     /// 大图高度跟屏幕走：大屏约 380，SE 这类小屏收到 300 左右，保证首屏能看到「开始烹饪」
@@ -15,73 +20,111 @@ struct RecipeDetailView: View {
     }
 
     var body: some View {
-        if let r = store.recipe(recipeID) {
-            let e = store.evaluate(r)
-            ScrollView {
-                VStack(spacing: 0) {
-                    // 通栏大图：铺到状态栏下面，下拉时放大，上滑时轻微视差
-                    HeroPhoto(recipe: r, height: heroHeight) { titleShown = $0 }
-                    VStack(alignment: .leading, spacing: Space.section) {
-                        hero(r, e)
-                        ingredients(r, e)
-                        tools(e)
-                        steps(r)
-                        meta(r)
+        Group {
+            if let localized = store.recipe(recipeID) {
+                if !store.recipeNeedsServerDetails(recipeID) || store.recipeListLocale == store.language.serverLocale {
+                    detail(original ?? localized, localized: localized)
+                } else if detailFailed {
+                    VStack(spacing: Space.s) {
+                        Text("无法加载菜谱详情").foregroundStyle(Tone.inkSoft)
+                        Button("重试") { detailRetry += 1 }
                     }
-                    .padding(.horizontal, Space.page)
-                    .padding(.top, Space.l)
-                    .padding(.bottom, 48)
-                    .readableWidth()
-                    .frame(maxWidth: .infinity)
-                    // 内容像一张纸从图上升起来：顶部大圆角压住图片底边
-                    .background(alignment: .top) {
-                        UnevenRoundedRectangle(topLeadingRadius: Radius.card + 6, topTrailingRadius: Radius.card + 6, style: .continuous)
-                            .fill(Tone.paper)
-                            .shadow(color: Tone.shadow.opacity(0.10), radius: 16, y: -6)
-                    }
-                    .padding(.top, -(Radius.card + 6))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Tone.paper)
+                } else {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Tone.paper)
                 }
+            } else {
+                EmptyStateView(art: .book, title: L("这道菜谱已被删除"))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).background(Tone.paper)
             }
-            .background(Tone.paper)
-            .ignoresSafeArea(edges: .top)
-            .modifier(HideTopScrollEdge(hidden: !titleShown))
-            .zoomDestination(r.id)
-            // 连服务器时：打开详情再加载步骤
-            .task { _ = await store.loadRecipeDetail(r.id) }
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // 菜名只在大标题滑出屏幕后才出现在导航栏，避免同屏两个菜名
-                ToolbarItem(placement: .principal) {
-                    Text(r.name).font(.headline).foregroundStyle(Tone.ink).lineLimit(1)
-                        .opacity(titleShown ? 1 : 0)
-                        .offset(y: titleShown ? 0 : 6)
-                        .animation(Motion.snappy, value: titleShown)
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Menu {
-                        Button { store.sheet = .recipeEditor(.edit(r.id)) } label: { Label("编辑", systemImage: "pencil") }
-                        Button { store.sheet = .recipeEditor(.fork(r.id)) } label: { Label("复刻一份我的版本", systemImage: "doc.on.doc") }
-                        Divider()
-                        Button(role: .destructive) { confirmDelete = true } label: { Label("删除", systemImage: "trash") }
-                    } label: { Image(systemName: "ellipsis.circle") }
-                        .accessibilityLabel("更多操作")
-                }
+        }
+        .task(id: [store.recipeLocaleRevision, detailRetry]) {
+            detailFailed = false
+            let loaded = await store.loadRecipeDetail(recipeID)
+            if !Task.isCancelled { detailFailed = !loaded }
+        }
+        .onChange(of: store.recipeLocaleRevision) {
+            original = nil
+            showingOriginal = false
+            originalFailed = false
+        }
+        .task(id: showingOriginal) {
+            guard showingOriginal else { return }
+            do {
+                original = try await store.fetchOriginalRecipe(recipeID)
+            } catch {
+                guard !Task.isCancelled else { return }
+                originalFailed = true
+                showingOriginal = false
             }
-            .confirmationDialog("删除「\(r.name)」？", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("删除", role: .destructive) {
-                    if store.commit("删除菜谱", toast: nil, { store.deleteRecipe(r.id) }) { dismiss() }
+        }
+    }
+
+    private func detail(_ r: Recipe, localized: Recipe) -> some View {
+        let e = store.evaluate(r)
+        let localizedEvaluation = original == nil ? e : store.evaluate(localized)
+        return ScrollView {
+            VStack(spacing: 0) {
+                // 通栏大图：铺到状态栏下面，下拉时放大，上滑时轻微视差
+                HeroPhoto(recipe: r, height: heroHeight) { titleShown = $0 }
+                VStack(alignment: .leading, spacing: Space.section) {
+                    hero(r, e, localized: localizedEvaluation)
+                    ingredients(e, localized: localizedEvaluation)
+                    tools(e)
+                    steps(r)
+                    meta(r)
                 }
+                .padding(.horizontal, Space.page)
+                .padding(.top, Space.l)
+                .padding(.bottom, 48)
+                .readableWidth()
+                .frame(maxWidth: .infinity)
+                // 内容像一张纸从图上升起来：顶部大圆角压住图片底边
+                .background(alignment: .top) {
+                    UnevenRoundedRectangle(topLeadingRadius: Radius.card + 6, topTrailingRadius: Radius.card + 6, style: .continuous)
+                        .fill(Tone.paper)
+                        .shadow(color: Tone.shadow.opacity(0.10), radius: 16, y: -6)
+                }
+                .padding(.top, -(Radius.card + 6))
             }
-        } else {
-            EmptyStateView(art: .book, title: L("这道菜谱已被删除"))
-                .frame(maxWidth: .infinity, maxHeight: .infinity).background(Tone.paper)
+        }
+        .background(Tone.paper)
+        .ignoresSafeArea(edges: .top)
+        .modifier(HideTopScrollEdge(hidden: !titleShown))
+        .zoomDestination(r.id)
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // 菜名只在大标题滑出屏幕后才出现在导航栏，避免同屏两个菜名
+            ToolbarItem(placement: .principal) {
+                Text(r.name).font(.headline).foregroundStyle(Tone.ink).lineLimit(1)
+                    .opacity(titleShown ? 1 : 0)
+                    .offset(y: titleShown ? 0 : 6)
+                    .animation(Motion.snappy, value: titleShown)
+            }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Menu {
+                    Button { store.sheet = .recipeEditor(.edit(r.id)) } label: { Label("编辑", systemImage: "pencil") }
+                    Button { store.sheet = .recipeEditor(.fork(r.id)) } label: { Label("复刻一份我的版本", systemImage: "doc.on.doc") }
+                    Divider()
+                    Button(role: .destructive) { confirmDelete = true } label: { Label("删除", systemImage: "trash") }
+                } label: { Image(systemName: "ellipsis.circle") }
+                    .accessibilityLabel("更多操作")
+            }
+        }
+        .confirmationDialog("删除「\(r.name)」？", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("删除", role: .destructive) {
+                if store.commit("删除菜谱", toast: nil, { store.deleteRecipe(r.id) }) { dismiss() }
+            }
         }
     }
 
     // MARK: Hero — 封面 + 菜名 + 三个数字 + 备齐进度 + 「开始烹饪」
 
-    private func hero(_ r: Recipe, _ e: RecipeEval) -> some View {
+    private func hero(_ r: Recipe, _ e: RecipeEval, localized: RecipeEval) -> some View {
         VStack(alignment: .leading, spacing: Space.l) {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .top, spacing: Space.s) {
@@ -92,11 +135,22 @@ struct RecipeDetailView: View {
                             .tracking(-0.6)
                             .foregroundStyle(Tone.ink)
                             .fixedSize(horizontal: false, vertical: true)
+                        if let title = r.originalName {
+                            Text(title).font(.subheadline).foregroundStyle(Tone.inkSoft)
+                        }
+                        if let translation = r.translation, translation.machine && !translation.reviewed {
+                            Text("机器翻译")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Tone.inkSoft)
+                                .padding(.horizontal, 8).padding(.vertical, 4)
+                                .background(Tone.wash, in: Capsule())
+                        }
                     }
                     Spacer(minLength: 0)
                     // 收藏：菜名旁一颗直接可点的心形
-                    FavoriteButton(recipe: r, size: 46, onCover: true)
+                    FavoriteButton(recipe: localized.recipe, size: 46, onCover: true)
                 }
+                if localized.recipe.translation != nil { translationToggle }
                 HStack(spacing: Space.xl) {
                     stat("\(r.minutes)", L("分钟"))
                     stat("\(r.servings)", L("人份"))
@@ -119,9 +173,31 @@ struct RecipeDetailView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Space.xs) { menuActions(r, e, singleLine: true) }
-                    VStack(spacing: Space.xs) { menuActions(r, e, singleLine: false) }
+                    HStack(spacing: Space.xs) { menuActions(localized.recipe, localized, singleLine: true) }
+                    VStack(spacing: Space.xs) { menuActions(localized.recipe, localized, singleLine: false) }
                 }
+            }
+        }
+    }
+
+    private var translationToggle: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            if showingOriginal && original == nil {
+                ProgressView("正在加载原文…").font(.subheadline)
+            } else {
+                Button {
+                    originalFailed = false
+                    original = nil
+                    showingOriginal.toggle()
+                } label: {
+                    Label(original == nil ? L("查看原文") : L("查看译文"), systemImage: "translate")
+                }
+                .buttonStyle(SmallPillButtonStyle(tone: Tone.accent))
+            }
+            if originalFailed {
+                Text("无法加载原文，请重试。")
+                    .font(.caption)
+                    .foregroundStyle(Tone.expired)
             }
         }
     }
@@ -167,7 +243,8 @@ struct RecipeDetailView: View {
 
     // MARK: Ingredients — 计数口径：列出的每一样都算，备齐 = 家里有（够量或单位不同待确认）
 
-    private func ingredients(_ r: Recipe, _ e: RecipeEval) -> some View {
+    private func ingredients(_ e: RecipeEval, localized: RecipeEval) -> some View {
+        let shoppingChecks = Dictionary(uniqueKeysWithValues: localized.checks.map { ($0.id, $0) })
         let have = e.checks.filter(\.isInStock).count
         return VStack(alignment: .leading, spacing: Space.m) {
             HStack(alignment: .firstTextBaseline) {
@@ -183,7 +260,8 @@ struct RecipeDetailView: View {
             Card(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(e.checks.enumerated()), id: \.element.id) { idx, c in
-                        IngredientCheckRow(check: c, recipeName: r.name)
+                        IngredientCheckRow(check: c, shoppingCheck: shoppingChecks[c.id] ?? c,
+                                           recipeName: localized.recipe.name)
                         if idx < e.checks.count - 1 { RowDivider(inset: 48) }
                     }
                 }
@@ -267,7 +345,7 @@ struct RecipeDetailView: View {
             .font(.caption)
             .foregroundStyle(Tone.inkFaint)
             if let link = r.origin?.url.flatMap(URL.init(string:)) {
-                Link(destination: link) { Label("查看原文", systemImage: "arrow.up.right.square") }
+                Link(destination: link) { Label("打开来源网页", systemImage: "arrow.up.right.square") }
                     .font(.caption.weight(.semibold))
                     .padding(.top, 2)
             }
@@ -286,7 +364,13 @@ struct RecipeDetailView: View {
     private func addMissing(_ r: Recipe, _ e: RecipeEval) {
         var added = 0, skipped = 0
         for c in e.missing {
-            if store.addToShopping(name: c.ingredient.name, qty: c.missingQty, unit: c.ingredient.unit, source: .recipeGap(r.name), silent: true) { added += 1 } else { skipped += 1 }
+            let ingredient = c.ingredient
+            if store.addToShopping(name: ingredient.name, qty: c.missingQty, unit: ingredient.unit,
+                                   source: .recipeGap(r.name), silent: true, sourceName: ingredient.sourceName) {
+                added += 1
+            } else {
+                skipped += 1
+            }
         }
         if added > 0 { store.showToast(L("已加入 \(added) 样") + (skipped > 0 ? L("，\(skipped) 样已在清单") : ""), symbol: "cart.badge.plus") }
         else if skipped > 0 { store.showToast(L("缺的食材都已经在清单里了"), symbol: "info.circle") }
@@ -296,6 +380,7 @@ struct RecipeDetailView: View {
 struct IngredientCheckRow: View {
     @Environment(AppStore.self) private var store
     let check: IngredientCheck
+    let shoppingCheck: IngredientCheck
     let recipeName: String
 
     var body: some View {
@@ -307,23 +392,27 @@ struct IngredientCheckRow: View {
                     Text(ing.name).font(.body.weight(.semibold)).foregroundStyle(check.isInStock ? Tone.ink : Tone.inkSoft)
                     if ing.optional { Text("可选").font(.caption2.weight(.semibold)).foregroundStyle(Tone.inkFaint) }
                     Spacer(minLength: 4)
-                    Text(ing.amount.map { qtyText($0, ing.unit) } ?? ing.unit).font(.subheadline).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                    Text(ing.quantityText()).font(.subheadline).monospacedDigit().foregroundStyle(Tone.inkSoft)
                 }
                 if let line = detail {
                     Text(line.text).font(.caption).foregroundStyle(line.tone).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if check.countsAsMissing || (check.ingredient.optional && !check.isInStock) {
-                let pending = store.pendingShopping(named: ing.name) != nil
+            if shoppingCheck.countsAsMissing || (shoppingCheck.ingredient.optional && !shoppingCheck.isInStock) {
+                let shoppingIngredient = shoppingCheck.ingredient
+                let pending = store.pendingShopping(named: shoppingIngredient.matchName) != nil
                 Button {
-                    store.addToShopping(name: ing.name, qty: check.missingQty, unit: ing.unit, source: .recipeGap(recipeName))
+                    store.addToShopping(name: shoppingIngredient.name, qty: shoppingCheck.missingQty,
+                                        unit: shoppingIngredient.unit, source: .recipeGap(recipeName),
+                                        sourceName: shoppingIngredient.sourceName)
                 } label: {
                     Image(systemName: pending ? "checkmark" : "cart.badge.plus")
                         .contentTransition(.symbolEffect(.replace))
                 }
                 .buttonStyle(SmallPillButtonStyle(tone: pending ? Tone.inkFaint : Tone.restock))
                 .disabled(pending)
-                .accessibilityLabel(pending ? L("\(ing.name) 已在购物清单") : L("把 \(ing.name) 加入购物清单"))
+                .accessibilityLabel(pending ? L("\(shoppingIngredient.name) 已在购物清单")
+                               : L("把 \(shoppingIngredient.name) 加入购物清单"))
             }
         }
         .padding(.horizontal, Space.m).padding(.vertical, Space.s)
