@@ -62,15 +62,15 @@
     },
     "片": {
       "ja": "枚",
-      "en": "slices"
+      "en": "slice"
     },
     "瓣": {
       "ja": "片",
-      "en": "cloves"
+      "en": "clove"
     },
     "块": {
       "ja": "切れ",
-      "en": "pieces"
+      "en": "piece"
     },
     "汤匙": {
       "ja": "大さじ",
@@ -98,19 +98,19 @@
     },
     "把": {
       "ja": "束",
-      "en": "handfuls"
+      "en": "handful"
     },
     "cup": {
       "ja": "カップ",
-      "en": "cups"
+      "en": "cup"
     },
     "杯": {
       "ja": "カップ",
-      "en": "cups"
+      "en": "cup"
     },
     "小块": {
       "ja": "小片",
-      "en": "small pieces"
+      "en": "small piece"
     },
     "棵": {
       "ja": "株",
@@ -122,91 +122,91 @@
     },
     "包": {
       "ja": "パック",
-      "en": "packs"
+      "en": "pack"
     },
     "罐": {
       "ja": "缶",
-      "en": "cans"
+      "en": "can"
     },
     "张": {
       "ja": "枚",
-      "en": "sheets"
+      "en": "sheet"
     },
     "枚": {
       "ja": "枚",
-      "en": "sheets"
+      "en": "sheet"
     },
     "头": {
       "ja": "玉",
-      "en": "heads"
+      "en": "head"
     },
     "段": {
       "ja": "切れ",
-      "en": "sections"
+      "en": "section"
     },
     "朵": {
       "ja": "房",
-      "en": "florets"
+      "en": "floret"
     },
     "袋": {
       "ja": "袋",
-      "en": "bags"
+      "en": "bag"
     },
     "瓶": {
       "ja": "本",
-      "en": "bottles"
+      "en": "bottle"
     },
     "盒": {
-      "ja": "箱",
-      "en": "boxes"
+      "ja": "パック",
+      "en": "box"
     },
     "滴": {
       "ja": "滴",
-      "en": "drops"
+      "en": "drop"
     },
     "份": {
       "ja": "人分",
-      "en": "servings"
+      "en": "serving"
     },
     "叶": {
       "ja": "枚",
-      "en": "leaves"
+      "en": "leaf"
     },
     "圈": {
       "ja": "輪",
-      "en": "rings"
+      "en": "ring"
     },
     "小段": {
       "ja": "小切れ",
-      "en": "short sections"
+      "en": "short section"
     },
     "撮": {
       "ja": "つまみ",
-      "en": "pinches"
+      "en": "pinch"
     },
     "扎": {
       "ja": "束",
-      "en": "bunches"
+      "en": "bunch"
     },
     "小盒": {
       "ja": "小箱",
-      "en": "small boxes"
+      "en": "small box"
     },
     "拇指块": {
       "ja": "親指大",
-      "en": "thumb-sized pieces"
+      "en": "thumb-sized piece"
     },
     "碗": {
       "ja": "杯",
-      "en": "bowls"
+      "en": "bowl"
     },
     "卷": {
       "ja": "巻き",
-      "en": "rolls"
+      "en": "roll"
     },
     "瓶盖": {
       "ja": "キャップ",
-      "en": "capfuls"
+      "en": "capful"
     },
     "斤": {
       "ja": "g",

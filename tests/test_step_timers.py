@@ -2,8 +2,8 @@
 
 import pytest
 
-from stock_manager.api.models import Recipe, RecipeStep
-from stock_manager.api.step_timers import parse_step_timers
+from stock_manager.api.models import Recipe, RecipeStep, RecipeTranslation
+from stock_manager.api.step_timers import format_step_timer_text, parse_step_timers
 
 
 @pytest.mark.parametrize("instruction, span, seconds, minimum", [
@@ -129,3 +129,39 @@ def test_fork_computes_timers_and_list_keeps_summaries(client, db_session):
     assert response.status_code == 200, response.text
     assert {recipe["id"] for recipe in response.json()} == {original_id, fork.json()["id"]}
     assert all("steps" not in recipe and "timers" not in recipe for recipe in response.json())
+
+
+@pytest.mark.parametrize("locale, expected", [
+    ("zh-CN", ("20分钟", "30秒", "10～15分钟", "一个半小时")),
+    ("ja", ("20分", "30秒", "10〜15分", "1時間30分")),
+    ("en", ("20 min", "30 sec", "10–15 min", "1 hr 30 min")),
+])
+def test_timer_text_by_locale(locale, expected):
+    timers = [(1200, None, "20分钟"), (30, None, "30秒"), (900, 600, "10～15分钟"), (5400, None, "一个半小时")]
+    assert tuple(format_step_timer_text(*timer, locale) for timer in timers) == expected
+
+
+def test_detail_formats_timer_from_source_even_when_step_is_translated(client, db_session):
+    recipe = Recipe(
+        title="汤", source_type="howtocook", source_sha256="a" * 64,
+        steps=[RecipeStep(step_number=1, instruction="炖10～15分钟。")],
+    )
+    db_session.add(recipe)
+    db_session.flush()
+    db_session.add(RecipeTranslation(
+        recipe_id=recipe.id, locale="ja", title="スープ", steps=["弱火で煮る。"], ingredients=[],
+        source_sha256=recipe.source_sha256, translator="human", reviewed=True, lexicon_version=1,
+    ))
+    db_session.commit()
+    path = f"/api/recipes/{recipe.id}"
+    for locale, instruction, label in [
+        ("zh-CN", "炖10～15分钟。", "10～15分钟"),
+        ("ja", "弱火で煮る。", "10〜15分"),
+        ("en", "炖10～15分钟。", "10–15 min"),
+    ]:
+        response = client.get(path, params={"locale": locale})
+        assert response.is_success, response.text
+        assert response.json()["steps"] == [{
+            "step_number": 1, "instruction": instruction,
+            "timers": [{"seconds": 900, "min_seconds": 600, "text": label}],
+        }]

@@ -169,7 +169,7 @@ def _recipe_to_response(recipe, db: Session, language: str = "zh-CN") -> RecipeR
             {
                 "step_number": step.step_number,
                 "instruction": translation.steps[index] if translation else step.instruction,
-                "timers": parse_step_timers(step.instruction),
+                "timers": parse_step_timers(step.instruction, locale=language),
             }
             for index, step in enumerate(steps)
         ],

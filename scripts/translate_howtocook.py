@@ -49,7 +49,7 @@ def localize_amount(quantity, unit, locale, table):
     return quantity, rule[locale]
 
 
-def build_request(recipe, locale, lexicon):
+def build_request(recipe, locale, lexicon, table):
     known, unknown = {}, {}
     ingredients = {}
     for index, row in enumerate(recipe["ingredients"]):
@@ -62,12 +62,15 @@ def build_request(recipe, locale, lexicon):
             concept = lexicon.concepts[match.concept_id]
             form = next((item for item in concept.forms if item.id == match.form_id), None)
             known[key] = form.names[locale][0] if form else concept.names[locale].name
-        ingredients[key] = {"name": name, "quantity": row["quantity"], "unit": row["unit"]}
+        quantity, unit = localize_amount(row["quantity"], row["unit"], locale, table)
+        ingredients[key] = {"name": name, "quantity": quantity, "unit": unit}
     system = (
         f"Translate this home recipe to {'Japanese' if locale == 'ja' else 'English'}. "
         "Use concise dictionary-form instructions such as 〜を切る in Japanese, or English imperatives. "
         "Keep each step in order and keep its numbers, times and temperatures. "
-        "Use glossary names as provided. Return only JSON with title, steps, and names. "
+        "Use glossary names as provided. Ingredient measurements are already localized for reference. "
+        "English ingredient unit labels are singular (box, cup, slice, clove); use natural grammar in step prose. "
+        "Do not include quantities or units in ingredient names. Return only JSON with title, steps, and names. "
         "The names object must have exactly the keys in names_to_translate. "
         "Do not return translations of ingredient names already in the glossary."
     )
@@ -170,7 +173,7 @@ async def run(args):
                 if should_skip(path, recipe["source_sha256"], args.force):
                     counts["skipped"] += 1
                     continue
-                request = build_request(recipe, locale, lexicon)
+                request = build_request(recipe, locale, lexicon, table)
                 if args.dry_run:
                     recipes_to_translate.add(source_path)
                     jobs += 1

@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import select, update
 
 from scripts.sync_recipe_translations import sync
+from scripts.translate_howtocook import UNIT_FILE
 from scripts.translate_howtocook import main as translate
 from stock_manager.api.ingredient_lexicon import ingredient_fields
 from stock_manager.api.models import Recipe, RecipeIngredient, RecipeStep, RecipeTranslation, RestockItem
@@ -207,7 +208,7 @@ def test_translation_script_dry_run_fake_retry_cache_and_human(tmp_path, capsys,
     source = tmp_path / "source" / SOURCE
     source.parent.mkdir(parents=True)
     source.write_text(
-        "# 番茄炒蛋的做法\n\n## 必备原料和工具\n\n- 番茄 1斤\n- 玄露 1毫升\n\n"
+        "# 番茄炒蛋的做法\n\n## 必备原料和工具\n\n- 番茄 1斤\n- 玄露 1毫升\n- 豆腐 1盒\n\n"
         "## 操作步骤\n\n1. 炒2分钟。\n", encoding="utf-8",
     )
     out = tmp_path / "out"
@@ -222,9 +223,11 @@ def test_translation_script_dry_run_fake_retry_cache_and_human(tmp_path, capsys,
     payload = json.loads(fake_ai.prompts[0])
     assert payload["glossary"]["0"].lower() == "tomato"
     assert payload["names_to_translate"] == {"1": "玄露"}
+    assert payload["ingredients"]["2"] == {"name": "豆腐", "quantity": "1", "unit": "box"}
     path, = out.rglob("*.json")
     generated = load_file(path)
     assert (generated.ingredients[0].quantity, generated.ingredients[0].unit) == ("500", "g")
+    assert generated.ingredients[2].unit == "box"
     assert translate(args) == 0 and len(fake_ai.requests) == 2
     fake_ai.responses = [invalid, invalid]
     assert translate(args + ["--force"]) == 1
@@ -233,3 +236,13 @@ def test_translation_script_dry_run_fake_retry_cache_and_human(tmp_path, capsys,
     path.write_text(generated.model_copy(update={"translator": "human", "reviewed": True}).model_dump_json())
     assert translate(args + ["--force"]) == 0 and len(fake_ai.requests) == 4
     assert load_file(path).translator == "human"
+
+
+def test_english_units_are_singular_and_tofu_samples_use_the_unit_table():
+    units = json.loads(UNIT_FILE.read_text(encoding="utf-8"))["units"]
+    assert not {entry["en"] for entry in units.values() if entry["en"].endswith("s")}
+    assert (units["盒"]["en"], units["盒"]["ja"]) == ("box", "パック")
+    for locale in ("en", "ja"):
+        sample_path = ROOT / locale / "dishes/vegetable_dish/皮蛋豆腐.json"
+        tofu, = [row for row in load_file(sample_path).ingredients if row.source_name == "内酯豆腐"]
+        assert tofu.unit == units["盒"][locale]

@@ -61,8 +61,35 @@ def _duration_parts(text: str) -> list[tuple[Decimal, int]]:
     ]
 
 
-def parse_step_timers(text: str) -> list[dict]:
-    """Return up to three timers in text order, preserving the matched spans."""
+def _clock_parts(seconds: int) -> list[tuple[int, int]]:
+    hours, remaining = divmod(seconds, 3600)
+    minutes, seconds = divmod(remaining, 60)
+    return [(value, index) for index, value in enumerate((hours, minutes, seconds)) if value] or [(0, 2)]
+
+
+def format_step_timer_text(seconds: int, min_seconds: int | None, text: str, locale: str) -> str:
+    """Render a parsed timer for the reader while preserving the source span in Chinese."""
+    if locale not in ("ja", "en"):
+        return text
+
+    units, joiner, separator = (
+        (("時間", "分", "秒"), "", "〜") if locale == "ja" else ((" hr", " min", " sec"), " ", "–")
+    )
+
+    def render(parts: list[tuple[int, int]]) -> str:
+        return joiner.join(f"{value}{units[index]}" for value, index in parts)
+
+    upper = _clock_parts(seconds)
+    if min_seconds is None:
+        return render(upper)
+    lower = _clock_parts(min_seconds)
+    if len(lower) == len(upper) == 1 and lower[0][1] == upper[0][1]:
+        return f"{lower[0][0]}{separator}{render(upper)}"
+    return f"{render(lower)}{separator}{render(upper)}"
+
+
+def parse_step_timers(text: str, *, locale: str = "zh-CN") -> list[dict]:
+    """Parse up to three countdowns in source order and localize their labels."""
     timers = []
     for match in _TIMER.finditer(text):
         parts = _duration_parts(match["upper"] or match["single"])
@@ -79,13 +106,12 @@ def parse_step_timers(text: str) -> list[dict]:
         if seconds > 43_200 or (min_seconds if min_seconds is not None else seconds) < 10:
             continue
 
+        upper = int(seconds.to_integral_value(rounding=ROUND_HALF_UP))
+        lower = int(min_seconds.to_integral_value(rounding=ROUND_HALF_UP)) if min_seconds is not None else None
         timers.append({
-            "seconds": int(seconds.to_integral_value(rounding=ROUND_HALF_UP)),
-            "min_seconds": (
-                int(min_seconds.to_integral_value(rounding=ROUND_HALF_UP))
-                if min_seconds is not None else None
-            ),
-            "text": match[0],
+            "seconds": upper,
+            "min_seconds": lower,
+            "text": format_step_timer_text(upper, lower, match[0], locale),
         })
         if len(timers) == 3:
             break
