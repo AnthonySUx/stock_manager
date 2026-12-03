@@ -8,26 +8,26 @@
   "title": "Kung Pao Chicken",
   "steps": [
     "[Simple version] Use scissors to debone the chicken leg; pound the chicken side once with the back of a knife; cut into strips, then cut into 1.5 cm cubes; soak in clean water for 10 minutes, remove and drain for later use (if using chicken breast, cut into cubes directly and proceed with the following steps).",
-    "Put the green parts of the large scallion and 5 g sliced ginger in a bowl, pour in 50 g boiling water, and set aside; cut the white parts of the large scallion into 1.5 cm round pieces and set aside; put peanut in the microwave and dry-roast on high heat for 5 minutes, then set aside.",
+    "Put the green parts of the Chinese green onion and 5 g sliced ginger in a bowl, pour in 50 g boiling water, and set aside; cut the white parts of the Chinese green onion into 1.5 cm round pieces and set aside; put peanut in the microwave and dry-roast on high heat for 5 minutes, then set aside.",
     "Add 2 g salt, 5 g dark soy sauce, 15 g cooking wine, and 15 g starch to the chicken cubes and mix well until slightly dry; slowly add part of the scallion-ginger water and stir the chicken cubes until sticky; seal with plastic wrap and marinate in the refrigerator for 1 hour.",
     "Cut dried chili into sections; heat a wok over high heat, then turn to low heat; add dried chili and dry-roast until slightly charred, remove and set aside; dry-roast Sichuan pepper until fragrant, remove and set aside.",
     "Turn to high heat, pour in 20 g vegetable oil, heat to 7/10 hot (bubbles form around a bamboo chopstick), add chicken cubes, pan-fry until the top begins to turn white, flip with a spatula, pan-fry for 30 s, then stir-fry evenly.",
     "Add scallion pieces and stir-fry; add the remaining scallion-ginger water and, if it is less than 100 g, add a little more water (must be hot water); cover with a lid, turn to medium-low heat, and simmer for 2 minutes.",
     "Turn to high heat, add cooked peanut, dried chili, and Sichuan pepper; add 2 g chicken bouillon powder, 5 g vinegar, and 2 g sugar, and stir-fry evenly.",
-    "Mix 10 g starch with 50 g water to make water starch, add to the wok, stir-fry evenly, and reduce the sauce to the desired consistency.",
+    "Mix 10 g starch with 50 g water to make starch slurry, add to the wok, stir-fry evenly, and reduce the sauce to the desired consistency.",
     "Turn off the heat, drizzle in 10 g sesame oil, and serve.",
     "[Slightly more complex but more mouthwatering version] Compared with the simple version, this version recommends using Erjingtiao chili and raw peanut. Celtuce is added to complement the crispness of the peanut and the tenderness of the chicken.",
     "Peel celtuce and cut into 1 cm cubes; set aside.",
     "Cut Erjingtiao chili into 1 cm long sections.",
     "Use scissors to debone the chicken leg; pound the chicken side once with the back of a knife; cut into strips, then cut into 1.5 cm cubes; soak in clean water for 10 minutes, remove and drain for later use (if using chicken breast, cut into cubes directly and proceed with the following steps).",
-    "Put the green parts of the large scallion and 5 g sliced ginger in a bowl, pour in 50 g boiling water, and set aside; cut the white parts of the large scallion into 1.5 cm round pieces and set aside.",
+    "Put the green parts of the Chinese green onion and 5 g sliced ginger in a bowl, pour in 50 g boiling water, and set aside; cut the white parts of the Chinese green onion into 1.5 cm round pieces and set aside.",
     "Add 2 g salt, 5 g dark soy sauce, 15 g cooking wine, and 15 g starch to the chicken cubes and mix well until slightly dry; slowly add part of the scallion-ginger water and stir the chicken cubes until sticky; seal with plastic wrap and marinate in the refrigerator for 1 hour.",
     "Turn to medium heat, pour in 20 g vegetable oil, add raw peanut and stir-fry until its surface is slightly charred, remove the peanut but leave the oil in the wok.",
     "Continue heating; when 7/10 hot (bubbles form around a bamboo chopstick), add chicken cubes, add doubanjiang, and stir-fry for about 1 minute.",
     "Add the prepared celtuce cubes and continue stir-frying for 1 minute.",
     "Add scallion pieces and stir-fry; add the remaining scallion-ginger water and, if it is less than 100 g, add a little more water (must be hot water); add Erjingtiao chili sections; cover with a lid, turn to medium-low heat, and simmer for 2 minutes.",
     "Turn to high heat, add the previously removed peanut and Sichuan pepper; add 2 g chicken bouillon powder, 5 g vinegar, and 2 g sugar, and stir-fry evenly.",
-    "Mix 10 g starch with 50 g water to make water starch, add to the wok, stir-fry evenly, and reduce the sauce to the desired consistency.",
+    "Mix 10 g starch with 50 g water to make starch slurry, add to the wok, stir-fry evenly, and reduce the sauce to the desired consistency.",
     "Turn off the heat, drizzle in 10 g sesame oil and 5 g chili oil, stir-fry for another 10 s, and serve."
   ],
   "ingredients": [
@@ -39,7 +39,7 @@
     },
     {
       "source_name": "大葱",
-      "name": "large scallion",
+      "name": "Chinese green onion",
       "quantity": "1",
       "unit": ""
     },
@@ -63,7 +63,7 @@
     },
     {
       "source_name": "香醋",
-      "name": "vinegar",
+      "name": "Chinese black vinegar",
       "quantity": "5",
       "unit": "g"
     },

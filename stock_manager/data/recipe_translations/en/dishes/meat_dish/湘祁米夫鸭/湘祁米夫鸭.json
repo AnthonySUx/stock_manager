@@ -11,7 +11,7 @@
     "Ask the helpful vendor to chop the duck into pieces for steaming; slice the ginger, peel the garlic, and slice the pork belly.",
     "Heat the wok, add cold oil, and stir-fry the pork belly until it releases oil; add the cooking oil and heat, then add the duck and stir-fry.",
     "Stir-fry the duck until the skin is browned and changes color; add the ginger and garlic and salt and continue stir-frying until fragrant.",
-    "Turn to low heat, add the rice flour and stir-fry; coat the duck evenly with the rice flour, then add water in small amounts several times, stirring while adding.",
+    "Turn to low heat, add the rice flour and stir-fry; coat the duck evenly with the rice flour, then add boiling water in small amounts several times, stirring while adding.",
     "Stir-fry until the duck and rice flour are moist; scoop into a bowl, add water to a pressure cooker, and steam for 20-25 minutes.",
     "Before serving, sprinkle with chopped scallions and enjoy."
   ],
@@ -78,7 +78,7 @@
     },
     {
       "source_name": "开水",
-      "name": "water",
+      "name": "boiling water",
       "quantity": "100",
       "unit": "g"
     }

@@ -17,7 +17,7 @@
     "Over medium-low heat, add Bowl 5 (rock sugar), and stir-fry until melted.",
     "Over medium-low heat, add the beef brisket, and stir-fry until the beef is colored.",
     "Over high heat, pour Bowl 6 (wine) around the edge of the wok, stir-fry quickly until the surface of the beef is slightly browned.",
-    "Pour in Bowl 7 (sauce), stir-fry quickly, watch the liquid at the bottom, and stir-fry until it keeps bubbling small bubbles and the sauce is slightly thickened.",
+    "Pour in Bowl 7 (sauce), stir-fry quickly, watch the liquid at the bottom, and stir-fry until small bubbles keep forming and the sauce is slightly thickened.",
     "Transfer all ingredients in the wok to another stewing pot or pressure cooker, and add water to cover the ingredients.",
     "Choose the stewing time according to the pot used: a. Regular stewing pot: simmer over low heat for 3 hours; b. Pressure cooker: pressure-cook for 40 minutes.",
     "When the time is up, open the lid and season. If not salty enough, add salt or light soy sauce (add a small amount and keep tasting until suitable); if not sweet enough, add sugar in the same way.",
@@ -47,7 +47,7 @@
     },
     {
       "source_name": "南腐乳",
-      "name": "fermented bean curd",
+      "name": "red fermented bean curd",
       "quantity": "2",
       "unit": "piece"
     },
@@ -91,7 +91,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "2",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "花椒",

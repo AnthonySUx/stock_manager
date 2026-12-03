@@ -10,7 +10,7 @@
     "【Chicken Feet Preparation】Use scissors or a knife to cut off all nail parts on the chicken feet, including the flesh and bone under the nails, leaving no nails at all.",
     "Wash them with water and set aside.",
     "Put the chicken feet into a large pot and prepare to remove the gamey smell.",
-    "Add the large scallion, cooking wine, and ginger.",
+    "Add the Chinese green onion, cooking wine, and ginger.",
     "Add water to cover the chicken feet.",
     "Bring to a boil over high heat; skim off the foam during cooking.",
     "At 100°C, after boiling, wait 10 minutes.",
@@ -53,7 +53,7 @@
     },
     {
       "source_name": "大葱",
-      "name": "large scallion",
+      "name": "Chinese green onion",
       "quantity": "3",
       "unit": "section"
     },

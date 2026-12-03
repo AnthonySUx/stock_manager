@@ -20,7 +20,7 @@
   "ingredients": [
     {
       "source_name": "鸡全翅",
-      "name": "chicken wing",
+      "name": "whole chicken wing",
       "quantity": "4",
       "unit": ""
     },
@@ -44,7 +44,7 @@
     },
     {
       "source_name": "胡椒粉",
-      "name": "black pepper",
+      "name": "ground pepper",
       "quantity": "5",
       "unit": "g"
     },

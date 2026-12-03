@@ -73,13 +73,13 @@
     },
     {
       "source_name": "菜籽油",
-      "name": "食用油",
+      "name": "菜種油",
       "quantity": null,
       "unit": null
     },
     {
       "source_name": "花生油",
-      "name": "食用油",
+      "name": "ピーナッツオイル",
       "quantity": null,
       "unit": null
     }

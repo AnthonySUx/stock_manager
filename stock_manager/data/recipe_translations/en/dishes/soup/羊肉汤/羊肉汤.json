@@ -8,11 +8,11 @@
   "title": "Lamb Soup",
   "steps": [
     "Cut lamb into pieces 5 cm long and 0.5 cm wide.",
-    "Cut large scallion into small sections.",
-    "Put lamb into pot, add 1000 ml room-temperature water, and add cooking wine and large scallion.",
+    "Cut Chinese green onion into small sections.",
+    "Put lamb into pot, add 1000 ml room-temperature water, and add cooking wine and Chinese green onion.",
     "Boil for 2 minutes, then remove lamb, rinse with room-temperature water, and drain.",
-    "Heat pan and add cooking oil, add lamb, and stir-fry for 2 minutes until lamb surface is slightly yellow.",
-    "Add water and turn to high heat.",
+    "Heat pan and add cooking oil, add lamb, and stir-fry for 2 minutes until lamb surface is lightly browned.",
+    "Add boiling water and turn to high heat.",
     "After 5 minutes, add white pepper and salt, and continue boiling for 5 minutes.",
     "After removing from pot, add cilantro and cumin, and stir evenly."
   ],
@@ -43,7 +43,7 @@
     },
     {
       "source_name": "大葱",
-      "name": "large scallion",
+      "name": "Chinese green onion",
       "quantity": "50",
       "unit": "g"
     },
@@ -61,7 +61,7 @@
     },
     {
       "source_name": "孜然粉",
-      "name": "cumin",
+      "name": "ground cumin",
       "quantity": "1",
       "unit": "g"
     },
@@ -73,7 +73,7 @@
     },
     {
       "source_name": "开水",
-      "name": "water",
+      "name": "boiling water",
       "quantity": "1000",
       "unit": "ml"
     }

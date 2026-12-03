@@ -7,7 +7,7 @@
   "lexicon_version": 20261203,
   "title": "Hunan Home-Style Red-Braised Pork Belly",
   "steps": [
-    "Wash the skin-on pork belly and put it in a pot of cold water. Add 2–3 slices of ginger to remove the fishy smell. Bring to a boil, remove, and rinse off the white foam under cold water.",
+    "Wash the skin-on pork belly and put it in a pot of cold water. Add 2–3 slices of ginger to remove the gamey odor. Bring to a boil, remove, and rinse off the white foam under cold water.",
     "Cut the pork belly into 1.5 cm × 1.5 cm pieces.",
     "Heat the pan and add cooking oil. Add rock sugar and stir over low heat until caramel-colored. Add the cut pork belly and stir-fry over medium heat until colored.",
     "Add the prepared ginger, star anise, cinnamon, light soy sauce, dark soy sauce, cooking wine, dried chili, and salt. Stir-fry over low heat for 1 minute. Add boiling water until it covers the meat.",
@@ -49,7 +49,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "5",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "桂皮",
@@ -89,7 +89,7 @@
     },
     {
       "source_name": "开水",
-      "name": "water",
+      "name": "boiling water",
       "quantity": null,
       "unit": null
     }

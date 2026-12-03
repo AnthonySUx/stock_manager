@@ -8,13 +8,13 @@
   "title": "Zibo Barbecue",
   "steps": [
     "Cut pork belly into pieces no more than 2 cm thick and skewer them. (Pork belly can be marinated in advance for better flavor.)",
-    "Cut large scallion into 5 cm long sections; set aside.",
+    "Cut Chinese green onion into 5 cm long sections; set aside.",
     "Thin sesame paste with 10 ml warm water, mix evenly with sweet bean sauce, and set aside. (Can substitute with sesame salt.)",
     "Light the charcoal fire and wait until the charcoal burns red-hot with no open flame (about 15 minutes).",
     "Arrange pork belly skewers evenly on the grill net; grill until the bottom is browned and oil renders, then flip.",
     "Continue grilling for about 2–3 minutes, until both sides are browned and the edges are slightly charred, then remove.",
     "Lay one small flatbread flat and spread 3–4 g mixed sauce on it.",
-    "Add the grilled pork belly slices and 1–2 large scallion sections, roll up, and serve."
+    "Add the grilled pork belly slices and 1–2 Chinese green onion sections, roll up, and serve."
   ],
   "ingredients": [
     {
@@ -31,7 +31,7 @@
     },
     {
       "source_name": "大葱",
-      "name": "large scallion",
+      "name": "Chinese green onion",
       "quantity": "1",
       "unit": ""
     },

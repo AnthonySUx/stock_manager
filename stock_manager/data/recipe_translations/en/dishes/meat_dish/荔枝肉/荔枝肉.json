@@ -21,7 +21,7 @@
   "ingredients": [
     {
       "source_name": "瘦肉",
-      "name": "pork",
+      "name": "lean pork",
       "quantity": "150",
       "unit": "g"
     },
@@ -87,7 +87,7 @@
     },
     {
       "source_name": "香醋",
-      "name": "vinegar",
+      "name": "Chinese black vinegar",
       "quantity": "2",
       "unit": "ml"
     },

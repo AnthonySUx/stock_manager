@@ -5,12 +5,12 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "串揚げ用ソース",
+  "title": "揚げ串用ピリ辛ダレ",
   "steps": [
     "すべての材料を容器に入れ、よく混ぜる。",
     "鍋で油を熱する。油の量は、容器の中で材料全体が浸る程度が望ましい。",
     "熱した油を3回に分けて注ぎ、1回につき1/3ずつ加えながら混ぜる。",
-    "最後にごま油10ml、淡口醤油10ml、花椒油10ml、オイスターソース10mlを加える。"
+    "最後にごま油10ml、中華薄口醤油10ml、花椒油10ml、オイスターソース10mlを加える。"
   ],
   "ingredients": [
     {
@@ -21,13 +21,13 @@
     },
     {
       "source_name": "孜然粉",
-      "name": "クミン",
+      "name": "クミンパウダー",
       "quantity": "20",
       "unit": "g"
     },
     {
       "source_name": "胡椒粉",
-      "name": "黒こしょう",
+      "name": "こしょう",
       "quantity": "10",
       "unit": "g"
     },
@@ -45,7 +45,7 @@
     },
     {
       "source_name": "十三香",
-      "name": "十三香",
+      "name": "十三香（中華ミックススパイス）",
       "quantity": "5",
       "unit": "g"
     },
@@ -57,7 +57,7 @@
     },
     {
       "source_name": "白芝麻",
-      "name": "ごま",
+      "name": "白ごま",
       "quantity": "30",
       "unit": "g"
     },

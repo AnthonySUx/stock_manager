@@ -10,7 +10,7 @@
     "【Blanch duck to remove odor and blood】Rinse duck once and put into pot",
     "Add clear water to cover duck",
     "Add 20 ml cooking wine",
-    "Add 1 reserved large scallion",
+    "Add 1 reserved Chinese green onion",
     "Add crushed ginger (2 cm)",
     "Turn on heat and bring to a boil",
     "Skim off foam",
@@ -19,7 +19,7 @@
     "When oil temperature reaches 60 degrees, add a handful of Sichuan peppercorns (30)",
     "Add duck and stir-fry 4 minutes: after 2 minutes add all spices; at 3 minutes add all aromatics (ginger, garlic, chili)",
     "Add 1000 ml beer",
-    "Cook duck 30 minutes: at 10 minutes add salt (3 g), light soy sauce (10 ml), and dark soy sauce (5 ml); at 20 minutes add all auxiliary ingredients (green bell pepper and chili segments); at 29 minutes add green garlic segments and large scallion segments; stir-fry 1 minute",
+    "Cook duck 30 minutes: at 10 minutes add salt (3 g), light soy sauce (10 ml), and dark soy sauce (5 ml); at 20 minutes add all auxiliary ingredients (green bell pepper and chili segments); at 29 minutes add green garlic segments and Chinese green onion segments; stir-fry 1 minute",
     "Serve"
   ],
   "ingredients": [
@@ -73,7 +73,7 @@
     },
     {
       "source_name": "大葱",
-      "name": "large scallion",
+      "name": "Chinese green onion",
       "quantity": "2",
       "unit": ""
     },
@@ -99,7 +99,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "3",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "干辣椒",

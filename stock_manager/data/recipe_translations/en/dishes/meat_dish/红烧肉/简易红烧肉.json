@@ -7,7 +7,7 @@
   "lexicon_version": 20261203,
   "title": "Simple Braised Pork",
   "steps": [
-    "[Ingredient Preparation] Cut the pork into large chunks (about 4.5 cm; freezing for 30 minutes to 1 hour makes it easier to cut).",
+    "[Ingredient Preparation] Cut the pork belly into large chunks (about 4.5 cm; freezing for 30 minutes to 1 hour makes it easier to cut).",
     "Cut the tofu skin into 2 cm-wide strips.",
     "Slice the ginger (each slice about 3 mm thick).",
     "Bring the water to a boil.",
@@ -26,7 +26,7 @@
   "ingredients": [
     {
       "source_name": "大肉",
-      "name": "pork",
+      "name": "pork belly",
       "quantity": "1500-2000",
       "unit": "g"
     },
@@ -76,7 +76,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "3",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "八角",

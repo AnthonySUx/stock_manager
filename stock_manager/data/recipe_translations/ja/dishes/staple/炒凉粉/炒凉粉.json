@@ -24,7 +24,7 @@
     },
     {
       "source_name": "玉米油",
-      "name": "食用油",
+      "name": "コーン油",
       "quantity": "10",
       "unit": "ml"
     },
@@ -66,7 +66,7 @@
     },
     {
       "source_name": "十三香",
-      "name": "十三香",
+      "name": "十三香（中華ミックススパイス）",
       "quantity": "5",
       "unit": "g"
     },

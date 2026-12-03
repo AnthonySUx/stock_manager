@@ -19,7 +19,7 @@
   "ingredients": [
     {
       "source_name": "未过期的",
-      "name": "賞味期限内のもの",
+      "name": "冷凍ワンタン（賞味期限内のもの）",
       "quantity": "1",
       "unit": "袋"
     },
@@ -37,7 +37,7 @@
     },
     {
       "source_name": "胡椒粉",
-      "name": "黒こしょう",
+      "name": "こしょう",
       "quantity": null,
       "unit": null
     },

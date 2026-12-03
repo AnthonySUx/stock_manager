@@ -10,10 +10,10 @@
     "[Preparation] Slice water bamboo shoot into 0.5 cm thick slices.",
     "Cut pork into strips 0.3-0.5 cm thick; add cooking wine, starch, salt, and water and mix.",
     "Slice ginger; mince garlic.",
-    "[Cooking] Heat a pot and bring water to a boil; add water bamboo shoot, boil for 60-90 S, then remove and drain.",
-    "Heat a pan, pour in 15 ml cooking oil, add pork, stir-fry repeatedly for 60 S, then remove.",
-    "Heat a pan, pour in 15 ml cooking oil, add ginger and garlic and stir-fry for 30 S; add water bamboo shoot and continue stir-frying for 30 S.",
-    "Add pork and stir-fry for 60 S; add 20 ml water, add salt and chicken bouillon powder, stir-fry for 60 S, then dish out."
+    "[Cooking] Heat a pot and bring water to a boil; add water bamboo shoot, boil for 60-90 seconds, then remove and drain.",
+    "Heat a pan, pour in 15 ml cooking oil, add pork, stir-fry repeatedly for 60 seconds, then remove.",
+    "Heat a pan, pour in 15 ml cooking oil, add ginger and garlic and stir-fry for 30 seconds; add water bamboo shoot and continue stir-frying for 30 seconds.",
+    "Add pork and stir-fry for 60 seconds; add 20 ml water, add salt and chicken bouillon powder, stir-fry for 60 seconds, then dish out."
   ],
   "ingredients": [
     {
@@ -24,7 +24,7 @@
     },
     {
       "source_name": "瘦肉",
-      "name": "pork",
+      "name": "lean pork",
       "quantity": "100",
       "unit": "g"
     },

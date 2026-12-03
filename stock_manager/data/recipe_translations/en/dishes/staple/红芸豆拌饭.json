@@ -17,13 +17,13 @@
     "Add chopped onion and stir-fry until golden brown (about 6-8 minutes).",
     "Add grated ginger and garlic and stir-fry for 1 minute.",
     "Add chopped tomato and stir-fry until completely soft and oil separates (about 5 minutes).",
-    "Add 3 g turmeric, 5 g ground chili, 5 g cilantro leaf powder, 3 g cumin, and 6 g salt.",
+    "Add 3 g turmeric, 5 g ground chili, 5 g ground coriander, 3 g cumin, and 6 g salt.",
     "Stir-fry for 2 minutes to combine the spices with the tomato.",
     "Pour the cooked red kidney beans with their cooking liquid into the pot.",
     "Add green chili and mix well.",
     "Bring to a boil over high heat, then reduce to low and simmer for 15-20 minutes.",
     "During simmering, crush some of the beans with the back of a spatula to thicken the liquid.",
-    "Add 3 g masala powder and mix well.",
+    "Add 3 g garam masala and mix well.",
     "Turn off the heat and sprinkle with cilantro.",
     "[Cook rice] Wash the rice.",
     "Put it in a rice cooker and add 400 ml water.",
@@ -113,19 +113,19 @@
     },
     {
       "source_name": "香菜粉",
-      "name": "cilantro leaf powder",
+      "name": "ground coriander",
       "quantity": "5",
       "unit": "g"
     },
     {
       "source_name": "孜然粉",
-      "name": "cumin",
+      "name": "ground cumin",
       "quantity": "3",
       "unit": "g"
     },
     {
       "source_name": "印度综合香料粉",
-      "name": "masala powder",
+      "name": "garam masala",
       "quantity": "3",
       "unit": "g"
     },
@@ -133,7 +133,7 @@
       "source_name": "月桂叶",
       "name": "bay leaf",
       "quantity": "2",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "盐",

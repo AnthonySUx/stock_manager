@@ -20,7 +20,7 @@
   "ingredients": [
     {
       "source_name": "鸡全翅",
-      "name": "手羽",
+      "name": "手羽（丸ごと）",
       "quantity": "4",
       "unit": "個"
     },
@@ -44,7 +44,7 @@
     },
     {
       "source_name": "胡椒粉",
-      "name": "黒こしょう",
+      "name": "こしょう",
       "quantity": "5",
       "unit": "g"
     },

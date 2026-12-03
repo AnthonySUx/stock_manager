@@ -14,7 +14,7 @@
     "Find a container and brush a thin layer of cooking oil inside.",
     "Pour the cooked starch into the container and refrigerate for 2-4 hours.",
     "Remove after chilling, unmold, and cut into strips.",
-    "Mince the garlic and chili, add 10 g ground chili and 5 g peanut, pour in hot oil, and mix well.",
+    "Mince the garlic and chili, add 10 g ground chili and 5 g crushed peanuts, pour in hot oil, and mix well.",
     "Add 10 ml soy sauce, 10 ml vinegar, 5 g sugar, 3 g chicken bouillon powder, and 3 g salt; mix well.",
     "Pour the seasoning over the liangfen, then sprinkle with cilantro."
   ],
@@ -75,7 +75,7 @@
     },
     {
       "source_name": "花生碎",
-      "name": "peanut",
+      "name": "crushed peanuts",
       "quantity": "5",
       "unit": "g"
     },

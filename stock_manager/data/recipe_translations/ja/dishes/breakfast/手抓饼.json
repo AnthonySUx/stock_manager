@@ -23,13 +23,13 @@
     },
     {
       "source_name": "开水",
-      "name": "水",
+      "name": "熱湯",
       "quantity": "100",
       "unit": "ml"
     },
     {
       "source_name": "冷水",
-      "name": "水",
+      "name": "冷水",
       "quantity": "50",
       "unit": "ml"
     },

@@ -5,7 +5,7 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "オートミール卵焼き",
+  "title": "オートミールのエッグパンケーキ",
   "steps": [
     "牛乳とオートミールを混ぜ、粘り気が出るまでよくかき混ぜる。",
     "卵を均一な色になるまでよく溶きほぐす。",
@@ -39,7 +39,7 @@
       "source_name": "蔬菜碎叶",
       "name": "葉物野菜",
       "quantity": "1",
-      "unit": "束"
+      "unit": "つかみ"
     }
   ]
 }

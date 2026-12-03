@@ -109,7 +109,7 @@
     },
     {
       "source_name": "热水",
-      "name": "water",
+      "name": "hot water",
       "quantity": "150",
       "unit": "ml"
     }

@@ -5,7 +5,7 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "Marguerite Cookies",
+  "title": "Margherita Cookies",
   "steps": [
     "Melt the butter over hot water and crush the egg yolk; set aside.",
     "Add the sugar, salt, and crushed egg yolk to the melted butter; mix well.",
@@ -18,7 +18,7 @@
   "ingredients": [
     {
       "source_name": "熟蛋黄",
-      "name": "egg yolk",
+      "name": "hard-boiled egg yolk",
       "quantity": "1",
       "unit": ""
     },

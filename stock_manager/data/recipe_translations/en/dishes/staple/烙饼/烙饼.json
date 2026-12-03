@@ -5,7 +5,7 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "Pancake",
+  "title": "Chinese Layered Flatbread",
   "steps": [
     "Pour 400 g all-purpose flour into a basin. Mix half with cold water and half with hot water; stir into flour flakes, then knead into a dough by hand. Cover with plastic wrap and rest the dough for 40 minutes.",
     "When 10 minutes remain before the dough finishes resting, check the oil paste method in the tips (hot oil paste works better).",
@@ -38,13 +38,13 @@
     },
     {
       "source_name": "热水",
-      "name": "water",
+      "name": "hot water",
       "quantity": "130",
       "unit": "ml"
     },
     {
       "source_name": "冷水",
-      "name": "water",
+      "name": "cold water",
       "quantity": "130",
       "unit": "ml"
     }

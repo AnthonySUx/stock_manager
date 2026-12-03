@@ -14,8 +14,8 @@
     "[Cooking] Note: This process is suitable for making beef steak 2-3 cm thick at 5-7 doneness (medium to medium-well). If you prefer a different doneness, consider increasing or shortening the first searing time by 20-30% from this base.",
     "Turn stove to high heat (see appendix for heat level explanation), add olive oil to pan, and heat pan 15-30 seconds.",
     "Season beef steak. Sprinkle salt and black pepper evenly over the entire surface of beef steak and rub with hands, pressing salt and black pepper granules into the meat as much as possible. Note: After seasoning, beef steak needs to go into the pan immediately; pre-seasoning beef steak is not recommended. This is because salt applied to the surface draws water out of beef, affecting cooking and losing flavor.",
-    "Heat pan until oil temperature reaches 6-8 tenths (see tips for judging oil temperature), then slowly place beef steak into pan from near to far.",
-    "If using potato as vegetables, put potato in bowl, microwave 10 minutes, or boil in boiling water 3-5 minutes.",
+    "Heat pan until oil temperature reaches 6/10 to 8/10 hot (see tips for judging oil temperature), then slowly place beef steak into pan from near to far.",
+    "If using potatoes as a side, put potato in bowl, microwave 10 minutes, or boil in boiling water 3-5 minutes.",
     "Sear one side 1.5 minutes (this time applies to beef steak about 2-3 cm thick. If beef steak is thinner, consider shortening this time to 1 minute. If beef steak is thicker, consider increasing this time to 2-2.5 minutes).",
     "Flip and sear another 1.5 minutes. For striploin steak and fillet steak, use chopsticks or spatula to stand beef steak upright and sear its side about 30 seconds.",
     "Switch stove to medium heat, then quickly add butter, garlic, and thyme in order. Push butter around pan with spatula until completely melted. Press garlic under beef steak to increase flavor.",
@@ -95,7 +95,7 @@
     },
     {
       "source_name": "小土豆",
-      "name": "potato",
+      "name": "baby potatoes",
       "quantity": "5-10",
       "unit": ""
     },

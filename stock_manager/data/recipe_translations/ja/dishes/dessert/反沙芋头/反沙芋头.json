@@ -5,7 +5,7 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "反沙芋（砂糖がけ里芋）",
+  "title": "反沙芋（タロイモの砂糖がけ）",
   "steps": [
     "里芋を長めの棒状に切る（やや太めにすると、炒める時に崩れにくい）。",
     "里芋がかぶる量の油を入れ、油温が上がるまで待つ（菜箸を入れて小さな泡が出ればよい）。",
@@ -18,7 +18,7 @@
   "ingredients": [
     {
       "source_name": "荔浦芋头",
-      "name": "里芋",
+      "name": "タロイモ（荔浦芋）",
       "quantity": "200",
       "unit": "g"
     },

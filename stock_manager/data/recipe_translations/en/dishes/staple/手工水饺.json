@@ -42,7 +42,7 @@
     },
     {
       "source_name": "冷水",
-      "name": "water",
+      "name": "cold water",
       "quantity": "150",
       "unit": "ml"
     },
@@ -54,7 +54,7 @@
     },
     {
       "source_name": "瘦肉末",
-      "name": "ground pork",
+      "name": "ground lean pork",
       "quantity": "250",
       "unit": "g"
     },

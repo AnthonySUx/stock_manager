@@ -15,7 +15,7 @@
     "Prepare dried chili 15 g and green Sichuan pepper 3 g; add oil to a wok to coat it; when the oil is slightly hot, pour out the excess and reserve, leaving 50 g base oil; add dried chili and Sichuan pepper, fry over low heat until fragrant; be careful not to burn them (the color should just turn black); pour out onto a cutting board and mince finely.",
     "Heat the wok, add 100 g vegetable oil and heat to 6/10 hot; add 2 g green Sichuan pepper and dried chili and fry until fragrant; add the prepared vegetables, add 1 g salt, stir-fry until just cooked, then transfer to a bowl and set aside as the base.",
     "Wash the wok clean, add 150 g vegetable oil and heat to 6/10 hot; add the prepared ginger, garlic, and pickled chili; after frying until fragrant, add 10 g red oil doubanjiang; fry over low heat until the doubanjiang is fragrant and red oil is released.",
-    "Add 800 ml water (adjust as needed); bring to a boil over high heat, then turn to low heat and season; add salt 2.5 g, chicken bouillon powder 1.5 g, sugar 1 g to enhance freshness, black pepper 1 g, and 5 g water starch (adjust as needed); reduce the broth until slightly thick.",
+    "Add 800 ml water (adjust as needed); bring to a boil over high heat, then turn to low heat and season; add salt 2.5 g, chicken bouillon powder 1.5 g, sugar 1 g to enhance freshness, black pepper 1 g, and 5 g starch slurry (adjust as needed); reduce the broth until slightly thick.",
     "After the broth boils, reduce to low heat and add the marinated pork slices separately one by one; then turn to medium heat and cook the slices until done; gently push with a wok spatula to prevent sticking; when the broth boils and the pork slices are cooked, remove them and place on the vegetables in the bowl; then pour the original broth over (do not exceed the ingredients).",
     "Evenly sprinkle knife-cut chili, minced garlic, and chopped scallion over the bowl.",
     "Wash the wok clean, add 200 g cooking oil and heat to 7/10 hot; then pour it evenly over the pork slices in the bowl all at once (be careful of safety); the dish is complete."
@@ -35,7 +35,7 @@
     },
     {
       "source_name": "胡椒粉",
-      "name": "black pepper",
+      "name": "ground pepper",
       "quantity": "2",
       "unit": "g"
     },
@@ -149,7 +149,7 @@
     },
     {
       "source_name": "菜籽油",
-      "name": "cooking oil",
+      "name": "rapeseed oil",
       "quantity": "200",
       "unit": "g"
     }

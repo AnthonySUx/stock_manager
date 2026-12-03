@@ -10,16 +10,16 @@
     "Peel potato and cut into about 2 cm chunks.",
     "Break cauliflower into even small florets; cut larger florets with a knife.",
     "Pour 30 ml cooking oil into a wok and heat over medium heat.",
-    "When oil is hot, add 3 g cumin and fry until cumin darkens and smells fragrant (about 10 seconds; do not burn).",
+    "When oil is hot, add 3 g cumin seeds and fry until cumin darkens and smells fragrant (about 10 seconds; do not burn).",
     "Add chopped onion and stir-fry until onion turns translucent and slightly yellow (about 3-4 minutes).",
     "Add ginger, garlic, and green chili; stir-fry for 1 minute.",
     "Add chopped tomato and stir-fry until tomato is soft and broken down (about 2-3 minutes).",
-    "Add 3 g turmeric, 3 g ground chili, 5 g cilantro leaf powder, and 5 g salt.",
+    "Add 3 g turmeric, 3 g ground chili, 5 g ground coriander, and 5 g salt.",
     "Stir-fry for 1 minute to blend spices with vegetables.",
     "Add potato chunks and stir-fry for 2 minutes to coat potato with spices.",
     "Add cauliflower florets and gently toss to combine.",
     "Cover with lid, reduce to medium-low heat, and simmer for 12-15 minutes, opening and stirring every 3-4 minutes to prevent sticking.",
-    "When potato can be easily pierced with chopsticks and cauliflower has slight charred edges, sprinkle in 3 g masala powder.",
+    "When potato can be easily pierced with chopsticks and cauliflower has slight charred edges, sprinkle in 3 g garam masala.",
     "Stir-fry for 1 minute.",
     "Turn off heat, sprinkle with cilantro, and transfer to a plate."
   ],
@@ -80,7 +80,7 @@
     },
     {
       "source_name": "孜然籽",
-      "name": "cumin",
+      "name": "cumin seeds",
       "quantity": "3",
       "unit": "g"
     },
@@ -98,13 +98,13 @@
     },
     {
       "source_name": "香菜粉",
-      "name": "cilantro leaf powder",
+      "name": "ground coriander",
       "quantity": "5",
       "unit": "g"
     },
     {
       "source_name": "印度综合香料粉",
-      "name": "masala powder",
+      "name": "garam masala",
       "quantity": "3",
       "unit": "g"
     },

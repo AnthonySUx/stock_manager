@@ -14,7 +14,7 @@
     "[Toppings] Rinse scallion; remove roots; remove wilted or blackened inedible parts; chop; put into small bowl and set aside.",
     "Rinse cilantro; remove roots; remove wilted or blackened inedible parts; chop; put into small bowl and set aside.",
     "Rinse lettuce; remove roots; remove wilted or blackened inedible parts; chop; put into small bowl and set aside.",
-    "[Sauce] Mix soy sauce, oyster sauce, salt, and black pepper evenly; put into small bowl and set aside.",
+    "[Sauce] Mix soy sauce, oyster sauce, salt, and ground pepper evenly; put into small bowl and set aside.",
     "[Cooking process] Cook main ingredients using rice cooker porridge mode until done.",
     "Toppings: after main ingredients are cooked, blanch lettuce separately in hot water once, then open the lid and add lettuce with the remaining toppings to main ingredients; stir evenly.",
     "Sauce: after main ingredients are cooked, open the lid and add sauce together with the remaining toppings to main ingredients; stir evenly."
@@ -34,7 +34,7 @@
     },
     {
       "source_name": "瘦肉",
-      "name": "pork",
+      "name": "lean pork",
       "quantity": "100",
       "unit": "g"
     },
@@ -88,7 +88,7 @@
     },
     {
       "source_name": "胡椒粉",
-      "name": "black pepper",
+      "name": "ground pepper",
       "quantity": "1",
       "unit": "g"
     },

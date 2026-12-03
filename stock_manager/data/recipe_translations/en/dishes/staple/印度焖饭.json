@@ -7,7 +7,7 @@
   "lexicon_version": 20261203,
   "title": "Indian Biryani",
   "steps": [
-    "【Marinate chicken (1 hour ahead)】Mix yogurt, grated ginger and garlic, ground chili, turmeric, masala powder, salt, and lemon juice in a large bowl.",
+    "【Marinate chicken (1 hour ahead)】Mix yogurt, grated ginger and garlic, ground chili, turmeric, garam masala, salt, and lemon juice in a large bowl.",
     "Add chicken leg and coat evenly with the marinade.",
     "Cover with plastic wrap and refrigerate to marinate for at least 1 hour (overnight is better).",
     "【Prepare saffron milk and fried onion】Soak 0.5 g saffron in 30 ml warm milk for 15 minutes; set aside.",
@@ -133,7 +133,7 @@
     },
     {
       "source_name": "印度综合香料粉",
-      "name": "masala powder",
+      "name": "garam masala",
       "quantity": "5",
       "unit": "g"
     },
@@ -141,7 +141,7 @@
       "source_name": "月桂叶",
       "name": "bay leaf",
       "quantity": "2",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "肉桂棒",

@@ -43,7 +43,7 @@
     },
     {
       "source_name": "香醋",
-      "name": "vinegar",
+      "name": "Chinese black vinegar",
       "quantity": "4",
       "unit": "ml"
     },
@@ -73,7 +73,7 @@
     },
     {
       "source_name": "凉白开水",
-      "name": "water",
+      "name": "cooled boiled water",
       "quantity": null,
       "unit": null
     }

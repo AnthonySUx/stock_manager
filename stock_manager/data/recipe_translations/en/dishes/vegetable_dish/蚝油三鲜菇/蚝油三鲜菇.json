@@ -9,12 +9,12 @@
   "steps": [
     "Trim soil from the roots of the beech mushrooms and separate the mushroom clusters.",
     "Slice the shiitake; each slice should be 0.5-1 cm thick—thicker slices are chewier than thinner ones.",
-    "Pour the starch into a small bowl, add 50 ml water, and stir until dissolved and lump-free (water starch); set aside.",
+    "Pour the starch into a small bowl, add 50 ml water, and stir until dissolved and lump-free (starch slurry); set aside.",
     "Bring water to a boil, add the broccoli, boil in water for 3 minutes, then transfer to a bowl and set aside.",
     "Wash the wok and bring water to a boil; add 5 g salt, add the beech mushrooms and shiitake, and boil for 1 minute.",
     "After 1 minute, remove and drain well.",
     "Heat oil in a wok; when the oil starts to form small bubbles, add the ginger, chili, and green bell pepper and stir-fry for 30 s.",
-    "Add the three fresh mushrooms, then add the light soy sauce, oyster sauce, and chicken bouillon powder in order; stir-fry evenly, then pour in the water starch.",
+    "Add the three fresh mushrooms, then add the light soy sauce, oyster sauce, and chicken bouillon powder in order; stir-fry evenly, then pour in the starch slurry.",
     "Cook over medium heat until the sauce is reduced; add the cooking wine and scallion, then serve.",
     "Arrange the broccoli on the plate."
   ],
@@ -111,7 +111,7 @@
     },
     {
       "source_name": "开水",
-      "name": "water",
+      "name": "boiling water",
       "quantity": "350",
       "unit": "ml"
     }

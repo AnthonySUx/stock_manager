@@ -10,7 +10,7 @@
     "Add 5 g sweet potato starch and water to the pork ribs and stir; rinse 2-3 times, then place in a large bowl and set aside.",
     "Add fish sauce, sweet potato starch, and egg yolk to the pork ribs and mix thoroughly.",
     "Place the pork ribs into the pot one by one (do not pour in the whole bowl), making sure they do not stick together.",
-    "After adding all, flip the lean pork pieces on both sides with a spoon every 30 S until the surface of the pork ribs is golden brown.",
+    "After adding all, flip the lean pork pieces on both sides with a spoon every 30 seconds until the surface of the pork ribs is golden brown.",
     "Remove the pork ribs; after one minute, pour them back into the cooking oil and continue frying until the surface of the lean pork pieces is browned; remove and place in a large bowl and set aside.",
     "Prepare a small bowl; add minced garlic, vinegar, sugar, fish sauce, ketchup, chopped scallion, and sesame seeds and stir well; pour in 5 ml hot cooking oil.",
     "Pour the sauce over the pork ribs; after mixing thoroughly, transfer to a plate."
@@ -54,7 +54,7 @@
     },
     {
       "source_name": "香醋",
-      "name": "vinegar",
+      "name": "Chinese black vinegar",
       "quantity": "5",
       "unit": "ml"
     },

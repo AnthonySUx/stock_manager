@@ -7,12 +7,12 @@
   "lexicon_version": 20261203,
   "title": "Stir-Fried Diced Lotus Root",
   "steps": [
-    "Cut the large scallion and chili into small sections; set aside.",
+    "Cut the Chinese green onion and chili into small sections; set aside.",
     "Peel the lotus root, cut into small pieces no more than 3 cm, place in water, and set aside (to prevent oxidation and darkening).",
     "Take a wok, add 500 ml cold water, and bring to a boil.",
     "Add the lotus root pieces to the boiling water, blanch for 2 minutes, remove, place on a plate, and set aside.",
     "Pour out the water from the wok, heat the wok until dry, and add 10-15 ml cooking oil.",
-    "After the oil temperature rises, add the large scallion and chili and stir-fry until fragrant.",
+    "After the oil temperature rises, add the Chinese green onion and chili and stir-fry until fragrant.",
     "Add the prepared lotus root pieces to the wok and stir-fry over high heat.",
     "Add light soy sauce, dark soy sauce, and oyster sauce.",
     "Stir-fry for 2 minutes and serve."
@@ -20,7 +20,7 @@
   "ingredients": [
     {
       "source_name": "大葱",
-      "name": "large scallion",
+      "name": "Chinese green onion",
       "quantity": "1",
       "unit": "section"
     },

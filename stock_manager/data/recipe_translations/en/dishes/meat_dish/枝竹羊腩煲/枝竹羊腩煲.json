@@ -8,7 +8,7 @@
   "title": "Tofu Skin and Lamb Casserole",
   "steps": [
     "Preparation: Soak shiitake in advance for 2-3 hours until softened. Soak tofu skin in advance for 30 minutes until softened.",
-    "Prepare sauce 1: Put fermented bean curd, chu hou sauce, 20 g fermented bean curd, and dark soy sauce in the same small bowl and mix well.",
+    "Prepare sauce 1: Put red fermented bean curd, chu hou sauce, 20 g fermented bean curd, and dark soy sauce in the same small bowl and mix well.",
     "Prepare sauce 2: Put 20 g fermented bean curd, sugar, and chili oil in the same small bowl and mix well.",
     "Remove the roots from the soaked shiitake.",
     "Cut the soaked tofu skin into 5 cm pieces and squeeze out the water.",
@@ -29,7 +29,7 @@
   "ingredients": [
     {
       "source_name": "羊腩",
-      "name": "lamb",
+      "name": "lamb belly",
       "quantity": "500",
       "unit": "g"
     },
@@ -53,7 +53,7 @@
     },
     {
       "source_name": "南乳",
-      "name": "fermented bean curd",
+      "name": "red fermented bean curd",
       "quantity": "35",
       "unit": "g"
     },
@@ -127,7 +127,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "1",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "八角",

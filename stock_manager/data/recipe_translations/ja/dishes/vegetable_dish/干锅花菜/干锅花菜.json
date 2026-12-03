@@ -5,7 +5,7 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "カリフラワーの干鍋",
+  "title": "カリフラワーと豚バラの干鍋風炒め",
   "steps": [
     "カリフラワーを小房を下にして薄い塩水に20分浸す。その後洗い、小刀で小房に分ける。",
     "沸騰した湯の鍋に入れて1分ゆで、取り出してすぐ冷水で完全に冷めるまでさらし、水気を切っておく。",
@@ -52,7 +52,7 @@
       "source_name": "蒜",
       "name": "にんにく",
       "quantity": "3-4",
-      "unit": "個"
+      "unit": "片"
     },
     {
       "source_name": "盐",

@@ -23,13 +23,13 @@
     },
     {
       "source_name": "开水",
-      "name": "water",
+      "name": "boiling water",
       "quantity": "100",
       "unit": "ml"
     },
     {
       "source_name": "冷水",
-      "name": "water",
+      "name": "cold water",
       "quantity": "50",
       "unit": "ml"
     },

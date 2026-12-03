@@ -7,9 +7,9 @@
   "lexicon_version": 20261203,
   "title": "Red-Braised Fish Head",
   "steps": [
-    "【Ingredient Preparation】Rinse large scallion, ginger, garlic, cilantro, and chili separately.",
+    "【Ingredient Preparation】Rinse Chinese green onion, ginger, garlic, cilantro, and chili separately.",
     "Rinse dried chili and star anise briefly.",
-    "Cut large scallion in half. Cut the back half (white part) into sections, each about 4 cm long. Cut the front half (green part) into sections first, then split each section into four.",
+    "Cut Chinese green onion in half. Cut the back half (white part) into sections, each about 4 cm long. Cut the front half (green part) into sections first, then split each section into four.",
     "Slice ginger, each slice about 3 mm thick.",
     "Crush garlic.",
     "Take two cilantro stalks, remove roots, and chop into 1.5 cm cilantro pieces.",
@@ -20,11 +20,11 @@
     "Chop off fins; clean gills.",
     "Chop apart the place where fish head jaw connects to fish body; chop fish body into chunks; chop fish head into four/six pieces. Note: fish handling is hard to fully describe in text; search videos on fish head handling.",
     "Rinse chopped fish head; preferably wash away blood water left on fish pieces.",
-    "Put cleaned fish pieces into a basin; add 5 g salt, 10 g light soy sauce, 10 g cooking wine. Add large scallion (the chopped front half) and 1/3 of ginger slices. Mix well and let stand 1-2 hours.",
+    "Put cleaned fish pieces into a basin; add 5 g salt, 10 g light soy sauce, 10 g cooking wine. Add Chinese green onion (the chopped front half) and 1/3 of ginger slices. Mix well and let stand 1-2 hours.",
     "【Final Steps】Add 30 ml cooking oil; wait for pot to heat...",
     "When oil is hot, turn pot to low heat: if you do not understand why, see learning stir-frying and pan-frying for stir-frying auxiliary ingredients.",
     "Add ginger slices; stir slowly until most juice in ginger slices is cooked out and they are golden brown.",
-    "Add large scallion sections; stir-fry until sections slightly turn white.",
+    "Add Chinese green onion sections; stir-fry until sections slightly turn white.",
     "Add crushed garlic, star anise, and dried chili; stir-fry 5 seconds.",
     "Pour marinated fish head into pot; stir-fry 2-3 minutes.",
     "Pour in 500 ml water; add 2 g salt, 3 g chicken bouillon powder, 5 g light soy sauce, 3 g dark soy sauce, 5 g cooking wine, 2 g black pepper, and 3 g black vinegar.",
@@ -40,7 +40,7 @@
   "ingredients": [
     {
       "source_name": "大葱",
-      "name": "large scallion",
+      "name": "Chinese green onion",
       "quantity": "200",
       "unit": "g"
     },

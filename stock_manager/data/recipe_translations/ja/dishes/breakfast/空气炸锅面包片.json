@@ -5,12 +5,12 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "エアフライヤー食パン",
+  "title": "エアフライヤーで焼くトースト",
   "steps": [
     "食パンを2枚取り出す（全粒粉食パンを推奨）",
     "食パンを垂直にエアフライヤーに入れる",
     "200°Cで5分焼く",
-    "取り出して使用する"
+    "取り出せば出来上がり"
   ],
   "ingredients": [
     {

@@ -7,7 +7,7 @@
   "lexicon_version": 20261203,
   "title": "Tomato and Potato Beef Stew",
   "steps": [
-    "Prep: Peel potato and cut into 5 cm chunks; set aside. Score tomato with a cross, blanch in boiling water, peel, remove the core, and cut into 3 cm pieces; set aside. Cut scallion into 4 g chopped scallion, and break the rest into 5–8 cm sections. Soak beef in cold water for 30 minutes to remove blood, or blanch in cold water until the surface turns white and remove, skimming off foam. Cut onion into 0.5–1 cm dice.",
+    "Prep: Peel potato and cut into 5 cm chunks; set aside. Score tomato with a cross, blanch in boiling water, peel, remove the core, and cut into 3 cm pieces; set aside. Cut scallion into 4 g chopped scallion, and break the rest into 5–8 cm sections. Soak beef in cold water for 30 minutes to remove blood, or put it in a pot of cold water and boil until the surface turns white and remove, skimming off foam. Cut onion into 0.5–1 cm dice.",
     "Cook: Use medium heat throughout. Add cold water to cover beef, put into a pressure cooker, add scallion sections and ginger slices, add 20 g cooking wine, and pressure-cook for 20 minutes after reaching pressure. Remove beef, cut into 5 cm chunks, pick out ginger, and pour the broth into a large bowl for later stewing. Pour in cooking oil; when the oil is 40–50% hot, add Sichuan pepper, star anise, and bay leaf; once fragrant and before they burn, remove and discard. Add beef, scallion, and ginger; stir-fry until fragrant. Stir-fry time does not matter; if it looks like burning, scoop in 10 ml broth; same applies below. After fragrant, add 15 ml light soy sauce, 15 ml cooking wine, black pepper, and 5–10 g tomato paste, tomato sauce, or 1 can of canned tomatoes. Add onion and stir-fry until translucent. (Optional) Add a little salt to draw water from the onion and prevent burning; do not add too much, season later. Add tomato and stir-fry until broken down and soft; pour in the remaining broth.",
     "Stew: Bring to a boil over medium heat, then keep on low heat throughout. 30–40 minutes before serving, add potato and season. Taste as you go and add sugar and salt according to personal preference until suitable. When a chopstick pierces the beef easily and it is tender, remove from heat and serve!"
   ],
@@ -52,7 +52,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "2",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "白糖",

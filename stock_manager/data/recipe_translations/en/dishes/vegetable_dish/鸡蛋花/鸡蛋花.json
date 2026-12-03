@@ -35,7 +35,7 @@
     },
     {
       "source_name": "沸水",
-      "name": "water",
+      "name": "boiling water",
       "quantity": "100-150",
       "unit": "ml"
     }

@@ -9,7 +9,7 @@
   "steps": [
     "Crush garlic.",
     "Add soy sauce to dipping sauce dish.",
-    "Heat pan, add cooking oil, wait until oil is very hot, add crushed garlic, fry for 30 seconds.",
+    "Heat pan, add peanut oil, wait until oil is very hot, add crushed garlic, fry for 30 seconds.",
     "After 30 seconds, turn off heat, pour hot oil into dipping sauce dish, stir with chopsticks."
   ],
   "ingredients": [
@@ -21,13 +21,13 @@
     },
     {
       "source_name": "白芝麻",
-      "name": "sesame seeds",
+      "name": "white sesame seeds",
       "quantity": "5",
       "unit": "g"
     },
     {
       "source_name": "花生油",
-      "name": "cooking oil",
+      "name": "peanut oil",
       "quantity": "15",
       "unit": "ml"
     },

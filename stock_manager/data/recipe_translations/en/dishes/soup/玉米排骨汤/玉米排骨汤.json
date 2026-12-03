@@ -7,12 +7,12 @@
   "lexicon_version": 20261203,
   "title": "Corn and Pork Rib Soup",
   "steps": [
-    "[Prep] Cut large scallion into 3-4 cm sections and smash with the back of a knife.",
+    "[Prep] Cut Chinese green onion into 3-4 cm sections and smash with the back of a knife.",
     "Chop corn into small pieces.",
     "Cut carrot into roll-cut chunks.",
     "Peel ginger and cut into large slices.",
     "Chop fresh pork ribs into small pieces.",
-    "[Cook] Put pork ribs into a pot with cold water, add large scallion, ginger, and cooking wine, and blanch. Bring to a boil over high heat, skim off foam, remove pork ribs, and drain well.",
+    "[Cook] Put pork ribs into a pot with cold water, add Chinese green onion, ginger, and cooking wine, and blanch. Bring to a boil over high heat, skim off foam, remove pork ribs, and drain well.",
     "Heat the wok, add cooking oil, then add large ginger slices and pork ribs and stir-fry together. When the pork ribs are slightly browned on the surface, add vinegar (to help tenderize the meat) and continue stir-frying for one minute.",
     "Pour in water, enough at one time; do not add more afterward. Bring to a boil over high heat.",
     "Add corn first, add black pepper, cover, and simmer over low heat for 20 minutes. Then add carrot, cover, and continue simmering over low heat for 40 minutes.",
@@ -45,7 +45,7 @@
     },
     {
       "source_name": "大葱",
-      "name": "large scallion",
+      "name": "Chinese green onion",
       "quantity": "1",
       "unit": ""
     },
@@ -81,7 +81,7 @@
     },
     {
       "source_name": "开水",
-      "name": "water",
+      "name": "boiling water",
       "quantity": "1000",
       "unit": "ml"
     }

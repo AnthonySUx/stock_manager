@@ -9,7 +9,7 @@
   "steps": [
     "[Make Dumplings] Peel the bottle gourd and grate it into fine shreds.",
     "Squeeze the water out of the bottle gourd shreds by hand; squeeze as dry as possible, otherwise the dumplings will not hold shape when fried.",
-    "Add 80 g chickpea flour, 3 g salt, 3 g ground chili, and 3 g cilantro leaf powder to the squeezed bottle gourd shreds.",
+    "Add 80 g chickpea flour, 3 g salt, 3 g ground chili, and 3 g ground coriander to the squeezed bottle gourd shreds.",
     "Mix thoroughly by hand and knead into a non-sticky dough.",
     "Roll the mixture into small dumplings about 3 cm in diameter; set aside.",
     "Pour 500 ml cooking oil into a deep pot and heat over medium heat to about 170°C (a small piece of dough should float quickly and bubble).",
@@ -19,11 +19,11 @@
     "Add chopped onion and stir-fry until golden brown (about 5–7 minutes).",
     "Add grated ginger and garlic and stir-fry for 1 minute until fragrant.",
     "Add chopped tomato and stir-fry until completely soft and oil separates (about 5 minutes).",
-    "Add 3 g turmeric, 5 g ground chili, 5 g cilantro leaf powder, 3 g cumin, and 5 g salt.",
+    "Add 3 g turmeric, 5 g ground chili, 5 g ground coriander, 3 g cumin, and 5 g salt.",
     "Stir-fry for 2 minutes to fully combine the spices with the tomato.",
     "Add 200 ml water, stir well, bring to a boil, then reduce heat and simmer for 5 minutes.",
     "Gently add the fried dumplings to the sauce and simmer over low heat for 3–5 minutes so the dumplings absorb the sauce.",
-    "Sprinkle with 3 g masala powder and chopped green chili.",
+    "Sprinkle with 3 g garam masala and chopped green chili.",
     "Turn off the heat, garnish with cilantro leaves, and serve."
   ],
   "ingredients": [
@@ -89,19 +89,19 @@
     },
     {
       "source_name": "香菜粉",
-      "name": "cilantro leaf powder",
+      "name": "ground coriander",
       "quantity": "8",
       "unit": "g"
     },
     {
       "source_name": "孜然粉",
-      "name": "cumin",
+      "name": "ground cumin",
       "quantity": "3",
       "unit": "g"
     },
     {
       "source_name": "印度综合香料粉",
-      "name": "masala powder",
+      "name": "garam masala",
       "quantity": "3",
       "unit": "g"
     },

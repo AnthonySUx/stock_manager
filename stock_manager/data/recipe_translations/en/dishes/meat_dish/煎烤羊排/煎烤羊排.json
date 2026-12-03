@@ -13,7 +13,7 @@
     "Add drinking water to cover all ingredients. If using a pressure cooker, pressure cook for 30 minutes after pressure is reached. If using a regular pot, simmer for 80 minutes.",
     "Remove the stewed lamb ribs, drain well, and place them in a dry wok/frying pan with no oil or water.",
     "Pan-fry over medium-high heat for 6–7 minutes until the fat renders out of the lamb ribs and the surface is golden and crispy.",
-    "Keep the rendered lamb fat in the pan, add ground chili, cumin, barbecue seasoning, cumin, and sesame seeds, and stir-fry until evenly combined.",
+    "Keep the rendered lamb fat in the pan, add ground chili, cumin seeds, barbecue seasoning, ground cumin, and sesame seeds, and stir-fry until evenly combined.",
     "Add sugar and salt (if not added during stewing) and stir-fry until evenly combined.",
     "Once evenly stir-fried, turn off the heat and transfer to a plate."
   ],
@@ -52,7 +52,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "5",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "盐",
@@ -74,7 +74,7 @@
     },
     {
       "source_name": "孜然粒",
-      "name": "cumin",
+      "name": "cumin seeds",
       "quantity": "2",
       "unit": "g"
     },
@@ -86,13 +86,13 @@
     },
     {
       "source_name": "孜然粉",
-      "name": "cumin",
+      "name": "ground cumin",
       "quantity": "2",
       "unit": "g"
     },
     {
       "source_name": "白芝麻",
-      "name": "sesame seeds",
+      "name": "white sesame seeds",
       "quantity": "2",
       "unit": "g"
     },

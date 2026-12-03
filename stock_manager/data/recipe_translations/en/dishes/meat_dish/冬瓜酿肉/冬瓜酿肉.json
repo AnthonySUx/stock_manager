@@ -13,7 +13,7 @@
     "Use chopsticks to stir the ground pork clockwise until the ingredients have no obvious color contrast (about 2 minutes).",
     "Wash the marinated winter melon (it will soften) three times with water.",
     "Take 1 winter melon slice, roll it up, and stuff the meat inside.",
-    "Place in a plate and arrange around the edge of the plate.",
+    "Place on a plate and arrange around the edge of the plate.",
     "Crack 1 egg into the center circle.",
     "Place in a regular iron pot; after the water boils, cover with the lid and steam for 15 minutes.",
     "Open the lid and remove the steamed stuffed winter melon.",
@@ -53,7 +53,7 @@
     },
     {
       "source_name": "胡椒粉",
-      "name": "black pepper",
+      "name": "ground pepper",
       "quantity": "5",
       "unit": "g"
     },

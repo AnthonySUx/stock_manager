@@ -9,9 +9,9 @@
   "steps": [
     "Peel and mince garlic and ginger; wash star anise, cinnamon, bay leaf, sand ginger, white cardamom, and fennel; set aside.",
     "Cut dried chili into 2 cm pieces and wash; set aside.",
-    "Wash scallion/large scallion/onion; cut onion into small pieces.",
+    "Wash scallion/Chinese green onion/onion; cut onion into small pieces.",
     "Chop rabbit meat into 2 cm pieces; add salt, cooking wine, and monosodium glutamate to season; marinate for 15 minutes.",
-    "Pour cooking oil into the pot; when the oil is at 4/10 heat, add scallion/large scallion/onion; stir-fry over medium-low heat until fragrant; when the scallion/large scallion/onion is slightly charred, remove it.",
+    "Pour cooking oil into the pot; when the oil is at 4/10 heat, add scallion/Chinese green onion/onion; stir-fry over medium-low heat until fragrant; when the scallion/Chinese green onion/onion is slightly charred, remove it.",
     "Turn to high heat to raise the oil temperature; when the oil is at 8/10 heat, add rabbit meat; during frying, turn to medium-low heat; fry until rabbit meat is slightly golden brown, then remove rabbit meat.",
     "Raise the oil temperature; add dried chili, green Sichuan pepper, star anise, cinnamon, bay leaf, sand ginger, white cardamom, and fennel; turn to low heat and fry the chili pieces until crisp.",
     "Add rabbit meat back; add oyster sauce and stir-fry for a few minutes.",
@@ -101,7 +101,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "5",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "山奈",
@@ -117,13 +117,13 @@
     },
     {
       "source_name": "小茴香",
-      "name": "fennel",
+      "name": "fennel seeds",
       "quantity": "15",
       "unit": "g"
     },
     {
       "source_name": "白芝麻",
-      "name": "sesame seeds",
+      "name": "white sesame seeds",
       "quantity": "25",
       "unit": "g"
     },

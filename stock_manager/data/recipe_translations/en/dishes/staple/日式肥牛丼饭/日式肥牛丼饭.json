@@ -11,7 +11,7 @@
     "Wash the scallion and cut into 0.5cm small pieces.",
     "Put sesame seeds directly into a hot pan; shake the pan back and forth to heat the sesame seeds evenly until slightly golden brown.",
     "Blanch fatty beef slices for 1 minute, then remove.",
-    "Mix 40g mirin (or 30g cooking sake), 30g soy sauce, 20g oyster sauce, 5g sugar, and 5g dark soy sauce (optional, for color) in a bowl to make seasoning (this step can be done by placing the bowl directly on a digital scale).",
+    "Mix 40g mirin (or 30g cooking wine), 30g soy sauce, 20g oyster sauce, 5g sugar, and 5g dark soy sauce (optional, for color) in a bowl to make seasoning (this step can be done by placing the bowl directly on a digital scale).",
     "[Cooking Process] Put onion into a hot oiled pan and stir-fry quickly until the onion becomes translucent.",
     "Reduce to low heat, add 250g water (or dashi), turn back to high heat, and heat for 3 minutes.",
     "Add fatty beef slices and seasoning.",
@@ -44,7 +44,7 @@
     },
     {
       "source_name": "白芝麻",
-      "name": "sesame seeds",
+      "name": "white sesame seeds",
       "quantity": "5",
       "unit": "g"
     },

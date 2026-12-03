@@ -8,10 +8,10 @@
   "title": "Tomato and Tofu Soup",
   "steps": [
     "Dice tomato; crack egg into a bowl and beat; cut tofu into chunks and set aside.",
-    "Heat cooking oil in a pot; add ginger slices and cook for 5 S, then add tomato and stir-fry for 30 S.",
-    "Add water to the pot; bring soup to a boil; after 60 S, pour in beaten egg and tofu chunks.",
+    "Heat cooking oil in a pot; add ginger slices and cook for 5 seconds, then add tomato and stir-fry for 30 seconds.",
+    "Add water to the pot; bring soup to a boil; after 60 seconds, pour in beaten egg and tofu chunks.",
     "After soup comes to a boil again, add starch slurry and stir 2 circles in one direction.",
-    "Add chicken bouillon powder, salt, and scallion; after 30 S, remove from heat."
+    "Add chicken bouillon powder, salt, and scallion; after 30 seconds, remove from heat."
   ],
   "ingredients": [
     {
@@ -70,7 +70,7 @@
     },
     {
       "source_name": "开水",
-      "name": "water",
+      "name": "boiling water",
       "quantity": "350",
       "unit": "ml"
     }

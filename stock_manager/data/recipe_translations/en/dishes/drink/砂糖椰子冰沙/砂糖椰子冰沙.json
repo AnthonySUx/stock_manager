@@ -11,7 +11,7 @@
     "Put the bottle of coconut drink in the freezer and freeze for at least 10 hours.",
     "Take out the bottle. If the coconut drink inside is completely frozen, strike the bottle hard against a hard surface such as a wall corner, chair back, or table corner. (Be sure to confirm that the surface will not be damaged.)",
     "Once the frozen coconut drink becomes slush after striking, open the cap and pour out the slush.",
-    "Sprinkle coffee sugar or mixed nuts evenly over the surface of the slush.",
+    "Sprinkle coffee sugar or chopped nuts evenly over the surface of the slush.",
     "Done."
   ],
   "ingredients": [
@@ -29,7 +29,7 @@
     },
     {
       "source_name": "坚果碎",
-      "name": "mixed nuts",
+      "name": "chopped nuts",
       "quantity": null,
       "unit": null
     }

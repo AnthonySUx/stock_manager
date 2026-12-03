@@ -59,7 +59,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "4",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "八角",
@@ -87,13 +87,13 @@
     },
     {
       "source_name": "开水",
-      "name": "water",
+      "name": "boiling water",
       "quantity": null,
       "unit": null
     },
     {
       "source_name": "凉水",
-      "name": "water",
+      "name": "cold water",
       "quantity": null,
       "unit": null
     },

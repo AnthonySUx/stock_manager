@@ -7,9 +7,9 @@
   "lexicon_version": 20261203,
   "title": "Pork Stewed with Chinese Pickled Cabbage",
   "steps": [
-    "Cut large scallion into sections; cut 50 g ginger into sections and mince 50 g ginger; mince garlic; set aside.",
+    "Cut Chinese green onion into sections; cut 50 g ginger into sections and mince 50 g ginger; mince garlic; set aside.",
     "Cut all Chinese pickled cabbage into strips and rinse with water 2–3 times; set aside. The number of rinses depends on personal taste: rinse 2 times if you like sourness; rinse 3–4 times if afraid of sourness. Do not skip rinsing, otherwise it will be too sour.",
-    "Put pork ribs and pork belly into pot, pour in cold water to cover. Add all large scallion sections, 50 g ginger sections, and 20 ml cooking wine. Bring to a boil over high heat and wait 5 minutes. Turn off heat, remove pork ribs and pork belly, rinse off foam with cold water, and set aside.",
+    "Put pork ribs and pork belly into pot, pour in cold water to cover. Add all Chinese green onion sections, 50 g ginger sections, and 20 ml cooking wine. Bring to a boil over high heat and wait 5 minutes. Turn off heat, remove pork ribs and pork belly, rinse off foam with cold water, and set aside.",
     "Slice or cut cooked pork belly into pieces; set aside.",
     "Wash the previous pot clean and wipe dry (otherwise oil will splatter when added).",
     "Add oil to pot, heat over medium heat, add minced ginger and garlic and sauté until fragrant, add pork belly and pork ribs. Pan-fry pork belly and pork ribs until golden brown, pour in 10 g five-spice powder and 15 g light soy sauce, and stir with a spatula for 1–2 minutes.",
@@ -41,7 +41,7 @@
     },
     {
       "source_name": "大葱",
-      "name": "large scallion",
+      "name": "Chinese green onion",
       "quantity": "1",
       "unit": ""
     },

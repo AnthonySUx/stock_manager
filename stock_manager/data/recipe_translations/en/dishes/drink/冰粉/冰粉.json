@@ -7,7 +7,7 @@
   "lexicon_version": 20261203,
   "title": "Ice Jelly",
   "steps": [
-    "Pour the water into a basin.",
+    "Pour the cooled boiled water into a basin.",
     "Wrap all the ice jelly seeds in the cheesecloth for filtering soy milk pulp and tie a knot at the opening.",
     "Put the wrapped ice jelly seeds into the water and rub vigorously in the water for 6 minutes.",
     "Then let the water stand for 2.5 hours until set.",
@@ -28,7 +28,7 @@
     },
     {
       "source_name": "凉白开",
-      "name": "water",
+      "name": "cooled boiled water",
       "quantity": "2000",
       "unit": "g"
     },

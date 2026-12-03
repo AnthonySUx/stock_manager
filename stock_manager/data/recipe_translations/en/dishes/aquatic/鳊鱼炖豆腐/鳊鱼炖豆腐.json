@@ -98,11 +98,11 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "1-3",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "热水",
-      "name": "water",
+      "name": "hot water",
       "quantity": "400",
       "unit": "g"
     },

@@ -21,7 +21,7 @@
   "ingredients": [
     {
       "source_name": "瘦肉",
-      "name": "豚肉",
+      "name": "豚赤身肉",
       "quantity": "150",
       "unit": "g"
     },
@@ -87,7 +87,7 @@
     },
     {
       "source_name": "香醋",
-      "name": "酢",
+      "name": "黒酢",
       "quantity": "2",
       "unit": "ml"
     },

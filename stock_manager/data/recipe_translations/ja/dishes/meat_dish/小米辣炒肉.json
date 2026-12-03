@@ -21,7 +21,7 @@
     },
     {
       "source_name": "花生油",
-      "name": "食用油",
+      "name": "ピーナッツオイル",
       "quantity": "20",
       "unit": "ml"
     },
@@ -33,7 +33,7 @@
     },
     {
       "source_name": "瘦肉",
-      "name": "豚肉",
+      "name": "豚赤身肉",
       "quantity": "200",
       "unit": "g"
     },

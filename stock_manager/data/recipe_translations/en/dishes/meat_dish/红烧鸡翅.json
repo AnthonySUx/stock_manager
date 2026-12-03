@@ -53,7 +53,7 @@
       "source_name": "香叶",
       "name": "bay leaf",
       "quantity": "1",
-      "unit": "slice"
+      "unit": "leaf"
     },
     {
       "source_name": "八角",
@@ -111,13 +111,13 @@
     },
     {
       "source_name": "胡椒粉",
-      "name": "black pepper",
+      "name": "ground pepper",
       "quantity": "1",
       "unit": "g"
     },
     {
       "source_name": "白芝麻",
-      "name": "sesame seeds",
+      "name": "white sesame seeds",
       "quantity": "3",
       "unit": "g"
     },
