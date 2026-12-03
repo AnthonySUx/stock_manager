@@ -59,11 +59,11 @@ struct PrepLine: Identifiable {
     }
 
     /// 家里没有时，要买多少
-    var buyQty: (qty: Double?, unit: String) {
+    var buyQty: (qty: Double?, unit: String, unitSource: UnitSource) {
         let real = uses.filter { !$0.isVague }
-        guard let first = real.first else { return (nil, "") }
+        guard let first = real.first else { return (nil, "", .stored) }
         let same = real.filter { Matcher.sameUnit($0.unit, first.unit) }
-        return (same.compactMap(\.amount).reduce(0, +), first.unit)
+        return (same.compactMap(\.amount).reduce(0, +), first.unit, first.ingredient.unitSource)
     }
 }
 

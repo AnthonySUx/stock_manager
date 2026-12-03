@@ -161,8 +161,9 @@ extension AppStore {
         }, uniquingKeysWith: { first, _ in first })
         shopping = restock.map { remote in
             var item = mapper.shopping(remote)
-            if let previous = knownShopping[remote.id], previous.name == item.name {
-                item.sourceName = previous.sourceName
+            if let previous = knownShopping[remote.id] {
+                if previous.name == item.name { item.sourceName = previous.sourceName }
+                if previous.unit == item.unit { item.unitSource = previous.unitSource }
             }
             return item
         }

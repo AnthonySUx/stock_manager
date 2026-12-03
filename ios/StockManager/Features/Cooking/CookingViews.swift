@@ -192,11 +192,11 @@ struct MealCookView: View {
             let dish = p.uses.first?.recipeName ?? ""
             if let item = p.item, let s = p.shortage {
                 new.append(ShoppingItem(name: p.name, quantity: Matcher.roundFor(unit: item.unit, s), unit: item.unit,
-                                        source: .recipeGap(dish), addedBy: store.meID, linkedItemID: item.id, sourceName: p.sourceName).forTodayMeal())
+                                        source: .recipeGap(dish), addedBy: store.meID, linkedItemID: item.id, sourceName: p.sourceName, unitSource: .stored).forTodayMeal())
             } else {
                 let q = p.buyQty
                 new.append(ShoppingItem(name: p.name, quantity: q.qty, unit: q.unit, source: .recipeGap(dish),
-                                        addedBy: store.meID, sourceName: p.sourceName).forTodayMeal())
+                                        addedBy: store.meID, sourceName: p.sourceName, unitSource: q.unitSource).forTodayMeal())
             }
         }
         guard !new.isEmpty else { return }

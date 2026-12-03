@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The source controls display only. Stored units still drive matching and conversion.
-enum UnitSource: Equatable {
+enum UnitSource: String, Codable {
     case stored
     case localized
 }
@@ -72,6 +72,12 @@ extension RecipeIngredient {
         }
         return amount.map { qtyText($0, unit, source: unitSource, language: language) }
             ?? qtyText("", unit, source: unitSource, language: language)
+    }
+}
+
+extension ShoppingItem {
+    func quantityText(_ quantity: Double, language: AppLanguage = .current) -> String {
+        qtyText(quantity, unit, source: unitSource, language: language)
     }
 }
 
@@ -157,6 +163,7 @@ enum QuantityStep {
 struct QtyStepper: View {
     @Binding var value: Double?
     var unit: String
+    var unitSource: UnitSource = .stored
     var context: QuantityContext = .stock
     var perDay = false
     var min: Double = 0
@@ -180,7 +187,7 @@ struct QtyStepper: View {
     }
 
     var body: some View {
-        let display = QuantityDisplay(unit, value: value)
+        let display = QuantityDisplay(unit, value: value, source: unitSource)
         let displayUnit = formattedUnit(display.unit)
         HStack(spacing: 0) {
             button("minus", enabled: value.map { $0 > min + 0.0001 || emptyLabel != nil } ?? false) {
@@ -207,7 +214,7 @@ struct QtyStepper: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(title)：\(value.map { perDay ? L("\(qtyText($0, unit))/天") : qtyText($0, unit) } ?? (emptyLabel ?? L("未填")))，点按输入")
+            .accessibilityLabel("\(title)：\(value.map { perDay ? L("\(qtyText($0, unit, source: unitSource))/天") : qtyText($0, unit, source: unitSource) } ?? (emptyLabel ?? L("未填")))，点按输入")
             button("plus", enabled: max.map { (value ?? 0) < $0 - 0.0001 } ?? true) {
                 set((value ?? (min > 0 ? min - step : 0)) + step)
             }
@@ -224,7 +231,7 @@ struct QtyStepper: View {
                 else if let v = parseNumber(t) { set(v) }
             }
         } message: {
-            if let max { Text(L("最多 \(qtyText(max, unit))")) }
+            if let max { Text(L("最多 \(qtyText(max, unit, source: unitSource))")) }
         }
     }
 
@@ -254,10 +261,10 @@ struct QtyStepper: View {
 
 extension QtyStepper {
     /// 表单里的数量是字符串：包一层
-    init(text: Binding<String>, unit: String, context: QuantityContext = .stock, perDay: Bool = false, min: Double = 0, max: Double? = nil,
-         emptyLabel: String? = nil, title: String = L("数量")) {
+    init(text: Binding<String>, unit: String, unitSource: UnitSource = .stored, context: QuantityContext = .stock,
+         perDay: Bool = false, min: Double = 0, max: Double? = nil, emptyLabel: String? = nil, title: String = L("数量")) {
         self.init(value: Binding(get: { parseNumber(text.wrappedValue) },
                                  set: { text.wrappedValue = $0.map(fmt) ?? "" }),
-                  unit: unit, context: context, perDay: perDay, min: min, max: max, emptyLabel: emptyLabel, title: title)
+                  unit: unit, unitSource: unitSource, context: context, perDay: perDay, min: min, max: max, emptyLabel: emptyLabel, title: title)
     }
 }

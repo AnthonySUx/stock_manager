@@ -366,7 +366,8 @@ struct RecipeDetailView: View {
         for c in e.missing {
             let ingredient = c.ingredient
             if store.addToShopping(name: ingredient.name, qty: c.missingQty, unit: ingredient.unit,
-                                   source: .recipeGap(r.name), silent: true, sourceName: ingredient.sourceName) {
+                                   source: .recipeGap(r.name), silent: true, sourceName: ingredient.sourceName,
+                                   unitSource: ingredient.unitSource) {
                 added += 1
             } else {
                 skipped += 1
@@ -404,7 +405,7 @@ struct IngredientCheckRow: View {
                 Button {
                     store.addToShopping(name: shoppingIngredient.name, qty: shoppingCheck.missingQty,
                                         unit: shoppingIngredient.unit, source: .recipeGap(recipeName),
-                                        sourceName: shoppingIngredient.sourceName)
+                                        sourceName: shoppingIngredient.sourceName, unitSource: shoppingIngredient.unitSource)
                 } label: {
                     Image(systemName: pending ? "checkmark" : "cart.badge.plus")
                         .contentTransition(.symbolEffect(.replace))

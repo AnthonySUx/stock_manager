@@ -117,8 +117,9 @@ struct CookFlowView: View {
 
     private func confirm(_ r: Recipe, _ deductions: [AppStore.Deduction]) {
         let shopping = missing.filter { addMissing.contains($0.id) && store.pendingShopping(named: $0.matchName) == nil }.map { p in
-            ShoppingItem(name: p.name, quantity: p.buyQty.qty, unit: p.buyQty.unit, source: .recipeGap(r.name),
-                         addedBy: store.meID, sourceName: p.sourceName).forTodayMeal()
+            let q = p.buyQty
+            return ShoppingItem(name: p.name, quantity: q.qty, unit: q.unit, source: .recipeGap(r.name),
+                                addedBy: store.meID, sourceName: p.sourceName, unitSource: q.unitSource).forTodayMeal()
         }
         let ok = store.commit("扣库存", toast: L("已扣减 \(deductions.count) 项家庭库存") + (shopping.isEmpty ? "" : L("，\(shopping.count) 样进了购物清单"))) {
             store.cook(r.id, deductions: deductions, addToShopping: shopping, menuEntryID: menuEntryID)

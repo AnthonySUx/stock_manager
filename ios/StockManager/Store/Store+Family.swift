@@ -329,7 +329,7 @@ extension AppStore {
         lines.append(L("【库存 \(items.count) 项】"))
         for i in items { lines.append(L("\(i.name)\t\(qtyText(i.quantity, i.unit))\t\(categoryPath(i.subcategoryID))\t\(i.location)\t\(expiryLabel(i) ?? "无过期日")")) }
         lines.append(""); lines.append(L("【购物清单 \(shopping.count) 项】"))
-        for s in shopping { lines.append(L("\(s.isDone ? "[已买]" : "[待买]") \(s.name) \(s.quantity.map { qtyText($0, s.unit) } ?? s.unit)\t\(s.source.label)")) }
+        for s in shopping { lines.append(L("\(s.isDone ? "[已买]" : "[待买]") \(s.name) \(s.quantity.map { s.quantityText($0) } ?? s.unit)\t\(s.source.label)")) }
         lines.append(""); lines.append(L("【菜谱 \(recipes.count) 道】"))
         for r in recipes { lines.append("\(r.name)\t\(r.source.rawValue)\t\(r.ingredients.map(\.name).joined(separator: listSep))") }
         lines.append(""); lines.append(L("【厨具 \(cookware.count) 件】"))
@@ -454,13 +454,15 @@ extension AppStore {
     }
 
     @discardableResult
-    func addToShopping(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID? = nil, silent: Bool = false, sourceName: String? = nil) -> Bool {
+    func addToShopping(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID? = nil,
+                       silent: Bool = false, sourceName: String? = nil, unitSource: UnitSource = .stored) -> Bool {
         let matchName = sourceName ?? name
         if let existing = pendingShopping(named: matchName) {
             if !silent { showToast(L("清单里已有「\(existing.name)」"), symbol: "info.circle") }
             return false
         }
-        var s = ShoppingItem(name: name, quantity: qty, unit: unit, source: source, addedBy: meID, linkedItemID: linkedItemID, sourceName: sourceName)
+        var s = ShoppingItem(name: name, quantity: qty, unit: unit, source: source, addedBy: meID, linkedItemID: linkedItemID,
+                             sourceName: sourceName, unitSource: unitSource)
         s.categoryID = guessShoppingCategory(for: matchName)
         // 菜谱缺料、备菜缺口加进来的，就是为今天这顿饭买的：加入时打上「现在就要买」
         if case .recipeGap = source { s.forToday = true }
@@ -517,21 +519,21 @@ extension AppStore {
         shopping[i].reconciled = true
         let s = shopping[i]
         guard keepRest, shortfall > 0 else { return }
-        if pendingShopping(named: s.name) != nil { return }
+        if pendingShopping(named: s.matchName) != nil { return }
         var rest = ShoppingItem(name: s.name, quantity: shortfall, unit: s.unit, source: s.source, addedBy: s.addedBy, addedAt: .now,
-                                note: s.note, linkedItemID: s.linkedItemID)
+                                note: s.note, linkedItemID: s.linkedItemID, sourceName: s.sourceName, unitSource: s.unitSource)
         rest.forToday = s.forToday
         rest.categoryID = s.categoryID
         rest.notePhotos = PhotoStore.copy(s.notePhotos, toShopping: rest.id)
         shopping.insert(rest, at: 0)
-        log(L("把 \(s.name) 还差的 \(qtyText(shortfall, s.unit)) 放回了待买"), symbol: "arrow.uturn.backward")
+        log(L("把 \(s.name) 还差的 \(s.quantityText(shortfall)) 放回了待买"), symbol: "arrow.uturn.backward")
     }
 
     func partialBuy(_ id: UUID, qty: Double) {
         guard let i = shopping.firstIndex(where: { $0.id == id }) else { return }
         shopping[i].boughtQty += qty
         if let q = shopping[i].quantity, shopping[i].boughtQty >= q { shopping[i].isDone = true; shopping[i].doneBy = meID }
-        log(L("买到了部分 \(shopping[i].name)（\(qtyText(qty, shopping[i].unit))）"), symbol: "circle.lefthalf.filled")
+        log(L("买到了部分 \(shopping[i].name)（\(shopping[i].quantityText(qty))）"), symbol: "circle.lefthalf.filled")
     }
 
     func deleteShopping(_ id: UUID) {
