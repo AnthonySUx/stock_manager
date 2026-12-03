@@ -14,7 +14,7 @@
     "Chop fresh pork ribs into small pieces.",
     "[Cook] Put pork ribs into a pot with cold water, add Chinese green onion, ginger, and cooking wine, and blanch. Bring to a boil over high heat, skim off foam, remove pork ribs, and drain well.",
     "Heat the wok, add cooking oil, then add large ginger slices and pork ribs and stir-fry together. When the pork ribs are slightly browned on the surface, add vinegar (to help tenderize the meat) and continue stir-frying for one minute.",
-    "Pour in water, enough at one time; do not add more afterward. Bring to a boil over high heat.",
+    "Pour in boiling water, enough at one time; do not add more afterward. Bring to a boil over high heat.",
     "Add corn first, add black pepper, cover, and simmer over low heat for 20 minutes. Then add carrot, cover, and continue simmering over low heat for 40 minutes.",
     "Seasoning is simple: 3 minutes before serving, add nothing except salt; finally sprinkle with a small handful of chopped scallion."
   ],
@@ -69,7 +69,7 @@
     },
     {
       "source_name": "黑胡椒粉",
-      "name": "black pepper",
+      "name": "ground black pepper",
       "quantity": "4",
       "unit": "g"
     },

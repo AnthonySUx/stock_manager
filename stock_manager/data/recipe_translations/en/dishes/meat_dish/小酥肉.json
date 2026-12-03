@@ -12,7 +12,7 @@
     "Knead with hands for 5 minutes so the flavor of ginger and scallion fully infuses into the water.",
     "[Pork Preparation] Remove the skin from the pork and wash it.",
     "Cut into pork strips 8–10 cm long and 1.5 cm thick.",
-    "Add salt, thirteen-spice powder, black pepper, monosodium glutamate, chicken bouillon powder, crushed Sichuan pepper, whole Sichuan pepper, and light soy sauce according to the above calculation formula.",
+    "Add salt, thirteen-spice powder, ground pepper, monosodium glutamate, chicken bouillon powder, crushed Sichuan pepper, whole Sichuan pepper, and light soy sauce according to the above calculation formula.",
     "Pour in the ginger and scallion water prepared earlier.",
     "Mix well and knead thoroughly for 10 minutes until the pork absorbs all the water and becomes sticky to the touch.",
     "Cover with plastic wrap and let rest in the refrigerator for 30 minutes.",
@@ -39,7 +39,7 @@
     },
     {
       "source_name": "老姜",
-      "name": "ginger",
+      "name": "mature ginger",
       "quantity": "20",
       "unit": "g"
     },

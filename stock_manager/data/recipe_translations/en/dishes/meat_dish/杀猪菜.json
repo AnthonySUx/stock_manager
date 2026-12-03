@@ -10,11 +10,11 @@
     "Poke many small holes in the blood sausage with a toothpick, then cook in water over low heat for 10 minutes. Do not let the water boil; keep it at 80°C, otherwise the blood sausage will burst very easily.",
     "Cut the cooked blood sausage into pieces and set aside.",
     "Blanch the pork ribs with cooking wine, drain well, and set aside.",
-    "Heat cooking oil in a pot; add garlic, chili, and ground ginger and stir-fry until fragrant.",
+    "Heat cooking oil in a pot; add garlic cloves, dried chili, and ground ginger and stir-fry until fragrant.",
     "Add the pork ribs and stir-fry until golden brown on the surface.",
     "Wash the Chinese pickled cabbage, squeeze out the water, add to the pot, add sesame oil, and stir-fry; sesame oil removes the sourness better and makes the Chinese pickled cabbage more fragrant. Stir-fry over high heat for 2 minutes.",
     "Add 600 ml hot water.",
-    "Transfer to an electric pressure cooker; add bay leaf, star anise, scallion, and salt.",
+    "Transfer to an electric pressure cooker; add bay leaf, star anise, scallion knot, and salt.",
     "Pressure cook on rich flavor mode for 40 minutes.",
     "After the time is up, release the pressure and open the lid. Add blood sausage and goji berries, cover with the lid, and let steam for 2 minutes; the blood sausage is cooked and does not need reheating.",
     "Pour into a basin, prepare the dipping sauce according to the table above, and serve."
@@ -46,7 +46,7 @@
     },
     {
       "source_name": "辣椒",
-      "name": "chili",
+      "name": "dried chili",
       "quantity": "5",
       "unit": ""
     },
@@ -64,7 +64,7 @@
     },
     {
       "source_name": "葱结",
-      "name": "scallion",
+      "name": "scallion knot",
       "quantity": "1",
       "unit": ""
     },
@@ -112,7 +112,7 @@
     },
     {
       "source_name": "蒜蓉",
-      "name": "garlic paste",
+      "name": "minced garlic",
       "quantity": "5",
       "unit": "g"
     }

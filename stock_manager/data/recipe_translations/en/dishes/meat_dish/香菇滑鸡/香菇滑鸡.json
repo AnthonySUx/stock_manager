@@ -13,7 +13,7 @@
     "Quarter the soaked shiitake; reserve the shiitake water.",
     "Blanch the chicken leg meat for 1 minute to remove blood foam and impurities.",
     "Add 15 ml cooking wine, 15 ml light soy sauce, 1.5 g salt, and 15 ml dark soy sauce to the chicken leg meat; mix well.",
-    "Heat the oil to 30% hot (3/10), add the chicken leg meat and stir-fry; when the chicken leg meat is golden brown, remove and set aside.",
+    "Heat the oil to 3/10 hot (3/10), add the chicken leg meat and stir-fry; when the chicken leg meat is golden brown, remove and set aside.",
     "Leave base oil in the wok; add scallion, ginger, and garlic and stir-fry until fragrant; add shiitake and toss over high heat.",
     "Wait 20 seconds until the shiitake aroma comes from the wok; then add the stir-fried chicken leg meat, add all the shiitake water (the programmer considers this the soul operation), 15 ml sugar, and 30 ml light soy sauce.",
     "Turn to medium heat and do not cover; simmer for 2 minutes to thicken the sauce; drizzle in 5 ml sesame oil, sprinkle with chopped scallion, then turn off the heat and plate."
@@ -27,7 +27,7 @@
     },
     {
       "source_name": "干香菇",
-      "name": "shiitake",
+      "name": "dried shiitake",
       "quantity": "5",
       "unit": ""
     },

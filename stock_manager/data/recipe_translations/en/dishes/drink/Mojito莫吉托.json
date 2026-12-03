@@ -10,7 +10,7 @@
     "Cut one lime half into small pieces, place in a highball glass, and muddle with a muddler to extract juice.",
     "Rub 3-4 sprigs mint around the rim of the glass, then place them in the glass.",
     "Add 20 ml sugar syrup.",
-    "Add 45 ml rum.",
+    "Add 45 ml gold rum.",
     "Squeeze the juice from the remaining lime half into the glass.",
     "Stir gently until the sugar syrup is half incorporated.",
     "Add crushed ice until it fills 3/4 of the glass.",
@@ -22,13 +22,13 @@
   "ingredients": [
     {
       "source_name": "打碎的冰块",
-      "name": "ice",
+      "name": "crushed ice",
       "quantity": null,
       "unit": null
     },
     {
       "source_name": "冰镇苏打水",
-      "name": "sparkling water",
+      "name": "chilled soda water",
       "quantity": null,
       "unit": null
     },
@@ -52,7 +52,7 @@
     },
     {
       "source_name": "金色朗姆酒",
-      "name": "rum",
+      "name": "gold rum",
       "quantity": "45",
       "unit": "ml"
     },

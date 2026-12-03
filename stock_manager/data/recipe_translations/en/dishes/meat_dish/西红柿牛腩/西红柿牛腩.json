@@ -7,7 +7,7 @@
   "lexicon_version": 20261203,
   "title": "Tomato Beef Brisket",
   "steps": [
-    "Cut beef brisket into strips, then into 2 cm cubes (length, width, and height all 2 cm). Put into cold water, bring to a boil, and cook for 2 minutes to remove blood water; remove and rinse clean.",
+    "Cut beef brisket into strips, then into 2 cm cubes (length, width, and height all 2 cm). Put into cold water, bring to a boil, and cook for 2 minutes to draw out the blood; remove and rinse clean.",
     "In another pot, bring 2 L water to a boil; add two 2 cm scallion sections, 2 slices of sliced ginger, star anise, and 5-10 ml Shaoxing wine; add the blanched beef brisket, cover, and stew (clay pot: 1 hour; pressure cooker meat mode: 45 minutes). It is done when a chopstick can pierce through easily.",
     "Peel tomatoes: score a cross on the top down to the midline, insert a chopstick/fork through the stem end, hold over a gas stove on low heat, rotate and roast, remove promptly to check; once the skin lifts, peel it off and cut into pieces. The smaller the better: be careful of burns when peeling; peeled tomatoes are very slippery, so cut slowly and safely.",
     "Heat cooking oil in a pot to 7/10 hot (70%); add 10 g each scallion and sliced ginger, add tomato, and stir-fry thoroughly until the tomato red color develops; add the cooked beef brisket and cooking liquid, using just enough liquid to barely cover the beef.",
@@ -74,7 +74,7 @@
       "source_name": "八角",
       "name": "star anise",
       "quantity": "3",
-      "unit": "slice"
+      "unit": "piece"
     },
     {
       "source_name": "食用油",

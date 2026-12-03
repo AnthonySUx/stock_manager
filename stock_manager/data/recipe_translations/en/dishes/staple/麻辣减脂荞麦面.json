@@ -7,8 +7,8 @@
   "lexicon_version": 20261203,
   "title": "Mala Fat-Loss Soba Noodles",
   "steps": [
-    "Wash the napa cabbage and lettuce; set aside.",
-    "Pour 500 ml water into a pot, turn on high heat, add the soba noodles and napa cabbage, and wait for the water to boil.",
+    "Wash the baby napa cabbage and lettuce; set aside.",
+    "Pour 500 ml water into a pot, turn on high heat, add the soba noodles and baby napa cabbage, and wait for the water to boil.",
     "After the water boils, reduce to low heat, add the hot pot base, peanut butter, milk, light soy sauce, and chili oil; after the water comes to a boil, cook for 5 minutes.",
     "Add the lettuce and cook for 2 more minutes.",
     "Add the vinegar and Sichuan pepper oil, turn off the heat, and eat directly from the pot."
@@ -28,7 +28,7 @@
     },
     {
       "source_name": "全脂牛奶",
-      "name": "milk",
+      "name": "whole milk",
       "quantity": "150",
       "unit": "ml"
     },
@@ -58,7 +58,7 @@
     },
     {
       "source_name": "半干荞麦面",
-      "name": "soba noodles",
+      "name": "semi-dried soba noodles",
       "quantity": "100",
       "unit": "g"
     },

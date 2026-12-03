@@ -19,7 +19,7 @@
     "When oil temperature reaches 60 degrees, add a handful of Sichuan peppercorns (30)",
     "Add duck and stir-fry 4 minutes: after 2 minutes add all spices; at 3 minutes add all aromatics (ginger, garlic, chili)",
     "Add 1000 ml beer",
-    "Cook duck 30 minutes: at 10 minutes add salt (3 g), light soy sauce (10 ml), and dark soy sauce (5 ml); at 20 minutes add all auxiliary ingredients (green bell pepper and chili segments); at 29 minutes add green garlic segments and Chinese green onion segments; stir-fry 1 minute",
+    "Cook duck 30 minutes: at 10 minutes add salt (3 g), light soy sauce (10 ml), and dark soy sauce (5 ml); at 20 minutes add all auxiliary ingredients (long green pepper and red pepper segments); at 29 minutes add green garlic segments and Chinese green onion segments; stir-fry 1 minute",
     "Serve"
   ],
   "ingredients": [
@@ -37,13 +37,13 @@
     },
     {
       "source_name": "青椒",
-      "name": "green bell pepper",
+      "name": "long green pepper",
       "quantity": "2",
       "unit": ""
     },
     {
       "source_name": "红椒",
-      "name": "chili",
+      "name": "red chili pepper",
       "quantity": "1",
       "unit": ""
     },

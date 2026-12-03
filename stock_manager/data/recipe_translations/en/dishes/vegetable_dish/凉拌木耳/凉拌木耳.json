@@ -17,7 +17,7 @@
   "ingredients": [
     {
       "source_name": "干木耳",
-      "name": "wood ear mushroom",
+      "name": "dried wood ear mushroom",
       "quantity": "20",
       "unit": "g"
     },
@@ -71,7 +71,7 @@
     },
     {
       "source_name": "湿木耳",
-      "name": "wood ear mushroom",
+      "name": "fresh wood ear mushroom",
       "quantity": "120",
       "unit": "g"
     }

@@ -9,8 +9,8 @@
   "steps": [
     "Cut the beef tenderloin into thin slices no more than 3cm wide and 3mm thick, pour in 6ml soy sauce, and mix evenly by hand; set aside.",
     "Cut the celery into small sections no more than 5cm long; set aside.",
-    "Cut the chili into shreds; set aside.",
-    "Cut the chili into small pieces; set aside.",
+    "Cut the bird's eye chili into shreds; set aside.",
+    "Cut the pickled wild chili into small pieces; set aside.",
     "Cut the cilantro into small sections no more than 3cm long; set aside.",
     "Heat a wok, add 15ml cooking oil, and wait 30 seconds over high heat to raise the oil temperature.",
     "Add the two types of chili and stir-fry until fragrant.",
@@ -38,7 +38,7 @@
     },
     {
       "source_name": "野山椒",
-      "name": "chili",
+      "name": "pickled wild chili",
       "quantity": "30",
       "unit": "g"
     },

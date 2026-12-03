@@ -24,7 +24,7 @@
       "source_name": "蒜瓣",
       "name": "にんにく",
       "quantity": "2",
-      "unit": "個"
+      "unit": "かけ"
     },
     {
       "source_name": "胡萝卜",
@@ -82,7 +82,7 @@
     },
     {
       "source_name": "干罗勒",
-      "name": "バジル",
+      "name": "乾燥バジル",
       "quantity": null,
       "unit": null
     },

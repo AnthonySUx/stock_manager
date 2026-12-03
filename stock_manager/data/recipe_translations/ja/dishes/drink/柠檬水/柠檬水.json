@@ -5,7 +5,7 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "レモン水",
+  "title": "レモネード",
   "steps": [
     "レモン40～45グラムを量り、シェイカーに入れる",
     "シェイカーの蓋をして約10回叩く",
@@ -31,7 +31,7 @@
       "source_name": "冰",
       "name": "氷",
       "quantity": "数",
-      "unit": "切れ"
+      "unit": "個"
     }
   ]
 }

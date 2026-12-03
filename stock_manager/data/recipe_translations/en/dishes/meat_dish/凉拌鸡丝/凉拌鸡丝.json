@@ -15,10 +15,10 @@
     "After water boils, reduce to medium heat; skim off foam with a spoon.",
     "Continue cooking for 5-7 minutes: cook non-frozen meat for 5 minutes, frozen meat for 7 minutes.",
     "Chicken breast size affects cooking time; insert chopsticks into chicken breast. If they insert easily, chicken is cooked. If not, extend cooking time.",
-    "Rinse chicken breast with water until it reaches room temperature.",
+    "Rinse chicken breast with cooled boiled water until it reaches room temperature.",
     "Tear chicken breast into thin shreds along the grain.",
     "Prepare a bowl.",
-    "Add prepared sesame oil, light soy sauce, vinegar, sugar, and salt to the bowl.",
+    "Add prepared Sichuan pepper oil, light soy sauce, Chinese black vinegar, sugar, and salt to the bowl.",
     "Stir the sauce until sugar and salt dissolve as much as possible.",
     "Pour the sauce over the shredded chicken; mix well."
   ],
@@ -31,7 +31,7 @@
     },
     {
       "source_name": "麻油",
-      "name": "sesame oil",
+      "name": "Sichuan pepper oil",
       "quantity": "5",
       "unit": "ml"
     },

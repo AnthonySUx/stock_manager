@@ -8,13 +8,13 @@
   "title": "Screaming Bullfrog",
   "steps": [
     "Wash bullfrog meat, drain well, add more than 10 g salt and more than 50 ml beer, massage by hand for 5 minutes to remove the fishy smell.",
-    "Then rinse under clean water until no blood water or impurities flow out, drain well, put into a suitable container, and prepare for marinating.",
-    "Add 5 g salt, 30 g starch, 10 ml cooking wine, 5 g black pepper, massage evenly by hand, and marinate for 5-10 minutes.",
-    "Cut pickled ginger, pickled chili, and chili into shreds or slices (choose according to your knife skills); cut red and green peppers into rings; peel garlic.",
+    "Then rinse under clean water until no blood or impurities flow out, drain well, put into a suitable container, and prepare for marinating.",
+    "Add 5 g salt, 30 g starch, 10 ml cooking wine, 5 g ground pepper, massage evenly by hand, and marinate for 5-10 minutes.",
+    "Cut pickled ginger, pickled chili, and pickled wild chili into shreds or slices (choose according to your knife skills); cut red and green peppers into rings; peel garlic.",
     "Heat the wok, add 200 ml cooking oil (add another 100 ml if the wok bottom is relatively flat), heat to 6/10 oil temperature (small bubbles appear), pour in the marinated bullfrog meat, quickly deep-fry, and remove after 10 seconds (do not exceed too much, otherwise the frog meat will become tough).",
     "After removing the bullfrog meat, drain the oil, pour the hot oil from the wok into a bowl, reserve 30 ml, add 20 ml lard (if unavailable, reserve a total of 50 ml cooking oil in the wok).",
-    "When the oil temperature reaches 6/10 hot, add pickled ginger, pickled chili, chili, and garlic, stir-fry until fragrant, add 20 g doubanjiang, stir-fry over medium heat until red oil appears (keep the time within 30 seconds), pour in 400 ml beer.",
-    "Then pour in the fried bullfrog meat, push and turn with a spoon, do not stir vigorously, add 5 g black pepper, add 5 ml green Sichuan pepper oil, and simmer over medium heat for 3 minutes.",
+    "When the oil temperature reaches 6/10 hot, add pickled ginger, pickled chili, pickled wild chili, and garlic, stir-fry until fragrant, add 20 g doubanjiang, stir-fry over medium heat until red oil appears (keep the time within 30 seconds), pour in 400 ml beer.",
+    "Then pour in the fried bullfrog meat, push and turn with a spoon, do not stir vigorously, add 5 g ground pepper, add 5 ml green Sichuan pepper oil, and simmer over medium heat for 3 minutes.",
     "Increase heat, reduce the sauce over high heat for half a minute, add red and green pepper rings, and cook for another 10 seconds before removing from heat.",
     "Transfer to a basin, sprinkle with scallion, and it is ready to eat!"
   ],
@@ -39,7 +39,7 @@
     },
     {
       "source_name": "野山椒",
-      "name": "chili",
+      "name": "pickled wild chili",
       "quantity": "10",
       "unit": "g"
     },

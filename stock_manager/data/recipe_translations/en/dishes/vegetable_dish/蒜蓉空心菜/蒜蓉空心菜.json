@@ -9,7 +9,7 @@
   "steps": [
     "Wash water spinach, remove rotten leaves or old stems, and cut evenly into 2 or 3 segments (to prevent it from being too long and hard to stir-fry).",
     "Pour a small amount of cooking oil into the wok and heat until slightly smoking; pick up the wok and swirl the hot oil around to evenly coat the bottom, then pour in the remaining cooking oil (hot wok, cold oil method).",
-    "Add garlic and stir-fry over low heat for 10 to 15 seconds until fragrant.",
+    "Add minced garlic and stir-fry over low heat for 10 to 15 seconds until fragrant.",
     "Quickly and evenly add water spinach, turn heat to high; hold a spatula in the left hand and chopsticks in the right hand, and continuously toss water spinach until softened and green.",
     "Then do not use chopsticks; use a spatula to quickly stir-fry the softened water spinach for 15-20 seconds to heat it more evenly, and sprinkle in 2 g salt, 3 g sugar, and 8 ml light soy sauce.",
     "Continue stir-frying over high heat for 10 seconds, then remove from the wok."
@@ -23,7 +23,7 @@
     },
     {
       "source_name": "蒜末",
-      "name": "garlic",
+      "name": "minced garlic",
       "quantity": "0.5",
       "unit": ""
     },

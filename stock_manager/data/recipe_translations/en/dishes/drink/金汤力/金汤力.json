@@ -18,7 +18,7 @@
     "Place the reserved lemon slice.",
     "Slowly pour tonic water down the inside of the glass until full (do not pour over the ice to avoid losing carbonation).",
     "Gently lift and lower the spoon to mix the liquid evenly (do not stir in a circular motion to avoid losing carbonation).",
-    "Place leafy greens on the surface as garnish (optional)."
+    "Place fresh leaves on the surface as garnish (optional)."
   ],
   "ingredients": [
     {
@@ -47,7 +47,7 @@
     },
     {
       "source_name": "绿叶",
-      "name": "leafy greens",
+      "name": "fresh leaves (for garnish)",
       "quantity": null,
       "unit": null
     }

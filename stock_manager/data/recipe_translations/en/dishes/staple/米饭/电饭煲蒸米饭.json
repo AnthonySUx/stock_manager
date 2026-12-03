@@ -17,13 +17,13 @@
   "ingredients": [
     {
       "source_name": "江南米",
-      "name": "rice",
+      "name": "long-grain rice",
       "quantity": null,
       "unit": null
     },
     {
       "source_name": "北方大米",
-      "name": "rice",
+      "name": "short-grain rice",
       "quantity": null,
       "unit": null
     },

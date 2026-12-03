@@ -26,7 +26,7 @@
     "[Store the braising liquid] How to reuse the braising liquid: after braising meat each time, strain the braising liquid, remove all solid contents, bring it to a boil again to sterilize, and after cooling, store it refrigerated or frozen. When using, add seasonings again according to the original recipe proportions. (The amount of water to add depends on how much braising liquid is used.)",
     "If stored properly, the braising liquid can be used for a long time, and the older it gets, the more fragrant it becomes.",
     "Important: If braising vegetarian dishes, take out a separate portion of braising liquid and use it separately; the braising liquid used for vegetarian dishes must not be reused.",
-    "[Cold Tossed Seasoning] Mix minced garlic, chopped scallion, white sesame seeds, and chili powder in a 1:1:1:1 ratio; add bird's eye chili to taste. Add a small amount of sesame oil or rattan pepper oil to hot vegetable oil, pour it over the seasoning in batches, then add 10 ml each of light soy sauce, vinegar, and oyster sauce, 5 ml sugar, MSG/chicken bouillon, and finally 15 ml braising liquid; mix well.",
+    "[Cold Tossed Seasoning] Mix minced garlic, chopped scallion, white sesame seeds, and chili powder in a 1:1:1:1 ratio; add bird's eye chili to taste. Add a small amount of sesame oil or green Sichuan pepper oil to hot vegetable oil, pour it over the seasoning in batches, then add 10 ml each of light soy sauce, vinegar, and oyster sauce, 5 ml sugar, MSG/chicken bouillon, and finally 15 ml braising liquid; mix well.",
     "When making the cold tossed dish, pair it with smashed cucumber, wood ear mushroom, fried peanuts, cilantro, and other side dishes."
   ],
   "ingredients": [
@@ -116,7 +116,7 @@
     },
     {
       "source_name": "牛腱子",
-      "name": "beef",
+      "name": "beef shank",
       "quantity": "500",
       "unit": "g"
     },

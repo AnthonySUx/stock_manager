@@ -18,8 +18,8 @@
     "Roll into a log, cut into 20 evenly sized dough pieces, and roll each into a ball about 3-3.5 cm in diameter.",
     "Flatten the dough balls; sprinkle all-purpose flour on your hands, the table, the rolling pin, and the dough to prevent sticking.",
     "Roll the dough flat with a rolling pin to about 8 cm in diameter and 2 mm thick, with the center slightly 1 mm thicker than the edges.",
-    "【Mix filling】Remove the skin from the ground pork, keep some fat, and cut into small pieces.",
-    "Use a cleaver (two recommended) to chop the ground pork into minced meat and put it in a bowl.",
+    "【Mix filling】Remove the skin from the pork, keep some fat, and cut into small pieces.",
+    "Use a cleaver (two recommended) to mince the pork and put it in a bowl.",
     "Mince scallion and ginger, add to the ground pork bowl, and mix well.",
     "Wash chives and cut into pieces shorter than 3 mm.",
     "Mix chives with the ground pork, add 2 ml each of oyster sauce, light soy sauce, and sesame oil, add one egg white, and mix well by hand.",
@@ -60,7 +60,7 @@
     },
     {
       "source_name": "肥肉末",
-      "name": "ground pork",
+      "name": "ground pork fat",
       "quantity": "20",
       "unit": "g"
     },

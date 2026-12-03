@@ -9,8 +9,8 @@
   "steps": [
     "Clean the carp thoroughly and make sure there are no fish scales or other foreign matter.",
     "Place the carp head facing left and belly down, and hold the knife in your right hand. Cut vertically down 1 cm, press the carp body and slice left 3-4 cm, then lightly score the middle of the fillet.",
-    "Place the carp in a basin, then slice the ginger and cut the scallion into sections (any cut is fine; mainly to remove the fishy smell).",
-    "Squeeze the juice from the scallion and ginger into the basin with all your strength.",
+    "Place the carp in a basin, then slice the ginger and cut the Chinese green onion into sections (any cut is fine; mainly to remove the fishy smell).",
+    "Squeeze the juice from the Chinese green onion and ginger into the basin with all your strength.",
     "Add 20 g salt and 25 g cooking wine, then rub the carp all over to coat evenly; (the longer the carp marinates, the less fishy it will be; recommended to marinate for at least 30 minutes).",
     "Find a clean basin, add 100 g flour, 200 g starch, 180 g water, and 5 g salt, and mix well by hand; the batter should now be thick and able to form threads, then crack in one egg and mix again.",
     "Wait 30 minutes.",
@@ -67,7 +67,7 @@
     },
     {
       "source_name": "葱",
-      "name": "scallion",
+      "name": "Chinese green onion",
       "quantity": "30",
       "unit": "g"
     },

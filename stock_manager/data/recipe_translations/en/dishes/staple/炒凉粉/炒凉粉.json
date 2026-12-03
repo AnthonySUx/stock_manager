@@ -10,7 +10,7 @@
     "Cut the starch jelly into mahjong-tile-sized pieces.",
     "Heat cooking oil in a wok over low heat; when the wok is slightly hot, add minced garlic and stir-fry until fragrant, then add doubanjiang and stir-fry until red oil appears.",
     "Add the starch jelly pieces to the wok and stir-fry for 10 seconds.",
-    "Add light soy sauce to enhance flavor and dark soy sauce to add color; stir-fry evenly, then add ground chili and continue stir-frying evenly.",
+    "Add light soy sauce to enhance flavor and dark soy sauce to add color; stir-fry evenly, then add chili flakes and continue stir-frying evenly.",
     "Add salt and thirteen-spice powder and continue stir-frying for 10 seconds.",
     "Add water and stir-fry again for 10 seconds; after the sauce thickens, turn off the heat and transfer to a plate.",
     "Sprinkle with chopped scallion to finish."
@@ -72,7 +72,7 @@
     },
     {
       "source_name": "中粗辣椒面",
-      "name": "ground chili",
+      "name": "medium-coarse chili flakes",
       "quantity": "15",
       "unit": "g"
     },

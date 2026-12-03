@@ -17,8 +17,8 @@
     "Pour in vinegar (add a little more if you like vinegar).",
     "Then add sugar and soy sauce (dark soy sauce).",
     "Add cold water, just enough to cover the fish; set heat to medium; cover with a lid; after about 1 minute, flip the fish and cover again.",
-    "After 3–4 minutes, add salt, chili, and oyster sauce (monosodium glutamate, chicken bouillon, etc.); cover again and continue flipping the fish later.",
-    "When the sauce in the pan has reduced to just below the fin along the fish’s back (or when there is not much sauce left), turn heat to low, add cilantro and scallion, cover for 20 seconds, and turn off the heat.",
+    "After 3–4 minutes, add salt, bird's eye chili, and oyster sauce (monosodium glutamate, chicken bouillon, etc.); cover again and continue flipping the fish later.",
+    "When the sauce in the pan has reduced to just below the fin along the fish’s back (or when there is not much sauce left), turn heat to low, add cilantro and chopped scallion, cover for 20 seconds, and turn off the heat.",
     "Remove from the pan."
   ],
   "ingredients": [
@@ -102,7 +102,7 @@
     },
     {
       "source_name": "小米椒",
-      "name": "chili",
+      "name": "bird's eye chili",
       "quantity": "1-2",
       "unit": null
     },

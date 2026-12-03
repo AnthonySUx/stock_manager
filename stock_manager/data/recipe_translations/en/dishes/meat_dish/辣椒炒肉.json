@@ -5,22 +5,22 @@
   "translator": "ai:deepseek-flash",
   "reviewed": false,
   "lexicon_version": 20261203,
-  "title": "Stir-Fried Pork with Green Bell Peppers",
+  "title": "Hunan Stir-Fried Pork with Green Chilies",
   "steps": [
-    "Rinse the green bell peppers, remove the stems and seeds, then roll-cut them and set aside.",
+    "Rinse the green chili peppers, remove the stems and seeds, then roll-cut them and set aside.",
     "Smash the garlic with a knife, then cut it crosswise into garlic pieces; mince the ginger.",
     "Cut the pork into slices (cut along the grain, holding the knife parallel to the grain so the slices show a parallel-line pattern).",
     "Rinse the sliced pork, place it in an empty bowl, add the measured light soy sauce, oyster sauce, and salt, mix well, and marinate for 10 minutes.",
-    "Heat the wok without adding oil, put the cut green bell peppers into the wok, dry-fry over high heat until a tiger-skin pattern forms, then add 2 g salt and continue stir-frying for 1 minute; remove.",
+    "Heat the wok without adding oil, put the cut green chili peppers into the wok, dry-fry over high heat until a tiger-skin pattern forms, then add 2 g salt and continue stir-frying for 1 minute; remove.",
     "Do not wash the wok; heat the wok over high heat, add servings * 8 ml oil, wait 30s, add garlic pieces and minced ginger, and stir-fry for 15s.",
-    "Add the marinated pork into the wok and stir-fry for 2 minutes, then add the dry-fried green bell peppers and stir-fry for 1 minute.",
+    "Add the marinated pork into the wok and stir-fry for 2 minutes, then add the dry-fried green chili peppers and stir-fry for 1 minute.",
     "Add fermented black beans to taste, then add soy sauce, and continue stir-frying for 30s.",
     "Remove from the wok and transfer to a plate."
   ],
   "ingredients": [
     {
       "source_name": "青椒",
-      "name": "green bell pepper",
+      "name": "green chili pepper",
       "quantity": null,
       "unit": null
     },

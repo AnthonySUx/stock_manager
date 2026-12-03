@@ -17,7 +17,7 @@
   "ingredients": [
     {
       "source_name": "干木耳",
-      "name": "きくらげ",
+      "name": "乾燥きくらげ",
       "quantity": "20",
       "unit": "g"
     },
@@ -25,7 +25,7 @@
       "source_name": "蒜瓣",
       "name": "にんにく",
       "quantity": "2-3",
-      "unit": "個"
+      "unit": "片"
     },
     {
       "source_name": "白糖",
@@ -71,7 +71,7 @@
     },
     {
       "source_name": "湿木耳",
-      "name": "きくらげ",
+      "name": "生きくらげ",
       "quantity": "120",
       "unit": "g"
     }

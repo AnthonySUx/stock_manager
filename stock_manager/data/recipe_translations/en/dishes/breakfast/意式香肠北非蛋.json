@@ -15,19 +15,19 @@
     "Use the back of a spoon to make 3 - 4 small wells in the sauce.",
     "Carefully crack one egg into each well in order.",
     "Cover the skillet and steam the egg whites until set. Wait 3 - 5 minutes. Note: check frequently. End when the whites are opaque and set but the yolks still jiggle when gently shaking the pan (runny yolks).",
-    "Turn off the heat. Sprinkle with grated parmesan, fresh parsley, or dried chili to taste.",
+    "Turn off the heat. Sprinkle with grated parmesan, fresh parsley, or crushed red pepper flakes to taste.",
     "Serve the skillet directly at the table with crusty bread to dip in the yolks and sauce."
   ],
   "ingredients": [
     {
       "source_name": "意式猪肉香肠",
-      "name": "sausage",
+      "name": "Italian pork sausage",
       "quantity": null,
       "unit": null
     },
     {
       "source_name": "辣香肠",
-      "name": "sausage",
+      "name": "chorizo",
       "quantity": null,
       "unit": null
     },
@@ -39,7 +39,7 @@
     },
     {
       "source_name": "百味来 拿坡里意面酱",
-      "name": "pasta sauce",
+      "name": "Barilla Napoletana pasta sauce",
       "quantity": "1",
       "unit": "can"
     },
@@ -81,7 +81,7 @@
     },
     {
       "source_name": "干辣椒碎",
-      "name": "dried chili",
+      "name": "crushed red pepper flakes",
       "quantity": null,
       "unit": null
     },

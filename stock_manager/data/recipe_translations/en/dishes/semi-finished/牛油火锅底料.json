@@ -7,12 +7,12 @@
   "lexicon_version": 20261203,
   "title": "Beef Tallow Hot Pot Base",
   "steps": [
-    "Place a wok over high heat, add beef tallow, and heat to 80% hot (240±10°C); add ginger, Chinese green onion, onion, and garlic (100 g each); fry until dry (to absorb off-odors (the gamey smell of beef tallow)), then remove and discard.",
-    "Add cooking oil and lard; when the oil temperature drops to 50% hot (150±10°C), add chopped chili paste and stir-fry continuously for 5-8 minutes.",
+    "Place a wok over high heat, add beef tallow, and heat to 8/10 hot (240±10°C); add ginger, Chinese green onion, onion, and garlic (100 g each); fry until dry (to absorb off-odors (the gamey smell of beef tallow)), then remove and discard.",
+    "Add cooking oil (salad oil or rapeseed oil) and lard; when the oil temperature drops to 5/10 hot (150±10°C), add chopped chili paste and stir-fry continuously for 5-8 minutes.",
     "Add doubanjiang and stir to break it up; turn to medium-low heat and stir slowly until the residue is slightly white and sandy (makes a rustling sound).",
     "When the oil looks cherry red, add ginger slices (150 g) and garlic (100 g) and stir-fry until fragrant, about 15 seconds.",
-    "Add both fermented black bean ingredients and stir-fry until fragrant; add Sichuan pepper and fennel and stir-fry until fragrant.",
-    "(For old oil) At this point, add spices.",
+    "Add the fermented black beans and dou muzi and stir-fry until fragrant; add Sichuan pepper and fennel and stir-fry until fragrant.",
+    "(For old oil) At this point, add the ground spice mix (granules).",
     "Add malt powder and stir to disperse; add baijiu and stir to disperse.",
     "[As a base] Remove from heat and put into a container; let stand in a low-temperature environment (10-20°C) for 5 days before use for best results.",
     "[As old oil] Remove from heat and put into a container; add ground chili and stir evenly; let stand for 24 hours and wait to make old oil.",
@@ -61,7 +61,7 @@
     },
     {
       "source_name": "老姜",
-      "name": "ginger",
+      "name": "mature ginger",
       "quantity": "250",
       "unit": "g"
     },
@@ -91,25 +91,25 @@
     },
     {
       "source_name": "豆母子",
-      "name": "fermented black beans",
+      "name": "fermented soybeans (dou muzi)",
       "quantity": "140",
       "unit": "g"
     },
     {
       "source_name": "红花椒",
-      "name": "Sichuan pepper",
+      "name": "red Sichuan pepper",
       "quantity": "150",
       "unit": "g"
     },
     {
       "source_name": "颗粒香料",
-      "name": "spices",
+      "name": "ground spice mix (granules)",
       "quantity": "100",
       "unit": "g"
     },
     {
       "source_name": "整形香料",
-      "name": "spices",
+      "name": "whole spice mix",
       "quantity": "150",
       "unit": "g"
     },
@@ -181,7 +181,7 @@
     },
     {
       "source_name": "香草",
-      "name": "vanilla",
+      "name": "lingxiang herb (Lysimachia foenum-graecum)",
       "quantity": "10",
       "unit": "g"
     },

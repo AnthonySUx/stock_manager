@@ -28,7 +28,7 @@
   "ingredients": [
     {
       "source_name": "冷饭",
-      "name": "cooked rice",
+      "name": "cold cooked rice",
       "quantity": "500",
       "unit": "g"
     },
@@ -40,7 +40,7 @@
     },
     {
       "source_name": "冷冻去皮基围虾",
-      "name": "shrimp",
+      "name": "frozen peeled shrimp",
       "quantity": "10-15",
       "unit": ""
     },

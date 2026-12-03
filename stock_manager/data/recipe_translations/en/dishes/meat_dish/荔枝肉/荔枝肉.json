@@ -9,7 +9,7 @@
   "steps": [
     "Cut the pork into pieces (2-3 cm each), put them into a large bowl, add 1 egg, 50 g starch, 3 ml light soy sauce, and 2 g chicken bouillon powder.",
     "Stir well until the starch coats the pork pieces (if too thin, continue adding starch; if too dry, add water), then add 5 ml cooking oil; stir well and set aside.",
-    "Prepare another bowl; add ketchup, 3 g chicken bouillon powder, 2 ml light soy sauce, ginger, sugar, 10 g starch, vinegar, and 200 ml cold water; stir well and set aside.",
+    "Prepare another bowl; add ketchup, 3 g chicken bouillon powder, 2 ml light soy sauce, minced ginger, sugar, 10 g starch, vinegar, and 200 ml cold water; stir well and set aside.",
     "Cut 1 pineapple; prepare 6 pineapple pieces (1.5-2 cm each).",
     "Heat a wok, pour in 500 ml cooking oil, and heat until sizzling is heard.",
     "Add the pork pieces to the wok one by one (do not pour in the whole bowl), making sure the pieces do not stick together.",
@@ -69,7 +69,7 @@
     },
     {
       "source_name": "姜末",
-      "name": "ginger",
+      "name": "minced ginger",
       "quantity": "5",
       "unit": "g"
     },
@@ -93,9 +93,9 @@
     },
     {
       "source_name": "鲜香菇",
-      "name": "shiitake",
+      "name": "fresh shiitake",
       "quantity": "2",
-      "unit": "floret"
+      "unit": "piece"
     },
     {
       "source_name": "蟹味菇",

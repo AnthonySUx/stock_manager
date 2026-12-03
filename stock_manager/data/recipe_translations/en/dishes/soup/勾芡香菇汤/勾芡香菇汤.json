@@ -11,7 +11,7 @@
     "Pour the starch into a small bowl, add 50 ml water, and stir the starch until dissolved with no lumps (i.e., starch slurry).",
     "Pour off the salt water from the bowl and drain excess water from the shiitake (to make the next frying easier) [optional].",
     "Over low heat, add cooking oil and wait until the oil starts to form small bubbles (low heat 30 s, depending on each stove’s power); add the shiitake and fry each side for 10 s [optional].",
-    "Pour in 300 ml water, turn to medium heat, and cook for another 3-5 minutes.",
+    "Pour in 300 ml boiling water, turn to medium heat, and cook for another 3-5 minutes.",
     "Pour in the starch slurry, stir the soup in the pot appropriately, add 3 g salt and 3 g chicken bouillon powder, and finally sprinkle with chopped scallion and remove from heat."
   ],
   "ingredients": [
@@ -19,7 +19,7 @@
       "source_name": "香菇",
       "name": "shiitake",
       "quantity": "2",
-      "unit": "floret"
+      "unit": "piece"
     },
     {
       "source_name": "香葱",

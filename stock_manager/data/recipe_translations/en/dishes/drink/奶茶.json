@@ -15,13 +15,13 @@
   "ingredients": [
     {
       "source_name": "袋泡红茶",
-      "name": "black tea",
+      "name": "black tea bags",
       "quantity": "2",
-      "unit": "pack"
+      "unit": "bag"
     },
     {
       "source_name": "全脂奶粉",
-      "name": "milk powder",
+      "name": "whole milk powder",
       "quantity": "11-12",
       "unit": "g"
     },
