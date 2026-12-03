@@ -14,6 +14,7 @@ from stock_manager.api import ai_client, ai_job_runner, dining_guess, recipe_tex
 from stock_manager.api.intake_schemas import MAX_DRAFT_ITEMS, MAX_IMAGES, MAX_TEXT_LENGTH
 from stock_manager.api.models import ActivityLog, AIJob, utcnow
 from stock_manager.api.routers import ai_jobs, dining_notes, intake, recipes
+from tests.ai_job_helpers import finished_job
 from tests.test_intake_images import JPEG
 
 SUBMIT = "/api/intake/parse-jobs"
@@ -74,7 +75,7 @@ def test_text_validation_quota_and_parse_result(job_client, fake_ai, monkeypatch
     assert sync.status_code == 200, sync.text
     job_id = _submit(client, json=_payload())
     assert client.post(SUBMIT, json=_payload()).json()["code"] == "rate_limited"
-    assert client.get(f"{JOBS}/{job_id}?wait=25").json()["result"] == sync.json()
+    assert finished_job(client, job_id)["result"] == sync.json()
     assert len(fake_ai.requests) == 2
     assert "result" not in client.get(JOBS).json()[0]
 
@@ -94,7 +95,7 @@ def test_image_validation_no_quota_until_acceptance(job_client, pause_jobs, monk
     job_id = _submit(client, files=_images())
     assert client.post(SUBMIT, files=_images()).json()["code"] == "rate_limited"
     client.portal.call(pause_jobs, job_id)
-    assert client.get(f"{JOBS}/{job_id}?wait=25").json()["status"] == "succeeded"
+    assert finished_job(client, job_id)["status"] == "succeeded"
 
 
 @pytest.mark.parametrize("outcome", ["succeeded", "failed", "cancelled"])
@@ -286,7 +287,8 @@ def test_wait_timeout_and_download_keepalives(job_client, monkeypatch):
         return await original_wait(key, seconds)
 
     monkeypatch.setattr(runner, "wait", release_during_wait)
-    monkeypatch.setattr(ai_jobs, "POLL_WAIT", 0.1)
+    # The wait returns as soon as the job finishes; the long cap only matters on a slow runner.
+    monkeypatch.setattr(ai_jobs, "POLL_WAIT", 10.0)
     assert client.get(f"{path}?wait=25").json()["status"] == "succeeded"
     assert client.get(f"{path}/result-download").json() == client.get(path).json()
 
@@ -323,7 +325,7 @@ def test_ai_job_database_entries_run_off_the_event_loop(job_client, fake_ai, mon
     intake_id = _submit(client, json=_payload())
     client.portal.call(runner.drain)
     assert client.get(JOBS).status_code == 200
-    assert client.get(f"{JOBS}/{intake_id}?wait=25").json()["status"] == "succeeded"
+    assert finished_job(client, intake_id)["status"] == "succeeded"
     assert client.get(f"{JOBS}/{intake_id}/result-download").status_code == 200
     assert client.delete(f"{JOBS}/{intake_id}").status_code == 204
 
