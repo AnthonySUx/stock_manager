@@ -50,47 +50,51 @@ def localize_amount(quantity, unit, locale, table):
 
 
 def build_request(recipe, locale, lexicon, table):
-    known, unknown = {}, {}
+    glossary, names = {}, {}
     ingredients = {}
     for index, row in enumerate(recipe["ingredients"]):
         key = str(index)
         name = row["ingredient_name"]
+        names[key] = name
         match = lexicon.resolve(name, recipe_path=recipe["recipe_path"], locale="zh-CN")
-        if match is None:
-            unknown[key] = name
-        else:
+        if match is not None:
+            # A base term only: the source name may add a qualifier the concept drops
+            # (开水 is boiling water, 孜然粒 cumin seeds), so the model still names it.
             concept = lexicon.concepts[match.concept_id]
             form = next((item for item in concept.forms if item.id == match.form_id), None)
-            known[key] = form.names[locale][0] if form else concept.names[locale].name
+            glossary[key] = form.names[locale][0] if form else concept.names[locale].name
         quantity, unit = localize_amount(row["quantity"], row["unit"], locale, table)
         ingredients[key] = {"name": name, "quantity": quantity, "unit": unit}
     system = (
         f"Translate this home recipe to {'Japanese' if locale == 'ja' else 'English'}. "
         "Use concise dictionary-form instructions such as 〜を切る in Japanese, or English imperatives. "
         "Keep each step in order and keep its numbers, times and temperatures. "
-        "Use glossary names as provided. Ingredient measurements are already localized for reference. "
+        "Ingredient measurements are already localized for reference. "
+        "Translate every ingredient name in names_to_translate. The glossary gives the standard base term "
+        "for some of them; use it as the head noun, but keep every qualifier in the Chinese name, such as "
+        "boiling or cooled boiled water, seeds versus ground spice, lean, unsalted, crushed, frozen, baby. "
+        "Use the same ingredient names in the steps. "
         "English ingredient unit labels are singular (box, cup, slice, clove); use natural grammar in step prose. "
         "Do not include quantities or units in ingredient names. Return only JSON with title, steps, and names. "
-        "The names object must have exactly the keys in names_to_translate. "
-        "Do not return translations of ingredient names already in the glossary."
+        "The names object must have exactly the keys in names_to_translate."
     )
     payload = {
         "title": recipe["title"], "steps": [row["instruction"] for row in recipe["steps"]],
-        "ingredients": ingredients, "glossary": known, "names_to_translate": unknown,
+        "ingredients": ingredients, "glossary": glossary, "names_to_translate": names,
     }
-    return system, json.dumps(payload, ensure_ascii=False), known, unknown
+    return system, json.dumps(payload, ensure_ascii=False), names
 
 
-def check_reply(reply, recipe, locale, unknown):
+def check_reply(reply, recipe, locale, names):
     if len(reply.steps) != len(recipe["steps"]):
         raise ValueError("steps: count differs from source")
-    if reply.names.keys() != unknown.keys():
-        raise ValueError("names: expected exactly the unresolved ingredient keys")
+    if reply.names.keys() != names.keys():
+        raise ValueError("names: expected exactly the ingredient keys")
     pairs = [
         ("title", recipe["title"], reply.title),
         *((f"steps.{i}", step["instruction"], value)
           for i, (step, value) in enumerate(zip(recipe["steps"], reply.steps))),
-        *((f"names.{key}", value, reply.names[key]) for key, value in unknown.items()),
+        *((f"names.{key}", value, reply.names[key]) for key, value in names.items()),
     ]
     for field, original, translated in pairs:
         source = Counter(DIGITS.findall(normalize("NFKC", original)))
@@ -103,9 +107,9 @@ def check_reply(reply, recipe, locale, unknown):
         raise ValueError("Japanese title and steps contain no kana")
 
 
-def make_document(reply, recipe, locale, known, table, lexicon_version):
+def make_document(reply, recipe, locale, table, lexicon_version):
     rows = []
-    names = known | reply.names
+    names = reply.names
     for index, row in enumerate(recipe["ingredients"]):
         quantity, unit = localize_amount(row["quantity"], row["unit"], locale, table)
         rows.append({"source_name": row["ingredient_name"], "name": names[str(index)],
@@ -120,14 +124,14 @@ def make_document(reply, recipe, locale, known, table, lexicon_version):
 
 
 async def translate_recipe(recipe, locale, request, table, lexicon_version):
-    system, user, known, unknown = request
+    system, user, names = request
     problem = ""
     for _ in range(2):
         try:
             raw = await ai_client.chat_json(system, user + problem, label="translate_howtocook")
             reply = Reply.model_validate(raw)
-            check_reply(reply, recipe, locale, unknown)
-            return make_document(reply, recipe, locale, known, table, lexicon_version)
+            check_reply(reply, recipe, locale, names)
+            return make_document(reply, recipe, locale, table, lexicon_version)
         except ValidationError as exc:
             fields = ", ".join(".".join(map(str, err["loc"])) or "<reply>" for err in exc.errors())
             issue = f"invalid fields: {fields}"
@@ -180,7 +184,7 @@ async def run(args):
                     input_chars += len(request[0]) + len(request[1])
                     output_chars += len(json.dumps(
                         {"title": recipe["title"], "steps": [row["instruction"] for row in recipe["steps"]],
-                         "names": request[3]}, ensure_ascii=False,
+                         "names": request[2]}, ensure_ascii=False,
                     ))
                     continue
                 document = await translate_recipe(recipe, locale, request, table, lexicon.version)

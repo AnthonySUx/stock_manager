@@ -217,19 +217,23 @@ def test_translation_script_dry_run_fake_retry_cache_and_human(tmp_path, capsys,
     args = ["--source", str(tmp_path / "source"), "--locale", "en", "--only", SOURCE, "--out", str(out)]
     assert translate(args + ["--dry-run"]) == 0
     assert "recipes=1 jobs=1" in capsys.readouterr().out and not fake_ai.requests and not out.exists()
-    valid = json.dumps({"title": "Tomato stir-fry", "steps": ["Fry for 2 minutes."], "names": {"1": "Sauce"}})
-    invalid = json.dumps({"title": "Tomato stir-fry", "steps": ["Fry for 20 minutes."], "names": {"1": "Sauce"}})
+    names = {"0": "Tomatoes", "1": "Sauce", "2": "Tofu"}
+    valid = json.dumps({"title": "Tomato stir-fry", "steps": ["Fry for 2 minutes."], "names": names})
+    invalid = json.dumps({"title": "Tomato stir-fry", "steps": ["Fry for 20 minutes."], "names": names})
     fake_ai.responses = [invalid, valid]
     assert translate(args) == 0
     assert len(fake_ai.requests) == 2
     payload = json.loads(fake_ai.prompts[0])
     assert payload["glossary"]["0"].lower() == "tomato"
-    assert payload["names_to_translate"] == {"1": "玄露"}
+    # The glossary is a base term only; every name goes to the model so qualifiers survive.
+    assert "1" not in payload["glossary"]
+    assert payload["names_to_translate"] == {"0": "番茄", "1": "玄露", "2": "豆腐"}
     assert payload["ingredients"]["2"] == {"name": "豆腐", "quantity": "1", "unit": "box"}
     path, = out.rglob("*.json")
     generated = load_file(path)
     assert (generated.ingredients[0].quantity, generated.ingredients[0].unit) == ("500", "g")
     assert generated.ingredients[2].unit == "box"
+    assert [row.name for row in generated.ingredients] == ["Tomatoes", "Sauce", "Tofu"]
     assert translate(args) == 0 and len(fake_ai.requests) == 2
     fake_ai.responses = [invalid, invalid]
     assert translate(args + ["--force"]) == 1
