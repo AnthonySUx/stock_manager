@@ -143,7 +143,7 @@ struct ItemFormView: View {
             FieldError(text: errors[.quantity])
             if !isEdit, let existing = store.existingItem(named: draft.name, unit: draft.unit), !draft.name.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("库存里已有「\(existing.name) \(fmt(existing.quantity))\(existing.unit)」", systemImage: "info.circle")
+                    Label("库存里已有「\(existing.name) \(qtyText(existing.quantity, existing.unit))」", systemImage: "info.circle")
                         .font(.footnote).foregroundStyle(Tone.restock)
                     Button("合并：直接加到已有数量上") { mergeIntoExisting(existing) }
                         .buttonStyle(SmallPillButtonStyle(tone: Tone.restock))
@@ -168,7 +168,7 @@ struct ItemFormView: View {
                     HStack(spacing: 8) {
                         ForEach(list, id: \.name) { h in
                             Button { applyHistory(h) } label: {
-                                Text("\(h.name) \(fmt(h.lastQty))\(h.unit)")
+                                Text("\(h.name) \(qtyText(h.lastQty, h.unit))")
                                     .font(.footnote)
                                     .padding(.horizontal, 10).padding(.vertical, 6)
                                     .background(Tone.wash, in: Capsule())
@@ -253,7 +253,7 @@ struct ItemFormView: View {
                     TextField("比如：切片、500g装", text: $draft.spec).multilineTextAlignment(.trailing)
                 }
                 LabeledContent("日均消耗") {
-                    QtyStepper(text: $draft.dailyUsage, unit: unitLabel, context: .use, emptyLabel: L("不填"), title: L("日均消耗"))
+                    QtyStepper(text: $draft.dailyUsage, unit: draft.unit, context: .use, perDay: true, emptyLabel: L("不填"), title: L("日均消耗"))
                 }
                 FieldError(text: errors[.dailyUsage])
                 LabeledContent("提醒阈值") {
@@ -277,7 +277,6 @@ struct ItemFormView: View {
         }
     }
 
-    private var unitLabel: String { draft.unit.isEmpty ? L("/天") : L("\(draft.unit)/天") }
 
     // MARK: Logic
 
@@ -380,7 +379,7 @@ struct ItemFormView: View {
 
     private func mergeIntoExisting(_ existing: InventoryItem) {
         guard let qty = parseNumber(draft.quantity), qty > 0 else { errors[.quantity] = L("先填要加的数量"); return }
-        let ok = store.commit("合并库存", toast: L("已合并：\(existing.name) +\(fmt(qty))\(existing.unit)")) {
+        let ok = store.commit("合并库存", toast: L("已合并：\(existing.name) +\(qtyText(qty, existing.unit))")) {
             store.mergeInto(existing.id, qty: qty, expiry: draft.hasExpiry ? draft.expiry : nil)
         }
         if ok { finished = true; dismiss() }

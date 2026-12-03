@@ -127,6 +127,8 @@ final class AppStore {
     var accounts: [String: String] = [:]
     /// 内存里这份家庭数据属于哪个家庭账号（退出登录后再登同一个账号能接着用）
     var familyAccountEmail: String?
+    var demoDataLanguage: AppLanguage?
+    var isDemoFamily: Bool { !isServerMode && MockData.isDemoEmail(account?.email) }
     var account: Account?
     var family: Family?
     var currentMemberID: UUID?
@@ -185,8 +187,7 @@ final class AppStore {
     }
     var dismissedSuggestions: Set<UUID> = []
     /// 家里管理的存放位置（可增删改，改名联动所有物品）
-    var managedLocations: [String] = AppStore.defaultLocations
-    static let defaultLocations = [L("冰箱冷藏"), L("冰箱冷冻"), L("厨房吊柜"), L("调料架"), L("储物间"), L("卫生间"), L("药箱"), L("玄关柜")]
+    var managedLocations: [String] = MockData.Content(.current).locations
 
     // Derived state follows the store's UI thread. Only the revision is observed.
     @ObservationIgnored var recommendationCache = RecommendationCache()
@@ -219,6 +220,9 @@ final class AppStore {
         didSet {
             AppLanguage.apply(language)
             invalidateRecommendations(.scores)
+            if isDemoFamily, demoDataLanguage != language.resolved {
+                loginDemo()
+            }
         }
     }
     var aiEnabled = true
@@ -454,7 +458,7 @@ final class AppStore {
     }
 
     func subID(named name: String) -> UUID? {
-        for g in categories { if let s = g.subs.first(where: { $0.name == name }) { return s.id } }
+        for g in categories { if let s = g.subs.first(where: { $0.name == name || $0.presetName == name }) { return s.id } }
         return nil
     }
 

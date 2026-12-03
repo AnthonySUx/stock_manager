@@ -49,11 +49,11 @@ enum Glyphs {
     }
 }
 
-extension Subcategory { var symbol: String { Glyphs.symbol(forSub: name) } }
-extension CategoryGroup { var symbol: String { Glyphs.symbol(forGroup: name) } }
+extension Subcategory { var symbol: String { Glyphs.symbol(forSub: presetName ?? name) } }
+extension CategoryGroup { var symbol: String { Glyphs.symbol(forGroup: presetName ?? name) } }
 
 extension AppStore {
-    func symbol(for item: InventoryItem) -> String { Glyphs.symbol(forSub: sub(item.subcategoryID)?.sub.name) }
+    func symbol(for item: InventoryItem) -> String { sub(item.subcategoryID)?.sub.symbol ?? Glyphs.symbol(forSub: nil) }
 }
 
 /// 成员可选颜色（代替原来的 emoji 头像）

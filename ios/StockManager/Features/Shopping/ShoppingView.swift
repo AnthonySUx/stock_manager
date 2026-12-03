@@ -281,14 +281,14 @@ struct ShoppingRow: View {
                             // 已入库的显示实际入库数量；其余显示清单数量
                             if let q = item.isDone && item.stockedQty > 0 ? item.stockedQty : item.quantity,
                                !(item.boughtQty > 0 && !item.isDone), !(item.isDone && item.unstockedQty > 0) {
-                                Text("\(fmt(q))\(item.unit)").font(.subheadline).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                                Text(qtyText(q, item.unit)).font(.subheadline).monospacedDigit().foregroundStyle(Tone.inkSoft)
                             }
                         }
                         if let q = item.quantity, item.boughtQty > 0, !item.isDone {
                             HStack(spacing: Space.xs) {
                                 SegmentBar(total: min(Int(q.rounded(.up)), 12), filled: min(Int(item.boughtQty), 12), tone: Tone.accent2, height: 5, spacing: 2)
                                     .frame(maxWidth: 110)
-                                Text("\(fmt(item.boughtQty))/\(fmt(q))\(item.unit)").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                                Text("\(fmt(item.boughtQty))/\(qtyText(q, item.unit))").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Tone.inkSoft)
                             }
                         }
                         meta
@@ -305,13 +305,13 @@ struct ShoppingRow: View {
                 // 已买区每件两个动作：调数量（买到的和清单不一样时）、入库（进审核表单）
                 HStack(spacing: 6) {
                     Button { store.sheet = .adjustBought(item.id) } label: {
-                        Text("\(fmt(item.boughtQty))\(item.unit)").font(.subheadline.weight(.semibold)).monospacedDigit()
+                        Text(qtyText(item.boughtQty, item.unit)).font(.subheadline.weight(.semibold)).monospacedDigit()
                             .padding(.horizontal, 10).frame(height: 32)
                             .background(Tone.wash, in: Capsule())
                             .foregroundStyle(Tone.ink)
                     }
                     .buttonStyle(PressableStyle())
-                    .accessibilityLabel("调整数量，现在是 \(fmt(item.boughtQty))\(item.unit)")
+                    .accessibilityLabel("调整数量，现在是 \(qtyText(item.boughtQty, item.unit))")
                     Button("入库") { store.sheet = .stockIn([item.id]) }
                         .buttonStyle(SmallPillButtonStyle())
                 }
@@ -333,8 +333,8 @@ struct ShoppingRow: View {
                 }
             }(),
             item.offList ? L("清单外补登") : nil,
-            item.isDone && item.unstockedQty > 0 ? item.quantity.flatMap { q in q != item.boughtQty ? L("清单上 \(fmt(q))\(item.unit)") : nil } : nil,
-            item.fullyStocked ? L("已入库") : (item.stockedQty > 0 ? L("已入库\(fmt(item.stockedQty))\(item.unit)") : nil),
+            item.isDone && item.unstockedQty > 0 ? item.quantity.flatMap { q in q != item.boughtQty ? L("清单上 \(qtyText(q, item.unit))") : nil } : nil,
+            item.fullyStocked ? L("已入库") : (item.stockedQty > 0 ? L("已入库\(qtyText(item.stockedQty, item.unit))") : nil),
             item.note.isEmpty ? nil : item.note,
         ].compactMap { $0 }
         // 连服务器时图在服务器上，这里只有张数
@@ -544,7 +544,7 @@ struct ShoppingFormView: View {
 
     private func duplicateDetail(_ d: ShoppingItem) -> String {
         var parts: [String] = []
-        if let q = d.quantity { parts.append("\(fmt(q))\(d.unit)") }
+        if let q = d.quantity { parts.append(qtyText(q, d.unit)) }
         if !d.note.isEmpty { parts.append(d.note) }
         parts.append("\(store.memberName(d.addedBy)) · \(d.addedAt.humanAgo)")
         return parts.joined(separator: " · ")
@@ -632,8 +632,8 @@ struct PartialBuySheet: View {
             if let item = store.shoppingItem(shoppingID) {
                 Form {
                     Section {
-                        LabeledContent(L("清单上"), value: item.quantity.map { "\(fmt($0))\(item.unit)" } ?? L("没写数量"))
-                        if item.boughtQty > 0 { LabeledContent("之前已买", value: "\(fmt(item.boughtQty))\(item.unit)") }
+                        LabeledContent(L("清单上"), value: item.quantity.map { qtyText($0, item.unit) } ?? L("没写数量"))
+                        if item.boughtQty > 0 { LabeledContent("之前已买", value: qtyText(item.boughtQty, item.unit)) }
                         LabeledContent("这次买到") {
                             QtyStepper(text: $qty, unit: item.unit, context: .stock, title: L("这次买到"))
                         }
@@ -642,7 +642,7 @@ struct PartialBuySheet: View {
                         Text(item.name).textCase(nil)
                     } footer: {
                         if let rem = item.remaining, let v = parseNumber(qty) {
-                            Text(v >= rem ? L("买齐了，会自动勾掉。") : L("还剩 \(fmt(rem - v))\(item.unit) 留在清单里。"))
+                            Text(v >= rem ? L("买齐了，会自动勾掉。") : L("还剩 \(qtyText(rem - v, item.unit)) 留在清单里。"))
                         }
                     }
                     Section { Toggle("买到的这部分现在入库", isOn: $stockNow) }
@@ -655,7 +655,7 @@ struct PartialBuySheet: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("保存") {
                             guard let v = parseNumber(qty), v > 0 else { error = L("填一个大于 0 的数字"); return }
-                            let ok = store.commit("部分购买", toast: L("已记下买到 \(fmt(v))\(item.unit)")) {
+                            let ok = store.commit("部分购买", toast: L("已记下买到 \(qtyText(v, item.unit))")) {
                                 store.partialBuy(item.id, qty: v)
                                 if stockNow {
                                     let target = store.existingItem(named: item.name, unit: item.unit)
@@ -695,7 +695,7 @@ struct AdjustBoughtSheet: View {
                             QtyStepper(text: $qty, unit: item.unit, context: .stock, min: max(0.01, item.stockedQty), title: L("实际买到"))
                         }
                     } footer: {
-                        Text(item.quantity.map { L("清单上是 \(fmt($0))\(item.unit)。少买的部分，入库时再决定要不要放回待买。") } ?? L("清单上没写数量。"))
+                        Text(item.quantity.map { L("清单上是 \(qtyText($0, item.unit))。少买的部分，入库时再决定要不要放回待买。") } ?? L("清单上没写数量。"))
                     }
                 }
                 .paperBackground()
@@ -780,7 +780,7 @@ struct StockInSheet: View {
                                     Toggle(isOn: $l.merge) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text("合并到已有库存")
-                                            Text("已有 \(existing.name) \(fmt(existing.quantity))\(existing.unit)").font(.caption).foregroundStyle(Tone.inkSoft)
+                                            Text("已有 \(existing.name) \(qtyText(existing.quantity, existing.unit))").font(.caption).foregroundStyle(Tone.inkSoft)
                                         }
                                     }
                                 }
@@ -810,7 +810,7 @@ struct StockInSheet: View {
         let gap = l.wrappedValue.shortfall()
         if gap > 0 {
             VStack(alignment: .leading, spacing: 8) {
-                Text("比清单少 \(fmt(gap))\(l.wrappedValue.unit)，还要吗？").font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
+                Text("比清单少 \(qtyText(gap, l.wrappedValue.unit))，还要吗？").font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
                 HStack(spacing: Space.xs) {
                     SelectChip(text: L("要，放回待买"), selected: l.wrappedValue.rest == .keep) { l.wrappedValue.rest = .keep }
                     SelectChip(text: L("不要了"), selected: l.wrappedValue.rest == .drop) { l.wrappedValue.rest = .drop }

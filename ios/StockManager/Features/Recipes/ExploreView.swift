@@ -305,7 +305,7 @@ enum IdeaEngine {
 
     static func draftText(_ r: Recipe) -> String {
         var s = L("\(r.name) · \(r.minutes) 分钟\n\n食材：")
-        s += r.ingredients.map { "\($0.name)\($0.amount.map(fmt) ?? "")\($0.unit)" }.joined(separator: listSep)
+        s += r.ingredients.map { ingredient in "\(ingredient.name)\(ingredient.amount.map { qtyText($0, ingredient.unit) } ?? ingredient.unit)" }.joined(separator: listSep)
         if !r.tools.isEmpty { s += L("\n厨具：") + r.tools.map(\.name).joined(separator: listSep) }
         s += "\n\n"
         s += r.steps.enumerated().map { "\($0.offset + 1). \($0.element.text)" }.joined(separator: "\n")
@@ -340,7 +340,7 @@ struct IngredientPickerSheet: View {
                                     Image(systemName: draft.contains(item.name) ? "checkmark.circle.fill" : "circle")
                                         .foregroundStyle(draft.contains(item.name) ? AnyShapeStyle(.tint) : AnyShapeStyle(Tone.inkFaint))
                                     Text(item.name).foregroundStyle(Tone.ink).lineLimit(1).layoutPriority(1)
-                                    Text("\(fmt(item.quantity))\(item.unit)")
+                                    Text(qtyText(item.quantity, item.unit))
                                         .font(.caption)
                                         .foregroundStyle(Tone.inkSoft)
                                         .lineLimit(1)

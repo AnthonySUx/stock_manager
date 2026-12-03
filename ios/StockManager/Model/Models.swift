@@ -11,6 +11,7 @@ struct Member: Identifiable, Hashable {
     var email: String
     /// 成员自己的进入密码（4 位数字）。nil = 没设，点选直接进
     var pin: String? = nil
+    var sampleMonogram: String? = nil
     var color: Color { Color(uiColor: UIColor(hex: colorHex)) }
     var hasPin: Bool { pin != nil }
     /// 连服务器时成员的 pin 只是占位：真正的 PIN 只在服务器上，校验走 verify-pin
@@ -40,6 +41,7 @@ struct Subcategory: Identifiable, Hashable {
     var entersRecipes: Bool
     /// 默认保质期（天）：新增库存时按它预填过期日。服务器的 default_shelf_life_days
     var shelfDays: Int? = nil
+    var presetName: String? = nil
 }
 
 struct CategoryGroup: Identifiable, Hashable {
@@ -47,6 +49,7 @@ struct CategoryGroup: Identifiable, Hashable {
     var name: String
     var emoji: String
     var subs: [Subcategory]
+    var presetName: String? = nil
     var entersRecipes: Bool { subs.contains { $0.entersRecipes } }
 }
 
@@ -215,6 +218,8 @@ struct Recipe: Identifiable, Hashable {
     var serverCoverThumb: String?
     /// 从服务器 AI 草稿来的：原样保存时要把草稿原文和 hash 一起送回去
     var aiDraft: AIDraftOrigin?
+    /// Original local samples keep the built-in recipe behavior and carry their scene independently of the stored title.
+    var sampleScene: RecipeScene?
 
     /// 会写到服务器的内容（不含收藏、封面、来源记录），用来判断「改没改」
     var content: RecipeContent {
@@ -540,10 +545,15 @@ enum RecipeScene: String, CaseIterable, Identifiable, Hashable {
 }
 
 extension Recipe {
+    var displaySourceTitle: String {
+        source == .howToCook && sampleScene != nil ? L("内置示例菜谱") : source.title
+    }
+
     /// 这道菜属于哪类推荐；酱料为 nil（只在「全部」里）。
     /// 后端的 10 个分类编码按 SCENE_DISH_CATEGORIES 分；自建菜谱的老分类（家常菜、川菜…）和没分类的算正餐，
     /// 和后端对老数据的处理一致：早餐 / 甜品 / 饮品按名字归类
     var scene: RecipeScene? {
+        if let sampleScene { return sampleScene }
         switch RecipeCategoryCode.code(category) {
         case "breakfast": return .breakfast
         case "dessert", "drink": return .dessertDrink

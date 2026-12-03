@@ -257,7 +257,7 @@ struct RecipeDetailView: View {
     private func meta(_ r: Recipe) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Group {
-                Text(r.source.title + (forkSource(r).map { L(" · 复刻自「\($0)」") } ?? ""))
+                Text(r.displaySourceTitle + (forkSource(r).map { L(" · 复刻自「\($0)」") } ?? ""))
                 if let by = r.createdBy, let m = store.member(by) { Text("\(m.name) · \(r.createdAt.monthDay)") }
                 Text(([r.category] + r.tastes).joined(separator: " · "))
                 if let o = r.origin {
@@ -307,7 +307,7 @@ struct IngredientCheckRow: View {
                     Text(ing.name).font(.body.weight(.semibold)).foregroundStyle(check.isInStock ? Tone.ink : Tone.inkSoft)
                     if ing.optional { Text("可选").font(.caption2.weight(.semibold)).foregroundStyle(Tone.inkFaint) }
                     Spacer(minLength: 4)
-                    Text(ing.amount.map { "\(fmt($0))\(ing.unit)" } ?? ing.unit).font(.subheadline).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                    Text(ing.amount.map { qtyText($0, ing.unit) } ?? ing.unit).font(.subheadline).monospacedDigit().foregroundStyle(Tone.inkSoft)
                 }
                 if let line = detail {
                     Text(line.text).font(.caption).foregroundStyle(line.tone).fixedSize(horizontal: false, vertical: true)

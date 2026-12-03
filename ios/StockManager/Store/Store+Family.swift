@@ -12,26 +12,59 @@ extension AppStore {
 
     /// 演示家庭账号：登进来停在成员选择页
     func loginDemo() {
-        let demo = MockData.demoFamily()
+        guard !isServerMode else { return }
+        let content = MockData.Content(language)
+        let demo = MockData.demoFamily(language: content.language)
+        resetLocalHouseholdState(content)
         apply(demo)
+        demoDataLanguage = content.language
         account = Account(email: MockData.demoEmail)
         familyAccountEmail = MockData.demoEmail
-        currentMemberID = nil
+        switchMember()
+    }
+
+    /// A rebuilt household has new IDs, so in-flight work must not refer to the previous fixture.
+    private func resetLocalHouseholdState(_ content: MockData.Content) {
+        for timer in cookTimers { timerNotifier.remove(timer) }
+        cookTimers = []
+        cookSessions = []
+        cookNote = ""
+        dismissedSuggestions = []
+        discardIntake()
+        explore.task?.cancel()
+        explore = ExploreSession()
+        pendingNotice = nil
+        toast = nil
+        banner = nil
+        itemDraft = nil
+        lastSubcategoryID = nil
+        lastUnit = content.unit("个")
+        lastLocation = content.name("冰箱冷藏")
+        expiringDays = 2
+        defaultThresholdDays = 3
+        nextShoppingDate = .day(1)
+        shoppingIntervalDays = 7
+        timezoneCity = content.timezoneCity
+        tastePrefs = [content.name("家常"), content.name("下饭")]
+        recipeSegment = .library
+        viewingMeal = .suggested()
+        simulateOffline = false
     }
 
     func login(email: String, password: String) throws {
         let e = email.trimmingCharacters(in: .whitespaces).lowercased()
         guard !e.isEmpty else { throw AuthError(field: .email, message: L("请填写家庭账号（邮箱或手机号）")) }
         guard password.count >= 6 else { throw AuthError(field: .password, message: L("密码至少 6 位")) }
-        guard let pw = accounts[e] else { throw AuthError(field: .email, message: L("没有这个家庭账号，可以先注册")) }
+        guard let pw = MockData.isDemoEmail(e) ? MockData.demoPassword : accounts[e] else { throw AuthError(field: .email, message: L("没有这个家庭账号，可以先注册")) }
         guard pw == password else {
-            throw AuthError(field: .password, message: e == MockData.demoEmail ? L("密码不对，再试一次（演示密码 123456）") : L("密码不对，再试一次"))
+            throw AuthError(field: .password, message: MockData.isDemoEmail(e) ? L("密码不对，再试一次（演示密码 123456）") : L("密码不对，再试一次"))
         }
-        if e == MockData.demoEmail && familyAccountEmail != e {
+        let isDemo = MockData.isDemoEmail(e)
+        if isDemo && (!MockData.isDemoEmail(familyAccountEmail) || demoDataLanguage != language.resolved) {
             loginDemo()
             return
         }
-        account = Account(email: e)
+        account = Account(email: isDemo ? MockData.demoEmail : e)
         currentMemberID = nil      // 每次登录都先选人
     }
 
@@ -41,7 +74,7 @@ extension AppStore {
         let e = email.trimmingCharacters(in: .whitespaces).lowercased()
         guard !n.isEmpty else { throw AuthError(field: .name, message: L("起个家人认得出的名字")) }
         guard e.contains("@") || (e.count == 11 && Int(e) != nil) else { throw AuthError(field: .email, message: L("填邮箱，或 11 位手机号")) }
-        guard accounts[e] == nil else { throw AuthError(field: .email, message: L("这个家庭账号已经注册过了，直接登录吧")) }
+        guard !MockData.isDemoEmail(e), accounts[e] == nil else { throw AuthError(field: .email, message: L("这个家庭账号已经注册过了，直接登录吧")) }
         guard password.count >= 6 else { throw AuthError(field: .password, message: L("密码至少 6 位")) }
         let m = Member(name: n, emoji: "", colorHex: colorHex, email: "")
         members = [m]
@@ -90,19 +123,18 @@ extension AppStore {
     func createFamily(name: String, withSamples: Bool) {
         guard account != nil, let meMember = member(meID) ?? members.first else { return }
         let fam = Family(name: name.isEmpty ? L("\(meMember.name)的家") : name, creatorID: meMember.id, memberIDs: [meMember.id], inviteCode: MockData.newInviteCode())
-        if withSamples {
-            let sample = MockData.demoFamily(owner: meMember)
-            categories = sample.categories
-            items = sample.items
-            recipes = sample.recipes
-            shopping = []
-            menu = []
-            cookware = []          // 新家庭默认没设置厨具 → 首页提醒
-        } else {
-            categories = MockData.categories()
-            items = []; recipes = MockData.demoFamily(owner: meMember).recipes.filter { $0.source == .howToCook }
-            shopping = []; menu = []; cookware = []
-        }
+        let content = MockData.Content(language)
+        let sample = MockData.demoFamily(owner: meMember, language: content.language)
+        resetLocalHouseholdState(content)
+        categories = sample.categories
+        items = withSamples ? sample.items : []
+        recipes = withSamples ? sample.recipes : sample.recipes.filter { $0.source == .howToCook }
+        managedLocations = sample.locations
+        shoppingCategories = sample.shoppingCategories
+        shopping = []; menu = []; cookware = []
+        history = []
+        cookHistory = [:]
+        demoDataLanguage = nil
         activities = [Activity(memberID: meMember.id, text: L("创建了家庭「\(fam.name)」"), symbol: "house", date: .now)]
         family = fam
         currentMemberID = meMember.id
@@ -121,7 +153,7 @@ extension AppStore {
         menu = d.menu
         activities = d.activities
         cookHistory = d.cookHistory
-        managedLocations = AppStore.defaultLocations
+        managedLocations = d.locations
         for l in d.items.map(\.location) { ensureLocation(l) }
         history = d.items.prefix(12).map { HistoryEntry(name: $0.name, unit: $0.unit, subcategoryID: $0.subcategoryID, location: $0.location, lastQty: $0.quantity) }
         loadedKeys.removeAll()
@@ -286,6 +318,7 @@ extension AppStore {
     }
 
     func resetDemo() {
+        guard isDemoFamily else { return }
         loginDemo()
         currentMemberID = members.first?.id
         showToast(L("已恢复演示数据"))
@@ -294,9 +327,9 @@ extension AppStore {
     func exportText() -> String {
         var lines: [String] = [L("\(AppInfo.displayName) · 数据导出"), L("家庭：\(family?.name ?? "-")"), L("导出时间：\(Date().formatted(date: .numeric, time: .shortened))"), ""]
         lines.append(L("【库存 \(items.count) 项】"))
-        for i in items { lines.append(L("\(i.name)\t\(fmt(i.quantity))\(i.unit)\t\(categoryPath(i.subcategoryID))\t\(i.location)\t\(expiryLabel(i) ?? "无过期日")")) }
+        for i in items { lines.append(L("\(i.name)\t\(qtyText(i.quantity, i.unit))\t\(categoryPath(i.subcategoryID))\t\(i.location)\t\(expiryLabel(i) ?? "无过期日")")) }
         lines.append(""); lines.append(L("【购物清单 \(shopping.count) 项】"))
-        for s in shopping { lines.append(L("\(s.isDone ? "[已买]" : "[待买]") \(s.name) \(s.quantity.map(fmt) ?? "")\(s.unit)\t\(s.source.label)")) }
+        for s in shopping { lines.append(L("\(s.isDone ? "[已买]" : "[待买]") \(s.name) \(s.quantity.map { qtyText($0, s.unit) } ?? s.unit)\t\(s.source.label)")) }
         lines.append(""); lines.append(L("【菜谱 \(recipes.count) 道】"))
         for r in recipes { lines.append("\(r.name)\t\(r.source.rawValue)\t\(r.ingredients.map(\.name).joined(separator: listSep))") }
         lines.append(""); lines.append(L("【厨具 \(cookware.count) 件】"))
@@ -381,7 +414,7 @@ extension AppStore {
         s.reconciled = true
         s.categoryID = guessShoppingCategory(for: name)
         shopping.insert(s, at: 0)
-        log(L("补登了清单外买的 \(name) \(fmt(qty))\(unit)"), symbol: "plus.circle")
+        log(L("补登了清单外买的 \(name) \(qtyText(qty, unit))"), symbol: "plus.circle")
         return s.id
     }
     var doneShopping: [ShoppingItem] { shopping.filter(\.isDone) }
@@ -490,14 +523,14 @@ extension AppStore {
         rest.categoryID = s.categoryID
         rest.notePhotos = PhotoStore.copy(s.notePhotos, toShopping: rest.id)
         shopping.insert(rest, at: 0)
-        log(L("把 \(s.name) 还差的 \(fmt(shortfall))\(s.unit) 放回了待买"), symbol: "arrow.uturn.backward")
+        log(L("把 \(s.name) 还差的 \(qtyText(shortfall, s.unit)) 放回了待买"), symbol: "arrow.uturn.backward")
     }
 
     func partialBuy(_ id: UUID, qty: Double) {
         guard let i = shopping.firstIndex(where: { $0.id == id }) else { return }
         shopping[i].boughtQty += qty
         if let q = shopping[i].quantity, shopping[i].boughtQty >= q { shopping[i].isDone = true; shopping[i].doneBy = meID }
-        log(L("买到了部分 \(shopping[i].name)（\(fmt(qty))\(shopping[i].unit)）"), symbol: "circle.lefthalf.filled")
+        log(L("买到了部分 \(shopping[i].name)（\(qtyText(qty, shopping[i].unit))）"), symbol: "circle.lefthalf.filled")
     }
 
     func deleteShopping(_ id: UUID) {

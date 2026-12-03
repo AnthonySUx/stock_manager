@@ -531,12 +531,12 @@ struct SuggestionRow: View {
                 Button { store.acceptSuggestion(s) } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "plus").font(.caption.weight(.bold))
-                        Text("\(fmt(s.qty))\(s.item.unit)").lineLimit(1)
+                        Text(qtyText(s.qty, s.item.unit)).lineLimit(1)
                     }
                     .fixedSize()
                 }
                 .buttonStyle(SmallPillButtonStyle())
-                .accessibilityLabel("把 \(s.item.name) \(fmt(s.qty))\(s.item.unit) 加入购物清单")
+                .accessibilityLabel("把 \(s.item.name) \(qtyText(s.qty, s.item.unit)) 加入购物清单")
                 Button { store.dismissSuggestion(s) } label: { Image(systemName: "xmark") }
                     .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
                     .accessibilityLabel("忽略这条补货提醒")

@@ -66,7 +66,7 @@ struct ItemDetailView: View {
             // 主角是剩余数量；保鲜和够用各自一行：名字 · 线 · 数字，线和数字挨着，一眼知道哪根线说的是什么
             Card {
                 VStack(alignment: .leading, spacing: Space.l) {
-                    bigStat(title: L("剩余"), value: fmt(item.quantity), unit: item.unit, tone: item.quantity <= 0 ? Tone.expired : Tone.ink)
+                    bigStat(title: L("剩余"), value: item.quantity, unit: item.unit, tone: item.quantity <= 0 ? Tone.expired : Tone.ink)
                     if store.daysLeft(item) != nil || store.supplyGauge(item) != nil {
                         VStack(spacing: Space.s) {
                             if let d = store.daysLeft(item) {
@@ -134,14 +134,17 @@ struct ItemDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func bigStat(title: String, value: String, unit: String?, tone: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+    private func bigStat(title: String, value: Double, unit: String, tone: Color) -> some View {
+        let display = QuantityDisplay(unit, value: value)
+        return VStack(alignment: .leading, spacing: 2) {
             Text(title).eyebrow()
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(value).font(.data(.largeTitle)).foregroundStyle(tone)
+            HStack(alignment: .firstTextBaseline, spacing: display.spacing) {
+                Text(fmt(value)).font(.data(.largeTitle)).foregroundStyle(tone)
                     .contentTransition(.numericText())
-                if let unit { Text(unit).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft) }
+                if !display.unit.isEmpty { Text(display.unit).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft) }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(qtyText(value, unit))
         }
         .accessibilityElement(children: .combine)
     }
@@ -173,9 +176,9 @@ struct ItemDetailView: View {
 
     private func usage(_ item: InventoryItem) -> some View {
         Section {
-            LabeledContent(L("日均消耗"), value: item.dailyUsage.map { L("\(fmt($0))\(item.unit)/天") } ?? L("没填"))
+            LabeledContent(L("日均消耗"), value: item.dailyUsage.map { L("\(qtyText($0, item.unit))/天") } ?? L("没填"))
             LabeledContent(L("提醒阈值"), value: L("剩 \(item.thresholdDays ?? store.defaultThresholdDays) 天用量时提醒") + (item.thresholdDays == nil ? L("（默认）") : ""))
-            LabeledContent(L("默认补货量"), value: item.restockQty.map { "\(fmt($0))\(item.unit)" } ?? L("没填"))
+            LabeledContent(L("默认补货量"), value: item.restockQty.map { qtyText($0, item.unit) } ?? L("没填"))
             Toggle(isOn: Binding(get: { item.planPriority }, set: { v in
                 var it = item; it.planPriority = v
                 store.commit("购物计划优先", toast: v ? L("已开启购物计划优先") : L("已关闭")) { store.updateItem(it) }
@@ -188,7 +191,7 @@ struct ItemDetailView: View {
                     if store.pendingShopping(named: item.name) != nil {
                         Text("已经在购物清单里").font(.footnote).foregroundStyle(Tone.inkSoft)
                     } else {
-                        Button("把 \(fmt(s.qty))\(item.unit) 加入购物清单") { store.acceptSuggestion(s) }.buttonStyle(SmallPillButtonStyle())
+                        Button("把 \(qtyText(s.qty, item.unit)) 加入购物清单") { store.acceptSuggestion(s) }.buttonStyle(SmallPillButtonStyle())
                     }
                 }
                 .padding(.vertical, 4)
@@ -218,7 +221,7 @@ struct ConsumeSheet: View {
                             ItemGlyph(symbol: store.symbol(for: item), size: 44)
                             VStack(alignment: .leading) {
                                 Text(item.name).font(.title(.headline))
-                                Text("现有 \(fmt(item.quantity))\(item.unit)").font(.footnote).foregroundStyle(Tone.inkSoft)
+                                Text("现有 \(qtyText(item.quantity, item.unit))").font(.footnote).foregroundStyle(Tone.inkSoft)
                             }
                         }
                     }
@@ -232,7 +235,7 @@ struct ConsumeSheet: View {
                             Button("全部用完") { amount = fmt(item.quantity) }.buttonStyle(SmallPillButtonStyle())
                         }
                     } footer: {
-                        Text("用完后剩 \(fmt(after))\(item.unit)")
+                        Text("用完后剩 \(qtyText(after, item.unit))")
                     }
                     if after <= 0 {
                         Section {
@@ -248,8 +251,8 @@ struct ConsumeSheet: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("保存") {
                             guard let v = parseNumber(amount), v > 0 else { error = L("填一个大于 0 的数字"); return }
-                            guard v <= item.quantity + 0.0001 else { error = L("最多只有 \(fmt(item.quantity))\(item.unit)"); return }
-                            let ok = store.commit("消耗", toast: L("已记下：用掉 \(fmt(v))\(item.unit)")) {
+                            guard v <= item.quantity + 0.0001 else { error = L("最多只有 \(qtyText(item.quantity, item.unit))"); return }
+                            let ok = store.commit("消耗", toast: L("已记下：用掉 \(qtyText(v, item.unit))")) {
                                 store.consume(item.id, amount: v)
                             }
                             if ok, after <= 0, addToList {

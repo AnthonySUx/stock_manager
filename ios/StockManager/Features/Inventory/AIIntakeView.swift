@@ -454,7 +454,7 @@ private struct CandidateEditor: View {
                 Toggle(isOn: $candidate.merge) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("合并到已有库存")
-                        Text("已有「\(existing.name) \(fmt(existing.quantity))\(existing.unit)」，避免重复").font(.caption).foregroundStyle(Tone.inkSoft)
+                        Text("已有「\(existing.name) \(qtyText(existing.quantity, existing.unit))」，避免重复").font(.caption).foregroundStyle(Tone.inkSoft)
                     }
                 }
             }
