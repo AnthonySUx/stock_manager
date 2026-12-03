@@ -34,7 +34,7 @@ dev = [
 include = ["stock_manager*"]
 
 [tool.setuptools.package-data]
-stock_manager = ["data/ingredient_lexicon.json"]
+stock_manager = ["data/*.json", "data/recipe_translations/**/*.json"]
 
 [tool.ruff]
 target-version = "py310"

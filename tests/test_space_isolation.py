@@ -679,3 +679,25 @@ def test_space_deletion_permanently_removes_trash_and_its_media(worlds):
     for kind in ("recipes", "dining_notes"):
         table = Base.metadata.tables[kind]
         assert db.scalar(select(table.c.id).where(table.c.space_id == room["id"])) is None
+
+
+def test_copy_builtin_uses_viewer_translation(worlds):
+    from stock_manager.api.models import RecipeTranslation
+    from tests.test_recipe_translations import sample, seed_recipe
+
+    client, db, _, alpha, _, _, beta = worlds
+    target_id, target_headers = _shared_space(client, alpha, beta)
+    recipe_id = seed_recipe(db)
+    translation = sample("ja")
+    db.add(RecipeTranslation(
+        recipe_id=recipe_id, **translation.model_dump(exclude={"source_path"}),
+    ))
+    db.commit()
+    data = _post(client, {**alpha, "Accept-Language": "ja"}, f"/api/recipes/{recipe_id}/copy",
+                 {"target_space_id": target_id})
+    assert data["title"] == translation.title
+    assert data["steps"][0]["instruction"] == translation.steps[0]
+    assert data["ingredients"][0]["ingredient_name"] == "トマト"
+    result = client.get(f"/api/recipes/{data['id']}", headers=target_headers).json()
+    assert result["raw_markdown"] == "# 番茄炒蛋"
+    assert result["ingredients"][0]["concept_id"] == data["ingredients"][0]["concept_id"]

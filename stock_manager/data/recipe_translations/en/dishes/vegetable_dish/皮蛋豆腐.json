@@ -1,0 +1,77 @@
+{
+  "source_path": "dishes/vegetable_dish/皮蛋豆腐.md",
+  "source_sha256": "efafaaf488fb839634e9146ec98298c86a33e0507a0838cedf4aa17c115e5127",
+  "locale": "en",
+  "translator": "human",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Century egg tofu",
+  "steps": [
+    "Peel the century eggs and cut them into quarters.",
+    "Cube or slice the silken tofu and place it in the center of a plate.",
+    "Mix light soy sauce, sugar, vinegar, sesame oil, and chili oil. Pour over the tofu and eggs.",
+    "Top with crushed peanuts, sliced scallions, and cilantro if desired."
+  ],
+  "ingredients": [
+    {
+      "source_name": "皮蛋",
+      "name": "Century egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "内酯豆腐",
+      "name": "Silken tofu",
+      "quantity": "1",
+      "unit": "boxes"
+    },
+    {
+      "source_name": "生抽",
+      "name": "Light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "Granulated sugar",
+      "quantity": "2.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "Vinegar",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香油",
+      "name": "Sesame oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "Chili oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "花生碎",
+      "name": "Crushed peanuts",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱花",
+      "name": "Sliced scallions",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "Cilantro",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

@@ -317,6 +317,7 @@ class RestockItem(Trashable, Base):
         Integer, ForeignKey("household_members.id", name="fk_restock_items_created_by_member_id", ondelete="SET NULL"),
     )
     created_by = relationship("HouseholdMember", foreign_keys=[created_by_member_id], lazy="selectin")
+    concept_id = Column(String(64), nullable=True)
     name = Column(String(255), nullable=False)
     label = Column(String(100), nullable=True)
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=True)
@@ -387,6 +388,7 @@ class Recipe(Trashable, Base):
     source_name = Column(String(100), nullable=False, default="HowToCook")
     source_url = Column(String(500), nullable=True)
     source_path = Column(String(500), nullable=True)
+    source_sha256 = Column(String(64), nullable=True)
     license_name = Column(String(100), nullable=True, default="The Unlicense")
     title = Column(String(255), nullable=False)
     category = Column(String(100), nullable=True)
@@ -406,6 +408,21 @@ class Recipe(Trashable, Base):
     ingredients = relationship("RecipeIngredient", back_populates="recipe", cascade="all, delete-orphan")
     steps = relationship("RecipeStep", back_populates="recipe", cascade="all, delete-orphan", order_by="RecipeStep.step_number")
     base_recipe = relationship("Recipe", remote_side="Recipe.id", backref="forks")
+
+
+class RecipeTranslation(Base):
+    __tablename__ = "recipe_translations"
+
+    recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True)
+    locale = Column(String(5), primary_key=True)
+    title = Column(String(255), nullable=False)
+    steps = Column(JSON, nullable=False)
+    ingredients = Column(JSON, nullable=False)
+    source_sha256 = Column(String(64), nullable=False)
+    translator = Column(String(120), nullable=False)
+    reviewed = Column(Boolean, nullable=False)
+    lexicon_version = Column(Integer, nullable=False)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow, server_default=func.now())
 
 
 class HouseholdEquipment(Base):

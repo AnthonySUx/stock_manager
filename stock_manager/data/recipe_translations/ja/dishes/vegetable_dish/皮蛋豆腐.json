@@ -1,0 +1,77 @@
+{
+  "source_path": "dishes/vegetable_dish/皮蛋豆腐.md",
+  "source_sha256": "efafaaf488fb839634e9146ec98298c86a33e0507a0838cedf4aa17c115e5127",
+  "locale": "ja",
+  "translator": "human",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ピータン豆腐",
+  "steps": [
+    "ピータンの殻をむき、4等分に切る。",
+    "絹ごし豆腐を角切りか薄切りにし、皿の中央に盛る。",
+    "中国の薄色しょうゆ、砂糖、酢、ごま油、ラー油を混ぜてかける。",
+    "好みで砕いたピーナッツ、刻みねぎ、パクチーを散らす。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "皮蛋",
+      "name": "ピータン",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "内酯豆腐",
+      "name": "絹ごし豆腐",
+      "quantity": "1",
+      "unit": "箱"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中国の薄色しょうゆ",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "グラニュー糖",
+      "quantity": "2.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "ラー油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "花生碎",
+      "name": "砕いたピーナッツ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱花",
+      "name": "刻みねぎ",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": "1",
+      "unit": "株"
+    }
+  ]
+}

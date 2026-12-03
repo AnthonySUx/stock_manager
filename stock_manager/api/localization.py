@@ -95,6 +95,22 @@ def resolve_locale(
     return DEFAULT_LOCALE, warnings
 
 
+def display_language_preference(explicit: str | None, accept_language: str | None) -> str | None:
+    for tag in (explicit, *_accept_language_tags(accept_language)):
+        if locale := normalize_locale(tag):
+            return locale
+    return None
+
+
+def display_locale(explicit: str | None, accept_language: str | None, household: str | None) -> str:
+    """Use the reader's interface language before the household default.
+
+    Unlike resolve_locale for shared AI-generated content, recipe display is
+    specific to the person viewing it.
+    """
+    return display_language_preference(explicit, accept_language) or normalize_locale(household) or DEFAULT_LOCALE
+
+
 def validate_timezone(name: str) -> str:
     """Return the IANA name if it exists, else raise ValueError."""
     text = (name or "").strip()

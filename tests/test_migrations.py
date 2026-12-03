@@ -130,6 +130,13 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
         return _compare_server_default(context, inspected, metadata, inspected_default, metadata_default, rendered)
 
     def include_object(obj, name, type_, reflected, compare_to):
+        if revision is not None and revision < "0030" and not reflected and (
+            (type_ == "table" and name == "recipe_translations")
+            or (type_ == "column" and (obj.table.name, name) in {
+                ("recipes", "source_sha256"), ("restock_items", "concept_id"),
+            })
+        ):
+            return False
         if revision is not None and revision < "0029" and not reflected and (
             (type_ == "column" and obj.table.name == "recipe_ingredients"
              and name in {"concept_id", "form_id", "lexicon_version"})
@@ -1306,3 +1313,47 @@ def test_0029_mysql_offline_adds_nullable_ingredient_fields_and_index():
     sql = output.getvalue()
     assert "ADD COLUMN concept_id VARCHAR(64)" in sql
     assert "CREATE INDEX ix_recipe_ingredients_concept_id" in sql
+
+
+def test_0030_backfills_recipe_hash_and_cascades_translations(fresh_db):
+    from hashlib import sha256
+
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0029")
+    before = sa.Table("recipes", sa.MetaData(), autoload_with=engine)
+    raw = "# 样例\r\n"
+    with engine.begin() as connection:
+        recipe_id, = connection.execute(before.insert().values(
+            title="样例", source_type="howtocook", source_name="HowToCook", is_user_created=False,
+            raw_markdown=raw,
+        )).inserted_primary_key
+    command.upgrade(config, "0030")
+    assert _schema_diff(engine) == []
+    recipe = Base.metadata.tables["recipes"]
+    translations = Base.metadata.tables["recipe_translations"]
+    with engine.begin() as connection:
+        if engine.dialect.name == "sqlite":
+            connection.exec_driver_sql("PRAGMA foreign_keys=ON")
+        fingerprint = connection.scalar(sa.select(recipe.c.source_sha256).where(recipe.c.id == recipe_id))
+        assert fingerprint == sha256(raw.encode()).hexdigest()
+        connection.execute(translations.insert().values(
+            recipe_id=recipe_id, locale="en", title="Sample", steps=[], ingredients=[],
+            source_sha256=fingerprint, translator="human", reviewed=False, lexicon_version=1,
+        ))
+        connection.execute(recipe.delete().where(recipe.c.id == recipe_id))
+        assert connection.scalar(sa.select(sa.func.count()).select_from(translations)) == 0
+    command.downgrade(config, "0029")
+    assert _schema_diff(engine) == []
+
+
+def test_0030_mysql_offline_supports_native_json_and_cascade():
+    sql = StringIO()
+    config = _alembic("mysql+pymysql://unused/unused")
+    config.output_buffer = sql
+    command.upgrade(config, "0029:0030", sql=True)
+    result = sql.getvalue()
+    assert "CREATE TABLE recipe_translations" in result
+    assert "steps JSON NOT NULL" in result
+    assert "PRIMARY KEY (recipe_id, locale)" in result
+    assert "REFERENCES recipes (id) ON DELETE CASCADE" in result

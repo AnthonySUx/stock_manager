@@ -1289,7 +1289,8 @@ def import_howtocook(
                         difficulty=recipe_data["difficulty"] or None,
                         servings=recipe_data["servings"] or None,
                         cook_time_minutes=recipe_data["cook_time_minutes"],
-                        raw_markdown=recipe_data["raw_markdown"], is_user_created=False,
+                        raw_markdown=recipe_data["raw_markdown"], source_sha256=recipe_data["source_sha256"],
+                        is_user_created=False,
                     )
                     session.add(recipe)
                     session.flush()
@@ -1299,6 +1300,8 @@ def import_howtocook(
                         session.add(RecipeStep(recipe_id=recipe.id, **step))
                     category_changed = title_changed = ingredients_changed = steps_changed = False
                 else:
+                    recipe.raw_markdown = recipe_data["raw_markdown"]
+                    recipe.source_sha256 = recipe_data["source_sha256"]
                     category_changed = recipe.category != category
                     title_changed = recipe.title != recipe_data["title"]
                     if category_changed:

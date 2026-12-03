@@ -21,13 +21,19 @@ def _equipment_configured():
 
 
 def get_household_equipment(db: Session) -> tuple[list[str], bool]:
-    """Load both the owned codes and the explicit configuration flag in one query."""
-    state = select(_equipment_configured().label("configured")).subquery()
+    codes, configured, _ = get_recipe_read_context(db)
+    return codes, configured
+
+
+def get_recipe_read_context(db: Session) -> tuple[list[str], bool, str | None]:
+    """Load equipment and the locale fallback in the same read."""
+    locale = select(Setting.value).where(Setting.key == "default_locale").scalar_subquery()
+    state = select(_equipment_configured().label("configured"), locale.label("locale")).subquery()
     rows = db.execute(
-        select(HouseholdEquipment.code, state.c.configured)
+        select(HouseholdEquipment.code, state.c.configured, state.c.locale)
         .select_from(state).outerjoin(HouseholdEquipment, true())
     ).all()
-    return catalog_order(code for code, _ in rows if code is not None), bool(rows[0].configured)
+    return catalog_order(row.code for row in rows if row.code is not None), bool(rows[0].configured), rows[0].locale
 
 
 def load_recipe_equipment(db: Session, recipe_ids: list[int]) -> dict[int, list[list[str]]]:

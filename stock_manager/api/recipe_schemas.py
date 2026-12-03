@@ -53,7 +53,38 @@ class IngredientSchema(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class IngredientResponse(IngredientSchema):
+class TranslationMetadata(BaseModel):
+    locale: Literal["ja", "en"]
+    machine: bool
+    reviewed: bool
+
+
+class LocalizedTitle(BaseModel):
+    title_original: str | None = None
+    translation: TranslationMetadata | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_translation(self, handler):
+        result = handler(self)
+        # Keep the legacy JSON shape for Chinese responses.
+        for field in ("title_original", "translation"):
+            if field not in self.model_fields_set:
+                result.pop(field, None)
+        return result
+
+
+class LocalizedIngredient(BaseModel):
+    source_name: str | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_source_name(self, handler):
+        result = handler(self)
+        if self.source_name is None:
+            result.pop("source_name", None)
+        return result
+
+
+class IngredientResponse(LocalizedIngredient, IngredientSchema):
     concept_id: str | None = None
     form_id: str | None = None
 
@@ -156,7 +187,7 @@ class RecipeUpdate(BaseModel):
         return value
 
 
-class RecipeResponse(RecipeCover):
+class RecipeResponse(LocalizedTitle, RecipeCover):
     created_by_member_id: int | None = None
     created_by: ItemOwnerMember | None = None
     id: int
@@ -186,7 +217,7 @@ class RecipeResponse(RecipeCover):
     model_config = {"from_attributes": True}
 
 
-class RecipeSummary(RecipeCover):
+class RecipeSummary(LocalizedTitle, RecipeCover):
     created_by_member_id: int | None = None
     created_by: ItemOwnerMember | None = None
     id: int
@@ -209,7 +240,7 @@ class RecipeSummary(RecipeCover):
     model_config = {"from_attributes": True}
 
 
-class RecipeRecommendation(RecipeCover):
+class RecipeRecommendation(LocalizedTitle, RecipeCover):
     recipe_id: int
     title: str
     score: float = 0.0
@@ -240,7 +271,7 @@ class ConsumeAllocation(BaseModel):
     quantity: float
 
 
-class ConsumePreviewItem(BaseModel):
+class ConsumePreviewItem(LocalizedIngredient):
     """Suggested stock allocations for one recipe ingredient."""
     ingredient_name: str
     item_id: int
@@ -259,7 +290,7 @@ class ConsumePreviewItem(BaseModel):
     confidence: str = "high"
 
 
-class ConsumePreviewResponse(BaseModel):
+class ConsumePreviewResponse(LocalizedTitle):
     """Preview of inventory items that would be consumed for a recipe."""
     recipe_id: int
     title: str
@@ -280,7 +311,7 @@ class CookPreviewRequest(BaseModel):
         return ids
 
 
-class CookPreviewShortage(BaseModel):
+class CookPreviewShortage(LocalizedIngredient):
     name: str
     unit: Optional[str] = None
     total_needed: Optional[float] = None
@@ -403,7 +434,7 @@ class ExploreRequest(BaseModel):
         return self
 
 
-class ExploreIdea(BaseModel):
+class ExploreIdea(LocalizedTitle):
     """A single cooking idea returned from Explore Recipes."""
     idea_id: str = ""
     title: str
