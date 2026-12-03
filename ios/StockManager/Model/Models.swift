@@ -287,7 +287,7 @@ struct Cookware: Identifiable, Hashable {
 
 // MARK: - Shopping
 
-enum ShoppingSource: Hashable, Codable {
+enum ShoppingSource: Hashable {
     case manual
     case recipeGap(String)
     case restock
@@ -326,7 +326,7 @@ struct ShoppingCategory: Identifiable, Hashable {
     }
 }
 
-struct ShoppingItem: Identifiable, Hashable, Codable {
+struct ShoppingItem: Identifiable, Hashable {
     var id = UUID()
     var name: String
     var quantity: Double?
@@ -354,8 +354,14 @@ struct ShoppingItem: Identifiable, Hashable, Codable {
     var offList = false
     /// Recipe gaps display the translated name while matching the original ingredient.
     var sourceName: String?
-    /// Local display metadata. Server writes continue to use the raw unit string.
+    /// The origin of the unit's display spelling, independent of the ingredient name.
     var unitSource: UnitSource = .stored
+
+    mutating func setUnit(_ unit: String) {
+        guard self.unit != unit else { return }
+        self.unit = unit
+        unitSource = .stored
+    }
 
     var matchName: String { sourceName ?? name }
 
@@ -366,35 +372,6 @@ struct ShoppingItem: Identifiable, Hashable, Codable {
     /// 已买但还没入库的数量（防重复入库）。已买的数量以 boughtQty 为准（已买区可调）
     var unstockedQty: Double { max(0, boughtQty - stockedQty) }
     var fullyStocked: Bool { isDone && unstockedQty <= 0.0001 && stockedQty > 0 }
-}
-
-extension ShoppingItem {
-    init(from decoder: Decoder) throws {
-        let fields = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(
-            id: try fields.decode(UUID.self, forKey: .id),
-            name: try fields.decode(String.self, forKey: .name),
-            quantity: try fields.decodeIfPresent(Double.self, forKey: .quantity),
-            unit: try fields.decode(String.self, forKey: .unit),
-            source: try fields.decode(ShoppingSource.self, forKey: .source),
-            boughtQty: try fields.decode(Double.self, forKey: .boughtQty),
-            stockedQty: try fields.decode(Double.self, forKey: .stockedQty),
-            isDone: try fields.decode(Bool.self, forKey: .isDone),
-            addedBy: try fields.decode(UUID.self, forKey: .addedBy),
-            addedAt: try fields.decode(Date.self, forKey: .addedAt),
-            note: try fields.decode(String.self, forKey: .note),
-            linkedItemID: try fields.decodeIfPresent(UUID.self, forKey: .linkedItemID),
-            doneBy: try fields.decodeIfPresent(UUID.self, forKey: .doneBy),
-            forToday: try fields.decode(Bool.self, forKey: .forToday),
-            notePhotos: try fields.decode([String].self, forKey: .notePhotos),
-            notePhotoCount: try fields.decode(Int.self, forKey: .notePhotoCount),
-            reconciled: try fields.decode(Bool.self, forKey: .reconciled),
-            categoryID: try fields.decodeIfPresent(UUID.self, forKey: .categoryID),
-            offList: try fields.decode(Bool.self, forKey: .offList),
-            sourceName: try fields.decodeIfPresent(String.self, forKey: .sourceName),
-            unitSource: try fields.decodeIfPresent(UnitSource.self, forKey: .unitSource) ?? .stored
-        )
-    }
 }
 
 // MARK: - Today's menu

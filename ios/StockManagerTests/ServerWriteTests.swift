@@ -156,6 +156,36 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertTrue(w[0].body.contains("\"name\":\"小葱\""), w[0].body)
     }
 
+    func testShoppingWritesSendUnitSourceAndChangingTheUnitResetsIt() async throws {
+        XCTAssertTrue(store.addToShopping(name: "にんにく", qty: 2, unit: "片", source: .recipeGap("炒め物"),
+                                          silent: true, sourceName: "大蒜", unitSource: .localized))
+        let createdWrites = await writes()
+        let created = try XCTUnwrap(createdWrites.first)
+        XCTAssertEqual(created.method, "POST")
+        XCTAssertTrue(created.body.contains(#""unit_source":"localized""#), created.body)
+        XCTAssertTrue(created.body.contains(#""quantity_unit":"片""#), created.body)
+        let id = try XCTUnwrap(store.shopping.firstIndex { $0.name == "にんにく" })
+
+        XCTAssertTrue(store.commit("购物项") { self.store.shopping[id].quantity = 3 })
+        let preservedWrites = await writes()
+        let preserved = try XCTUnwrap(preservedWrites.last)
+        XCTAssertEqual(preserved.method, "PATCH")
+        XCTAssertTrue(preserved.body.contains(#""unit_source":"localized""#), preserved.body)
+
+        XCTAssertTrue(store.commit("购物项") { self.store.shopping[id].setUnit("杯") })
+        let changedWrites = await writes()
+        let changed = try XCTUnwrap(changedWrites.last)
+        XCTAssertEqual(changed.method, "PATCH")
+        XCTAssertTrue(changed.body.contains(#""quantity_unit":"杯""#), changed.body)
+        XCTAssertTrue(changed.body.contains(#""unit_source":"stored""#), changed.body)
+
+        XCTAssertTrue(store.commit("购物项") { self.store.shopping[id].setUnit("") })
+        let clearedWrites = await writes()
+        let cleared = try XCTUnwrap(clearedWrites.last)
+        XCTAssertTrue(cleared.body.contains(#""quantity_unit":null"#), cleared.body)
+        XCTAssertTrue(cleared.body.contains(#""unit_source":"stored""#), cleared.body)
+    }
+
     /// 在店里勾掉（买到了），清掉记录，只看入库发了什么
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个

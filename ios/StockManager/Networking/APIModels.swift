@@ -172,6 +172,7 @@ enum API {
         let category: Category?
         let quantityValue: Double?
         let quantityUnit: String?
+        var unitSource: UnitSource?
         let sourceItemId: Int?
         /// pending | done
         let status: String
@@ -189,6 +190,7 @@ enum API {
         var categoryId: Int?
         var quantityValue: Double?
         var quantityUnit: String?
+        var unitSource: UnitSource = .stored
         var sourceItemId: Int?
         var notes: String?
     }
@@ -197,7 +199,8 @@ enum API {
         var name: String?
         var categoryId: Int?
         var quantityValue: Double?
-        var quantityUnit: String?
+        var quantityUnit: Clearable<String>?
+        var unitSource: UnitSource = .stored
         var notes: String?
     }
 

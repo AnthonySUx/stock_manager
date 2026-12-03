@@ -588,10 +588,7 @@ struct ShoppingFormView: View {
                     if store.shopping[i].name != name { store.shopping[i].sourceName = nil }
                     store.shopping[i].name = name
                     store.shopping[i].quantity = qty
-                    if store.shopping[i].unit != draft.unit {
-                        store.shopping[i].unit = draft.unit
-                        store.shopping[i].unitSource = .stored
-                    }
+                    store.shopping[i].setUnit(draft.unit)
                     store.shopping[i].note = draft.note
                     store.shopping[i].categoryID = draft.categoryID
                     store.shopping[i].notePhotos = persistPhotos(for: id, old: store.shopping[i].notePhotos)

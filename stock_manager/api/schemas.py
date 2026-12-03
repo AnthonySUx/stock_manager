@@ -22,6 +22,7 @@ from stock_manager.api.quantity import quantize_stock_quantity
 
 ItemStatus = Literal["active", "expiring soon", "expired", "consumed", "moved"]
 RestockStatus = Literal["pending", "done"]
+RestockUnitSource = Literal["stored", "localized"]
 PositiveQuantity = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 
 
@@ -245,6 +246,7 @@ class RestockItemCreate(BaseModel):
     category_id: Optional[int] = Field(None, gt=0)
     quantity_value: Optional[PositiveStockQuantity] = None
     quantity_unit: Optional[str] = Field(None, max_length=50)
+    unit_source: RestockUnitSource | None = None
     source_item_id: Optional[int] = Field(None, gt=0)
     notes: Optional[str] = None
     needed_now: bool = False
@@ -257,6 +259,7 @@ class RestockItemUpdate(BaseModel):
     category_id: Optional[int] = Field(None, gt=0)
     quantity_value: Optional[PositiveStockQuantity] = None
     quantity_unit: Optional[str] = Field(None, max_length=50)
+    unit_source: RestockUnitSource | None = None
     notes: Optional[str] = None
 
     @model_validator(mode="before")
@@ -320,6 +323,7 @@ class RestockItemResponse(BaseModel):
     category: Optional[CategoryResponse] = None
     quantity_value: Optional[float] = None
     quantity_unit: Optional[str] = None
+    unit_source: RestockUnitSource | None = "stored"
     source_item_id: Optional[int] = None
     status: RestockStatus
     notes: Optional[str] = None
@@ -331,6 +335,11 @@ class RestockItemResponse(BaseModel):
     note_photo_count: int = 0
 
     model_config = {"from_attributes": True}
+
+    @field_validator("unit_source")
+    @classmethod
+    def default_stored_unit_source(cls, value: RestockUnitSource | None) -> RestockUnitSource:
+        return "stored" if value is None else value
 
     @computed_field
     @property
