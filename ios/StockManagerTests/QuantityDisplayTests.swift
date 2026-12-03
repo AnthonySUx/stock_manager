@@ -20,22 +20,29 @@ final class QuantityDisplayTests: XCTestCase {
         XCTAssertEqual(Matcher.roundFor(unit: "lb", 0.25), 0.3)
     }
 
-    func testJapaneseAndEnglishCountUnitsRoundUpToWholeUnits() {
+    func testChineseJapaneseAndEnglishCountUnitsUseTheSameRounding() {
         let units = [
-            "個", "本", "枚", "パック", "缶", "袋", "玉", "株",
+            "个", "根", "瓶", "盒", "包", "罐", "片", "支", "节", "卷", "提", "颗",
+            "個", "本", "枚", "パック", "缶", "袋", "株",
             "pcs", "pc", "bottle", "bottles", "box", "boxes", "pack", "packs", "can", "cans",
-            "slice", "slices", "tube", "tubes", "roll", "rolls", "head", "heads", "bulb", "bulbs", "bag", "bags",
+            "slice", "slices", "tube", "tubes", "roll", "rolls", "head", "heads", "bag", "bags",
         ]
         for unit in units {
             XCTAssertEqual(Matcher.roundFor(unit: unit, 0), 0, unit)
-            XCTAssertEqual(Matcher.roundFor(unit: unit, 0.5), 1, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 0.25), 0.25, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 0.5), 0.5, unit)
             XCTAssertEqual(Matcher.roundFor(unit: unit, 1), 1, unit)
-            XCTAssertEqual(Matcher.roundFor(unit: unit, 1.2), 2, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 1.5), 2, unit)
         }
-        XCTAssertEqual(Matcher.roundFor(unit: " PCS ", 0.5), 1)
-        XCTAssertEqual(Matcher.roundFor(unit: "盒", 0.5), 0.5)
-        XCTAssertEqual(Matcher.roundFor(unit: "盒", 1.2), 2)
-        XCTAssertEqual(Matcher.roundFor(unit: "cup", 0.5), 0.5)
+        XCTAssertEqual(Matcher.roundFor(unit: " PCS ", 0.5), 0.5)
+    }
+
+    func testGarlicUnitsDoNotRoundUpToWholeUnits() {
+        for unit in ["头", "玉", "bulb", "bulbs"] {
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 0.5), 0.5, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 1), 1, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 1.5), 1.5, unit)
+        }
     }
 
     func testEnglishPiecesAbbreviationIsSingularOnlyAtExactlyOne() {
