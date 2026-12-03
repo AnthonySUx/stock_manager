@@ -224,9 +224,8 @@ extension Matcher {
     static func roundFor(unit: String, _ v: Double) -> Double {
         let k = unitKey(unit)
         // 枚 and 袋 are already covered by the 个 and 包 aliases.
-        if chineseCountUnits.contains(k) || localizedCountUnits.contains(k) {
-            return v >= 1 ? v.rounded(.up) : v
-        }
+        // Count units round up from one; below one they fall through to tenths, as on main.
+        if (chineseCountUnits.contains(k) || localizedCountUnits.contains(k)) && v >= 1 { return v.rounded(.up) }
         let rounded = roundToTenth(v)
         if mass[k] != nil || volume[k] != nil || imperialMeasurementUnits.contains(k) { return rounded }
         return max(0.1, rounded)

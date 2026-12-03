@@ -28,8 +28,9 @@ final class QuantityDisplayTests: XCTestCase {
             "slice", "slices", "tube", "tubes", "roll", "rolls", "head", "heads", "bag", "bags",
         ]
         for unit in units {
-            XCTAssertEqual(Matcher.roundFor(unit: unit, 0), 0, unit)
-            XCTAssertEqual(Matcher.roundFor(unit: unit, 0.25), 0.25, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 0), 0.1, unit)
+            XCTAssertEqual(Matcher.roundFor(unit: unit, 0.25), 0.3, unit)
+            XCTAssertEqual(fmt(Matcher.roundFor(unit: unit, 0.25)), fmt(0.25), unit)
             XCTAssertEqual(Matcher.roundFor(unit: unit, 0.5), 0.5, unit)
             XCTAssertEqual(Matcher.roundFor(unit: unit, 1), 1, unit)
             XCTAssertEqual(Matcher.roundFor(unit: unit, 1.5), 2, unit)
