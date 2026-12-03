@@ -1,0 +1,76 @@
+{
+  "source_path": "dishes/staple/咸肉菜饭.md",
+  "source_sha256": "90dd704c5316f68b7769e0a6840f40d3d520545e8f2dcc703d13fe7b8b06926a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Salt-Cured Pork and Greens Rice",
+  "steps": [
+    "If adding bamboo shoot, slice thinly and boil in cold water for 10 minutes to remove bitterness",
+    "Cut salt-cured pork into 1 cm cubes",
+    "Add salt-cured pork and bamboo shoot to a cold pan with 10 g lard, cooking wine, and sugar; stir-fry over medium-low heat until translucent and bubbling",
+    "Chop leafy greens, separating stems and leaves; cut stems into 0.5 cm squares and leaves into 2-3 cm long, 1-1.5 cm wide rectangles",
+    "Stir-fry stems until emerald green",
+    "Rinse rice, put into rice cooker, add water",
+    "Spread stir-fried salt-cured pork and stems over rice",
+    "Start normal rice-cooking mode; in the last 10 minutes, open lid and quickly spread leaves on top",
+    "After cooking, let steam 5 minutes, then drizzle 5 g lard and white pepper and mix vigorously until evenly combined"
+  ],
+  "ingredients": [
+    {
+      "source_name": "大米",
+      "name": "rice",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "青菜",
+      "name": "leafy greens",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "咸肉",
+      "name": "salt-cured pork",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "冬笋",
+      "name": "bamboo shoot",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油",
+      "name": "lard",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "0-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "310",
+      "unit": "ml"
+    }
+  ]
+}

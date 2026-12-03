@@ -1,0 +1,168 @@
+{
+  "source_path": "dishes/aquatic/肉蟹煲.md",
+  "source_sha256": "dadd756cedbad60272e6056812a264d8d1af80347e7f4a0f3aa9cbcb0e261a41",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "カニの土鍋煮込み",
+  "steps": [
+    "じゃがいもを各辺3 cmの立方体に切る。ピーマンと唐辛子を一辺4 cmのひし形に切る。玉ねぎを幅3 cmのくさび形に切る。餅を厚さ1 cmに切る。",
+    "カニを50〜80 gの塊に切る。薄く片栗粉をまぶし、180 °Cの油で1分揚げて取り出す。",
+    "鍋に油を入れ、にんにく、しょうが、干し唐辛子を香りが出るまで炒める。すべてのソース類と氷砂糖を加え、弱火で赤い油が出るまで炒める。底を焦がさないように注意する。",
+    "カニ、じゃがいも、ビール、水を加え、煮立ったら弱火にして12分煮込む。",
+    "餅とピーマン、唐辛子を加え、強火で汁気が具材にまとわりつくまで煮詰める。最後に白こしょうをふる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "肉蟹",
+      "name": "カニ",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "虾",
+      "name": "エビ",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "じゃがいも",
+      "quantity": "450",
+      "unit": "g"
+    },
+    {
+      "source_name": "年糕",
+      "name": "餅",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "しょうが",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "红椒",
+      "name": "唐辛子",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "海鲜酱",
+      "name": "海鮮醤",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄豆酱",
+      "name": "大豆みそ",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜面酱",
+      "name": "甜麺醤",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ケチャップ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "片栗粉",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "白こしょう",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "ビール",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "800",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "30-50",
+      "unit": "ml"
+    }
+  ]
+}

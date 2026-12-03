@@ -1,0 +1,107 @@
+{
+  "source_path": "dishes/meat_dish/荔枝肉/荔枝肉.md",
+  "source_sha256": "b2b68737a53faaca3d216875c33542b2e0dff60aacfa633d84e580db3a257802",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Lychee Pork",
+  "steps": [
+    "Cut the pork into pieces (2-3 cm each), put them into a large bowl, add 1 egg, 50 g starch, 3 ml light soy sauce, and 2 g chicken bouillon powder.",
+    "Stir well until the starch coats the pork pieces (if too thin, continue adding starch; if too dry, add water), then add 5 ml cooking oil; stir well and set aside.",
+    "Prepare another bowl; add ketchup, 3 g chicken bouillon powder, 2 ml light soy sauce, minced ginger, sugar, 10 g starch, vinegar, and 200 ml cold water; stir well and set aside.",
+    "Cut 1 pineapple; prepare 6 pineapple pieces (1.5-2 cm each).",
+    "Heat a wok, pour in 500 ml cooking oil, and heat until sizzling is heard.",
+    "Add the pork pieces to the wok one by one (do not pour in the whole bowl), making sure the pieces do not stick together.",
+    "After all the pork is added, every 30 s use a spoon to turn the pork pieces back and forth on both sides until the surface is golden brown.",
+    "Remove the pork; after 1 minute, return it to the oil and continue frying until the surface of the pork pieces is browned; remove and put into a large bowl and set aside.",
+    "Heat a wok, pour in the sauce; after 30 s, add the pork pieces and pineapple pieces, stir-fry well, and remove from the wok.",
+    "Garnish with sesame seeds."
+  ],
+  "ingredients": [
+    {
+      "source_name": "瘦肉",
+      "name": "lean pork",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "凤梨",
+      "name": "pineapple",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜末",
+      "name": "minced ginger",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "sesame seeds",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "香醋",
+      "name": "Chinese black vinegar",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鲜香菇",
+      "name": "fresh shiitake",
+      "quantity": "2",
+      "unit": "piece"
+    },
+    {
+      "source_name": "蟹味菇",
+      "name": "beech mushroom",
+      "quantity": "30",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "source_path": "dishes/meat_dish/乡村啤酒鸭.md",
+  "source_sha256": "44a1dfea1b3ccdcd169c5f3364cb45f81f53385e9983fa2386bf59ab23b2cddd",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "田舎風ビール煮込み鴨",
+  "steps": [
+    "【鴨肉の下茹で（臭み・血抜き）】鴨肉を一度洗って鍋に入れる",
+    "鴨肉が浸るまで水を加える",
+    "料理酒 20 ml を加える",
+    "取り置きの長ねぎ 1 本を加える",
+    "たたきつぶしたしょうが 2 センチを加える",
+    "火にかけて沸騰させる",
+    "アクを取り除く",
+    "鴨肉を取り出し、水で洗っておく",
+    "【煮始め】鍋をきれいに洗って熱し、ピーナッツ油 60 ml を加える",
+    "油温が 60 度になったら、花椒を一握り（30 粒）加える",
+    "鴨肉を加えて 4 分間炒める：2 分後にすべての香料を加える；3 分のときにすべての薬味（しょうが、にんにく、唐辛子）を加える",
+    "ビール 1000 ml を加える",
+    "鴨肉を 30 分間煮る：10 分のときに塩（3 グラム）、中華薄口醤油（10 ml）、中華たまり醤油（5 ml）を加える；20 分のときにすべての付け合わせ（青唐辛子と赤唐辛子のざく切り）を加える；29 分のときに葉にんにくと長ねぎのざく切りを加える；1 分間炒める",
+    "器に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸭肉",
+      "name": "鴨肉",
+      "quantity": "0.5",
+      "unit": "羽"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "ビール",
+      "quantity": "1000",
+      "unit": "ml"
+    },
+    {
+      "source_name": "青椒",
+      "name": "青唐辛子",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "红椒",
+      "name": "唐辛子",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "4",
+      "unit": "片"
+    },
+    {
+      "source_name": "生姜",
+      "name": "しょうが",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "蒜苗",
+      "name": "葉にんにく",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "大葱",
+      "name": "長ねぎ",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "草果",
+      "name": "草果",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "3",
+      "unit": "枚"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "6",
+      "unit": "本"
+    }
+  ]
+}

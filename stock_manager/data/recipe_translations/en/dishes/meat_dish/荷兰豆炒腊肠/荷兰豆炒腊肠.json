@@ -1,0 +1,43 @@
+{
+  "source_path": "dishes/meat_dish/荷兰豆炒腊肠/荷兰豆炒腊肠.md",
+  "source_sha256": "67609e743f9f79d425788c8820cbd779f1e61bbcd4e7b65da4472f308f49de0e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Snow Peas with Chinese Sausage",
+  "steps": [
+    "Remove the stems from the snow peas; if you have time, also remove the tails.",
+    "Before buying Chinese sausage, ask the vendor whether it is raw or cooked; if raw, steam it in advance; if cooked, use it directly.",
+    "Rinse the snow peas, then blanch for about 45s until they change color; drain and rinse with cold water, then set aside.",
+    "Heat a wok, add about 10ml cooking oil. Wait 10 seconds for the oil temperature to rise.",
+    "Add the Chinese sausage and keep stir-frying until the edges curl slightly; be sure to keep the heat low, as low as possible, otherwise it burns easily.",
+    "Add the snow peas, turn to medium-high heat, stir-fry for 30s, add light soy sauce, then stir-fry for another 20-30s."
+  ],
+  "ingredients": [
+    {
+      "source_name": "荷兰豆",
+      "name": "snow pea",
+      "quantity": "50",
+      "unit": ""
+    },
+    {
+      "source_name": "腊肠",
+      "name": "Chinese sausage",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

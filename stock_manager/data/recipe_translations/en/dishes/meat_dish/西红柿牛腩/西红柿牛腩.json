@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/西红柿牛腩/西红柿牛腩.md",
+  "source_sha256": "82f1ae878a443d109e8fd9291f0d0854d41f586080440351417fc665726f2c31",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tomato Beef Brisket",
+  "steps": [
+    "Cut beef brisket into strips, then into 2 cm cubes (length, width, and height all 2 cm). Put into cold water, bring to a boil, and cook for 2 minutes to draw out the blood; remove and rinse clean.",
+    "In another pot, bring 2 L water to a boil; add two 2 cm scallion sections, 2 slices of sliced ginger, star anise, and 5-10 ml Shaoxing wine; add the blanched beef brisket, cover, and stew (clay pot: 1 hour; pressure cooker meat mode: 45 minutes). It is done when a chopstick can pierce through easily.",
+    "Peel tomatoes: score a cross on the top down to the midline, insert a chopstick/fork through the stem end, hold over a gas stove on low heat, rotate and roast, remove promptly to check; once the skin lifts, peel it off and cut into pieces. The smaller the better: be careful of burns when peeling; peeled tomatoes are very slippery, so cut slowly and safely.",
+    "Heat cooking oil in a pot to 7/10 hot (70%); add 10 g each scallion and sliced ginger, add tomato, and stir-fry thoroughly until the tomato red color develops; add the cooked beef brisket and cooking liquid, using just enough liquid to barely cover the beef.",
+    "Add salt, sugar, and light soy sauce to taste, cover the pot.",
+    "After it comes to a boil, continue stir-frying over high heat for 3-5 minutes.",
+    "When the tomato juice reaches medium thickness, turn off the heat, sprinkle with scallion, and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "西红柿",
+      "name": "tomato",
+      "quantity": "3-4",
+      "unit": ""
+    },
+    {
+      "source_name": "牛腩",
+      "name": "beef brisket",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱段",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": "section"
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "葱花",
+      "name": "chopped scallions",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "黄酒",
+      "name": "Shaoxing wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "3",
+      "unit": "piece"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20-30",
+      "unit": "ml"
+    }
+  ]
+}

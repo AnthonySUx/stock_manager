@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/meat_dish/茭白炒肉/茭白炒肉.md",
+  "source_sha256": "cb8bbdfde0034b54a38c633f3231fc8d2bbd55b1138dd4b85324d520bdb33b34",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Water Bamboo Shoot with Pork",
+  "steps": [
+    "[Preparation] Slice water bamboo shoot into 0.5 cm thick slices.",
+    "Cut pork into strips 0.3-0.5 cm thick; add cooking wine, starch, salt, and water and mix.",
+    "Slice ginger; mince garlic.",
+    "[Cooking] Heat a pot and bring water to a boil; add water bamboo shoot, boil for 60-90 seconds, then remove and drain.",
+    "Heat a pan, pour in 15 ml cooking oil, add pork, stir-fry repeatedly for 60 seconds, then remove.",
+    "Heat a pan, pour in 15 ml cooking oil, add ginger and garlic and stir-fry for 30 seconds; add water bamboo shoot and continue stir-frying for 30 seconds.",
+    "Add pork and stir-fry for 60 seconds; add 20 ml water, add salt and chicken bouillon powder, stir-fry for 60 seconds, then dish out."
+  ],
+  "ingredients": [
+    {
+      "source_name": "茭白",
+      "name": "water bamboo shoot",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "瘦肉",
+      "name": "lean pork",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "source_path": "dishes/soup/排骨山药玉米汤/排骨山药玉米汤.md",
+  "source_sha256": "b9c8dcab784b83bd2f8fa767c78b17a81374a8d211e6085243de9b7edbcb8781",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pork Rib, Chinese Yam, and Corn Soup",
+  "steps": [
+    "Prepare the ingredients: Wash and peel the carrot; cut into approx. 3 cm rolled chunks. Wash the corn; chop into approx. 4 cm cylindrical pieces. Peel the Chinese yam (wear gloves recommended to prevent skin irritation from the sticky sap); cut into approx. 4 cm long sections; set aside.",
+    "Blanch the pork ribs: Add enough cold water to a pot; add the washed pork ribs. Add approx. 10 g sliced ginger, a scallion knot, and 15 ml cooking wine. Bring to a boil over high heat; after boiling, wait 3 minutes, skimming off surface foam with a spoon. Remove the pork ribs; rinse impurities with approx. 40°C warm water; drain and set aside.",
+    "Stir-fry the pork ribs: Heat a pan; pour in 10 ml cooking oil; wait 10 seconds for the oil temperature to rise. Add the remaining approx. 10 g sliced ginger; stir-fry until fragrant. Add all prepared pork ribs; keep over medium heat and stir-fry for approx. 1 minute until the surface is slightly browned.",
+    "Stew: Add 1500 ml - 2000 ml water to the pot all at once. Add all prepared carrot, corn, and Chinese yam. Bring to a boil over high heat, then reduce to low heat; cover with a lid; simmer for 40 minutes.",
+    "Season and serve: Add 6 g - 8 g salt; stir evenly with a spoon. Keep over low heat and continue simmering for 2 minutes to let the salt flavor penetrate. Turn off the heat; sprinkle with chopped scallion according to personal preference; transfer to a serving plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "排骨",
+      "name": "pork ribs",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "山药",
+      "name": "Chinese yam",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "玉米",
+      "name": "corn",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "6-8",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "water",
+      "quantity": "1500-2000",
+      "unit": "ml"
+    }
+  ]
+}

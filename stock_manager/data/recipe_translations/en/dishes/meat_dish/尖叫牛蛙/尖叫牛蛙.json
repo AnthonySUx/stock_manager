@@ -1,0 +1,119 @@
+{
+  "source_path": "dishes/meat_dish/尖叫牛蛙/尖叫牛蛙.md",
+  "source_sha256": "493e83e5a00ce2a9145e61a42f7560f528a23d45c52f506922f1ac9e8bdb7ba1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Screaming Bullfrog",
+  "steps": [
+    "Wash bullfrog meat, drain well, add more than 10 g salt and more than 50 ml beer, massage by hand for 5 minutes to remove the fishy smell.",
+    "Then rinse under clean water until no blood or impurities flow out, drain well, put into a suitable container, and prepare for marinating.",
+    "Add 5 g salt, 30 g starch, 10 ml cooking wine, 5 g ground pepper, massage evenly by hand, and marinate for 5-10 minutes.",
+    "Cut pickled ginger, pickled chili, and pickled wild chili into shreds or slices (choose according to your knife skills); cut red and green peppers into rings; peel garlic.",
+    "Heat the wok, add 200 ml cooking oil (add another 100 ml if the wok bottom is relatively flat), heat to 6/10 oil temperature (small bubbles appear), pour in the marinated bullfrog meat, quickly deep-fry, and remove after 10 seconds (do not exceed too much, otherwise the frog meat will become tough).",
+    "After removing the bullfrog meat, drain the oil, pour the hot oil from the wok into a bowl, reserve 30 ml, add 20 ml lard (if unavailable, reserve a total of 50 ml cooking oil in the wok).",
+    "When the oil temperature reaches 6/10 hot, add pickled ginger, pickled chili, pickled wild chili, and garlic, stir-fry until fragrant, add 20 g doubanjiang, stir-fry over medium heat until red oil appears (keep the time within 30 seconds), pour in 400 ml beer.",
+    "Then pour in the fried bullfrog meat, push and turn with a spoon, do not stir vigorously, add 5 g ground pepper, add 5 ml green Sichuan pepper oil, and simmer over medium heat for 3 minutes.",
+    "Increase heat, reduce the sauce over high heat for half a minute, add red and green pepper rings, and cook for another 10 seconds before removing from heat.",
+    "Transfer to a basin, sprinkle with scallion, and it is ready to eat!"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛蛙肉",
+      "name": "bullfrog meat",
+      "quantity": "800",
+      "unit": "g"
+    },
+    {
+      "source_name": "泡姜",
+      "name": "pickled ginger",
+      "quantity": "20-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "泡椒",
+      "name": "pickled chili",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "野山椒",
+      "name": "pickled wild chili",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "青红辣椒",
+      "name": "red and green peppers",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "30-50",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "20-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐巴",
+      "name": "salt",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生粉",
+      "name": "starch",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "400-500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "藤椒油",
+      "name": "green Sichuan pepper oil",
+      "quantity": "5-10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "猪油",
+      "name": "lard",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱花",
+      "name": "chopped scallions",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "200",
+      "unit": "ml"
+    }
+  ]
+}

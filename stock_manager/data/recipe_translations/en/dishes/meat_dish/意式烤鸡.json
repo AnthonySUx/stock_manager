@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/meat_dish/意式烤鸡.md",
+  "source_sha256": "858f0a7409f90deb98cd61c34263c897f63e233a6104e5fc9dc3ba81f27a559c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Italian Roast Chicken",
+  "steps": [
+    "[Chicken preparation] Coat chicken leg with salt, black pepper, olive oil, and minced garlic.",
+    "Place in an oven preheated to 180 degrees and bake for 30-40 minutes or until cooked through.",
+    "[Garnish preparation] Finely chop parsley and set aside.",
+    "Squeeze lemon juice and set aside.",
+    "[Roasting] Remove the roasted chicken and drizzle with lemon juice.",
+    "Sprinkle with chopped parsley and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿肉",
+      "name": "chicken leg",
+      "quantity": "1-2",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "black pepper",
+      "quantity": "0.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "olive oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "1",
+      "unit": "clove"
+    },
+    {
+      "source_name": "柠檬汁",
+      "name": "lemon juice",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "欧芹",
+      "name": "parsley",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

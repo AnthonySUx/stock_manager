@@ -1,0 +1,23 @@
+{
+  "source_path": "dishes/breakfast/空气炸锅面包片.md",
+  "source_sha256": "5c57f5cf967524ec2fab8fc9eaf1d4a90ad45e23d2da9a443d889741d02559f0",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Air Fryer Bread Slices",
+  "steps": [
+    "Take out two slices of bread (whole-grain sliced bread recommended).",
+    "Place the bread slices vertically in the air fryer.",
+    "Bake at 200°C for 5 minutes.",
+    "Remove and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "面包片",
+      "name": "sliced bread",
+      "quantity": "2",
+      "unit": "slice"
+    }
+  ]
+}

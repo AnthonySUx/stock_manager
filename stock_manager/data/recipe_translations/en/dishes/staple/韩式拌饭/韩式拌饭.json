@@ -1,0 +1,92 @@
+{
+  "source_path": "dishes/staple/韩式拌饭/韩式拌饭.md",
+  "source_sha256": "5aab8b71de5f31652b4bfaea571316cc6a3b6c0e0cbca8ab1bfa0c0f4484188b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Korean Bibimbap",
+  "steps": [
+    "Wash the vegetables, julienne them, and stir-fry in a pan; remove when softened.",
+    "Boil water; when boiling, blanch the fatty beef slices until cooked, about 3 minutes, then remove.",
+    "Fry the egg with a runny yolk.",
+    "Place the cooked rice in a bowl, then invert it into a large bowl.",
+    "Arrange the prepared vegetables and fatty beef slices in a circle over the cooked rice; place the fried egg in the center.",
+    "Prepare sauce: mix 10 ml gochujang (sweet and spicy), 5 ml light soy sauce, 2 bottle caps of Sprite (use sugar-free Sprite if dieting), 10 g sesame seeds, and 5 ml sesame oil; stir well, and add more light soy sauce and salt if desired.",
+    "Pour the prepared sauce over the arranged ingredients in the bowl."
+  ],
+  "ingredients": [
+    {
+      "source_name": "米饭",
+      "name": "cooked rice",
+      "quantity": "1",
+      "unit": "bowl"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "火锅牛肉卷",
+      "name": "fatty beef slices",
+      "quantity": "6",
+      "unit": "roll"
+    },
+    {
+      "source_name": "豆芽",
+      "name": "bean sprout",
+      "quantity": "1",
+      "unit": "handful"
+    },
+    {
+      "source_name": "蘑菇",
+      "name": "mushroom",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "1/4",
+      "unit": ""
+    },
+    {
+      "source_name": "西葫芦",
+      "name": "zucchini",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "韩式辣酱",
+      "name": "gochujang",
+      "quantity": "25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "雪碧",
+      "name": "Sprite",
+      "quantity": "2",
+      "unit": "capful"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "sesame seeds",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻油",
+      "name": "sesame oil",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

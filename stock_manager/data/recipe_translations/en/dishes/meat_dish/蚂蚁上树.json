@@ -1,0 +1,83 @@
+{
+  "source_path": "dishes/meat_dish/蚂蚁上树.md",
+  "source_sha256": "547feef7fc58df68756bac4e753ef9519e6f23426b734a90252f3f5cb4184e7e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Ants Climbing a Tree",
+  "steps": [
+    "Soak sweet potato glass noodles in water for 20 minutes in advance; set aside.",
+    "Mince garlic and ginger separately; set aside.",
+    "Heat a wok, add 10 ml cooking oil, and stir-fry garlic and ginger until fragrant.",
+    "Add ground pork and stir-fry until the meat turns pale and releases a little oil.",
+    "Add doubanjiang and stir-fry until red oil emerges.",
+    "Add light soy sauce and dark soy sauce; stir-fry evenly.",
+    "Pour in 300 ml water and bring to a boil.",
+    "Add the soaked and drained sweet potato glass noodles; gently separate with chopsticks to prevent sticking.",
+    "Cook over medium-low heat for about 5 minutes until the sweet potato glass noodles fully absorb the sauce and appear slightly dry.",
+    "Sprinkle with scallion to taste, turn off the heat, and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "红薯粉丝",
+      "name": "sweet potato glass noodles",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪肉末",
+      "name": "ground pork",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "郫县豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜末",
+      "name": "minced garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜末",
+      "name": "minced ginger",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "300",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "source_path": "dishes/staple/豆角焖面/豆角焖面.md",
+  "source_sha256": "716226b96e53b7e08803c7f81a3f4a49adb78e3abdf07011104dde1d02710159",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Green Bean Braised Noodles",
+  "steps": [
+    "Cut the green bean into 5cm - 6cm pieces.",
+    "Cut the scallion into 1cm - 2cm pieces.",
+    "Cut the ginger into 1mm x 1mm x 3cm strips.",
+    "Crush the garlic on the cutting board, then chop it to 1mm pieces.",
+    "Cut the meat into 2mm-thick slices.",
+    "First heat the wok until all moisture inside has evaporated; place your hand 10cm above the wok bottom and feel noticeable heat.",
+    "Add the specified amount of cooking oil; hold the wok handle 5cm from the stove and swirl the wok so the oil coats the lower two-thirds of the wok (from bottom up). Note: For a non-stick pan, skip the above and wait 3-5 seconds for the oil to heat.",
+    "Add all the ginger and all the scallion pieces; stir-fry for 5 seconds to release aroma. (Caution! Hot oil may splatter; wear gloves or take protective measures.)",
+    "Add all the meat slices; do not stir immediately after adding; let sit for 5 seconds, then stir-fry so all the meat is coated with cooking oil.",
+    "Stir-fry the meat slices continuously until all have changed color; drizzle the prepared light soy sauce evenly around the edge of the wok and stir-fry until evenly mixed.",
+    "Add the prepared salt, dark soy sauce, oyster sauce, thirteen-spice powder, chicken bouillon powder, and all the prepared green bean in order; stir-fry for 2 minutes.",
+    "Add the prepared hot water.",
+    "When the water boils, use a spoon to scoop out 1/2 of the vegetable broth from the wok. (Caution! Do not scoop out the vegetables.)",
+    "Spread all the fresh noodles evenly over the vegetables.",
+    "Cover the wok and braise over medium heat for 5 minutes.",
+    "Open the lid and use a spoon to sprinkle the reserved vegetable broth evenly over the noodles, one spoonful at a time.",
+    "Cover the wok and braise over medium heat for 3 minutes.",
+    "Open the lid and evenly sprinkle in all the garlic and monosodium glutamate. Note: There may still be water in the wok; if you prefer a wetter texture, turn off the heat; otherwise, do not turn off the heat.",
+    "Use chopsticks to stir continuously, mixing the vegetables and meat evenly.",
+    "Turn off the heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鲜面条",
+      "name": "fresh noodles",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "肉",
+      "name": "meat",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆角",
+      "name": "green bean",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "耗油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "十三香",
+      "name": "thirteen-spice powder",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "热水",
+      "name": "hot water",
+      "quantity": "150",
+      "unit": "ml"
+    }
+  ]
+}

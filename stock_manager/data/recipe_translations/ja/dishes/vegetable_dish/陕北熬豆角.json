@@ -1,0 +1,96 @@
+{
+  "source_path": "dishes/vegetable_dish/陕北熬豆角.md",
+  "source_sha256": "0199e1d4886ae2d653f69d33f2e2e74e339397861995800c1a78c4272d34a670",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "陝北風さやいんげんの煮込み",
+  "steps": [
+    "ねぎを刻み、にんにくをみじん切りにし、しょうがを千切りにしておく。",
+    "さやいんげんの筋を取り、2-10cmの長さに切っておく。",
+    "じゃがいもの皮をむき、1cm³の角切りにしておく。",
+    "トマトの皮をむき、1cm³の角切りにしておく。",
+    "唐辛子の種を取り、0.15cm幅の細切りにしておく。",
+    "鍋に油（10ml - 15ml）を入れて熱し、煙が出たらねぎ・しょうが・にんにくを入れ、ねぎ・しょうが・にんにくの香りが立つまで炒める。",
+    "さやいんげんを加え、色が変わる（青緑色から翠緑色になる）まで炒める。",
+    "じゃがいもを加え、30s炒める。",
+    "熱水を加え（水面がちょうど野菜をかぶる程度）、鍋の蓋をしてじゃがいもが柔らかくなるまで煮る（箸で確認できる）。",
+    "トマトを加え、塩、中華薄口醤油、オイスターソース、五香粉、唐辛子を加え、トマトが汁状になるまで煮る（焦げ付きを防ぐため、かき混ぜることに注意する）。",
+    "パクチーを加え、鍋から出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "豆角",
+      "name": "さやいんげん",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "じゃがいも",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "西红柿",
+      "name": "トマト",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "螺丝椒",
+      "name": "唐辛子",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "五香粉",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "3",
+      "unit": "輪"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "香菜碎",
+      "name": "パクチー",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

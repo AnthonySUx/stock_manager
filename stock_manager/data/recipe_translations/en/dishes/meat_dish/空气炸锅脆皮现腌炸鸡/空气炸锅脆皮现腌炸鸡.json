@@ -1,0 +1,104 @@
+{
+  "source_path": "dishes/meat_dish/空气炸锅脆皮现腌炸鸡/空气炸锅脆皮现腌炸鸡.md",
+  "source_sha256": "30b7f165ddc1c4f43eb1e97488ba6054fd5687d59bb72f2157d279207431ad6e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Air Fryer Crispy Freshly Marinated Fried Chicken",
+  "steps": [
+    "[Marinate chicken wingettes (the night before)] Rinse the chicken wingettes and pat dry; score both sides of each wingette 2 times to help absorb flavor.",
+    "Make the marinade: mix 15 ml light soy sauce, 8 g garlic powder, 5 g paprika powder, 3 g onion powder, 3 g black pepper, and 5 ml milk or Greek yogurt (optional, to make the chicken more tender) until evenly combined.",
+    "Put the marinade and chicken wingettes into a large zip-top bag; mix and massage well; let rest in the refrigerator overnight.",
+    "[Coating preparation] Coating: mix 60 g all-purpose flour, 30 g starch, 5 g garlic powder, 5 g paprika powder, 2 g onion powder, 2 g black pepper, and 1 g baking powder (optional, for a crispier crust) until evenly combined.",
+    "Batter (optional): beat 1 egg and 5 ml milk or water thoroughly.",
+    "[Coating] Coating: shake excess moisture off the chicken wingettes, press lightly into the coating, shake off excess powder, and set aside for 10 minutes.",
+    "Batter (optional): for a fuller crust, coat with batter, then repeat the coating steps. Put the rested coated chicken wingettes into the batter, then gently shake off excess batter. Put into the coating again, press lightly, shake off excess powder. Set aside for 20 minutes (if possible, longer; the crust will be firmer and less likely to fall off).",
+    "[Frying] Preheat the air fryer to 180°C for 5 minutes.",
+    "Brush a thin layer of cooking oil in the fryer basket, place chicken skin side down, and spray or brush a thin layer of cooking oil on the chicken wings.",
+    "Set the air fryer to 180°C and fry for 10 minutes first.",
+    "Open the basket and flip the chicken wingettes; spray or brush a little more cooking oil on the surface, then fry at 180°C for 6 minutes.",
+    "Check the color of the chicken skin, and pierce the thickest part with a toothpick to see if any bloody juices run out.",
+    "If needed, fry again at 200°C for 1-2 minutes to crisp and brown (repeat as needed; first fry for 1 minute, check, then decide whether to continue)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡翅中",
+      "name": "chicken wingette",
+      "quantity": "6",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜粉",
+      "name": "garlic powder",
+      "quantity": "13",
+      "unit": "g"
+    },
+    {
+      "source_name": "paprika",
+      "name": "paprika powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱粉",
+      "name": "onion powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒粉",
+      "name": "ground black pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "中筋面粉",
+      "name": "all-purpose flour",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酸奶",
+      "name": "yogurt",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "泡打粉",
+      "name": "baking powder",
+      "quantity": "1",
+      "unit": "g"
+    }
+  ]
+}

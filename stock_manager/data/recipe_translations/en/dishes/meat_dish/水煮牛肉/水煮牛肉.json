@@ -1,0 +1,96 @@
+{
+  "source_path": "dishes/meat_dish/水煮牛肉/水煮牛肉.md",
+  "source_sha256": "829ef95e88845f21bb832a1171b268d1121df5dbf74bd8c68a7db28a3e932eeb",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sichuan Boiled Beef",
+  "steps": [
+    "Rinse beef and slice.",
+    "Add 15 g shredded ginger, 1 egg, 15 g starch, 8 g oyster sauce, and 10 ml cooking wine; mix well and marinate for 15 minutes.",
+    "Rinse and chop cilantro.",
+    "Pour oil into a pot; add doubanjiang, 5 g shredded ginger, and sliced garlic.",
+    "Pour in boiling water and cook into a red broth.",
+    "Rinse bean sprouts and remove tails; blanch in boiling water until cooked.",
+    "Spread bean sprouts in the bottom of a bowl.",
+    "Cook beef slices one by one in the red broth until done, then remove.",
+    "Lay beef over bean sprouts and sprinkle with cilantro stems.",
+    "Sprinkle with cilantro leaves, ground chili, and sliced chili.",
+    "Heat oil in another pot and pour the hot oil over the dish; done."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉",
+      "name": "beef",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆芽",
+      "name": "bean sprout",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒粉",
+      "name": "ground chili",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "红辣椒",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "8",
+      "unit": "g"
+    }
+  ]
+}

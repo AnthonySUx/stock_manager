@@ -1,0 +1,66 @@
+{
+  "source_path": "dishes/meat_dish/冬瓜桑拿鸡.md",
+  "source_sha256": "2f4db5aa65f051d789cafe73e2b067de4e615074469677a9651777ebb4321e5d",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "冬瓜と鶏肉のサウナ蒸し",
+  "steps": [
+    "鶏肉を一口大に切り、しょうが、中華薄口醤油、オイスターソース、塩、食用油を加えてよく揉み込み、20分間漬ける",
+    "冬瓜を薄切りにして皿の底に敷く",
+    "戻したサナギタケをさらに一層のせる",
+    "漬けた鶏肉をサナギタケの上にのせる",
+    "水を沸騰させて蒸し器に入れ、蒸気が上がったら15分間蒸して取り出す"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡肉",
+      "name": "鶏肉",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜丝",
+      "name": "しょうが",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冬瓜",
+      "name": "冬瓜",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "虫草花",
+      "name": "サナギタケ",
+      "quantity": "30",
+      "unit": "g"
+    }
+  ]
+}

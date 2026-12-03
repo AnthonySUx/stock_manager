@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/meat_dish/意式烤鸡.md",
+  "source_sha256": "858f0a7409f90deb98cd61c34263c897f63e233a6104e5fc9dc3ba81f27a559c",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "イタリア風ローストチキン",
+  "steps": [
+    "【鶏肉の下準備】鶏もも肉に塩、黒こしょう、オリーブオイル、にんにくのみじん切りを塗る",
+    "180度に予熱したオーブンに入れ、30〜40分または火が通るまで焼く",
+    "【薬味の準備】パセリをみじん切りにして用意する",
+    "レモン果汁を用意する",
+    "【焼き上げ】焼き上がった鶏もも肉を取り出し、レモン果汁をかける",
+    "パセリのみじん切りを散らす"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿肉",
+      "name": "鶏もも肉",
+      "quantity": "1-2",
+      "unit": "個"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "黒こしょう",
+      "quantity": "0.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "オリーブオイル",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "1",
+      "unit": "片"
+    },
+    {
+      "source_name": "柠檬汁",
+      "name": "レモン果汁",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "欧芹",
+      "name": "パセリ",
+      "quantity": "1",
+      "unit": "本"
+    }
+  ]
+}

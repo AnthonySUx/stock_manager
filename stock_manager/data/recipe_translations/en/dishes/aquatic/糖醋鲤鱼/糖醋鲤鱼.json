@@ -1,0 +1,99 @@
+{
+  "source_path": "dishes/aquatic/糖醋鲤鱼/糖醋鲤鱼.md",
+  "source_sha256": "165dcdaef9edafce8a78d250fc523f10300e0ee954dca4925f8c7a6a8e4a0979",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sweet and Sour Carp",
+  "steps": [
+    "Clean the carp thoroughly and make sure there are no fish scales or other foreign matter.",
+    "Place the carp head facing left and belly down, and hold the knife in your right hand. Cut vertically down 1 cm, press the carp body and slice left 3-4 cm, then lightly score the middle of the fillet.",
+    "Place the carp in a basin, then slice the ginger and cut the Chinese green onion into sections (any cut is fine; mainly to remove the fishy smell).",
+    "Squeeze the juice from the Chinese green onion and ginger into the basin with all your strength.",
+    "Add 20 g salt and 25 g cooking wine, then rub the carp all over to coat evenly; (the longer the carp marinates, the less fishy it will be; recommended to marinate for at least 30 minutes).",
+    "Find a clean basin, add 100 g flour, 200 g starch, 180 g water, and 5 g salt, and mix well by hand; the batter should now be thick and able to form threads, then crack in one egg and mix again.",
+    "Wait 30 minutes.",
+    "Place the carp on a cutting board and dry the water on the carp with a dry towel (this helps the batter adhere better).",
+    "Rinse the basin clean and wipe it dry with a dry towel.",
+    "Heat oil in a wok, add about 1 L oil, and heat the oil to 7/10 hot, about 200-240°C.",
+    "Pinch the carp tail and lower the carp head to the bottom of the wok, and ladle hot oil over the carp body. After the batter sets, slowly put the carp into the wok, use a spatula to gently lift the carp head, then place a strainer underneath to prevent the bottom from burning.",
+    "Prepare a plate for serving the carp and place it next to the wok.",
+    "Use a spatula to gently slide under the carp body, and use the two tools together to turn the carp over. Fry for another 2 minutes, then in the same way (strainer supporting the carp head and spatula supporting the carp body) transfer the carp to the plate.",
+    "Pour the oil from the wok into the dried basin and set it aside, then scrub the wok clean.",
+    "Put 50 g water, 40 g ketchup, 20 g sugar, and 10 g white vinegar into a small bowl and stir well.",
+    "Prepare another small bowl, add 10 g starch and 10 g water, and stir into a starch slurry.",
+    "Turn the heat to high and heat the wok, then pour in the prepared sauce, bring to a boil over high heat, and turn to low heat.",
+    "Add the prepared starch slurry, stirring while pouring, then turn off the heat after 20 seconds.",
+    "Spoon the cooked sweet-and-sour sauce evenly over the carp; you can add cilantro or scallion for garnish, and the sweet-and-sour carp is ready.",
+    "The sweet-and-sour sauce here is a bit too thick..."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鲤鱼",
+      "name": "carp",
+      "quantity": "1500",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "白醋",
+      "name": "white vinegar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "Chinese green onion",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

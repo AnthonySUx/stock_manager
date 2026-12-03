@@ -1,0 +1,135 @@
+{
+  "source_path": "dishes/staple/鲜肉烧卖.md",
+  "source_sha256": "69c55246fb864d3740115044153b451bfd5227ab83432b1fa99ee7ab18dd998f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Fresh Pork Shumai",
+  "steps": [
+    "(Low-fat version) Take 10 mL cold water, add food thickener, and mix into a paste.",
+    "(Low-fat version) Add 25 mL boiling water and stir until a translucent gel forms.",
+    "(Low-fat version) After cooling, mix in 280 g lean ground pork + 15 g melted lard (or chicken fat).",
+    "Mix ground pork with ginger, scallion, light soy sauce, cooking wine, salt, sugar, and white pepper; stir in one direction until sticky and springy.",
+    "If using stock cube, combine stock cube with 15 mL hot water and stir until the cloudy liquid is fully dispersed, then add 15 mL room-temperature water.",
+    "Slowly add water or stock and continue stirring until the filling absorbs the liquid and becomes thick; if the filling seems too thick, add 5 mL water and continue stirring.",
+    "Add optional ingredients (bamboo shoot, pork aspic, shiitake), then drizzle with sesame oil and mix well. Refrigerate for 30 minutes to let the flavors meld.",
+    "Take one shumai wrapper and place about 20-25 g filling on it (don't be too greedy, or it won't seal).",
+    "Use the web between your thumb and index finger to gently gather the wrapper edges into a \"vase\" shape, leaving an opening at the top.",
+    "Use your fingers to gently press the bottom to ensure it stands stably.",
+    "If adding peeled shrimp, place one peeled shrimp on top.",
+    "Repeat the shumai wrapping steps until all are wrapped.",
+    "Place in a steamer, spaced apart to avoid sticking.",
+    "Steam over high heat for 8-10 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "烧卖皮",
+      "name": "shumai wrapper",
+      "quantity": "240-465",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪肉末",
+      "name": "ground pork",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜末",
+      "name": "ginger",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱末",
+      "name": "scallion",
+      "quantity": "10-20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3-5",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "2-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "高汤",
+      "name": "stock",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "浓汤宝",
+      "name": "stock cube",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "冬笋",
+      "name": "bamboo shoot",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "皮冻",
+      "name": "pork aspic",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菇",
+      "name": "shiitake",
+      "quantity": "75",
+      "unit": "g"
+    },
+    {
+      "source_name": "虾仁",
+      "name": "peeled shrimp",
+      "quantity": "100-200",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油",
+      "name": "lard",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "复配食品增稠剂",
+      "name": "food thickener",
+      "quantity": "1.2",
+      "unit": "g"
+    }
+  ]
+}

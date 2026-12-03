@@ -1,0 +1,31 @@
+{
+  "source_path": "dishes/breakfast/吐司果酱.md",
+  "source_sha256": "126205729748a8c6ca005cb973eb35716827d1565a97f941cb187de6ab17788a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ジャムトースト",
+  "steps": [
+    "食パンをトースターに入れる。",
+    "設定を合わせる。時間になると自動で飛び出す。",
+    "2分後に食パンの加熱が完了して飛び出す。",
+    "まず食パンを1枚取り出し、ジャムを塗り、もう1枚の食パンを重ねる。",
+    "ペーパーナプキンで包むと歩きながら食べられ、食べてから出かけることもできる。",
+    "2分で素早く完成する。操作は簡単で、味はとてもおいしく、プログラマーにぴったり。時間が短く、余分なゴミも出ず、道具を洗う必要もない。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "吐司",
+      "name": "食パン",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "果酱",
+      "name": "ジャム",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "source_path": "dishes/meat_dish/冬瓜酿肉/冬瓜酿肉.md",
+  "source_sha256": "61f0517945af526e56e08402cb75ea5962615b92a64ffdb6e7b816efd95cc7ec",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stuffed Winter Melon",
+  "steps": [
+    "Peel the winter melon and cut into slices 25 cm long and 3 cm thick.",
+    "Put the cut winter melon in a bowl, add 15 g salt, rub the winter melon evenly, and leave for 10 minutes.",
+    "While the winter melon rests, put ground pork, minced scallion and ginger, 5 g salt, 5 g starch, ground pepper, light soy sauce, and ground pepper in another bowl.",
+    "Use chopsticks to stir the ground pork clockwise until the ingredients have no obvious color contrast (about 2 minutes).",
+    "Wash the marinated winter melon (it will soften) three times with water.",
+    "Take 1 winter melon slice, roll it up, and stuff the meat inside.",
+    "Place on a plate and arrange around the edge of the plate.",
+    "Crack 1 egg into the center circle.",
+    "Place in a regular iron pot; after the water boils, cover with the lid and steam for 15 minutes.",
+    "Open the lid and remove the steamed stuffed winter melon.",
+    "Pour the water from the stuffed winter melon plate into the pot, add starch slurry, add 50 ml water to the pot, and bring to a boil.",
+    "Drizzle over the stuffed winter melon."
+  ],
+  "ingredients": [
+    {
+      "source_name": "冬瓜",
+      "name": "winter melon",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪肉末",
+      "name": "ground pork",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "葱姜末",
+      "name": "minced scallion and ginger",
+      "quantity": "3-4",
+      "unit": "slice"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "水淀粉",
+      "name": "starch slurry",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "20",
+      "unit": "g"
+    }
+  ]
+}

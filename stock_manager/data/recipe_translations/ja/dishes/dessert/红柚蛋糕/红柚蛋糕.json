@@ -1,0 +1,59 @@
+{
+  "source_path": "dishes/dessert/红柚蛋糕/红柚蛋糕.md",
+  "source_sha256": "819fa32ac3b9dae57aa98106c20b8fa245c015c2caaf3a8cf388a6892c2bdd4a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "グレープフルーツケーキ",
+  "steps": [
+    "アルミホイルのトレーに卵2個を割り入れ、グレープフルーツ20gを加える",
+    "アルミホイルのトレーに食用油15mlを注ぎ、トレーを揺すって底全体に均一に広げる",
+    "アルミホイルのトレーに砂糖10g、中力粉40g、水40mlを入れる",
+    "箸で時計回りに淡黄色の生地状になるまで混ぜる",
+    "アルミホイルのトレーに砂糖5g、中力粉40g、水40mlを入れる",
+    "引き続き箸で淡黄色の生地状になるまで混ぜる",
+    "アルミホイルのトレーをエアフライヤーのバスケットに置き、180℃で15分焼く",
+    "エアフライヤーを開け、アルミホイルのトレーを慎重に取り出し、箸またはスプーンでケーキを裏返す",
+    "引き続き180℃で8分焼く",
+    "取り出してそのまま食べる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "红柚果肉",
+      "name": "グレープフルーツ",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "面粉",
+      "name": "中力粉",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "80",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "source_path": "dishes/vegetable_dish/金钱蛋.md",
+  "source_sha256": "6a327ef3702f5f5cc30485c4459fd6b50d17851fdbe1a576d73b59be69381dc9",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "金銭卵",
+  "steps": [
+    "卵を冷水に入れ、強火で煮立ててから弱火にし、8分煮る",
+    "水道水で冷やして皮をむきやすくする",
+    "にんにくをみじん切り（粒径1 mm以下）にし、唐辛子を小さく切る（約2〜3 mm）",
+    "ゆで卵をそれぞれ短軸に沿って、ほぼ同じ体積になるよう4等分に切る",
+    "コーンスターチをまぶす場合は、卵1枚ずつにコーンスターチをまぶし、余分な粉をはたき落とす",
+    "鍋に食用油25 ml（コーンスターチをまぶさない場合は20 ml）を入れ、ゆで卵の切り身を入れる",
+    "軽く焦げ目がつくまで焼き、食用油10 mlを足して（コーンスターチをまぶさない場合も10 ml）裏返す",
+    "もう片面にも薄く焼き色がついたら、唐辛子とにんにくのみじん切りを加えて約1分焼き、裏返す",
+    "続いて豆板醤を加えて数十秒焼き、裏返す",
+    "中華薄口醤油、オイスターソース、砂糖を混ぜ合わせてタレにし、鍋を軽くあおってから器に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "线椒",
+      "name": "青唐辛子",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": "6-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "コーンスターチ",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "20-35",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

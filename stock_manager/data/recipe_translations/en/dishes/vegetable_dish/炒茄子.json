@@ -1,0 +1,87 @@
+{
+  "source_path": "dishes/vegetable_dish/炒茄子.md",
+  "source_sha256": "485066469ccde3eb1a0b5b8d2a60dfbe4a6791fd8a81f94afb134f41530dcc22",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Eggplant",
+  "steps": [
+    "Rinse eggplant; make 1 cut to divide it into 2 segments (vertical cut). Cut each segment into diamond-shaped chunks; place cut eggplant in a bowl and set aside.",
+    "Rinse scallion and chop into scallion pieces; place on cutting board and set aside.",
+    "Cut star anise; place on cutting board and set aside.",
+    "If planning to add ground pork, first stir-fry it over medium heat in 10 ml cooking oil (use 15 ml if using pure lean meat) until color changes (about 1 minute), then remove and set aside.",
+    "Turn on heat and heat wok until no water remains in wok.",
+    "Pour cooking oil into wok, to 2 times the amount that covers the bottom (you may add more oil, but do not add less).",
+    "Heat oil to about 6 tenths hot; add the 3 optional ingredients: star anise, dried tiny shrimp, and scallion.",
+    "If there are no optional ingredients such as star anise, heat oil to 9 tenths hot.",
+    "When oil in wok reaches 9 tenths hot, pour eggplant from bowl into wok and stir-fry with wok spatula.",
+    "Stir-fry for about 40 seconds; hold wok spatula level with wok, pour soy sauce into spatula. Use about 2.5 spatulas per person (add less soy sauce if desired, but do not add more or it will be salty).",
+    "When eggplant is half-soft (after about 1 minute), return pre-fried ground pork and quickly stir until evenly mixed.",
+    "If planning to add sugar and vinegar, add sugar and vinegar.",
+    "Continue stir-frying.",
+    "When all eggplant in wok has changed color and become soft, remove."
+  ],
+  "ingredients": [
+    {
+      "source_name": "茄子",
+      "name": "eggplant",
+      "quantity": "1.8",
+      "unit": ""
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "虾皮",
+      "name": "dried tiny shrimp",
+      "quantity": "0.5",
+      "unit": "handful"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "肉末",
+      "name": "ground pork",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "菜籽油",
+      "name": "rapeseed oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花生油",
+      "name": "peanut oil",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

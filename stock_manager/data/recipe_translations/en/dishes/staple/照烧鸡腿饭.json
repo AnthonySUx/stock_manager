@@ -1,0 +1,115 @@
+{
+  "source_path": "dishes/staple/照烧鸡腿饭.md",
+  "source_sha256": "0a4073a1df3d328ea1ace27fb0fbb38320b59c8fe332cd1be592765ef34303c7",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Teriyaki Chicken Leg Rice",
+  "steps": [
+    "Take one chicken leg and place it skin-side down on a cutting board.",
+    "Use the tip of a knife to lightly score along the outline of the chicken leg bone, from one end to the other.",
+    "Use your fingers or the back of the knife to slowly push the meat away and expose the bone. If you encounter fascia, cut it with the tip of the knife.",
+    "When the meat is completely separated, hold one end of the bone, twist gently, and pull it out.",
+    "Repeat the above steps to debone all chicken legs.",
+    "Add black pepper, crushed black pepper, salt, and sliced ginger to the deboned chicken legs and marinate for 5 minutes.",
+    "In a bowl, add cooking wine, light soy sauce, honey, dark soy sauce, and water; mix well.",
+    "Blanch the vegetables for 1-2 minutes until cooked, then remove.",
+    "Heat a pan, add 15 ml cooking oil, add crushed garlic, and sauté until fragrant.",
+    "Add the chicken legs and pan-fry over medium-low heat until golden brown on both sides. If the pan feels too dry, add 5-10 ml cooking oil.",
+    "Add the prepared sauce, cover, and simmer over medium-low heat (use low heat on a gas stove) for 5-10 minutes until cooked through and the sauce is thick and bubbling.",
+    "Cut into pieces, arrange on top of the cooked rice with the vegetables, pour over the sauce from pan-frying the chicken legs, and enjoy slowly."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿",
+      "name": "chicken leg",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蜂蜜",
+      "name": "honey",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黑椒碎",
+      "name": "black pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑椒粉",
+      "name": "black pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "西兰花",
+      "name": "broccoli",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "12",
+      "unit": "ml"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15-25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "米饭",
+      "name": "cooked rice",
+      "quantity": "300-400",
+      "unit": "g"
+    }
+  ]
+}

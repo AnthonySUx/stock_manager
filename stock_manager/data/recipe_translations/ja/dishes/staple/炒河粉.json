@@ -1,0 +1,126 @@
+{
+  "source_path": "dishes/staple/炒河粉.md",
+  "source_sha256": "ce1db3a27306600f6706b4b02094f1e9fb2a3026eefce5be06f5e217d2edfca0",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "河粉炒め",
+  "steps": [
+    "【準備】小ねぎを刻む（白い部分と葉を分ける）。にんにくをつぶし、まな板の上に置いておく。",
+    "卵を割りほぐし、卵白を少しボウルに取る。残りは別のボウルに入れておく。",
+    "もやしを鍋に入れ、強火で 60 秒ゆでる。もやしを取り出して冷水にさらし、皿に入れておく。",
+    "きゅうりを細切りにして皿に入れておく。もやしと一緒に置いてよい。",
+    "グルテン加工品を処理し、別の皿に置く。",
+    "豚肉を細切りにし、片栗粉と先ほどのボウル中の卵白、こしょうを加え、時計回りに混ぜる。",
+    "注：スーパーで買った涼皮の表面には通常食用油が付いているので、水道水で洗ってよい。グルテン加工品も同様。",
+    "注：グルテン加工品を洗った後、手でグルテン加工品中の水分を多く絞り出す（強く絞りすぎない）。",
+    "【鍋を熱して肉を炒める】食用油を加え、鍋が熱くなったら油を捨てる。",
+    "処理した豚肉を入れ、色が変わるまで均一に炒め、ボウルに入れておく。",
+    "【河粉を炒める】鍋が熱いうちに食用油 20g を加える（高血圧の人は量を減らしてよい）。小ねぎの白い部分とにんにくを入れ、香りが出るまで強火で炒める。",
+    "河粉を加え、中華たまり醤油を回しかけて色を付け、均一に炒めたら河粉炒めの調味料を加え、炒め続ける。",
+    "河粉が透明になりかけたら、炒めた豚肉の細切りとグルテン加工品を入れ、中華薄口醤油を加えて旨味を出し、軽く 2 回炒める。",
+    "もやしときゅうりの細切りを加え、河粉が完全に透明になるまで炒める。",
+    "火を止める！",
+    "【最終ステップ】小ねぎの葉を散らして飾り、鍋を手に取る。",
+    "皿に盛り、食べ始める。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "炒河粉",
+      "name": "河粉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪肉",
+      "name": "豚肉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "牛肉",
+      "name": "牛肉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "味精",
+      "name": "うま味調味料",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "クミンパウダー",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "こしょう",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "黄瓜",
+      "name": "きゅうり",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "面筋块",
+      "name": "グルテン加工品",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "绿豆芽",
+      "name": "もやし",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "淀粉",
+      "name": "片栗粉",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

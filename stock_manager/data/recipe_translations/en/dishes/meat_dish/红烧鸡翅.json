@@ -1,0 +1,137 @@
+{
+  "source_path": "dishes/meat_dish/红烧鸡翅.md",
+  "source_sha256": "23bf4d3d3779155876f30b9fc123c3f575b2025ff6dca8a97722734b81ee0e81",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Braised Chicken Wings",
+  "steps": [
+    "Rinse chicken wings. Score 3 cuts on the thick part of each chicken wing and pierce 1 time on the back to help absorb flavor.",
+    "If the chicken wings are not fresh, soak them in ginger water for 10-20 minutes after scoring.",
+    "Prepare 10 g sliced ginger (3-4 slices) and 15 g scallion (2-3 sections); smash 3-4 cloves garlic (about 15 g) with a knife (no need to mince); set aside 1 bay leaf, 1 star anise, and 2 dried chili (optional).",
+    "Place a pot over heat, add water to cover all chicken wings, add the prepared chicken wings to the cold water, add 20 ml Shaoxing wine or cooking wine and 2 slices sliced ginger (about 5 g), bring to a boil over high heat; after boiling, keep over high heat and continue cooking for 2-3 minutes, skimming off foam.",
+    "After boiling, remove the chicken wings, rinse 2 times with warm water, thoroughly remove blood foam, drain well, and set aside.",
+    "Heat another pot, then add 10-15 ml cooking oil.",
+    "When the oil temperature reaches 5/10 hot, add 15 g rock sugar and cook over high heat until the rock sugar completely melts; after the rock sugar melts and changes color, turn to low heat, continue stir-frying until the rock sugar turns date-red, immediately add the drained chicken wings, and quickly stir-fry for 1-2 minutes so each chicken wing is evenly coated with caramel.",
+    "Add the prepared 1 bay leaf, 1 star anise, 2 dried chili (optional), remaining 2 slices sliced ginger (about 5 g), 15 g scallion, and smashed garlic; continue stir-frying for 30 seconds until the aroma of the spices is fully released.",
+    "Drizzle 15 ml cooking wine or Shaoxing wine and 15 ml light soy sauce around the edge of the pot; quickly stir-fry for 10 seconds.",
+    "Add warm water (water temperature about 50-60°C), using enough water to just slightly cover all chicken wings.",
+    "Add 5 ml dark soy sauce, 3 g salt, 2 g sugar, and 1 g ground pepper; gently stir well with a wok spatula.",
+    "Cover with a lid and simmer over medium heat for 7-8 minutes.",
+    "Open the lid, use chopsticks to pick out and discard the bay leaf, star anise, sliced ginger, scallion, and garlic from the pot.",
+    "Turn to high heat, keep stirring constantly, and reduce the sauce until thick (about 1-2 minutes).",
+    "Turn off the heat, transfer the chicken wings to a plate, and drizzle the remaining thick sauce from the pot over them.",
+    "Finally sprinkle 3 g sesame seeds and 5 g scallion; done."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡翅",
+      "name": "chicken wing",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": "4-5",
+      "unit": "slice"
+    },
+    {
+      "source_name": "葱段",
+      "name": "scallion",
+      "quantity": "2-3",
+      "unit": "section"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "3-4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "1",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄酒",
+      "name": "Shaoxing wine",
+      "quantity": "35",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "35",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "white sesame seeds",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱花",
+      "name": "scallion",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

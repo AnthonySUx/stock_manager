@@ -1,0 +1,97 @@
+{
+  "source_path": "dishes/meat_dish/湖南家常红烧肉/湖南家常红烧肉.md",
+  "source_sha256": "b42f460c021f503494281c4c164bd95e803c4e7fa4db455b5b554d3ca91aeb39",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "湖南風家庭紅焼肉",
+  "steps": [
+    "豚バラを洗い、冷水に入れて鍋にかけ、しょうが 2~3 枚を加えて臭みを取る。沸騰したら取り出し、冷水で白いアクを洗い流す。",
+    "豚バラを 1.5cm×1.5cm の角切りにする。",
+    "鍋を熱して食用油を加え、氷砂糖を加えて弱火でカラメル色になるまでかき混ぜる。切った豚バラを加え、中火で炒めて色を付ける。",
+    "用意したしょうが、八角、シナモン、中華薄口醤油、中華たまり醤油、料理酒、干し唐辛子、塩を加え、弱火で 1 分炒める。肉がかぶるまで熱湯を加える。",
+    "蓋をして中火で沸騰させる。弱火にして 30 分煮込む。煮込み中は 10 分間隔で 1 回かき混ぜ、鍋に付くのを防ぐ。",
+    "弱火で煮込み、煮汁が三分の一になったら中火にして煮詰め、器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "带皮五花肉",
+      "name": "皮付き豚バラ肉",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "干小米椒",
+      "name": "干し唐辛子",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "3",
+      "unit": "枚"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": "1",
+      "unit": "小片"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "6",
+      "unit": "個"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "熱湯",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "source_path": "dishes/meat_dish/枝竹羊腩煲/枝竹羊腩煲.md",
+  "source_sha256": "2744ee11cae01dc1d90d8013be07f3b828f1aa07008d79443975cc518a9367cf",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tofu Skin and Lamb Casserole",
+  "steps": [
+    "Preparation: Soak shiitake in advance for 2-3 hours until softened. Soak tofu skin in advance for 30 minutes until softened.",
+    "Prepare sauce 1: Put red fermented bean curd, chu hou sauce, 20 g fermented bean curd, and dark soy sauce in the same small bowl and mix well.",
+    "Prepare sauce 2: Put 20 g fermented bean curd, sugar, and chili oil in the same small bowl and mix well.",
+    "Remove the roots from the soaked shiitake.",
+    "Cut the soaked tofu skin into 5 cm pieces and squeeze out the water.",
+    "Peel and shred the onion. Alternatively, use peeled shallot for better flavor.",
+    "Cut the scallion into about 5 cm sections.",
+    "Put the lamb in a pot with cold water, add 2-3 slices of sliced ginger, pour in cold water, and boil over high heat until the water boils; then turn off the heat.",
+    "Remove the lamb and put it in a prepared bowl of cold water to cool, making it chewier.",
+    "Heat the pot, add cold oil, then add 4-5 slices of sliced ginger, onion/shallot, scallion white sections, and 7-8 cloves of garlic and sauté until fragrant.",
+    "Add the cooled lamb and stir with chopsticks for about 2-5 minutes until golden brown.",
+    "Add the prepared sauce 1 and stir-fry for about 2 minutes until the color is even.",
+    "Pour in water until it just covers the ingredients.",
+    "Add shiitake, rock sugar, bay leaf, star anise, and cinnamon.",
+    "Cover and turn to low heat; simmer for 90 minutes.",
+    "Open the lid, add tofu skin, cover, and cook over medium heat for 20 minutes.",
+    "Open the lid, add sauce 2, and mix well.",
+    "Turn off the heat; before serving, add scallion green sections or cilantro."
+  ],
+  "ingredients": [
+    {
+      "source_name": "羊腩",
+      "name": "lamb belly",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "腐竹",
+      "name": "tofu skin",
+      "quantity": "30-50",
+      "unit": "g"
+    },
+    {
+      "source_name": "柱侯酱",
+      "name": "chu hou sauce",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "腐乳",
+      "name": "fermented bean curd",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "南乳",
+      "name": "red fermented bean curd",
+      "quantity": "35",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱段",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": "6-8",
+      "unit": "slice"
+    },
+    {
+      "source_name": "香菇",
+      "name": "shiitake",
+      "quantity": "7-8",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "红葱头",
+      "name": "shallot",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "garlic",
+      "quantity": "7-8",
+      "unit": "clove"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "1",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "4-5",
+      "unit": ""
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "chili oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "砂糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "5",
+      "unit": ""
+    }
+  ]
+}

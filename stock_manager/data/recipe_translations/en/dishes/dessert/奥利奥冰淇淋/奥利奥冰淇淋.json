@@ -1,0 +1,38 @@
+{
+  "source_path": "dishes/dessert/奥利奥冰淇淋/奥利奥冰淇淋.md",
+  "source_sha256": "0b261683191da7c69e3e8350c4f5938ad9fbc340e45cf6ef68ec5d94f6f7623a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Oreo Ice Cream",
+  "steps": [
+    "Twist open the Oreos and remove the filling; set aside.",
+    "Crush the Oreo cookies with chopsticks until half becomes powder and the largest pieces of the other half are less than 0.5 cm; set aside (search \"crushed Oreo cookies\" on Taobao to save time and effort^-^).",
+    "Pour all the heavy cream into a deep container and add the prepared sugar.",
+    "Beat with an electric mixer on high speed until, when lifted, a cream peak hangs from the beaters (0.5 cm - 1 cm), rather than all dripping down like liquid (partial dripping is normal).",
+    "After beating, add the crushed Oreo cookies to the cream and mix evenly until there are Oreo pieces at the bottom.",
+    "Optional: Pour the mixture into ice cream molds.",
+    "Place in the freezer (-18°C) for at least 4 hours before removing."
+  ],
+  "ingredients": [
+    {
+      "source_name": "淡奶油",
+      "name": "heavy cream",
+      "quantity": "250",
+      "unit": "ml"
+    },
+    {
+      "source_name": "原味奥利奥",
+      "name": "Oreo",
+      "quantity": "6",
+      "unit": "piece"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "18",
+      "unit": "g"
+    }
+  ]
+}

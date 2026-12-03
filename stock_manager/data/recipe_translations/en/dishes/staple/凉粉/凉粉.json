@@ -1,0 +1,89 @@
+{
+  "source_path": "dishes/staple/凉粉/凉粉.md",
+  "source_sha256": "a178b27f6d5c91627a45d7a5fed0a50589d021a542c146dcc86bdf4a84ddafdf",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Liangfen",
+  "steps": [
+    "Prepare the ingredients.",
+    "Mix 100 g pea starch and 100 g water.",
+    "Pour 600 g water into a pot, bring to a boil over high heat, then reduce to low heat.",
+    "Pour in the starch water, stirring constantly while pouring, until thick and evenly colored.",
+    "Find a container and brush a thin layer of cooking oil inside.",
+    "Pour the cooked starch into the container and refrigerate for 2-4 hours.",
+    "Remove after chilling, unmold, and cut into strips.",
+    "Mince the garlic and chili, add 10 g ground chili and 5 g crushed peanuts, pour in hot oil, and mix well.",
+    "Add 10 ml soy sauce, 10 ml vinegar, 5 g sugar, 3 g chicken bouillon powder, and 3 g salt; mix well.",
+    "Pour the seasoning over the liangfen, then sprinkle with cilantro."
+  ],
+  "ingredients": [
+    {
+      "source_name": "豌豆淀粉",
+      "name": "pea starch",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "ground chili",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "花生碎",
+      "name": "crushed peanuts",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

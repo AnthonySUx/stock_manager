@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/vegetable_dish/洋葱炒鸡蛋/洋葱炒鸡蛋.md",
+  "source_sha256": "d744b2afa5588f756970ee237cbe0393434eaac84d4d0f04f15c773afb9c85b2",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "玉ねぎと卵の炒め物",
+  "steps": [
+    "卵を大きめのボウルに割り入れ、玉ねぎ片と塩を加えて60秒混ぜる",
+    "フライパンに食用油を入れて熱し、卵を流し入れ、片面を30〜45秒焼き、裏返して炒め続ける。これを2〜3分繰り返し、料理酒を振りかけて取り出す",
+    "卵を皿に盛り、ねぎを散らす"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "2",
+      "unit": "ml"
+    }
+  ]
+}

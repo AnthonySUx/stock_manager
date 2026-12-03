@@ -1,0 +1,67 @@
+{
+  "source_path": "dishes/aquatic/黄油煎虾/黄油煎虾.md",
+  "source_sha256": "fc48a45b812cdf4c9e5d4fde7675ae15dffc552af9de685440f480c6669be3d5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Butter-Fried Shrimp",
+  "steps": [
+    "Remove the heads from the shrimp and pull out the shrimp vein at the same time (if this step is not done well, remove the shrimp vein when butterflying the shrimp backs in the next step). Use scissors to cut open or a knife to butterfly the shrimp backs. Drain and set aside.",
+    "Make the sauce: put all the above amounts of light soy sauce, rice wine, sugar, and salt into a small bowl and stir well; set aside.",
+    "Heat a wok over medium-high heat; add cooking oil to the hot wok and wait 10 seconds for the oil temperature to rise.",
+    "Add all the shrimp to the wok; begin grinding black pepper and sprinkle it evenly over the shrimp, then stir-fry.",
+    "After the shrimp change color, add butter; once the butter completely melts, pour in the sauce and continue stir-frying.",
+    "Stir-fry over high heat for 15 seconds to reduce the sauce, then plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鲜虾",
+      "name": "shrimp",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "7",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒粒",
+      "name": "black pepper",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2.5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "米酒",
+      "name": "rice wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "45",
+      "unit": "ml"
+    }
+  ]
+}

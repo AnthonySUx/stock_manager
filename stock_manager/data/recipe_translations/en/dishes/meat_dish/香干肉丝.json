@@ -1,0 +1,78 @@
+{
+  "source_path": "dishes/meat_dish/香干肉丝.md",
+  "source_sha256": "90c0120ea8d84270c4c1f3a9626091a6eabe9fb9b5a4d423c127aaa716ad91b5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Shredded Pork with Dried Tofu",
+  "steps": [
+    "[Preparation] Mix shredded meat (if no shredded meat, cut it yourself) evenly with light soy sauce (3 ml) and starch; set aside.",
+    "Wash green bell pepper, cut into roll-cut pieces, and set aside.",
+    "Slice garlic crosswise; shred dried tofu.",
+    "Mix starch with water (10 ml) and stir evenly.",
+    "[Cooking] Add 15 ml oil to a clean pan; before the oil is hot, add shredded meat and slowly separate it; when the meat is cooked, immediately remove it, leaving the oil in the pan.",
+    "Add garlic slices and dried tofu to the pan; add 2 ml light soy sauce and stir-fry evenly.",
+    "After 2–3 minutes depending on heat, add green bell pepper shreds to the pan, mix, and stir-fry.",
+    "After 1 minute, add the shredded meat and mix.",
+    "Pour in the starch-water mixture to thicken; add salt 3 g and chicken bouillon powder 2 g; stir-fry for 2–3 minutes and remove from the pan.",
+    "Finished dish.",
+    "Note: different cookware or stoves affect stir-frying time; if unsure whether it is cooked, taste a piece."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪里脊",
+      "name": "pork loin",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香干",
+      "name": "dried tofu",
+      "quantity": "75",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉",
+      "name": "meat",
+      "quantity": "100",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "source_path": "dishes/soup/朱雀汤/朱雀汤.md",
+  "source_sha256": "ef0a8d60e6a1a914e30952c891bae31b2b681d273c2d0aa5fbfa60f643e1b59c",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "朱雀湯",
+  "steps": [
+    "卵をボウルで溶き、ごま油を加える。",
+    "水を沸騰させ、沸騰したまま素早く卵の入ったボウルに注ぐ。",
+    "砂糖を加える。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "500",
+      "unit": "ml"
+    }
+  ]
+}

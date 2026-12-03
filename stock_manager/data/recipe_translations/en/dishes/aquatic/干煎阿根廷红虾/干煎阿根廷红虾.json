@@ -1,0 +1,85 @@
+{
+  "source_path": "dishes/aquatic/干煎阿根廷红虾/干煎阿根廷红虾.md",
+  "source_sha256": "c60def01e423f49c3f242031b1b1d389e0bf69cb38cdb2b6dd59b350768ab30b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pan-Seared Argentine Red Shrimp",
+  "steps": [
+    "Thaw the shrimp; preferably take them out of the freezer 1 day in advance and thaw naturally in the refrigerator to better preserve flavor and texture. You can buy shrimp already butterflied and deveined, which saves a lot of time.",
+    "Wash and dry the thawed shrimp; be sure to drain off the water completely. If short on time, pat dry with kitchen paper.",
+    "Slice the ginger; cut the onion into small cubes; wash the cilantro and separate the leaves from the stems; chop the cilantro leaves; crush the garlic and mince it.",
+    "Heat a pan over high heat; after the pan is hot, pour in 2 tablespoons olive oil; when the oil temperature rises, add the ginger slices, onion cubes, and cilantro stems and stir-fry.",
+    "After about 1 minute, remove the ginger, onion, and cilantro stems and discard.",
+    "Adjust to medium-high heat, add the shrimp, and start pan-frying; make sure the entire surface of one side of every shrimp touches the flat pan; pan-fry for about 2 minutes while brushing each shrimp with a layer of oil.",
+    "When the bottom shell is slightly browned, flip and sprinkle in the minced garlic; gently shake the pan to heat evenly.",
+    "After about 1 minute, add 20 ml white wine.",
+    "Pan-fry for another 1 minute, then adjust to medium-low heat and evenly sprinkle with a layer of sea salt and black pepper.",
+    "Add one drop of light soy sauce to each shrimp.",
+    "Sprinkle with cilantro leaves and plate.",
+    "Cut lemon slices and place them at the edge of the plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "阿根廷红虾",
+      "name": "Argentine red shrimp",
+      "quantity": "2-3",
+      "unit": ""
+    },
+    {
+      "source_name": "海盐",
+      "name": "sea salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "black pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白葡萄酒",
+      "name": "white wine",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "1",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "柠檬",
+      "name": "lemon",
+      "quantity": "1",
+      "unit": "slice"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

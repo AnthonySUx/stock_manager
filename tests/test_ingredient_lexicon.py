@@ -44,7 +44,11 @@ def test_reviewed_howtocook_alias_rules():
             a = lexicon.resolve(left, recipe_path=recipe_path)
             b = lexicon.resolve(right, recipe_path=recipe_path)
             assert a is not None and b is not None, (left, right, recipe_path)
-            assert (a.concept_id == b.concept_id) is same, (left, right, recipe_path)
+            if same:
+                assert a.concept_id == b.concept_id, (left, right, recipe_path)
+            else:
+                # Forms of one concept (大葱 and 小葱) are still separate recipe rows.
+                assert (a.concept_id, a.form_id) != (b.concept_id, b.form_id), (left, right, recipe_path)
 
     compare(rules["same"], same=True)
     compare(rules["different"], same=False)

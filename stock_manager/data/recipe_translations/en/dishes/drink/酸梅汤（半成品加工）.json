@@ -1,0 +1,42 @@
+{
+  "source_path": "dishes/drink/酸梅汤（半成品加工）.md",
+  "source_sha256": "0c03b95f335fb4dcff622dc3002a5acec942db6255b518330e0b3dc6b2e7ba22",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sour Plum Drink (from a Mix)",
+  "steps": [
+    "Take 1177 g water.",
+    "Add 60 g sour plum drink mix and stir clockwise 50 times with a spoon.",
+    "Add the remaining 60 g sour plum drink mix and stir clockwise 50 times again with a spoon.",
+    "Add 9 g sugar cube and stir clockwise 100 times with a spoon.",
+    "Add 48 g baijiu and stir clockwise 30 times with a spoon."
+  ],
+  "ingredients": [
+    {
+      "source_name": "酸梅晶固体饮料",
+      "name": "sour plum drink mix",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "方糖",
+      "name": "sugar cube",
+      "quantity": "9",
+      "unit": "g"
+    },
+    {
+      "source_name": "北京二锅头酒",
+      "name": "Beijing Erguotou baijiu",
+      "quantity": "48",
+      "unit": "g"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "water",
+      "quantity": "1177",
+      "unit": "g"
+    }
+  ]
+}

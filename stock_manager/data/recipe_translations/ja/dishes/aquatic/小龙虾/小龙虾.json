@@ -1,0 +1,122 @@
+{
+  "source_path": "dishes/aquatic/小龙虾/小龙虾.md",
+  "source_sha256": "7ca726dce299f6d522ce22831bfbe59e98cf5f9f7036e8e936bdab764af0e67e",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ザリガニ",
+  "steps": [
+    "ザリガニをきれいに洗って背ワタを取り、ねぎを2cmの長さに切り、しょうがとにんにくをみじん切りにする。",
+    "油を熱し、油が少し温まったら、ローリエ、八角、シナモン、青花椒、花椒、唐辛子を入れる。",
+    "香辛料の香りが立ったら、ねぎ・しょうが・にんにくを鍋に入れる。",
+    "ねぎ・しょうが・にんにくの香りを出したら、豆板醤、大豆みそを加え、赤い油が出るまで炒める。",
+    "ザリガニを加え、色が変わるまで炒める。",
+    "ビールを加え、ビールが沸騰したら中華薄口醤油、塩を加える。",
+    "ザリガニに完全に火が通ったら鍋から取り出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "小龙虾",
+      "name": "ザリガニ",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "70",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "青花椒",
+      "name": "青花椒",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "子弹头辣椒",
+      "name": "唐辛子",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱姜蒜",
+      "name": "ねぎ・しょうが・にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "郫县豆瓣",
+      "name": "豆板醤",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄豆酱",
+      "name": "大豆みそ",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "ビール",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "7",
+      "unit": "片"
+    }
+  ]
+}

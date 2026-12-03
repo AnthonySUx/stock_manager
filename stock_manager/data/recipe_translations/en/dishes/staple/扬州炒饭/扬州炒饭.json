@@ -1,0 +1,90 @@
+{
+  "source_path": "dishes/staple/扬州炒饭/扬州炒饭.md",
+  "source_sha256": "5a996f70892a9186f58eec015c02a21e3e9c4fdb4e3b6cb53a24160ba0a41631",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Yangzhou Fried Rice",
+  "steps": [
+    "Cut carrot into 0.2 cm × 0.2 cm × 0.2 cm dice; set aside.",
+    "Cut luncheon meat into 0.2 cm × 0.2 cm × 0.2 cm dice; set aside.",
+    "Separate scallion into white and green parts, cut each into 0.25–0.5 cm small segments, and keep separate; set aside.",
+    "Crack egg into a bowl, beat evenly, and set aside.",
+    "Boil carrot, green pea, and corn kernels until cooked, drain, and set aside (do not discard water).",
+    "Boil shrimp until cooked, drain, and set aside (water can be discarded).",
+    "Heat pan and cooking oil; refer to the hot pan double-oil method in stir-frying and pan-frying: for the second oil addition use 20–30 ml cooking oil; after the second cold oil is hot, slowly pour in egg (control the stream diameter from bowl to oil at about 0.5 cm); do not stir.",
+    "Once egg sets, remove immediately and set aside.",
+    "Add luncheon meat, green pea, carrot, corn kernels, and shrimp to pan and stir-fry for 1–2 minutes; transfer to plate and set aside.",
+    "Rinse pan with water and wash away residue, ensuring pan is clean (oil may remain but no impurities).",
+    "Heat pan and cooking oil (10 ml), add scallion white parts and sauté until fragrant.",
+    "Reduce to low heat (if oil is too hot, turn off heat for 1–2 minutes), add cooked rice, rapidly smash and stir-fry rice with spatula, ensuring rice is evenly coated with oil and grains are separate.",
+    "Pour in egg, continue smashing so egg breaks apart and mixes fully with rice.",
+    "Turn to high heat, add all other reserved ingredients, and stir-fry quickly for 1–2 minutes.",
+    "Sprinkle in salt and stir-fry until fully mixed.",
+    "Sprinkle in scallion green parts and stir-fry for 1 minute.",
+    "Turn off heat and transfer to plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "冷饭",
+      "name": "cold cooked rice",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2-3",
+      "unit": ""
+    },
+    {
+      "source_name": "冷冻去皮基围虾",
+      "name": "frozen peeled shrimp",
+      "quantity": "10-15",
+      "unit": ""
+    },
+    {
+      "source_name": "午餐肉罐头",
+      "name": "luncheon meat",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "青豆",
+      "name": "green pea",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米粒",
+      "name": "corn kernels",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "30-40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "12-15",
+      "unit": "g"
+    }
+  ]
+}

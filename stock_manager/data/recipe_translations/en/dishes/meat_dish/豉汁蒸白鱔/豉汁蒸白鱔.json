@@ -1,0 +1,90 @@
+{
+  "source_path": "dishes/meat_dish/豉汁蒸白鱔/豉汁蒸白鱔.md",
+  "source_sha256": "c879e13b051f4a807e1e544143151c23f1b5416413376c8312ef3d14d65b3cba",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Eel with Fermented Black Bean Sauce",
+  "steps": [
+    "Check and clean the eel: the fishmonger has already gutted it, scraped off the mucus, and cut it into segments about 5 cm long. After returning home, check the eel and rinse thoroughly to ensure no residual mucus or impurities remain. Optional: lightly rub the eel segments with 3 g salt and 1 tsp starch, marinate for 5 minutes, then rinse clean to remove fishiness and improve tenderness.",
+    "Prepare the sauce: in a small bowl, mix 1 tbsp fermented black beans, 2 cloves minced garlic, 1.5 tbsp light soy sauce, 0.5 tsp dark soy sauce, 0.5 tsp sugar, 0.5 tsp sesame oil, and 1 tbsp water; stir until well combined. If you prefer a richer black bean sauce, add 0.5 tbsp more fermented black beans.",
+    "Arrange: lay the cut eel segments flat in a heatproof dish, avoiding overlap as much as possible. Sprinkle the ginger shreds evenly over the eel. Pour the prepared black bean sauce evenly over the eel.",
+    "Steam: add water (500 ml) to a steamer or electric steam oven and bring to a boil. Place the dish with the eel into the steamer and cover with the lid. Steam over medium-high heat for about 8–10 minutes (adjust the time according to the size of the eel segments), until the eel is cooked through but not overcooked (the flesh turns white and there is no bloody water).",
+    "Garnish and finish: after steaming, remove and sprinkle with scallion shreds and chili shreds (optional) for garnish. If desired, drizzle with hot sesame oil to enhance aroma. Serve hot with white rice."
+  ],
+  "ingredients": [
+    {
+      "source_name": "白鱔",
+      "name": "eel",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆豉",
+      "name": "fermented black beans",
+      "quantity": "1",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "1.5",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "0.5",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "0.5",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "麻油",
+      "name": "sesame oil",
+      "quantity": "0.5",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "生粉",
+      "name": "starch",
+      "quantity": "1",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "红椒",
+      "name": "chili",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "1",
+      "unit": "tbsp"
+    }
+  ]
+}

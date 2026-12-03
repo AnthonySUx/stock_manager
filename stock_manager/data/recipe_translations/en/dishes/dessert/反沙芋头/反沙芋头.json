@@ -1,0 +1,50 @@
+{
+  "source_path": "dishes/dessert/反沙芋头/反沙芋头.md",
+  "source_sha256": "f74d93a38759cc44b6eb021ea23fefb7bc354ce4aab6227c23de817cc1f38e29",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sugar-Coated Taro",
+  "steps": [
+    "Cut the taro into long strips (make them slightly thicker so they do not fall apart easily during stir-frying).",
+    "Add enough oil to cover the taro and heat until hot (a chopstick inserted into the oil produces small bubbles).",
+    "Add the taro to the oil and fry until it floats, usually slightly golden and easy to pierce with a chopstick.",
+    "Set aside the oil used for frying the taro; do not waste it—it can be used later for stir-frying and so on.",
+    "Next, in the key step, heat sugar (30 g) and water (15 g) in a 2:1 ratio until the mixture remains colorless and small bubbles form.",
+    "Add the scallion and taro, turn off the heat, and stir-fry; as the temperature drops, the sugar will form the sandy coating.",
+    "Plate and serve!"
+  ],
+  "ingredients": [
+    {
+      "source_name": "荔浦芋头",
+      "name": "taro",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

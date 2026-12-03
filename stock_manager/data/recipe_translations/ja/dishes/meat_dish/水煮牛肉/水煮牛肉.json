@@ -1,0 +1,96 @@
+{
+  "source_path": "dishes/meat_dish/水煮牛肉/水煮牛肉.md",
+  "source_sha256": "829ef95e88845f21bb832a1171b268d1121df5dbf74bd8c68a7db28a3e932eeb",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "水煮牛肉（四川風牛肉の辛味煮込み）",
+  "steps": [
+    "牛肉を洗って薄切りにする。",
+    "しょうがの千切り15g、卵1個、片栗粉15g、オイスターソース8g、料理酒10mlを加えてよく混ぜ、15分間漬ける。",
+    "パクチーを洗って切る。",
+    "鍋に油を注ぎ、豆板醤、しょうがの千切り5g、にんにくの薄切りを加える。",
+    "熱湯を注ぎ、赤いスープになるまで煮る。",
+    "もやしを洗って尾とひげ根を取り除き、熱湯に入れてゆでる。",
+    "もやしを器の底に敷く。",
+    "牛肉を1枚ずつ赤いスープに入れ、火が通ったら取り出す。",
+    "牛肉をもやしの上に盛り、パクチーの茎を散らす。",
+    "パクチーの葉、唐辛子粉、唐辛子の輪切りを散らす。",
+    "別の鍋で油を熱し、熱い油を料理の上に回しかけると完成。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉",
+      "name": "牛肉",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆芽",
+      "name": "もやし",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": "5",
+      "unit": "本"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "片栗粉",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒粉",
+      "name": "唐辛子粉",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "3",
+      "unit": "片"
+    },
+    {
+      "source_name": "红辣椒",
+      "name": "唐辛子",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "8",
+      "unit": "g"
+    }
+  ]
+}

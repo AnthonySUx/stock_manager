@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/vegetable_dish/西葫芦炒鸡蛋/西葫芦炒鸡蛋.md",
+  "source_sha256": "84c063778e12767e012fe968536af526e75645750b33e20df7aa9f05246c5302",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Zucchini Stir-Fried with Eggs",
+  "steps": [
+    "Wash tomato, cut into small pieces, set aside.",
+    "Wash zucchini, cut into diamond-shaped pieces about 4 cm on each side, set aside.",
+    "Crack 3 eggs into a bowl, beat until evenly mixed, set aside.",
+    "Heat the pan, add 5 ml - 10 ml cooking oil.",
+    "Pour in egg, keep stir-frying until egg is set, use a spatula to break into small pieces, transfer to a bowl, set aside.",
+    "Add 5 ml - 10 ml cooking oil to the pan, pour in tomato, stir-fry until softened.",
+    "Pour in zucchini and stir-fry evenly, add 6 g salt, reduce heat to low, then wait 4 - 5 minutes.",
+    "Pour in the reserved egg, stir-fry over medium heat for 15 seconds.",
+    "Turn off heat, plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "西葫芦",
+      "name": "zucchini",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "西红柿",
+      "name": "tomato",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-20",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/drink/杨枝甘露.md",
+  "source_sha256": "ac34bad25252905dab73f947b9e20c3842961e2c7783daf182f24779d3d60c18",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "楊枝甘露",
+  "steps": [
+    "チアシードを牛乳に10分浸す。",
+    "チアシードを浸している間に、マンゴー半粒とグレープフルーツは皮をむいて角切りにし、グラスに入れる。",
+    "マンゴー半粒を小さく切ってミキサーに入れ、氷とココナッツミルクを加えてペースト状に撹拌する。",
+    "グラスに注ぎ、あればトッピング材料をのせる。",
+    "味わいながらコードを書く！！"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛奶",
+      "name": "牛乳",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰块",
+      "name": "氷",
+      "quantity": "2",
+      "unit": "小片"
+    },
+    {
+      "source_name": "奇亚籽",
+      "name": "チアシード",
+      "quantity": "24",
+      "unit": "g"
+    },
+    {
+      "source_name": "芒果",
+      "name": "マンゴー",
+      "quantity": "1",
+      "unit": "粒"
+    },
+    {
+      "source_name": "葡萄柚",
+      "name": "グレープフルーツ",
+      "quantity": "1/2",
+      "unit": "粒"
+    },
+    {
+      "source_name": "椰奶",
+      "name": "ココナッツミルク",
+      "quantity": "150",
+      "unit": "ml"
+    }
+  ]
+}

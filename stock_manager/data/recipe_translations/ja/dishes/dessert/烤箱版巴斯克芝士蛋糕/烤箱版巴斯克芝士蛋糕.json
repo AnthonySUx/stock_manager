@@ -1,0 +1,62 @@
+{
+  "source_path": "dishes/dessert/烤箱版巴斯克芝士蛋糕/烤箱版巴斯克芝士蛋糕.md",
+  "source_sha256": "f6ee0f91fdc3eade61a1361f341ea60be1f8c8c1efbe79eda5c9f593d89bd60c",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "オーブン版バスクチーズケーキ",
+  "steps": [
+    "クリームチーズを柔らかくする。電子レンジで10秒＋10秒加熱する。",
+    "クリームチーズに砂糖を加え、泡立て器で滑らかになるまで混ぜる。",
+    "卵2個＋卵黄1個を加え、よく混ぜる。",
+    "生クリームを加え、よく混ぜる。",
+    "薄力粉を加え、よく混ぜる。",
+    "オーブン220℃（425°F）で20～25分焼く（通常は20分または22分）。",
+    "冷めたら冷蔵庫に入れ、できれば一晩置く。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "奶油奶酪",
+      "name": "クリームチーズ",
+      "quantity": "212",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "鸡蛋黄",
+      "name": "卵黄",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "淡奶油",
+      "name": "生クリーム",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "低筋面粉",
+      "name": "薄力粉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "巧克力",
+      "name": "チョコレート",
+      "quantity": "38",
+      "unit": "g"
+    }
+  ]
+}

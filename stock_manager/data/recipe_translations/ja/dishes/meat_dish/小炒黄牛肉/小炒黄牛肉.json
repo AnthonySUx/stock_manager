@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/meat_dish/小炒黄牛肉/小炒黄牛肉.md",
+  "source_sha256": "02b20428ae93648cc9de76dc8040cfa8285fcb2641185418a00aec0d9f104fe5",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "牛ヒレとセロリの炒め物",
+  "steps": [
+    "牛ヒレを幅3cm以下、厚さ3mm以下の薄切りにし、しょうゆ6mlを加えて手でよく揉み込む。",
+    "セロリを5cm以下の長さに切っておく。",
+    "生の唐辛子（小米椒）を細切りにする。",
+    "野山椒を細かく刻む。",
+    "パクチーを3cm以下の長さに切っておく。",
+    "鍋を熱し、食用油15mlを入れ、強火で30秒待って油温を上げる。",
+    "2種類の唐辛子を入れて香りが出るまで炒める。",
+    "牛ヒレとセロリを入れ、強火で1分間炒める。",
+    "火を止め、パクチーを振りかけ、皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛里脊",
+      "name": "牛ヒレ",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "芹菜",
+      "name": "セロリ",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "野山椒",
+      "name": "野山椒（青唐辛子の酢漬け）",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "6",
+      "unit": "ml"
+    }
+  ]
+}

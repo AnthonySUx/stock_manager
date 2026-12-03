@@ -1,0 +1,43 @@
+{
+  "source_path": "dishes/dessert/酸奶意式奶冻/酸奶意式奶冻.md",
+  "source_sha256": "ed525430319710507b1d72d5fad7594dddcfd67649c8150c546ce1c411bbc018",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ヨーグルトパンナコッタ",
+  "steps": [
+    "ゼラチンを小さく切り、冷水に浸す。",
+    "生クリームと砂糖を鍋に入れ、60度まで加熱する。",
+    "火を止める。ゼラチンを水から取り出して水気を切り、熱い生クリームに加えてよく混ぜる。",
+    "生クリームを40度まで冷まし、ヨーグルトを加えてよく混ぜる。",
+    "上記の混合物を2回漉す。",
+    "適切な容器に分けて入れ、冷蔵庫で4時間以上冷やす。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "淡奶油",
+      "name": "生クリーム",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "原味酸奶",
+      "name": "ヨーグルト",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "吉利丁片",
+      "name": "ゼラチン",
+      "quantity": "6",
+      "unit": "g"
+    }
+  ]
+}

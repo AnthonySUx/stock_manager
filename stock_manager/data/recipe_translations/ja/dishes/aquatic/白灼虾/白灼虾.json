@@ -1,0 +1,84 @@
+{
+  "source_path": "dishes/aquatic/白灼虾/白灼虾.md",
+  "source_sha256": "6296adcbaaeb2ecd0280c60b22c91d1c4a97b888791320942e4787b9d58f9b43",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ゆでエビ",
+  "steps": [
+    "玉ねぎを小さめの角切りにし、しょうがを薄切りにして、フライパンに平らに敷く。",
+    "エビをさっと洗う（背わたを取る、ハサミで脚とひげを切るのはいずれも任意）。水気を切り、フライパンの玉ねぎとしょうがの上に並べる。",
+    "フライパンに料理酒を注ぎ、ふたをする。中火で1分、弱火で5分、火を止めて5分置く。",
+    "前の手順と並行して、つけだれを作る。ねぎを小口切りにし、にんにくをみじん切りにする。しょうゆ、ごま、酢を加えて混ぜる。食用油を熱し、つけだれに回しかける。",
+    "エビをフライパンから取り出し、清潔な皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "活虾",
+      "name": "エビ",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "1",
+      "unit": "玉"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "5-8",
+      "unit": "片"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "ごま",
+      "quantity": "1",
+      "unit": "つかみ"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香醋",
+      "name": "黒酢",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "source_path": "dishes/meat_dish/香干肉丝.md",
+  "source_sha256": "90c0120ea8d84270c4c1f3a9626091a6eabe9fb9b5a4d423c127aaa716ad91b5",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "干し豆腐と豚ロースの細切り炒め",
+  "steps": [
+    "【準備】豚ロースの細切り（細切り肉がない場合は自分で切る）を中華薄口醤油（3ml）と片栗粉とよく混ぜ、そのままおく。",
+    "ピーマンを洗い、乱切りにしておく。",
+    "にんにくを横に薄切りにし、干し豆腐を細切りにする。",
+    "片栗粉と水（10ml）を混ぜ、よくかき混ぜる。",
+    "【加熱開始】きれいな鍋に油15mlを入れ、油が熱くなるのを待たずに豚ロースの細切りを入れてゆっくりほぐし、肉に火が通ったらすぐ取り出し、油は鍋に残す。",
+    "にんにくの薄切りと干し豆腐を鍋に入れ、中華薄口醤油（2ml）を加え、均一に炒める。",
+    "2〜3分、火加減を見ながらピーマンの細切りを鍋に入れて混ぜ、炒める。",
+    "1分後、豚ロースの細切りを入れて混ぜる。",
+    "片栗粉と水の混合物を加えてとろみをつけ、塩（3g）と鶏だし粉末（2g）を加え、2〜3分炒めて鍋から出す。",
+    "完成。",
+    "注意：鍋やコンロが違うと炒める時間に影響するため、火が通ったか不安な場合は味見をする。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪里脊",
+      "name": "豚ロース",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香干",
+      "name": "干し豆腐",
+      "quantity": "75",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "片栗粉",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉",
+      "name": "肉類",
+      "quantity": "100",
+      "unit": "g"
+    }
+  ]
+}

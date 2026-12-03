@@ -1,0 +1,32 @@
+{
+  "source_path": "dishes/condiment/草莓酱/草莓酱.md",
+  "source_sha256": "a05d9558624d69b558da95a2a2580a4d830bb491e1ae86c133da9566d3940b39",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "いちごジャム",
+  "steps": [
+    "いちごを洗って葉を除く",
+    "いちごを細かく切って適当なボウルに入れる",
+    "砂糖をボウルに加え、いちごとよく混ぜる",
+    "ボウルをラップで覆い、1時間静置する",
+    "静置したいちごと砂糖の混合物を焦げ付きにくい鍋に入れ、強火で煮立たせる",
+    "煮立ったら弱火にし、ジャムにとろみがつくまで混ぜ続けて火を止める",
+    "いちごジャムが冷めたら、用意した密閉瓶に詰める"
+  ],
+  "ingredients": [
+    {
+      "source_name": "草莓",
+      "name": "いちご",
+      "quantity": "1200",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "400",
+      "unit": "g"
+    }
+  ]
+}

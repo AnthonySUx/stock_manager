@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/breakfast/蒸水蛋.md",
+  "source_sha256": "0c3f775486ab027d3704d5dce26af2e84e35ade2d84e75ebf8b5e71678f311aa",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Egg",
+  "steps": [
+    "Crack the eggs into a bowl and beat.",
+    "Into another container, pour warm water at 20–30°C equal to 1.5 times the volume of the egg mixture (half an eggshell is 0.5 times water), add the salt, and stir to dissolve.",
+    "Pour the salt water into the egg mixture and stir evenly in one direction, clockwise or counterclockwise; scoop out and discard bubbles, or strain for a smoother texture.",
+    "Cover the bowl containing the egg mixture with aluminum foil (or a plate), and place it in a pot with a lid and about 3 cm of water.",
+    "Heat over medium heat until the water boils, then reduce to the lowest heat and continue steaming for 4 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "热水",
+      "name": "hot water",
+      "quantity": "260",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "source_path": "dishes/vegetable_dish/鸡蛋花/鸡蛋花.md",
+  "source_sha256": "838ce837aa42928db3ca1d103d32ab74e9bc1c35c98f209fbdf7516db44bfc39",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Egg Drop Drink",
+  "steps": [
+    "Crack the egg into a bowl.",
+    "Using chopsticks or a whisk, stir the egg mixture in one direction until the egg white and yolk are fully blended and uniform in color. (This takes about 1-2 minutes.)",
+    "Add seasonings such as sugar or salt to the egg mixture; stir lightly.",
+    "Prepare freshly boiled water at 100 ℃.",
+    "While quickly stirring the egg mixture in the bowl with chopsticks, pour the boiling water into the egg mixture in a thin stream. Make sure the boiling water and egg mixture are fully combined.",
+    "Continue stirring briefly until the egg mixture is fully cooked by the hot water and forms uniform pale-yellow egg ribbons."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "1-2",
+      "unit": "g"
+    },
+    {
+      "source_name": "沸水",
+      "name": "boiling water",
+      "quantity": "100-150",
+      "unit": "ml"
+    }
+  ]
+}

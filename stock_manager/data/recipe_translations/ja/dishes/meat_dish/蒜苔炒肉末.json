@@ -1,0 +1,58 @@
+{
+  "source_path": "dishes/meat_dish/蒜苔炒肉末.md",
+  "source_sha256": "8bfcca2a4b34cd1e68588c9d2433dc9fb01813f24d73dd391f7bb7d05437b154",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "にんにくの芽と豚バラの炒め物",
+  "steps": [
+    "にんにくの芽を5cmの長さに切る。",
+    "豚バラを5mm×5cmの細切りにする。",
+    "にんにくをたたきつぶしてみじん切りにする。",
+    "鍋を熱し、食用油10mlを入れる。10秒待って油温を上げる。",
+    "にんにくのみじん切りを入れ、中火で10秒炒めて香りを出す。",
+    "豚バラと中華薄口醤油5mlを入れ、中火で30秒炒めて肉に火を通し色を付ける。",
+    "にんにくの芽を鍋に入れ、中華薄口醤油10mlを加えて30秒炒める。",
+    "鍋に水20gを加え、中火で5分、にんにくの芽が少し柔らかくなるまで炒める。",
+    "最後に塩2gを加え、中火で30秒炒め、皿に盛り付ける。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉薄片",
+      "name": "豚バラ",
+      "quantity": "4",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜苔",
+      "name": "にんにくの芽",
+      "quantity": "1",
+      "unit": "束"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "片"
+    }
+  ]
+}

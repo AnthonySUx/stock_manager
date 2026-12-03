@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌黄瓜.md",
+  "source_sha256": "2b1798821af132fdaf09cfae8381513dfcdbe2810288e1012137c93d8d82eea7",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Smashed Cucumber Salad",
+  "steps": [
+    "Smash the cucumber with a kitchen knife, then chop it into 3 cm chunks.",
+    "Put the smashed cucumber into a bowl.",
+    "Smash the garlic and mince it.",
+    "Add 5 g white sugar to the bowl, mix well, and marinate for 15 minutes (marinating with sugar tastes better and gives better color without wilting).",
+    "Add the vinegar, soy sauce, salt, oyster sauce, and garlic to the bowl in order and mix well.",
+    "Pour the sesame oil into the bowl and mix well."
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄瓜",
+      "name": "cucumber",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "7.5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "0.4",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

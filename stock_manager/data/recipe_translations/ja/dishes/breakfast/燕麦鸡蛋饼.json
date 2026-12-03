@@ -1,0 +1,45 @@
+{
+  "source_path": "dishes/breakfast/燕麦鸡蛋饼.md",
+  "source_sha256": "d006d502a2ee2da36da4a6a9252180b7bb4a5fced5bbb8efc5cce42439ae70d6",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "オートミールのエッグパンケーキ",
+  "steps": [
+    "牛乳とオートミールを混ぜ、粘り気が出るまでよくかき混ぜる。",
+    "卵を均一な色になるまでよく溶きほぐす。",
+    "溶き卵をオートミール牛乳に加え、粘り気が出て均一になるまで混ぜ続ける。",
+    "フライパンにバターを薄く広げ、全体に均一に塗る。",
+    "混ぜた食材を入れ、円形に広げる。",
+    "弱火で2〜3分加熱する。野菜を加えたい場合は、加熱中に葉物野菜を加える。",
+    "裏返してさらに2分加熱する。",
+    "皿に取り出し、残りの牛乳と合わせて朝食にする。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "燕麦",
+      "name": "オートミール",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "牛乳",
+      "quantity": "50-100",
+      "unit": "g"
+    },
+    {
+      "source_name": "蔬菜碎叶",
+      "name": "葉物野菜",
+      "quantity": "1",
+      "unit": "つかみ"
+    }
+  ]
+}

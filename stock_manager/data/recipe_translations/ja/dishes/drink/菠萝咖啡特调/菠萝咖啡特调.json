@@ -1,0 +1,71 @@
+{
+  "source_path": "dishes/drink/菠萝咖啡特调/菠萝咖啡特调.md",
+  "source_sha256": "da5210bcd0685f25932d72d883e2fb72becff198a7684e06d11581df6f1bb605",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "パイナップルコーヒースペシャル",
+  "steps": [
+    "グラスに氷、コーヒー、パイナップルジュース、炭酸水を順に加える",
+    "クリームに砂糖を加え、ソフトピークになるまで泡立て、ラム酒と牛乳を加えて流動性が出るまで混ぜる",
+    "1の混合液の上にクリームを注ぐ",
+    "クリームの表面に海塩をふる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "咖啡液",
+      "name": "コーヒー",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "菠萝汁",
+      "name": "パイナップルジュース",
+      "quantity": "60",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰块",
+      "name": "氷",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "苏打水",
+      "name": "炭酸水",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "奶油",
+      "name": "クリーム",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "牛乳",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "海盐",
+      "name": "海塩",
+      "quantity": "0.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "朗姆酒",
+      "name": "ラム酒",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

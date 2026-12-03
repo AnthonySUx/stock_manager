@@ -1,0 +1,45 @@
+{
+  "source_path": "dishes/breakfast/苏格兰蛋/苏格兰蛋.md",
+  "source_sha256": "01459abafb904ebc0aa08ae899468dbf1a6a7a65fcce7c95b7801e9b1a7b572a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "スコッチエッグ",
+  "steps": [
+    "冷水に入れて火にかけ、沸騰後3分で取り出す",
+    "卵を取り出して氷水に入れ、殻をむく（早く、きれいにむける）",
+    "チーズで卵を包む",
+    "ベーコンで卵を包む",
+    "手抓餅の皮の両端を切り落として長方形にし、卵を包む",
+    "油温6割で入れ、きつね色になるまで揚げる（油面が波打ち、うっすら煙が出て、菜箸を油に入れると周囲に泡が立つのが6割の目安）",
+    "エアフライヤーで160度15分加熱する",
+    "切ってそのまま食べる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "手抓饼皮",
+      "name": "手抓餅の皮",
+      "quantity": "1-2",
+      "unit": "人分"
+    },
+    {
+      "source_name": "芝士",
+      "name": "チーズ",
+      "quantity": "1-2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "培根",
+      "name": "ベーコン",
+      "quantity": "1-2",
+      "unit": "枚"
+    }
+  ]
+}

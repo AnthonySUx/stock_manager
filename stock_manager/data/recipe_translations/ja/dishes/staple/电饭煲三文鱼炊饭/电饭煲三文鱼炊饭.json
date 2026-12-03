@@ -1,0 +1,62 @@
+{
+  "source_path": "dishes/staple/电饭煲三文鱼炊饭/电饭煲三文鱼炊饭.md",
+  "source_sha256": "7d454091bacf5da5fd5d77de6bdb4df4352b16585e18cb628c90419463bc723a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "炊飯器のサーモン炊き込みご飯",
+  "steps": [
+    "サーモンの鱗を取り、骨を除く",
+    "えのき茸としいたけを細かく切る",
+    "米を三回洗う",
+    "サーモン、米、バターを炊飯器に入れる",
+    "濃厚な味が好みなら、バターを大さじ1杯追加してもよい",
+    "炊飯器の目盛りに合わせて水を入れる",
+    "炊飯器を炊飯モードに設定し、約30〜45分待つ"
+  ],
+  "ingredients": [
+    {
+      "source_name": "有盐牛油",
+      "name": "有塩バター",
+      "quantity": "1",
+      "unit": "大さじ"
+    },
+    {
+      "source_name": "三文鱼",
+      "name": "サーモン",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "米",
+      "name": "米",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "粟米",
+      "name": "とうもろこし",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "金菇",
+      "name": "えのき茸",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冬菇",
+      "name": "しいたけ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

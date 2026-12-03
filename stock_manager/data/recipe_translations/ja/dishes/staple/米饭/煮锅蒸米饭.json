@@ -1,0 +1,32 @@
+{
+  "source_path": "dishes/staple/米饭/煮锅蒸米饭.md",
+  "source_sha256": "0e9d2218d45694002cea57acad64b4f21353d290e06e8b701cd1fcebe5129285",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "鍋で米を炊く",
+  "steps": [
+    "米を洗う",
+    "鍋に米と水を入れる",
+    "強火で水が沸騰するまで煮る",
+    "底を混ぜて焦げ付きを防ぐ",
+    "ふたをして弱火にし、10〜15分加熱する（好みの軟らかさに応じて）。途中で絶対にふたを開けない",
+    "火を止めて5分置く",
+    "召し上がれ :)"
+  ],
+  "ingredients": [
+    {
+      "source_name": "北方大米",
+      "name": "短粒米",
+      "quantity": "100-200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "source_path": "dishes/meat_dish/土豆炖排骨/土豆炖排骨.md",
+  "source_sha256": "ad7bd69ee4c653f6261ae637f5584030d52daaf18d207751ae26238a641b2da2",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Potato Stewed Pork Ribs",
+  "steps": [
+    "【Prep: Ingredient Cutting and Anti-Oxidation】Process potato: Peel 300g potato, cut into irregular wedge chunks. Immediately soak in a basin of clean water to isolate oxygen and prevent surface oxidation and blackening; set aside.",
+    "Process ginger and scallion: Cut 30g ginger entirely into thin slices (divide into two portions of 15g). Process 25g scallion: tie 15g into a knot, cut remaining 10g into fine chopped scallion; set aside.",
+    "【Prep: Sauce Packaging and Asynchronous Task】Pack sauce bowl (one-click call): Take a small bowl, add in order 10ml light soy sauce, 5ml dark soy sauce, 5ml oyster sauce, 5g soybean paste, stir thoroughly until evenly mixed, place on stove within reach; set aside.",
+    "Pack spice dish (one-click call): Take a small dish, add 5g dried chili, 1g star anise (about 1-2 pieces), 1g Sichuan pepper (about 10 grains), 1g cinnamon (a small piece), and the 15g ginger slices just cut; set aside.",
+    "Start asynchronous water process: Press electric kettle switch, start boiling 700ml water. (Ensure water is just ready when stir-frying is complete.)",
+    "【Initial Processing: Blanching and Dewatering Pork Ribs】Cold-water blanching: Put 750g pork ribs into a pot with cold water, add 15g scallion knot, 15g ginger slices, 15ml cooking wine. Bring to a boil over high heat, then keep boiling for 2 minutes to force out internal blood foam.",
+    "Hot-wash cold-protect: Remove pork ribs; must use hot water to wash off residual foam on surface (cold water will make meat contract sharply and toughen).",
+    "Absolute dewatering (prevent explosion and splashing): Must use kitchen paper to thoroughly absorb surface moisture from washed pork ribs, plate and place next to wok; set aside (prevent violent oil splatter when later added to high-temperature caramel).",
+    "【Core Stir-Frying: Sugar Color and Aromatics (High-Concurrency Stage)】Make caramel: Heat wok then add cold oil, add 20ml cooking oil. Pour 10g sugar into wok, stir constantly over medium-low heat. Stir-fry until sugar completely melts and bubbles, and shows a red-brown caramel color.",
+    "Color and sear: Quickly add thoroughly dewatered 750g pork ribs, turn to medium-high heat and stir-fry. Sear about 2-3 minutes, until both sides of pork ribs are slightly golden and evenly coated with caramel color.",
+    "One-click aromatics: Make a small space in wok, directly pour in [spice dish]. Use hot oil at bottom of wok to fry aromatics about 10 seconds, releasing fat-soluble aroma of spices.",
+    "One-click seasoning: Pour remaining 10ml cooking wine along edge of hot wok to release wok hei. Immediately pour in [sauce bowl], stir-fry about 30 seconds, let sauce completely coat pork ribs and fry out rich sauce aroma.",
+    "【Stewing and Reducing Sauce: Glaze and Serving】Add water and stew long: At this point electric kettle has boiled; directly add 700ml boiling water (water amount should cover pork ribs), bring to boil over high heat. Then cover with lid, turn to low heat and keep simmering 40 minutes.",
+    "Add potato: After 40 minutes open lid, remove 300g potato soaking in water and drain, add to wok. Cover lid again, continue simmering over low heat 15-20 minutes, until a chopstick can easily pierce potato chunks.",
+    "Season and reduce sauce: Open lid, add 3g salt (at this point taste broth and adjust slightly according to personal taste). Turn to high heat and start stir-frying to reduce sauce, about 3-5 minutes. Until broth becomes thick and evenly coats pork ribs and potato, then turn off heat.",
+    "Garnish and serve: Plate and serve, evenly sprinkle preprocessed 10g chopped scallion on surface as UI garnish."
+  ],
+  "ingredients": [
+    {
+      "source_name": "肋排",
+      "name": "pork ribs",
+      "quantity": "750",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黄豆酱",
+      "name": "soybean paste",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "开水",
+      "name": "boiling water",
+      "quantity": "700",
+      "unit": "ml"
+    }
+  ]
+}

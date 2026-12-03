@@ -1,0 +1,57 @@
+{
+  "source_path": "dishes/vegetable_dish/炒青菜.md",
+  "source_sha256": "3196880e12a33d0c331c4a0634d2a83b48c59331750c034eaead2dac1bf5c2e8",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "葉物野菜の炒め物",
+  "steps": [
+    "葉物野菜を小株に分け、水で洗っておく。",
+    "にんにくをみじん切りにしておく。",
+    "中火または強火で鍋を熱し、鍋に10-15mlの食用油を入れる。さらに30秒待って油温を上げる。",
+    "準備した葉物野菜を鍋に入れ、葉物野菜が柔らかくなるまで約1分炒める。",
+    "みじん切りにしたにんにくを入れる。",
+    "計量した水を注ぎ、水位が葉物野菜を完全に浸すか、ほぼかぶる程度にする。塩（2g×人数分）を加え、さらに約1分炒める。",
+    "最後に砂糖を加え、弱火で2分加熱する。加熱中は鍋のふたを閉める。",
+    "皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "青菜",
+      "name": "葉物野菜",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "粒"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "水",
+      "quantity": "70",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

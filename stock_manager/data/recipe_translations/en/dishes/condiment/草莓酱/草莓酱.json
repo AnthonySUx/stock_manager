@@ -1,0 +1,32 @@
+{
+  "source_path": "dishes/condiment/草莓酱/草莓酱.md",
+  "source_sha256": "a05d9558624d69b558da95a2a2580a4d830bb491e1ae86c133da9566d3940b39",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Strawberry Jam",
+  "steps": [
+    "Wash the strawberries and remove the leaves.",
+    "Chop the strawberries and place them in a suitable bowl.",
+    "Pour the sugar into the bowl and mix evenly with the strawberries.",
+    "Cover the bowl with plastic wrap and let stand for 1 hour.",
+    "Pour the rested strawberry and sugar mixture into a non-stick pan and bring to a boil over high heat.",
+    "After it boils, reduce to low heat and stir constantly until the jam becomes thick, then turn off the heat.",
+    "After the strawberry jam cools, transfer it to a prepared airtight jar."
+  ],
+  "ingredients": [
+    {
+      "source_name": "草莓",
+      "name": "strawberry",
+      "quantity": "1200",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "400",
+      "unit": "g"
+    }
+  ]
+}

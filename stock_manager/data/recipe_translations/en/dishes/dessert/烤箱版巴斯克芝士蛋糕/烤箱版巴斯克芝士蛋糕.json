@@ -1,0 +1,62 @@
+{
+  "source_path": "dishes/dessert/烤箱版巴斯克芝士蛋糕/烤箱版巴斯克芝士蛋糕.md",
+  "source_sha256": "f6ee0f91fdc3eade61a1361f341ea60be1f8c8c1efbe79eda5c9f593d89bd60c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Oven-Baked Basque Cheesecake",
+  "steps": [
+    "Soften cream cheese in microwave for 10 s + 10 s.",
+    "Add sugar to cream cheese and beat with a whisk until smooth.",
+    "Add 2 eggs + 1 egg yolk and mix until combined.",
+    "Add heavy cream and mix until combined.",
+    "Add cake flour and mix until combined.",
+    "Bake at 220°C (425°F) for 20–25 minutes (usually 20 or 22 minutes).",
+    "Cool, then refrigerate, preferably overnight."
+  ],
+  "ingredients": [
+    {
+      "source_name": "奶油奶酪",
+      "name": "cream cheese",
+      "quantity": "212",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋黄",
+      "name": "egg yolk",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "淡奶油",
+      "name": "heavy cream",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "低筋面粉",
+      "name": "cake flour",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "巧克力",
+      "name": "chocolate",
+      "quantity": "38",
+      "unit": "g"
+    }
+  ]
+}

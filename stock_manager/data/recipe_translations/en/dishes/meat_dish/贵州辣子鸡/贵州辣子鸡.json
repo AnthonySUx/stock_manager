@@ -1,0 +1,104 @@
+{
+  "source_path": "dishes/meat_dish/贵州辣子鸡/贵州辣子鸡.md",
+  "source_sha256": "775b0651198bf29bdd9d3e4096f449f500b00180bed67aec3bc46191fe35e622",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Guizhou Spicy Chicken",
+  "steps": [
+    "Add cooking oil to half the height of the pot. Fry potato cut into strips until the surface is golden, then remove and set aside. When the oil is hot enough to sting the back of the hand, add cut chicken pieces and fry, adding sliced ginger and Sichuan pepper.",
+    "At first the oil is cloudy because the chicken contains water. Fry until the oil becomes clear; the chicken is then done. Remove and set aside.",
+    "Remove one third of the oil from the pot; this much oil is not needed now.",
+    "Heat the remaining oil in the pot. Add chopped chili paste, doubanjiang, and sliced ginger, and stir-fry until red oil appears. Add the fried chicken and stir-fry evenly.",
+    "When the chicken is evenly colored, add dark soy sauce and pour in beer; the beer must cover the chicken. Add bay leaf, cover, and simmer for 10 minutes, stirring occasionally.",
+    "Add potato strips and garlic (do not cut; whole cloves are best), then simmer for another 20 minutes.",
+    "Finally add rice wine lees and stir-fry evenly. Add cut green garlic and remove from the pot."
+  ],
+  "ingredients": [
+    {
+      "source_name": "农村玉米鸡",
+      "name": "chicken",
+      "quantity": "2000",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "2",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "麻椒",
+      "name": "green Sichuan pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糍粑辣椒",
+      "name": "chopped chili paste",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "0.5",
+      "unit": "bottle"
+    },
+    {
+      "source_name": "蒜苗",
+      "name": "green garlic",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "酒糟",
+      "name": "rice wine lees",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "1000",
+      "unit": "g"
+    }
+  ]
+}

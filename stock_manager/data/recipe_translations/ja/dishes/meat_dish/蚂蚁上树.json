@@ -1,0 +1,83 @@
+{
+  "source_path": "dishes/meat_dish/蚂蚁上树.md",
+  "source_sha256": "547feef7fc58df68756bac4e753ef9519e6f23426b734a90252f3f5cb4184e7e",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "アリの木登り",
+  "steps": [
+    "さつまいも春雨を事前に20分水に浸して柔らかくしておく",
+    "にんにくとしょうがをそれぞれみじん切りにする",
+    "鍋を熱し、食用油10mlを加え、にんにくとしょうがのみじん切りを炒めて香りを出す",
+    "豚ひき肉を加え、肉色が白くなり少し脂が出るまで炒める",
+    "豆板醤を加え、赤い油が出るまで炒める",
+    "中華薄口醤油と中華たまり醤油を加え、均一に炒める",
+    "水300mlを注ぎ、煮沸する",
+    "水に浸して水気を切ったさつまいも春雨を入れ、菜箸で軽くほぐしてくっつかないようにする",
+    "中火から弱火で約5分煮て、さつまいも春雨がスープを完全に吸い、少し汁気がなくなるまで煮る",
+    "好みで小ねぎのみじん切りを散らし、火を止めて皿に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "红薯粉丝",
+      "name": "さつまいも春雨",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪肉末",
+      "name": "豚ひき肉",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "郫县豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜末",
+      "name": "にんにくのみじん切り",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜末",
+      "name": "しょうがのみじん切り",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "300",
+      "unit": "ml"
+    }
+  ]
+}

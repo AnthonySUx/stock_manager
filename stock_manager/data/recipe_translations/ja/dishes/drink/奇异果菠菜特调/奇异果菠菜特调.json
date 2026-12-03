@@ -1,0 +1,51 @@
+{
+  "source_path": "dishes/drink/奇异果菠菜特调/奇异果菠菜特调.md",
+  "source_sha256": "751a436128405b70ea9f51f51ebebed6399f498101032c5117d62f73c6d5c374",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "キウイとほうれん草の特製スムージー",
+  "steps": [
+    "キウイを半分に切り、各半分をさらに4つの小さめの塊に切る",
+    "りんごをさいの目に切る",
+    "ほうれん草は茎を除き、葉の部分だけを残す",
+    "ほうれん草を細かく切る",
+    "一緒にミキサーの攪拌カップに入れる",
+    "水を注ぐ",
+    "砂糖を加える",
+    "ミキサーを起動し、約15秒ずつ4回攪拌する（15秒ごとに止めて状態を確認する）"
+  ],
+  "ingredients": [
+    {
+      "source_name": "奇异果",
+      "name": "キウイ",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "苹果",
+      "name": "りんご",
+      "quantity": "1/2",
+      "unit": "個"
+    },
+    {
+      "source_name": "菠菜叶",
+      "name": "ほうれん草",
+      "quantity": "4",
+      "unit": "枚"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "700",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "12",
+      "unit": "g"
+    }
+  ]
+}

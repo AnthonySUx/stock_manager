@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/vegetable_dish/炒土豆和胡萝卜蒸菜.md",
+  "source_sha256": "32416e2da9dae06fee6ac97ce694194bb9b607e91f35da2fea5a7d71ae0b4c00",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Steamed Potato and Carrot Dish",
+  "steps": [
+    "Cut the carrot and potato into thin shreds (a grater may be used).",
+    "Coat the carrot and potato shreds with flour (the carrot should be coated until it looks like small sausages; the potato should be coated until it looks like noodles, with each strand distinct; when picked up with dry hands, they fall apart loosely without sticking).",
+    "Break up and mix the potato and carrot shreds; steam in an electric steamer for 5 minutes / steam over high heat for 5 minutes after steam rises.",
+    "Note: Do not cover with the lid and start steaming directly; first leave uncovered, and after hot steam is produced, cover the pot (to prevent sticking).",
+    "15 seconds after turning on high heat, pour in oil and add the scallion; stir-fry the scallion until fragrant / stir-fry for 40 seconds, then add the mixed potato and carrot shreds and stir-fry.",
+    "After 20 seconds, add the stir-fry seasoning, then add the meat-flavored seasoning, then add the salt, then add the monosodium glutamate; after a short while, dish out and turn off the heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "320",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1/2",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "李大厨牌子的炒菜料",
+      "name": "stir-fry seasoning",
+      "quantity": "1/2",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "李大厨牌子的肉香味",
+      "name": "meat-flavored seasoning",
+      "quantity": "1/2",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "1/4",
+      "unit": "tsp"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "0.5",
+      "unit": ""
+    }
+  ]
+}

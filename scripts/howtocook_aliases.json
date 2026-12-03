@@ -664,6 +664,14 @@
         ]
       ]
     },
+    "dishes/meat_dish/清蒸鳜鱼/清蒸鳜鱼.md": {
+      "different": [
+        [
+          "大葱",
+          "小葱"
+        ]
+      ]
+    },
     "dishes/meat_dish/红烧肉/简易红烧肉.md": {
       "same": [
         [
@@ -677,6 +685,14 @@
         [
           "姜",
           "姜片"
+        ]
+      ]
+    },
+    "dishes/meat_dish/葱烧鸡腿.md": {
+      "different": [
+        [
+          "大葱",
+          "小葱"
         ]
       ]
     },

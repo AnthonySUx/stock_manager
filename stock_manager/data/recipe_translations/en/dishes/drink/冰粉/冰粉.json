@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/drink/冰粉/冰粉.md",
+  "source_sha256": "4ab8673840d6b0a743f0cefd177fd3114f9c4fe6b3dc684a5ddca1172a790349",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Ice Jelly",
+  "steps": [
+    "Pour the cooled boiled water into a basin.",
+    "Wrap all the ice jelly seeds in the cheesecloth for filtering soy milk pulp and tie a knot at the opening.",
+    "Put the wrapped ice jelly seeds into the water and rub vigorously in the water for 6 minutes.",
+    "Then let the water stand for 2.5 hours until set.",
+    "Then spoon the ice jelly into prepared disposable clear plastic cups, add 10 ml mint juice or 10 g mint powder (lemon juice, hawthorn juice, or mulberry juice can also be used), then add water-activated glowing ice cubes, and stir slowly and evenly with a spoon."
+  ],
+  "ingredients": [
+    {
+      "source_name": "冰粉籽",
+      "name": "ice jelly seeds",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "过滤豆浆渣的纱布",
+      "name": "cheesecloth for filtering soy milk pulp",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "凉白开",
+      "name": "cooled boiled water",
+      "quantity": "2000",
+      "unit": "g"
+    },
+    {
+      "source_name": "薄荷汁",
+      "name": "mint juice",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "薄荷粉",
+      "name": "mint powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "遇水发光冰块",
+      "name": "water-activated glowing ice cubes",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

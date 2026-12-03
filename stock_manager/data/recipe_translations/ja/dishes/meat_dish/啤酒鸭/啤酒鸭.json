@@ -1,0 +1,109 @@
+{
+  "source_path": "dishes/meat_dish/啤酒鸭/啤酒鸭.md",
+  "source_sha256": "f0af11c89a037641d7576d28ed77ea135f8623118bc497b6675b1c8439615251",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ビール鴨",
+  "steps": [
+    "鴨肉を3 cm角に切る。鴨肉を冷水に入れ、しょうがの薄切りと料理酒を加えて下茹でし、取り出して水気を切っておく。",
+    "炒め鍋を熱し、食用油約100mlを入れ、強火で油が熱くなるまで待ち、鴨肉を入れて色が付くまで炒める。",
+    "鴨肉の色が完全に変わる（肉眼で白くなるのが見える）まで炒めたら、鴨肉を鍋の片側に寄せ、豆板醤と氷砂糖を加え、弱火で炒めて香りを出し、砂糖をカラメル色にする。",
+    "クローブ、八角、ローリエ、干し唐辛子、中華薄口醤油、中華たまり醤油、にんにくを加え、香りが出るまで炒める。",
+    "ビールを注いで鴨肉が浸るようにし、塩、鶏だし粉末を加え、中火で30分煮る（歯が弱い場合はさらに5分煮る）。",
+    "器に盛り、食卓に出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸭肉",
+      "name": "鴨肉",
+      "quantity": "0.5",
+      "unit": "羽"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "ビール",
+      "quantity": "800",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽酱油",
+      "name": "中華薄口醤油",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽酱油",
+      "name": "中華たまり醤油",
+      "quantity": "5-10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "12",
+      "unit": "片"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "丁香",
+      "name": "クローブ",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "3",
+      "unit": "枚"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "20",
+      "unit": "g"
+    }
+  ]
+}

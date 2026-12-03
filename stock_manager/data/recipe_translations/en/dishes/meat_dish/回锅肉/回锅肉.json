@@ -1,0 +1,91 @@
+{
+  "source_path": "dishes/meat_dish/回锅肉/回锅肉.md",
+  "source_sha256": "e1639a38cbebb8d56aaa2661c72a3537a79df8c08dcd6b9b08558867e01835b7",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Twice-Cooked Pork",
+  "steps": [
+    "[Pork belly first-stage preparation] Heat the wok, press the pork belly firmly against the wok with your hand to singe the skin: this step treats the sweat glands on the pork skin (or ask the butcher to singe the skin when buying the meat; ignore if you like the sweat glands).",
+    "Scrub the skin clean with a steel wool pad until the black and charred parts are completely removed; if not cleaned well, it will taste bitter.",
+    "Put the pork belly in a pot, add cold water enough to submerge the pork belly, add ginger slices, cooking wine and scallions (take 2 scallions and tie them into a knot).",
+    "Bring to a boil over high heat, skim off the foam after the water boils, and continue boiling for 15 minutes until the lean part can be easily pierced with chopsticks.",
+    "[Side ingredient preparation] Cut the red and green peppers into rings.",
+    "Cut the green garlic into sections.",
+    "Cut the ginger into small thin slices.",
+    "Mix 5 ml doubanjiang and 5 ml light soy sauce in advance.",
+    "[Pork belly second-stage preparation] Remove the cooked pork belly and put it in cold water to cool.",
+    "Dry the pork belly, cut it into 2 mm thin slices with fat on top and lean on the bottom (if cut too thick, the texture is poor and it is very greasy).",
+    "[Start stir-frying the meat] Note: operate quickly in this step and be careful not to burn the wok.",
+    "Heat the wok, add a layer of base oil and swirl to coat the wok.",
+    "Add the pork belly and stir-fry until the fat is transparent and the slices are slightly curled (commonly called forming a lamp-saucer shape); second-cut pork works best.",
+    "Pour in the doubanjiang and light soy sauce mixture and 5 g monosodium glutamate, and stir-fry for 15 seconds.",
+    "Add the red and green pepper rings and small ginger slices, add another 5 ml doubanjiang, and stir-fry for 30 seconds.",
+    "Add the green garlic and stir-fry for 60 seconds.",
+    "Remove from the wok.",
+    "[Simple version] Use frozen pork belly and leave at room temperature for 0.5 hours, or refrigerate fresh pork belly for 1 hour, then cut into 2–5 mm thin slices.",
+    "Heat over medium heat, dry-fry the red and green peppers in the wok for 30–45 seconds, then remove.",
+    "Heat the wok, add a layer of base oil and swirl to coat the wok, add ginger slices and stir-fry for 15 seconds.",
+    "Add the pork belly and stir-fry once every 10 seconds until the pork belly turns charred yellow (the longer you stir-fry, the harder the pork belly texture becomes).",
+    "Add the previously dry-fried red and green peppers, 10 ml doubanjiang, and light soy sauce to season, and continue stir-frying for 60 seconds.",
+    "Add the green garlic cut into sections and stir-fry for 10 seconds.",
+    "Remove from the wok."
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "150-250",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "10-40",
+      "unit": "g"
+    },
+    {
+      "source_name": "青红椒",
+      "name": "red and green peppers",
+      "quantity": "0-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜苗",
+      "name": "green garlic",
+      "quantity": "1",
+      "unit": "handful"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽酱油",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

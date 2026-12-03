@@ -1,0 +1,115 @@
+{
+  "source_path": "dishes/meat_dish/口水鸡/口水鸡.md",
+  "source_sha256": "331e18f5de20a5091df167ea9b85d5a00a32216789e62780909b1b74fdc6c701",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "よだれ鶏",
+  "steps": [
+    "しょうがを薄切りにし、小ねぎ1本、花椒15粒を用意する",
+    "鶏肉を洗い、鍋に入れ、鶏肉がかぶるまで水を加え、しょうがの薄切り、小ねぎ、花椒を入れ、強火で沸騰させる",
+    "強火で沸騰したら、中火から弱火に切り替えて20分煮て火を止める",
+    "鶏肉を取り出し、氷水に入れ、完全に冷たくなるまで冷やす",
+    "鶏肉を取り出し、食べやすい大きさに切って皿に盛り、取っておく",
+    "弱火で鍋を熱し、落花生を入れ、皮がはじけるまで煎る。（焦がさないように絶えず混ぜる）",
+    "小ねぎ1本をざく切りにし、にんにくをたたいてみじん切りにし、花椒15粒、落花生は皮をむいて刻む",
+    "鍋に食用油を入れて熱し、小ねぎ、花椒、にんにくのみじん切りの半分を入れ、香りが出るまで炒める",
+    "油温が8割程度になったら火を止め、熱い油を濾す",
+    "熱い油を唐辛子粉を入れたボウルに注ぎ、混ぜ、赤い油を濾し出す",
+    "赤い油に残りのにんにくのみじん切り、中華薄口醤油、酢、塩、うま味調味料、砂糖、ごま油、花椒粉を加える。よく混ぜて冷ます",
+    "鶏肉に刻んだ落花生を散らし、切った鶏肉に赤い油をかけ、パクチーを散らす。皿に盛り付ける"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡",
+      "name": "鶏肉",
+      "quantity": "0.5",
+      "unit": "羽"
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "唐辛子粉",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": "30",
+      "unit": "個"
+    },
+    {
+      "source_name": "花生",
+      "name": "落花生",
+      "quantity": "10",
+      "unit": "個"
+    },
+    {
+      "source_name": "葱姜蒜",
+      "name": "ねぎ・しょうが・にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "味精",
+      "name": "うま味調味料",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "1",
+      "unit": "小片"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "花椒粉",
+      "name": "花椒粉",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

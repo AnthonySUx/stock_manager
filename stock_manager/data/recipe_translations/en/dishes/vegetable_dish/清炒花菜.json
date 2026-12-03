@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/vegetable_dish/清炒花菜.md",
+  "source_sha256": "6aaba881967c8fda670a70bcf54bf2047d60c597eb671b27670385f8d4b03a8a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Cauliflower",
+  "steps": [
+    "Rinse cauliflower, break into small florets with a knife or by hand, slice thick stems if desired, and set aside.",
+    "Peel garlic, slice, and set aside.",
+    "Add 1000 ml water to the pot and bring to a boil over high heat.",
+    "Add cauliflower florets and cook for 2-3 minutes until the color lightens and the texture softens slightly.",
+    "Remove the cooked cauliflower, drain well, and set aside.",
+    "Heat a wok, add 15 ml cooking oil, and heat over high heat.",
+    "Add garlic slices and quickly stir-fry until fragrant.",
+    "Add the blanched cauliflower florets, switch to medium-high heat, and stir-fry quickly for about 2 minutes until evenly heated.",
+    "Add 3 g salt and continue stir-frying until evenly combined.",
+    "Drizzle 50 ml water around the edge of the wok, cover, and simmer for 1 minute to help the cauliflower cook through and absorb flavor.",
+    "Uncover, quickly stir-fry until evenly mixed, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "花菜",
+      "name": "cauliflower",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "2-3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "water",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

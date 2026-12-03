@@ -1,0 +1,119 @@
+{
+  "source_path": "dishes/vegetable_dish/蚝油三鲜菇/蚝油三鲜菇.md",
+  "source_sha256": "c2581b940bc3682d53fe0d1911f225195829e153d25fc059c1f3deadaedd43e5",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "オイスターソースの三種きのこ",
+  "steps": [
+    "ぶなしめじ（2種類）の根元の土を除き、菌をほぐす",
+    "しいたけを薄切りにする（1枚の厚さ0.5〜1 cm。厚い方が薄いより歯ごたえがある）",
+    "片栗粉を小鉢に入れ、水50mlを加え、粒がなくなるまで混ぜて水溶き片栗粉を作り、取っておく",
+    "湯を沸かし、ブロッコリーを入れて3分ゆで、器に入れて取っておく",
+    "鍋を洗って湯を沸かし、塩5gを加え、ぶなしめじ（2種類）としいたけを入れ、1分ゆでる",
+    "1分後、取り出して水気を切る",
+    "鍋に食用油を熱し、小さな泡が出始めたら、しょうが、唐辛子、ピーマンを入れて30秒炒める",
+    "3種のきのこを加え、続いて中華薄口醤油、オイスターソース、鶏だし粉末を順に加え、均一に炒めたら水溶き片栗粉を加える",
+    "中火で汁気がなくなるまで煮詰め、料理酒、小ねぎを加えて火を止める",
+    "ブロッコリーを添える"
+  ],
+  "ingredients": [
+    {
+      "source_name": "香菇",
+      "name": "しいたけ",
+      "quantity": "2",
+      "unit": "房"
+    },
+    {
+      "source_name": "蟹味菇",
+      "name": "ぶなしめじ",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "白玉菇",
+      "name": "ぶなしめじ",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "菜椒",
+      "name": "ピーマン",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "片栗粉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "香葱",
+      "name": "小ねぎ",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "姜末",
+      "name": "しょうがのみじん切り",
+      "quantity": "1",
+      "unit": "粒"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "西蓝花",
+      "name": "ブロッコリー",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "熱湯",
+      "quantity": "350",
+      "unit": "ml"
+    }
+  ]
+}

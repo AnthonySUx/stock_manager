@@ -1,0 +1,130 @@
+{
+  "source_path": "dishes/meat_dish/卤菜/卤菜.md",
+  "source_sha256": "50b095da9732d02e30905b349b8f9d0b21b7abd3f856f218c7b7e9c86f7cd39f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Chinese Master-Stock Braise",
+  "steps": [
+    "Review the sugar caramelization tutorial before starting if needed.",
+    "Soak the beef in cold water for at least 3 hours in advance to remove blood.",
+    "[Prepare the braising liquid] Prepare the caramel color: add 30 g sugar to a pot, heat over low heat until the sugar is completely melted and turns brown, add 150 ml hot water, stir well, and set aside.",
+    "Cut the onion into chunks, crush the ginger and garlic, and break the dried chili into pieces; set aside.",
+    "Add enough water to a pot, add the braising spice packet, onion, ginger, garlic, and dried chili, and bring to a boil over high heat.",
+    "Add 15 ml each of soybean paste, doubanjiang, oyster sauce, and fermented bean curd, and stir well.",
+    "Pour in the prepared caramel color and mix well.",
+    "Add 120 ml light soy sauce and 60 ml dark soy sauce, and stir well.",
+    "Add 10-15 g salt to season.",
+    "Pour in 1 can beer (330 ml) and bring to a boil again.",
+    "[Braise the beef] Put the beef into a pot and blanch for 2-3 minutes, then remove and rinse off the surface foam with hot water.",
+    "Put the blanched beef into the boiling braising liquid, making sure the liquid covers all the meat.",
+    "Cover with the pressure cooker lid and cook for 25-30 minutes after pressure is reached.",
+    "After cooking, do not open the lid; keep it insulated, let it cool naturally, and soak overnight (this will make it more flavorful).",
+    "Take out the braised meat and refrigerate it to firm it up.",
+    "Before serving, take it out and slice it; serve directly or as a cold tossed dish.",
+    "[Store the braising liquid] How to reuse the braising liquid: after braising meat each time, strain the braising liquid, remove all solid contents, bring it to a boil again to sterilize, and after cooling, store it refrigerated or frozen. When using, add seasonings again according to the original recipe proportions. (The amount of water to add depends on how much braising liquid is used.)",
+    "If stored properly, the braising liquid can be used for a long time, and the older it gets, the more fragrant it becomes.",
+    "Important: If braising vegetarian dishes, take out a separate portion of braising liquid and use it separately; the braising liquid used for vegetarian dishes must not be reused.",
+    "[Cold Tossed Seasoning] Mix minced garlic, chopped scallion, white sesame seeds, and chili powder in a 1:1:1:1 ratio; add bird's eye chili to taste. Add a small amount of sesame oil or green Sichuan pepper oil to hot vegetable oil, pour it over the seasoning in batches, then add 10 ml each of light soy sauce, vinegar, and oyster sauce, 5 ml sugar, MSG/chicken bouillon, and finally 15 ml braising liquid; mix well.",
+    "When making the cold tossed dish, pair it with smashed cucumber, wood ear mushroom, fried peanuts, cilantro, and other side dishes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "卤料包",
+      "name": "braising spice packet",
+      "quantity": "1",
+      "unit": "pack"
+    },
+    {
+      "source_name": "黄豆酱",
+      "name": "soybean paste",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "南腐乳",
+      "name": "red fermented bean curd",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "120",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "60",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "1",
+      "unit": "can"
+    },
+    {
+      "source_name": "牛腱子",
+      "name": "beef shank",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

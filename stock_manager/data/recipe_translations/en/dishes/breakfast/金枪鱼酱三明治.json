@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/breakfast/金枪鱼酱三明治.md",
+  "source_sha256": "9b8bcd91d44e0617fb5cf9c7fc3ed031cdb3d8e2cb743eeb62d8fffa52899132",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tuna Spread Sandwich",
+  "steps": [
+    "Put the tuna canned in water, mayonnaise, and pickle brine into a bowl; stir with a spoon until the tuna chunks are broken up and the mixture forms a paste, then set aside.",
+    "Place 1 slice of the sliced bread on the sandwich maker.",
+    "Spread the prepared tuna mixture onto the sliced bread, about 10-15 ml.",
+    "Cover with another slice of the sliced bread, press the sandwich maker closed, and turn it on.",
+    "When the sandwich maker stops heating automatically, transfer to a plate and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "水浸金枪鱼罐头",
+      "name": "tuna canned in water",
+      "quantity": "65",
+      "unit": "g"
+    },
+    {
+      "source_name": "方形吐司片",
+      "name": "sliced bread",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蛋黄酱",
+      "name": "mayonnaise",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "俄式酸黄瓜汁",
+      "name": "pickle brine",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芝士片",
+      "name": "cheese",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "火腿片",
+      "name": "ham",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

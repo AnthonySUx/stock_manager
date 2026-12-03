@@ -1,0 +1,42 @@
+{
+  "source_path": "dishes/breakfast/牛奶燕麦.md",
+  "source_sha256": "4eb994012d5ab06ab8b23029746514b442998e64ce8a4236d6d5caabc87fe16e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Milk Oats",
+  "steps": [
+    "[Oats regular cooking method] Pour milk into a breakfast cup (cold is fine).",
+    "Prepare 200 ml water; if it is drinking water, add oats directly; otherwise, boil it first, then add oats.",
+    "After the water boils, cook the oats for 2 minutes until done.",
+    "Scoop out the cooked oats and pour them into the milk (try not to pour the oat-cooking water into the milk, as it affects texture).",
+    "[Oats quick cooking method] Replace oats with quick oats.",
+    "Pour milk into a container with quick oats and stir.",
+    "Put the mixture in the microwave.",
+    "Microwave on medium power for 4 minutes.",
+    "[Fried egg cooking method] Heat a pan, add a layer of oil, fry the egg after the oil is hot, 20 s per side; consider adding base seasoning (3 g pepper salt, optional).",
+    "Turn off the heat and plate.",
+    "Cooking basically takes 3 minutes; the finished dishes are at room temperature and very easy to eat; usually finish eating in 2 minutes per serving. 🥑 Fruits and vegetables and soda crackers go better with it."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "280",
+      "unit": "ml"
+    },
+    {
+      "source_name": "燕麦",
+      "name": "oats",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

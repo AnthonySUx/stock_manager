@@ -1,0 +1,52 @@
+{
+  "source_path": "dishes/staple/烙饼/烙饼.md",
+  "source_sha256": "26a1242207f5f46acb47f53bd7c96f6393c1562445d36040ec5c6f5ad8b246db",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Chinese Layered Flatbread",
+  "steps": [
+    "Pour 400 g all-purpose flour into a basin. Mix half with cold water and half with hot water; stir into flour flakes, then knead into a dough by hand. Cover with plastic wrap and rest the dough for 40 minutes.",
+    "When 10 minutes remain before the dough finishes resting, check the oil paste method in the tips (hot oil paste works better).",
+    "Do not knead the rested dough; press it slightly, then cut it into four portions with one horizontal cut and one vertical cut.",
+    "Roll each portion into a ball and roll it out into a pancake about the size of the electric griddle. Take 1/4 of the oil paste and spread it evenly over the surface.",
+    "Cut along the radius of the pancake, roll it from the outer edge into a cone shape, then pinch the tail of the cone to prevent the oil paste from leaking.",
+    "Press the pointed tip of the dough cone to flatten it, then roll it out again into a pancake about the size of the electric griddle (about 3 mm thick).",
+    "Preheat the electric griddle, coat it with cold cooking oil (hot pan, cold oil), place the rolled-out pancake into the electric griddle, brush the top of the pancake with a little cooking oil and spread it evenly (to lock in moisture), then cover with a lid.",
+    "Cook over high heat for 1 minute, open the lid, flip the pancake, and cook for another 1 minute.",
+    "Repeat the above actions to finish cooking the pancakes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "电饼铛",
+      "name": "electric griddle",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "热水",
+      "name": "hot water",
+      "quantity": "130",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冷水",
+      "name": "cold water",
+      "quantity": "130",
+      "unit": "ml"
+    }
+  ]
+}

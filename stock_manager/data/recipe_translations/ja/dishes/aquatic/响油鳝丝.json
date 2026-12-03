@@ -1,0 +1,110 @@
+{
+  "source_path": "dishes/aquatic/响油鳝丝.md",
+  "source_sha256": "1840148a5258eb52586dd9acb089ecaacd1b712b4e6de19313cb0bd843dfd59b",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "タウナギの細切りの熱油がけ",
+  "steps": [
+    "タウナギを3等分に切ってから細切りにする",
+    "0.5 gのこしょう、3 gの料理酒を加えてよく混ぜ、さらに5 gのごま油を加えて漬ける",
+    "油を熱して鍋をならす",
+    "植物油を加え、6割ほどの油温に熱する",
+    "にんにくのみじん切りの半量としょうがのみじん切りの全量を加え、数回炒める",
+    "タウナギの細切りを加え、中火で30秒炒める",
+    "鍋の縁から10 gの料理酒を回し入れ、数回炒める",
+    "中華薄口醤油を加え、炒め合わせる",
+    "オイスターソース、中華たまり醤油を加え、数回炒める",
+    "塩、砂糖、3 gのこしょうを加え、炒め合わせる",
+    "片栗粉と水を混ぜて水溶き片栗粉を作り、鍋に加え、とろみがつくまで煮詰める",
+    "皿に盛り、にんにくのみじん切り、小ねぎの小口切りを散らす",
+    "別の鍋を熱し、ラードを加えて7割ほどの油温に熱し、タウナギの細切りにかける"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鳝丝",
+      "name": "タウナギの細切り",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜末",
+      "name": "しょうがのみじん切り",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "13",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "6-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "こしょう",
+      "quantity": "3.5-8",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "片栗粉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱花",
+      "name": "刻みねぎ",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油",
+      "name": "ラード",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

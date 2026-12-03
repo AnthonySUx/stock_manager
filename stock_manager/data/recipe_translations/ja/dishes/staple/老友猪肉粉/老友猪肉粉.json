@@ -1,0 +1,103 @@
+{
+  "source_path": "dishes/staple/老友猪肉粉/老友猪肉粉.md",
+  "source_sha256": "ad91d3064531f7d32c761e29e71544d039e99fef6da9a30639b7b53470ff7c8f",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "老友豚肉ビーフン",
+  "steps": [
+    "豚肉をすべて料理酒、塩、中華薄口醤油、片栗粉、こしょうと1つの器に入れて味を付け、用意する",
+    "熱した鍋に油を入れず、たけのこの漬物を全部入れて水分が飛ぶまで炒め、炒め乾いたたけのこの漬物の中央に少し空間を空ける",
+    "炒め乾いたたけのこの漬物の中央に10ml〜15mlの食用油と、にんにく、刻み唐辛子漬け、トウチを全部入れ、すべて中央に寄せて香りが出るまで炒める",
+    "味付けした豚肉を全部入れ、続けて10mlの中華薄口醤油を加えて1分間炒める",
+    "5mlの米酢、10mlの中華薄口醤油、450mlの水を加えて一緒に煮立てる",
+    "水が煮立ったら、ぬるま湯で戻したビーフンを入れ、さらに3分間煮てから皿に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "米粉",
+      "name": "ビーフン",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪肉",
+      "name": "豚肉",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸笋",
+      "name": "たけのこの漬物",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "剁椒",
+      "name": "刻み唐辛子漬け",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆豉",
+      "name": "トウチ",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10-20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "米醋",
+      "name": "米酢",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生粉",
+      "name": "片栗粉",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "こしょう",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

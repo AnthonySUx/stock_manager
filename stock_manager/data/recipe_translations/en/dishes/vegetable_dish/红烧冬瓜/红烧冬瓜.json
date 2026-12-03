@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/vegetable_dish/红烧冬瓜/红烧冬瓜.md",
+  "source_sha256": "7cbc1b2c95167592c2bc80307fb106f24e51b109bdbd7744fc06b219015dff77",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Braised Winter Melon",
+  "steps": [
+    "Peel the winter melon and cut into small pieces no longer than 2 cm per side.",
+    "Heat cooking oil in a wok, add winter melon, and gently roll and fry for 2 minutes until the surface turns golden brown.",
+    "Remove winter melon and place in a large bowl; set aside.",
+    "Using the remaining oil in the wok, add ginger, light soy sauce, and oyster sauce in order and stir-fry for 15 seconds.",
+    "Return winter melon, stir-fry for 30 seconds, add boiling water to cover the surface, and cook over high heat for 10 minutes.",
+    "Add dark soy sauce for color and continue cooking until winter melon is soft (a chopstick can pierce easily).",
+    "Add chicken bouillon powder, cooking wine, and scallion, stir-fry for 30 seconds, then remove winter melon to a large bowl.",
+    "Keep the remaining sauce in the wok, pour in starch slurry, bring to a boil, and pour sauce over winter melon."
+  ],
+  "ingredients": [
+    {
+      "source_name": "冬瓜",
+      "name": "winter melon",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "姜末",
+      "name": "minced ginger",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

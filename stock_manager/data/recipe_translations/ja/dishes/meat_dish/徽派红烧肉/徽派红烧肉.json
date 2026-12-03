@@ -1,0 +1,92 @@
+{
+  "source_path": "dishes/meat_dish/徽派红烧肉/徽派红烧肉.md",
+  "source_sha256": "cd0dccda7739ad948f3c0ca8e92091f8a8c7475363b5ca54367482910a06680d",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "徽州風豚バラの角煮",
+  "steps": [
+    "豚バラを2〜3 cm角に切る。",
+    "鍋に食用油150 mlを加え、豚バラを入れて2分間揚げ焼きにする。塩を加え、豚バラを炒め、2分後に取り出す。",
+    "鍋に食用油50 mlを加え、砂糖を入れて茶色になるまで炒める。",
+    "豚バラを加えて30秒炒め、しょうがの薄切り、にんにくを加えて30秒炒める。",
+    "料理酒、五香粉、ねぎを加え、豚バラが浸るまで水を加え、ふたをして10分煮る。",
+    "中華薄口醤油、中華たまり醤油、オイスターソースを加え、中火で20分煮る。",
+    "ふたを開け、強火で汁を煮詰め、皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉",
+      "name": "豚バラ",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜片",
+      "name": "しょうがの薄切り",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "にんにく",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "五香粉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

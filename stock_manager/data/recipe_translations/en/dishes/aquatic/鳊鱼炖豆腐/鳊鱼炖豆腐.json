@@ -1,0 +1,116 @@
+{
+  "source_path": "dishes/aquatic/鳊鱼炖豆腐/鳊鱼炖豆腐.md",
+  "source_sha256": "9251244cee7014524ffbfc0426d47b2f16cdde8d4881e54e3cae4522629715a1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "White Amur Bream Stewed with Firm Tofu",
+  "steps": [
+    "Score the white Amur bream, add ginger slices and cooking wine, and marinate for 5-10 minutes.",
+    "Cut the firm tofu into pieces, put them in water, and set aside.",
+    "Add cooking oil to the pot; add a little salt to prevent sticking when frying the fish. Pat the marinated fish dry with kitchen paper, place it in the pot, and fry both sides.",
+    "When both sides are fried, push the fish to the side of the pot; leave space, add scallion, ginger, garlic, dried chili, bay leaf, and star anise, and stir-fry until fragrant.",
+    "After the aromatics are fragrant, add cooking wine, light soy sauce, dark soy sauce, rock sugar, and cinnamon; pour in water until level with the fish or slightly less.",
+    "Bring to a boil over high heat, add firm tofu, place the tofu against the side of the pot, add salt, and turn to low heat.",
+    "Simmer over low heat for 10-15 minutes, then reduce the sauce over high heat, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鳊鱼",
+      "name": "white Amur bream",
+      "quantity": "550",
+      "unit": "g"
+    },
+    {
+      "source_name": "老豆腐",
+      "name": "firm tofu",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "5",
+      "unit": "slice"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "5",
+      "unit": "piece"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "4-6",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "4",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5-8",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "1-3",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "热水",
+      "name": "hot water",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

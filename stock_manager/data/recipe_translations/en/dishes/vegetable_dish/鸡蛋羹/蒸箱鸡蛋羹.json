@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/vegetable_dish/鸡蛋羹/蒸箱鸡蛋羹.md",
+  "source_sha256": "f69c87e863b0b2bfa01d1241627662d91dc964cb0b4ee1c93a75b05c1b529c56",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steam Oven Egg Custard",
+  "steps": [
+    "Beat 1 egg in a bowl.",
+    "Add pure water at 60°C equal to 1.0–1.5 times the egg volume and stir well: within the correct range, less water makes it springier and more water makes it more tender; note: beyond the range, too little water makes the texture too springy, and too much water makes it too thin.",
+    "Add 1 g salt: salt is important for adding base flavor and coagulation.",
+    "Add 5 ml cooking oil.",
+    "Strain the egg mixture to remove foam (optional; if not strained, the steamed egg may have bubbles and look unattractive).",
+    "Confirm the steam oven water reservoir is sufficiently filled (if unsure, fill the water tank).",
+    "Place the bowl of fully stirred egg mixture into the steam oven.",
+    "Set to 100°C and steam for 10 minutes.",
+    "Open the steam oven (caution: steam may burst out instantly when opening; open slowly).",
+    "Remove from the steam oven (you may add light soy sauce for seasoning).",
+    "Enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "味极鲜",
+      "name": "seasoned soy sauce (Weijixian)",
+      "quantity": "6",
+      "unit": "ml"
+    }
+  ]
+}

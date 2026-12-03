@@ -1,0 +1,50 @@
+{
+  "source_path": "dishes/vegetable_dish/蒜蓉炒芹菜/蒜蓉炒芹菜.md",
+  "source_sha256": "27d5ddfccb3e7fba7636de59f89c35aecc53adfe9f6d2481501f88a63e0bcd5c",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "セロリのにんにく炒め",
+  "steps": [
+    "セロリは大部分の葉を摘み取り、少量の若い葉だけを残す。茎が太い場合は縦に一度切り込みを入れ、太さを揃えてから、5 cm 以下（親指程度の長さ、長すぎると喉に詰まりやすい）に切る",
+    "にんにくをみじん切りにして、取っておく",
+    "セロリの茎は炒め鍋に入れる前にできるだけ水分を切る。よく振れば振るほどよい",
+    "炒め鍋を熱し、15 ml のラードを入れる。油が熱くなったら、まず 2 g の塩を振り入れる",
+    "にんにくのみじん切りを入れ、弱火で 10 秒炒めて香りを出す",
+    "強火に切り替え、セロリの茎を加えて素早く 30 秒炒め、すぐに鍋から取り出す",
+    "仕上げの目安：セロリが半生っぽく見え、色が鮮やかな緑で、炒めて柔らかく崩れていない状態。このときの食感が最もシャキシャキする"
+  ],
+  "ingredients": [
+    {
+      "source_name": "芹菜",
+      "name": "セロリ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪油",
+      "name": "ラード",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "4",
+      "unit": "片"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "香芹",
+      "name": "セロリ",
+      "quantity": "300",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "source_path": "dishes/semi-finished/空气炸锅羊排/空气炸锅羊排.md",
+  "source_sha256": "dc8365912d92284efd27bfb96609b7629fa5d5ca46d9d5e449a1b95618b349f1",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "エアフライヤーのラムリブ",
+  "steps": [
+    "ラムリブをボウルに入れ、水で血抜きする",
+    "ラムリブの水分をキッチンペーパーで拭き取り、両面に黒こしょうの下味調味料とにんにくソースを塗り、20分置いて味をなじませる",
+    "アルミホイルの器に焼き網を置き、ラムリブを焼き網に載せ、バジルを振り、バターまたはバーベキュー用調味料をラムリブに置き、エアフライヤーで180℃10分加熱する",
+    "ラムリブを裏返し、バジルを振り、バター（アルミホイルの器からすくい上げる）またはバーベキュー用調味料をラムリブに置き、エアフライヤーで180℃5分加熱する（好みで少し時間を追加してよい。ここに書いたのは焦げない時間）"
+  ],
+  "ingredients": [
+    {
+      "source_name": "羊排",
+      "name": "ラムリブ",
+      "quantity": "1",
+      "unit": "枚"
+    },
+    {
+      "source_name": "黑椒混合牛排调味料",
+      "name": "黒こしょうの下味調味料",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜蓉酱",
+      "name": "にんにくソース",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": "1",
+      "unit": "小箱"
+    },
+    {
+      "source_name": "烧烤料",
+      "name": "バーベキュー用調味料",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "罗勒碎",
+      "name": "乾燥バジル",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

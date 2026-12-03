@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/meat_dish/尖椒炒牛肉.md",
+  "source_sha256": "2eb23c0b34b5e368a7e7fea6f18a42a51968eccd59f43d143ad0ad75b56e30b3",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "甘長唐辛子と牛肉の炒め物",
+  "steps": [
+    "【野菜の下準備】にんにくをすりおろす",
+    "ねぎをざく切りにする",
+    "しょうがを薄切りにする",
+    "甘長唐辛子をぶつ切りにする",
+    "【牛肉の下準備】牛肉をボウルに入れる",
+    "しょうが、塩、しょうゆ、砂糖を加えて30〜40分漬ける",
+    "漬け終わったらしょうがを取り除く",
+    "【炒める】冷たい油を鍋に入れ、時々泡が出るまで温める",
+    "にんにくを加える",
+    "にんにくがきつね色になったら甘長唐辛子を加える",
+    "甘長唐辛子の皮が少ししわになったら、漬けた牛肉を加えて炒める",
+    "炒めて火が通る前にねぎを加え、さらに炒める",
+    "牛肉に火が通るまで炒め、火を止めて取り出す"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉",
+      "name": "牛肉",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "尖椒",
+      "name": "甘長唐辛子",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "9",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "1.5",
+      "unit": "g"
+    }
+  ]
+}

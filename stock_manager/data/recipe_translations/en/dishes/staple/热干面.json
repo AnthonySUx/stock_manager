@@ -1,0 +1,97 @@
+{
+  "source_path": "dishes/staple/热干面.md",
+  "source_sha256": "de82449d41b2bab191c727d0415590f39558918b79a8eaa4a0ddcbaff44c403e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Hot Dry Noodles",
+  "steps": [
+    "Boil water, add alkaline noodle, blanch for 25 seconds, and remove.",
+    "Sprinkle with salt, chicken bouillon powder, and ground pepper.",
+    "Dilute sesame paste with 90 ml water, stir well, then add.",
+    "Add 5 ml soy sauce, add 30 ml meat juices and garlic water.",
+    "Add dried daikon, ground pork, pickled long bean, and scallion.",
+    "Mix well, then eat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "热干面特有的碱水面",
+      "name": "alkaline noodle",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸豆角",
+      "name": "pickled long bean",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉末",
+      "name": "ground pork",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜水",
+      "name": "garlic water",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "肉汤汁",
+      "name": "meat juices",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "萝卜干",
+      "name": "dried daikon",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻酱",
+      "name": "sesame paste",
+      "quantity": "40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "chili oil",
+      "quantity": "0-10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "0-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "0-3",
+      "unit": "g"
+    }
+  ]
+}

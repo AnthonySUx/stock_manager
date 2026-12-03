@@ -1,0 +1,65 @@
+{
+  "source_path": "dishes/meat_dish/巴基斯坦牛肉咖喱/巴基斯坦牛肉咖喱.md",
+  "source_sha256": "06197881c945cd4ddfd786b4a9a5e6e3361a66a1fbbae176f5e37e63b866b121",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pakistani Beef Curry",
+  "steps": [
+    "Cut all the chili into segments and set aside.",
+    "Blend all the tomatoes into tomato puree and set aside.",
+    "Cut the beef into 2 cm pieces, rinse, and set aside.",
+    "Pour a layer of oil into a frying pan (to prevent the tomato puree from boiling and evaporating).",
+    "Pour in the tomato puree and stir continuously for 2-3 minutes until it becomes redder.",
+    "Add 5 g garlic powder, 5 g ground ginger, and 1 pack of 50 g masala powder, and stir well.",
+    "Add the beef and chili segments and stir well.",
+    "Add 1 box of yogurt (to thicken the whole sauce) and stir well.",
+    "Transfer the entire pot of ingredients to a rice cooker/electric stew pot, add 250 ml water, turn on the stew/slow-cook setting, and set the time to 2-3 hours.",
+    "Wait until done, open the pot, check that the beef is tender, and it is ready to eat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "Masala 粉",
+      "name": "masala powder",
+      "quantity": "1",
+      "unit": "pack"
+    },
+    {
+      "source_name": "牛肉",
+      "name": "beef",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "螺丝椒",
+      "name": "chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "原味酸奶",
+      "name": "yogurt",
+      "quantity": "1",
+      "unit": "box"
+    },
+    {
+      "source_name": "蒜粉",
+      "name": "garlic powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜粉",
+      "name": "ground ginger",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

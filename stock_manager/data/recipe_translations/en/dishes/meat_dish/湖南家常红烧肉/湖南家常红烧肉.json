@@ -1,0 +1,97 @@
+{
+  "source_path": "dishes/meat_dish/湖南家常红烧肉/湖南家常红烧肉.md",
+  "source_sha256": "b42f460c021f503494281c4c164bd95e803c4e7fa4db455b5b554d3ca91aeb39",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Hunan Home-Style Red-Braised Pork Belly",
+  "steps": [
+    "Wash the skin-on pork belly and put it in a pot of cold water. Add 2–3 slices of ginger to remove the gamey odor. Bring to a boil, remove, and rinse off the white foam under cold water.",
+    "Cut the pork belly into 1.5 cm × 1.5 cm pieces.",
+    "Heat the pan and add cooking oil. Add rock sugar and stir over low heat until caramel-colored. Add the cut pork belly and stir-fry over medium heat until colored.",
+    "Add the prepared ginger, star anise, cinnamon, light soy sauce, dark soy sauce, cooking wine, dried chili, and salt. Stir-fry over low heat for 1 minute. Add boiling water until it covers the meat.",
+    "Cover and bring to a boil over medium heat. Reduce to low heat and simmer for 30 minutes. During simmering, stir once every 10 minutes to prevent sticking.",
+    "When the sauce is reduced to one-third over low heat, turn to medium heat to reduce the sauce, then serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "带皮五花肉",
+      "name": "skin-on pork belly",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "干小米椒",
+      "name": "dried chili",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "5",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "1",
+      "unit": "small piece"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "6",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "boiling water",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

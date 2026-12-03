@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/vegetable_dish/榄菜肉末四季豆/榄菜肉末四季豆.md",
+  "source_sha256": "9c856825d7aa2e17d3fe19fb4d8605346452fede4ca4bdbe07e538bc7caec397",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Chinese Olive Vegetable with Minced Pork and Green Beans",
+  "steps": [
+    "Wash the green beans and remove the strings completely, then cut into evenly sized pieces and set aside.",
+    "Crush the garlic and chop into garlic mince; set aside.",
+    "Cut the chili into evenly sized pieces; set aside.",
+    "Remove the skin from the pork belly, then mince it; set aside.",
+    "Heat the wok, then add 20 ml oil and swirl to coat the wok; after coating, pour out the hot oil, then add 10 ml cold oil. This is the so-called hot wok, cold oil; do this mainly to prevent the minced pork from sticking.",
+    "If you do not have an oil-draining bottle at home, you can skip coating the wok; after adding oil, add the minced pork directly and stir-fry over low heat for 2 minutes until the lard is rendered.",
+    "After the minced pork is fragrant, add the garlic, Chinese olive vegetable and chili; stir-fry until fragrant.",
+    "Add the green beans and stir-fry over medium heat; stir-fry the green beans for at least 5 minutes and make sure they are thoroughly cooked, otherwise it may cause food poisoning.",
+    "After the green beans are cooked, add 2 ml soy sauce by drizzling it from the side of the wok, then add 2 g salt, 1 g chicken essence, 1 g pepper and 0.5 g sugar.",
+    "Stir-fry the seasonings evenly.",
+    "Remove from the wok and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "四季豆",
+      "name": "green bean",
+      "quantity": "220",
+      "unit": "g"
+    },
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "橄榄菜",
+      "name": "Chinese olive vegetable",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

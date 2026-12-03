@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/staple/韭菜盒子.md",
+  "source_sha256": "1bffe395c2a9f311da7a72247eb42141a1ad1e830398247e29a104af33031da0",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Garlic Chive Pockets",
+  "steps": [
+    "Place all-purpose flour in a large bowl, add water, mix into a smooth dough, and rest for 30 minutes.",
+    "Wash and finely chop garlic chive, add beaten egg and 5 g salt, and mix well.",
+    "Divide the dough into small portions, roll into thin round wrappers, and fill with garlic chive, peeled shrimp, and egg mixture.",
+    "Heat a pan, add cooking oil, place the filled garlic chive pockets, and pan-fry until both sides are golden brown, about 3–4 minutes.",
+    "Transfer to a plate, cool slightly, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "韭菜",
+      "name": "garlic chive",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "虾仁",
+      "name": "peeled shrimp",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "3",
+      "unit": "sheet"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "250",
+      "unit": "g"
+    }
+  ]
+}

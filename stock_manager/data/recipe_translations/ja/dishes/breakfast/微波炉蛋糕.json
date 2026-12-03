@@ -1,0 +1,95 @@
+{
+  "source_path": "dishes/breakfast/微波炉蛋糕.md",
+  "source_sha256": "7484296b690dd4cb2f9756617035a6099185d8a56462e69ad13840bdfcdd11f2",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "電子レンジケーキ",
+  "steps": [
+    "以下の食材を加える。容器の3/4を超えないように注意する。卵半分ほどの大きさのバターを容器に入れ、電子レンジで15秒加熱して溶かす。チョコレートまたはバナナを溶かすかつぶし、粒状またはペースト状にする。卵1個を割り入れ、溶きほぐして混ぜる。15gの砂糖を加える（甘党は多めでもよい）（付録4参照）。1gの塩を加える（後に入れる味付け食材に塩分が含まれる場合は自分で加減する）。2.5gのベーキングパウダーを加える。15gの中力粉を加える（グルテン強度はあまり影響しない）。好みの味の食材を加える！（ミックスナッツやクッキーなどの乾燥食材は今は入れない）。粉っぽさが見えなくなるまで混ぜ、濃いヨーグルト状にする。任意の乾燥食材（インスタント飲料粉を除く）を上面に加える。",
+    "自分を褒める🥰",
+    "電子レンジ（高火力）で1分加熱する（ふんわりしたケーキ状になるまで）。",
+    "カップを取り出す（熱いので注意）。WeChatのモーメンツに投稿すれば食べられる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "面粉",
+      "name": "中力粉",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "泡打粉",
+      "name": "ベーキングパウダー",
+      "quantity": "2.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "咖啡粉",
+      "name": "コーヒー粉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "巧克力",
+      "name": "チョコレート",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "麦片",
+      "name": "オートミール",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "牛奶",
+      "name": "牛乳",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "坚果",
+      "name": "ミックスナッツ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "饼干屑",
+      "name": "クッキー",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香蕉",
+      "name": "バナナ",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

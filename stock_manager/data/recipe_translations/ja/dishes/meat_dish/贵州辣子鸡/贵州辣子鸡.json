@@ -1,0 +1,104 @@
+{
+  "source_path": "dishes/meat_dish/贵州辣子鸡/贵州辣子鸡.md",
+  "source_sha256": "775b0651198bf29bdd9d3e4096f449f500b00180bed67aec3bc46191fe35e622",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "貴州辣子鶏",
+  "steps": [
+    "鍋に鍋の高さの半分ほどの食用油を入れ、細長く切ったじゃがいもを表面がきつね色になるまで揚げて取り出しておく。油温が手に熱く感じる程度まで上がったら、切った鶏肉を鍋に入れて揚げ、しょうがの薄切りと花椒を入れる。",
+    "鶏肉を揚げ始めたころは、鶏肉の水分で油が濁る。油が澄むまで揚げれば鶏肉の揚げ上がりなので、取り出しておく。",
+    "鍋の油を3分の1取り出す。今はこれほど多くの油は使わない。",
+    "鍋に残った油を熱し、刻み唐辛子漬け、豆板醤、しょうがの薄切りを加え、赤い油が出るまで炒める。揚げた鶏肉を加えて全体に炒め合わせる。",
+    "鶏肉に色が付いたら、中華たまり醤油を加え、ビールを注ぐ。ビールは必ず鶏肉が隠れるまで注ぐ。ローリエを加えてふたをし、10分間蒸し煮にする。途中で時々炒め返す。",
+    "次にじゃがいもの細切りと、にんにく（切らずに1片ずつのままでよい）を加え、さらに20分間蒸し煮にする。",
+    "最後に酒かすを加えて全体に炒め合わせ、切った葉にんにくを加えて炒め合わせ、器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "农村玉米鸡",
+      "name": "鶏肉",
+      "quantity": "2000",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "じゃがいも",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "麻椒",
+      "name": "青花椒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糍粑辣椒",
+      "name": "刻み唐辛子漬け",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "啤酒",
+      "name": "ビール",
+      "quantity": "0.5",
+      "unit": "本"
+    },
+    {
+      "source_name": "蒜苗",
+      "name": "葉にんにく",
+      "quantity": "3",
+      "unit": "本"
+    },
+    {
+      "source_name": "酒糟",
+      "name": "酒かす",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "1000",
+      "unit": "g"
+    }
+  ]
+}

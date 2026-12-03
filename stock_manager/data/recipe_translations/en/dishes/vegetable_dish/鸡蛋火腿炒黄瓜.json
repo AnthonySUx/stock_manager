@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/vegetable_dish/鸡蛋火腿炒黄瓜.md",
+  "source_sha256": "aed1ca323c2ef072dfb82bd7bffd4e3289d69222bbeb416f636c59b62924dd7e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Cucumber with Egg and Ham Sausage",
+  "steps": [
+    "Rinse the cucumber, cut it into half-moon slices, and set aside.",
+    "Cut the sausage into half-moon slices and set aside.",
+    "Chop the chili (optional) and set aside.",
+    "Crack the egg into a bowl and beat well to make beaten egg.",
+    "Pour 5 ml cooking oil into a hot pan.",
+    "After the oil is hot, turn to low heat, pour in the beaten egg, break it up with chopsticks, and stir-fry until the egg is solid and slightly yellow to make half-cooked egg; remove and set aside.",
+    "Without washing the pan, pour 5 ml cooking oil into the pan, add the cucumber slices, and stir-fry over high heat for 1 minute.",
+    "Pour the half-cooked egg into the pan, season with 2 g salt and 3 ml light soy sauce, immediately add the sausage slices and chopped chili (optional), and stir-fry evenly.",
+    "Turn off the heat and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄瓜",
+      "name": "cucumber",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "火腿肠",
+      "name": "sausage",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "红尖椒",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

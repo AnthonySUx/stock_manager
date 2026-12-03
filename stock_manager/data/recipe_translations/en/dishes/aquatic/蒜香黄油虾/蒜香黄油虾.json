@@ -1,0 +1,58 @@
+{
+  "source_path": "dishes/aquatic/蒜香黄油虾/蒜香黄油虾.md",
+  "source_sha256": "d346a992b858c0bc12693c959ea60e8b61adda363a5dbb8a549ce2f9f851ad3b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Garlic Butter Shrimp",
+  "steps": [
+    "Remove heads and shells from shrimp, leaving tails intact; use a toothpick to remove the vein; rinse and pat dry with paper towels.",
+    "Mince garlic; set aside.",
+    "Heat a frying pan over medium heat; add 10 ml olive oil.",
+    "Once oil is hot, add shrimp; sear 1-1.5 minutes per side until color changes; remove and set aside.",
+    "Add butter to same pan; melt, add garlic, and sauté over low heat until fragrant (about 30 seconds).",
+    "If using white wine, add now and cook until alcohol evaporates (about 1 minute).",
+    "Return shrimp to pan; toss evenly with garlic butter sauce (about 1 minute).",
+    "Squeeze in lemon juice; toss evenly and immediately turn off heat.",
+    "Plate; drizzle with remaining sauce from pan."
+  ],
+  "ingredients": [
+    {
+      "source_name": "大虾",
+      "name": "large shrimp",
+      "quantity": "8-10",
+      "unit": ""
+    },
+    {
+      "source_name": "无盐黄油",
+      "name": "unsalted butter",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "白葡萄酒",
+      "name": "white wine",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "柠檬",
+      "name": "lemon",
+      "quantity": "1/4",
+      "unit": ""
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "olive oil",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

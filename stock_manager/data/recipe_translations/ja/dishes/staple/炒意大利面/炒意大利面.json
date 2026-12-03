@@ -1,0 +1,49 @@
+{
+  "source_path": "dishes/staple/炒意大利面/炒意大利面.md",
+  "source_sha256": "1f2afa3384002d5c86dd1430853366ae5d28e2a840e37d8e0e6b408f12c733eb",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "パスタ炒め",
+  "steps": [
+    "水250グラム／人を加える",
+    "水が沸騰したらパスタを入れ、中火で15〜20分煮る（このパスタは通常硬めなので、取り出す前に味見をする。中心が少し硬ければ、さらに煮続ける）",
+    "パスタをすくい出し、皿に盛っておく",
+    "熱した鍋に食用油を入れ、油温が中くらいになったらパスタを入れて1分間炒める（乾燥しすぎている場合は少量の水を加える）",
+    "ケチャップ10グラム、牛バラ薄切りを入れ、食塩2gを加え、引き続き1分間炒める",
+    "火を止めて鍋から取り出す"
+  ],
+  "ingredients": [
+    {
+      "source_name": "意大利面",
+      "name": "パスタ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "肥牛片",
+      "name": "牛バラ薄切り",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ケチャップ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "黑胡椒酱",
+      "name": "ステーキソース",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "菜籽油",
+      "name": "菜種油",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

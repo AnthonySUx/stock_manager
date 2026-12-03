@@ -1,0 +1,66 @@
+{
+  "source_path": "dishes/condiment/山西炒西红柿酱.md",
+  "source_sha256": "ba9636c834b488155d25a385a0926129935a632b6c7cf425df01463e1b74acb6",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Shanxi Stir-Fried Tomato Sauce",
+  "steps": [
+    "Rinse all tomatoes clean. On the skin at the bottom of each tomato (opposite the stem), lightly score a cross shape with a knife. Cut only through the skin, not too deep, to prevent flesh and juice from leaking out early.",
+    "Put the tomatoes into a heatproof container. Pour in boiling water enough to submerge all tomatoes. Soak about 1 minute until the skin gradually loosens.",
+    "Use a slotted spoon to remove the tomatoes. Cool slightly until safe to handle. Starting from the cross cut, peel off the skin. After peeling, drain excess hot water from the tomato surface.",
+    "Cut the peeled tomatoes vertically in half along the direction from stem to bottom. Observe the core near the stem: it is pale and firm. Cut diagonally along both sides of the firm core with a knife to form a V-shaped cut. Remove and discard the stem and nearby firm part, keeping normal flesh as much as possible.",
+    "Cut the prepared tomatoes into small pieces; suggested size about one quarter of a large Choco Pie each, or smaller. Smaller pieces release juice more easily during cutting. Put the tomato pieces and all juice released during cutting into a bowl or basin; do not discard the juice.",
+    "Cut a piece of scallion about 2 cm long into scallion rings. Take half a clove of garlic, peel, and slice thinly.",
+    "Check the inside of the wok; ensure no obvious residual water droplets. Turn on the heat, briefly preheat an ordinary wok, and pour in 15–20 ml cooking oil. When the oil is fully heated but not yet smoking, prepare to add the scallion and garlic. When using a non-stick pan, avoid prolonged high-temperature empty heating.",
+    "Add all scallion rings and garlic slices to the hot oil. Wait about 1–3 seconds, then immediately pour in all tomato pieces and the reserved juice. Water in the tomatoes may splatter when contacting hot oil; avoid it when pouring.",
+    "About 4 seconds after the tomatoes go into the wok, use a sturdy spatula to start stir-frying. During stir-frying, constantly lightly tap and press larger tomato pieces with the spatula to help the flesh break apart, soften, and release juice. Avoid violent hitting of the wok bottom, especially with a non-stick pan.",
+    "Continue stir-frying and pressing the tomatoes until most flesh is clearly softened, larger pieces gradually break apart, and continuous sauce begins to appear in the wok. Adjust the heat to medium or medium-low according to the wok state. Keep medium heat when juice is abundant; adjust to medium-low when the sauce gradually thickens. No need to deliberately use the lowest heat; keep the sauce heated and slowly simmering.",
+    "Judge whether to add water based on the tomato juiciness. Fresh, ripe, juicy tomatoes usually need no extra water. For firm, underripe tomatoes, if the wok juice is insufficient and the bottom starts to dry, add 5–10 ml clear water each time, stir evenly, then observe; repeat if necessary until the flesh can continue to soften and the bottom shows no signs of burning. Do not add too much water at once, or the finished product will be thin and affect thickness and taste.",
+    "When the tomatoes are mostly broken down and form a sauce, first add 7–10 ml light soy sauce, and stir-fry until the sauce color is even. The reference color for the home recipe is #D0253E, a darker tomato red, but different tomato varieties and light soy sauce brands affect the actual color; judge together with taste.",
+    "After the light soy sauce is evenly mixed, add salt. Suggest first adding 1–2 g salt, stir evenly, and taste. If the taste is bland, gradually add up to the reference total 2–3 g. Light soy sauce itself contains salt, so adding light soy sauce first and salt second avoids the finished dish becoming too salty if salt is adjusted then light soy sauce is added.",
+    "Continue stir-frying over medium or medium-low heat to mix the light soy sauce and salt evenly, and continue pressing tomato pieces not fully softened. At this point the tomatoes should basically lose obvious firm pieces and gradually form a thick sauce with some fluidity.",
+    "When the tomatoes are fully soft and broken down, no obvious large amount of separated clear water remains in the wok, and the sauce can coat noodles and mix with them but is not as thin as soup, turn off the heat.",
+    "After turning off the heat, add chicken bouillon powder, reference amount about 1 g. In the home recipe, use the same small salt spoon as for salt, and add about 70%–90% of its capacity. Use the residual wok heat to continue stir-frying so the chicken bouillon powder fully dissolves and mixes evenly.",
+    "Transfer the tomato sauce into a bowl. It can be used as a topping for knife-cut noodles, hand-rolled noodles, and other noodle dishes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "西红柿",
+      "name": "tomato",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

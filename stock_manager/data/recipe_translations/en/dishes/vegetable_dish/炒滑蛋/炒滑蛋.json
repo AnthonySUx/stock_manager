@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/vegetable_dish/炒滑蛋/炒滑蛋.md",
+  "source_sha256": "3991146afc3f3a34b6ba8a420f80c3aceb95927ecbc4733fc2c2a51015aa0d9d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Scrambled Eggs",
+  "steps": [
+    "Beat the eggs with milk and 5 ml cooking oil until combined; set aside.",
+    "Heat a flat-bottomed pan over high heat for about 30 s, then add 5 ml cooking oil.",
+    "Cook for 30 s, reduce to low heat, and pour in the beaten eggs.",
+    "Let sit in the pan for 5 seconds, then use a spatula to slowly push the egg mixture from the edges toward the center.",
+    "Stir-fry until the eggs are mostly set, turn off the heat, and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

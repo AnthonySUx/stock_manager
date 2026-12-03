@@ -1,0 +1,32 @@
+{
+  "source_path": "dishes/breakfast/蒸花卷.md",
+  "source_sha256": "927c8c67b3003995bb9a6bf4fa4a5954b67486c8ba0c03f3a4b20f7191fb8eea",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "蒸しパン",
+  "steps": [
+    "蒸しパンの包装袋から5個取り出す。",
+    "蒸しパンを皿に重ならないように平らに並べる。",
+    "鍋に水400mlを入れて蒸し台を置き、蒸しパンの皿を蒸し台にのせ、鍋のふたをする。",
+    "強火で加熱し、水が沸騰するまで待つ。",
+    "中火に切り替えて15分加熱する。",
+    "ふたを開けて手で蒸しパンの表面温度を確かめ、熱が足りなければ再びふたをして加熱を続け、そうでなければ火を止めて取り出す。",
+    "皿を取り出して50度まで冷まし、食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "冷冻花卷",
+      "name": "冷凍花巻",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "400",
+      "unit": "ml"
+    }
+  ]
+}

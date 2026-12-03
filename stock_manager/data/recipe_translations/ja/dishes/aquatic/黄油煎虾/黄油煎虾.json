@@ -1,0 +1,67 @@
+{
+  "source_path": "dishes/aquatic/黄油煎虾/黄油煎虾.md",
+  "source_sha256": "fc48a45b812cdf4c9e5d4fde7675ae15dffc552af9de685440f480c6669be3d5",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "エビのバターソテー",
+  "steps": [
+    "エビの頭を摘み取り、ついでに背わたを引き抜く（うまく処理できない場合は次の背開きの際に背わたを取り出す）。ハサミで切るか包丁でエビの背を開き、水気を切っておく。",
+    "ソースを作る：小鉢に中華薄口醤油、米酒、砂糖、塩を全量入れ、よく混ぜておく。",
+    "中強火で鍋を熱し、熱した鍋に食用油を入れ、10秒待って油温を上げる。",
+    "エビをすべて鍋に入れ、黒こしょうを挽いて均一に振り、炒める。",
+    "エビの色が変わったらバターを加え、バターが完全に溶けたら作ったソースを注ぎ、炒め続ける。",
+    "強火で15秒炒めて汁気を飛ばし、皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鲜虾",
+      "name": "エビ",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": "7",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒粒",
+      "name": "黒こしょう",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2.5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "米酒",
+      "name": "米酒",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "45",
+      "unit": "ml"
+    }
+  ]
+}

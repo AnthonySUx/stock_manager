@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/breakfast/手抓饼.md",
+  "source_sha256": "beabe3569bde8a2149a357ee7158ff3447c2fd56f0c255b6295b22be5382fb88",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Hand-Pulled Pancake",
+  "steps": [
+    "Place flour in a bowl, add boiling water, and stir into a shaggy mixture; add cold water and knead into a smooth dough; cover with a damp cloth and rest for 20 minutes.",
+    "Divide dough into portions of about 100 g each, roll into balls, and roll out into thin sheets.",
+    "Evenly brush the surface with cooking oil, sprinkle with salt, roll into a snail shape, and rest for 10 minutes.",
+    "Roll the dough out again into thin pancakes of even thickness.",
+    "Pour cooking oil into a hot pan and pan-fry over low heat until both sides are golden and bubbly.",
+    "Top each fried pancake in order with fried egg, lettuce, ham, cheese, and other toppings; roll up."
+  ],
+  "ingredients": [
+    {
+      "source_name": "普通面粉",
+      "name": "all-purpose flour",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "boiling water",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冷水",
+      "name": "cold water",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "生菜",
+      "name": "lettuce",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "火腿",
+      "name": "ham",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝士片",
+      "name": "cheese",
+      "quantity": "1",
+      "unit": "slice"
+    }
+  ]
+}

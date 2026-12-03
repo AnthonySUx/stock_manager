@@ -1,0 +1,57 @@
+{
+  "source_path": "dishes/semi-finished/速冻馄饨.md",
+  "source_sha256": "09e3d026b9bffacc414465cb0748550f7c791a87501c5d0edd737498f25e8f3b",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "冷凍ワンタン",
+  "steps": [
+    "【湯を沸かす】水を炊飯器に入れ、煮込みまたは煮るモードで35分間作動させる。このとき蓋を開けると水が沸騰している状態である。",
+    "【ワンタンを入れる】冷凍ワンタンを慎重に水に入れ、やけどしないよう注意する。",
+    "炊飯器に入れる前に、軽く水にくぐらせてもよい。",
+    "ワンタンに調味料パックが付いている場合は、この時点で一緒に水に加えてもよい。",
+    "【ワンタンを煮る】炊飯器の蓋を閉め、同じ煮込みまたは煮るモードで20分間作動させる。",
+    "【ワンタンを盛る】すべてのワンタンを、ワンタンが浸る量の水と一緒に器に盛る。",
+    "調味料パックを前に加えていない場合は、この時点で好みに応じて塩、鶏だし粉末、こしょう、ごま油を加えて味を調える。",
+    "5～8枚のパクチーの葉を散らして風味を添えてもよい（パクチーの香りが気にならない人に限る）。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "未过期的",
+      "name": "冷凍ワンタン（賞味期限内のもの）",
+      "quantity": "1",
+      "unit": "袋"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "こしょう",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": "1",
+      "unit": "本"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "source_path": "dishes/meat_dish/黄油鸡.md",
+  "source_sha256": "a53278ad66dc72372dd5b13be89fdfb9cb84ee24da19415da51217149979a8c0",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Butter Chicken",
+  "steps": [
+    "[Marinate the chicken (1 hour ahead)] In a large bowl, mix yogurt, grated ginger, grated garlic, ground chili, turmeric, salt, and lemon juice",
+    "Add chicken leg pieces and coat well with the marinade",
+    "Cover with plastic wrap and refrigerate for at least 1 hour",
+    "[Cook the chicken] Pour 15ml cooking oil into a frying pan and heat over high heat",
+    "Add the marinated chicken leg pieces to the pan (do not pour in the marinade liquid)",
+    "Sear over high heat until golden brown on both sides (about 3 minutes per side); the chicken does not need to be fully cooked",
+    "Remove and set aside",
+    "[Make the sauce base] Put tomato chunks, onion chunks, cashew, ginger, garlic, and 100ml water into a pot",
+    "Bring to a boil over high heat, then reduce to medium heat and cook for 15 minutes until all ingredients are completely soft",
+    "Cool slightly, then pour into a blender and blend into a smooth puree",
+    "Strain through a sieve to remove solids and obtain a smooth sauce; set aside",
+    "[Simmer] Put 50g butter into a wok and heat over medium heat until melted",
+    "Pour in the strained tomato sauce",
+    "Add 5g ground chili, 5g ground coriander, 3g cumin, and 5g salt",
+    "Stir-fry for 3-5 minutes until the sauce darkens and oil floats to the surface",
+    "Add the cooked chicken leg pieces and toss until evenly coated",
+    "Add 10g sugar (to balance the tomato acidity) and stir",
+    "Pour in 100ml heavy cream and stir until combined",
+    "Simmer over low heat for 10-12 minutes until the chicken is fully cooked and absorbs the sauce",
+    "Add 3g garam masala and 2g cardamom",
+    "Sprinkle in 3g dried fenugreek leaves (crush with your hands before sprinkling)",
+    "Stir until combined and turn off the heat",
+    "Plate and optionally drizzle with a small amount of heavy cream for garnish"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿肉",
+      "name": "chicken leg",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸奶",
+      "name": "yogurt",
+      "quantity": "80",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "淡奶油",
+      "name": "heavy cream",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "8",
+      "unit": "clove"
+    },
+    {
+      "source_name": "腰果",
+      "name": "cashew",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜黄粉",
+      "name": "turmeric",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "红辣椒粉",
+      "name": "ground chili",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "印度综合香料粉",
+      "name": "garam masala",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜粉",
+      "name": "ground coriander",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "ground cumin",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "小豆蔻粉",
+      "name": "cardamom",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "干葫芦巴叶",
+      "name": "dried fenugreek leaves",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "柠檬汁",
+      "name": "lemon juice",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "100",
+      "unit": "ml"
+    }
+  ]
+}

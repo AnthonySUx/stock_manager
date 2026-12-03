@@ -1,0 +1,133 @@
+{
+  "source_path": "dishes/soup/腊八粥.md",
+  "source_sha256": "0a7ad524feaac74ff2ee0c84bc0368bba52e7cac5ebf8a086b5901cf2411f548",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "臘八粥",
+  "steps": [
+    "前もって緑豆、小豆、落花生、大豆、グリーンピース、赤いんげん豆をよく洗い、清潔なガラスボウルに入れ、ガラスボウルの3/4の量の水を注ぎ、一晩（または最低8時間）浸す。",
+    "前もって米、もち米、ハトムギ、黒米、アワ、蓮の実をよく洗い、清潔なガラスボウルに入れ、ガラスボウルの3/4の量の水を注ぎ、3時間浸す。",
+    "手順1で用意した緑豆、小豆、落花生、大豆、グリーンピース、赤いんげん豆の入ったガラスボウルから水を切り、残りの材料を粥鍋に入れ、水1 L（または材料が親指1関節分ほど浸る量）を加え、強火で沸騰させ、沸騰後は鍋に蓋をして弱火で30分煮る。",
+    "手順2で用意した米、もち米、ハトムギ、黒米、アワ、蓮の実の入ったガラスボウルから水を切り、残りの材料を続けて粥鍋に入れ、蓋をして弱火で60分煮る。",
+    "なつめ、リュウガン、栗、くるみ、レーズン（なつめは小さく切る）、氷砂糖を洗い、鍋に入れ、蓋をして弱火で60分煮る。",
+    "煮上がった粥が粘り気を帯びていることを確認したら、火を止め、器に盛り、食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "饮用水",
+      "name": "水",
+      "quantity": "1",
+      "unit": "L"
+    },
+    {
+      "source_name": "大米",
+      "name": "米",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "糯米",
+      "name": "もち米",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "花生",
+      "name": "落花生",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "红豆",
+      "name": "小豆",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "红枣",
+      "name": "なつめ",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "薏米",
+      "name": "ハトムギ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑米",
+      "name": "黒米",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米",
+      "name": "アワ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "莲子",
+      "name": "蓮の実",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "绿豆",
+      "name": "緑豆",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄豆",
+      "name": "大豆",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "豌豆",
+      "name": "グリーンピース",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "红腰豆",
+      "name": "赤いんげん豆",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "桂圆",
+      "name": "リュウガン",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "栗子",
+      "name": "栗",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "去壳核桃",
+      "name": "くるみ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葡萄干",
+      "name": "レーズン",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "10-25",
+      "unit": "g"
+    }
+  ]
+}

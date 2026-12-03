@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/aquatic/微波葱姜黑鳕鱼.md",
+  "source_sha256": "a93c5ee3fde811daa57f8de7806d2d54fb4ccddb733f81656cec6168f5cc27a3",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Microwave Black Cod with Scallion and Ginger",
+  "steps": [
+    "Place each black cod fillet in a separate sealable bag, skin side down, on a plate.",
+    "Cut 25 g scallion white parts into thin strips; peel and cut 10 g ginger into thin strips; mix, divide into two halves, and place each half on the black cod fillet in each bag.",
+    "Pour 2.5 mL cooking wine into each bag.",
+    "Seal the bags, place in a microwave, and microwave on medium (800 W) until opaque and easily flaked apart (about 3.5–5 minutes), then remove the black cod fillets from the bags.",
+    "Remove the scallion and ginger.",
+    "Mix 25 mL soy sauce and 2 mL sesame oil well, then drizzle evenly over the two black cod fillets.",
+    "Cut 10 g scallion greens into thin strips; peel and cut 3 g ginger into thin strips; mix, divide into two portions, and sprinkle over the black cod fillets.",
+    "Heat 50 mL cooking oil in a small pot to 190°C.",
+    "Pour the hot oil over the black cod fillets topped with scallion greens, and serve immediately."
+  ],
+  "ingredients": [
+    {
+      "source_name": "黑鳕鱼",
+      "name": "black cod",
+      "quantity": "450",
+      "unit": "g"
+    },
+    {
+      "source_name": "青葱",
+      "name": "scallion",
+      "quantity": "35",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "13",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芝麻油",
+      "name": "sesame oil",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "花生油",
+      "name": "peanut oil",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

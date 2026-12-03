@@ -1,0 +1,76 @@
+{
+  "source_path": "dishes/meat_dish/辣椒炒肉.md",
+  "source_sha256": "8f5e1bc1aa149abf2a9e0b5b7a9a9a636d9dd5d8afa15464d9af7b7cdc277d4d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Hunan Stir-Fried Pork with Green Chilies",
+  "steps": [
+    "Rinse the green chili peppers, remove the stems and seeds, then roll-cut them and set aside.",
+    "Smash the garlic with a knife, then cut it crosswise into garlic pieces; mince the ginger.",
+    "Cut the pork into slices (cut along the grain, holding the knife parallel to the grain so the slices show a parallel-line pattern).",
+    "Rinse the sliced pork, place it in an empty bowl, add the measured light soy sauce, oyster sauce, and salt, mix well, and marinate for 10 minutes.",
+    "Heat the wok without adding oil, put the cut green chili peppers into the wok, dry-fry over high heat until a tiger-skin pattern forms, then add 2 g salt and continue stir-frying for 1 minute; remove.",
+    "Do not wash the wok; heat the wok over high heat, add servings * 8 ml oil, wait 30s, add garlic pieces and minced ginger, and stir-fry for 15s.",
+    "Add the marinated pork into the wok and stir-fry for 2 minutes, then add the dry-fried green chili peppers and stir-fry for 1 minute.",
+    "Add fermented black beans to taste, then add soy sauce, and continue stir-frying for 30s.",
+    "Remove from the wok and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "青椒",
+      "name": "green chili pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪瘦肉",
+      "name": "lean pork",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆豉",
+      "name": "fermented black beans",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

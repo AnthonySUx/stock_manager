@@ -1,0 +1,67 @@
+{
+  "source_path": "dishes/soup/山药南瓜炖鸡汤.md",
+  "source_sha256": "301fc76b507ef7ee811a003896045afa0c6c107988f44c063d85a227e603a011",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "長芋とかぼちゃの鶏スープ",
+  "steps": [
+    "鶏肉を一口大に切る。しょうがと料理酒を加え、冷水に入れて下ゆでする。沸騰したら3分ゆでて取り出す。",
+    "長芋の皮をむき、乱切りにする。栗は殻をむく。",
+    "かぼちゃを洗い、蒸し器で蒸す。蒸し上がったら果肉をくり抜き、ペースト状につぶす。",
+    "下ゆでした鶏肉、長芋、栗、しょうがの薄切りを鍋に入れ、材料がかぶるまで水を加える。強火で沸騰させた後、弱火にして30分煮込む。",
+    "かぼちゃペーストを加えて混ぜ、なつめを入れてさらに10分煮る。",
+    "塩で味を調え、器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡肉",
+      "name": "鶏肉",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "板栗",
+      "name": "栗",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "山药",
+      "name": "長芋",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "小南瓜",
+      "name": "かぼちゃ",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "红枣",
+      "name": "なつめ",
+      "quantity": "8",
+      "unit": "個"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

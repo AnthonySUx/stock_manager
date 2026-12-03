@@ -1,0 +1,37 @@
+{
+  "source_path": "dishes/soup/米粥.md",
+  "source_sha256": "538a5fb1becb4d6143f01ccfc98a2685b50de71918e53fd2a1cc7f08616849f5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Rice Porridge",
+  "steps": [
+    "(Optional) Mix Mo ml oil with washed rice; ensure every grain is coated with at least a little oil.",
+    "(Optional) Refrigerate the rice-oil mixture for Tc.",
+    "Add the rice and water to a pot.",
+    "Turn heat to high and heat to T1.",
+    "Reduce heat before T1. If you forget this step, water may boil over and extinguish the flame. Very dangerous!",
+    "Heat to Tr. At Tr, turn off the heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "米",
+      "name": "rice",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "植物油",
+      "name": "vegetable oil",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

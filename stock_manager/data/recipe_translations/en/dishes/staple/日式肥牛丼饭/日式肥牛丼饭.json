@@ -1,0 +1,70 @@
+{
+  "source_path": "dishes/staple/日式肥牛丼饭/日式肥牛丼饭.md",
+  "source_sha256": "6169acd91d2be5b623f6bf5caae36967450bd0dc848bba48d83329446083ba0f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Japanese-Style Fatty Beef Rice Bowl",
+  "steps": [
+    "[Ingredient Preparation] Peel the onion, remove the core, and cut into crescent shapes.",
+    "Wash the scallion and cut into 0.5cm small pieces.",
+    "Put sesame seeds directly into a hot pan; shake the pan back and forth to heat the sesame seeds evenly until slightly golden brown.",
+    "Blanch fatty beef slices for 1 minute, then remove.",
+    "Mix 40g mirin (or 30g cooking wine), 30g soy sauce, 20g oyster sauce, 5g sugar, and 5g dark soy sauce (optional, for color) in a bowl to make seasoning (this step can be done by placing the bowl directly on a digital scale).",
+    "[Cooking Process] Put onion into a hot oiled pan and stir-fry quickly until the onion becomes translucent.",
+    "Reduce to low heat, add 250g water (or dashi), turn back to high heat, and heat for 3 minutes.",
+    "Add fatty beef slices and seasoning.",
+    "Stir all ingredients constantly for 10 minutes to prevent sticking to the pan.",
+    "Turn off heat.",
+    "Serve the fatty beef bowl over rice (be sure to pour some sauce over the rice).",
+    "Sprinkle with chopped scallion and sesame seeds; done.",
+    "[Reheating after Refrigeration] Take out the portion of refrigerated beef bowl needed each time, heat it, and serve it over rice.",
+    "Microwave: single serving on high heat for 2-3 minutes.",
+    "Pan: add an extra 50ml water; stir constantly while heating."
+  ],
+  "ingredients": [
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "肥牛",
+      "name": "fatty beef slices",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1-2",
+      "unit": ""
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "white sesame seeds",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "味淋",
+      "name": "mirin",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "温泉蛋",
+      "name": "onsen egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "出汁",
+      "name": "dashi",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

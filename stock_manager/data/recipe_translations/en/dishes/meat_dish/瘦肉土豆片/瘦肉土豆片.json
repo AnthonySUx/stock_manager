@@ -1,0 +1,63 @@
+{
+  "source_path": "dishes/meat_dish/瘦肉土豆片/瘦肉土豆片.md",
+  "source_sha256": "0ec7cf74e5ee4602413adeaa9dff718f6ed791bc540baa7cc9d1a1670150e789",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pork and Potato Slices",
+  "steps": [
+    "Peel the potato, cut it in half, then cut into thin slices about 2 mm thick; set aside.",
+    "Wash the green garlic and cut into sections about 1 cm long; set aside.",
+    "Wash the pork, cut into thin slices about 2 mm thick, put in a bowl, add 5 g starch, 5 g light soy sauce, and 3 g dark soy sauce, and marinate for 10 minutes; set aside.",
+    "While the pork is marinating, bring a pot of water to a boil, add the potato slices to the pot, and blanch for about 5 minutes.",
+    "Heat a wok, add 10 ml–15 ml cooking oil to the wok, and wait 10 seconds for the oil temperature to rise.",
+    "Add the pork and stir-fry until it changes color; add the green garlic and stir-fry together, stirring the green garlic for about 20 seconds.",
+    "Add the potato, keep stir-frying, and add 2 g salt and 5 g light soy sauce.",
+    "Stir-fry for about 3 minutes and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "纯瘦肉",
+      "name": "lean pork",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜苗",
+      "name": "green garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "生粉",
+      "name": "starch",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

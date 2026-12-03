@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/breakfast/溏心蛋.md",
+  "source_sha256": "350fd1bf477f25643d25d3626acd8d54b7a6c227a70237cb4eda375c0fb9b3ec",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Soft-Boiled Eggs",
+  "steps": [
+    "Place the eggs in the electric pot. Do not stack the eggs; keep them all on the bottom with enough room to move around.",
+    "Pour in cold water to cover the eggs by about 2 cm.",
+    "Keep the lid open and heat at maximum power until the water starts to boil (about 85–95°C; a gentle simmer is enough, no need for a full rolling boil).",
+    "Turn off the heat, cover with the lid, and let the eggs rest: for a runny yolk in the center, rest for 6 minutes; for a fully cooked, crumbly yolk, rest for 10 minutes.",
+    "Drain the water and rinse the eggs with cold water for about 1 minute, then peel and eat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "秒表",
+      "name": "stopwatch",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

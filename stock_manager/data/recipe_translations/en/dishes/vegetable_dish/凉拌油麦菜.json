@@ -1,0 +1,71 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌油麦菜.md",
+  "source_sha256": "3a31ea73324f7656ffa025d0963c117946e570a846f2d4c12b51782f4294f9b0",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cold Tossed Sword Lettuce",
+  "steps": [
+    "Crush garlic and mince.",
+    "Put vinegar, soy sauce, sesame paste, sesame oil, sugar, oyster sauce, and minced garlic in a bowl and mix well.",
+    "Cut sword lettuce into segments no longer than 4 cm.",
+    "Place sword lettuce in a larger basin, pour in the sauce from the bowl, and mix thoroughly."
+  ],
+  "ingredients": [
+    {
+      "source_name": "油麦菜",
+      "name": "sword lettuce",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "芝麻酱",
+      "name": "sesame paste",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "head"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

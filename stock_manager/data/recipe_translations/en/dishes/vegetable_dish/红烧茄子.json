@@ -1,0 +1,91 @@
+{
+  "source_path": "dishes/vegetable_dish/红烧茄子.md",
+  "source_sha256": "490ef2db64fe58ecae97bc7f06566d75988181c5b7b7f394c4f0756f7d03f30b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Braised Eggplant",
+  "steps": [
+    "Wash the eggplant, green chili, tomato, onion, and Chinese green onion.",
+    "Chop the Chinese green onion into 5 mm wide pieces, peel and crush the garlic, cut the tomato into 6 cubic centimeter chunks, and cut the green chili and onion into 5 g chunks.",
+    "Cut the eggplant into diamond-shaped chunks (first cut into 2 cm thick slices, then cut the slices into 2 cm strips, and finally cut diagonally into chunks...).",
+    "Pour the all-purpose flour into a bowl, add a small amount of water little by little, and stir until smooth and thick.",
+    "Add the starch, add 30 g water, and stir until smooth.",
+    "Crack the egg into the bowl, add (all-purpose flour / 20) g salt, and stir until smooth.",
+    "Pour the eggplant chunks into the batter and stir so that every side of the eggplant chunks is coated with batter.",
+    "Heat the wok over high heat, add 500 mL oil; when a wisp of smoke appears from the oil in the wok, reduce to low heat, use chopsticks to add the eggplant chunks to the oil; after all the eggplant chunks are added, turn to medium heat until the eggplant chunks are golden brown, then remove and drain them, and pour out the oil.",
+    "Add (servings * 5) g oil, add the garlic and chopped Chinese green onion, and stir-fry for 15 seconds; add the green chili chunks and stir-fry for 30 seconds; add the tomato and stir-fry for 30 seconds.",
+    "Add the fried eggplant chunks, and add water until the water level is 0.8 times the height of the ingredients in the wok.",
+    "Add the soy sauce and (servings * 3) g salt.",
+    "Wait until the sauce becomes thick (the water level is about 0.2–0.3 times the height of the remaining ingredients), remove the lid, transfer the dish to a plate, and turn off the heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "大葱",
+      "name": "Chinese green onion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "青辣椒",
+      "name": "green chili",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "0.3",
+      "unit": ""
+    },
+    {
+      "source_name": "西红柿",
+      "name": "tomato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "青茄子",
+      "name": "eggplant",
+      "quantity": "0.7",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "7",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "4",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "source_path": "dishes/meat_dish/桂林十八酿/桂林十八酿.md",
+  "source_sha256": "7c8d95e01c1e780ce31be66482c2d86d847744eb2ea821b998cb189fcfe88089",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "桂林十八醸",
+  "steps": [
+    "【核心となる考え方】「醸」とは、中空の筒状食材を容器にして、味付けしたひき肉を詰め、焼くか蒸し煮にして火を通すこと。",
+    "収録済みの醸菜2品を例にすると：",
+    "ピーマン醸：ピーマンの種を取り除いて空洞にする → 豚ひき肉かエビのすり身を詰める → 虎皮色になるまで焼く → たれで蒸し煮にする",
+    "タニシ醸：タニシを下茹でして身を取り出す → タニシの身と豚肉を刻んで混ぜる → 殻に詰め戻す → シソとミントを加えて蒸し煮にする；他の筒状食材に変えて同じ工程を繰り返せば新しい一品になる。ゴーヤー醸、なす醸、豆腐醸……も同様。；詰め物（餡）も同様に変化させられる：",
+    "豚ひき肉：最も基本で汎用の選択。脂身と赤身は3:7が食感最良",
+    "エビのすり身：甘みがあり弾力がある。ピーマン醸でよく使う",
+    "タニシの身と豚肉の混合餡：タニシ醸の要。タニシの身と豚肉を1:1にし、シソとミントを加える",
+    "ミックス具材：豚ひき肉＋エビのすり身の組み合わせ。甘みと脂の香りを兼ね備える",
+    "容器1つに餡1種。容器を変えれば新たな醸になる。地元に「万物すべて醸にできる」という言い方があるのは、まさにこの理屈。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "苦瓜",
+      "name": "ゴーヤー",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "茄子",
+      "name": "なす",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "田螺",
+      "name": "タニシ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆腐",
+      "name": "豆腐",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菇",
+      "name": "しいたけ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "南瓜花",
+      "name": "かぼちゃの花",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "柚子",
+      "name": "文旦",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "笋",
+      "name": "たけのこ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冬瓜",
+      "name": "冬瓜",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香芋",
+      "name": "里芋",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "番茄",
+      "name": "トマト",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆芽",
+      "name": "もやし",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蛋",
+      "name": "卵",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菌",
+      "name": "しいたけ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪肉馅",
+      "name": "豚ひき肉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "虾滑馅",
+      "name": "エビのすり身",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鱼肉馅",
+      "name": "魚のすり身",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "混合馅",
+      "name": "ミックス具材",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

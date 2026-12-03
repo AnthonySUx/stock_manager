@@ -1,0 +1,33 @@
+{
+  "source_path": "dishes/staple/鲣鱼海苔玉米饭/鲣鱼海苔玉米饭.md",
+  "source_sha256": "05816fe39b71fdf9aca091e4930111f170277f30fbada57f36c6956a2196f96c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Bonito and Nori Corn Rice",
+  "steps": [
+    "Serve rice, add corn kernels, and mix.",
+    "Add bonito and nori flakes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "东北米",
+      "name": "rice",
+      "quantity": "5",
+      "unit": "kg"
+    },
+    {
+      "source_name": "鲣鱼海苔碎",
+      "name": "bonito and nori flakes",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米粒",
+      "name": "corn kernels",
+      "quantity": "80",
+      "unit": "g"
+    }
+  ]
+}

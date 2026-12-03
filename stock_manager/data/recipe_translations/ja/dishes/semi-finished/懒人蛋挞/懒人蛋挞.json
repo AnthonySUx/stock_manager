@@ -1,0 +1,29 @@
+{
+  "source_path": "dishes/semi-finished/懒人蛋挞/懒人蛋挞.md",
+  "source_sha256": "0c3ba0ff42c7d658dc010e3cb3bb5a17be6b542ca3c11ed72f80df70b8545faf",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "手軽なエッグタルト",
+  "steps": [
+    "オーブンを200度に設定し、10分間予熱する",
+    "天板にタルト生地を置き、タルト生地にエッグタルト用卵液を約10ml注ぐ。具体的な分量はタルト生地の大きさで変わり、通常4/5まで注げばよい",
+    "天板をオーブンに入れ、上下火190度で10〜20分焼く。エッグタルト用卵液の表面に焦げ茶色の斑点を素早く焼き付けたい場合は、上火をより高くし、通常200〜210度にする",
+    "エッグタルト用卵液に焦げ茶色の斑点が焼き出され、タルト生地が完全に膨らんで油が出ればよい"
+  ],
+  "ingredients": [
+    {
+      "source_name": "网购蛋挞液",
+      "name": "エッグタルト用卵液",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蛋挞皮",
+      "name": "タルト生地",
+      "quantity": "1",
+      "unit": "個"
+    }
+  ]
+}

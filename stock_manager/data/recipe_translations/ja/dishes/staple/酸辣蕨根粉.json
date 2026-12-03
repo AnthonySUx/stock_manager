@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/staple/酸辣蕨根粉.md",
+  "source_sha256": "bb0c2ae5cf0ef7af900199448eafd0c201c0e65745df676d9a8d0b8fe4e60a1f",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "わらび粉麺の酸辣和え",
+  "steps": [
+    "【わらび粉の麺をゆでる】鍋に深さ約3/5の水を加え、沸騰させる",
+    "水が沸騰したらわらび粉の麺を加え、中弱火で8分ゆでる",
+    "取り出す",
+    "【たれの調製】配合に従い、しょうゆ、酢、ラー油を加える",
+    "箸でつけて一口味見する",
+    "この時しょうゆ味が少し濃いと感じたら、用意した塩を加える",
+    "この時旨味が足りないと感じたら、用意した砂糖を加える",
+    "大部分の顆粒状調味料が溶けるまでよく混ぜる",
+    "【盛り付けと仕上げ】器を1つ取る",
+    "前の手順で調製したたれを加える",
+    "わらび粉の麺を冷水にさらしてからたれに入れる",
+    "よく混ぜる",
+    "用意したねぎ、にんにく、唐辛子を細かく切って麺の上に散らす",
+    "完成(｡･∀･)ﾉﾞ"
+  ],
+  "ingredients": [
+    {
+      "source_name": "蕨根粉",
+      "name": "わらび粉の麺（蕨根粉）",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油泼辣子",
+      "name": "ラー油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香醋",
+      "name": "黒酢",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

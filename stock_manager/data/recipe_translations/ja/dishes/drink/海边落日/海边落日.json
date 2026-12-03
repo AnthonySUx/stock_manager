@@ -1,0 +1,84 @@
+{
+  "source_path": "dishes/drink/海边落日/海边落日.md",
+  "source_sha256": "cd1d3c43bc8a17750e652f9aa45f6f421662f4f7c129bffc1ed22af2fded4c73",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "海辺の夕日",
+  "steps": [
+    "レモンを下ごしらえする",
+    "レモンを洗って1枚切る；本調合に移る",
+    "容量350〜400mlの透明ガラス杯を選ぶ",
+    "大きめの氷を入れ、マドラーでグラスをかき混ぜる",
+    "グレナデンシロップを加える",
+    "オレンジジュースをマドラーに沿わせてグラスに注ぎ、グラスの半分まで入れる",
+    "軽く半周だけ混ぜる",
+    "炭酸水を注ぐ",
+    "シェイカーを取り出し、ラム酒 + ブルーキュラソー + レモン果汁 + 氷を加える。そしてシェイクする、シェイクする",
+    "そっとグラスに注ぐ",
+    "レモンとストローを挿す"
+  ],
+  "ingredients": [
+    {
+      "source_name": "红石榴糖浆",
+      "name": "グレナデンシロップ",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "NFC 橙汁",
+      "name": "オレンジジュース",
+      "quantity": "35-50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "苏打水",
+      "name": "炭酸水",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白朗姆",
+      "name": "ラム酒",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蓝橙力娇酒",
+      "name": "ブルーキュラソー",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "柠檬汁",
+      "name": "レモン果汁",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰块",
+      "name": "氷",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "柠檬",
+      "name": "レモン",
+      "quantity": "1",
+      "unit": "枚"
+    },
+    {
+      "source_name": "搅拌棒",
+      "name": "マドラー",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "吸管",
+      "name": "ストロー",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

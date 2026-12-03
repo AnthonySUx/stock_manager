@@ -1,0 +1,37 @@
+{
+  "source_path": "dishes/drink/砂糖椰子冰沙/砂糖椰子冰沙.md",
+  "source_sha256": "17145dff9b50ea37eab075bc7bfa0491deb7014fb22080acb0d9c29c2a9f9a1d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sugar Coconut Slush",
+  "steps": [
+    "Pour 200 ml out of the 500 ml bottle of coconut drink, then immediately tighten the cap.",
+    "Put the bottle of coconut drink in the freezer and freeze for at least 10 hours.",
+    "Take out the bottle. If the coconut drink inside is completely frozen, strike the bottle hard against a hard surface such as a wall corner, chair back, or table corner. (Be sure to confirm that the surface will not be damaged.)",
+    "Once the frozen coconut drink becomes slush after striking, open the cap and pour out the slush.",
+    "Sprinkle coffee sugar or chopped nuts evenly over the surface of the slush.",
+    "Done."
+  ],
+  "ingredients": [
+    {
+      "source_name": "瓶装椰汁",
+      "name": "coconut drink",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "咖啡调糖",
+      "name": "coffee sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "坚果碎",
+      "name": "chopped nuts",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

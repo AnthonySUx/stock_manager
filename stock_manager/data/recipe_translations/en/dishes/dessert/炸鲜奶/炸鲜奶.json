@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/dessert/炸鲜奶/炸鲜奶.md",
+  "source_sha256": "0a9c5132c351591c201ae292c137c1392347a7ca5cfc86f98be12238dc452080",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Deep-Fried Milk Custard",
+  "steps": [
+    "Take 80 ml from the milk, mix with cornstarch, and stir until there are no visible granules",
+    "Pour the remaining 170 ml milk and sugar into a pot, heat over low heat, and stir continuously until the sugar completely dissolves",
+    "Stir the cornstarch mixture again, then slowly pour it into the pot while stirring continuously",
+    "Keep heating over low heat and stir constantly for about 3 - 5 minutes, until the milk mixture is thick and a line scraped across the bottom of the pot holds for 3 seconds without disappearing",
+    "Evenly coat the inside of a heatproof container with about 2 ml cooking oil, pour in the milk mixture, and smooth the surface to a thickness of about 2 cm",
+    "Cool the milk mixture to room temperature, cover, and refrigerate for at least 2 hours; remove when the surface is not sticky to the touch and the mixture does not flow",
+    "Unmold the set milk mixture and cut into strips of about 6cm × 2cm × 2cm, about 12 strips in total",
+    "Put the flour, beaten egg, and breadcrumbs into 3 separate containers",
+    "Coat each milk strip evenly in order with flour, egg, and breadcrumbs, ensuring all sides are covered",
+    "Pour 700 ml cooking oil into a pot and heat over medium heat to 165 - 175℃; if there is no thermometer, add a little breadcrumbs to test; the breadcrumbs should float within 2 seconds and continuously release small bubbles",
+    "Add the milk strips in 2 - 3 batches and fry each batch for about 60 - 90 seconds; turn 1 - 2 times during frying so all sides heat evenly",
+    "Remove when the surface is evenly golden brown and drain on kitchen paper for about 2 minutes before eating"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "250",
+      "unit": "ml"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "cornstarch",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "低筋面粉",
+      "name": "cake flour",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "普通面粉",
+      "name": "all-purpose flour",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "面包糠",
+      "name": "breadcrumbs",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "700",
+      "unit": "ml"
+    }
+  ]
+}

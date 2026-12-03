@@ -1,0 +1,88 @@
+{
+  "source_path": "dishes/meat_dish/芥末罗氏虾/芥末罗氏虾.md",
+  "source_sha256": "691d729b38763cff0f43166d147d2f5d94bd573b147054c02473514e6a4adba9",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Wasabi Giant River Prawn",
+  "steps": [
+    "Prepare the giant river prawn: cut the giant river prawn open along the back and remove the digestive tract and sand sac; alternatively, cut open along the belly so it puffs up when fried and looks better in the finished dish; rinse with clean water, drain well, then optionally coat with starch.",
+    "Prepare the garlic and bowl sauce: finely chop 2 cloves garlic; for the bowl sauce, combine light soy sauce, oyster sauce, sugar, ground pepper, and salt, squeeze in wasabi to taste, dilute with water, then add starch and stir until dissolved.",
+    "Cooking process: heat the wok and pour in cooking oil, enough to roughly cover the bottom of the wok; add the drained giant river prawn and fry slowly; once the prawn oil is rendered (shown by many bubbles in the wok), add the prepared garlic and chili; when the garlic aroma is noticeable, add butter; after the butter melts, toss to combine evenly, then add the prepared bowl sauce; cover with a lid and simmer for 2 minutes until the sauce thickens, then transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "罗氏虾",
+      "name": "giant river prawn",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "1-2",
+      "unit": ""
+    },
+    {
+      "source_name": "青芥末",
+      "name": "wasabi",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "生粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "bird's eye chili",
+      "quantity": "1-2",
+      "unit": ""
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "80",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/腐乳肉.md",
+  "source_sha256": "3a92212a8363cfb0e62aa572b9660aeb6c6a0e44ccb14b43e05a8837ae60e5c8",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "豚バラの腐乳煮込み",
+  "steps": [
+    "豚バラを長さと幅2.5cmの小さめの角切りにする",
+    "冷水に料理酒としょうがの薄切りを入れ、豚バラを加えて火にかけ、ゆっくり沸騰させたら取り出す",
+    "腐乳と腐乳の汁をすりつぶしてペースト状にし、氷砂糖と中華たまり醤油を加えて混ぜ、タレを作る",
+    "熱した鍋に冷たい油を入れてねぎとしょうがの香りを出し、豚バラを加えてきつね色になるまで炒める",
+    "腐乳のタレを加えて炒め合わせ、湯を加えてふたをして煮込む",
+    "弱火で40分煮込む",
+    "強火で煮汁を煮詰め、煮汁が濃くなって魚の目状の泡が出たら火を止める"
+  ],
+  "ingredients": [
+    {
+      "source_name": "带皮五花肉",
+      "name": "皮付き豚バラ肉",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "红腐乳",
+      "name": "紅腐乳",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香葱",
+      "name": "小ねぎ",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "しょうが",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "腐乳汁",
+      "name": "腐乳の汁",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱白",
+      "name": "ねぎの白い部分",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

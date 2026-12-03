@@ -1,0 +1,69 @@
+{
+  "source_path": "dishes/dessert/咖啡椰奶冻/咖啡椰奶冻.md",
+  "source_sha256": "b5bb0774195d6b6826612a183bc51cc4275fbd11ed443cdefcaa11a1e162fe36",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "コーヒーココナッツミルクゼリー",
+  "steps": [
+    "生クリーム、ココナッツ飲料、エスプレッソ、ココナッツウォーターを混ぜておく。",
+    "以上の液体を1分加熱し、温度が50〜60度になればよい。",
+    "（任意）特に甘くしたい場合は砂糖を追加する。",
+    "ゼラチンを加え、溶けるまで混ぜ、1分煮る。",
+    "（任意）濾す（この工程でココナッツミルクゼリーの口当たりがより滑らかになる）。",
+    "型に入れる。",
+    "（任意）表面の泡を取り除く。この工程でココナッツミルクゼリーの食感がよくなり、見た目もより良くなる。",
+    "冷蔵庫の冷蔵室に入れ、3時間待つ。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "淡奶油",
+      "name": "生クリーム",
+      "quantity": "125",
+      "unit": "ml"
+    },
+    {
+      "source_name": "椰树牌椰汁",
+      "name": "ココナッツ飲料",
+      "quantity": "250",
+      "unit": "ml"
+    },
+    {
+      "source_name": "意式浓缩",
+      "name": "エスプレッソ",
+      "quantity": "35",
+      "unit": "ml"
+    },
+    {
+      "source_name": "椰子水",
+      "name": "ココナッツウォーター",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "吉利丁",
+      "name": "ゼラチン",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蓝莓",
+      "name": "ブルーベリー",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "咖啡粉",
+      "name": "コーヒー粉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

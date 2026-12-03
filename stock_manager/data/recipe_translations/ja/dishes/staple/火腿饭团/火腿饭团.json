@@ -1,0 +1,67 @@
+{
+  "source_path": "dishes/staple/火腿饭团/火腿饭团.md",
+  "source_sha256": "192e2ba3063c84244c7220f979dc40b6b1cc439bd48250b3844054ab7b49939e",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ハムおにぎり",
+  "steps": [
+    "ご飯と水を炊飯器に入れ、炊飯モードを押して、完了まで待つ。",
+    "冷凍コーン粒とグリーンピースを鍋に入れ、すべての食材が浸るまで水を加え、沸騰後2分待ってから取り出す。",
+    "ハムを1cm角に切る。",
+    "同時に、食用油10mlを加え、ハムを加えてハムに色が付くまで炒める。",
+    "ご飯、ハム、海苔、グリーンピース、コーン粒、サラダドレッシングをボウルに入れ、よく混ぜる。",
+    "皿に盛り付ける（あれば）。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "火腿",
+      "name": "ハム",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "米饭",
+      "name": "ご飯",
+      "quantity": "125",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "90",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冷冻青豆",
+      "name": "グリーンピース",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "冷冻玉米粒",
+      "name": "コーン粒",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "海苔碎",
+      "name": "海苔",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "喜欢的沙拉酱",
+      "name": "サラダドレッシング",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

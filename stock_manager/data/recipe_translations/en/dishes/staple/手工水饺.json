@@ -1,0 +1,104 @@
+{
+  "source_path": "dishes/staple/手工水饺.md",
+  "source_sha256": "7f8d99109472b07cb8459259fbfde9c97d8294e811c6a8f3b539e44110268adc",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Handmade Dumplings",
+  "steps": [
+    "【Make dumpling wrappers】Add all-purpose flour to a bowl.",
+    "Add sesame oil.",
+    "Make a small well in the center of the all-purpose flour.",
+    "Add water in 4-5 batches while mixing; stop when a slightly dry, crumbly dough forms.",
+    "Stop adding water and press the dough firmly by hand.",
+    "Press the dough until it can incorporate the all-purpose flour around the bowl; this step is “smooth dough, clean bowl.”",
+    "Place the dough on the table, invert the bowl over it, and let the dough rest at 25°C for about 45 minutes.",
+    "After resting, roll the dough into a log, gather it into a ball, roll it into a log again, and repeat 3 times.",
+    "Roll into a log, cut into 20 evenly sized dough pieces, and roll each into a ball about 3-3.5 cm in diameter.",
+    "Flatten the dough balls; sprinkle all-purpose flour on your hands, the table, the rolling pin, and the dough to prevent sticking.",
+    "Roll the dough flat with a rolling pin to about 8 cm in diameter and 2 mm thick, with the center slightly 1 mm thicker than the edges.",
+    "【Mix filling】Remove the skin from the pork, keep some fat, and cut into small pieces.",
+    "Use a cleaver (two recommended) to mince the pork and put it in a bowl.",
+    "Mince scallion and ginger, add to the ground pork bowl, and mix well.",
+    "Wash chives and cut into pieces shorter than 3 mm.",
+    "Mix chives with the ground pork, add 2 ml each of oyster sauce, light soy sauce, and sesame oil, add one egg white, and mix well by hand.",
+    "Let sit for 30 minutes, then start wrapping dumplings.",
+    "【Wrap dumplings】Place a wrapper on your left hand; keep the filling side from touching all-purpose flour to prevent failure to seal.",
+    "Use chopsticks in your right hand to place about 1/2 the wrapper diameter of filling.",
+    "Fold along the circumference of the wrapper and pinch firmly; no pleating is needed for home eating, just ensure the wrapper does not leak.",
+    "【Cook dumplings】Use a pot that can hold 20 dumplings, or cook in batches.",
+    "Heat water to about 3/4 pot height.",
+    "After boiling over high heat, add dumplings and turn to medium heat.",
+    "After adding dumplings for the first time and the water bubbles, add 50 ml cold water at the edge of the pot (repeat this step twice).",
+    "After the third boil, add 50 ml cold water; after it boils again, turn to low heat and wait 60 s, then remove from the pot."
+  ],
+  "ingredients": [
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "冷水",
+      "name": "cold water",
+      "quantity": "150",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芝麻香油",
+      "name": "sesame oil",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "瘦肉末",
+      "name": "ground lean pork",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "肥肉末",
+      "name": "ground pork fat",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "source_path": "dishes/staple/醪糟小汤圆.md",
+  "source_sha256": "1449462c523baf3e63113536b271ef31045b0dd308577b1117fd9c0229455c39",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sweet Fermented Rice with Glutinous Rice Balls",
+  "steps": [
+    "Pour water into a pot and bring to a boil.",
+    "Add glutinous rice balls and cook for 8 minutes.",
+    "Add sweet fermented rice and goji berries and cook for 2 minutes more.",
+    "Transfer to a bowl, add sugar to taste, and stir well.",
+    "Eat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "小汤圆",
+      "name": "small glutinous rice balls",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "醪糟",
+      "name": "sweet fermented rice",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "枸杞",
+      "name": "goji berries",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "300",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "source_path": "dishes/aquatic/混合烤鱼/烤鱼.md",
+  "source_sha256": "5cb20d1ec1869fee18ab7b498ffc106560fb240c4e777c87c3788d1d42df1dca",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sichuan Grilled Fish",
+  "steps": [
+    "Cut the grass carp (usually 3 jin, about 1.5 kg) open from the back; make several slashes down along the back on both sides, but do not cut into the belly, otherwise it will not hold its shape: pour hot water over the fish to wash off the mucus, or scrub continuously under running water with a brush until it no longer feels sticky to the touch.",
+    "Put the fish in a container, add cooking wine, 10 g white pepper, and 5 g salt, rub evenly, and marinate for 20 minutes to absorb the flavor.",
+    "Cut half a Chinese green onion into chunks, cut the garlic cloves in half, and put them in a container with star anise, bay leaf, and cinnamon.",
+    "Cut the dried chili segments in half lengthwise and put them in a container with the lantern chilies.",
+    "Cut the celery into small segments.",
+    "Blanch the bean sprout.",
+    "Blanch the tofu skin sheets and cut it into shreds.",
+    "Cut the onion into shreds.",
+    "Roast the fish: if you have an oven at home, brush the baking tray with a little cooking oil, place the fish skin side down, and roast until both sides are golden brown, then sprinkle with cumin powder; if you do not have an oven, heat a pan with oil, sprinkle 2 g salt on both sides of the pan, add the grass carp and start pan-frying. Do not flip it right after adding; wait until one side is set, then flip and fry until both sides are golden brown. Sprinkle with cumin powder, take it out, and put it on a plate.",
+    "Add 20 ml cooking oil to the pan; when the oil is hot, add the Chinese green onion, garlic, star anise, and bay leaf and stir-fry until fragrant.",
+    "Add half a package of hot pot base and 15–20 g doubanjiang, and stir-fry until the red oil comes out.",
+    "Add 5 g sugar, 10 g salt, and 5 ml light soy sauce to season, pour in enough water to just cover the ingredients, and bring to a boil.",
+    "Add the celery, bean sprout, and tofu skin shreds in order; do not cook them through—just blanch them briefly. Then spread the onion shreds on top and place the roasted fish on top.",
+    "Add the dried chili, lantern chili, and green Sichuan pepper.",
+    "Heat oil in another pan; when the oil is hot, pour it over the chili just added to release the aroma.",
+    "Finally, sprinkle with peanut, chopped Chinese green onion, sesame seeds, and cilantro.",
+    "Cook for 5–6 minutes, and it is ready to serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "草鱼",
+      "name": "grass carp",
+      "quantity": "1500",
+      "unit": "g"
+    },
+    {
+      "source_name": "大葱",
+      "name": "Chinese green onion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "8",
+      "unit": ""
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "2",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "青花椒",
+      "name": "green Sichuan pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干辣椒段",
+      "name": "dried chili",
+      "quantity": "10",
+      "unit": ""
+    },
+    {
+      "source_name": "灯笼椒",
+      "name": "dried lantern chili",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "火锅底料",
+      "name": "hot pot base",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "千张",
+      "name": "tofu skin sheets",
+      "quantity": "1",
+      "unit": "sheet"
+    },
+    {
+      "source_name": "绿豆芽",
+      "name": "bean sprout",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "芹菜段",
+      "name": "celery",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "熟花生米",
+      "name": "peanut",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "white sesame seeds",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    }
+  ]
+}

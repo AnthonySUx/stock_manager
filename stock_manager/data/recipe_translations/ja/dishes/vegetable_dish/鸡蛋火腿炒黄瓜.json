@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/vegetable_dish/鸡蛋火腿炒黄瓜.md",
+  "source_sha256": "aed1ca323c2ef072dfb82bd7bffd4e3289d69222bbeb416f636c59b62924dd7e",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "きゅうりとソーセージの卵炒め",
+  "steps": [
+    "きゅうりを洗い、半月切りにする。",
+    "ソーセージを半月切りにする。",
+    "唐辛子（任意）を刻む。",
+    "卵をボウルに割り入れ、かき混ぜる。これを溶き卵とする。",
+    "熱した鍋に食用油5mlを注ぐ。",
+    "油が熱したら弱火にし、溶き卵を流し入れ、箸でほぐしながら、卵が固まり薄く黄色になるまで炒める。これを半熟卵とし、取り出して置く。",
+    "鍋を洗わず、食用油5mlを注ぎ、きゅうりを強火で1分炒める。",
+    "半熟卵を鍋に戻し、塩2g、中華薄口醤油3mlを加え、すぐにソーセージと唐辛子（任意）を加えて均一に炒める。",
+    "火を止め、皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄瓜",
+      "name": "きゅうり",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "火腿肠",
+      "name": "ソーセージ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "红尖椒",
+      "name": "唐辛子",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

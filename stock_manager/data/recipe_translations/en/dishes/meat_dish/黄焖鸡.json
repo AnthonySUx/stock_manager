@@ -1,0 +1,99 @@
+{
+  "source_path": "dishes/meat_dish/黄焖鸡.md",
+  "source_sha256": "909878504241bc83719abc44e25a4f32ceb2703f3308735ff3ac5b8d72b45c12",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Yellow Braised Chicken",
+  "steps": [
+    "[Prep stage] Wash the chicken legs and chop into 4 cm pieces.",
+    "Slice the ginger and cut the dried chili into small rings.",
+    "Slice the shiitake; cut the green bell pepper into thin, long horseshoe shapes. If using dried shiitake, wash off the dust, soak overnight, and keep the shiitake water for later.",
+    "If using potato, cut into irregular chunks similar in size to the chicken.",
+    "[Stir-fry stage] Make caramel: pour base oil into the wok; add sugar while the oil is cold (this is somewhat difficult; beginners can skip to stir-frying the chicken and use dark soy sauce instead).",
+    "Heat slowly over low heat; when the oil temperature gradually rises and the sugar begins to melt and turn a deeper brown (stir constantly during this to prevent burning).",
+    "Quickly add the chicken pieces, turn to high heat, and stir-fry quickly! Splash in cooking wine and continue stir-frying briefly.",
+    "Add the sliced ginger and dried chili.",
+    "Add soy sauce and stir until evenly mixed.",
+    "Pour in the shiitake water or clear water, just enough to cover the chicken.",
+    "Add the shiitake slices, white pepper, salt, and potato.",
+    "Stir until evenly mixed, cover with the lid, and simmer; turn to medium-low heat for 15–20 minutes; if possible, transfer to a clay pot.",
+    "When the chicken is tender and the sauce is thick (do not reduce the sauce too much), finally add the green bell pepper.",
+    "Add monosodium glutamate, toss until evenly mixed, and turn off the heat! The green bell pepper should be just cooked; do not stir-fry it for long."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿",
+      "name": "chicken leg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "香菇",
+      "name": "shiitake",
+      "quantity": "5",
+      "unit": "floret"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜片",
+      "name": "sliced ginger",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "5-6",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

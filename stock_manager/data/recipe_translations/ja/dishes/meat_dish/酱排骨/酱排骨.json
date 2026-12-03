@@ -1,0 +1,85 @@
+{
+  "source_path": "dishes/meat_dish/酱排骨/酱排骨.md",
+  "source_sha256": "58ad1b84b77ffde771670a23df17cba1eacaba7114902a69e1d00725d1a9f941",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "豚スペアリブの醤油煮",
+  "steps": [
+    "鍋に湯を沸かし、豚スペアリブ、しょうが、料理酒を入れる。煮立ったら白い脂沫をスプーンですくい取り、2〜3分後に取り出す",
+    "豚スペアリブを冷水で2〜3回洗う",
+    "弱火で鍋を熱し、食用油を加え、砂糖を加え、砂糖水が黄色になるまで軽く混ぜる",
+    "豚スペアリブを入れて30秒炒め、中華薄口醤油、オイスターソース、五香粉、にんにく、唐辛子を加えて30秒炒め、水を豚スペアリブが浸るまで加える",
+    "強火で30分煮て、中華たまり醤油を加えて色付けし、さらに10分煮る",
+    "鍋から取り出して皿に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "排骨",
+      "name": "豚スペアリブ",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "五香粉",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "粒"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "2",
+      "unit": "枚"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "source_path": "dishes/drink/长岛冰茶.md",
+  "source_sha256": "22aff653edf1aa3007b5ade82a7ec3b39510e274fbec9845f83122cf93e29300",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Long Island Iced Tea",
+  "steps": [
+    "Cut the lemon in half and squeeze 30 ml lemon juice into the glass.",
+    "Add to the glass in order: 15 ml gin; 15 ml tequila; 15 ml vodka; 15 ml rum; 15 ml orange liqueur.",
+    "Slowly pour 20 ml maple syrup into the glass while stirring.",
+    "Add 75 ml cola to the glass.",
+    "Add ice to the glass until full.",
+    "Stir gently for 20 seconds.",
+    "Enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "金酒",
+      "name": "gin",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "龙舌兰酒",
+      "name": "tequila",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "伏特加",
+      "name": "vodka",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白朗姆酒",
+      "name": "rum",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "橙味甜酒",
+      "name": "orange liqueur",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "柠檬",
+      "name": "lemon",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "枫糖浆",
+      "name": "maple syrup",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "可乐",
+      "name": "cola",
+      "quantity": "75",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰块",
+      "name": "ice",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "柠檬汁",
+      "name": "lemon juice",
+      "quantity": "30",
+      "unit": "ml"
+    }
+  ]
+}

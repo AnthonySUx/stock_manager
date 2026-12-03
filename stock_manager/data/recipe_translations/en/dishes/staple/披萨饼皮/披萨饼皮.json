@@ -1,0 +1,63 @@
+{
+  "source_path": "dishes/staple/披萨饼皮/披萨饼皮.md",
+  "source_sha256": "949a868fc14aad3b2bb471bd66e9d13e8305d042ca4a1caba789fe64799238ab",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pizza Crust",
+  "steps": [
+    "Dissolve the yeast in the prepared warm water, stir briefly, and set aside.",
+    "Take the prepared all-purpose flour and add the salt, olive oil, and sugar in order.",
+    "Combine the water and all-purpose flour: add the water while stirring until all the water is added.",
+    "Stir until no dry flour is visible.",
+    "Place in a container about three times the size of the dough, seal, refrigerate at 4°C, and wait 8–12 hours; usually make it at night and it is ready the next day.",
+    "Check that the dough has finished proofing; it is ready when about twice its original size.",
+    "Take the proofed dough, divide evenly into four portions, cover each with plastic wrap, and set aside.",
+    "Sprinkle a little more dry flour on the cutting board and prepare to knead.",
+    "Coat the fairly wet dough with dry flour so it is less sticky; do not knead too many times, just until the surface is slightly smooth.",
+    "Stretch with your hands or roll flat with a rolling pin; it does not have to be round, as long as it is evenly thick and fits in the oven.",
+    "Line with parchment paper, place the crust on it, add the prepared ingredients according to taste, and sprinkle with shredded cheese.",
+    "For fruit toppings, set the oven to top 180°C and bottom 220°C; bake for 16 minutes.",
+    "For meat and vegetable toppings, set the oven to top 200°C and bottom 230°C; bake for 18 minutes.",
+    "Squeeze on salad dressing or another sauce you like and enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "中筋面粉",
+      "name": "all-purpose flour",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "350",
+      "unit": "g"
+    },
+    {
+      "source_name": "安琪干酵母粉",
+      "name": "yeast",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "olive oil",
+      "quantity": "35",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

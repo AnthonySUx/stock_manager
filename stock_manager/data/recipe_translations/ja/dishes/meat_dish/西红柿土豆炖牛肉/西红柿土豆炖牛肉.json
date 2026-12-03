@@ -1,0 +1,112 @@
+{
+  "source_path": "dishes/meat_dish/西红柿土豆炖牛肉/西红柿土豆炖牛肉.md",
+  "source_sha256": "4455842b432b3149c37727b5c58c7faa0f34ed197b5acd8353a5de18cc83c09b",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "トマトとじゃがいもの牛肉煮込み",
+  "steps": [
+    "下ごしらえ：じゃがいもは皮をむき、5cmの大きさに切っておく；トマトは十字に切り込みを入れ、熱湯でゆでて皮をむき、芯を取り除き、3cm角に切っておく；ねぎは4g分を小口切りにし、残りは5〜8cmの長さに折る；牛肉は冷水に30分浸して血水を抜く、または冷水から鍋に入れて表面が白くなるまでゆでて取り出し、その間アクをすくう；玉ねぎは0.5〜1cm角に切る",
+    "制作：全体を通して中火；牛肉がかぶるまで冷水を加えて圧力鍋に入れ、ねぎのぶつ切り、しょうがの薄切り、料理酒20gを入れ、圧がかかってから20分加圧する；牛肉を取り出して5cm角に切り、しょうがを取り除き、スープは後で煮込む用に大きめの器に取っておく；油をひき、油温が4〜5割になったら花椒・八角・ローリエを入れ、香りが出て焦げる前に取り除く；牛肉、ねぎ、しょうがを入れて香りが出るまで炒める。炒める時間は問わないが、少し焦げそうならスープを10mlすくって加える（以下同様）；香りが出たらしょうゆ15ml、料理酒15ml、黒こしょう、トマトペーストまたはトマトケチャップ5〜10g、もしくはトマト缶1個を加え、玉ねぎを加えて透明になるまで炒める；（任意）塩をほんの少し加えて玉ねぎの水分を出し、焦げにくくする。入れすぎず、味付けは後で行う；トマトを加えて崩れて柔らかくなるまで炒め、残りのスープを注ぐ",
+    "煮込み：中火で沸騰したら、その後は終始弱火にする；仕上げの30〜40分前にじゃがいもを加えて味付けする；好みに応じて味を見ながら砂糖と塩を加え、ちょうどよくなるまで調整する；箸で牛肉を刺して柔らかくなったら出来上がり！"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉",
+      "name": "牛肉",
+      "quantity": "500-700",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "黑胡椒粉",
+      "name": "黒こしょう",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "じゃがいも",
+      "quantity": "2-3",
+      "unit": "個"
+    },
+    {
+      "source_name": "西红柿",
+      "name": "トマト",
+      "quantity": "2-3",
+      "unit": "個"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

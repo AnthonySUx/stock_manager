@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/drink/酸梅汤/酸梅汤.md",
+  "source_sha256": "12d2de30253a2cea227669aebcb391a608447e14d495fa9d74afd122fc603ef2",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sour Plum Drink",
+  "steps": [
+    "Rinse the ingredients except dried osmanthus flowers and rock sugar, then soak them in 1.5 L water at room temperature for at least 2 hours.",
+    "Bring to a boil over medium-high heat, cover, reduce to low heat, and cook for 40 minutes as the first decoction.",
+    "Put rock sugar in a bowl, pour in the hot strained first decoction, and stir until the rock sugar dissolves.",
+    "Return the herbs to the pot, add 600 mL water, bring to a boil over high heat, cover, reduce to medium heat, and cook for 20 minutes as the second decoction.",
+    "Finally, mix the second decoction and rock sugar water while hot to make the finished drink. At 60–70°C, add dried osmanthus flowers (do not exceed 80°C), cover, let cool, then refrigerate for at least 3 hours.",
+    "Strain out dried osmanthus flowers before drinking. Sip it like tea: icy cold and refreshing, pleasantly sour, moderately sweet, with a full and lingering flavor."
+  ],
+  "ingredients": [
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "2",
+      "unit": "L"
+    },
+    {
+      "source_name": "乌枣",
+      "name": "black jujube",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "乌梅",
+      "name": "smoked plum",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "山楂片",
+      "name": "hawthorn berries",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄冰糖",
+      "name": "rock sugar",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "甘草",
+      "name": "licorice root",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "陈皮",
+      "name": "dried tangerine peel",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "红豆蔻",
+      "name": "red cardamom",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "干桂花",
+      "name": "dried osmanthus flowers",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

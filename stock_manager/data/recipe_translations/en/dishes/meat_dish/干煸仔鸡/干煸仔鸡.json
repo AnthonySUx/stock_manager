@@ -1,0 +1,107 @@
+{
+  "source_path": "dishes/meat_dish/干煸仔鸡/干煸仔鸡.md",
+  "source_sha256": "a0d6ec52863ab98f20a8e4320e227417d510e5308d834b103fcb82e8433cccd1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Dry-Fried Young Chicken",
+  "steps": [
+    "Debone chicken leg (skip this step if using boneless chicken thigh), pound chicken leg meat with the back of a knife, and cut into 2 cm pieces.",
+    "Add salt, chicken bouillon powder (optional), ground pepper, light soy sauce, dark soy sauce, and cooking wine to chicken leg meat; mix by hand until sticky; add starch and mix well; add cooking oil to prevent sticking; marinate 30 minutes.",
+    "Peel potato, cut into 2 cm pieces, boil in water for 5 minutes, remove, and drain well to prevent oil splattering during frying.",
+    "Remove seeds from green bell pepper, cut into 2 cm small pieces, and place in a strainer.",
+    "Add generous oil to the pot (enough to submerge ingredients depending on pot shape); heat oil to 180°C; add potato pieces and fry for 3 minutes; remove.",
+    "Wait for oil temperature to rise to 180°C again; add chicken pieces and fry for 2 minutes; remove.",
+    "Wait for oil temperature to rise to 180°C again; add chicken pieces and fry again for 1 minute; remove.",
+    "Wait for oil temperature to rise to 180°C again; add potato pieces and fry again for 1 minute; pour out the oil and potato pieces through the strainer, letting the green bell pepper pieces on the strainer cook until just done.",
+    "Add 5 ml cooking oil to the pot; stir-fry garlic cloves over low heat until yellow; add red oil doubanjiang and stir-fry until fragrant; add sugar and stir until melted; add Sichuan pepper; add 40 ml water; stir constantly until sauce thickens.",
+    "Add fried chicken pieces, potato pieces, and green bell pepper pieces; mix evenly and remove from pot."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿",
+      "name": "chicken leg",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "郫县红油豆瓣酱",
+      "name": "red oil doubanjiang",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒碎",
+      "name": "Sichuan pepper",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

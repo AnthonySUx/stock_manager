@@ -1,0 +1,33 @@
+{
+  "source_path": "dishes/staple/鲣鱼海苔玉米饭/鲣鱼海苔玉米饭.md",
+  "source_sha256": "05816fe39b71fdf9aca091e4930111f170277f30fbada57f36c6956a2196f96c",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "かつお海苔ふりかけコーンご飯",
+  "steps": [
+    "ご飯を盛り、コーン粒を加えて混ぜる",
+    "かつお海苔ふりかけをふりかける"
+  ],
+  "ingredients": [
+    {
+      "source_name": "东北米",
+      "name": "米",
+      "quantity": "5",
+      "unit": "kg"
+    },
+    {
+      "source_name": "鲣鱼海苔碎",
+      "name": "かつお海苔ふりかけ",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米粒",
+      "name": "コーン粒",
+      "quantity": "80",
+      "unit": "g"
+    }
+  ]
+}

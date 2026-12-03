@@ -1,0 +1,76 @@
+{
+  "source_path": "dishes/staple/咸肉菜饭.md",
+  "source_sha256": "90dd704c5316f68b7769e0a6840f40d3d520545e8f2dcc703d13fe7b8b06926a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "塩漬け豚肉と葉物野菜の炊き込みご飯",
+  "steps": [
+    "たけのこを加える場合は薄切りにし、冷水に入れて10分茹でて渋みを抜く",
+    "塩漬け豚肉を1 cm角に切る",
+    "塩漬け豚肉とたけのこを冷たい鍋に入れ、ラード10 g、料理酒、砂糖を加え、中弱火で透明になり泡が出るまで炒める",
+    "葉物野菜を刻み、茎と葉を分けて置く。茎は一辺0.5 cmの正方形に切り、葉は長さ2〜3 cm、幅1〜1.5 cmの長方形に切る",
+    "茎を鍋に入れて翡翠色になるまで炒める",
+    "米を研いで炊飯器に入れ、水を加える",
+    "炒めた塩漬け豚肉と茎を米の上に広げる",
+    "通常の炊飯モードで炊き始め、最後の10分に蓋を開けて葉をすばやく広げ入れる",
+    "炊き上がったら5分蒸らし、さらにラード5 g、白こしょうを回しかけてよく混ぜて均一にする"
+  ],
+  "ingredients": [
+    {
+      "source_name": "大米",
+      "name": "米",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "青菜",
+      "name": "葉物野菜",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "咸肉",
+      "name": "塩漬け豚肉",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "冬笋",
+      "name": "たけのこ",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油",
+      "name": "ラード",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "0-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "白こしょう",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "310",
+      "unit": "ml"
+    }
+  ]
+}

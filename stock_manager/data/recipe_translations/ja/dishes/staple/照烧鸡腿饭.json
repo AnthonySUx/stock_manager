@@ -1,0 +1,115 @@
+{
+  "source_path": "dishes/staple/照烧鸡腿饭.md",
+  "source_sha256": "0a4073a1df3d328ea1ace27fb0fbb38320b59c8fe332cd1be592765ef34303c7",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "鶏もも肉の照り焼きご飯",
+  "steps": [
+    "鶏もも肉を1枚取り、皮を下にしてまな板に置く",
+    "包丁の先で鶏もも肉の骨の輪郭に沿って、一端からもう一端まで軽く切り込みを入れる",
+    "指または包丁の背でゆっくり肉を押し広げ、骨を露出させる。筋膜があれば包丁の先で切る",
+    "肉が完全に分離したら、骨の一端をつかみ、軽くひねって引き抜く",
+    "同様の手順を繰り返し、すべての鶏もも肉の骨を抜く",
+    "骨を抜いた鶏もも肉に黒こしょう、黒こしょう、塩、しょうがを加えて5分間漬ける",
+    "器に料理酒、中華薄口醤油、はちみつ、中華たまり醤油、水を入れて混ぜる",
+    "ブロッコリーとにんじんを1〜2分間茹でて火を通し、取り出す",
+    "熱した鍋に食用油15 mlを入れ、つぶしたにんにくを入れて香りが出るまで炒める",
+    "鶏もも肉を入れ、中火で両面がきつね色になるまで焼く。鍋が乾きすぎていると感じたら、食用油5〜10 mlを足す",
+    "合わせたたれを加え、ふたをして中火（ガスコンロでは弱火）で5〜10分間、中まで火が通ってたれが濃くなり泡立つまで煮る",
+    "切り分け、ブロッコリーとにんじんと一緒にご飯の上に盛り、鶏もも肉を焼いたたれをかけてゆっくり味わう"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿",
+      "name": "鶏もも肉",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蜂蜜",
+      "name": "はちみつ",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黑椒碎",
+      "name": "黒こしょう",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑椒粉",
+      "name": "黒こしょう",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "西兰花",
+      "name": "ブロッコリー",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "にんじん",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "12",
+      "unit": "ml"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "しょうが",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "15-25",
+      "unit": "ml"
+    },
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "米饭",
+      "name": "ご飯",
+      "quantity": "300-400",
+      "unit": "g"
+    }
+  ]
+}

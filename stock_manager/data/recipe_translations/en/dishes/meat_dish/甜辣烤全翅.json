@@ -1,0 +1,88 @@
+{
+  "source_path": "dishes/meat_dish/甜辣烤全翅.md",
+  "source_sha256": "ab8612e0b19aef277ce81396e6b9e7c8f7e8576a65f1e1a7fc60e69bb409cdcc",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sweet and Spicy Roasted Whole Chicken Wings",
+  "steps": [
+    "Take out 4 fresh chicken wings; score the skin between the two bones in the middle joint with a knife, one cut on each side.",
+    "Put 4 chicken wings in a bowl; add 45 ml light soy sauce, 15 ml dark soy sauce, 10 g garlic powder, 5 g ground pepper, 10 g sugar, 10 g paprika powder, 5 g ground chili, 15 ml oyster sauce, 20 ml water, and 10 ml cooking oil.",
+    "Spread the sauce evenly over the chicken wings with a spoon, especially on the cuts in the middle joint, for about 3 minutes.",
+    "Cover the bowl of marinating chicken wings with plastic wrap and refrigerate for 120 minutes.",
+    "Remove the chicken wings, place 4 chicken wings in a foil tray, and pour the remaining sauce from the bowl evenly over the chicken wings.",
+    "Place the foil tray in the air fryer basket and cook at 200°C for 25 minutes.",
+    "Open the air fryer, carefully remove the foil tray, and flip the chicken wings.",
+    "Continue cooking at 200°C for 25 minutes.",
+    "Remove and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡全翅",
+      "name": "whole chicken wing",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "45",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜粉",
+      "name": "garlic powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜椒粉",
+      "name": "paprika powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "ground chili",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

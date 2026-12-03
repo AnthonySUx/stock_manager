@@ -1,0 +1,41 @@
+{
+  "source_path": "dishes/aquatic/蒜蓉虾/蒜蓉虾.md",
+  "source_sha256": "d8965d8b868bdba8892843fabf5c58fcad6a46fe1b92da25eaec07895e471881",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "にんにくソースエビ",
+  "steps": [
+    "包丁でエビの頭の中央から尾の1 cm手前まで切る",
+    "エビの身の中央ににんにくソースを広げてのせ、皿に置く",
+    "鍋に熱湯を入れ、皿を鍋に入れ、強火で3分蒸す",
+    "食用油を熱してエビの皿に回しかけ、中華薄口醤油をかける"
+  ],
+  "ingredients": [
+    {
+      "source_name": "海虾",
+      "name": "エビ",
+      "quantity": "8",
+      "unit": "個"
+    },
+    {
+      "source_name": "蒜蓉酱",
+      "name": "にんにくソース",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

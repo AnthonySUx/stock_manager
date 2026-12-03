@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/meat_dish/椒盐排条.md",
+  "source_sha256": "b41d65ebf4b358ce979b565be8db789dd3dc41b2fd0280cfc356e07848fa7c5f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pepper Salt Pork Strips",
+  "steps": [
+    "Rinse the pork chop, remove the bone, pound with the flat side of a knife to loosen, cut into thick slices, then cut into thick strips.",
+    "Add pepper salt, mix well, and when it becomes sticky, add scallion and ginger water in batches; refrigerate and marinate for 20 minutes.",
+    "Make the batter. Add 80 g all-purpose flour, 20 g starch (note: 20 g starch; reserve the remaining 60 g), 2 - 3 g custard powder, and 1 g salt.",
+    "Crack in 1 egg, stir, then add 100 g water in batches, add 10 g cooking oil, and stir repeatedly until the batter is completely smooth and slightly thick.",
+    "Take out the remaining 60 g starch, take out the pork strips, coat with a layer of starch, then coat with the batter.",
+    "Add cooking oil to the pot, enough to submerge the ingredients, and heat to about 150 ℃ - 160 ℃. Add the pork strips and fry until light golden brown, then remove. They may stick together when just added; do not move them. After the pork strips set, use chopsticks to turn them, and they will separate.",
+    "When the oil temperature rises again to 150 ℃ - 160 ℃, add the pork strips and fry again until golden brown, then remove.",
+    "Sprinkle with pepper salt, mix well, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "大排",
+      "name": "pork chop",
+      "quantity": "4",
+      "unit": "piece"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "椒盐粉",
+      "name": "pepper salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱姜水",
+      "name": "scallion and ginger water",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "吉士粉",
+      "name": "custard powder",
+      "quantity": "2-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

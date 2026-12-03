@@ -1,0 +1,84 @@
+{
+  "source_path": "dishes/staple/陕西油泼面/陕西油泼面.md",
+  "source_sha256": "eedf4ff3226d8624df082a96b11cfae812d7fe511cd03959130dea6b62b7539f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Shaanxi Oil-Splashed Noodles",
+  "steps": [
+    "[Prep] To pull the noodles, lightly press the top and bottom edges with a rolling pin (hands work if no rolling pin), hold the left and right ends with both hands, and gently stretch apart.",
+    "Finely chop scallion, mince garlic, and set aside.",
+    "Wash leafy greens and bean sprout, and set aside (if using).",
+    "[Cook Noodles and Season] Add enough water to a pot, bring to a boil over high heat, then add 1 g salt.",
+    "Add fresh noodles, gently stir with chopsticks to prevent sticking, and cook until the noodles float, then cook for another 1-2 minutes.",
+    "During the last 1 minute of cooking the noodles, add leafy greens and bean sprout and blanch.",
+    "Remove the cooked noodles, leafy greens, and bean sprout, drain well, and place in a bowl.",
+    "On the noodles, add light soy sauce, vinegar, scallion, garlic, and ground chili in order; a little sesame can also be added.",
+    "[Splash Oil] Pour cooking oil into a wok, add Sichuan peppercorn, star anise, cinnamon, and bay leaf (if using) at the same time, fry over low heat until fragrant, then remove the spices.",
+    "When the oil temperature rises to 7/10 hot (slightly smoking), quickly and evenly splash it over the ground chili in the bowl; a sizzling sound means it is ready.",
+    "Use chopsticks to mix all seasonings and noodles thoroughly, then serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鲜面条",
+      "name": "fresh noodles",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "干辣椒面",
+      "name": "ground chili",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香醋",
+      "name": "Chinese black vinegar",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "青菜",
+      "name": "leafy greens",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆芽",
+      "name": "bean sprout",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

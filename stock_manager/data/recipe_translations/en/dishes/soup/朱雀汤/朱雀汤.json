@@ -1,0 +1,40 @@
+{
+  "source_path": "dishes/soup/朱雀汤/朱雀汤.md",
+  "source_sha256": "ef0a8d60e6a1a914e30952c891bae31b2b681d273c2d0aa5fbfa60f643e1b59c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Vermilion Bird Soup",
+  "steps": [
+    "Beat the egg in a bowl, then pour in the sesame oil.",
+    "Bring the water to a boil, then quickly pour it into the bowl with the egg while boiling.",
+    "Add the sugar."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "500",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "source_path": "dishes/aquatic/酱炖蟹.md",
+  "source_sha256": "6c38db78acdc84c0cca7d7bbddd595d5ed9cd9c6f66ef963040d4dd9b59bfd10",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sauce-Stewed Crab",
+  "steps": [
+    "Scrub the crab clean, then split it in half on the cutting board.",
+    "Heat rapeseed oil in a pan, add minced ginger and doubanjiang and stir-fry until fragrant, add rock sugar and cook until melted, then remove from the pan once small bubbles appear.",
+    "Spread a layer of sauce on a plate, then place the cut crab cut-side down in an even row on the sauce.",
+    "Add scallion sections and ginger slices; recommend cracking in an egg or spreading ground pork on the bottom of the plate.",
+    "Steam in a pot for 10-12 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "螃蟹",
+      "name": "crab",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "30-50",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "0-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "菜油",
+      "name": "rapeseed oil",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老姜",
+      "name": "mature ginger",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "猪肉末",
+      "name": "ground pork",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "500",
+      "unit": "ml"
+    }
+  ]
+}

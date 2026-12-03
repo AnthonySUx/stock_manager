@@ -1,0 +1,50 @@
+{
+  "source_path": "dishes/dessert/反沙芋头/反沙芋头.md",
+  "source_sha256": "f74d93a38759cc44b6eb021ea23fefb7bc354ce4aab6227c23de817cc1f38e29",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "反沙芋（タロイモの砂糖がけ）",
+  "steps": [
+    "里芋を長めの棒状に切る（やや太めにすると、炒める時に崩れにくい）。",
+    "里芋がかぶる量の油を入れ、油温が上がるまで待つ（菜箸を入れて小さな泡が出ればよい）。",
+    "里芋を油に入れ、浮いてくるまで揚げる。目安は薄く色づき、菜箸で楽に穴を開けられる状態。",
+    "里芋を揚げた油は取っておき、捨てずに後で炒め物などに使う。",
+    "次が重要な工程。砂糖（30g）と水（15g）を2：1の割合で、色が変わらず小さな泡が出るまで加熱する。",
+    "ねぎのみじん切りと里芋を加え、火を止めて炒める。温度が下がると、砂糖が反沙（結晶化して白くまぶす）効果を発揮する。",
+    "皿に盛り、食卓に出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "荔浦芋头",
+      "name": "タロイモ（荔浦芋）",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

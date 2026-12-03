@@ -1,0 +1,103 @@
+{
+  "source_path": "dishes/meat_dish/台式卤肉饭/台式卤肉饭.md",
+  "source_sha256": "b85e44d36a166e933a7293239360ef2565ccd3d1014d44f594c5d90c295c29b8",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Taiwanese Braised Pork Rice",
+  "steps": [
+    "Cut skin-on pork belly into 0.7 cm (length) × 0.7 cm (width) × 2.5 cm (height) thin strips.",
+    "Mince shallot and garlic; set aside.",
+    "Boil eggs until cooked, peel, and score the egg whites with a knife to help absorb flavor; set aside.",
+    "Heat a wok over high heat; add 15 ml cooking oil and swirl to coat the bottom. This prevents the pork belly from sticking when first added. Wait 5 s to let the oil temperature rise slightly.",
+    "Add pork belly strips; stir-fry until the meat turns slightly white; drizzle 10 ml rice wine around the edge of the wok. Continue stir-frying until the pork belly no longer releases oil.",
+    "Add chopped shallot; stir-fry 1 minute until shallot oil aroma releases.",
+    "Add chopped shallot; stir-fry 30 seconds.",
+    "Push the pork to the side; add rock sugar and heat until melted and bubbling into caramel; stir the pork to coat evenly.",
+    "Add light soy sauce; stir-fry until fragrant.",
+    "Pour in 25 ml rice wine; add water until covering the pork; add white pepper, five-spice powder, star anise, bay leaf, and boiled egg. After boiling, reduce to low heat and braise 1 hour. Note: soy sauces vary in saltiness; taste while braising—add soy sauce if too sweet, add sugar or water if too salty. During low-heat braising, stir and check every 15 minutes to prevent sticking. If too dry, add 100 ml water and continue braising.",
+    "After 1 hour, turn to high heat and reduce the sauce until thick and glossy amber; done.",
+    "After braising, serve a bowl of cooked rice, ladle tender braised pork over the rice, add braised egg, and enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "红葱头",
+      "name": "shallot",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "带皮五花肉",
+      "name": "skin-on pork belly",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽酱油",
+      "name": "light soy sauce",
+      "quantity": "75",
+      "unit": "ml"
+    },
+    {
+      "source_name": "米酒",
+      "name": "rice wine",
+      "quantity": "35",
+      "unit": "ml"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "2",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "米饭",
+      "name": "cooked rice",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

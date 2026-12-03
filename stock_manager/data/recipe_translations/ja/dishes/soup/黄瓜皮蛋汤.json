@@ -1,0 +1,67 @@
+{
+  "source_path": "dishes/soup/黄瓜皮蛋汤.md",
+  "source_sha256": "b315493368d8590502fe6f171f52069093269ab2279a3525b30f4f154215800a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "きゅうりとピータンのスープ",
+  "steps": [
+    "きゅうりを洗い、0.5〜1.2 mm 厚の薄切りにする",
+    "小ねぎを洗ってみじん切りにする。にんにくは包丁で数回叩いて皮をむき、半分に切る",
+    "ピータンを殻からむき、それぞれ 6〜8 等分に切る。鍋に食用油を入れ、切ったピータンとにんにくを入れる",
+    "弱火でピータンとにんにくの表面が少し焦げ色になるまで炒め、水を加えて強火で沸騰させる",
+    "きゅうりの薄切りを加える。水が再び沸騰したらすぐに火を止め、塩、鶏だし粉末で味を調えて出来上がり",
+    "器に盛り、小ねぎを散らす"
+  ],
+  "ingredients": [
+    {
+      "source_name": "黄瓜",
+      "name": "きゅうり",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "皮蛋",
+      "name": "ピータン",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "片"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "0.5-1",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "400-500",
+      "unit": "ml"
+    }
+  ]
+}

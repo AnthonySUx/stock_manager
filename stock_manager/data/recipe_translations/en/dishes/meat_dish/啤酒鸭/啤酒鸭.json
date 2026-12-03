@@ -1,0 +1,109 @@
+{
+  "source_path": "dishes/meat_dish/啤酒鸭/啤酒鸭.md",
+  "source_sha256": "f0af11c89a037641d7576d28ed77ea135f8623118bc497b6675b1c8439615251",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Beer Duck",
+  "steps": [
+    "Cut the duck into 3 cm pieces, put the duck in a pot of cold water, add ginger and cooking wine, blanch, then remove and drain well.",
+    "Heat a wok, add about 100 ml cooking oil, wait over high heat until the oil is hot, add the duck, and stir-fry until browned.",
+    "When the duck is fully colored (visibly pale), push the duck to one side of the wok, pour in doubanjiang and rock sugar, and stir-fry over low heat until fragrant and the sugar caramelizes.",
+    "Add clove, star anise, bay leaf, dried chili, light soy sauce, dark soy sauce, and garlic, and stir-fry until fragrant.",
+    "Pour in beer until it covers the duck, add salt and chicken bouillon powder, then simmer the duck over medium heat for 30 minutes (if you prefer softer meat, simmer for 5 more minutes).",
+    "Transfer to a plate and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸭肉",
+      "name": "duck",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "800",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽酱油",
+      "name": "light soy sauce",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽酱油",
+      "name": "dark soy sauce",
+      "quantity": "5-10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "5",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "12",
+      "unit": "clove"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "丁香",
+      "name": "clove",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "3",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "20",
+      "unit": "g"
+    }
+  ]
+}

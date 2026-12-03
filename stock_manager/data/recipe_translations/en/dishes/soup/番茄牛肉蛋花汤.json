@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/soup/番茄牛肉蛋花汤.md",
+  "source_sha256": "968a779af81eb85f75f09afde118a0ffc0a33c5b9bdbcdfa39d887dd6c9a7096",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tomato Beef Egg Drop Soup",
+  "steps": [
+    "【Prep ingredients】Cut beef into thin slices",
+    "Cut tomato into small pieces",
+    "Chop scallion",
+    "Cut ginger into slices",
+    "Mince garlic",
+    "【Beef prep】Place beef in a bowl",
+    "Add salt and ground pepper; marinate for 15-20 minutes",
+    "【Cook soup】Add water and bring to a boil",
+    "Add ginger slices and beef slices; cook until beef changes color",
+    "Add tomato pieces; cook until tomato softens",
+    "Beat egg; slowly pour into the pot, stirring with chopsticks to form egg drop",
+    "Add salt and ground pepper to season",
+    "Finally add scallion; remove from heat and serve"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉",
+      "name": "beef",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "0.5",
+      "unit": "g"
+    }
+  ]
+}

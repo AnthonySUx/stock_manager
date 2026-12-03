@@ -1,0 +1,100 @@
+{
+  "source_path": "dishes/meat_dish/酱牛肉/酱牛肉.md",
+  "source_sha256": "83e90f35bde017fb119be7ac2d8bff0d2c75e21d446a51be9a047727cb0f1905",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Braised Beef",
+  "steps": [
+    "Clean beef and soak in water for 1 hour to remove blood.",
+    "Poke holes in the surface of beef with a toothpick or fork, add cooking wine, Sichuan pepper, and ginger, then wrap the container tightly with plastic wrap and marinate for 4-6 hours.",
+    "Cut beef into 8 cm pieces, no more than 10 cm.",
+    "Put beef in a pot, add cold water until water covers beef, bring to a boil and start timing while skimming foam. After 3 minutes, turn off heat, remove beef, and rinse with warm water.",
+    "Put rinsed beef into a clay pot or stew pot, add water to cover beef, turn on high heat, and add all remaining ingredients except salt.",
+    "After water boils, turn high heat to low heat, cook for 90 minutes, and add salt.",
+    "After adding salt, continue cooking on low heat for 90 minutes (note: check water level every 30 minutes; it must be at least 80% of the height of the beef).",
+    "After heating for 180 minutes, remove beef and wrap tightly with plastic wrap; refrigerate for several hours.",
+    "After removing, slice along the beef grain and serve; it is recommended not to slice the remaining beef before refrigerating."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛腱子肉",
+      "name": "beef",
+      "quantity": "2000",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "1",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "3",
+      "unit": "slice"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "7-8",
+      "unit": ""
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "15",
+      "unit": ""
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "黄豆酱",
+      "name": "soybean paste",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

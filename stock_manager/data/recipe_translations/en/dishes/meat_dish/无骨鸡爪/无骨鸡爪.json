@@ -1,0 +1,127 @@
+{
+  "source_path": "dishes/meat_dish/无骨鸡爪/无骨鸡爪.md",
+  "source_sha256": "5aa8062138653796dbff5ba5ad556e5e97ac31596ef4a3359c156ebfad97d2f9",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Boneless Chicken Feet",
+  "steps": [
+    "【Chicken Feet Preparation】Use scissors or a knife to cut off all nail parts on the chicken feet, including the flesh and bone under the nails, leaving no nails at all.",
+    "Wash them with water and set aside.",
+    "Put the chicken feet into a large pot and prepare to remove the gamey smell.",
+    "Add the Chinese green onion, cooking wine, and ginger.",
+    "Add water to cover the chicken feet.",
+    "Bring to a boil over high heat; skim off the foam as needed during cooking.",
+    "Once the water comes to a full boil (100°C), wait 10 minutes.",
+    "Turn off the heat, remove them, drain the water, rinse clean, and put into a bowl.",
+    "【Deboning】This step can be omitted; this step takes about 2 hours.",
+    "Put into the freezer compartment for 20 minutes.",
+    "Put all into the refrigerator, not the freezer, then take out 10 at a time for deboning.",
+    "Starting from the very front of each toe, score every toe with a knife up to the back of the foot.",
+    "Then score from the back of the foot to the entire leg.",
+    "Bend and press each toe joint until it makes a sound.",
+    "Press the very front of each toe and push inward; do the same for every toe, first pushing to the center of the foot.",
+    "After the skin of each toe is separated, start from the center of the foot and push toward the leg until the whole skin comes off.",
+    "Put into a bowl and set aside.",
+    "【Prepare Marinade】Cut the chili into small, even pieces.",
+    "Chop the garlic, onion, and cilantro.",
+    "Cut the lemon in half and squeeze the lemon juice into the container with the chicken feet.",
+    "Pour all seasonings into the container with the chicken feet; add the chili, garlic, onion, and cilantro.",
+    "Mix evenly by hand.",
+    "Put into the refrigerator for one night (6 hours).",
+    "After mixing, add everything to the prepared chicken feet."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡爪",
+      "name": "chicken feet",
+      "quantity": "1",
+      "unit": "kg"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "4",
+      "unit": "slice"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "65",
+      "unit": "g"
+    },
+    {
+      "source_name": "大葱",
+      "name": "Chinese green onion",
+      "quantity": "3",
+      "unit": "section"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "clove"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "75",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑醋",
+      "name": "black vinegar",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒油",
+      "name": "Sichuan pepper oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "柠檬",
+      "name": "lemon",
+      "quantity": "2",
+      "unit": ""
+    }
+  ]
+}

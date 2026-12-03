@@ -1,0 +1,69 @@
+{
+  "source_path": "dishes/meat_dish/淄博烧烤/淄博烧烤.md",
+  "source_sha256": "f7a4814f8adc51985e78db476e1cd453d67d524cc8eff5249f7dc4ceef54420a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "淄博バーベキュー",
+  "steps": [
+    "豚バラを厚さ2cm以下の塊に切り、串に刺す。（豚バラは事前に漬けておくと味がより良い）",
+    "長ねぎを5cm長さに切っておく",
+    "練りごまを10mlの温水でのばし、甜麺醤とよく混ぜておく（ごま塩に替えてもよい）",
+    "炭火を起こし、炭が真っ赤になり炎が出ない状態になるまで待つ（約15分）",
+    "豚バラ串を焼き網に均等に並べ、底面がきつね色になり脂が出るまで焼いてから裏返す",
+    "さらに約2～3分焼き、両面がきつね色になり縁が少し焦げたら取り出す",
+    "薄焼きパンを1枚平らに広げ、混ぜ合わせたタレを3～4g塗る",
+    "焼いた肉片と長ねぎ1～2切れをのせ、巻いて食べる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪五花肉",
+      "name": "豚バラ",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "小薄饼",
+      "name": "薄焼きパン",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "大葱",
+      "name": "長ねぎ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "芝麻酱",
+      "name": "練りごま",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜面酱",
+      "name": "甜麺醤",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻盐",
+      "name": "ごま塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "炭火",
+      "name": "炭火",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "燃气",
+      "name": "ガス",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

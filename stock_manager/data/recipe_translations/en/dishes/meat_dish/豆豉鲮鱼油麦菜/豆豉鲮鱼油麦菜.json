@@ -1,0 +1,51 @@
+{
+  "source_path": "dishes/meat_dish/豆豉鲮鱼油麦菜/豆豉鲮鱼油麦菜.md",
+  "source_sha256": "c681e57c88a55666cbbadd2e29b7d5e0e016bea5070ab642bcd7b6898212d2cb",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sword Lettuce with Canned Dace and Fermented Black Beans",
+  "steps": [
+    "Ingredient preparation: Rinse the sword lettuce and cut into segments; open the canned dace, remove the main bones, cut into small pieces and set aside; mince the garlic.",
+    "Stir-frying: Heat cooking oil in a wok; when hot, add the rinsed sword lettuce and stir-fry until wilted and releasing water, then remove and set aside; discard the released water. Reheat the wok, add the oil from the canned dace, and sauté the minced garlic until fragrant. Add the fermented black beans from the canned dace, toss, then add the chopped dace pieces and toss again. After tossing evenly, add the sword lettuce and season with light soy sauce and sugar; toss briefly and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "油麦菜",
+      "name": "sword lettuce",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "甘竹牌鲮鱼罐头",
+      "name": "canned dace",
+      "quantity": "1",
+      "unit": "can"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

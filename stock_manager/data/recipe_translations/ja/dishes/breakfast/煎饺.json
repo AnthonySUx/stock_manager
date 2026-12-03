@@ -1,0 +1,47 @@
+{
+  "source_path": "dishes/breakfast/煎饺.md",
+  "source_sha256": "dac3578391d6d6c8b17a42aea22b6fb6dca4622d28421b5cb95c83d45650c1a5",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "焼き餃子",
+  "steps": [
+    "フライパン（焦げ付きにくいフライパンが最適）を取り出す",
+    "食用油 10ml - 15 ml を加える",
+    "火をつけ、餃子を入れる（できるだけ均等に並べ、重ねない）",
+    "すぐに水を加え、水が餃子の平均的な高さの 1/2 を超えるまで入れる",
+    "ふたを閉める（この時、コンロは強火にする）",
+    "8 - 10 分待つ",
+    "フライパンの水分が 2mm だけ残ったら、中火に切り替えて焼き始める",
+    "水分が完全に蒸発したら、フライパンを揺らして餃子に均等に熱が当たるようにする",
+    "ごまと小ねぎを入れ、さらに 10秒 蒸し焼きにする",
+    "1 - 2 分後、餃子を1個取り出して底を観察し、きつね色のパリッとした焼き目があればすぐに取り出す"
+  ],
+  "ingredients": [
+    {
+      "source_name": "饺子",
+      "name": "餃子",
+      "quantity": "1",
+      "unit": "パック"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "ごま",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葱花",
+      "name": "刻みねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "其他配料",
+      "name": "調味料",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/糖醋里脊.md",
+  "source_sha256": "bd9f201630fd9394f6620cabadd621b73be163125c03e8c1bb3dced901f873b5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sweet and Sour Pork Tenderloin",
+  "steps": [
+    "Marinate pork loin: Cut pork loin into thick slices first, pound with the back of a knife to loosen the meat. Cut into strips about one finger thick, add cooking wine, light soy sauce, oyster sauce, salt, white pepper, and egg, mix the meat evenly by hand, and marinate for at least 20 minutes.",
+    "Make sauce: Mix ketchup + 10 g vinegar + 30 g sugar + 150 ml water, stir until the sugar dissolves, and set aside.",
+    "Coat with starch: Coat all pieces with starch before frying so you are not rushed during frying. Prepare a large bowl with starch, and coat each pork strip generously with starch.",
+    "Fry: At oil temperature 160°C, add pork loin; test with a dry chopstick in the oil—if small bubbles form around it, it is ready to add.",
+    "Fry over medium heat until the surface is slightly yellow, then remove. Then wait for the oil temperature to rise to 200°C, add the pork loin back and fry again for only 40 seconds; the surface will become very crisp, remove immediately.",
+    "Coat with sauce: In another pot, add a little oil, pour in the prepared sauce, cook until bubbling, add the fried pork loin, and stir-fry so every piece is coated with sauce.",
+    "Add the fried pork loin and stir-fry; turn off the heat and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "里脊肉",
+      "name": "pork loin",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

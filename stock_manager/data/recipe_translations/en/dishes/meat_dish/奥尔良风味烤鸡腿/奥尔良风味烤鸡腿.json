@@ -1,0 +1,53 @@
+{
+  "source_path": "dishes/meat_dish/奥尔良风味烤鸡腿/奥尔良风味烤鸡腿.md",
+  "source_sha256": "5e20d6ead751af2c279280c62908db3c2e4f4b0f61888088464400479dd5d1ea",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Orleans-Style Roasted Chicken Legs",
+  "steps": [
+    "Thaw the chicken legs and wash them.",
+    "Score the chicken legs: at the \"barrel\" part of each chicken leg, cut 4-6 slits parallel to the \"barrel\" with a small knife, cutting as deep as possible.",
+    "Take a pot and add 15 - 20 g Orleans-style chicken wing seasoning, 5 g salt, and ≥30 mL water.",
+    "Put the scored chicken legs into the pot and stir well.",
+    "Put the whole pot in the refrigerator and refrigerate for 2 - 4 hours; the longer the time, the more flavorful.",
+    "Place a sheet of aluminum foil on a baking tray, take out the chicken legs, and put them on it skin side down (do not tear the aluminum foil). Discard the remaining liquid in the pot.",
+    "Put into the upper-middle rack of the oven and bake with the following parameters: upper 230 ℃, lower 230 ℃, top/bottom heat, 20-minute timer.",
+    "Remove, pour the fat from the baking tray into a large bowl and set aside. (Do not tear the aluminum foil.)",
+    "Flip all the chicken legs.",
+    "Put into the upper rack of the oven and bake with the following parameters: upper 150 ℃, lower 230 ℃, top/bottom heat, 20-minute timer.",
+    "Remove, pour the fat from the baking tray into a large bowl and set aside. (Do not tear the aluminum foil.)",
+    "Put into the upper rack of the oven and bake with the following parameters: upper 60 ℃, lower 60 ℃, top/bottom heat, 15-20 minute timer.",
+    "Remove, pour the fat from the baking tray into a large bowl and set aside. (Do not tear the aluminum foil.)",
+    "Take a small bowl and add the fat from the large bowl and seasoned soy sauce at a 10:1 - 2:1 volume ratio. The more sauce, the saltier; the amount depends on personal taste.",
+    "Hold the chicken leg at the base and dip it in the liquid in the small bowl; use a paper towel or gloves to keep off oil. Now you can enjoy the Orleans-style roasted chicken legs directly from the aluminum foil on the baking tray.",
+    "If the liquid in the small bowl runs out midway, repeat the previous step."
+  ],
+  "ingredients": [
+    {
+      "source_name": "手枪腿鸡腿",
+      "name": "chicken leg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "新奥尔良烤翅调料",
+      "name": "Orleans-style chicken wing seasoning",
+      "quantity": "15-20",
+      "unit": "g"
+    },
+    {
+      "source_name": "豉油调味汁",
+      "name": "seasoned soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "30",
+      "unit": "ml"
+    }
+  ]
+}

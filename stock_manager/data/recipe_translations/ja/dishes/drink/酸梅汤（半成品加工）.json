@@ -1,0 +1,42 @@
+{
+  "source_path": "dishes/drink/酸梅汤（半成品加工）.md",
+  "source_sha256": "0c03b95f335fb4dcff622dc3002a5acec942db6255b518330e0b3dc6b2e7ba22",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "酸梅湯（市販の粉末で作る）",
+  "steps": [
+    "水1177グラムを用意する。",
+    "梅ドリンクの粉末60グラムを入れ、スプーンで時計回りに50回混ぜる。",
+    "残りの梅ドリンクの粉末60グラムを入れ、再びスプーンで時計回りに50回混ぜる。",
+    "角砂糖9グラムを入れ、スプーンで時計回りに100回混ぜる。",
+    "パイチュウ48グラムを入れ、スプーンで時計回りに30回混ぜる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "酸梅晶固体饮料",
+      "name": "梅ドリンクの粉末",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "方糖",
+      "name": "角砂糖",
+      "quantity": "9",
+      "unit": "g"
+    },
+    {
+      "source_name": "北京二锅头酒",
+      "name": "北京二鍋頭（パイチュウ）",
+      "quantity": "48",
+      "unit": "g"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "水",
+      "quantity": "1177",
+      "unit": "g"
+    }
+  ]
+}

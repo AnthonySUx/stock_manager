@@ -1,0 +1,66 @@
+{
+  "source_path": "dishes/vegetable_dish/鸡蛋羹/微波炉鸡蛋羹.md",
+  "source_sha256": "1793b358a8cd30f1f7fcf3a97d0d312f4b1e55a0a17cb57c589d3ae8757f930c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Microwave Egg Custard",
+  "steps": [
+    "Crack the eggs into a microwave-safe ceramic bowl and beat them with chopsticks.",
+    "Add water and salt and mix well.",
+    "Add the dried tiny shrimp to the bowl and mix well, making sure the dried tiny shrimp do not clump together.",
+    "Chop the scallion into pieces about 0.6 ± 3 mm on a side, add to the bowl, and mix well.",
+    "Place the bowl and its contents in the microwave; cover the container surface with plastic wrap or a microwave-safe ceramic plate (note: do not seal; leave room for expansion) and heat for 2 minutes (500W).",
+    "Carefully remove the plastic wrap or other cover, then continue heating for 2 minutes.",
+    "If the microwave does not have a rotating turntable, slowly rotate the bowl horizontally 180 degrees to ensure even heating.",
+    "Add sesame oil.",
+    "Carefully take the bowl out of the microwave (it is really hot).",
+    "If adding soy sauce, make sure the soy sauce flows over the surface of the egg custard and coats it in the thinnest possible layer.",
+    "Enjoy the egg custard."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "虾皮",
+      "name": "dried tiny shrimp",
+      "quantity": "10",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "芝麻油",
+      "name": "sesame oil",
+      "quantity": "1",
+      "unit": "ml"
+    }
+  ]
+}

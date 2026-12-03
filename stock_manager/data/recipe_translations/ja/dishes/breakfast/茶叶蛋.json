@@ -1,0 +1,79 @@
+{
+  "source_path": "dishes/breakfast/茶叶蛋.md",
+  "source_sha256": "23a66f6f45b353962254e0d90733ebaba4010aca3f868402dba0d4c8a93225bd",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "中華風茶葉卵（茶葉蛋）",
+  "steps": [
+    "卵を冷水から火にかけ、強火で約8分ゆでる（自宅の調理器具に応じて調整する）",
+    "卵を取り出し、冷水にさらす",
+    "卵同士をぶつけ、各卵にひびを入れる",
+    "卵を鍋に入れ、八角、ローリエ、シナモン、フェンネル、氷砂糖、紅茶、中華薄口醤油、中華たまり醤油、塩を加える",
+    "卵がかぶるまで水を加える",
+    "強火で煮立てた後、中弱火で15分煮る；中火で15分煮た後、香辛料のかすを取り出し、卵をしばらく浸すとより良い味になる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "0.5-1",
+      "unit": "g"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "茴香",
+      "name": "フェンネルシード",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "红茶",
+      "name": "紅茶",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

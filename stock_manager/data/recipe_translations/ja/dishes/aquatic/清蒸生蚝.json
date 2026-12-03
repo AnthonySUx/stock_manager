@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/aquatic/清蒸生蚝.md",
+  "source_sha256": "82ffa51a226b8e31d95ca5184f63cd76c4e40ab10cd4ec89e18ee0828cfc6fca",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "牡蠣の蒸し物",
+  "steps": [
+    "牡蠣をブラシで洗う（ブラシがなければ歯ブラシを使う）。",
+    "蒸し鍋に水を入れ、蒸し器をのせたら、牡蠣6個を蒸し器に平らに並べ、50%の出力で3分蒸す。",
+    "右手で濡れ布巾を持ち、熱い鍋のふたを開ける。各牡蠣の殻を半分開いて取り除き、牡蠣の凸面を下、平面を上にして、それぞれにしょうがのせん切り1本とにんにくのみじん切り10gを牡蠣の上にのせる。",
+    "熱い鍋のふたを閉め、100%の出力で3.5分蒸す。",
+    "火を止める。右手で布巾を持ち、熱い鍋のふたを開ける。それぞれにしょうゆ5mlをかける。",
+    "皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "生蚝",
+      "name": "牡蠣",
+      "quantity": "6",
+      "unit": "個"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "6",
+      "unit": "片"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "1",
+      "unit": "小片"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "1",
+      "unit": "ml"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "水",
+      "quantity": "1",
+      "unit": "L"
+    }
+  ]
+}

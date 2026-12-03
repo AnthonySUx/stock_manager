@@ -1,0 +1,42 @@
+{
+  "source_path": "dishes/soup/金针菇汤.md",
+  "source_sha256": "b68d4c0b7410c0e649006006ea17c8b094d31592515474780ac02d4fb39a6100",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Enoki Mushroom Soup",
+  "steps": [
+    "Separate the enoki mushrooms by hand; the looser the better, otherwise they can catch in the teeth; wash and set aside.",
+    "Cut the enoki mushrooms into sections with a kitchen knife or fruit knife as desired, but each section should not exceed 5 cm.",
+    "Put the enoki mushrooms into a pot, add water to about 1.1 times the total height of the ingredients, and wait 3 minutes after boiling.",
+    "Add monosodium glutamate and salt and stir.",
+    "Continue heating for about 30 seconds, turn off the heat, and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "金针菇",
+      "name": "enoki mushroom",
+      "quantity": "400-500",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

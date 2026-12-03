@@ -1,0 +1,119 @@
+{
+  "source_path": "dishes/vegetable_dish/蚝油三鲜菇/蚝油三鲜菇.md",
+  "source_sha256": "c2581b940bc3682d53fe0d1911f225195829e153d25fc059c1f3deadaedd43e5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Three Fresh Mushrooms in Oyster Sauce",
+  "steps": [
+    "Trim soil from the roots of the beech mushrooms and separate the mushroom clusters.",
+    "Slice the shiitake; each slice should be 0.5-1 cm thick—thicker slices are chewier than thinner ones.",
+    "Pour the starch into a small bowl, add 50 ml water, and stir until dissolved and lump-free (starch slurry); set aside.",
+    "Bring water to a boil, add the broccoli, boil in water for 3 minutes, then transfer to a bowl and set aside.",
+    "Wash the wok and bring water to a boil; add 5 g salt, add the beech mushrooms and shiitake, and boil for 1 minute.",
+    "After 1 minute, remove and drain well.",
+    "Heat oil in a wok; when the oil starts to form small bubbles, add the ginger, chili, and green bell pepper and stir-fry for 30 s.",
+    "Add the three fresh mushrooms, then add the light soy sauce, oyster sauce, and chicken bouillon powder in order; stir-fry evenly, then pour in the starch slurry.",
+    "Cook over medium heat until the sauce is reduced; add the cooking wine and scallion, then serve.",
+    "Arrange the broccoli on the plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "香菇",
+      "name": "shiitake",
+      "quantity": "2",
+      "unit": "floret"
+    },
+    {
+      "source_name": "蟹味菇",
+      "name": "beech mushroom",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "白玉菇",
+      "name": "beech mushroom",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "菜椒",
+      "name": "green bell pepper",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "姜末",
+      "name": "minced ginger",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "西蓝花",
+      "name": "broccoli",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "boiling water",
+      "quantity": "350",
+      "unit": "ml"
+    }
+  ]
+}

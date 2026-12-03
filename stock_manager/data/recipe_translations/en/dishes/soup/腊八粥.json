@@ -1,0 +1,133 @@
+{
+  "source_path": "dishes/soup/腊八粥.md",
+  "source_sha256": "0a7ad524feaac74ff2ee0c84bc0368bba52e7cac5ebf8a086b5901cf2411f548",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Laba Porridge",
+  "steps": [
+    "Rinse mung bean, adzuki bean, peanut, soybean, green pea, and red kidney bean in advance, place in a clean glass bowl, add water to 3/4 of the bowl, and soak overnight (or at least 8 hours).",
+    "Rinse rice, glutinous rice, Job's tears, black rice, millet, and lotus seed in advance, place in a clean glass bowl, add water to 3/4 of the bowl, and soak for 3 hours.",
+    "Drain the water from the glass bowl containing mung bean, adzuki bean, peanut, soybean, green pea, and red kidney bean prepared in step 1, pour the remaining ingredients into a porridge pot, add 1 L water (or water to cover the ingredients by 1 thumb joint), bring to a boil over high heat, cover with a lid after boiling, and simmer over low heat for 30 minutes.",
+    "Drain the water from the glass bowl containing rice, glutinous rice, Job's tears, black rice, millet, and lotus seed prepared in step 2, continue pouring the remaining ingredients into the porridge pot, cover with a lid, and simmer over low heat for 60 minutes.",
+    "Rinse jujube, longan, chestnut, walnut, raisin (slice jujube into small pieces), and rock sugar, pour into the pot, cover with a lid, and simmer over low heat for 60 minutes.",
+    "Confirm the porridge is thick, then turn off the heat, serve, and eat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "饮用水",
+      "name": "water",
+      "quantity": "1",
+      "unit": "L"
+    },
+    {
+      "source_name": "大米",
+      "name": "rice",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "糯米",
+      "name": "glutinous rice",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "花生",
+      "name": "peanut",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "红豆",
+      "name": "adzuki bean",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "红枣",
+      "name": "jujube",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "薏米",
+      "name": "Job's tears",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑米",
+      "name": "black rice",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米",
+      "name": "millet",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "莲子",
+      "name": "lotus seed",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "绿豆",
+      "name": "mung bean",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄豆",
+      "name": "soybean",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "豌豆",
+      "name": "green pea",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "红腰豆",
+      "name": "red kidney bean",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "桂圆",
+      "name": "longan",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "栗子",
+      "name": "chestnut",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "去壳核桃",
+      "name": "walnut",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "葡萄干",
+      "name": "raisin",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "10-25",
+      "unit": "g"
+    }
+  ]
+}

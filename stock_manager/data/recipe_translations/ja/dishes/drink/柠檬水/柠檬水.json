@@ -1,0 +1,37 @@
+{
+  "source_path": "dishes/drink/柠檬水/柠檬水.md",
+  "source_sha256": "616ddb33e28fd5bb741b2de561113ff9478ece9f6e11f49506489eaa5f802a09",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "レモネード",
+  "steps": [
+    "レモン40～45グラムを量り、シェイカーに入れる",
+    "シェイカーの蓋をして約10回叩く",
+    "フルーツシロップ40～45グラムを加える",
+    "水を加える",
+    "よく振って混ぜる",
+    "最後に好みで氷を加える"
+  ],
+  "ingredients": [
+    {
+      "source_name": "柠檬",
+      "name": "レモン",
+      "quantity": "40-45",
+      "unit": "g"
+    },
+    {
+      "source_name": "果蜜",
+      "name": "フルーツシロップ",
+      "quantity": "40-45",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰",
+      "name": "氷",
+      "quantity": "数",
+      "unit": "個"
+    }
+  ]
+}

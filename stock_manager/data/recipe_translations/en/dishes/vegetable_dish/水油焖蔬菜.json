@@ -1,0 +1,44 @@
+{
+  "source_path": "dishes/vegetable_dish/水油焖蔬菜.md",
+  "source_sha256": "385b0c02d500dd38b124f6a5a0c789f3316d2db1b076f4d9c93ee344ec818848",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Water-Oil Braised Vegetables",
+  "steps": [
+    "Wash the leafy greens.",
+    "Add 150ml water to a pot and bring to a boil. (The water does not need to fully cover the leafy greens.)",
+    "Add 3g salt.",
+    "(Optional) Add 3ml oyster sauce.",
+    "Add 2ml cooking oil.",
+    "Add the leafy greens, toss briefly, then cover with a lid and braise for 1 minute.",
+    "Transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "叶菜类蔬菜",
+      "name": "leafy greens",
+      "quantity": "300-500",
+      "unit": "g"
+    }
+  ]
+}

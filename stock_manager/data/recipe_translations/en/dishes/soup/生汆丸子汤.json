@@ -1,0 +1,114 @@
+{
+  "source_path": "dishes/soup/生汆丸子汤.md",
+  "source_sha256": "73a132d9016052772efc256ea02b8b3188da00bca821c35a8920d4d3ac88cd82",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Fresh Poached Meatball Soup",
+  "steps": [
+    "[Mince meat] Cut pork shoulder into pieces, with fat and lean in a 3:7 ratio.",
+    "Chop with a knife and pound with the back of the knife to break open and loosen the meat tendons.",
+    "Chop and pound into minced meat; mince by hand for better flavor, as machine-minced meat is too sticky.",
+    "[Season] For every 500 g of meat, add 6 g salt and 1 g ground pepper.",
+    "Mix well by hand.",
+    "Add scallion, ginger and Sichuan pepper water in batches, stirring while adding; knead evenly by hand and let the meat absorb enough water. Use 80 g scallion, ginger and Sichuan pepper water per 500 g of minced meat.",
+    "Add egg white and continue stirring in one direction.",
+    "Add 40 g potato starch and mix well.",
+    "Add vegetable oil to keep the texture tender, smooth, and springy.",
+    "[Poach meatballs] Bring water to a boil in a pot, then reduce to low heat until barely simmering.",
+    "Squeeze out meatballs by hand.",
+    "Once all float, simmer over low heat for 1 minute.",
+    "[Make meatball soup] Place glass noodle at the bottom of a bowl.",
+    "Add wood ear mushroom, dried lily buds, and scallion, and season the base with salt, ground pepper, and chicken bouillon powder.",
+    "Pour the soup and meatballs into the bowl.",
+    "Drizzle 3-5 drops sesame oil.",
+    "Add 1 small sprig of cilantro."
+  ],
+  "ingredients": [
+    {
+      "source_name": "前腿肉",
+      "name": "pork shoulder",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱姜花椒水",
+      "name": "scallion, ginger and Sichuan pepper water",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡蛋的鸡蛋清",
+      "name": "egg white",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "土豆淀粉",
+      "name": "potato starch",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "熟豆油",
+      "name": "vegetable oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "木耳",
+      "name": "wood ear mushroom",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "黄花",
+      "name": "dried lily buds",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小香葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "泡好的粉丝",
+      "name": "glass noodle",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡粉",
+      "name": "chicken bouillon powder",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

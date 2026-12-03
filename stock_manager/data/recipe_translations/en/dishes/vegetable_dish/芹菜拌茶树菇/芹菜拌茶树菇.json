@@ -1,0 +1,59 @@
+{
+  "source_path": "dishes/vegetable_dish/芹菜拌茶树菇/芹菜拌茶树菇.md",
+  "source_sha256": "54212ee32211b7dbc82e48b291be8dc90bb150a05d2480ab5eeed78985fb999b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Celery Tossed with Tea Tree Mushroom",
+  "steps": [
+    "(If using celery sprouts, skip this step.) Boil a kettle of water and set aside.",
+    "Remove yellow leaves from fresh celery sprouts or celery, wash, and set aside.",
+    "(If using celery sprouts, skip this step.) Remove leaves from celery and put them in a separate bowl. Cut celery stems with a knife into 2-3 mm wide strips and set aside. This helps the celery cook faster and more evenly and makes it crisper and more refreshing.",
+    "Cut celery sprouts into 4 cm celery sections and set aside.",
+    "(If using celery sprouts, skip this step.) Place a pot over heat, pour the boiled water from the kettle into the pot, and wait until the water bubbles and boils.",
+    "(If using celery sprouts, skip this step.) Blanch the cut celery strips in the pot for about 20 seconds, add celery leaves, turn off heat after 5 seconds, remove everything and rinse with cold water, and set aside.",
+    "Sprinkle prepared salt, sesame oil, oyster sauce, and light soy sauce over the blanched celery or celery sprouts in the bowl and mix well.",
+    "Add tea tree mushroom to the bowl and mix well.",
+    "Transfer to a plate.",
+    "Eat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "闽星茶树菇",
+      "name": "tea tree mushroom",
+      "quantity": "1",
+      "unit": "bottle"
+    },
+    {
+      "source_name": "芹菜",
+      "name": "celery",
+      "quantity": "250-300",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "7",
+      "unit": "ml"
+    },
+    {
+      "source_name": "味极鲜",
+      "name": "light soy sauce",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

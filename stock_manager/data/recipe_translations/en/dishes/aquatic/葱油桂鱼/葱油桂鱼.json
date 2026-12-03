@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/aquatic/葱油桂鱼/葱油桂鱼.md",
+  "source_sha256": "edc7424ac89813e6a371df764b4110db42face4d22922af877631f351099d8e8",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Scallion Oil Mandarin Fish",
+  "steps": [
+    "Buy an already cleaned mandarin fish at the market (if cleaning yourself, preferably remove the innards); scrape all scales off the fish surface.",
+    "Use kitchen paper to wipe clean the blood along the bone and the black membrane inside the fish belly (blood along the bone affects texture; the black membrane is a source of fishy smell).",
+    "Use a kitchen knife to scrape back and forth several times over the fish surface to remove slime and further eliminate fishy smell, then rinse the fish inside and out with water.",
+    "Lay the mandarin fish flat on a cutting board, use kitchen paper to dry the water inside and out, then with the head left and tail right, starting from the edge of the gills, score vertically every 3 cm, with depth reaching the backbone; treat the other side the same way.",
+    "Place the mandarin fish flat in a basin and ensure there is no excess water in the basin.",
+    "Take a 50g piece of ginger (egg-sized), peel the surface with a peeler and wash clean, then cut into 3 mm thick ginger slices.",
+    "Wash the chili, remove the stem, and cut into 2 mm thick small round slices (or 1 mm wide shreds).",
+    "Wash the scallion, remove the roots, and cut into 3 cm sections; for thicker scallions, split lengthwise along the growth direction.",
+    "Add 8g salt and 25g cooking wine to the basin, wear disposable gloves, then massage the entire mandarin fish for 1 minute, ensuring every part is evenly coated with salt and cooking wine.",
+    "After massaging the fish, stuff one ginger slice into each score on the fish body, put 3 ginger slices in the fish belly, and marinate for 10 minutes (do not marinate too long, otherwise the fish freshness decreases).",
+    "While the fish is marinating, add 5L water to a steamer pot, bring to a boil, then place a steamer basket on the pot.",
+    "After marinating, the fish will release water; pour off the excess water, cooking wine, and ginger slices, rinse the fish body and belly with water, and dry with kitchen paper.",
+    "Place the mandarin fish flat on a fish steaming plate and re-stuff ginger slices into the scores on the fish body and belly.",
+    "Then put the fish steaming plate into the steamer basket, cover with a lid, and steam over medium heat for 20 minutes.",
+    "During steaming, steam will cling to the fish and plate and condense into fish broth; after removing from the heat, do not pour off this broth—it is the essence of umami.",
+    "Use heat-proof tongs to take out the fish steaming plate and drizzle 10g seasoned soy sauce over the fish body and around it.",
+    "Then evenly scatter scallion sections and chili over the fish body and around it.",
+    "Pour 15g vegetable oil into an iron wok and slowly heat over medium-low heat for 5 minutes; do not use high heat, otherwise the oil will evaporate quickly.",
+    "Evenly and slowly pour the hot oil from the wok over the fish body; the delicious scallion oil mandarin fish is ready!"
+  ],
+  "ingredients": [
+    {
+      "source_name": "桂鱼",
+      "name": "mandarin fish",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "植物油",
+      "name": "vegetable oil",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒸鱼豉油",
+      "name": "seasoned soy sauce for fish",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "5",
+      "unit": "L"
+    }
+  ]
+}

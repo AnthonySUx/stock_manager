@@ -1,0 +1,137 @@
+{
+  "source_path": "dishes/meat_dish/冷吃兔.md",
+  "source_sha256": "e5c3e1a45ab9746d21ce8da698c78201ff416e6b5edd870d153a2bc1fa6977bf",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "冷製うさぎ肉",
+  "steps": [
+    "にんにく、しょうがは皮をむいてみじん切りにし、取っておく。八角、シナモン、ローリエ、バンウコン、白カルダモン、フェンネルは洗って取っておく。",
+    "干し唐辛子を2センチの長さに切り、洗って取っておく。",
+    "小ねぎ/長ねぎ/玉ねぎを洗い、玉ねぎを小さく切る。",
+    "うさぎ肉を2センチ角に切り、塩、料理酒、うま味調味料を加えて味付けし、15分間漬け込む。",
+    "鍋に食用油を入れ、油温が4割になったら小ねぎ/長ねぎ/玉ねぎを入れ、中弱火で香りが出るまで炒め、小ねぎ/長ねぎ/玉ねぎが少し焦げたら取り出す。",
+    "強火にして油温を上げ、油温が8割になったらうさぎ肉を入れ、揚げる途中で中弱火に切り替え、うさぎ肉がうっすらきつね色になったら取り出す。",
+    "油温を上げ、干し唐辛子、青花椒、八角、シナモン、ローリエ、バンウコン、白カルダモン、フェンネルを入れる。弱火にして干し唐辛子がパリッとするまで揚げる。",
+    "うさぎ肉を再び入れ、オイスターソースを加え、数分間炒める。",
+    "火を止め、にんにく、しょうが、ごまを加え、全体を混ぜるように炒める。",
+    "一晩置くとより味が染みる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "兔肉",
+      "name": "うさぎ肉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "うま味調味料",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "1",
+      "unit": "玉"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "青花椒",
+      "name": "青花椒",
+      "quantity": "1500",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "1",
+      "unit": "粒"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "山奈",
+      "name": "バンウコン",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "白蔻",
+      "name": "白カルダモン",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "小茴香",
+      "name": "フェンネルシード",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "白ごま",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "0.9-1",
+      "unit": "L"
+    }
+  ]
+}

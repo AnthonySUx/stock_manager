@@ -1,0 +1,68 @@
+{
+  "source_path": "dishes/vegetable_dish/白灼菜心/白灼菜心.md",
+  "source_sha256": "803779ff7a569d6209f29fc6cf63f5167f15d32c198cd4cd268460f03cadc32f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Blanched Choy Sum",
+  "steps": [
+    "Rinse the choy sum and remove the tough or old root sections. Scrape the choy sum stems with a knife to remove the tougher outer layer so the interior is more tender; watch the stem blanching time—too long and the stems will not be crisp.",
+    "Mince the garlic and add a little onion if available.",
+    "Make the sauce: combine 5 g light soy sauce, 5 g oyster sauce, 3 g sugar, and 100 g water (half a bowl) into one bowl of sauce; if using starch, boiling the sauce makes it cling to the choy sum more and taste stronger, which Cantonese diners may not be accustomed to.",
+    "Bring 500 ml water with 5 g salt and 10 g cooking oil to a boil in a pot.",
+    "Blanch the choy sum stems in the boiling water for 1 minute until the stems turn dark green. Then put the whole choy sum into the pot and blanch until cooked, 1 minute; remove and arrange on a plate.",
+    "In another small pot, pour in the mixed sauce and bring to a boil over low heat; add half the minced garlic, a little ginger shreds, and chopped chili. If using, add a little chopped onion and garlic: first pour oil into the pot, when the oil is 5/10 hot add minced garlic and onion, stir briefly until fragrant, then add the sauce and chopped chili, and bring to a boil.",
+    "Reduce the sauce slightly; after it boils, wait about 10 seconds, then pour directly over the choy sum—not too much, but the garlic is punchy, so do not skimp on garlic."
+  ],
+  "ingredients": [
+    {
+      "source_name": "菜心",
+      "name": "choy sum",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4-5",
+      "unit": "clove"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

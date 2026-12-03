@@ -1,0 +1,104 @@
+{
+  "source_path": "dishes/meat_dish/山西过油肉.md",
+  "source_sha256": "d4bfb0aea9760e17a040d539de124356f4d57e30d9576a1af01ff61ac9d22352",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Shanxi Oil-Fried Pork",
+  "steps": [
+    "Soak the wood ear mushroom in advance until rehydrated; if in a hurry, soak in hot water.",
+    "Slice the pork loin and put it in a bowl. Add 20 ml soy sauce, cooking wine, and ground Sichuan pepper, crack in 1 egg, and mix well with your hands. Add starch (sweet potato starch recommended) and mix well. Pour in 300 ml cooking oil to seal the marinade, and marinate for 15 minutes.",
+    "Cut the garlic scapes into sections about 3 cm long; cut the shallot into diamond-shaped pieces and set aside.",
+    "Heat cooking oil in a wok, using a little more oil. When the oil is 5/10 hot, add the marinated pork slices, separate them, remove, drain the oil, and set aside.",
+    "Pour off the excess oil from the wok, leaving 10 ml oil for stir-frying; heat until the oil is 7/10 hot.",
+    "Add the scallion, ginger and garlic and stir-fry until fragrant. First add the garlic scapes and stir-fry until just cooked, then add the wood ear mushroom and shallot. Add soy sauce and ground Sichuan pepper, stir-fry a few times, add the previously fried pork slices, and stir-fry.",
+    "Add 10 g salt; before removing from the heat, add 10 ml black vinegar and chicken bouillon powder. Remove from the heat and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪里脊",
+      "name": "pork loin",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜苔",
+      "name": "garlic scapes",
+      "quantity": "6",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱姜蒜",
+      "name": "scallion, ginger and garlic",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "300",
+      "unit": "ml"
+    },
+    {
+      "source_name": "木耳",
+      "name": "wood ear mushroom",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱头",
+      "name": "shallot",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "陈醋",
+      "name": "black vinegar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒粉",
+      "name": "ground Sichuan pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

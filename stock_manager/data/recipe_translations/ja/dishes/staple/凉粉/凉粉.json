@@ -1,0 +1,89 @@
+{
+  "source_path": "dishes/staple/凉粉/凉粉.md",
+  "source_sha256": "a178b27f6d5c91627a45d7a5fed0a50589d021a542c146dcc86bdf4a84ddafdf",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "涼粉",
+  "steps": [
+    "材料を準備する。",
+    "えんどう豆でんぷんと水各100gを混ぜる。",
+    "鍋に水600gを入れ、強火で沸騰させたら弱火にする。",
+    "片栗粉水を注ぎ入れながら絶えず混ぜ、とろみがつき色が均一になるまで混ぜる。",
+    "容器を用意し、内側に薄く食用油を塗る。",
+    "煮たでんぷん液を容器に流し入れ、2〜4時間冷蔵する。",
+    "冷蔵後取り出して型から外し、細切りにする。",
+    "にんにくと唐辛子をみじん切りにし、唐辛子粉10g、砕いたピーナッツ5gを加え、熱した油を注いでよく混ぜる。",
+    "さらにしょうゆ10ml、酢10ml、砂糖5g、鶏だし粉末3g、塩3gを加えてよく混ぜる。",
+    "調味料を涼粉にかけ、パクチーを散らす。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "豌豆淀粉",
+      "name": "えんどう豆でんぷん",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "3",
+      "unit": "片"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "唐辛子粉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "花生碎",
+      "name": "砕いたピーナッツ",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

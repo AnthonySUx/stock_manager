@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/vegetable_dish/虎皮青椒/虎皮青椒.md",
+  "source_sha256": "b49f516f967eb74688024ba32c332ee3893ad85ab0706de61ed87d6cd33e71da",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ピーマンの虎皮炒め",
+  "steps": [
+    "ピーマンのへたを取り、水道水で洗い流す。",
+    "ピーマンを縦長に切り、1個あたり縦に3〜4片に切る。",
+    "にんにくの皮をむき、2mm×2mm×2mm程度のみじん切りにする。",
+    "調味料1：小さいボウルに食用油20mlを入れ、にんにくのみじん切りを加える。",
+    "調味料2：砂糖、中華薄口醤油、酢、塩をすべてボウルなどの容器に入れて混ぜる。",
+    "調味料1を鍋に入れ、火を点けて油温が5割程度（中温）になるまで熱し、ピーマンを入れる。ピーマンの切片は重ねず、1枚ずつ鍋に置く。",
+    "ヘラでピーマンを絶えず押さえつけ、適宜裏返す。",
+    "約2分炒め、ピーマンの表皮にしわが現れたら調味料2を加える。",
+    "火加減を強めてさらに30秒炒め、皿に盛り付ける。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "2-3",
+      "unit": "片"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "20",
+      "unit": "ml"
+    }
+  ]
+}

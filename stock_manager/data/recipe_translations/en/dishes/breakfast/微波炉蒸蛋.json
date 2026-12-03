@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/breakfast/微波炉蒸蛋.md",
+  "source_sha256": "4cccb3ab1c3fa44a047804fcd826f3020d689ad7ca3a877646d49fa5c10c8b1b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Microwave Steamed Egg",
+  "steps": [
+    "Beat the egg; add warm water/stock, salt, and light soy sauce; stir gently, trying not to create foam.",
+    "Strain the egg mixture into a heatproof bowl; if bubbles form on the surface, prick them lightly with a toothpick.",
+    "Cover with plastic wrap and poke 8-10 small holes, or use a microwave-safe lid (leave a gap).",
+    "Place in the microwave and heat: 700W: 1 min 30 sec → if needed, heat 20-30 sec more until the surface is just set. 600W: about 1 min 40 sec-2 min 10 sec. 800W: about 1 min 10 sec-1 min 40 sec.",
+    "After heating, remove and rest for 1 minute to let residual heat cook the center completely.",
+    "Drizzle with sesame oil and sprinkle with chopped green onion; serve. Different wattages and containers affect timing; when trying for the first time, heat in short bursts and check repeatedly to find the best time for your device."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "温水",
+      "name": "warm water",
+      "quantity": "100-120",
+      "unit": "ml"
+    },
+    {
+      "source_name": "高汤",
+      "name": "stock",
+      "quantity": "100-120",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "a few",
+      "unit": "drops"
+    }
+  ]
+}

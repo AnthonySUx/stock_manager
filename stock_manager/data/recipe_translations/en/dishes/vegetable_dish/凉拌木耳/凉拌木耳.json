@@ -1,0 +1,79 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌木耳/凉拌木耳.md",
+  "source_sha256": "1fb8a605ac51d7ff2f64d3d4451731b13396fb0d2aad9444e3aeae6f329d9735",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cold Tossed Wood Ear Mushroom",
+  "steps": [
+    "Soak wood ear mushroom in about 400 ml water for about 45 minutes. (Skip this step for wet wood ear mushroom.)",
+    "Remove the roots from the soaked wood ear mushroom (see Figures 4, 5, 6) and wash thoroughly.",
+    "Bring water to a boil in a pot, add the wood ear mushroom after the water boils, and boil over high heat for 1.5-2 minutes.",
+    "Mince the garlic and chili, put them in a bowl (a medium-large bowl may be used), and add salt, sugar, light soy sauce, vinegar, sesame oil, and mustard in order, using the amounts above.",
+    "After removing the wood ear mushroom, drain it and put it into the bowl from the previous step.",
+    "Mix thoroughly and serve on a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "干木耳",
+      "name": "dried wood ear mushroom",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "garlic",
+      "quantity": "2-3",
+      "unit": ""
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芥末",
+      "name": "mustard",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "湿木耳",
+      "name": "fresh wood ear mushroom",
+      "quantity": "120",
+      "unit": "g"
+    }
+  ]
+}

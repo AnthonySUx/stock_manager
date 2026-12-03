@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/drink/牛油果拉西.md",
+  "source_sha256": "3587dbe4b12b819db3d24f9f4c2be59dda17afd0cfc2e8abbf888030dae7cf18",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "アボカドラッシー",
+  "steps": [
+    "アボカドを半分に切り、種を取り、皮をむき、果肉を小さく切る。",
+    "ミキサーに120mlのヨーグルト、切ったアボカド、1大さじのはちみつ、60mlの冷たい牛乳を入れる。",
+    "（任意）カルダモンをひとつまみ加えて独特の風味を出す。",
+    "ミキサーを回し、約1分間攪拌して完全に滑らかで濃厚になるまで混ぜる。",
+    "できた飲み物をグラスに注ぐ。",
+    "（任意）表面にミントを数枚のせるか、5gの刻んだミックスナッツを散らして飾る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "原味酸奶",
+      "name": "ヨーグルト",
+      "quantity": "120",
+      "unit": "ml"
+    },
+    {
+      "source_name": "熟透的牛油果",
+      "name": "アボカド",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "蜂蜜",
+      "name": "はちみつ",
+      "quantity": "1",
+      "unit": "大さじ"
+    },
+    {
+      "source_name": "冷牛奶",
+      "name": "牛乳",
+      "quantity": "60",
+      "unit": "ml"
+    },
+    {
+      "source_name": "小豆蔻粉",
+      "name": "カルダモン",
+      "quantity": "1",
+      "unit": "つまみ"
+    },
+    {
+      "source_name": "薄荷叶",
+      "name": "ミント",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "坚果碎",
+      "name": "砕いたナッツ",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

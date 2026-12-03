@@ -1,0 +1,53 @@
+{
+  "source_path": "dishes/staple/烧饼/芝麻烧饼.md",
+  "source_sha256": "6c7ee42c75c9e3512a7791b8ef5d0e768ad96d24c90e0fda5dc61753eca5f6ea",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "胡麻焼餅",
+  "steps": [
+    "生地：中力粉300g、ドライイースト3g、砂糖3g、ぬるま湯180g、食用油20gを混ぜ、10分間生地を休ませる",
+    "油酥：小さな器に中力粉30g、塩2g、十三香4g、食用油20gを入れ、よく混ぜてから静置する",
+    "成形：生地を長方形に伸ばし、調えた油酥を塗り、一端から巻き、7個に切り分け、二つ折りにして親指と人差し指の付け根で寄せてまとめる。まず水にくぐらせ、次に白ごまをまぶし、小さな円形に伸ばす",
+    "焼く：電餅鐺を予熱し、冷たい油を注ぐ（鍋底に油を広げる）。伸ばした餅を電餅鐺に入れ、餅の上面にも油を薄く塗って均一に伸ばし、蓋をして大餅モードを選ぶ。「叮」と鳴ったら取り出す"
+  ],
+  "ingredients": [
+    {
+      "source_name": "面粉",
+      "name": "中力粉",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酵母粉",
+      "name": "ドライイースト",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "十三香",
+      "name": "十三香（中華ミックススパイス）",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "温水",
+      "name": "ぬるま湯",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

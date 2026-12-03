@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/condiment/葱油.md",
+  "source_sha256": "f82dac14b82f901a8556d6b24b58f3cd428d618b0482d766db3c25edf5aaebe3",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ねぎ油",
+  "steps": [
+    "干しエビを50度の温水に浸し、料理酒10mlを加えて臭みを抜き、10分浸してから取り出して水気を切る。",
+    "ねぎとパクチーを洗い、5cm長さの段に切り、表面の水気を拭き取る。",
+    "玉ねぎを細切りにし、鍋の熱湯で5分ゆでて取り出し、水気を切る。",
+    "しょうがの皮をむき、薄切りにする。",
+    "鍋に食用油を全量入れ、上記の下処理済み材料を加え、中弱火で20分揚げる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香菜",
+      "name": "パクチー",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "开洋",
+      "name": "干しエビ",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "source_path": "dishes/meat_dish/广式萝卜牛腩/广式萝卜牛腩.md",
+  "source_sha256": "47301c4e88951cfadabf0af4ef2b5ec1ba737cd1cb6b170a2138e2a25944e4d2",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cantonese Daikon and Beef Brisket",
+  "steps": [
+    "Start cooking: roll-cut the daikon into chunks and set aside.",
+    "Blanch the whole beef brisket with 2 slices of sliced ginger and 1 handful of scallion tied into a knot; after the water boils, cook for 5-10 minutes, then remove and cut into pieces.",
+    "Cut the beef brisket into chunks, into your preferred size (the beef brisket has been blanched, so it will barely shrink during braising; larger chunks will need relatively more braising time).",
+    "Prepare the sauce for braising the beef brisket: mix fermented bean curd, chu hou sauce, soy sauce, oyster sauce, rock sugar, and salt according to the amounts above (rock sugar ran out, so use white sugar instead).",
+    "Heat oil in a wok, sauté sliced ginger and garlic until fragrant, add the beef brisket, stir-fry until dry, add the mixed sauce, and stir-fry until fragrant; if you prefer a richer color, add a little dark soy sauce to enhance the color.",
+    "After the seasonings are fully combined, pour in hot water.",
+    "Transfer the beef brisket to a soup pot, add cinnamon, star anise, bay leaf, and dried chili, and braise for about 2 hours.",
+    "After the beef brisket is half tender, add daikon and continue braising for 30 minutes.",
+    "Braise until the daikon is tender; the rich, fragrant daikon and beef brisket is ready."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛腩",
+      "name": "beef brisket",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "白萝卜",
+      "name": "daikon",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": "8",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "garlic",
+      "quantity": "5",
+      "unit": "slice"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": "handful"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "1",
+      "unit": "small piece"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "2",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "南乳",
+      "name": "red fermented bean curd",
+      "quantity": "1",
+      "unit": "piece"
+    },
+    {
+      "source_name": "柱侯酱",
+      "name": "chu hou sauce",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

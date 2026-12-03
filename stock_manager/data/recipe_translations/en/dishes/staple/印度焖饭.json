@@ -1,0 +1,195 @@
+{
+  "source_path": "dishes/staple/印度焖饭.md",
+  "source_sha256": "8752f21de4ae30652923b5dfda403588aa93237b0c21e941bcae4f1405a8ba8c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Indian Biryani",
+  "steps": [
+    "【Marinate chicken (1 hour ahead)】Mix yogurt, grated ginger and garlic, ground chili, turmeric, garam masala, salt, and lemon juice in a large bowl.",
+    "Add chicken leg and coat evenly with the marinade.",
+    "Cover with plastic wrap and refrigerate to marinate for at least 1 hour (overnight is better).",
+    "【Prepare saffron milk and fried onion】Soak 0.5 g saffron in 30 ml warm milk for 15 minutes; set aside.",
+    "Pour 50 ml cooking oil into a pot and heat over medium heat.",
+    "Add thinly sliced onion and stir-fry until deep golden brown and crisp (about 12-15 minutes; be patient).",
+    "Remove the fried onion, drain on paper towels; set aside.",
+    "【Cook parboiled rice】Drain the soaked basmati rice.",
+    "Bring 2000 ml water to a boil in a large pot.",
+    "Add bay leaf, cardamom, clove, cinnamon, star anise, and 10 g salt.",
+    "Add the rice and cook over high heat for 5-6 minutes until the grains are about 70% cooked (soft outside, still firm in the center).",
+    "Drain immediately, discard the whole spices; set aside.",
+    "【Assemble and simmer】Grease the bottom of a heavy-bottomed pot with 15 g ghee.",
+    "First layer: spread the marinated chicken evenly over the bottom of the pot.",
+    "Second layer: spread half of the parboiled rice.",
+    "Sprinkle with half of the fried onion, mint, cilantro, and green chili.",
+    "Third layer: spread the remaining rice.",
+    "Sprinkle with the remaining fried onion, mint, and cilantro.",
+    "Drizzle the saffron milk evenly over the top layer of rice.",
+    "Place the remaining 15 g ghee on top (cut into small pieces and scatter).",
+    "Seal the lid: use dough strips made from flour and water to seal the gap along the pot rim (traditional method), or wrap the pot rim with foil and then cover with the lid.",
+    "First heat over high heat for 3 minutes until steam starts to rise inside the pot.",
+    "Then reduce to the lowest heat and simmer for 25-30 minutes.",
+    "After turning off the heat, do not open the lid; let it sit for another 5 minutes.",
+    "Open the lid and gently mix from the bottom with a large spatula so the layers mix evenly.",
+    "Plate and serve with yogurt (Raita)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "巴斯马蒂长粒香米",
+      "name": "basmati rice",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡腿肉",
+      "name": "chicken leg",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸奶",
+      "name": "yogurt",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "6",
+      "unit": "clove"
+    },
+    {
+      "source_name": "青辣椒",
+      "name": "green chili",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "薄荷叶",
+      "name": "mint",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "藏红花",
+      "name": "saffron",
+      "quantity": "0.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酥油",
+      "name": "ghee",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜黄粉",
+      "name": "turmeric",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "红辣椒粉",
+      "name": "ground chili",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "印度综合香料粉",
+      "name": "garam masala",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "月桂叶",
+      "name": "bay leaf",
+      "quantity": "2",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "肉桂棒",
+      "name": "cinnamon",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "小豆蔻",
+      "name": "cardamom",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "丁香",
+      "name": "clove",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "面团",
+      "name": "dough",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "柠檬汁",
+      "name": "lemon juice",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "2000",
+      "unit": "ml"
+    }
+  ]
+}

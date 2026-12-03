@@ -1,0 +1,101 @@
+{
+  "source_path": "dishes/breakfast/意式香肠北非蛋.md",
+  "source_sha256": "03b6ee6fe726e51f36220bc3bd1fc46dacc1b2582fe2c3cb0d50260d1d3a8808",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "イタリアンソーセージのシャクシュカ",
+  "steps": [
+    "イタリアンソーセージからケーシングを外しておく；玉ねぎを小さめの角切りにする；パプリカを細切りにする。",
+    "広口のフライパンにオリーブオイル10ml～15mlを入れ、中火で加熱する。",
+    "下処理したソーセージまたはランチョンミートを入れ、縁がきつね色でカリッとするまで炒める（生ソーセージを使う場合は、炒めながらスプーンで崩して色が変わるまで炒める）。",
+    "玉ねぎの角切りとパプリカの細切りを鍋に加え、肉と一緒に4～5分間炒め続け、野菜が柔らかくなり玉ねぎが半透明になるまで炒める。",
+    "パスタソースを加えてよく混ぜる。火を中弱火に落とし、軽く沸騰する状態で2～3分煮込む。（ソースが濃すぎる場合は水15mlを加えてもよい）。",
+    "スプーンの背で鍋内のソースに3～4個の小さな「くぼみ」を作る。",
+    "卵を1個ずつ慎重に各くぼみに割り入れる。",
+    "フライパンに蓋をし、蒸気で卵白に火を通す。3～5分待つ。注意：頻繁に状態を確認する。卵白が不透明になって固まり、フライパンを軽く揺らすと黄身がまだ揺れる（半熟状態）時点でこの工程を終える。",
+    "火を止める。好みで、すりおろしたパルメザンチーズ、新鮮なパセリ、粗びき唐辛子を振りかける。",
+    "フライパンをそのまま食卓に出し、ハード系のパンで黄身とソースをすくって食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "意式猪肉香肠",
+      "name": "イタリアンソーセージ（豚肉）",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "辣香肠",
+      "name": "チョリソー",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "切块的午餐肉",
+      "name": "ランチョンミート",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "百味来 拿坡里意面酱",
+      "name": "パスタソース",
+      "quantity": "1",
+      "unit": "缶"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "3-4",
+      "unit": "個"
+    },
+    {
+      "source_name": "甜椒",
+      "name": "パプリカ",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "オリーブオイル",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "帕马森干酪",
+      "name": "パルメザンチーズ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "欧芹",
+      "name": "パセリ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干辣椒碎",
+      "name": "粗びき唐辛子",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "面包",
+      "name": "パン",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "肉类",
+      "name": "肉類",
+      "quantity": "100-150",
+      "unit": "g"
+    }
+  ]
+}

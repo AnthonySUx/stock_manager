@@ -1,0 +1,79 @@
+{
+  "source_path": "dishes/breakfast/茶叶蛋.md",
+  "source_sha256": "23a66f6f45b353962254e0d90733ebaba4010aca3f868402dba0d4c8a93225bd",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tea Eggs",
+  "steps": [
+    "Boil eggs in cold water over high heat for about 8 minutes (depending on your cookware).",
+    "Remove eggs and cool in cold water.",
+    "Tap eggs against each other to crack each egg.",
+    "Put eggs in a pot; add star anise, bay leaf, cinnamon, fennel, rock sugar, black tea, light soy sauce, dark soy sauce, and salt.",
+    "Add water until eggs are submerged.",
+    "Bring to a boil over high heat, then reduce to medium-low heat and cook for 15 minutes; after cooking for 15 minutes over medium heat, remove solids and soak eggs a while longer for better flavor."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "0.5-1",
+      "unit": "g"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "茴香",
+      "name": "fennel seeds",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "红茶",
+      "name": "black tea",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

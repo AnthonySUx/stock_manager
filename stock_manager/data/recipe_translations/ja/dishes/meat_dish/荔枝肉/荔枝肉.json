@@ -1,0 +1,107 @@
+{
+  "source_path": "dishes/meat_dish/荔枝肉/荔枝肉.md",
+  "source_sha256": "b2b68737a53faaca3d216875c33542b2e0dff60aacfa633d84e580db3a257802",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "茘枝肉（ライチ形の甘酢豚）",
+  "steps": [
+    "豚肉を2〜3 cm角に切る。大きめのボウルに入れ、卵1個、片栗粉50 g、中華薄口醤油3 ml、鶏だし粉末2 gを加える。",
+    "よく混ぜ、片栗粉が豚肉の表面を覆うまで混ぜる（ゆるすぎる場合は片栗粉を追加し、固すぎる場合は水を加える）。その後、食用油5 mlを加え、よく混ぜておく。",
+    "別のボウルを用意し、ケチャップ、鶏だし粉末3 g、中華薄口醤油2 ml、しょうがのみじん切り、砂糖、片栗粉10 g、酢、冷水200 mlを加え、よく混ぜておく。",
+    "パイナップルを1個切る。1.5〜2 cm大のパイナップルを6切れ用意する。",
+    "鍋を火にかけ、食用油500 mlを注ぎ、揚げる音が聞こえるまで加熱する。",
+    "豚肉を1つずつ鍋に入れる（決してボウルごと入れない）。各肉がくっつかないようにする。",
+    "豚肉をすべて入れた後、30秒ごとにお玉で両面を返しながら、豚肉の表面がきつね色になるまで揚げる。",
+    "豚肉を取り出し、1分後に再び油の鍋に入れて揚げ続け、豚肉の表面がこんがりきつね色になるまで揚げる。取り出して大きめのボウルに入れておく。",
+    "鍋を火にかけ、合わせ調味料を注ぎ、30秒後に豚肉とパイナップルを加え、よく炒めてから器に盛る。",
+    "ごまを散らす。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "瘦肉",
+      "name": "豚赤身肉",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "凤梨",
+      "name": "パイナップル",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "片栗粉",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜末",
+      "name": "しょうがのみじん切り",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "ごま",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ケチャップ",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "香醋",
+      "name": "黒酢",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鲜香菇",
+      "name": "生しいたけ",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "蟹味菇",
+      "name": "ぶなしめじ",
+      "quantity": "30",
+      "unit": "g"
+    }
+  ]
+}

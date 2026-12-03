@@ -1,0 +1,76 @@
+{
+  "source_path": "dishes/vegetable_dish/金针菇日本豆腐煲.md",
+  "source_sha256": "63e116fba2f6f6fa079fa1a998ef81ecedb7d9231e640b3f71e2e67b8e8cd036",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "えのき茸と卵豆腐の土鍋煮込み",
+  "steps": [
+    "卵豆腐を薄切りにし、弱火で両面がきつね色になるまで焼いて取り出しておく。",
+    "にんにくをみじん切りにする。中華薄口醤油、オイスターソース、中華たまり醤油、砂糖、100mlの水を混ぜ合わせてたれを作っておく。",
+    "鍋を熱して食用油を入れ、油が熱くなったら唐辛子とにんにくのみじん切りを入れて香りを出す。えのき茸を先に入れて柔らかくなるまで炒め、焼いた卵豆腐をえのき茸の上に平らに並べ、#2のたれを注ぎ、5分間蒸し煮にしてから強火で汁気を飛ばす。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "金针菇",
+      "name": "えのき茸",
+      "quantity": "1-2",
+      "unit": "束"
+    },
+    {
+      "source_name": "日本豆腐",
+      "name": "卵豆腐",
+      "quantity": "2",
+      "unit": "袋"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": "3-5",
+      "unit": "本"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "2-3",
+      "unit": "片"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "3",
+      "unit": "ml"
+    }
+  ]
+}

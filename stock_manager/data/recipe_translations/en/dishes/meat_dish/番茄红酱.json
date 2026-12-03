@@ -1,0 +1,96 @@
+{
+  "source_path": "dishes/meat_dish/番茄红酱.md",
+  "source_sha256": "43837da6cf30e8719c83740abed7879be2c52a5ea732ff17592a25f0dcc4ee06",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tomato Red Sauce",
+  "steps": [
+    "Chop carrot, celery, and onion; slice garlic.",
+    "Add 10 ml olive oil; heat the oil and add the vegetables to the pan. Stir-fry over high heat until slightly colored, then remove.",
+    "Add 10 ml oil to the pan, add garlic and stir-fry for 10 seconds, add ground beef, sugar, salt, black pepper, and spices, and stir-fry the beef until crisp (crumbly).",
+    "Add the stir-fried vegetables and ketchup, continue stir-frying, and mix evenly.",
+    "Slowly pour in milk in several batches, cook over medium-low heat for 30 minutes, and finish."
+  ],
+  "ingredients": [
+    {
+      "source_name": "碎牛肉",
+      "name": "ground beef",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "芹菜",
+      "name": "celery",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "olive oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "300",
+      "unit": "ml"
+    },
+    {
+      "source_name": "干罗勒",
+      "name": "dried basil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "百里香",
+      "name": "thyme",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

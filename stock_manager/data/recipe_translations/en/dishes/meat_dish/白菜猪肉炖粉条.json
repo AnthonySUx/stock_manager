@@ -1,0 +1,72 @@
+{
+  "source_path": "dishes/meat_dish/白菜猪肉炖粉条.md",
+  "source_sha256": "ff930ac08e956ace8584c99e0b30de2f45879a39e5d0ceab9db864aa7e7a1508",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Napa Cabbage and Pork Belly Stew with Potato Starch Noodles",
+  "steps": [
+    "Boil water in a pot; after boiling, add dried potato starch noodles, cook 5 minutes, pour into a container with the water, cover, and keep soaking for later use (do this first; proceed with the following steps meanwhile).",
+    "Cut pork belly into 3 mm slices; set aside.",
+    "Separate tender napa cabbage leaves and napa cabbage stems, cut each into pieces, keeping them as 2 separate piles, and set aside.",
+    "Heat a wok, add 10 ml–15 ml cooking oil, and wait 10 seconds to heat the oil.",
+    "Add pork belly and keep stir-frying until the meat changes color.",
+    "Add dark soy sauce and stir-fry 1 minute to color the meat.",
+    "Add napa cabbage stems, salt, and light soy sauce; stir-fry 1 minute (if sticking, add 10 ml water).",
+    "Add water to cover all ingredients, add chicken bouillon powder and thirteen-spice powder; after boiling, reduce heat and wait 20 minutes.",
+    "Drain potato starch noodles, cut into short sections, put in a bowl, and set aside.",
+    "Add tender napa cabbage leaves; after stir-frying evenly, place potato starch noodles on top of the vegetables, cover, and cook 5 more minutes.",
+    "Taste, turn off the heat, and reduce the sauce."
+  ],
+  "ingredients": [
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "白菜",
+      "name": "napa cabbage",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆干粉条",
+      "name": "potato starch noodles",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "十三香",
+      "name": "thirteen-spice powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

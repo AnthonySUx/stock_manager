@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/breakfast/韩国麻药鸡蛋.md",
+  "source_sha256": "b7d7307a6a4522016ac02d730a5728cce840ae88adf6121f6ffc205332b86358",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Korean Mayak Eggs",
+  "steps": [
+    "Bring a pot of water to a boil; after the water boils, add eggs and cook for 7 minutes (for perfectly soft-boiled eggs).",
+    "While cooking the eggs, make the sauce: pour 4 tbsp soy sauce, 4 tbsp water, 2 tbsp mirin, and 2 tbsp sugar into a small pot.",
+    "Heat the sauce to a boil and boil to evaporate the alcohol from the mirin, then turn off the heat and let cool.",
+    "Add sliced chili to the cooled sauce.",
+    "Remove the cooked eggs, place in ice water to cool, then peel the shells.",
+    "Place the peeled eggs in the prepared sauce; drizzle 5 ml sesame oil over the surface and sprinkle with chopped scallion.",
+    "Refrigerate and wait 1–2 hours to let the eggs absorb the flavor."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "5-8",
+      "unit": ""
+    },
+    {
+      "source_name": "韩式酱油",
+      "name": "Korean soy sauce",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "日式味淋",
+      "name": "mirin",
+      "quantity": "2",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "2",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "芝麻油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "青葱",
+      "name": "scallion",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "chili",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "4",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "4",
+      "unit": "tbsp"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "source_path": "dishes/semi-finished/速冻汤圆/速冻汤圆.md",
+  "source_sha256": "3cd44d0a1a36e8a24d63fe03cc160533947f7840c656d8be7db3661b0af16fbe",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Frozen Glutinous Rice Balls",
+  "steps": [
+    "Remove frozen glutinous rice balls and place in a bowl.",
+    "Pour boiling water over them until submerged.",
+    "Microwave on high for 4 minutes.",
+    "If the glutinous rice balls have absorbed water and expanded, they are cooked.",
+    "If not cooked, heat for another 1 minute."
+  ],
+  "ingredients": [
+    {
+      "source_name": "速冻汤圆",
+      "name": "frozen glutinous rice balls",
+      "quantity": "11",
+      "unit": ""
+    }
+  ]
+}

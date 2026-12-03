@@ -1,0 +1,53 @@
+{
+  "source_path": "dishes/condiment/糖醋汁.md",
+  "source_sha256": "f2d9d1c359cc708270406f36e6c2fbfddab7ef6dd91ec627bcb3dbdfa495f37b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sweet and Sour Sauce",
+  "steps": [
+    "Mix the seasonings in a small bowl in the specified proportions.",
+    "Prepare the dish as required, then pour the prepared sweet and sour sauce into the pot.",
+    "Cook for 5-10 minutes, depending on the dish.",
+    "Reduce the sauce over high heat to make the dish richer, more fragrant, and glossier."
+  ],
+  "ingredients": [
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "白醋",
+      "name": "white vinegar",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "米醋",
+      "name": "rice vinegar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "40",
+      "unit": "ml"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "source_path": "dishes/breakfast/微波炉荷包蛋.md",
+  "source_sha256": "afc063198f44fa4d358c18a8177634b1b4da30f791910c82386acee1678a543b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Microwave Poached Egg",
+  "steps": [
+    "Crack the eggs into a small bowl, and use chopsticks to poke 2 holes in all egg yolks to prevent heating from dirtying the microwave.",
+    "Then pour room-temperature water into the bowl.",
+    "Then pour salt into the bowl.",
+    "Finally add sesame oil.",
+    "Place the bowl with the ingredients into the microwave and heat on high for 80 seconds.",
+    "After the set time, use a cloth to protect your hand and take out the finished dish."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "芝麻油",
+      "name": "sesame oil",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "0.8",
+      "unit": "g"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "water",
+      "quantity": "35",
+      "unit": "ml"
+    }
+  ]
+}

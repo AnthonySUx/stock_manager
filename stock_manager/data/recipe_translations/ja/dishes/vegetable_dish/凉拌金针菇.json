@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/vegetable_dish/凉拌金针菇.md",
+  "source_sha256": "3ffc9ae8bf9ffe5bb388fa98dd763a8a250f96042d04e05a5d4c2c1f6a04211f",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "えのき茸の和え物",
+  "steps": [
+    "えのき茸の根元を切り落とし、水でよく洗って取っておく。",
+    "小ねぎを洗って小口切りにし、取っておく。",
+    "にんにくの皮をむき、みじん切りにして取っておく。",
+    "鍋に飲用水1000 mlを入れて強火で沸騰させる。",
+    "えのき茸を入れ、柔らかくなるまで1〜2分ゆでる。",
+    "煮たえのき茸を取り出して水気を切り、大きめのボウルに入れておく。",
+    "別の清潔な小ボウルに中華薄口醤油15 ml、酢10 ml、砂糖3 g（任意）、ごま油5 ml（任意）を加える。",
+    "刻んだにんにくを加える。",
+    "よく混ぜ、砂糖を完全に溶かしてタレを均一に混ぜる。",
+    "できたタレをえのき茸に均一にかける。",
+    "刻んだ小ねぎを散らす。",
+    "好みに応じてラー油5 ml（任意）をかける。",
+    "菜箸で軽く混ぜ合わせ、すぐに食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "金针菇",
+      "name": "えのき茸",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "片"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "ラー油",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

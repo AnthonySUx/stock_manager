@@ -1,0 +1,104 @@
+{
+  "source_path": "dishes/meat_dish/鱼香茄子/鱼香茄子.md",
+  "source_sha256": "3b1304b832bf2c010bc55d0de647d49f776545dfed24ec2c99869cdc5027707e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Fish-Fragrant Eggplant",
+  "steps": [
+    "Cut eggplant into strips.",
+    "Mince the pork, finely chop scallion, ginger, and garlic, and dice chili.",
+    "Make yuxiang sauce: put salt, monosodium glutamate, sugar, light soy sauce, dark soy sauce, vinegar, and starch slurry into a bowl and stir well.",
+    "Pour 300ml oil into wok, turn on low heat (low heat is easy to control), wait until oil is 7/10 hot (about 40 seconds on low heat, with smoke rising), add eggplant and fry for 2 minutes; remove when eggplant edges are slightly yellow. Set aside excess oil for later stir-frying.",
+    "Leave 15–30ml oil in wok, add ground pork and stir-fry until color turns white, then remove.",
+    "Pour 15–30ml oil into wok, add doubanjiang, white parts of scallion, ginger, and garlic; stir-fry until fragrant, then add ground pork and stir-fry evenly.",
+    "Add 80–150ml water (water level should reach about 80% of eggplant height), add eggplant and pour in sauce; stir-fry over high heat until flavorful and sauce thickens. Finally add scallion, stir-fry evenly, and dish out."
+  ],
+  "ingredients": [
+    {
+      "source_name": "茄子",
+      "name": "eggplant",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "肉末",
+      "name": "ground pork",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3-5",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "5-10",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水淀粉",
+      "name": "starch slurry",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "20-30",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

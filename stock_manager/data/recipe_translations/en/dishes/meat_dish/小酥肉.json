@@ -1,0 +1,131 @@
+{
+  "source_path": "dishes/meat_dish/小酥肉.md",
+  "source_sha256": "ae8227671f6e1e2eebc639abac8c3486df44156950a262db8f35bb36d9030700",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Crispy Fried Pork",
+  "steps": [
+    "[Ginger and Scallion Water] Julienne the ginger; leave the scallion whole.",
+    "Pour in cooking wine and water according to the calculation formula.",
+    "Knead with hands for 5 minutes so the flavor of ginger and scallion fully infuses into the water.",
+    "[Pork Preparation] Remove the skin from the pork and wash it.",
+    "Cut into pork strips 8–10 cm long and 1.5 cm thick.",
+    "Add salt, thirteen-spice powder, ground pepper, monosodium glutamate, chicken bouillon powder, crushed Sichuan pepper, whole Sichuan pepper, and light soy sauce according to the above calculation formula.",
+    "Pour in the ginger and scallion water prepared earlier.",
+    "Mix well and knead thoroughly for 10 minutes until the pork absorbs all the water and becomes sticky to the touch.",
+    "Cover with plastic wrap and let rest in the refrigerator for 30 minutes.",
+    "[Coating the Pork] Pour all-purpose flour and sweet potato starch into the marinated pork, and add egg white.",
+    "Knead thoroughly for 15 minutes.",
+    "[First Fry to Set Shape] Pour vegetable oil into the pot; control the amount according to the pot size so the oil level is at least 3 cm high.",
+    "Heat the oil over high heat to 150°C, then reduce to low heat and maintain the temperature.",
+    "Use chopsticks to place the coated pork strips into the oil, straighten them into your preferred shape, and fry for 3–5 minutes to set the shape. When the color looks slightly yellow and they feel slightly firm when turned with a spatula, they are ready. The exact time depends on the size of the pork pieces, oil temperature, and coating thickness.",
+    "Remove and drain off the oil. Tips: If unsure about the timing, fry a little longer; otherwise the pork will have a slightly raw taste. If inexperienced, add them to the pot one by one to prevent sticking.",
+    "[Second Fry to Finish] Raise the oil temperature to 180°C, add the first-fried pork strips, and fry until golden brown; then remove."
+  ],
+  "ingredients": [
+    {
+      "source_name": "去皮猪肉",
+      "name": "pork",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "植物油",
+      "name": "vegetable oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老姜",
+      "name": "mature ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "十三香",
+      "name": "thirteen-spice powder",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒碎",
+      "name": "Sichuan pepper",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒粒",
+      "name": "Sichuan pepper",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "面粉",
+      "name": "all-purpose flour",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "红薯淀粉",
+      "name": "sweet potato starch",
+      "quantity": "120",
+      "unit": "g"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "80",
+      "unit": "g"
+    }
+  ]
+}

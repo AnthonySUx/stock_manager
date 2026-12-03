@@ -1,0 +1,67 @@
+{
+  "source_path": "dishes/staple/火腿饭团/火腿饭团.md",
+  "source_sha256": "192e2ba3063c84244c7220f979dc40b6b1cc439bd48250b3844054ab7b49939e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Ham Rice Balls",
+  "steps": [
+    "Put cooked rice and water in the rice cooker, select rice mode, and wait until done.",
+    "Put frozen corn kernels and green peas in a pot, add water to cover all ingredients, and after boiling wait 2 minutes, then drain.",
+    "Cut ham into 1 cm cubes.",
+    "Meanwhile, add 10 ml cooking oil, add ham, and stir-fry until ham is browned.",
+    "Put cooked rice, ham, nori, green peas, corn kernels, and salad dressing in a bowl and mix well.",
+    "Serve on a plate (if available)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "火腿",
+      "name": "ham",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "米饭",
+      "name": "cooked rice",
+      "quantity": "125",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "90",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冷冻青豆",
+      "name": "green pea",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "冷冻玉米粒",
+      "name": "corn kernels",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "海苔碎",
+      "name": "nori",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "喜欢的沙拉酱",
+      "name": "salad dressing",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

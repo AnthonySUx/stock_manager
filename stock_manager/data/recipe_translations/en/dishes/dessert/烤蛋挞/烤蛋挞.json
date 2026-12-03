@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/dessert/烤蛋挞/烤蛋挞.md",
+  "source_sha256": "72577e8341cd47da755241aa8933b9563e0a8866291272061856d181e1691765",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Baked Egg Tarts",
+  "steps": [
+    "Place a bowl on the gram scale and weigh out 450 grams of heavy cream (record heavy cream density as 1 here).",
+    "Add 80 grams of sugar (medium sweetness; adjust to taste, recommended range 60–100 grams).",
+    "Add 200 grams of milk (record milk density as 1 here).",
+    "Take 8 egg yolks and add them; reserve the egg whites for other uses.",
+    "Stir all ingredients evenly until the sugar is completely melted.",
+    "Use a mesh sieve to strain the mixed ingredients, removing egg membrane, eggshell, undissolved sugar, and clumped heavy cream.",
+    "At this point, set the oven to 220 degrees Celsius and start preheating (about 10 minutes); remember to take out the baking tray.",
+    "Place the tart shells evenly on the baking tray at 0.5 cm intervals.",
+    "Pour the strained mixture into the tart shells; the liquid level should be 0.5 cm below the upper rim of the tart shell, not too much.",
+    "By this step, the semi-finished egg tarts are complete; they can be placed directly in the freezer for quick freezing and stored for more than 12 hours.",
+    "Bake the semi-finished egg tarts in the oven at 200 degrees Celsius for 25 minutes.",
+    "Serve after baking."
+  ],
+  "ingredients": [
+    {
+      "source_name": "蛋挞皮",
+      "name": "tart shell",
+      "quantity": "30",
+      "unit": ""
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "8",
+      "unit": ""
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淡奶油",
+      "name": "heavy cream",
+      "quantity": "450",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "克数称",
+      "name": "gram scale",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

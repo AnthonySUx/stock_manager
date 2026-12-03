@@ -1,0 +1,121 @@
+{
+  "source_path": "dishes/meat_dish/猪皮冻/猪皮冻.md",
+  "source_sha256": "b2602127cd4480f88f26ac7a83eb60be29747ed7326dd9df791f917e29dea3cb",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pork Skin Jelly",
+  "steps": [
+    "Cut the pork skin into pieces no larger than 10 cm; soak in clean water for 12 hours; then put into a pot with cold water, add 10 g ginger and 50 ml cooking wine, blanch for 5-10 minutes, remove, and place in cold water.",
+    "Put the blanched pork skin on a cutting board, remove all the white fatty layer, then cut into strips no more than 3 mm, and put into a basin.",
+    "Add 20 g white vinegar and 5 g salt, rub vigorously for 3 minutes, then rinse with clean water; the pork skin now has basically no off-odor.",
+    "Add 4 kg water to a pot, add the pork skin, 10 g scallion, 10 g sliced ginger, 10 g star anise, and 5 g Sichuan pepper, bring to a boil over high heat, then simmer over low heat for 90 minutes until the pork skin is soft and tender.",
+    "Then add 8 g salt, 10 g monosodium glutamate, 15 g chicken bouillon powder, 50 ml light soy sauce, and 20 ml dark soy sauce to season; pour into a dish, pick out the scallion, ginger, and star anise, and let cool until jelly-like.",
+    "Refrigerate; before serving, cut into small pieces or thick slices."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪皮",
+      "name": "pork skin",
+      "quantity": "1",
+      "unit": "kg"
+    },
+    {
+      "source_name": "大料",
+      "name": "star anise",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芷",
+      "name": "dahurian angelica root",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "丁香",
+      "name": "clove",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小茴香",
+      "name": "fennel seeds",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "4",
+      "unit": "kg"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "13",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

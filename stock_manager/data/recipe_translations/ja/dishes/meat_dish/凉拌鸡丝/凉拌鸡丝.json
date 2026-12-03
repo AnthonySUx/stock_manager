@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/meat_dish/凉拌鸡丝/凉拌鸡丝.md",
+  "source_sha256": "9e61031ea3b77c4686b05fb40bf54f50928c9ff807acd81d9a1dcdf3b1345c18",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "鶏むね肉の細切り和え",
+  "steps": [
+    "しょうがを薄切りにして取っておく。",
+    "鍋に水4リットルを入れる。",
+    "鶏むね肉としょうがの薄切りを加える。",
+    "料理酒20ミリリットルを加える。",
+    "強火にかけ、ふたをせずに沸騰させる。",
+    "沸騰したら中火にし、スプーンでアクをすくい取る。",
+    "そのまま5〜7分煮る。冷凍でない肉は5分、冷凍肉は7分煮る。",
+    "鶏むね肉の大きさで加熱時間は変わる。菜箸を鶏むね肉に刺し、すっと通れば火が通っている。通らなければ煮る時間を延ばす。",
+    "湯冷ましで鶏むね肉を洗い、室温まで冷ます。",
+    "鶏むね肉を繊維に沿って細く裂く。",
+    "器を1つ用意する。",
+    "器に花椒油、中華薄口醤油、黒酢、砂糖、塩を入れる。",
+    "調味液を混ぜ、砂糖と塩をできるだけ溶かす。",
+    "合わせ調味料を鶏むね肉の細切りに加え、よく混ぜる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡胸肉",
+      "name": "鶏むね肉",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "麻油",
+      "name": "花椒油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "4",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香醋",
+      "name": "黒酢",
+      "quantity": "4",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "凉白开水",
+      "name": "湯冷まし",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

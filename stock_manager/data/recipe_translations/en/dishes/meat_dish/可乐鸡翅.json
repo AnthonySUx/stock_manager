@@ -1,0 +1,80 @@
+{
+  "source_path": "dishes/meat_dish/可乐鸡翅.md",
+  "source_sha256": "1e4b0a32130955be99a966467200076a985b0bd031e2853e0879991ec961aaf0",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cola Chicken Wings",
+  "steps": [
+    "Put the chicken wingette into a pot, add cold water to cover, add 1 slice of ginger and 10-20 ml cooking wine. Bring to a boil over high heat (about 2 minutes), skim off the foam, and drain: this step is for chilled chicken wingette; for freshly bought chicken wingette, score it directly and marinate with light soy sauce.",
+    "Remove the chicken wingette and score two cuts on each side with a knife. Marinate the chicken wingette with about 10 g light soy sauce for 10 minutes (as long as the light soy sauce fully coats the surface for flavor).",
+    "Heat oil in the pot again over low heat, first sauté the remaining ginger until fragrant, then add the marinated chicken wingette. Pan-fry the chicken wingette until golden and turn it over (until both sides are golden). Stir the chicken wingette once with a wok spoon and toss 4-5 times with the ginger (to prevent the chicken wingette and ginger from sticking).",
+    "When the chicken wingette is golden, pour in cola to cover the chicken wingette, bring the cola in the pot to a boil over high heat, then skim off the floating black foam (including blood). At this point, add the scallion knot.",
+    "Season: add 2 g salt, 10 g sugar, and 3 g light soy sauce to season (you can use dark soy sauce to adjust the base color as appropriate, 3 g).",
+    "Wait until the scallion knot turns yellow, remove it together with the ginger, and turn to medium heat to continue simmering the chicken wingette in cola.",
+    "Wait until the cola becomes syrupy, turn to low heat so the sauce clings tightly to the chicken wingette. Remove from the pot and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡翅中",
+      "name": "chicken wingette",
+      "quantity": "10-12",
+      "unit": ""
+    },
+    {
+      "source_name": "可乐",
+      "name": "cola",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

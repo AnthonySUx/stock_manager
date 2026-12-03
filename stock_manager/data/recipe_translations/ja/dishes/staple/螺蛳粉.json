@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/staple/螺蛳粉.md",
+  "source_sha256": "0e7baf84512c8dfde0ace61363835589ba32468fa27fef46c35593418d38a0da",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "タニシ麺（ルオスーフェン）",
+  "steps": [
+    "鍋に水を入れて沸騰させる",
+    "ビーフンを入れ、3〜5分煮る。途中で箸でかき混ぜ、麺がくっつかないようにする",
+    "スープ調味料の小袋を加え、好みに合わせて量を調整する",
+    "きくらげ入り具材パック、落花生、タニシの身パックなどの一部の具材パックを加える（これらの具材は味が染みるまでしばらく煮る）",
+    "酢、ラー油入り調味料パックを加え、好みに合わせて量を調整する",
+    "かき混ぜてから取り出し、どんぶりに入れる",
+    "残りの具材パック（たけのこの漬物、湯葉パックなど）を加える（これらの具材はスープに長く浸さない）",
+    "おいしくいただく"
+  ],
+  "ingredients": [
+    {
+      "source_name": "米粉",
+      "name": "ビーフン",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "螺蛳肉包",
+      "name": "タニシの身パック",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "汤料包",
+      "name": "スープ調味料の小袋",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酸笋包",
+      "name": "たけのこの漬物",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花生包",
+      "name": "落花生",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆皮包",
+      "name": "湯葉パック",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "木耳包等配料包",
+      "name": "きくらげ入り具材パック",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "醋包",
+      "name": "酢",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "辣椒油等调味包",
+      "name": "ラー油入り調味料パック",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "1",
+      "unit": "L"
+    }
+  ]
+}

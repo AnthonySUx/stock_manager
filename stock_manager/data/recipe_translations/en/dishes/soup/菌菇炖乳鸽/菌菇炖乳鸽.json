@@ -1,0 +1,53 @@
+{
+  "source_path": "dishes/soup/菌菇炖乳鸽/菌菇炖乳鸽.md",
+  "source_sha256": "e1d86e2d918b9c50dc04d1d401169e781ffb84addc287d320e38c4413e115ed5",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mushroom Stewed Squab",
+  "steps": [
+    "Rinse the squab, prepared by the helpful vendor, in cold water.",
+    "Place the rinsed squab in a pot of cold water, add 15 ml cooking wine and ginger, bring the water to a boil, then remove the squab immediately; otherwise nutrients will be lost.",
+    "Put the squab into a pressure cooker or clay pot, add enough water to cover the squab, and add 20 g ginger, 200 g corn, and 100 g mushroom; note: pressure cooker 30 minutes, clay pot simmer on low heat for 40–60 minutes after the water boils.",
+    "When the time is up, transfer to bowls and add 3–5 g salt."
+  ],
+  "ingredients": [
+    {
+      "source_name": "乳鸽",
+      "name": "squab",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "菌菇",
+      "name": "mushroom",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米",
+      "name": "corn",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

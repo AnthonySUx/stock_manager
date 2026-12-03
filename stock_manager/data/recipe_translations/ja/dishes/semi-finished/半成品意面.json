@@ -1,0 +1,29 @@
+{
+  "source_path": "dishes/semi-finished/半成品意面.md",
+  "source_sha256": "827817152be51118aaae6accc417015cbd37575877e5957a2b8145af8acbca93",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "半調理済みパスタ",
+  "steps": [
+    "【方法1 - フライパン】フライパンを熱する",
+    "フライパンに 50 ml の水を入れる",
+    "麺を入れ、1 分炒める",
+    "ソースを入れ、1 分炒め合わせる",
+    "皿に盛り付ける",
+    "【方法2 - 電子レンジ】電子レンジ対応の皿に麺を入れる",
+    "付属のソースを麺にかける",
+    "水 50 ml を注ぐ",
+    "700W で 2 分加熱する",
+    "取り出してよく混ぜる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

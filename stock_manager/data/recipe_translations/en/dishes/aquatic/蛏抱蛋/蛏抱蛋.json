@@ -1,0 +1,65 @@
+{
+  "source_path": "dishes/aquatic/蛏抱蛋/蛏抱蛋.md",
+  "source_sha256": "328e71351946eb93ba64dbf49021639bf66aacbb495755c97f9ce8d824d6b962",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Razor Clam Omelette",
+  "steps": [
+    "Bring water to a boil, add razor clam, boil for 2 minutes, remove, shell, and place in a large bowl.",
+    "Add onion, light soy sauce, cooking wine, chicken bouillon powder, and starch to the large bowl, then mix thoroughly.",
+    "Crack 2 eggs into the large bowl and continue mixing.",
+    "Heat cooking oil in a pan, pour the razor clam mixture from the bowl into the pan, fry until one side is golden brown, then flip and continue frying."
+  ],
+  "ingredients": [
+    {
+      "source_name": "蛏子",
+      "name": "razor clam",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "0.25",
+      "unit": ""
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

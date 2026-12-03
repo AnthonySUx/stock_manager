@@ -1,0 +1,121 @@
+{
+  "source_path": "dishes/meat_dish/猪皮冻/猪皮冻.md",
+  "source_sha256": "b2602127cd4480f88f26ac7a83eb60be29747ed7326dd9df791f917e29dea3cb",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "豚皮の煮こごり",
+  "steps": [
+    "豚皮を10cm以下の小塊に切り、水に12時間浸す。その後、冷水の鍋に入れ、しょうが10g、料理酒50mlを加えて5〜10分下茹でし、引き上げて冷水に入れる。",
+    "下茹でした豚皮をまな板に置き、白い肉の部分をすべて取り除き、3mm以下の細切りにしてボウルに入れる。",
+    "白酢20g、塩5gを加え、3分間強く揉み洗いし、水で洗い流す。この時点で豚皮の臭みはほぼない。",
+    "鍋に水4kgを入れ、豚皮、ねぎ10g、しょうがの薄切り10g、八角10g、花椒5gを入れる。強火で沸騰させた後、弱火で90分、豚皮が柔らかくなるまで煮込む。",
+    "さらに塩8g、うま味調味料10g、鶏だし粉末15g、中華薄口醤油50ml、中華たまり醤油20mlを加えて味を調え、器に移す。ねぎとしょうが、八角を取り除き、ゼリー状になるまで冷ます。",
+    "冷蔵庫で冷やせばよい。食べる際は小塊または厚切りに切る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪皮",
+      "name": "豚皮",
+      "quantity": "1",
+      "unit": "kg"
+    },
+    {
+      "source_name": "大料",
+      "name": "八角",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芷",
+      "name": "ビャクシ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "丁香",
+      "name": "クローブ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "小茴香",
+      "name": "フェンネルシード",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "4",
+      "unit": "kg"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "13",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "うま味調味料",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜片",
+      "name": "しょうがの薄切り",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

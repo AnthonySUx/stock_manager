@@ -1,0 +1,73 @@
+{
+  "source_path": "dishes/vegetable_dish/油醋爆蛋.md",
+  "source_sha256": "101f2ae70ddd003749c6ee921426b629dc951461a2c512de1a2e1ca47f58baf4",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "食用油と酢の卵炒め",
+  "steps": [
+    "卵は溶きほぐさず、そのまま器に割り入れて用意する。",
+    "小ねぎは3cm長さに切る。",
+    "にんにくと唐辛子をにんにく刻み器に入れ、みじん切りにする。",
+    "酢、中華薄口醤油、オイスターソース、砂糖、水を小さな器に入れ、よく混ぜて甘酢だれにする。",
+    "食用油を熱して卵を流し入れ、卵が固まったら大きく崩し、にんにくのみじん切り、唐辛子のみじん切り、甘酢だれを加える。",
+    "強火で汁気を飛ばし、仕上げ直前に小ねぎを加える。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "唐辛子",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "35-50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香醋",
+      "name": "黒酢",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "0-5",
+      "unit": "g"
+    }
+  ]
+}

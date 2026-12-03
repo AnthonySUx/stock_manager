@@ -1,0 +1,80 @@
+{
+  "source_path": "dishes/vegetable_dish/酸辣土豆丝.md",
+  "source_sha256": "c6bf903ae1c79e1089f32bffb79a14dd4d2bea58d1a2f90330f164b0b4f3f3cb",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Hot and Sour Shredded Potato",
+  "steps": [
+    "Peel the potato and cut into shreds (or use a grater).",
+    "Rinse the cut potato shreds with water to remove excess starch, then blanch the potato shreds for 10 seconds. Drain and set aside.",
+    "Cut the scallion into scallion pieces; crush the garlic and chop into garlic mince (divide into two equal portions and set aside); cut the dried chili into small segments; cut the green bell pepper and chili into shreds.",
+    "Heat a wok, heat the cooking oil over low heat, add half of the scallion (white parts), half of the garlic mince, and the dried chili and sauté until fragrant.",
+    "Add the green bell pepper and chili and stir-fry a few times, add the potato shreds and stir-fry until they change color.",
+    "Add 5ml light soy sauce, 10ml black vinegar, pour in the remaining half of the garlic mince and 2g salt, and stir-fry quickly until evenly mixed.",
+    "Before removing from the wok, sprinkle with the remaining scallion, toss evenly, and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "240",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "红椒",
+      "name": "chili",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "陈醋",
+      "name": "black vinegar",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

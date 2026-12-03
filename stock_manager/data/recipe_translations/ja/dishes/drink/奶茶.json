@@ -1,0 +1,41 @@
+{
+  "source_path": "dishes/drink/奶茶.md",
+  "source_sha256": "19744ce709594afecc9ae1e3d8d5b9d43cbcc8a6fb5326397f5ab80658d77fa9",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ミルクティー",
+  "steps": [
+    "紅茶のティーバッグ2袋をカップに入れ、熱湯180〜200mLを注ぐ。",
+    "20〜30分待つ。",
+    "前のステップの液体に、粉乳11〜12gと砂糖5〜7gをそれぞれ加える。",
+    "よくかき混ぜて飲む。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "袋泡红茶",
+      "name": "紅茶ティーバッグ",
+      "quantity": "2",
+      "unit": "袋"
+    },
+    {
+      "source_name": "全脂奶粉",
+      "name": "全粉乳",
+      "quantity": "11-12",
+      "unit": "g"
+    },
+    {
+      "source_name": "淡奶",
+      "name": "エバミルク",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "砂糖",
+      "name": "砂糖",
+      "quantity": "5-7",
+      "unit": "g"
+    }
+  ]
+}

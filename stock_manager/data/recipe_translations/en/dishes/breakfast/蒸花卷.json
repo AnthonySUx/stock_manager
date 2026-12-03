@@ -1,0 +1,32 @@
+{
+  "source_path": "dishes/breakfast/蒸花卷.md",
+  "source_sha256": "927c8c67b3003995bb9a6bf4fa4a5954b67486c8ba0c03f3a4b20f7191fb8eea",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Steamed Flower Rolls",
+  "steps": [
+    "Remove 5 steamed buns from the packaging.",
+    "Spread the steamed buns flat on a plate, avoiding overlap as much as possible.",
+    "Pour 400 ml water into a pot, place the steaming rack inside, put the plate with the steamed buns on the rack, and cover with the lid.",
+    "Heat over high heat until the water boils.",
+    "Reduce to medium heat and heat for 15 minutes.",
+    "Open the lid and feel the surface temperature of the steamed buns with your hand; if not hot enough, cover again and continue heating; otherwise, turn off the heat and remove from the pot.",
+    "Remove the plate and let cool to 50°C before eating."
+  ],
+  "ingredients": [
+    {
+      "source_name": "冷冻花卷",
+      "name": "frozen flower rolls",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "400",
+      "unit": "ml"
+    }
+  ]
+}

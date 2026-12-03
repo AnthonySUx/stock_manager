@@ -1,0 +1,96 @@
+{
+  "source_path": "dishes/meat_dish/香干芹菜炒肉/香干芹菜炒肉.md",
+  "source_sha256": "fcdae4756f703173e37f67a691484e1aea6d38dd0a566fb32fc9c17b0efc776d",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "干し豆腐とセロリの豚肉炒め",
+  "steps": [
+    "セロリは葉を除き、4cm以下の長さに切る。取っておく。",
+    "干し豆腐は小指幅くらいの棒状に切る。取っておく。",
+    "にんにくは薄切りまたはみじん切りにする。取っておく。",
+    "唐辛子は輪切りまたは斜め切りにする。取っておく。",
+    "鍋を熱し、食用油10ml〜15mlを入れる。10秒待って油温を上げる。",
+    "花椒とにんにくを入れて香りを出す（生姜が食べられる場合は生姜の薄切り/せん切りを追加してもよい）。",
+    "豚肉を加えて色が変わるまで炒め、中華たまり醤油8mlを加えて色付けし、全体を炒め合わせる（豆板醤がある場合は豆板醤3mlを加えて一緒に炒めてもよい）。",
+    "干し豆腐を加えて全体を炒め合わせる（約2分）。",
+    "唐辛子を加えて全体を炒め合わせる（約1〜2分）。",
+    "セロリを加え、塩5gを入れて1分炒める。",
+    "鶏だし粉末3g、オイスターソース5mlを加えて全体を炒め合わせれば出来上がり。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "豆干",
+      "name": "干し豆腐",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "香芹",
+      "name": "セロリ",
+      "quantity": "4",
+      "unit": "本"
+    },
+    {
+      "source_name": "芹菜",
+      "name": "セロリ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪肉",
+      "name": "豚肉",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "片"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "唐辛子",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": "6",
+      "unit": "粒"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "8",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

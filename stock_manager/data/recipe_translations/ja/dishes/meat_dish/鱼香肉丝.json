@@ -1,0 +1,119 @@
+{
+  "source_path": "dishes/meat_dish/鱼香肉丝.md",
+  "source_sha256": "62470993d67fb07ce6805b4c5de7b8a956da00118c9dfe73fa408c19efadac52",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "豚肉の魚香炒め",
+  "steps": [
+    "【漬けだれと香味だれを作る】漬けだれを作る：次の材料を混ぜる：中華薄口醤油 5ml；料理酒 5ml；片栗粉 5g；水 20ml；卵白 1個",
+    "香味だれを作る：次の材料を混ぜる：中華薄口醤油 5ml；酢 15ml；砂糖 10g；塩 1g；片栗粉 5g；水 20ml",
+    "【材料を下処理する】豚ロースを漬けだれで15～30分漬ける。肉をよくもみ込む。",
+    "乾燥きくらげを4時間水に浸し、洗って小さく切る。",
+    "ピーマンを洗い、へたを除き、細切りにする。",
+    "にんじんを洗い、細切りにし、にんじんの細切りをさっとゆでる。",
+    "しょうが、にんにくをみじん切りにする。",
+    "ねぎを5mmの小口切りにする。",
+    "【各種材料を炒める】鍋を熱し、油15mlを加える。",
+    "鍋に準備した漬け肉を入れ、手早くほぐして白くなるまで炒め、取り出しておく。",
+    "鍋を熱し、油5mlを加える。",
+    "ねぎ、しょうが、にんにく、豆板醤をすべて加える。",
+    "にんじんを全部加えて20秒炒め、その後ピーマンときくらげを加え、2分炒める。",
+    "炒めた肉を加える。手早く均一に炒める。20秒以上炒めないよう注意する。",
+    "香味だれを加える。手早く均一に炒める。15秒以上炒めないよう注意する。",
+    "火を止め、皿に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "里脊肉",
+      "name": "豚ロース",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "にんじん",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "木耳",
+      "name": "きくらげ",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蛋清",
+      "name": "卵白",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "片栗粉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "酢",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "2",
+      "unit": "片"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

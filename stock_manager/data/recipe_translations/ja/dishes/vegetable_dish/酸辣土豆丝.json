@@ -1,0 +1,80 @@
+{
+  "source_path": "dishes/vegetable_dish/酸辣土豆丝.md",
+  "source_sha256": "c6bf903ae1c79e1089f32bffb79a14dd4d2bea58d1a2f90330f164b0b4f3f3cb",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "じゃがいもの細切り酸辣炒め",
+  "steps": [
+    "じゃがいもは皮をむき、細切りにする（またはせん切り器を使う）。",
+    "切ったじゃがいもを水で洗って余分なでんぷんを除き、10秒間下ゆでする。水気を切っておく。",
+    "ねぎを小口切りにする。にんにくをたたいてみじん切りにし、二等分しておく。干し唐辛子を小口切りにする。ピーマンと唐辛子を細切りにする。",
+    "鍋を熱し、弱火で食用油を熱し、ねぎの半分（白い部分）、にんにくのみじん切りの半分、干し唐辛子を入れて香りを出す。",
+    "ピーマンと唐辛子を加えて数回炒め、じゃがいもを加えて色が変わるまで炒める。",
+    "中華薄口醤油5ml、黒酢10mlを加え、残りのにんにくのみじん切りと塩2gを入れて手早く炒め合わせる。",
+    "仕上げに残りのねぎを散らし、全体を混ぜて器に盛る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "土豆",
+      "name": "じゃがいも",
+      "quantity": "240",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "4",
+      "unit": "片"
+    },
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "红椒",
+      "name": "唐辛子",
+      "quantity": "0.5",
+      "unit": "個"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "陈醋",
+      "name": "黒酢",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

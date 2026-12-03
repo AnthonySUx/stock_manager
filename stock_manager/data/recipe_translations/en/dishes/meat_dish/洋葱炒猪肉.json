@@ -1,0 +1,79 @@
+{
+  "source_path": "dishes/meat_dish/洋葱炒猪肉.md",
+  "source_sha256": "8e1d7319527b7365b2d0af4f283631719e9490b1de929c1106de3ad8c1c2cc0f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Pork with Onion",
+  "steps": [
+    "Slice onion, prepare pork slices, crush garlic, and mix the seasonings above; set aside",
+    "Pour 1 tablespoon cooking oil into a frying pan (wait 10 seconds for the oil to heat), then add pork slices",
+    "Stir-fry until the color changes, add garlic and stir-fry until fragrant, then remove and set aside",
+    "In the same pan, stir-fry onion for 3–4 minutes, then add seasonings and stir until combined",
+    "Add the reserved pork slices and stir-fry until pork is cooked",
+    "After pork is cooked, stir-fry for another 1–2 minutes and remove from heat"
+  ],
+  "ingredients": [
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "猪肉片",
+      "name": "pork slices",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "蕃茄酱",
+      "name": "ketchup",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "麻油",
+      "name": "sesame oil",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "black pepper",
+      "quantity": "1.25",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15",
+      "unit": "ml"
+    }
+  ]
+}

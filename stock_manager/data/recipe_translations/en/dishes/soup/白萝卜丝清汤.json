@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/soup/白萝卜丝清汤.md",
+  "source_sha256": "831984fffffa783d7e624c7f48c39c726bccad6cbe50955db98a3cf2e01deb97",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Clear Soup with Daikon Shreds",
+  "steps": [
+    "Peel the daikon and shred it into fine strips with a grater; set aside.",
+    "Add 800 ml water to a pot and add the daikon shreds at the same time.",
+    "Add 3 g salt, 2 g white pepper, and 3 g monosodium glutamate; stir evenly with a spoon.",
+    "Turn on high heat and bring the water to a boil.",
+    "After boiling, reduce the heat to medium-low and continue cooking for 5 minutes until the daikon shreds become soft and translucent.",
+    "Before turning off the heat, add 3 g lard (or 3 g sesame oil), stir evenly, then turn off the heat and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "白萝卜",
+      "name": "daikon",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "味精",
+      "name": "monosodium glutamate",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油",
+      "name": "lard",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "water",
+      "quantity": "800",
+      "unit": "ml"
+    }
+  ]
+}

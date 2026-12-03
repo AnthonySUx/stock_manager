@@ -1,0 +1,49 @@
+{
+  "source_path": "dishes/dessert/龟苓膏/龟苓膏.md",
+  "source_sha256": "3cd91e6e63df6d88cdb9f1bf542e22dc28fc80a9972f65e5cf9db53c491b825f",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "亀苓膏（漢方ゼリー）",
+  "steps": [
+    "鍋に亀苓膏の粉25gと冷水120mlを入れ、だまがなくなるまでよく撹拌する。",
+    "別の容器に砂糖100gを入れ、沸騰した水500mlを注ぎ、砂糖が完全に溶けるまで撹拌する。",
+    "砂糖水を亀苓膏の粉を溶いた液にゆっくり注ぎ、すぐに均一に撹拌し、だまができないようにする。",
+    "混合液を鍋に入れ、中弱火を保ちながら加熱し、焦げ付き防止のため撹拌し続ける。",
+    "液体にとろみがつき、小さな泡が出始めたら火を止める。",
+    "すばやく液体を型に流し入れ、自然冷却して固める。1～2時間冷蔵した後食べると、より良い食感になる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "龟苓膏粉",
+      "name": "亀苓膏の粉",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "冷水",
+      "name": "冷水",
+      "quantity": "120",
+      "unit": "ml"
+    },
+    {
+      "source_name": "开水",
+      "name": "熱湯",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "搅拌工具",
+      "name": "撹拌用具",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/soup/紫菜蛋花汤.md",
+  "source_sha256": "8b83438660e9d15b9658644b4b9c8d16eecf1207cf33ac7e2fd526aa3f760020",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "海苔と卵のスープ",
+  "steps": [
+    "海苔を水に15分浸し、取り出して水気を切る。",
+    "鍋を熱し、水1.5リットル、食用油5ml、塩2gを入れる。水が沸騰したら海苔を入れる。",
+    "海苔を入れて沸騰してから3分後、溶き卵を少しずつ鍋に回し入れ、30秒で火を止める。",
+    "小ねぎを散らし、弱火で20秒加熱する。",
+    "火を止め、盛り付ける前にごま油を数滴垂らす。小さな干しエビを少し加えても風味がよい。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "紫菜",
+      "name": "海苔",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱花",
+      "name": "刻みねぎ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "虾仁",
+      "name": "むきエビ",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

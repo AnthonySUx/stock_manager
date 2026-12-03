@@ -1,0 +1,96 @@
+{
+  "source_path": "dishes/meat_dish/香干芹菜炒肉/香干芹菜炒肉.md",
+  "source_sha256": "fcdae4756f703173e37f67a691484e1aea6d38dd0a566fb32fc9c17b0efc776d",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Pork with Dried Tofu and Celery",
+  "steps": [
+    "Remove celery leaves and cut into sections/strips no longer than 4 cm; set aside.",
+    "Cut dried tofu into strips about a little finger wide; set aside.",
+    "Slice or mince garlic; set aside.",
+    "Slice chili into rings or diagonally into strips; set aside.",
+    "Heat the wok, add 10 ml–15 ml cooking oil, and wait 10 seconds for the oil temperature to rise.",
+    "Add Sichuan pepper and garlic and sauté until fragrant (if you eat ginger, you may also add some ginger slices/shreds).",
+    "Add pork and stir-fry until it changes color, then add 8 ml dark soy sauce to color and stir-fry evenly (if you have doubanjiang, you may add 3 ml doubanjiang and stir-fry together).",
+    "Add dried tofu and stir-fry evenly (about 2 minutes).",
+    "Add chili and stir-fry evenly (about 1–2 minutes).",
+    "Add celery, add 5 g salt, and stir-fry for 1 minute.",
+    "Add 3 g chicken bouillon powder and 5 ml oyster sauce, stir-fry evenly, and remove from the wok."
+  ],
+  "ingredients": [
+    {
+      "source_name": "豆干",
+      "name": "dried tofu",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "香芹",
+      "name": "celery",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "芹菜",
+      "name": "celery",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪肉",
+      "name": "pork",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "chili",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "6",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "8",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

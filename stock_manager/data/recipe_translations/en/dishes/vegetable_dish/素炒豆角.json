@@ -1,0 +1,71 @@
+{
+  "source_path": "dishes/vegetable_dish/素炒豆角.md",
+  "source_sha256": "25bd80eaf19f3e9ccc786e4af8daeea295538ed6d0aee22ca85eefd60d204ae6",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Plain Stir-Fried Green Beans",
+  "steps": [
+    "Chop the scallion into rings and mince the garlic; set aside.",
+    "Mix light soy sauce, dark soy sauce, oyster sauce, and salt into a sauce; set aside.",
+    "Slice the chili into rings; set aside.",
+    "Remove the strings from the green beans, cut diagonally at 45° into 4–10 cm pieces; set aside.",
+    "Heat 10–15 ml oil in a wok until smoking, add the scallion and chili, and stir-fry until fragrant.",
+    "Add the green beans and stir-fry for 30 s.",
+    "Add the sauce, turn to high heat, and stir-fry for 2 minutes.",
+    "Pour in 150 ml water.",
+    "Turn to medium-low heat, cover with a lid, and simmer for 8–10 minutes.",
+    "Add the minced garlic and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "豆角",
+      "name": "green bean",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "3",
+      "unit": "ring"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "耗油",
+      "name": "oyster sauce",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "6",
+      "unit": "g"
+    }
+  ]
+}

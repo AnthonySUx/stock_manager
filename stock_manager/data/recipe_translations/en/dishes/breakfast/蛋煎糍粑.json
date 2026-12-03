@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/breakfast/蛋煎糍粑.md",
+  "source_sha256": "c3704c9c8c680b273c9b9daed48447b0bbca96f71cf72158f45c8a8b2da0d284",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Egg-Fried Rice Cake",
+  "steps": [
+    "Cut the rice cake into small rectangular pieces for easy pan-frying.",
+    "Crack one egg into a bowl and beat it, then add 2g salt.",
+    "Dip the cut rice cake pieces one by one into the beaten egg, coating both sides.",
+    "Pour 10ml cooking oil into a pan, add the coated rice cake pieces, and fry over low heat until softened.",
+    "Slowly pour the remaining egg mixture over the surface of the rice cake.",
+    "Flip the rice cake with chopsticks or a spoon, fry back and forth until golden brown, then serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "糍粑",
+      "name": "rice cake",
+      "quantity": "2",
+      "unit": "piece"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "红糖",
+      "name": "brown sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

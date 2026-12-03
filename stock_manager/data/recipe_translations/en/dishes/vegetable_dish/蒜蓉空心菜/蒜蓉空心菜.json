@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/vegetable_dish/蒜蓉空心菜/蒜蓉空心菜.md",
+  "source_sha256": "74716bf9bba5c7ac89ef9a71b3f5d40902d471d014563bf6025a14a64a63e4cf",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Garlic Water Spinach",
+  "steps": [
+    "Wash water spinach, remove rotten leaves or old stems, and cut evenly into 2 or 3 segments (to prevent it from being too long and hard to stir-fry).",
+    "Pour a small amount of cooking oil into the wok and heat until slightly smoking; pick up the wok and swirl the hot oil around to evenly coat the bottom, then pour in the remaining cooking oil (hot wok, cold oil method).",
+    "Add minced garlic and stir-fry over low heat for 10 to 15 seconds until fragrant.",
+    "Quickly and evenly add water spinach, turn heat to high; hold a spatula in the left hand and chopsticks in the right hand, and continuously toss water spinach until softened and green.",
+    "Then do not use chopsticks; use a spatula to quickly stir-fry the softened water spinach for 15-20 seconds to heat it more evenly, and sprinkle in 2 g salt, 3 g sugar, and 8 ml light soy sauce.",
+    "Continue stir-frying over high heat for 10 seconds, then remove from the wok."
+  ],
+  "ingredients": [
+    {
+      "source_name": "空心菜",
+      "name": "water spinach",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜末",
+      "name": "minced garlic",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "8",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "45",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

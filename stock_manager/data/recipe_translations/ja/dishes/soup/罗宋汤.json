@@ -1,0 +1,122 @@
+{
+  "source_path": "dishes/soup/罗宋汤.md",
+  "source_sha256": "9aa5821a268ab24e65f45981c4b3fb929f4e4616e540b6231daa7bc4aa93dc1d",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ボルシチ",
+  "steps": [
+    "【下ごしらえ】玉ねぎ、にんじん、パセリを1cm角に切る",
+    "ソーセージ、じゃがいもを2cm角に切る",
+    "キャベツの芯を除いてから、手で2cmの大きさにちぎる",
+    "牛肉に塩3g、黒こしょう3gをまぶして5分間置く",
+    "【焼き工程】フライパンを熱し、植物油を加える",
+    "牛肉を表面に焦げ目がつくまで焼き（中が生でもよいが、絶対に焦がさない）、取り出しておく",
+    "【調理工程1（最初の1時間）】鍋を熱し、オリーブオイル、玉ねぎ、にんじん、パセリを加える",
+    "玉ねぎが透明になるまで炒め、トマトペースト、トマト缶を加える",
+    "牛肉、じゃがいもを加え、均一に炒める",
+    "食材が隠れるまで水を加え、中火で1時間煮る",
+    "【調理工程2（最後の30分）】蓋を開けてキャベツ、ソーセージを加え、均一に混ぜる",
+    "中火で30分煮る",
+    "蓋を開けて残りの塩15gを加え、混ぜ合わせてから皿に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "蔬菜高汤",
+      "name": "野菜だし",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "牛肉高汤",
+      "name": "ビーフストック",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "牛肉",
+      "name": "牛肉",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄",
+      "name": "トマト",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "番茄罐头",
+      "name": "トマト缶",
+      "quantity": "2",
+      "unit": "缶"
+    },
+    {
+      "source_name": "番茄膏",
+      "name": "トマトペースト",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "马铃薯",
+      "name": "じゃがいも",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "にんじん",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "欧芹",
+      "name": "パセリ",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "包菜",
+      "name": "キャベツ",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "红肠",
+      "name": "ソーセージ",
+      "quantity": "100-200",
+      "unit": "g"
+    },
+    {
+      "source_name": "橄榄油",
+      "name": "オリーブオイル",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "植物油",
+      "name": "植物油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "18",
+      "unit": "g"
+    },
+    {
+      "source_name": "黑胡椒",
+      "name": "黒こしょう",
+      "quantity": "3",
+      "unit": "g"
+    }
+  ]
+}

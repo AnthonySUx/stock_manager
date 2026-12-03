@@ -1,0 +1,66 @@
+{
+  "source_path": "dishes/meat_dish/姜葱捞鸡/姜葱捞鸡.md",
+  "source_sha256": "cf54de8a4ba26efcd84a9c549758cec1ded911a0193ea553e87042475021dcf0",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "しょうがねぎ和え鶏",
+  "steps": [
+    "鶏もも肉4本をきれいに洗い、ボウルに入れる",
+    "ボウルに塩焼き鶏用調味料と食用油5mlを加え、よく混ぜる",
+    "鶏もも肉を15分間置いて漬け、その間に蒸し器を準備して湯を沸かす",
+    "漬け終わった鶏もも肉を湯が沸いた蒸し器に入れ、20分間蒸す",
+    "しょうがを好みに応じて、1）すりおろす、2）せん切りにする、3）みじん切りにする",
+    "ねぎを0.5cmの小口切りにする",
+    "ねぎとしょうがをタレ用のボウルに入れ、塩と砂糖を加える",
+    "残りの食用油を別の鍋に注ぎ、6〜7割ほどの油温まで加熱する",
+    "熱い食用油をねぎとしょうがのボウルに回しかける",
+    "鶏もも肉を蒸し上げたら、約1cm幅になるよう手で裂く。細かくしなくてよい",
+    "しょうがねぎ油を鶏もも肉の細切りに回しかけ、よく和える"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡腿肉",
+      "name": "鶏もも肉",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "盐焗鸡粉",
+      "name": "塩焼き鶏用調味料",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "35",
+      "unit": "ml"
+    }
+  ]
+}

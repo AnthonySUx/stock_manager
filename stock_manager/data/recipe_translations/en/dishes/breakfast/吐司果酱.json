@@ -1,0 +1,31 @@
+{
+  "source_path": "dishes/breakfast/吐司果酱.md",
+  "source_sha256": "126205729748a8c6ca005cb973eb35716827d1565a97f941cb187de6ab17788a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sliced Bread with Fruit Jam",
+  "steps": [
+    "Put the sliced bread in the toaster.",
+    "Set the setting; it will pop up automatically when the time is up.",
+    "After two minutes, the sliced bread finishes heating and pops up.",
+    "Take out one slice of sliced bread, spread fruit jam over it, then cover with another slice of sliced bread.",
+    "Wrap it in a paper napkin; you can eat it on the go or finish it before going out.",
+    "Done in two minutes; simple to make, very delicious, and very suitable for programmers. It takes little time, produces no extra trash, and requires no washing of tools."
+  ],
+  "ingredients": [
+    {
+      "source_name": "吐司",
+      "name": "sliced bread",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "果酱",
+      "name": "fruit jam",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

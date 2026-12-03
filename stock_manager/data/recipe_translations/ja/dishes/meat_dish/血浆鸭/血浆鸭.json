@@ -1,0 +1,98 @@
+{
+  "source_path": "dishes/meat_dish/血浆鸭/血浆鸭.md",
+  "source_sha256": "8045edf311564436599563ad0d3485151febb8e0dfd08b25badf486ff59e1a06",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "鴨の血炒め（血漿鴨）",
+  "steps": [
+    "鴨肉を約3cmの角切りにし、料理酒としょうがの薄切りを加えて血水を抜く。",
+    "炒め鍋を熱し、約100mlの食用油を入れ、強火で油が熱くなるまで待ち、漬けておいた鴨肉を入れて絶えず炒める。",
+    "鴨肉の色が完全に変わる（目視で白っぽくなる）まで炒めたら、酒を加え、さらに200mlの湯を加えて鴨肉がちょうど浸るようにし、ふたをして中火で15分煮る。",
+    "水が沸騰したらふたを開け、しょうがとにんにくを入れて一度炒め、ふたをして10分加熱し続ける。",
+    "ふたを開けて唐辛子を入れ、絶えず炒め、唐辛子が目視でしんなりするまで炒めたらアヒルの血を入れる。この時は絶えず炒め、鴨肉の各塊と唐辛子の各片にアヒルの血が行き渡るようにする（これが血漿鴨の神髄）。",
+    "アヒルの血がすべて黒色になるまで炒め、塩、鶏だし粉末、ねぎを加える（山胡椒油が好きな場合はこの時点で3〜6滴の山胡椒油を加えてもよい）。再度1〜2回炒める。",
+    "皿に盛り、食卓に出す。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鲜仔鸭肉",
+      "name": "鴨肉",
+      "quantity": "2000",
+      "unit": "g"
+    },
+    {
+      "source_name": "鲜鸭血",
+      "name": "アヒルの血",
+      "quantity": "250",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "6",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜仔",
+      "name": "にんにく",
+      "quantity": "6",
+      "unit": "片"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "唐辛子",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "酒",
+      "name": "酒",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "ビール",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "米酒",
+      "name": "米酒",
+      "quantity": "200",
+      "unit": "ml"
+    }
+  ]
+}

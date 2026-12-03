@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/staple/韭菜盒子.md",
+  "source_sha256": "1bffe395c2a9f311da7a72247eb42141a1ad1e830398247e29a104af33031da0",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "にら盒子",
+  "steps": [
+    "中力粉を大きめのボウルに入れ、水を加え、滑らかな生地になるまで混ぜ、30分置く。",
+    "にらを洗って細かく切り、溶いた卵と塩5gを加え、均一に混ぜる。",
+    "生地を小さく分け、薄い円形に伸ばし、にら、むきエビ、卵液を包む。",
+    "熱した鍋に食用油を加え、包んだにら盒子を入れ、両面がきつね色になるまで約3〜4分焼く。",
+    "皿に盛り、少し冷ましてから食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "韭菜",
+      "name": "にら",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "虾仁",
+      "name": "むきエビ",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "3",
+      "unit": "枚"
+    },
+    {
+      "source_name": "香油",
+      "name": "ごま油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "面粉",
+      "name": "中力粉",
+      "quantity": "250",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "source_path": "dishes/drink/印度奶茶.md",
+  "source_sha256": "90d9cdece8a0793ad0d18fa9cc8e2c1bb4c71a87d0155acb13ed8bd40344f347",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Indian Milk Tea",
+  "steps": [
+    "Crush the ginger (do not chop too finely; just crush it open to release the ginger juice).",
+    "Crush the cardamom with the back of a knife to expose the seeds inside.",
+    "Crush the black pepper.",
+    "Pour 120 ml water into a small milk pan.",
+    "Add the crushed ginger, cardamom, cinnamon, clove, and black pepper.",
+    "Bring to a boil over high heat, then reduce to low heat and cook for 2 minutes to fully release the spices' flavor.",
+    "Add 8 g black tea and continue cooking over low heat for 2 minutes until the tea liquid darkens.",
+    "Pour in 120 ml milk.",
+    "Heat over medium heat, watching carefully; when the milk tea starts to bubble and rise, immediately reduce to low heat (milk boils over very easily).",
+    "Cook over low heat for 2-3 minutes; during this time, lift the pan and pour the mixture back (repeat the lifting and pouring 3-4 times) to blend the tea and milk fully.",
+    "Add sugar and stir to dissolve.",
+    "Turn off the heat.",
+    "Strain through a sieve into a tea cup, removing tea leaves and spice residue.",
+    "Drink hot."
+  ],
+  "ingredients": [
+    {
+      "source_name": "红茶",
+      "name": "black tea",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "全脂牛奶",
+      "name": "whole milk",
+      "quantity": "120",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "小豆蔻",
+      "name": "cardamom",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "肉桂棒",
+      "name": "cinnamon",
+      "quantity": "1",
+      "unit": "short section"
+    },
+    {
+      "source_name": "丁香",
+      "name": "clove",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "黑胡椒粒",
+      "name": "black pepper",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "10-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "120",
+      "unit": "ml"
+    }
+  ]
+}

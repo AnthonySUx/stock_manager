@@ -1,0 +1,24 @@
+{
+  "source_path": "dishes/semi-finished/速冻汤圆/速冻汤圆.md",
+  "source_sha256": "3cd44d0a1a36e8a24d63fe03cc160533947f7840c656d8be7db3661b0af16fbe",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "冷凍白玉団子",
+  "steps": [
+    "冷凍白玉団子を取り出してボウルに入れる。",
+    "白玉団子が浸かるまで熱湯を注ぐ。",
+    "電子レンジで強4分加熱する。",
+    "白玉団子がすべて吸水して膨らんでいれば、加熱完了。",
+    "加熱不十分なら、さらに1分加熱する。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "速冻汤圆",
+      "name": "冷凍白玉団子",
+      "quantity": "11",
+      "unit": "個"
+    }
+  ]
+}

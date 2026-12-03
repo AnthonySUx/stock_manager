@@ -1,0 +1,51 @@
+{
+  "source_path": "dishes/staple/意式肉酱面/意式肉酱面.md",
+  "source_sha256": "02329109acd923c6466382e8e3b34c5ca3cd7b6befa3f45d15e25ef3fbecae6e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Italian Meat Sauce Pasta",
+  "steps": [
+    "Add water to a pot, bring to a boil, then add the pasta (wait 6-12 minutes).",
+    "While the water is boiling, you can do the following steps, but pay attention to the pasta cooking time.",
+    "Cut the onion into small dice.",
+    "Pour cooking oil into an empty pot, and add the chopped onion over medium heat.",
+    "Stir constantly and do not let the onion burn until the onion becomes translucent.",
+    "Add the ground pork and continue stirring (break it up) until the ground pork turns brown.",
+    "Add the pasta sauce and stir briefly.",
+    "Drain the cooked pasta and add it to the meat sauce and stir to combine (or pour the finished meat sauce directly over the pasta)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "意大利面",
+      "name": "pasta",
+      "quantity": "180",
+      "unit": "g"
+    },
+    {
+      "source_name": "意大利面酱",
+      "name": "pasta sauce",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉沫",
+      "name": "ground pork",
+      "quantity": "80",
+      "unit": "g"
+    },
+    {
+      "source_name": "白洋葱",
+      "name": "onion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10-15",
+      "unit": "ml"
+    }
+  ]
+}

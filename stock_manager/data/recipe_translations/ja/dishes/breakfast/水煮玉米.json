@@ -1,0 +1,41 @@
+{
+  "source_path": "dishes/breakfast/水煮玉米.md",
+  "source_sha256": "675bfc65305cc8da1f9d3ef50c95343d0afc97d293087ad60c2ad13e8e7d2b82",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "とうもろこしの水煮",
+  "steps": [
+    "新鮮なとうもろこしの外皮を剥き、皮を一部残したまま鍋に入れる。",
+    "とうもろこしが指の半節ほど浸る量の水を加え、塩と砂糖を加える。",
+    "水が沸騰したら弱火にして蓋をし、さらに15〜20分煮る。とうもろこしは長めに煮てもよい。",
+    "茹で上がったら水気を切り、冷ましてから食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "玉米",
+      "name": "とうもろこし",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "source_path": "dishes/semi-finished/半成品意面.md",
+  "source_sha256": "827817152be51118aaae6accc417015cbd37575877e5957a2b8145af8acbca93",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Semi-finished Pasta",
+  "steps": [
+    "[Method 1 - Frying Pan] Heat the frying pan.",
+    "Pour 50 ml water into the frying pan.",
+    "Add the noodles and stir-fry for 1 minute.",
+    "Pour in the sauce and stir-fry for 1 minute.",
+    "Plate and serve.",
+    "[Method 2 - Microwave] Put the noodles on a microwave-safe plate.",
+    "Pour the included sauce over the noodles.",
+    "Pour in 50 ml water.",
+    "Heat at 700W for 2 minutes.",
+    "Remove and mix well."
+  ],
+  "ingredients": [
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "50",
+      "unit": "ml"
+    }
+  ]
+}

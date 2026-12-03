@@ -1,0 +1,64 @@
+{
+  "source_path": "dishes/vegetable_dish/虎皮青椒/虎皮青椒.md",
+  "source_sha256": "b49f516f967eb74688024ba32c332ee3893ad85ab0706de61ed87d6cd33e71da",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Tiger Skin Green Bell Peppers",
+  "steps": [
+    "Remove the stems from green bell peppers and rinse thoroughly under tap water.",
+    "Cut green bell peppers into long strips; cut each green bell pepper lengthwise into 3-4 strips.",
+    "Peel garlic and mince into pieces about 2 mm x 2 mm x 2 mm.",
+    "Seasoning 1: Pour 20 ml cooking oil into a small bowl and add the minced garlic.",
+    "Seasoning 2: Put sugar, light soy sauce, vinegar, and salt into a bowl or other container and stir.",
+    "Pour Seasoning 1 into the pot, heat the oil to 5/10 hot (moderately hot), add green bell peppers; do not stack the strips, place each strip separately in the pot.",
+    "Use a spatula to press green bell peppers constantly; flip when appropriate.",
+    "Stir-fry for about 2 minutes; when the green bell pepper skins become wrinkled, pour in Seasoning 2.",
+    "Increase the heat and continue stir-frying for 30 s, then remove from the pot and serve on a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "5",
+      "unit": ""
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "2-3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "4",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    }
+  ]
+}

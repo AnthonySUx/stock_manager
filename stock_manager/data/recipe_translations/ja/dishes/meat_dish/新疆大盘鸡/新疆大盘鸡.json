@@ -1,0 +1,120 @@
+{
+  "source_path": "dishes/meat_dish/新疆大盘鸡/新疆大盘鸡.md",
+  "source_sha256": "d74bbe97c0199fccafd9f09831666735118aa3f47045c5c31bb3116630e08e4d",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "新疆大盤鶏",
+  "steps": [
+    "鶏肉をまずぶつ切りにし、水と塩に5分間浸して血水を抜き、臭みを取ってから水気を切る。",
+    "長ねぎ、にんにく、唐辛子、じゃがいもなどを洗い、じゃがいもの皮をむく。",
+    "長ねぎの白い部分を4cm幅の長い節に切り、ピーマンと唐辛子をぶつ切りにする。",
+    "じゃがいもを回し切りにし、一刀切るごとに転がして、1個およそ4cm×4cmの大きさにする。",
+    "カラメルを炒める：まず食用油を鍋に入れ、次に砂糖を加え、へらでかき混ぜながら溶かし、きつね色になるまで炒める。その時点で水気を切った鶏肉を鍋に入れて炒め、色を付ける。",
+    "花椒、ローリエ、香り付けの香辛料、干し唐辛子を加えて炒める。",
+    "塩5g、中華薄口醤油7ml、オイスターソース10g、料理酒100gを加え、水1リットルを注ぐ。料理酒はビールで代用できる。",
+    "中火にして沸騰させ、中弱火に切り替えて味が染みるまでじっくり煮込む。",
+    "汁気が減って鶏肉が今にも出てきそうになったら、じゃがいもを鍋の表面に置く。じゃがいもは混ぜず、表面に載せたままにする。下に返すと鍋に付きやすい。蓋をしてさらに煮込み、しばらくしてから長ねぎ、ピーマン、パプリカを加えて煮続ける。",
+    "汁気がほぼなくなるまで煮込んだら、じゃがいもを返して煮汁を吸わせ、最後に火を止めて器に盛る。",
+    "別記：この作り方で麺も食べられる。太い麺剤を買い、押しつぶしてから手で引き伸ばして幅広麺にする。必ず幅広麺にし、ゆで上げたら大盤鶏に入れて煮汁と和えると非常に美味しい。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香果",
+      "name": "香り付けの香辛料",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "干线椒",
+      "name": "干し唐辛子",
+      "quantity": "5",
+      "unit": "個"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "4",
+      "unit": "片"
+    },
+    {
+      "source_name": "大葱",
+      "name": "長ねぎ",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡肉",
+      "name": "鶏肉",
+      "quantity": "1",
+      "unit": "kg"
+    },
+    {
+      "source_name": "土豆",
+      "name": "じゃがいも",
+      "quantity": "750",
+      "unit": "g"
+    },
+    {
+      "source_name": "菜椒",
+      "name": "ピーマン",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜椒",
+      "name": "パプリカ",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

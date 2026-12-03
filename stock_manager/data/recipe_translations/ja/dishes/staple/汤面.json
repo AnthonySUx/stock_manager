@@ -1,0 +1,56 @@
+{
+  "source_path": "dishes/staple/汤面.md",
+  "source_sha256": "232755fceba7b0025fc274e81934f34ea09beb1baba2552645d22934aeb157e8",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "スープ麺",
+  "steps": [
+    "野菜を一辺4cm以下の塊状に切る（煮えやすくするため）。",
+    "生の肉類があれば、まず水に入れ、鍋蓋をして沸騰させ、上に浮いた灰汁を先に取り除き、火を止め、半熟の肉類を取り出しておく。",
+    "まず強火で水を沸騰させ、その後中火に調節する。",
+    "煮えにくい食材（例えば半熟の肉類、きのこ類など）を鍋に入れる。確実に煮るため、沸騰後10分を計る。特に煮えにくい大きな食材はさらに5分追加する。",
+    "麺類を鍋に入れ、適度にかき混ぜて麺とスープが十分に接触するようにし、液面を軽く沸騰させたまま5分煮る。麺を加えると液面に白い泡ができやすいので、鍋蓋を少し持ち上げて通気するか、鍋蓋を外す。",
+    "煮えやすい食材、例えば葉物野菜を鍋に入れ、適度にかき混ぜて十分に浸し、2〜5分煮る。",
+    "火を止め、その後、塩、胡椒、ごま油など好みの調味料を加え、適度にかき混ぜてから器に盛って食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛羊鱼虾等肉类",
+      "name": "肉類",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡蛋鸭蛋鹅蛋鸵鸟蛋等蛋类",
+      "name": "殻付き卵",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆块豆筋豆腐皮等豆制品类",
+      "name": "大豆加工品",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "生菜菠菜油麦菜",
+      "name": "葉物野菜",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冷水",
+      "name": "冷水",
+      "quantity": "200-400",
+      "unit": "ml"
+    },
+    {
+      "source_name": "菜类",
+      "name": "野菜",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

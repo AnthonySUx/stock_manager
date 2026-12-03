@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/meat_dish/尖椒炒牛肉.md",
+  "source_sha256": "2eb23c0b34b5e368a7e7fea6f18a42a51968eccd59f43d143ad0ad75b56e30b3",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Beef with Pointed Green Pepper",
+  "steps": [
+    "[Side ingredient preparation] Mince garlic.",
+    "Cut scallion into sections.",
+    "Slice ginger.",
+    "Cut pointed green pepper into sections.",
+    "[Beef pretreatment] Put beef in a bowl.",
+    "Add ginger, salt, soy sauce, and sugar; marinate for 30-40 minutes.",
+    "Remove ginger after marinating.",
+    "[Stir-fry] Add oil to a cold pan and heat until it occasionally bubbles.",
+    "Add minced garlic.",
+    "After garlic turns golden, add pointed green pepper.",
+    "When pointed green pepper skin slightly wrinkles, add marinated beef and stir-fry.",
+    "Before beef is cooked through, add scallion and continue stir-frying.",
+    "Stir-fry until beef is cooked, turn off heat, and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛肉",
+      "name": "beef",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "尖椒",
+      "name": "pointed green pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "9",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "1.5",
+      "unit": "g"
+    }
+  ]
+}

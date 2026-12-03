@@ -1,0 +1,43 @@
+{
+  "source_path": "dishes/breakfast/微波炉荷包蛋.md",
+  "source_sha256": "afc063198f44fa4d358c18a8177634b1b4da30f791910c82386acee1678a543b",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "電子レンジで作るポーチドエッグ",
+  "steps": [
+    "卵を小さい器に割り入れ、菜箸でそれぞれの卵黄に2つ穴を開け、加熱で電子レンジが汚れるのを防ぐ",
+    "次に、器に常温の水を注ぐ",
+    "さらに、器に塩を加える",
+    "最後に、ごま油を加える",
+    "材料を入れた器を電子レンジに入れ、高火力で80秒加熱する",
+    "設定時間になったら、布巾を当てて手で出来上がりを取り出す"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "芝麻油",
+      "name": "ごま油",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "0.8",
+      "unit": "g"
+    },
+    {
+      "source_name": "饮用水",
+      "name": "水",
+      "quantity": "35",
+      "unit": "ml"
+    }
+  ]
+}

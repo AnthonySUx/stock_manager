@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/soup/紫菜蛋花汤.md",
+  "source_sha256": "8b83438660e9d15b9658644b4b9c8d16eecf1207cf33ac7e2fd526aa3f760020",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Nori Egg Drop Soup",
+  "steps": [
+    "Soak dried nori in water for 15 minutes; remove, drain well, and set aside.",
+    "Heat a pot, add 1.5 liters water, 5 ml cooking oil, and 2 g salt. After the water boils, add nori.",
+    "After nori boils for 3 minutes, slowly pour in beaten egg; after 30 seconds, it is ready.",
+    "Sprinkle with scallion and cook over low heat for 20 seconds.",
+    "Turn off heat. Before serving, add a few drops sesame oil; some also add a little dried small shrimp, which tastes good too."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "紫菜",
+      "name": "nori",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱花",
+      "name": "chopped scallions",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "虾仁",
+      "name": "peeled shrimp",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

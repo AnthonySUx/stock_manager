@@ -1,0 +1,78 @@
+{
+  "source_path": "dishes/drink/百香果橙子特调/百香果橙子特调.md",
+  "source_sha256": "782b566b27e62bcca4d3f453b1db28bf63e3c79f1e35a17e2bd3c7fcaa6e8c4e",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Passion Fruit Orange Special",
+  "steps": [
+    "Passion fruit marinade (because the quantity is small and hard to portion, this is for two servings): scoop out the flesh of 3 passion fruit (do not waste the juice inside) and place in a container; weigh 30 g sugar and add; weigh 10 g honey and add (if unavailable, replace with 5 g sugar); stir well; seal the container with plastic wrap; marinate in the refrigerator for 12–24 hours.",
+    "Jasmine green tea preparation (recommended ratio => tea : water : ice = 1–2 : 50 : 30): weigh 3–6 g jasmine green tea and place in a container; add 150 ml boiling water; steep for 6 minutes; add 90 g ice to the brewed green tea to cool, stirring to speed cooling if desired; after the ice disappears, strain out the tea to obtain about 240 ml jasmine green tea.",
+    "Orange preparation (can be done while the tea steeps): cut the orange in half (cut perpendicular to the line connecting the orange's stem and blossom ends), and cut one slice from one half and set aside; cut the orange in half again, and use a juicer to juice the resulting 4 orange quarters into a container and set aside.",
+    "Final assembly: choose a cup, preferably a transparent glass with a capacity of 350–400 ml; place 70 g ice at the bottom of the cup and pour in all the orange juice; place the reserved orange slice against the inside wall of the cup; pour one serving of the marinated passion fruit over the ice; slowly pour in the jasmine green tea until the cup is full to help layering; place decorative leafy greens on the surface (optional).",
+    "Stir well and enjoy."
+  ],
+  "ingredients": [
+    {
+      "source_name": "百香果",
+      "name": "passion fruit",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "橙子",
+      "name": "orange",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "茉莉绿茶茶叶",
+      "name": "jasmine green tea",
+      "quantity": "3-6",
+      "unit": "g"
+    },
+    {
+      "source_name": "苏打气泡水",
+      "name": "sparkling water",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰块",
+      "name": "ice",
+      "quantity": "160",
+      "unit": "g"
+    },
+    {
+      "source_name": "蜂蜜",
+      "name": "honey",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "薄荷叶",
+      "name": "mint",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "其他绿叶",
+      "name": "leafy greens",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "开水",
+      "name": "boiling water",
+      "quantity": "150",
+      "unit": "ml"
+    }
+  ]
+}

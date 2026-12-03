@@ -1,0 +1,71 @@
+{
+  "source_path": "dishes/dessert/芋泥雪媚娘/芋泥雪媚娘.md",
+  "source_sha256": "3329bf50ef9eadcbf26981581dd5024e8da8b928e021014ba9c2fc8977643663",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Taro Paste Snow Mochi",
+  "steps": [
+    "Cut the taro into pieces, boil over high heat until soft (40 minutes is enough), and put all into a blender.",
+    "Add 30g milk and 25g heavy cream to it, and blend into a paste.",
+    "Add 3g purple sweet potato powder and 18g sugar to it, and continue blending into a fine taro paste.",
+    "Take another bowl, add all glutinous rice flour B, 22g cornstarch, 135g milk, and 50g sugar, mix well and sift once, cover with plastic wrap and poke small holes, and steam over medium heat for 30 minutes.",
+    "While steaming, put glutinous rice flour A into a frying pan and stir-fry over low heat until slightly yellow (cooked), and set aside as dusting flour.",
+    "While the glutinous rice-milk mixture steamed over medium heat for 30 minutes (jelly-like) is still hot, add 30g butter, knead until the dough completely absorbs the butter, then refrigerate for 1 hour.",
+    "Take another bowl, add 120g heavy cream and 8g sugar, whip until lines form, put into a piping bag, and set aside.",
+    "Take out the refrigerated dough, knead for 5 minutes, divide into 30g pieces, sprinkle evenly with 2g dusting flour to prevent sticking, roll into circles, first pipe on 5g whipped cream, then place 30g taro paste, and finally wrap the dough like a bun (excess skin can be removed).",
+    "After wrapping, sprinkle evenly with 2g dusting flour to prevent sticking.",
+    "Repeat the above two steps until all ingredients are used up."
+  ],
+  "ingredients": [
+    {
+      "source_name": "荔浦芋头",
+      "name": "taro",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "紫薯粉",
+      "name": "purple sweet potato powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "165",
+      "unit": "g"
+    },
+    {
+      "source_name": "糯米粉",
+      "name": "glutinous rice flour",
+      "quantity": "125",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "cornstarch",
+      "quantity": "22",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "淡奶油",
+      "name": "heavy cream",
+      "quantity": "145",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "26",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "source_path": "dishes/condiment/油泼辣子/油泼辣子.md",
+  "source_sha256": "26944708a607a477ebd802ba611e00391eac905ad38ffb9bfb44b325b9bc5caa",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "中国風ラー油（油溌辣子）",
+  "steps": [
+    "にんにくを取り出し、小さなにんにく2片を割って皮をむく",
+    "まな板を取り出し、にんにく、唐辛子をみじん切りにする",
+    "ボウルを取り出し、食用油を注ぐ",
+    "油が熱くなったら調味料と小ねぎを入れ、香辛料が焦げるまで待ち、取り出して捨てる",
+    "鉄鍋を取り出し、ボウル内の油を入れて2分加熱する（なたね油を煙が出るまで熱する）",
+    "この時点でボウルは空になる",
+    "空のボウルに唐辛子粉、ごま、にんにくのみじん切り、唐辛子、塩、五香粉、ソウズクを「調味料」として加える",
+    "火を止め、油温を摂氏210度まで冷ます",
+    "鍋内の熱油をボウルに注ぎ、スプーンでかき混ぜる（摂氏165度のときに同じ「調味料」を入れたボウルに加え、最後に混ぜて辛さを増やしてもよい）",
+    "熱油を注いで軽くかき混ぜた後、ホワイトビネガーを入れる。この時、再び沸騰する。さらにかき混ぜ続けると、ホワイトビネガーが香りを増す",
+    "チリオイルが温かくなるまで冷まし、砂糖とうま味調味料を入れる。砂糖は辛味をまろやかにし、それほどむせなくする"
+  ],
+  "ingredients": [
+    {
+      "source_name": "蒜头",
+      "name": "にんにく",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "干辣椒面",
+      "name": "唐辛子粉",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "熟白芝麻",
+      "name": "白ごま",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "唐辛子",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "花生油",
+      "name": "ピーナッツオイル",
+      "quantity": "150",
+      "unit": "ml"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "五香粉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "草寇",
+      "name": "ソウズク",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "3-5",
+      "unit": "本"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒",
+      "name": "花椒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白芷",
+      "name": "ビャクシ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜片",
+      "name": "しょうがの薄切り",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "白醋",
+      "name": "ホワイトビネガー",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "其他配料",
+      "name": "調味料",
+      "quantity": "20-50",
+      "unit": "粒"
+    }
+  ]
+}

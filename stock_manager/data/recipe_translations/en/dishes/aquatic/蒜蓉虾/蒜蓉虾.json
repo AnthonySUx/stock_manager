@@ -1,0 +1,41 @@
+{
+  "source_path": "dishes/aquatic/蒜蓉虾/蒜蓉虾.md",
+  "source_sha256": "d8965d8b868bdba8892843fabf5c58fcad6a46fe1b92da25eaec07895e471881",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Garlic Shrimp",
+  "steps": [
+    "Cut from the middle of the shrimp head with a knife to 1 cm from the shrimp tail.",
+    "Spread garlic sauce over the middle of the shrimp body and place on a plate.",
+    "Pour hot water into a pot, put the plate into the pot, and steam over high heat for 3 minutes.",
+    "Heat cooking oil, pour it into the plate of shrimp, and pour in light soy sauce."
+  ],
+  "ingredients": [
+    {
+      "source_name": "海虾",
+      "name": "shrimp",
+      "quantity": "8",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜蓉酱",
+      "name": "garlic sauce",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    }
+  ]
+}

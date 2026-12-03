@@ -1,0 +1,62 @@
+{
+  "source_path": "dishes/staple/电饭煲三文鱼炊饭/电饭煲三文鱼炊饭.md",
+  "source_sha256": "7d454091bacf5da5fd5d77de6bdb4df4352b16585e18cb628c90419463bc723a",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Rice Cooker Salmon Rice",
+  "steps": [
+    "Remove scales and bones from salmon.",
+    "Finely chop enoki mushroom and shiitake.",
+    "Wash rice three times.",
+    "Put salmon, rice, and butter into rice cooker.",
+    "For a richer texture, add one more tablespoon of butter.",
+    "Add water according to the rice cooker markings.",
+    "Set rice cooker to rice mode and wait about 30-45 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "有盐牛油",
+      "name": "salted butter",
+      "quantity": "1",
+      "unit": "tbsp"
+    },
+    {
+      "source_name": "三文鱼",
+      "name": "salmon",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "米",
+      "name": "rice",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "粟米",
+      "name": "corn",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "金菇",
+      "name": "enoki mushroom",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "冬菇",
+      "name": "shiitake",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

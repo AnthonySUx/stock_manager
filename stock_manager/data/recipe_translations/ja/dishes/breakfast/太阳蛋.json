@@ -1,0 +1,40 @@
+{
+  "source_path": "dishes/breakfast/太阳蛋.md",
+  "source_sha256": "a6974fd35f7ac1b37657b7dd0c3809ec11b7151cdf02e9a8f8d7e3eca8157bb8",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "目玉焼き",
+  "steps": [
+    "【火力調整可能な電子レンジ】小さな器を用意し、前の手順で計量した食用油を入れて塩を振り、よく混ぜる。器を傾けて油を器の表面に付ける。",
+    "卵を1個取り、小さな器に割り入れる。",
+    "黄身の表面に穴を開ける。爪楊枝で5か所、または箸で1か所刺す。",
+    "電子レンジに入れ、中火で3分加熱する。",
+    "【火力調整不可の電子レンジ】小さな器を用意し、前の手順で計量した食用油を入れて塩を振り、よく混ぜる。器を傾けて油を器の表面に付ける。",
+    "卵を1個取り、小さな器に割り入れる。",
+    "黄身の表面に穴を開ける。爪楊枝で5か所、または箸で1か所刺す。",
+    "電子レンジに入れ、1分加熱する。",
+    "while（目玉焼きが広い範囲で固体状になっていない）電子レンジで30秒加熱する。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

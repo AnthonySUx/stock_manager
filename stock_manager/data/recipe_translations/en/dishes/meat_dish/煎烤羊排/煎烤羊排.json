@@ -1,0 +1,106 @@
+{
+  "source_path": "dishes/meat_dish/煎烤羊排/煎烤羊排.md",
+  "source_sha256": "00d136fbf67efdc1361f0ac5984c80fb3ec8db5e119d088aa8554d9ec7951a11",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pan-Seared Lamb Ribs",
+  "steps": [
+    "Cut the lamb ribs into chunks along the bones.",
+    "Add cold water to a wok, add all lamb rib pieces, blanch for 2–3 minutes after the water boils, then remove and set aside.",
+    "Put the blanched lamb ribs, cinnamon, Sichuan pepper, star anise, dahurian angelica root, bay leaf, and cooking wine into a pot (pressure cooker or regular pot).",
+    "Add drinking water to cover all ingredients. If using a pressure cooker, pressure cook for 30 minutes after pressure is reached. If using a regular pot, simmer for 80 minutes.",
+    "Remove the stewed lamb ribs, drain well, and place them in a dry wok/frying pan with no oil or water.",
+    "Pan-fry over medium-high heat for 6–7 minutes until the fat renders out of the lamb ribs and the surface is golden and crispy.",
+    "Keep the rendered lamb fat in the pan, add ground chili, cumin seeds, barbecue seasoning, ground cumin, and sesame seeds, and stir-fry until evenly combined.",
+    "Add sugar and salt (if not added during stewing) and stir-fry until evenly combined.",
+    "Once evenly stir-fried, turn off the heat and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "羊排",
+      "name": "lamb ribs",
+      "quantity": "750",
+      "unit": "g"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "cinnamon",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "白芷",
+      "name": "dahurian angelica root",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "5",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "ground chili",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粒",
+      "name": "cumin seeds",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "烧烤撒料",
+      "name": "barbecue seasoning",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "孜然粉",
+      "name": "ground cumin",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芝麻",
+      "name": "white sesame seeds",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "1",
+      "unit": "g"
+    }
+  ]
+}

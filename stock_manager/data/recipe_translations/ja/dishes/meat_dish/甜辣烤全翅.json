@@ -1,0 +1,88 @@
+{
+  "source_path": "dishes/meat_dish/甜辣烤全翅.md",
+  "source_sha256": "ab8612e0b19aef277ce81396e6b9e7c8f7e8576a65f1e1a7fc60e69bb409cdcc",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "甘辛手羽のエアフライヤー焼き",
+  "steps": [
+    "新鮮な手羽4本を取り出し、手羽中の2本の骨の間の皮を包丁で切る。表裏にそれぞれ1回切り込む。",
+    "手羽4本をボウルに入れ、中華薄口醤油45ml、中華たまり醤油15ml、ガーリックパウダー10g、こしょう5g、砂糖10g、パプリカパウダー10g、唐辛子粉5g、オイスターソース15ml、水20ml、食用油10mlを加える。",
+    "スプーンでタレを手羽全体に均一に塗り、特に手羽中の切り込みに塗る。約3分かける。",
+    "手羽を漬けているボウルにラップをかけ、油の飛散を防ぎ、冷蔵庫の冷蔵室に入れて120分置く。",
+    "手羽を取り出し、アルミホイル皿に手羽4本を入れ、ボウルに残ったタレを手羽に均一に掛ける。",
+    "アルミホイル皿をエアフライヤーのバスケットに置き、200℃で25分焼く。",
+    "エアフライヤーを開け、アルミホイル皿を慎重に取り出し、手羽を裏返す。",
+    "引き続き200℃で25分焼く。",
+    "取り出してそのまま食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡全翅",
+      "name": "手羽（丸ごと）",
+      "quantity": "4",
+      "unit": "個"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "45",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜粉",
+      "name": "ガーリックパウダー",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "こしょう",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜椒粉",
+      "name": "パプリカパウダー",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒粉",
+      "name": "唐辛子粉",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

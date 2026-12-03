@@ -1,0 +1,110 @@
+{
+  "source_path": "dishes/aquatic/响油鳝丝.md",
+  "source_sha256": "1840148a5258eb52586dd9acb089ecaacd1b712b4e6de19313cb0bd843dfd59b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Sizzling Oil Eel Shreds",
+  "steps": [
+    "Cut the eel into 3 sections, then cut into thin shreds.",
+    "Add 0.5 g ground pepper and 3 g cooking wine, mix well, then add 5 g sesame oil and marinate.",
+    "Heat oil and swirl the wok.",
+    "Add vegetable oil and heat to 6/10 hot.",
+    "Add half of the minced garlic and all of the minced ginger, stir-fry a few times.",
+    "Add the eel shreds and stir-fry over medium heat for 30 seconds.",
+    "Drizzle 10 g cooking wine around the edge, stir-fry a few times.",
+    "Add light soy sauce and stir well.",
+    "Add oyster sauce and dark soy sauce, stir-fry a few times.",
+    "Add salt, sugar, and 3 g ground pepper, stir well.",
+    "Mix starch and water into a slurry, pour into the wok, and reduce the sauce until thick.",
+    "Plate and sprinkle with minced garlic and chopped spring onion.",
+    "Heat another wok, add lard, heat to 7/10 hot, and pour over the eel shreds."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鳝丝",
+      "name": "sliced swamp eel",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜末",
+      "name": "minced ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "13",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "6-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "3.5-8",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱花",
+      "name": "chopped scallions",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油",
+      "name": "lard",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

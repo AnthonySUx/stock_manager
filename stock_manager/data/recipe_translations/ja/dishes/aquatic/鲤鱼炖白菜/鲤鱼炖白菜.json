@@ -1,0 +1,97 @@
+{
+  "source_path": "dishes/aquatic/鲤鱼炖白菜/鲤鱼炖白菜.md",
+  "source_sha256": "d8296a55129d022054f274f45f296ffb4294133116160b0398cae535472dc203",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "コイと白菜の煮込み",
+  "steps": [
+    "コイをきれいに洗い、切り込みを入れる（身に数か所切り込みを入れて味をしみ込みやすくする）",
+    "白菜をきれいに洗って皿に取っておく",
+    "鍋に食用油を入れ、油が熱くなったら少量の塩、しょうが、にんにく、豆板醤、シナモン、八角を入れて香りを出す",
+    "コイを鍋に入れて焼く（3分）。30秒ごとに裏返す",
+    "水を加える（水量はコイとほぼ同じ高さにする。少し少なめでもよい）。中華薄口醤油、中華たまり醤油、白菜を入れる",
+    "強火で15〜20分煮る。煮汁がほぼなくなったら塩を加えて出来上がり"
+  ],
+  "ingredients": [
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "3",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "3",
+      "unit": "片"
+    },
+    {
+      "source_name": "鲤鱼",
+      "name": "コイ",
+      "quantity": "600",
+      "unit": "g"
+    },
+    {
+      "source_name": "白菜心",
+      "name": "白菜",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "娃娃菜",
+      "name": "ミニ白菜",
+      "quantity": "13",
+      "unit": "枚"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5-8",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "3",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "3",
+      "unit": "個"
+    },
+    {
+      "source_name": "郫县豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "干し唐辛子",
+      "quantity": "4-6",
+      "unit": "個"
+    }
+  ]
+}

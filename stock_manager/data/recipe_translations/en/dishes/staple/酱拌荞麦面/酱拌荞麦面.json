@@ -1,0 +1,40 @@
+{
+  "source_path": "dishes/staple/酱拌荞麦面/酱拌荞麦面.md",
+  "source_sha256": "ee253318dee83882497b63fa08ec1c6663de135c2e69da5fd0eddd24471f4b72",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Soba Noodles with Lao Gan Ma Chili Crisp",
+  "steps": [
+    "Cook soba noodles in cold water until done; after 8–10 minutes, drain and set aside.",
+    "Cut cucumber and carrot into thin strips.",
+    "Place soba noodles, cucumber, and carrot on a plate, top with Lao Gan Ma chili crisp, and mix."
+  ],
+  "ingredients": [
+    {
+      "source_name": "荞麦面",
+      "name": "soba noodles",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄瓜",
+      "name": "cucumber",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "红萝卜",
+      "name": "carrot",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "老干妈",
+      "name": "Lao Gan Ma chili crisp",
+      "quantity": "20",
+      "unit": "ml"
+    }
+  ]
+}

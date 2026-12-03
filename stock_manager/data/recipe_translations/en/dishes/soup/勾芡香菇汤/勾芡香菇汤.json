@@ -1,0 +1,61 @@
+{
+  "source_path": "dishes/soup/勾芡香菇汤/勾芡香菇汤.md",
+  "source_sha256": "b4358b1495e95703a0b5d9ded54ef7ec765e5e90931ad56179a149ed0f900fd1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Starch-Thickened Shiitake Soup",
+  "steps": [
+    "Slice the shiitake (0.5-1 cm thick per slice; thicker slices are chewier than thinner ones), place in a large bowl, add 2 g salt, and soak for 15 minutes.",
+    "Pour the starch into a small bowl, add 50 ml water, and stir the starch until dissolved with no lumps (i.e., starch slurry).",
+    "Pour off the salt water from the bowl and drain excess water from the shiitake (to make the next frying easier) [optional].",
+    "Over low heat, add cooking oil and wait until the oil starts to form small bubbles (low heat 30 s, depending on each stove’s power); add the shiitake and fry each side for 10 s [optional].",
+    "Pour in 300 ml boiling water, turn to medium heat, and cook for another 3-5 minutes.",
+    "Pour in the starch slurry, stir the soup in the pot appropriately, add 3 g salt and 3 g chicken bouillon powder, and finally sprinkle with chopped scallion and remove from heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "香菇",
+      "name": "shiitake",
+      "quantity": "2",
+      "unit": "piece"
+    },
+    {
+      "source_name": "香葱",
+      "name": "scallion",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "salt",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "生粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "boiling water",
+      "quantity": "350",
+      "unit": "ml"
+    }
+  ]
+}

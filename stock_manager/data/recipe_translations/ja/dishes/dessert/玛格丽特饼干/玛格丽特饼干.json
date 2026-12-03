@@ -1,0 +1,56 @@
+{
+  "source_path": "dishes/dessert/玛格丽特饼干/玛格丽特饼干.md",
+  "source_sha256": "7bfed2870e38d0e34d2eda7ad55ed7db33d81b1d3aa847f0aefc94d95f14b89f",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "マーガレットクッキー",
+  "steps": [
+    "バターを湯煎で溶かし、卵黄をすりつぶして用意する。",
+    "溶かしたバターに砂糖、塩、すりつぶした卵黄を加え、よく混ぜる。",
+    "薄力粉とコーンスターチを加え、生地をまとめる。",
+    "生地を約8gずつに均等に分け、球状に丸める。",
+    "各生地を親指で軽く押して、ひび割れを作る。",
+    "オーブンを150℃に予熱し、生地をオーブンに入れて20分焼く。",
+    "少し冷ませば食べられる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "熟蛋黄",
+      "name": "ゆで卵の黄身",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "砂糖",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "低筋面粉",
+      "name": "薄力粉",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米淀粉",
+      "name": "コーンスターチ",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

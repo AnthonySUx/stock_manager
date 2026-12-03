@@ -1,0 +1,119 @@
+{
+  "source_path": "dishes/meat_dish/鱼香肉丝.md",
+  "source_sha256": "62470993d67fb07ce6805b4c5de7b8a956da00118c9dfe73fa408c19efadac52",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Fish-Fragrant Shredded Pork",
+  "steps": [
+    "[Make marinade and sauce] Make marinade: mix the following ingredients: light soy sauce 5 ml; cooking wine 5 ml; starch 5 g; water 20 ml; 1 egg white.",
+    "Make sauce: mix the following ingredients: light soy sauce 5 ml; vinegar 15 ml; sugar 10 g; salt 1 g; starch 5 g; water 20 ml.",
+    "[Prepare ingredients] Marinate pork loin in the marinade for 15–30 minutes. Mix the meat evenly.",
+    "Soak dried wood ear mushroom for 4 hours, wash, and cut into small pieces.",
+    "Wash green bell pepper, remove stem, and cut into shreds.",
+    "Wash carrot, cut into shreds, and blanch the carrot shreds.",
+    "Mince ginger and garlic.",
+    "Cut scallion into 5 mm pieces.",
+    "[Stir-fry ingredients] Heat the wok and add 15 ml oil.",
+    "Add the prepared marinated pork to the wok, quickly separate until it turns white, remove, and set aside.",
+    "Heat the wok and add 5 ml oil.",
+    "Add all scallion, ginger, garlic, and doubanjiang.",
+    "Add all carrot, stir-fry for 20 s, then add green bell pepper and wood ear mushroom, and stir-fry for 2 minutes.",
+    "Add the stir-fried pork. Quickly stir-fry until even. Do not stir-fry for more than 20 seconds.",
+    "Add the sauce. Quickly stir-fry until even. Do not stir-fry for more than 15 seconds.",
+    "Turn off the heat and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "里脊肉",
+      "name": "pork loin",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "carrot",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "木耳",
+      "name": "wood ear mushroom",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蛋清",
+      "name": "egg white",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": "clove"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "15",
+      "unit": "g"
+    }
+  ]
+}

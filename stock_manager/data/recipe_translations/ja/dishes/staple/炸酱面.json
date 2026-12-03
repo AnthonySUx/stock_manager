@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/staple/炸酱面.md",
+  "source_sha256": "dc8249046f936141ba2e95c0a6d206825692c42c5eedb2f443245c174375ed99",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ジャージャー麺",
+  "steps": [
+    "野菜を千切りにして取っておく。",
+    "ねぎをみじん切りにする。フライパンに食用油を熱する。ねぎと豚肉を入れ、豚肉に赤みがなくなるまで炒める。",
+    "豆板醤と甜麺醤を加え、少しとろみがつくまで炒め続ける。取り出してジャージャーソースにする。",
+    "大きめのボウルに冷水を入れて用意する。",
+    "麺を白い芯がなくなるまでゆで、手順4の冷水を入れたボウルに入れる。",
+    "すぐに水気を切って取り出し、清潔なボウルに入れる。",
+    "手順3のジャージャーソースを取ってボウルに入れ、よく混ぜる。次に手順1の野菜を取ってボウルに入れ、よく混ぜる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "肉丁",
+      "name": "豚肉",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉末",
+      "name": "豚ひき肉",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "面条",
+      "name": "麺",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "菜码",
+      "name": "野菜",
+      "quantity": "35",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣酱",
+      "name": "豆板醤",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜面酱",
+      "name": "甜麺醤",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

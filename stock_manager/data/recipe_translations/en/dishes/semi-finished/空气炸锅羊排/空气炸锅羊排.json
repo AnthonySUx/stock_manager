@@ -1,0 +1,53 @@
+{
+  "source_path": "dishes/semi-finished/空气炸锅羊排/空气炸锅羊排.md",
+  "source_sha256": "dc8365912d92284efd27bfb96609b7629fa5d5ca46d9d5e449a1b95618b349f1",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Air Fryer Lamb Ribs",
+  "steps": [
+    "Put lamb ribs in a bowl and rinse off blood with water.",
+    "Pat lamb ribs dry with paper towels, rub both sides with black pepper marinade and garlic sauce, and let sit to marinate for 20 minutes.",
+    "Place a rack in a foil bowl, put lamb ribs on the rack, sprinkle with basil, place butter or barbecue seasoning on the lamb ribs, and air fry at 180° for 10 minutes.",
+    "Flip lamb ribs, sprinkle with basil, place butter (spooned from the foil bowl) or barbecue seasoning on the lamb ribs, and air fry at 180° for 5 minutes (add a little time to taste; the time given here will not burn)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "羊排",
+      "name": "lamb ribs",
+      "quantity": "1",
+      "unit": "slice"
+    },
+    {
+      "source_name": "黑椒混合牛排调味料",
+      "name": "black pepper marinade",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜蓉酱",
+      "name": "garlic sauce",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄油",
+      "name": "butter",
+      "quantity": "1",
+      "unit": "small box"
+    },
+    {
+      "source_name": "烧烤料",
+      "name": "barbecue seasoning",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "罗勒碎",
+      "name": "dried basil",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

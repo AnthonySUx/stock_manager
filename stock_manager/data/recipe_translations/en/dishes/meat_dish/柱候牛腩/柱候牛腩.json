@@ -1,0 +1,151 @@
+{
+  "source_path": "dishes/meat_dish/柱候牛腩/柱候牛腩.md",
+  "source_sha256": "c313bca7971933e341ecc755cbf6fc2849445c2c6753c64b2399b646fd8a8819",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Chu Hou Beef Brisket",
+  "steps": [
+    "Prepare the auxiliary ingredients first: Bowl 1: Cut ginger into 1.5cm x 1.5cm small pieces, peel half a head of garlic, and if using chili, cut into 1cm small segments; Bowl 2: Add 2 bay leaves, 0.5g Sichuan pepper, 2 star anise, 3 dried chilies, 3 cloves, and 2 slices licorice root; Bowl 3: Add 2 pieces fermented bean curd; Bowl 4: Add 15g doubanjiang; Bowl 5: Add 10g rock sugar; Bowl 6: Pour in 10g Shaoxing wine and 10g baijiu; Bowl 7: Add 50g chu hou sauce, 20g oyster sauce, 20g char siu sauce, 5g dark soy sauce, and 60g light soy sauce.",
+    "Do not cut the beef brisket; place it directly in a pot of cold water, blanch over high heat, and remove the beef brisket when the water boils.",
+    "Rinse impurities off the surface of the beef brisket, cut into 4cm x 4cm x 4cm large chunks, drain well, and place in a bowl for later.",
+    "Over high heat, heat oil in a wok, pour Bowl 1 (ginger, garlic, chili) into the wok, and stir-fry until fragrant.",
+    "Over medium-low heat, pour in Bowl 2 (spices), stir-fry evenly for about 30 seconds.",
+    "Over medium-low heat, add Bowl 3 (fermented bean curd), and crush the fermented bean curd with a spatula.",
+    "Over medium-low heat, add Bowl 4 (doubanjiang), stir-fry evenly for about 30 seconds.",
+    "Over medium-low heat, add Bowl 5 (rock sugar), and stir-fry until melted.",
+    "Over medium-low heat, add the beef brisket, and stir-fry until the beef is colored.",
+    "Over high heat, pour Bowl 6 (wine) around the edge of the wok, stir-fry quickly until the surface of the beef is slightly browned.",
+    "Pour in Bowl 7 (sauce), stir-fry quickly, watch the liquid at the bottom, and stir-fry until small bubbles keep forming and the sauce is slightly thickened.",
+    "Transfer all ingredients in the wok to another stewing pot or pressure cooker, and add water to cover the ingredients.",
+    "Choose the stewing time according to the pot used: a. Regular stewing pot: simmer over low heat for 3 hours; b. Pressure cooker: pressure-cook for 40 minutes.",
+    "When the time is up, open the lid and season. If not salty enough, add salt or light soy sauce (add a small amount and keep tasting until suitable); if not sweet enough, add sugar in the same way.",
+    "After seasoning, remove the beef brisket first.",
+    "If you want to eat daikon and potato, peel and cut into 2cm thick slices, add to the pot, and cook for 10-15 minutes (or until desired texture); if using a pressure cooker, pressure-cook for 5 minutes.",
+    "After cooking, remove the daikon, potato, and beef brisket and put them together.",
+    "Strain the sauce and pour it into the bowl."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛腩",
+      "name": "beef brisket",
+      "quantity": "500-600",
+      "unit": "g"
+    },
+    {
+      "source_name": "柱候酱",
+      "name": "chu hou sauce",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "郫县豆瓣酱",
+      "name": "doubanjiang",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "南腐乳",
+      "name": "red fermented bean curd",
+      "quantity": "2",
+      "unit": "piece"
+    },
+    {
+      "source_name": "叉烧酱",
+      "name": "char siu sauce",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "花雕酒",
+      "name": "Shaoxing wine",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白酒",
+      "name": "baijiu",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "2",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": "0.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "丁香",
+      "name": "clove",
+      "quantity": "3",
+      "unit": ""
+    },
+    {
+      "source_name": "甘草",
+      "name": "licorice root",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "0.5",
+      "unit": "head"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

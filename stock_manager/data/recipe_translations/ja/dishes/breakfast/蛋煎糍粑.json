@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/breakfast/蛋煎糍粑.md",
+  "source_sha256": "c3704c9c8c680b273c9b9daed48447b0bbca96f71cf72158f45c8a8b2da0d284",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "卵で焼く餅",
+  "steps": [
+    "餅を長方形の小さな塊に切る。",
+    "器に卵を1個割り入れ、溶きほぐして塩2gを加える。",
+    "切った餅を順に溶き卵に浸し、餅の両面に塗る。",
+    "鍋に食用油10mlを入れ、溶き卵を塗った餅の小塊を入れ、弱火でゆっくり柔らかくなるまで焼く。",
+    "残りの溶き卵を餅の表面にゆっくりかける。",
+    "箸かスプーンで餅を裏返し、きつね色になるまで両面を焼いて食べる。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "糍粑",
+      "name": "餅",
+      "quantity": "2",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "红糖",
+      "name": "黒砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

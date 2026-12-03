@@ -1,0 +1,54 @@
+{
+  "source_path": "dishes/breakfast/金枪鱼酱三明治.md",
+  "source_sha256": "9b8bcd91d44e0617fb5cf9c7fc3ed031cdb3d8e2cb743eeb62d8fffa52899132",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ツナペーストサンドイッチ",
+  "steps": [
+    "ボウルに水煮ツナ缶、マヨネーズ、ピクルスの漬け汁を入れる。スプーンで混ぜ、ツナの塊をほぐして全体がペースト状になるようにする。",
+    "食パン1枚をホットサンドメーカーに置く。",
+    "作ったツナペーストを食パンに塗る。10-15mlが目安。",
+    "もう1枚の食パンを上にのせ、ホットサンドメーカーを押して電源を入れる。",
+    "ホットサンドメーカーが自動で加熱を停止したら、皿に盛ってできあがり。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "水浸金枪鱼罐头",
+      "name": "水煮ツナ缶",
+      "quantity": "65",
+      "unit": "g"
+    },
+    {
+      "source_name": "方形吐司片",
+      "name": "食パン",
+      "quantity": "2",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蛋黄酱",
+      "name": "マヨネーズ",
+      "quantity": "50",
+      "unit": "ml"
+    },
+    {
+      "source_name": "俄式酸黄瓜汁",
+      "name": "ピクルスの漬け汁",
+      "quantity": "10-15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芝士片",
+      "name": "チーズ",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "火腿片",
+      "name": "ハム",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

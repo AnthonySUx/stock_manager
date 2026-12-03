@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/drink/泰国手标红茶/泰国手标红茶.md",
+  "source_sha256": "76f6e838d6fb8cf85dc0027f3046ac93c58204032cbd183042fb3856258bb3d6",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Thai Tea (ChaTraMue)",
+  "steps": [
+    "Bring 600 cc water to a boil over high heat.",
+    "Put 20 g tea powder into a filter bag, pour boiling water into the filter bag, and filter 20 times.",
+    "Use a gram scale to weigh 24 g sweetened condensed milk, 24 g sugar, and 18 ml milk into a pitcher of at least 1000 ml.",
+    "Pour the filtered tea into the pitcher and stir until the sugar dissolves.",
+    "Refrigerate the pitcher for at least 4 hours.",
+    "Before drinking, add 6–8 ice cubes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "茶粉",
+      "name": "tea powder",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "炼乳",
+      "name": "sweetened condensed milk",
+      "quantity": "24",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "24",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "18",
+      "unit": "ml"
+    },
+    {
+      "source_name": "克称",
+      "name": "gram scale",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

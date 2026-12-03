@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/breakfast/桂圆红枣粥.md",
+  "source_sha256": "0a732e4d4674dd6d60d5f6f0d9f2d548fc7cb3d6e2f619afc8966998db67909f",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "リュウガンとなつめの粥",
+  "steps": [
+    "リュウガンの実を取って水で二度洗い、ボウルに入れて10分間浸す",
+    "なつめを水で二度洗い、ボウルに入れて10分間浸す",
+    "もち米を炊飯器に入れ、水で二度研いだ後、2000mlの水を加える",
+    "リュウガンとなつめを炊飯器に加える",
+    "炊飯器の炊飯モードをオンにし、1時間後に粥ができる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "糯米",
+      "name": "もち米",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "红枣",
+      "name": "なつめ",
+      "quantity": "15",
+      "unit": "個"
+    },
+    {
+      "source_name": "桂圆",
+      "name": "リュウガン",
+      "quantity": "15",
+      "unit": "個"
+    }
+  ]
+}

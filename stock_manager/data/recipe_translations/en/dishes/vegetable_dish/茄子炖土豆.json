@@ -1,0 +1,65 @@
+{
+  "source_path": "dishes/vegetable_dish/茄子炖土豆.md",
+  "source_sha256": "9840bcfe42c526255ed9d55170c4896cf36557bcedc990ceb9015c5c41bc0187",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Braised Eggplant and Potato",
+  "steps": [
+    "Wash eggplant, potato, and chili; peel and crush garlic.",
+    "Cut eggplant and potato into about 6 cm³ pieces, chili into 5 g small pieces, and meat into 3 cm strips.",
+    "Turn on heat, heat wok, and add servings × 13 ml oil.",
+    "When a wisp of smoke rises from the oil, add chili.",
+    "After chili aroma is released, immediately add meat and stir-fry with spatula for 30 seconds.",
+    "Add potato and stir-fry for 30 seconds.",
+    "Add eggplant and stir-fry for 30 seconds.",
+    "Add soy sauce and salt, and continue stir-frying for 5 minutes.",
+    "Add water until water level is 0.9 times the height of ingredients in wok, and cover with lid.",
+    "Wait until remaining water level is 0.1 times the ingredient height; open lid, add garlic, stir evenly, and turn off heat."
+  ],
+  "ingredients": [
+    {
+      "source_name": "茄子",
+      "name": "eggplant",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "肉",
+      "name": "meat",
+      "quantity": "180",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "chili",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    }
+  ]
+}

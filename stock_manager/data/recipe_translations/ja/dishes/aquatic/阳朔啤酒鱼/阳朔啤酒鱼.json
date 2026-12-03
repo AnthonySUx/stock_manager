@@ -1,0 +1,119 @@
+{
+  "source_path": "dishes/aquatic/阳朔啤酒鱼/阳朔啤酒鱼.md",
+  "source_sha256": "72cf8b32ec2bba0b6d27fe84c07a7369ce32bd68d111bfc2427c81c41676d2fc",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "陽朔ビール魚",
+  "steps": [
+    "魚の内臓を取り除き、鱗を残して洗い、腹から背中を切らずにつながるように二枚に開き、料理酒15ml、しょうがの薄切り、塩3gで15分間漬ける",
+    "トマトを一口大に切る。ピーマンと唐辛子を一口大に切る。にんにくを叩きつぶす。しょうがを薄切りにする。ねぎをぶつ切りにし、白い部分と葉を分ける",
+    "しょうがの薄切りで鍋底をこする。鍋を熱して食用油30mlを注ぎ、油が熱くなったら魚を皮目を下にして入れ、両面がきつね色で鱗がカリカリになるまで焼き、取り出す",
+    "鍋に残った油にねぎの白い部分、しょうがの薄切り、にんにくを入れ、香りが出るまで炒める",
+    "辛味ソース15gを加え、赤い油が出るまで炒める",
+    "トマトを加え、汁気が出て柔らかくなるまで炒める",
+    "ビールを1本分注ぎ、中華薄口醤油15ml、中華たまり醤油5ml、砂糖5g、塩5gを加えて混ぜる",
+    "焼いた魚を入れ、強火で煮立たせたら中弱火にし、ふたをして15〜20分煮込む",
+    "ふたを開け、ピーマンと唐辛子を加え、さらに3〜5分煮る",
+    "強火で汁気が濃くなるまで煮詰め、ねぎの葉を散らして器に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "剑骨鱼",
+      "name": "ジエングーユー",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "鲤鱼",
+      "name": "コイ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "漓泉啤酒",
+      "name": "ビール",
+      "quantity": "330",
+      "unit": "ml"
+    },
+    {
+      "source_name": "番茄",
+      "name": "トマト",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "青椒",
+      "name": "ピーマン",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "红椒",
+      "name": "唐辛子",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "にんにく",
+      "quantity": "6",
+      "unit": "片"
+    },
+    {
+      "source_name": "生姜",
+      "name": "しょうが",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "葱",
+      "name": "ねぎ",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "桂林辣椒酱",
+      "name": "辛味ソース",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "30",
+      "unit": "ml"
+    }
+  ]
+}

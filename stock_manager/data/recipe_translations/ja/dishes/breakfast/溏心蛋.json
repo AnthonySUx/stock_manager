@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/breakfast/溏心蛋.md",
+  "source_sha256": "350fd1bf477f25643d25d3626acd8d54b7a6c227a70237cb4eda375c0fb9b3ec",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "半熟卵",
+  "steps": [
+    "卵を電気鍋に入れる。卵は重ねず、すべて底に置き、動かせる空間を残す",
+    "卵が約2cmかぶるまで冷水を注ぐ",
+    "蓋を開けたまま、最大出力で湯がふつふつしてくるまで加熱する（約85〜95度、軽く揺れる程度で、完全に沸騰させる必要はない）",
+    "火を止め、蓋をして卵を静置する。黄身の中心をとろりとさせたい場合は6分、完全に火の通った崩れやすい黄身が欲しい場合は10分静置する",
+    "水気を切り、冷水で卵を約1分洗い、殻をむいて食べる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "水",
+      "name": "水",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "秒表",
+      "name": "ストップウォッチ",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

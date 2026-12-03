@@ -1,0 +1,50 @@
+{
+  "source_path": "dishes/staple/炒方便面/炒方便面.md",
+  "source_sha256": "e37885e6886b5ab2202bad275a26f0254434e728d91f7adc5073db3408263c19",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stir-Fried Instant Noodles",
+  "steps": [
+    "【Sausage Preparation】Tear open the sausage packaging and cut the sausage into small pieces 1 cm wide.",
+    "【Noodle Preparation】Add 1200 ml water to a cooking pot, in practice enough to cover the instant noodle block. Bring to a full boil; do not add the noodles before it boils.",
+    "Add the instant noodle block and cook for 45 seconds. While cooking, lift and stir to separate the noodles.",
+    "Turn off the heat immediately after the noodles separate. Do not cook until done!",
+    "Scoop out 80 ml hot noodle broth from the pot and set aside.",
+    "Separate the noodles from the broth. Rinse the noodles with cold water.",
+    "Drain the water from the noodles. Do not soak the noodles in water for a long time.",
+    "【Sauce Preparation】Prepare a small bowl and squeeze the instant noodle seasoning packets into it: squeeze in all the vegetable packet; squeeze in all the sauce packet; squeeze in 50%–80% of the powder packet. (Squeezing in the whole powder packet will be very salty.)",
+    "Pour all 80 ml hot noodle broth from the previous step into the small bowl and stir well to obtain the seasoning bowl.",
+    "【Egg Preparation】Take the calculated number of eggs and crack them into a small bowl. Do not add salt! (The eggs will eventually mix with the saltiness of the ingredients in the pan.)",
+    "Heat the pan for 20 s and add oil: servings * 8 ml.",
+    "Add the bowl of eggs just prepared. Stir-fry for about 20 s until the eggs set.",
+    "Remove the fried eggs and set aside temporarily. No need to wash the pan, but generally not much oil remains in the pan.",
+    "【Final Step】Reheat the pan for 20 s and add oil to the pan: servings * 10 ml.",
+    "Add the sausage from the first step. Stir-fry for 10 seconds.",
+    "Add the noodles from the second step. Stir-fry for 30 seconds.",
+    "Add the seasoning bowl from the third step. Stir-fry for 30 seconds.",
+    "Add the fried eggs from the fourth step. Stir-fry for 30 seconds.",
+    "Turn off the heat and plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "方便面",
+      "name": "instant noodle",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "火腿肠",
+      "name": "sausage",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "source_path": "dishes/dessert/戚风蛋糕/戚风蛋糕.md",
+  "source_sha256": "67e6c09b40b98d70608d3fa328d578f70be125bfaf8082186a258b1087103c1f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Chiffon Cake",
+  "steps": [
+    "【Initial separation】Take the fresh egg out of the refrigerator.",
+    "Prepare two containers and wipe them dry; use them to hold the egg whites and egg yolks separately.",
+    "For the egg-white container, a few water droplets are acceptable, but there must be no oil; the egg-yolk container must have no water droplets.",
+    "Crack the eggs by hand or with an egg separator, and separate the egg whites and egg yolks into the two containers.",
+    "During separation, the egg yolk must not break, and no egg yolk may mix into the egg whites; otherwise whipping will be seriously affected. (The white chalaza may go into the egg whites; it does not matter.)",
+    "(Note: if not using a stand mixer, the egg-white container is also the whipping bowl; to avoid overflow, after adding all egg whites do not exceed 1/8 of the container.)",
+    "【Stir the egg-yolk mixture (egg-yolk-last method)】Prepare a new empty bowl, and add all the cooking oil and all the milk from the recipe.",
+    "Whisk quickly by hand until the oil and milk are completely combined and form a milky white suspension (emulsification complete).",
+    "Sift all the cake flour from the recipe into the emulsified liquid. Use a spatula to fold in a zigzag motion until there is no obvious dry flour; the batter may look a little rough at this point, which is normal.",
+    "Add all the separated egg yolks to the bowl, and continue folding with a spatula in a zigzag motion.",
+    "The batter will now become very fine and smooth, and gluten is unlikely to form. Set it aside.",
+    "【Whip the egg whites】Prepare the remaining 3/4 of the sugar. Divide it into three portions, each 1/4 of the total.",
+    "Add lemon juice or white vinegar to the egg whites (optional).",
+    "Whip the egg whites at medium speed until large bubbles form, then add the first portion of sugar.",
+    "Whip the egg whites at high speed until the bubbles are finer, then add the second portion of sugar.",
+    "Whip the egg whites at high speed until the soft-peak stage, then add the third portion of sugar; visual cue: lift the whisk head, and the egg-white foam pulls out a long, downward-curving peak (commonly called a large curved hook). This stage is suitable for cake rolls.",
+    "Whip the egg whites at medium-low speed until the stiff-peak stage; visual cue: lift the whisk head, and the egg-white foam forms short, upright, firm peaks (commonly called small straight peaks); invert the container, and the foam sticks firmly to the bottom and does not slide at all. This is the standard stage required for chiffon cake.",
+    "The egg whites are now whipped to the required degree: for judging the egg-white stage, refer to the image in the attached link. Keep the whisk as close to the bottom of the container as possible to prevent the top from being whipped while the bottom remains liquid.",
+    "【Mix and fold】Stir the egg-yolk mixture a few times.",
+    "Use a spatula to take 1/3 of the egg-white foam and add it to the egg-yolk batter.",
+    "Use the folding technique to avoid defoaming: with your right hand, insert the spatula into the center bottom of the batter; scrape toward the 8 o'clock direction until you touch the bowl wall, then scoop the batter up into the air and move it back to the center, releasing it into the bowl; with your left hand, turn the mixing bowl from the 9 o'clock direction to the 7 o'clock direction, exactly 60 degrees, to complete one cycle; the speed is about 2 strokes per 1 second; this method comes from Kojima-sensei's Cake Classroom. In plain terms, fold it like stir-frying.",
+    "Pour the mixture of 1/3 of the egg-white foam and the egg-yolk batter into the remaining 2/3 of the egg-white foam, and continue folding until evenly combined.",
+    "Pour the cake batter into the mold, and tap it a few times to avoid large bubbles.",
+    "【Bake】Total baking time: 30-35 minutes for a 6-inch cake, 50 minutes for an 8-inch cake. Adjust flexibly according to your oven's characteristics, generally within ±5 minutes. (You can watch through the oven in the last few minutes.)",
+    "Preheat with the upper heating element at 150°C and the lower heating element at 160°C; the set temperature is reached in about 10 minutes.",
+    "After preheating, place the mold on the lower rack of the oven.",
+    "Choose variable-temperature baking, divided into two stages: first stage oven setting: upper heating element 150°C, lower heating element 160°C; the first 3/5 of the total baking time is the first stage; second stage temperature: upper heating element 160°C, lower heating element 170°C; the last 2/5 of the total baking time is the second stage. Just adjust the oven temperature to switch.",
+    "After baking, remove from the oven: the mold will be very hot, so use a towel.",
+    "【Special air fryer operation guide (using a 6-inch cake as an example)】The air fryer has very strong hot-air circulation and is very close to the heating element; using oven temperatures directly will cause a burnt top and an undercooked inside. Strictly follow the cooling and covering process below:",
+    "Preheat: set the air fryer to 130°C and preheat for 5 minutes.",
+    "Put in the fryer and cover: place the mold containing the cake batter into the fryer. Immediately cover the top of the mold with a layer of aluminum foil (shiny side up, matte side touching the food), and pinch the foil edges tight to prevent the hot air from blowing it open.",
+    "First-stage baking: set 130°C and bake for 35 minutes.",
+    "Second-stage browning: open the fryer and remove the aluminum foil. Raise the temperature to 150°C and continue baking for 10–15 minutes.",
+    "Check doneness: the cake is ready when the top has puffed and turned golden brown. Insert a toothpick into the center; if it comes out without wet batter, the cake is done.",
+    "After removing from the fryer, shake out the hot air and invert to unmold exactly as in the oven version.",
+    "【Cool and unmold】(Optional) Drop the mold from a height to shake out the hot air.",
+    "Invert the mold for 10 minutes to cool the cake: unmolding a cake that has not cooled will damage it; the mold will be very hot, so use a towel.",
+    "Unmold and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "16",
+      "unit": "g"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "milk",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "低筋面粉",
+      "name": "cake flour",
+      "quantity": "17",
+      "unit": "g"
+    },
+    {
+      "source_name": "柠檬汁",
+      "name": "lemon juice",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白醋",
+      "name": "white vinegar",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

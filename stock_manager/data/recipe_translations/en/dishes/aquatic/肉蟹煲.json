@@ -1,0 +1,168 @@
+{
+  "source_path": "dishes/aquatic/肉蟹煲.md",
+  "source_sha256": "dadd756cedbad60272e6056812a264d8d1af80347e7f4a0f3aa9cbcb0e261a41",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Crab Pot",
+  "steps": [
+    "Cut potato into 3 cm cubes, cut green bell pepper and chili into 4 cm diamond slices, cut onion into 3 cm wide crescent wedges, and cut rice cake into 1 cm thick slices.",
+    "Cut crab into 50-80 g pieces, coat thinly with starch, and deep-fry at 180 °C oil temperature for 1 minute; remove.",
+    "Heat cooking oil in a pot, sauté garlic, ginger, and dried chili until fragrant, add all sauces and rock sugar, and stir over low heat until red oil appears; do not let it burn on the bottom.",
+    "Add crab, potato, beer, and water, bring to a boil, turn to low heat, and simmer for 12 minutes.",
+    "Add rice cake, green bell pepper, and chili, turn to high heat, and reduce until the sauce clings to the ingredients; finally sprinkle white pepper."
+  ],
+  "ingredients": [
+    {
+      "source_name": "肉蟹",
+      "name": "crab",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "虾",
+      "name": "shrimp",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "450",
+      "unit": "g"
+    },
+    {
+      "source_name": "年糕",
+      "name": "rice cake",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "青椒",
+      "name": "green bell pepper",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "红椒",
+      "name": "chili",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "海鲜酱",
+      "name": "hoisin sauce",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "黄豆酱",
+      "name": "soybean paste",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "甜面酱",
+      "name": "sweet bean sauce",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "啤酒",
+      "name": "beer",
+      "quantity": "200",
+      "unit": "ml"
+    },
+    {
+      "source_name": "清水",
+      "name": "water",
+      "quantity": "800",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "30-50",
+      "unit": "ml"
+    }
+  ]
+}

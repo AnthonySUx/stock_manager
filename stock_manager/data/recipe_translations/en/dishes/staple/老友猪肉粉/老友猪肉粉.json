@@ -1,0 +1,103 @@
+{
+  "source_path": "dishes/staple/老友猪肉粉/老友猪肉粉.md",
+  "source_sha256": "ad91d3064531f7d32c761e29e71544d039e99fef6da9a30639b7b53470ff7c8f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Laoyou Pork Rice Noodles",
+  "steps": [
+    "Put all pork in a bowl and season with cooking wine, salt, light soy sauce, starch, and ground pepper; set aside.",
+    "Heat a wok without oil, add all pickled bamboo shoot and stir-fry until dry; leave a space in the center of the dried pickled bamboo shoot.",
+    "Add 10ml - 15ml cooking oil, all garlic, chopped chili paste, and fermented black beans to the center of the dried pickled bamboo shoot; push everything to the center and stir-fry until fragrant.",
+    "Add all seasoned pork and continue adding 10ml light soy sauce; stir-fry for 1 minute.",
+    "Add 5ml rice vinegar, 10ml light soy sauce, and 450ml water; bring to a boil.",
+    "After the water boils, add rice noodles soaked in warm water and continue cooking for 3 minutes; then plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "米粉",
+      "name": "rice noodles",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪肉",
+      "name": "pork",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "酸笋",
+      "name": "pickled bamboo shoot",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "剁椒",
+      "name": "chopped chili paste",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆豉",
+      "name": "fermented black beans",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "10-20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "米醋",
+      "name": "rice vinegar",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生粉",
+      "name": "starch",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "ground pepper",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

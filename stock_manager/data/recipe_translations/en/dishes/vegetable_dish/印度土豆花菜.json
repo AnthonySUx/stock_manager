@@ -1,0 +1,118 @@
+{
+  "source_path": "dishes/vegetable_dish/印度土豆花菜.md",
+  "source_sha256": "7109d333174227b1b06b1fc70acc2c838bd00422c219e26c733ec5b4ca8c8f7f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Indian Potato and Cauliflower",
+  "steps": [
+    "Peel potato and cut into about 2 cm chunks.",
+    "Break cauliflower into even small florets; cut larger florets with a knife.",
+    "Pour 30 ml cooking oil into a wok and heat over medium heat.",
+    "When oil is hot, add 3 g cumin seeds and fry until cumin darkens and smells fragrant (about 10 seconds; do not burn).",
+    "Add chopped onion and stir-fry until onion turns translucent and slightly yellow (about 3-4 minutes).",
+    "Add ginger, garlic, and green chili; stir-fry for 1 minute.",
+    "Add chopped tomato and stir-fry until tomato is soft and broken down (about 2-3 minutes).",
+    "Add 3 g turmeric, 3 g ground chili, 5 g ground coriander, and 5 g salt.",
+    "Stir-fry for 1 minute to blend spices with vegetables.",
+    "Add potato chunks and stir-fry for 2 minutes to coat potato with spices.",
+    "Add cauliflower florets and gently toss to combine.",
+    "Cover with lid, reduce to medium-low heat, and simmer for 12-15 minutes, opening and stirring every 3-4 minutes to prevent sticking.",
+    "When potato can be easily pierced with chopsticks and cauliflower has slight charred edges, sprinkle in 3 g garam masala.",
+    "Stir-fry for 1 minute.",
+    "Turn off heat, sprinkle with cilantro, and transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "土豆",
+      "name": "potato",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "花菜",
+      "name": "cauliflower",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "番茄",
+      "name": "tomato",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "3",
+      "unit": "clove"
+    },
+    {
+      "source_name": "青辣椒",
+      "name": "green chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "香菜",
+      "name": "cilantro",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "孜然籽",
+      "name": "cumin seeds",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜黄粉",
+      "name": "turmeric",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "红辣椒粉",
+      "name": "ground chili",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "香菜粉",
+      "name": "ground coriander",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "印度综合香料粉",
+      "name": "garam masala",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

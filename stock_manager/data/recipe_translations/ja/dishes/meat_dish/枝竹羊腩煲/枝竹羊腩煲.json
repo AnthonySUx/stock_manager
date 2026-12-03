@@ -1,0 +1,163 @@
+{
+  "source_path": "dishes/meat_dish/枝竹羊腩煲/枝竹羊腩煲.md",
+  "source_sha256": "2744ee11cae01dc1d90d8013be07f3b828f1aa07008d79443975cc518a9367cf",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "湯葉と羊肉の土鍋煮込み",
+  "steps": [
+    "下準備：しいたけを2～3時間浸して柔らかくなるまで戻す。湯葉を30分浸して柔らかくなるまで戻す。",
+    "ソース1を作る：紅腐乳、柱侯醤、20gの腐乳、中華たまり醤油を同じ小鉢に入れてよく混ぜる。",
+    "ソース2を作る：20gの腐乳、砂糖、ラー油を同じ小鉢に入れてよく混ぜる。",
+    "戻したしいたけの軸を切り落とす。",
+    "戻した湯葉を5cmの長さに切り、水気を絞る。",
+    "玉ねぎは皮をむいて薄切りにする。皮をむいたエシャロットで代用してもよく、より風味がよい。",
+    "小ねぎを約5cmの長さに切る。",
+    "羊肉を鍋に入れて冷水を注ぎ、しょうがの薄切り2～3枚を加え、強火で沸騰させてから火を止める。",
+    "羊肉をすくい出し、用意した冷水を張ったボウルに入れて冷まし、歯ごたえを出す。",
+    "鍋を熱して冷たい油を入れ、しょうがの薄切り4～5枚、玉ねぎ／エシャロット、ねぎの白い部分、にんにく7～8片を加えて香りを出す。",
+    "冷ました羊肉を加え、箸で約2～5分かき混ぜてきつね色になるまで炒める。",
+    "混ぜておいたソース1を加え、約2分炒めて色を均一にする。",
+    "食材がちょうどかぶるまで水を注ぐ。",
+    "しいたけ、氷砂糖、ローリエ、八角、シナモンを加える。",
+    "ふたをして弱火にし、90分煮込む。",
+    "ふたを開けて湯葉を加え、ふたをして中火で20分煮る。",
+    "ふたを開けてソース2を加えてよく混ぜる。",
+    "火を止め、器に盛る前にねぎの青い部分またはパクチーを加える。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "羊腩",
+      "name": "羊バラ肉",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "腐竹",
+      "name": "湯葉",
+      "quantity": "30-50",
+      "unit": "g"
+    },
+    {
+      "source_name": "柱侯酱",
+      "name": "柱侯醤",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "腐乳",
+      "name": "腐乳",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "南乳",
+      "name": "紅腐乳",
+      "quantity": "35",
+      "unit": "g"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "清水",
+      "name": "水",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "氷砂糖",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱段",
+      "name": "ねぎのぶつ切り",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜片",
+      "name": "しょうがの薄切り",
+      "quantity": "6-8",
+      "unit": "枚"
+    },
+    {
+      "source_name": "香菇",
+      "name": "しいたけ",
+      "quantity": "7-8",
+      "unit": "個"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "红葱头",
+      "name": "エシャロット",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "蒜瓣",
+      "name": "にんにく",
+      "quantity": "7-8",
+      "unit": "片"
+    },
+    {
+      "source_name": "香叶",
+      "name": "ローリエ",
+      "quantity": "1",
+      "unit": "枚"
+    },
+    {
+      "source_name": "八角",
+      "name": "八角",
+      "quantity": "4-5",
+      "unit": "個"
+    },
+    {
+      "source_name": "桂皮",
+      "name": "シナモン",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "ラー油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "砂糖",
+      "name": "砂糖",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "小葱",
+      "name": "小ねぎ",
+      "quantity": "5",
+      "unit": "本"
+    }
+  ]
+}

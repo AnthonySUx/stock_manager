@@ -1,0 +1,68 @@
+{
+  "source_path": "dishes/soup/陈皮排骨汤/陈皮排骨汤.md",
+  "source_sha256": "1385f4f1f4ad196a7850a41358e900508647e1261e17fab34332bc9d11b34378",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "陳皮と豚スペアリブのスープ",
+  "steps": [
+    "【下ごしらえ】豚スペアリブを熱湯に一度くぐらせ、血水を除く",
+    "陳皮、麦門冬、玉竹、石斛、西洋人参をきれいに洗い流す",
+    "スープ用土鍋を洗う",
+    "【調理】スープ用土鍋の蓋を開け、底に豚スペアリブを先に入れ、次に陳皮、麦門冬、玉竹、石斛、西洋人参を順に入れる",
+    "スープ用土鍋に熱湯を加える。水は入れすぎない",
+    "スープ用容器に水を加え、1.5時間煮込む",
+    "塩を加え、温かいうちに飲む"
+  ],
+  "ingredients": [
+    {
+      "source_name": "排骨",
+      "name": "豚スペアリブ",
+      "quantity": "4-5",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "陈皮",
+      "name": "陳皮",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "西洋参",
+      "name": "西洋人参",
+      "quantity": "9",
+      "unit": "枚"
+    },
+    {
+      "source_name": "石斛",
+      "name": "石斛",
+      "quantity": "6",
+      "unit": "個"
+    },
+    {
+      "source_name": "玉竹",
+      "name": "玉竹",
+      "quantity": "5",
+      "unit": "枚"
+    },
+    {
+      "source_name": "麦冬",
+      "name": "麦門冬",
+      "quantity": "7",
+      "unit": "個"
+    },
+    {
+      "source_name": "煲汤盅",
+      "name": "スープ用土鍋",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

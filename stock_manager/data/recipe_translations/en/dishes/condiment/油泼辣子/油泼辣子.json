@@ -1,0 +1,126 @@
+{
+  "source_path": "dishes/condiment/油泼辣子/油泼辣子.md",
+  "source_sha256": "26944708a607a477ebd802ba611e00391eac905ad38ffb9bfb44b325b9bc5caa",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Oil-Splashed Chili",
+  "steps": [
+    "Break off and peel 2 garlic cloves.",
+    "On a cutting board, chop the garlic and chili.",
+    "Pour cooking oil into a bowl.",
+    "When the oil is hot, add seasoning and scallion; wait until the spices are browned, then remove and discard.",
+    "Put the oil from the bowl into an iron pot and heat for 2 minutes (heat the cooking oil until it smokes).",
+    "The bowl is now empty.",
+    "Add ground chili, sesame seeds, minced garlic, chili, salt, five-spice powder, and alpinia seed to the empty bowl as the seasoning.",
+    "Turn off the heat and let the oil cool to 210°C.",
+    "Pour the hot oil from the pot into the bowl and stir with a spoon (to increase spiciness, at 165°C you can add it to another bowl with the same seasoning and mix at the end).",
+    "After pouring in the hot oil and stirring slightly, add white vinegar; it will boil again. Keep stirring; the white vinegar adds aroma.",
+    "When the oil-splashed chili cools to warm, add sugar and MSG; sugar makes the spiciness milder and less harsh."
+  ],
+  "ingredients": [
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "干辣椒面",
+      "name": "ground chili",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "熟白芝麻",
+      "name": "white sesame seeds",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米椒",
+      "name": "chili",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "花生油",
+      "name": "peanut oil",
+      "quantity": "150",
+      "unit": "ml"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "草寇",
+      "name": "alpinia seed",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "小葱",
+      "name": "scallion",
+      "quantity": "3-5",
+      "unit": ""
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "花椒",
+      "name": "Sichuan pepper",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "白芷",
+      "name": "dahurian angelica root",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "姜片",
+      "name": "sliced ginger",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "白醋",
+      "name": "white vinegar",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "其他配料",
+      "name": "seasoning",
+      "quantity": "20-50",
+      "unit": ""
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "source_path": "dishes/drink/金汤力/金汤力.md",
+  "source_sha256": "2644ce9628f80aae9913971c6a1c59518641e7510ba455b6f2948eb3976d7b22",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Gin and Tonic",
+  "steps": [
+    "Prepare the lemon.",
+    "Cut the lemon in half (with the knife perpendicular to the line between the lemon’s ends), then cut one slice from one half and set aside.",
+    "Cut the lemon halves in half again, juice the resulting 4 lemon quarters with a citrus press into a container, and set aside; start mixing.",
+    "Choose a glass; a clear glass with a 350–400 ml capacity is recommended.",
+    "Place 100 g ice in the bottom of the glass.",
+    "Pour in 30–40 ml gin.",
+    "Pour in 15 ml lemon juice (add more or all of it if you prefer sour).",
+    "Stir well with a spoon.",
+    "Place the reserved lemon slice.",
+    "Slowly pour tonic water down the inside of the glass until full (do not pour over the ice to avoid losing carbonation).",
+    "Gently lift and lower the spoon to mix the liquid evenly (do not stir in a circular motion to avoid losing carbonation).",
+    "Place fresh leaves on the surface as garnish (optional)."
+  ],
+  "ingredients": [
+    {
+      "source_name": "金酒",
+      "name": "gin",
+      "quantity": "30-40",
+      "unit": "ml"
+    },
+    {
+      "source_name": "汤力水气泡水",
+      "name": "tonic water",
+      "quantity": "1",
+      "unit": "can"
+    },
+    {
+      "source_name": "柠檬",
+      "name": "lemon",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "冰块",
+      "name": "ice",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "绿叶",
+      "name": "fresh leaves (for garnish)",
+      "quantity": null,
+      "unit": null
+    }
+  ]
+}

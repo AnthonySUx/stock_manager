@@ -1,0 +1,60 @@
+{
+  "source_path": "dishes/staple/猪油拌饭.md",
+  "source_sha256": "ff92fd105af1b1f205b529183fee8daf66d00a033f7d3c21973d7df775528513",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ラードご飯",
+  "steps": [
+    "器の底にラードを塗る",
+    "ご飯を入れる",
+    "中華薄口醤油と中華たまり醤油、オイスターソースをかける",
+    "小ねぎと豚の脂かすを散らす",
+    "よく混ぜる"
+  ],
+  "ingredients": [
+    {
+      "source_name": "米饭",
+      "name": "ご飯",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油",
+      "name": "ラード",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "中華たまり醤油",
+      "quantity": "2",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "8",
+      "unit": "g"
+    },
+    {
+      "source_name": "葱花",
+      "name": "刻みねぎ",
+      "quantity": "0-12",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪油渣",
+      "name": "豚の脂かす",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "source_path": "dishes/vegetable_dish/手撕包菜/手撕包菜.md",
+  "source_sha256": "47368bd94f44883f9b2bfc8dac2b8a5378f9ec466d26001ca9383cff71e23a4b",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Hand-Torn Cabbage",
+  "steps": [
+    "Cut the cabbage in half and remove the white center [see Fig. 1].",
+    "Hand-tear the cabbage, put 2 g salt in a bowl, wash the cabbage, drain, and set aside [see Fig. 2].",
+    "Prepare ginger slices, garlic, chili, and green garlic, and set aside [see Fig. 3].",
+    "Slice the pork belly, rinse with water, and set aside.",
+    "Add 30 ml cooking oil to the wok, add the cabbage, and stir-fry over high heat for 1 minute. Add 3 g salt, continue stir-frying for 2 minutes, then remove and set aside.",
+    "Add 30 ml cooking oil to the wok, add the pork belly, and stir-fry over high heat for 1 minute.",
+    "Add the ginger slices and other ingredients and stir-fry for 1 minute.",
+    "Add the cabbage and stir-fry, add vinegar, cooking wine, chicken bouillon powder, and cooking wine, continue stir-frying over high heat, and remove from the wok after 2 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "包菜",
+      "name": "cabbage",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "chili",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "60",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香醋",
+      "name": "Chinese black vinegar",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "chicken bouillon powder",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "2",
+      "unit": "slice"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "蒜苗",
+      "name": "green garlic",
+      "quantity": "0.5",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    }
+  ]
+}

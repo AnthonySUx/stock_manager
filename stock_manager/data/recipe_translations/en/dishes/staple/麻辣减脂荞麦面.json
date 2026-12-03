@@ -1,0 +1,84 @@
+{
+  "source_path": "dishes/staple/麻辣减脂荞麦面.md",
+  "source_sha256": "842c2e5a99448688cdbff763e1e56e3908c2d8e28f285396ba0e9541249ee6ce",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Mala Fat-Loss Soba Noodles",
+  "steps": [
+    "Wash the baby napa cabbage and lettuce; set aside.",
+    "Pour 500 ml water into a pot, turn on high heat, add the soba noodles and baby napa cabbage, and wait for the water to boil.",
+    "After the water boils, reduce to low heat, add the hot pot base, peanut butter, milk, light soy sauce, and chili oil; after the water comes to a boil, cook for 5 minutes.",
+    "Add the lettuce and cook for 2 more minutes.",
+    "Add the vinegar and Sichuan pepper oil, turn off the heat, and eat directly from the pot."
+  ],
+  "ingredients": [
+    {
+      "source_name": "火锅底料",
+      "name": "hot pot base",
+      "quantity": "25",
+      "unit": "g"
+    },
+    {
+      "source_name": "花生酱",
+      "name": "peanut butter",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "全脂牛奶",
+      "name": "whole milk",
+      "quantity": "150",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "6",
+      "unit": "ml"
+    },
+    {
+      "source_name": "辣椒油",
+      "name": "chili oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "醋",
+      "name": "vinegar",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "花椒油",
+      "name": "Sichuan pepper oil",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "半干荞麦面",
+      "name": "semi-dried soba noodles",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "娃娃菜",
+      "name": "baby napa cabbage",
+      "quantity": "8",
+      "unit": "slice"
+    },
+    {
+      "source_name": "生菜",
+      "name": "lettuce",
+      "quantity": "6",
+      "unit": "slice"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "500",
+      "unit": "ml"
+    }
+  ]
+}

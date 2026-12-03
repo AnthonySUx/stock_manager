@@ -1,0 +1,50 @@
+{
+  "source_path": "dishes/soup/银耳莲子粥/银耳莲子粥.md",
+  "source_sha256": "26b2d70247e989e283a21319280f9f2e38bab15b21be2019127717cf6235d404",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Snow Fungus and Lotus Seed Porridge",
+  "steps": [
+    "Soak snow fungus and lotus seed in water for 2 hours; soak jujube for 10–20 minutes; wash goji berries and set aside.",
+    "Pour 600 ml water into a pot and bring to a boil; add snow fungus, lotus seed, and jujube in order.",
+    "Wait for water to boil again, cover with lid, and turn to medium heat to continue simmering.",
+    "After about 1 hour, add 5 g–10 g rock sugar and 5 g–6 g goji berries; turn to low heat and simmer.",
+    "Continue simmering over low heat for 30 minutes; snow fungus will begin to thicken.",
+    "Add 5 g–10 g rock sugar again and stir with a spoon for 5–10 minutes.",
+    "Turn off heat and ladle out with a spoon."
+  ],
+  "ingredients": [
+    {
+      "source_name": "银耳",
+      "name": "snow fungus",
+      "quantity": "60",
+      "unit": "g"
+    },
+    {
+      "source_name": "去心莲子",
+      "name": "lotus seed",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "红枣",
+      "name": "jujube",
+      "quantity": "6",
+      "unit": "g"
+    },
+    {
+      "source_name": "枸杞",
+      "name": "goji berries",
+      "quantity": "5-6",
+      "unit": "g"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "10-20",
+      "unit": "g"
+    }
+  ]
+}

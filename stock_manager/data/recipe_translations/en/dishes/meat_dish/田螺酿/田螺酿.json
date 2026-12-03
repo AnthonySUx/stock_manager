@@ -1,0 +1,132 @@
+{
+  "source_path": "dishes/meat_dish/田螺酿/田螺酿.md",
+  "source_sha256": "4272b08485648d5b02ecab8b970ed4c6e4e170f8aa9ac3aa2069935f01973cd4",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Stuffed River Snails",
+  "steps": [
+    "[Spit sand (half a day ahead)] Buy river snails in the morning, put them in a basin of clean water, and let them sit for the afternoon to spit sand.",
+    "Optionally add a few drops of sesame oil (or mustard) to the water to speed up sand expulsion.",
+    "[Prepare river snails] Scrub the river snail shells clean with a brush (this step can take a longer time).",
+    "Use pliers or a cleaver to cut off the tail end of the river snails (cut off about 1/3 to half).",
+    "Bring water to a boil in a large pot; after boiling, blanch the river snails for 1–2 minutes (do not blanch too long, or the snail meat will become tough).",
+    "Remove and use a toothpick to pick out the snail meat; remove the operculum and black mud intestine.",
+    "Rinse the snail shells clean with water, shake off excess water, and set aside.",
+    "[Make filling] Rub the snail meat with salt and rinse clean; chop into small pieces (do not mince into paste; keep a coarse texture for chewiness).",
+    "Mince the pork.",
+    "Finely chop the mint and shiso; mince the ginger; chop the scallion into scallion bits.",
+    "Put the chopped snail meat, minced pork, chopped mint, chopped shiso, minced ginger, and chopped scallion into a bowl.",
+    "Add 15 ml baijiu, 15 ml light soy sauce, and 3 g salt.",
+    "Optionally add: 10 ml oyster sauce, 2 g white pepper, and 10 g starch.",
+    "Stir in one direction until the filling becomes sticky and cohesive.",
+    "To save effort, put all the above directly into a meat grinder and grind.",
+    "[Stuffing] Use chopsticks to stuff the filling into the river snail shells; fill and pack as tightly as possible, but do not break the shells.",
+    "Stuff all the river snails in sequence.",
+    "[Braise] Heat a pan, pour in 30 ml cooking oil; optionally add pickled bamboo shoot and dried chili and stir-fry until fragrant.",
+    "Pour in about 300 ml water or stock; add 15 ml light soy sauce and 2 g salt; bring to a boil over high heat.",
+    "Put the stuffed river snails into the pan, cover with a lid, and simmer over medium-low heat for 10 minutes.",
+    "During simmering, do not stir frequently; after the filling is about 60–70% cooked and set, gently stir.",
+    "Uncover, add the remaining fresh mint and shiso, and simmer for another 2–3 minutes.",
+    "Reduce the sauce over high heat until thick, then remove from heat and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "大田螺",
+      "name": "river snail",
+      "quantity": "20",
+      "unit": ""
+    },
+    {
+      "source_name": "猪肉",
+      "name": "pork",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "薄荷叶",
+      "name": "mint",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "紫苏叶",
+      "name": "shiso",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "1",
+      "unit": "small piece"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "桂林三花酒",
+      "name": "baijiu",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食盐",
+      "name": "salt",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "酸笋",
+      "name": "pickled bamboo shoot",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "5",
+      "unit": "clove"
+    },
+    {
+      "source_name": "干辣椒",
+      "name": "dried chili",
+      "quantity": "4",
+      "unit": ""
+    },
+    {
+      "source_name": "蚝油",
+      "name": "oyster sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "starch",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白胡椒粉",
+      "name": "white pepper",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}

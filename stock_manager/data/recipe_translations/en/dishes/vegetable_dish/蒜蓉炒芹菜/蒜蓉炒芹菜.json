@@ -1,0 +1,50 @@
+{
+  "source_path": "dishes/vegetable_dish/蒜蓉炒芹菜/蒜蓉炒芹菜.md",
+  "source_sha256": "27d5ddfccb3e7fba7636de59f89c35aecc53adfe9f6d2481501f88a63e0bcd5c",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Garlic Stir-Fried Celery",
+  "steps": [
+    "Remove most leaves from celery, keeping only a small amount of tender leaves. If stalks are thick, split lengthwise once to make thickness even, then cut into segments no longer than 5 cm (about thumb length; too long can be a choking hazard).",
+    "Mince garlic; set aside.",
+    "Drain celery segments as much as possible before adding to the wok; shake as dry as possible.",
+    "Heat wok, add 15 ml lard; after the oil is hot, sprinkle in 2 g salt first.",
+    "Add minced garlic; stir-fry over low heat for 10 seconds until fragrant.",
+    "Turn to high heat, add celery segments, stir-fry quickly for 30 seconds, and remove from the wok immediately.",
+    "Doneness standard: celery looks partially raw, is bright green, and has not softened or collapsed; the texture is crispest at this point."
+  ],
+  "ingredients": [
+    {
+      "source_name": "芹菜",
+      "name": "celery",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "猪油",
+      "name": "lard",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "香芹",
+      "name": "celery",
+      "quantity": "300",
+      "unit": "g"
+    }
+  ]
+}

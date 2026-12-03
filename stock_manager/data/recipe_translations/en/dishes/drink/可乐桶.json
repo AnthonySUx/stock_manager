@@ -1,0 +1,46 @@
+{
+  "source_path": "dishes/drink/可乐桶.md",
+  "source_sha256": "ecb0aab06d7c8db19a806d2a013001d01b0a862233ae39029a858992669db2fa",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Cola Bucket",
+  "steps": [
+    "Prepare the lemon.",
+    "Cut the lemon in half (with the knife perpendicular to the line connecting the lemon’s ends), cut 1 slice from one half, and set aside.",
+    "Cut the lemon halves in half again; squeeze the juice from the resulting 4 lemon wedges into a container with a lemon squeezer and set aside.",
+    "Place the squeezed lemon in a container and set aside; start mixing.",
+    "Select a cup; a large glass or tin bucket with a capacity of about 1 liter is recommended.",
+    "Add the ice and squeezed lemon to the cup (arrange the lemon and ice to your preference).",
+    "Pour in 15 ml lemon juice (add more or all of it if you like it sour).",
+    "Slowly pour the cola down the side of the cup to 3/4 of the way to the rim (keep the cola-to-whiskey ratio at about 5:1).",
+    "Pour in the whiskey until the cup is full."
+  ],
+  "ingredients": [
+    {
+      "source_name": "波旁威士忌",
+      "name": "whiskey",
+      "quantity": "100",
+      "unit": "ml"
+    },
+    {
+      "source_name": "可口可乐",
+      "name": "cola",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "冰块",
+      "name": "ice",
+      "quantity": "300",
+      "unit": "g"
+    },
+    {
+      "source_name": "柠檬",
+      "name": "lemon",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

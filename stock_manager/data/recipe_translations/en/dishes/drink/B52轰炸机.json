@@ -1,0 +1,36 @@
+{
+  "source_path": "dishes/drink/B52轰炸机.md",
+  "source_sha256": "2a6dbf5ffa8a629f6cce769561162146d1c7dc70eb08105a93ecb33713368add",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "B52 Bomber",
+  "steps": [
+    "Pour coffee liqueur into the bottom layer of a liqueur glass to the 1/3 mark. (10ml)",
+    "Slowly pour Irish cream liqueur along a bar spoon to the 1/3 mark (10ml). Pour slowly to keep the layers distinct. (If poured too fast, the liqueur will mix with the coffee.)",
+    "Finally, pour vodka into the top layer (10ml).",
+    "Heat the rim of the glass with a lighter.",
+    "Final step, ignite: see the pale blue flame?"
+  ],
+  "ingredients": [
+    {
+      "source_name": "甘露咖啡酒",
+      "name": "coffee liqueur",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "爱尔兰百利甜酒",
+      "name": "Irish cream liqueur",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蓝天原味伏特加",
+      "name": "vodka",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

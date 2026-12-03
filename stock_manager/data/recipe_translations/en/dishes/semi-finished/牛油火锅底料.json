@@ -1,0 +1,231 @@
+{
+  "source_path": "dishes/semi-finished/牛油火锅底料.md",
+  "source_sha256": "778ba058eb951f1017015db302698a8bfcf76c83b47bad089bd2d88b2883e942",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Beef Tallow Hot Pot Base",
+  "steps": [
+    "Place a wok over high heat, add beef tallow, and heat to 8/10 hot (240±10°C); add ginger, Chinese green onion, onion, and garlic (100 g each); fry until dry (to absorb off-odors (the gamey smell of beef tallow)), then remove and discard.",
+    "Add cooking oil (salad oil or rapeseed oil) and lard; when the oil temperature drops to 5/10 hot (150±10°C), add chopped chili paste and stir-fry continuously for 5-8 minutes.",
+    "Add doubanjiang and stir to break it up; turn to medium-low heat and stir slowly until the residue is slightly white and sandy (makes a rustling sound).",
+    "When the oil looks cherry red, add ginger slices (150 g) and garlic (100 g) and stir-fry until fragrant, about 15 seconds.",
+    "Add the fermented black beans and dou muzi and stir-fry until fragrant; add Sichuan pepper and fennel and stir-fry until fragrant.",
+    "(For old oil) At this point, add the ground spice mix (granules).",
+    "Add malt powder and stir to disperse; add baijiu and stir to disperse.",
+    "[As a base] Remove from heat and put into a container; let stand in a low-temperature environment (10-20°C) for 5 days before use for best results.",
+    "[As old oil] Remove from heat and put into a container; add ground chili and stir evenly; let stand for 24 hours and wait to make old oil.",
+    "Pour the base into a wok, add 3/5 boiling water, and bring to a boil over high heat (base: 2/5, boiling water: 3/5).",
+    "After boiling, foam will appear on the surface; skim off all foam.",
+    "Turn to medium-low heat and simmer slowly to release flavor (about 25-30 minutes); filter off the residue.",
+    "After the oil and water separate in the container, skim off the oil on the surface (ladle out the oil) and put it into another container.",
+    "Pour the oil skimmed in the previous step back into a clean wok and cook until the water in the oil is completely dried; remove from heat and put into a container to obtain hot pot old oil."
+  ],
+  "ingredients": [
+    {
+      "source_name": "牛油",
+      "name": "beef tallow",
+      "quantity": "4500",
+      "unit": "g"
+    },
+    {
+      "source_name": "色拉油",
+      "name": "cooking oil",
+      "quantity": "1000",
+      "unit": "ml"
+    },
+    {
+      "source_name": "菜籽油",
+      "name": "rapeseed oil",
+      "quantity": "1000",
+      "unit": "ml"
+    },
+    {
+      "source_name": "纯猪油",
+      "name": "lard",
+      "quantity": "500",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆瓣",
+      "name": "doubanjiang",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "糍粑辣椒",
+      "name": "chopped chili paste",
+      "quantity": "3000",
+      "unit": "g"
+    },
+    {
+      "source_name": "老姜",
+      "name": "mature ginger",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "大葱",
+      "name": "Chinese green onion",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "onion",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "大蒜",
+      "name": "garlic",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆鼓",
+      "name": "fermented black beans",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "豆母子",
+      "name": "fermented soybeans (dou muzi)",
+      "quantity": "140",
+      "unit": "g"
+    },
+    {
+      "source_name": "红花椒",
+      "name": "red Sichuan pepper",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "颗粒香料",
+      "name": "ground spice mix (granules)",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "整形香料",
+      "name": "whole spice mix",
+      "quantity": "150",
+      "unit": "g"
+    },
+    {
+      "source_name": "麦芽粉",
+      "name": "malt powder",
+      "quantity": "12.5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白酒",
+      "name": "baijiu",
+      "quantity": "150",
+      "unit": "ml"
+    },
+    {
+      "source_name": "干辣椒面",
+      "name": "ground chili",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "山奈",
+      "name": "sand ginger",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "草果",
+      "name": "tsaoko",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "肉桂",
+      "name": "cinnamon",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "丁香",
+      "name": "clove",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "小茴香",
+      "name": "fennel seeds",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白芷",
+      "name": "dahurian angelica root",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "荜拨",
+      "name": "long pepper",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香草",
+      "name": "lingxiang herb (Lysimachia foenum-graecum)",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "香果",
+      "name": "aromatic spice",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "山楂",
+      "name": "hawthorn berries",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "陈皮",
+      "name": "dried tangerine peel",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香茅",
+      "name": "lemongrass",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "砂仁",
+      "name": "amomum fruit",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "白蔻",
+      "name": "white cardamom",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "10",
+      "unit": "g"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "source_path": "dishes/dessert/英式司康/英式司康.md",
+  "source_sha256": "286fb85e071ee5ed2bc66e28643195902ebcb94f27342b48eb2496a65fcfe8cf",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "English Scones",
+  "steps": [
+    "Beat the egg, weigh out 30 g egg liquid into a clean container, add all the heavy cream and cream cheese, and mix until even. If the cheese is too hard, heat in a water bath to about 40°C before mixing.",
+    "Put the cake flour, salt, sugar, and baking powder into a clean container and mix until even.",
+    "Cut the butter into small pieces, add to the mixture from the previous step, and rub the butter into the mixture by hand until it has a coarse cornmeal texture.",
+    "Pour the egg-cream mixture from step 1 into the flour-butter mixture from the previous step and stir until almost combined. Fold and press into an even dough.",
+    "Place the dough on a work surface, roll into a 1.5 cm thick sheet, and cut into suitable shapes with a knife or mold.",
+    "Dip a brush in the remaining 20 g egg liquid and brush it on the surface of the scones.",
+    "Preheat the oven to 180°C and bake for 27 minutes."
+  ],
+  "ingredients": [
+    {
+      "source_name": "无盐黄油",
+      "name": "unsalted butter",
+      "quantity": "40",
+      "unit": "g"
+    },
+    {
+      "source_name": "低筋面粉",
+      "name": "cake flour",
+      "quantity": "180",
+      "unit": "g"
+    },
+    {
+      "source_name": "糖",
+      "name": "sugar",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "1",
+      "unit": "g"
+    },
+    {
+      "source_name": "泡打粉",
+      "name": "baking powder",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "淡奶油",
+      "name": "heavy cream",
+      "quantity": "45",
+      "unit": "g"
+    },
+    {
+      "source_name": "奶油奶酪",
+      "name": "cream cheese",
+      "quantity": "50",
+      "unit": "g"
+    }
+  ]
+}

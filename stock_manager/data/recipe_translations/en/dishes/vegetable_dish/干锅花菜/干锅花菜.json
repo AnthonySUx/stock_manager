@@ -1,0 +1,70 @@
+{
+  "source_path": "dishes/vegetable_dish/干锅花菜/干锅花菜.md",
+  "source_sha256": "7bc7117f7735d73eee88229f81bc4e64ecd750205fa2543a4e1392905cda7780",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Dry Pot Cauliflower",
+  "steps": [
+    "Place cauliflower florets face down and soak in lightly salted water for 20 minutes. Then wash and separate into small florets with a small knife.",
+    "Blanch in boiling water for 1 minute, remove immediately, rinse with cold water until completely cool, drain, and set aside.",
+    "Slice pork belly thinly. Cut off the white part of garlic and smash it flat with the back of a knife. Cut chili into segments.",
+    "Heat the wok and add cooking oil; when the oil is hot, add the white part of the scallion and stir-fry until fragrant.",
+    "Add pork belly slices to the wok and stir-fry over medium heat until all surfaces change color. Continue stir-frying for a while to render out some fat from the fatty parts.",
+    "Add chili segments and cauliflower and stir-fry a few times.",
+    "Add 10 ml light soy sauce.",
+    "Add 5 g sugar, turn to high heat, and stir continuously for 1 minute.",
+    "Cut the green part of garlic into segments, add to the wok, stir-fry a few times, turn off the heat, cover with a lid, and let steam for 1 minute."
+  ],
+  "ingredients": [
+    {
+      "source_name": "花菜",
+      "name": "cauliflower",
+      "quantity": "400",
+      "unit": "g"
+    },
+    {
+      "source_name": "五花肉",
+      "name": "pork belly",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "chili",
+      "quantity": "1-2",
+      "unit": ""
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "白糖",
+      "name": "sugar",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "3-4",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2",
+      "unit": "g"
+    },
+    {
+      "source_name": "油",
+      "name": "cooking oil",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

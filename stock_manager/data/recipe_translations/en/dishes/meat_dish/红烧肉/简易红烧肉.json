@@ -1,0 +1,112 @@
+{
+  "source_path": "dishes/meat_dish/红烧肉/简易红烧肉.md",
+  "source_sha256": "b268ceba9cb9a1a3bdab365e060a29badd34589aab8d2a54c80bc9c9baf42447",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Simple Braised Pork",
+  "steps": [
+    "[Ingredient Preparation] Cut the pork belly into large chunks (about 4.5 cm; freezing for 30 minutes to 1 hour makes it easier to cut).",
+    "Cut the tofu skin into 2 cm-wide strips.",
+    "Slice the ginger (each slice about 3 mm thick).",
+    "Bring the water to a boil.",
+    "Boil the quail eggs and poke holes with a fork/toothpick (poke as many holes as possible to help them absorb flavor).",
+    "Use the white part of the scallion.",
+    "[Start Cooking] Put the cut pork into a pot of cold water, add cooking wine, scallion, and ginger, and boil for 15 minutes to remove the gamey smell.",
+    "Put 2 slices of ginger in the pot to add flavor.",
+    "Turn on medium-low heat, add the pork directly; no cooking oil is needed. Sear all six sides of each pork piece until oil is released.",
+    "Pour out the rendered oil and set aside; push the pork to one side; add 15 g rock sugar and stir-fry until the rock sugar melts.",
+    "After it melts, stir-fry the pork and rock sugar until combined and colored; add 10 ml light soy sauce, 15 ml dark soy sauce, and 5 ml cooking wine; stir-fry until colored.",
+    "Add boiled water and simmer for 40 minutes (if your knife skills are poor and you cut the pieces too large, extend the simmering time accordingly); add 2 slices of ginger, 3 bay leaves, and 2 star anise.",
+    "Cover the pot and bring to a boil; add the boiled, hole-poked quail eggs and tofu skin; turn to medium-low heat and wait 40 minutes. (Stir occasionally to prevent sticking to the pot.)",
+    "Open the lid; when the sauce is almost gone, turn to high heat to reduce the sauce (be careful not to reduce it completely dry).",
+    "Add 2–3 g salt, stir-fry briefly, and it is ready to serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "大肉",
+      "name": "pork belly",
+      "quantity": "1500-2000",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋",
+      "name": "egg",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "豆皮",
+      "name": "tofu skin",
+      "quantity": "0-80",
+      "unit": "g"
+    },
+    {
+      "source_name": "生姜",
+      "name": "ginger",
+      "quantity": "6",
+      "unit": "slice"
+    },
+    {
+      "source_name": "冰糖",
+      "name": "rock sugar",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "light soy sauce",
+      "quantity": "10",
+      "unit": "ml"
+    },
+    {
+      "source_name": "老抽",
+      "name": "dark soy sauce",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "香叶",
+      "name": "bay leaf",
+      "quantity": "3",
+      "unit": "leaf"
+    },
+    {
+      "source_name": "八角",
+      "name": "star anise",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "2-3",
+      "unit": "g"
+    },
+    {
+      "source_name": "水",
+      "name": "water",
+      "quantity": "600-900",
+      "unit": "ml"
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "鹌鹑蛋",
+      "name": "quail egg",
+      "quantity": "0-2",
+      "unit": ""
+    }
+  ]
+}

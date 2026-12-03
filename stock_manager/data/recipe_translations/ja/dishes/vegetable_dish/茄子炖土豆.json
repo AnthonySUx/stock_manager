@@ -1,0 +1,65 @@
+{
+  "source_path": "dishes/vegetable_dish/茄子炖土豆.md",
+  "source_sha256": "9840bcfe42c526255ed9d55170c4896cf36557bcedc990ceb9015c5c41bc0187",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "なすとじゃがいもの煮込み",
+  "steps": [
+    "なす、じゃがいも、唐辛子を洗い、にんにくの皮をむいて叩きつぶす。",
+    "なす、じゃがいもを約6立方センチメートルの塊に切る。唐辛子を5 gの小さな塊に切る。肉類を3 cmの細切りにする。",
+    "火をつけ、鍋を熱し、人数分×13 mlの油を加える。",
+    "鍋の油からわずかに煙が立つのが見えたら、唐辛子を入れる。",
+    "唐辛子の香りを炒め出したら、すぐに肉類を入れ、へらで30秒炒める。",
+    "じゃがいもを入れ、30秒炒める。",
+    "なすを入れ、30秒炒める。",
+    "しょうゆと塩を入れ、さらに5分炒め続ける。",
+    "水を加え、水面の高さを鍋内の食材の高さの0.9倍にし、鍋のふたをする。",
+    "鍋内の水の高さが食材の高さの0.1倍になるまで待ち、ふたを開け、にんにくを入れ、よく混ぜ、火を止める。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "茄子",
+      "name": "なす",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "土豆",
+      "name": "じゃがいも",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "肉",
+      "name": "肉類",
+      "quantity": "180",
+      "unit": "g"
+    },
+    {
+      "source_name": "辣椒",
+      "name": "唐辛子",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "酱油",
+      "name": "しょうゆ",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "3",
+      "unit": "片"
+    }
+  ]
+}

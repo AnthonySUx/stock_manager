@@ -1,0 +1,88 @@
+{
+  "source_path": "dishes/meat_dish/芥末罗氏虾/芥末罗氏虾.md",
+  "source_sha256": "691d729b38763cff0f43166d147d2f5d94bd573b147054c02473514e6a4adba9",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "わさび風味のオニテナガエビ",
+  "steps": [
+    "オニテナガエビの下処理：オニテナガエビの背を切り開き、背わたと砂袋を取り除く。腹部から切り開いてもよく、揚げると膨らんで見栄えがよい。水で洗い、水気を切った後、片栗粉をまぶしてもまぶさなくてもよい。",
+    "にんにくと合わせ調味料の準備：にんにく2個をみじん切りにする。ボウルに中華薄口醤油、オイスターソース、砂糖、こしょう、塩を入れ、好みでわさびを絞り入れ、水を加えて薄めた後、片栗粉を加えて溶きのばす。",
+    "炒め工程：鍋を熱して食用油を鍋底が覆える程度に注ぐ。水気を切ったオニテナガエビを入れ、ゆっくり焼く。エビ油が出てきたら（鍋に多量の泡が出るのが目安）、準備したにんにくと唐辛子を加える。にんにくの香りが立ったらバターを加える。バターが溶けたら全体を混ぜる。準備した合わせ調味料を加える。ふたをして2分煮込み、とろみがついたら火から下ろす。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "罗氏虾",
+      "name": "オニテナガエビ",
+      "quantity": "250",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "1-2",
+      "unit": "個"
+    },
+    {
+      "source_name": "青芥末",
+      "name": "わさび",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽",
+      "name": "中華薄口醤油",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "生粉",
+      "name": "片栗粉",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "こしょう",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "白糖",
+      "name": "砂糖",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "蚝油",
+      "name": "オイスターソース",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "3",
+      "unit": "g"
+    },
+    {
+      "source_name": "小米辣",
+      "name": "小粒の生唐辛子",
+      "quantity": "1-2",
+      "unit": "個"
+    },
+    {
+      "source_name": "黄油",
+      "name": "バター",
+      "quantity": "20",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "80",
+      "unit": "ml"
+    }
+  ]
+}

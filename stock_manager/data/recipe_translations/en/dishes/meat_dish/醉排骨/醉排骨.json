@@ -1,0 +1,86 @@
+{
+  "source_path": "dishes/meat_dish/醉排骨/醉排骨.md",
+  "source_sha256": "08051b4478131faacd8afbb765da4a68f97ac6a5677b973e562d1bab1279470f",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Drunken Pork Ribs",
+  "steps": [
+    "Add 5 g sweet potato starch and water to the pork ribs and stir; rinse 2-3 times, then place in a large bowl and set aside.",
+    "Add fish sauce, sweet potato starch, and egg yolk to the pork ribs and mix thoroughly.",
+    "Place the pork ribs into the pot one by one (do not pour in the whole bowl), making sure they do not stick together.",
+    "After adding all, flip the lean pork pieces on both sides with a spoon every 30 seconds until the surface of the pork ribs is golden brown.",
+    "Remove the pork ribs; after one minute, pour them back into the cooking oil and continue frying until the surface of the lean pork pieces is browned; remove and place in a large bowl and set aside.",
+    "Prepare a small bowl; add minced garlic, vinegar, sugar, fish sauce, ketchup, chopped scallion, and sesame seeds and stir well; pour in 5 ml hot cooking oil.",
+    "Pour the sauce over the pork ribs; after mixing thoroughly, transfer to a plate."
+  ],
+  "ingredients": [
+    {
+      "source_name": "排骨",
+      "name": "pork ribs",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "白砂糖",
+      "name": "sugar",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "cooking oil",
+      "quantity": "500",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鱼露",
+      "name": "fish sauce",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "芝麻",
+      "name": "sesame seeds",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ketchup",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "香醋",
+      "name": "Chinese black vinegar",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "蒜头",
+      "name": "garlic",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "葱",
+      "name": "scallion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "地瓜粉",
+      "name": "sweet potato starch",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡蛋黄",
+      "name": "egg yolk",
+      "quantity": "1",
+      "unit": ""
+    }
+  ]
+}

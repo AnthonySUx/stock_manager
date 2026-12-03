@@ -1,0 +1,97 @@
+{
+  "source_path": "dishes/meat_dish/猪肉烩酸菜.md",
+  "source_sha256": "6bc598d420dc7a33203fb456e94e28e9e9874cb64cfc5ead664770aac4be1aaf",
+  "locale": "en",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "Pork Stewed with Chinese Pickled Cabbage",
+  "steps": [
+    "Cut Chinese green onion into sections; cut 50 g ginger into sections and mince 50 g ginger; mince garlic; set aside.",
+    "Cut all Chinese pickled cabbage into strips and rinse with water 2–3 times; set aside. The number of rinses depends on personal taste: rinse 2 times if you like sourness; rinse 3–4 times if afraid of sourness. Do not skip rinsing, otherwise it will be too sour.",
+    "Put pork ribs and pork belly into pot, pour in cold water to cover. Add all Chinese green onion sections, 50 g ginger sections, and 20 ml cooking wine. Bring to a boil over high heat and wait 5 minutes. Turn off heat, remove pork ribs and pork belly, rinse off foam with cold water, and set aside.",
+    "Slice or cut cooked pork belly into pieces; set aside.",
+    "Wash the previous pot clean and wipe dry (otherwise oil will splatter when added).",
+    "Add oil to pot, heat over medium heat, add minced ginger and garlic and sauté until fragrant, add pork belly and pork ribs. Pan-fry pork belly and pork ribs until golden brown, pour in 10 g five-spice powder and 15 g light soy sauce, and stir with a spatula for 1–2 minutes.",
+    "Add rinsed Chinese pickled cabbage strips to pot and stir-fry for 3 minutes.",
+    "Pour in purified water until just covering ingredients, add 2 star anise, and turn to high heat until water in pot boils. Turn to medium heat, cover pot, and simmer.",
+    "Wait 1.5–2 hours until pork belly is soft and tender (can easily pierce with chopsticks).",
+    "Uncover pot, turn to high heat to reduce liquid, stir ingredients until remaining liquid only covers bottom of pot, turn to low heat, and prepare to season.",
+    "Seasoning: add 10 g salt and stir evenly.",
+    "Turn off heat and serve."
+  ],
+  "ingredients": [
+    {
+      "source_name": "猪五花肉",
+      "name": "pork belly",
+      "quantity": "1500",
+      "unit": "g"
+    },
+    {
+      "source_name": "猪肉排骨",
+      "name": "pork ribs",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "东北酸菜",
+      "name": "Chinese pickled cabbage",
+      "quantity": "1000",
+      "unit": "g"
+    },
+    {
+      "source_name": "大葱",
+      "name": "Chinese green onion",
+      "quantity": "1",
+      "unit": ""
+    },
+    {
+      "source_name": "姜",
+      "name": "ginger",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "蒜",
+      "name": "garlic",
+      "quantity": "4",
+      "unit": "clove"
+    },
+    {
+      "source_name": "盐",
+      "name": "salt",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "生抽酱油",
+      "name": "light soy sauce",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "五香粉",
+      "name": "five-spice powder",
+      "quantity": "10",
+      "unit": "g"
+    },
+    {
+      "source_name": "料酒",
+      "name": "cooking wine",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "大料",
+      "name": "star anise",
+      "quantity": "2",
+      "unit": ""
+    },
+    {
+      "source_name": "猪排骨",
+      "name": "pork ribs",
+      "quantity": "1500",
+      "unit": "g"
+    }
+  ]
+}

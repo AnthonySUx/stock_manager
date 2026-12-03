@@ -1,0 +1,78 @@
+{
+  "source_path": "dishes/soup/昂刺鱼豆腐汤/昂刺鱼豆腐汤.md",
+  "source_sha256": "7110103995849df347fa9103e1e648e3309780c6a809a438fa153e0a03815918",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "ギギと豆腐のスープ",
+  "steps": [
+    "魚を下処理して洗う（特に腹の中の血合いをよく洗う。洗わないと生臭くなる）。大きめのボウルに入れ、料理酒、10g のしょうが、5g の塩を加えて 15 分漬ける",
+    "豆腐を角切りにし、冷水に 5 分浸して取り出す",
+    "魚を焼く前に、しょうがを鍋にこすりつけて焦げ付きを防ぎ、食用油を注ぐ（油量は 15ml × 魚の数）。熱したら魚を入れて 2～3 分焼く。途中で魚を揺らして底に付かないようにし、一度裏返す",
+    "魚を全部焼いたら、水（沸騰したもの）、5ml の料理酒、しょうがを加え、弱火から強火にし、ふたをして強火で 10 分煮る（水は少し多めにする。後で多少蒸発する）",
+    "スープが白くなったら準備した豆腐を入れ、中火にしてさらに 5 分煮る。10g の塩、3g のこしょうを加えて味を調え、最後に小ねぎを散らして火から下ろす"
+  ],
+  "ingredients": [
+    {
+      "source_name": "昂刺鱼",
+      "name": "ギギ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "沙光鱼",
+      "name": "ハゼ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "豆腐",
+      "name": "豆腐",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "香葱",
+      "name": "小ねぎ",
+      "quantity": "1",
+      "unit": "本"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "1",
+      "unit": "切れ"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "食用盐",
+      "name": "塩",
+      "quantity": "10-15",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡椒粉",
+      "name": "こしょう",
+      "quantity": "3-5",
+      "unit": "g"
+    },
+    {
+      "source_name": "开水",
+      "name": "熱湯",
+      "quantity": "1",
+      "unit": "L"
+    }
+  ]
+}

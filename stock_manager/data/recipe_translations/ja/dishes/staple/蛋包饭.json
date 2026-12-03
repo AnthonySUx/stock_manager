@@ -1,0 +1,89 @@
+{
+  "source_path": "dishes/staple/蛋包饭.md",
+  "source_sha256": "0bb9649672e61e8de3e9d50f1978e22619922de18e8ea4daa377a9ef07db969a",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "オムライス",
+  "steps": [
+    "玉ねぎ、にんじん、ソーセージまたは鶏むね肉を小さめの角切りに切る。",
+    "熱した鍋に食用油10mlを入れ、10秒加熱する。",
+    "まず玉ねぎを入れ1分炒め、香りが出たらにんじん、コーン粒、グリーンピースを加えてさらに2分炒める。",
+    "ソーセージまたは鶏むね肉を加え、色が変わるまで炒める。",
+    "ご飯を加えてほぐしながら炒め、ケチャップ20mlを加えて全体を炒め合わせ、炒飯が完成したら取り出しておく。",
+    "卵を溶き、牛乳10mlを加えて混ぜる。",
+    "鍋に食用油5mlを入れ、溶き卵を流し入れ、鍋底を軽く揺すって卵液を鍋面全体に均一に広げる。",
+    "弱火で加熱し、卵液の表面が半熟状態になったら、炒飯を卵液の中央に置く。",
+    "フライ返しで卵皮を折りたたみ、ご飯を包み込んで楕円形に整える。",
+    "フライ返しでそっと皿に移し、形を整え、表面に少量のケチャップを絞って飾る。"
+  ],
+  "ingredients": [
+    {
+      "source_name": "鸡蛋",
+      "name": "卵",
+      "quantity": "2",
+      "unit": "個"
+    },
+    {
+      "source_name": "洋葱",
+      "name": "玉ねぎ",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "胡萝卜",
+      "name": "にんじん",
+      "quantity": "30",
+      "unit": "g"
+    },
+    {
+      "source_name": "玉米粒",
+      "name": "コーン粒",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "青豆",
+      "name": "グリーンピース",
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "source_name": "火腿肠",
+      "name": "ソーセージ",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "鸡胸肉",
+      "name": "鶏むね肉",
+      "quantity": "50",
+      "unit": "g"
+    },
+    {
+      "source_name": "米饭",
+      "name": "ご飯",
+      "quantity": "200",
+      "unit": "g"
+    },
+    {
+      "source_name": "番茄酱",
+      "name": "ケチャップ",
+      "quantity": "20",
+      "unit": "ml"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "15",
+      "unit": "ml"
+    },
+    {
+      "source_name": "牛奶",
+      "name": "牛乳",
+      "quantity": "10",
+      "unit": "ml"
+    }
+  ]
+}

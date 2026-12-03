@@ -1,0 +1,74 @@
+{
+  "source_path": "dishes/meat_dish/茭白炒肉/茭白炒肉.md",
+  "source_sha256": "cb8bbdfde0034b54a38c633f3231fc8d2bbd55b1138dd4b85324d520bdb33b34",
+  "locale": "ja",
+  "translator": "ai:deepseek-flash",
+  "reviewed": false,
+  "lexicon_version": 20261203,
+  "title": "マコモダケと豚肉の炒め物",
+  "steps": [
+    "【準備】マコモダケを0.5 cm厚さに切る",
+    "豚肉を0.3〜0.5 cm厚さの細切りにし、料理酒、片栗粉、塩、水を加えて混ぜる",
+    "しょうがを薄切りにし、にんにくをみじん切りにする",
+    "【制作】鍋に水を入れて沸騰させ、マコモダケを入れ、60〜90秒ゆでてから取り出して水気を切る",
+    "鍋を熱し、食用油15 mlを入れて豚肉を加え、60秒間炒め続けて取り出す",
+    "鍋を熱し、食用油15 mlを入れ、しょうが、にんにくを加えて30秒炒め、マコモダケを加えてさらに30秒炒める",
+    "続けて豚肉を加えて60秒炒め、水20 mlを加え、塩、鶏だし粉末を加えて60秒炒めて器に盛る"
+  ],
+  "ingredients": [
+    {
+      "source_name": "茭白",
+      "name": "マコモダケ",
+      "quantity": "2",
+      "unit": "本"
+    },
+    {
+      "source_name": "瘦肉",
+      "name": "豚赤身肉",
+      "quantity": "100",
+      "unit": "g"
+    },
+    {
+      "source_name": "淀粉",
+      "name": "片栗粉",
+      "quantity": "15",
+      "unit": "g"
+    },
+    {
+      "source_name": "食用油",
+      "name": "食用油",
+      "quantity": "30",
+      "unit": "ml"
+    },
+    {
+      "source_name": "鸡精",
+      "name": "鶏だし粉末",
+      "quantity": "5",
+      "unit": "g"
+    },
+    {
+      "source_name": "姜",
+      "name": "しょうが",
+      "quantity": "1",
+      "unit": "枚"
+    },
+    {
+      "source_name": "蒜",
+      "name": "にんにく",
+      "quantity": "1",
+      "unit": "個"
+    },
+    {
+      "source_name": "料酒",
+      "name": "料理酒",
+      "quantity": "5",
+      "unit": "ml"
+    },
+    {
+      "source_name": "盐",
+      "name": "塩",
+      "quantity": "2",
+      "unit": "g"
+    }
+  ]
+}
