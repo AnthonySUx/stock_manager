@@ -86,9 +86,11 @@ struct AIIntakeView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     switch session.phase {
                     case .review:
-                        Button("返回修改") { continueAdding() }.disabled(confirming)
+                        // 补录用列表里的「继续添加」。这里只关掉弹窗，草稿留在首页「查看」
+                        Button("关闭") { dismiss() }.disabled(confirming)
                     case .parsing:
-                        Button("收起") { dismiss() }
+                        // 识别继续在后台跑。「收起」的译文是折叠的意思，关弹窗用「关闭」
+                        Button("关闭") { dismiss() }
                     case .input:
                         Button("取消") {
                             if session.isUnfinished { confirmLeave = true }
