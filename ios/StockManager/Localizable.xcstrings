@@ -10213,13 +10213,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK — %@ — thinking…"
+            "value" : "Got it. %@. Thinking…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@さん、料理を考えています…"
+            "value" : "%@。料理を考えています…"
           }
         }
       }
@@ -10229,13 +10229,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK — %@ — here are three ideas:"
+            "value" : "Got it. %@. Here are three ideas:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@さん、3つの料理を提案します："
+            "value" : "%@。おすすめの料理を3つ提案します："
           }
         }
       }
@@ -10245,13 +10245,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK — %@ — here are a few ideas:"
+            "value" : "Got it. %@. Here are a few ideas:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@さん、料理の提案です："
+            "value" : "%@。おすすめの料理です："
           }
         }
       }

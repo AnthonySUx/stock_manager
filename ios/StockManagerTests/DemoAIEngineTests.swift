@@ -137,6 +137,28 @@ final class DemoAIEngineTests: XCTestCase {
         }
     }
 
+    func testServerExploreLeadUsesLocalPunctuation() {
+        let cases: [(AppLanguage, [String], [String], String, String)] = [
+            (.english, ["Spinach", "Tomatoes"], ["mildly spicy"],
+             "Got it. Using Spinach, Tomatoes. Leaning mildly spicy. Thinking…",
+             "Got it. Using Spinach, Tomatoes. Leaning mildly spicy. Here are a few ideas:"),
+            (.japanese, ["ほうれん草", "トマト"], ["ピリ辛"],
+             "ほうれん草、トマトを使う。味付け：ピリ辛。料理を考えています…",
+             "ほうれん草、トマトを使う。味付け：ピリ辛。おすすめの料理です："),
+            (.chinese, ["菠菜", "番茄"], ["微辣"],
+             "好的，用上 菠菜、番茄，口味偏 微辣，正在想…",
+             "好的，用上 菠菜、番茄，口味偏 微辣，给你几个想法："),
+        ]
+        for (language, selected, tastes, thinking, intro) in cases {
+            withDemo(language) { _ in
+                let lead = ExploreLead.server(selected: selected, tastes: tastes)
+                XCTAssertEqual(lead.thinking, thinking)
+                XCTAssertEqual(lead.intro, intro)
+                XCTAssertFalse(lead.thinking.contains("さん"), lead.thinking)
+            }
+        }
+    }
+
     private func checkPunctuation(_ text: String, language: AppLanguage, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertFalse(text.contains(";") || text.contains("；"), text, file: file, line: line)
         guard language != .chinese else { return }

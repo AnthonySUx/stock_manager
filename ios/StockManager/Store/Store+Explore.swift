@@ -4,6 +4,21 @@ import SwiftUI
 // 展开走 /recipes/explore/expand（返回不保存的菜谱草稿）。
 // 页面和任务状态沿用 ExploreSession；演示家庭仍用本地示例（IdeaEngine）。
 
+/// 连服务器时探索开头的两句话：等待时的「正在想…」和第一条灵感到了之后的引语。
+/// 各部分按当前语言的句子分隔符拼接，避免英文、日文里出现中文逗号。
+enum ExploreLead {
+    static func server(selected: [String], tastes: [String]) -> (thinking: String, intro: String) {
+        var parts: [String] = []
+        if !selected.isEmpty { parts.append(L("用上 \(selected.joined(separator: listSep))")) }
+        if !tastes.isEmpty { parts.append(L("口味偏 \(tastes.joined(separator: listSep))")) }
+        guard !parts.isEmpty else {
+            return (L("正在想今天可以做什么…"), L("给你几个今天可以试试的想法："))
+        }
+        let joined = parts.joined(separator: L("句子分隔符"))
+        return (L("好的，\(joined)，正在想…"), L("好的，\(joined)，给你几个想法："))
+    }
+}
+
 extension ExploreIdea {
     /// 后端灵感 → 页面上的一条
     init(server j: API.ExploreIdeaJSON, existingRecipe: UUID?) {
@@ -44,12 +59,8 @@ extension AppStore {
         s.stopped = false
         s.draft = nil; s.draftText = ""
         s.ideas = []; s.ideaEnds = []
-        var preface: [String] = []
-        if !s.selected.isEmpty { preface.append(L("用上 \(s.selected.joined(separator: listSep))")) }
-        if !s.tastes.isEmpty { preface.append(L("口味偏 \(s.tastes.joined(separator: listSep))")) }
-        let thinking = preface.isEmpty ? L("正在想今天可以做什么…") : L("好的，\(preface.joined(separator: "，"))，正在想…")
         // 第一条到了就把「正在想…」换成引语
-        let intro = preface.isEmpty ? L("给你几个今天可以试试的想法：") : L("好的，\(preface.joined(separator: "，"))，给你几个想法：")
+        let (thinking, intro) = ExploreLead.server(selected: s.selected, tastes: s.tastes)
         s.streamText = thinking
         s.streaming = true
         s.state = .running
