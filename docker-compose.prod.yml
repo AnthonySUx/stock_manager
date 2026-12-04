@@ -50,6 +50,7 @@ services:
     restart: unless-stopped
     environment:
       CADDY_DOMAIN: ${CADDY_DOMAIN:?Set CADDY_DOMAIN in the production .env}
+      SITE_DOMAIN: ${SITE_DOMAIN:-site.localhost}
     depends_on:
       api:
         condition: service_healthy
@@ -60,6 +61,7 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
       - caddy_data:/data
       - caddy_config:/config
 

@@ -11,3 +11,13 @@
 		header_up X-Real-IP {remote_host}
 	}
 }
+
+# Static intro site from site/. Set SITE_DOMAIN in the production .env and
+# point that hostname at this server to publish it. Without SITE_DOMAIN,
+# compose uses site.localhost, which is not reachable from outside.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	root * /srv/site
+	file_server
+	header /media/* Cache-Control "public, max-age=604800"
+}
