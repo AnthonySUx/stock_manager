@@ -49,6 +49,7 @@ login limits, request quotas, and background AI jobs are held in process memory.
 | `EMAIL_DELIVERY` | Use `smtp` for account verification and recovery by email, or `disabled` when intentionally running without email. |
 | `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | Sender address and mail server settings for SMTP. Configure the provider's DNS records as described in [Accounts](accounts.md). |
 | `AI_RECIPE_ENABLED`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` and other `AI_*` keys | Optional. Turns on AI intake, Explore and voice input. See [Server configuration](setup.md#ai). |
+| `SITE_DOMAIN` | Optional. The hostname for the intro site, such as `www.example.com`. See [Intro site](#intro-site). Leave it unset to keep the site unpublished. |
 
 `docker-compose.prod.yml` sets `MEDIA_DIR` itself. Data lives in named
 volumes: `mysql_data` (database), `media_data` (photos), `caddy_data` and
@@ -161,6 +162,33 @@ only when it first creates `mysql_data`.
 
 7. To refresh the recipe library, pull `~/HowToCook` and repeat step 4 of
    [First deployment](#first-deployment).
+
+## Intro site
+
+The `site/` directory holds the static intro page in English, Japanese and
+Chinese. Caddy serves it on its own hostname, separate from the API.
+
+1. Add a DNS A record for the site hostname, such as `www.example.com`, that
+   points at this server.
+2. Set `SITE_DOMAIN` to that hostname in the production `.env`.
+3. Recreate Caddy so it picks up the setting and the `site/` mount. Caddy
+   obtains a certificate for the new hostname, then the page is live.
+
+   ```sh
+   docker compose -f docker-compose.prod.yml up -d --wait caddy
+   curl --fail --show-error --head https://www.example.com/
+   ```
+
+Caddy reads the files on each request, so a site update needs no restart.
+New files arrive with a release, or on their own with an upload of only the
+`site/` directory:
+
+```sh
+git archive <commit> site | ssh deploy-user@stock.example.com 'tar -x -C ~/stock_manager'
+```
+
+To change the copy, edit `scripts/build_site.py`, run
+`python3 scripts/build_site.py`, and commit the generated pages with it.
 
 ## Backups
 
