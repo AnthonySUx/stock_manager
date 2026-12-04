@@ -4,16 +4,22 @@
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // The App Store button shows a short "coming soon" message under it.
+  // The App Store buttons show a short "coming soon" toast.
+  var toast = document.querySelector(".toast");
+  var toastTimer;
   document.querySelectorAll(".js-soon").forEach(function (button) {
-    var target = document.getElementById(button.getAttribute("aria-describedby"));
-    var timer;
     button.addEventListener("click", function () {
-      if (!target) return;
-      target.textContent = target.getAttribute("data-text");
-      target.classList.add("show");
-      clearTimeout(timer);
-      timer = setTimeout(function () { target.classList.remove("show"); }, 4000);
+      if (!toast) return;
+      // "|" marks where the message may break onto a second line on phones.
+      toast.textContent = "";
+      toast.getAttribute("data-text").split("|").forEach(function (part) {
+        var span = document.createElement("span");
+        span.textContent = part;
+        toast.appendChild(span);
+      });
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3500);
     });
   });
 
@@ -29,8 +35,15 @@
           revealer.unobserve(entry.target);
         }
       });
-    }, { rootMargin: "0px 0px -10% 0px" });
+    }, { rootMargin: "0px 0px -6% 0px" });
     reveals.forEach(function (el) { revealer.observe(el); });
+    // At the bottom of the page, show anything still waiting.
+    window.addEventListener("scroll", function () {
+      var root = document.documentElement;
+      if (window.innerHeight + window.scrollY >= root.scrollHeight - 4) {
+        reveals.forEach(function (el) { el.classList.add("in"); });
+      }
+    }, { passive: true });
   }
 
   // Play each screen recording only while it is on screen.

@@ -9,6 +9,7 @@ committed, so the server only needs to serve the site/ directory.
 """
 from __future__ import annotations
 
+import hashlib
 import html
 from pathlib import Path
 
@@ -40,12 +41,12 @@ COPY: dict[str, dict] = {
             "list for you and suggests what to cook before food goes off. One "
             "app for the whole family."
         ),
-        "btn_app": "Download for iPhone and iPad",
+        "btn_app": "Get it on iPhone & iPad",
         "btn_app_badge": "Coming soon",
-        "soon": "Coming soon to the App Store. Stay tuned!",
+        "soon": "Coming soon to the App Store.| Stay tuned!",
         "btn_self": "Self-host from GitHub",
         "hero_note": "Coming soon to the App Store. Want it now? Run it on your own server.",
-        "chips": ["Milk expires tomorrow", "Added to the shopping list", "Dinner: 2 dishes"],
+        "chips": ["Milk expires tomorrow", "Added to the shopping list", "Tonight: Chicken stir-fry"],
         "hero_alt": "Home screen: what needs attention first, and today's menu",
         "demo_h2": "See how it works",
         "demo_sub": "Real recordings from the app's built-in demo family.",
@@ -67,7 +68,7 @@ COPY: dict[str, dict] = {
                 "steps": [
                     "Open a recipe to see what you have and what's missing.",
                     "Add it to breakfast, lunch or dinner.",
-                    "Everyone can say Want, Either way or Don't want.",
+                    "Everyone can say “Want”, “Either way” or “Don't want”.",
                 ],
                 "note": (
                     "For now, the menu and votes stay on the device where they "
@@ -97,11 +98,11 @@ COPY: dict[str, dict] = {
             ("💡", "Ask for ideas",
              "Describe what you feel like, such as something sour in 15 minutes. Get a match from your recipes, or a new idea."),
             ("👪", "A profile for everyone",
-             "One family, one set of data. Everyone picks their own profile, with an optional 4-digit PIN."),
+             "One family, one set of data. Everyone picks their own profile, with an optional 4\u2011digit PIN."),
             ("🌏", "Three languages",
              "English, 日本語 and 简体中文. Recipes and units follow your language: 2 斤 shows as 2 jin (1000 g)."),
         ],
-        "ai_note": "Quick entry and recipe ideas use AI. They are optional and need an AI provider set up on the server.",
+        "ai_note": "“Add it in one sentence” and “Ask for ideas” use AI. Both are optional and need an AI provider set up on the server.",
         "self_h2": "Prefer to host it yourself?",
         "self_p": (
             "The app talks to a small server that you run at home or in the "
@@ -137,7 +138,7 @@ COPY: dict[str, dict] = {
             ("Which devices does it run on?",
              "iPhone and iPad with iOS 17 or later."),
         ],
-        "cta_h2": "Never wonder what's for dinner again.",
+        "cta_h2_html": "Never wonder what's for dinner again.",
         "footer_license_html": (
             f'Source available under the <a href="{LICENSE}">PolyForm Noncommercial '
             "License 1.0.0</a>. Free for personal, noncommercial use. Commercial "
@@ -163,20 +164,20 @@ COPY: dict[str, dict] = {
         ),
         "nav_label": "言語",
         "eyebrow": "iPhone・iPad 対応",
-        "h1_html": "朝ごはん、お昼、<em>夜ごはん</em>。何にする？",
+        "h1_html": "朝ごはん、お昼、<em>夜ごはん</em>。<span class=\"nb\">何にする？</span>",
         "lead": (
             "冷蔵庫の中身を覚えて、足りないものは買い物リストへ。期限が近い食材を"
             "使えるレシピも提案します。家族みんなで使えるアプリです。"
         ),
-        "btn_app": "iPhone・iPad 版をダウンロード",
+        "btn_app": "iPhone・iPad 版を入手",
         "btn_app_badge": "近日公開",
-        "soon": "App Store で近日公開予定です。お楽しみに！",
+        "soon": "App Store で近日公開予定です。|お楽しみに！",
         "btn_self": "GitHub でセルフホスト",
         "hero_note": "App Store 版は近日公開。今すぐ使いたい方は、自分のサーバーで動かせます。",
-        "chips": ["牛乳の期限は明日まで", "買い物リストに追加", "夕食：2品"],
+        "chips": ["牛乳の期限は明日まで", "買い物リストに追加", "今夜は肉じゃが"],
         "hero_alt": "ホーム画面：先に対応が必要なものと今日の献立",
         "demo_h2": "使い方を見てみる",
-        "demo_sub": "アプリに入っているデモ家族で、実際に操作した画面です。",
+        "demo_sub": "アプリ内蔵のデモ家族で、実際に操作した様子を録画しました。",
         "demos": [
             {
                 "clip": "shopping",
@@ -208,7 +209,7 @@ COPY: dict[str, dict] = {
                 "h3": "手順どおりに作るだけ。在庫は自動で更新。",
                 "steps": [
                     "下ごしらえリストは、冷蔵庫・冷凍庫・戸棚など保管場所ごとに表示。",
-                    "使った量を確認すると、その分が在庫から引かれます。",
+                    "使った量を確認すると、在庫から自動で引かれます。",
                     "大きな文字で一手順ずつ。タイマーが必要な手順は、タップひとつで開始できます。",
                 ],
             },
@@ -229,7 +230,7 @@ COPY: dict[str, dict] = {
             ("🌏", "3つの言語",
              "日本語・English・简体中文に対応。レシピも単位も、選んだ言語に合わせて表示します。"),
         ],
-        "ai_note": "かんたん登録と献立のアイデアは AI を使う機能です。使うかどうかは自由で、利用にはサーバー側で AI サービスの設定が必要です。",
+        "ai_note": "「ひと言で登録」と「献立のアイデアを相談」は AI を使う機能です。使わなくても構いません。使う場合は、サーバー側で AI サービスの設定が必要です。",
         "self_h2": "自分のサーバーで動かしたい方へ",
         "self_p": (
             "アプリは、自宅やクラウドで動かす小さなサーバーとつながります。家族のデータは"
@@ -248,7 +249,7 @@ COPY: dict[str, dict] = {
             "個人アカウントと家族スペース、家族の招待",
             "食べたいものリストと1週間の献立計画",
             "ファイルやスクリーンショットからレシピを取り込み",
-            "外食の記録と、AI によるレシピの推測",
+            "外で食べた料理を記録して、AI がレシピを推測",
         ],
         "faq_h2": "よくある質問",
         "faq": [
@@ -263,7 +264,7 @@ COPY: dict[str, dict] = {
             ("対応している端末は？",
              "iOS 17 以降の iPhone と iPad です。"),
         ],
-        "cta_h2": "もう「今日なに作ろう」で迷わない。",
+        "cta_h2_html": 'もう<span class="nb">「今日なに作ろう」</span>で迷わない。',
         "footer_license_html": (
             f'ソースコードは <a href="{LICENSE}">PolyForm Noncommercial License 1.0.0</a> '
             "で公開しています。個人・非商用の利用は無料です。商用利用には別途許可が必要です。"
@@ -287,17 +288,17 @@ COPY: dict[str, dict] = {
         ),
         "nav_label": "语言",
         "eyebrow": "支持 iPhone 和 iPad",
-        "h1_html": "早饭、午饭、<em>晚饭</em>，吃什么？",
+        "h1_html": "早饭、午饭、<em>晚饭</em>，<span class=\"nb\">吃什么？</span>",
         "lead": (
             "冰箱里有什么，它帮你记着。缺什么，自动加进购物清单。快过期的食材，"
-            "优先推荐能做的菜。全家人一起用。"
+            "它会优先推荐用得上的菜谱。全家人一起用。"
         ),
         "btn_app": "下载 iPhone / iPad 版",
         "btn_app_badge": "即将上线",
         "soon": "即将上线 App Store，敬请期待！",
         "btn_self": "在 GitHub 上自行部署",
         "hero_note": "App Store 版即将上线。现在就想用？可以部署在自己的服务器上。",
-        "chips": ["牛奶明天过期", "已加入购物清单", "晚餐：2 道菜"],
+        "chips": ["牛奶明天过期", "已加入购物清单", "今晚吃红烧肉"],
         "hero_alt": "首页：今天要先处理的东西和今日菜单",
         "demo_h2": "看看怎么用",
         "demo_sub": "以下是用 App 内置的演示家庭实际操作的录屏。",
@@ -350,7 +351,7 @@ COPY: dict[str, dict] = {
             ("🌏", "三种语言",
              "简体中文、日本語、English。切换语言后，菜谱和计量单位也跟着变，比如「2 斤」在英文界面显示为 2 jin (1000 g)。"),
         ],
-        "ai_note": "一句话入库和问菜谱点子用到 AI。这两项可以不用，用的话需要在服务器上配置 AI 服务。",
+        "ai_note": "“一句话入库”和“问问它”用到 AI。这两项可以不用。要用的话，需要在服务器上配置 AI 服务。",
         "self_h2": "想自己部署？",
         "self_p": (
             "App 连接一台你自己运行的小服务器，放在家里或云上都可以，全家的数据都保存在那里。"
@@ -384,7 +385,7 @@ COPY: dict[str, dict] = {
             ("支持哪些设备？",
              "iOS 17 及以上的 iPhone 和 iPad。"),
         ],
-        "cta_h2": "从此不再为“吃什么”发愁。",
+        "cta_h2_html": '<span class="nb">从此不再为</span><span class="nb">“吃什么”发愁。</span>',
         "footer_license_html": (
             f'源代码以 <a href="{LICENSE}">PolyForm Noncommercial License 1.0.0</a> '
             "公开。个人及非商业用途免费，商业用途需要另行获得许可。"
@@ -411,6 +412,12 @@ FAVICON = (
 )
 
 
+def v(path: str) -> str:
+    """Return a site path with a content hash, so caches pick up new files."""
+    digest = hashlib.sha256((SITE / path).read_bytes()).hexdigest()[:10]
+    return f"{path}?v={digest}"
+
+
 def e(text: str) -> str:
     """Escape plain copy for HTML."""
     return html.escape(text, quote=True)
@@ -419,7 +426,7 @@ def e(text: str) -> str:
 def buttons(c: dict, base: str, idx: str) -> str:
     """The two download buttons and the coming-soon message."""
     return f"""<div class="cta">
-          <button type="button" class="btn primary js-soon" aria-describedby="soon-{idx}">
+          <button type="button" class="btn primary js-soon">
             <svg class="apple" viewBox="0 0 17 20" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.8 1.3 10.3.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>
             <span>{e(c["btn_app"])}</span>
             <span class="badge">{e(c["btn_app_badge"])}</span>
@@ -428,8 +435,7 @@ def buttons(c: dict, base: str, idx: str) -> str:
             <svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8.6-.2 1.3-.3 2-.3s1.4.1 2 .3c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4C13.7 14.5 16 11.5 16 8c0-4.4-3.6-8-8-8z"/></svg>
             <span>{e(c["btn_self"])}</span>
           </a>
-        </div>
-        <p class="soon" id="soon-{idx}" role="status" aria-live="polite" data-text="{e(c["soon"])}"></p>"""
+        </div>"""
 
 
 def demo_rows(c: dict, lang: str, base: str) -> str:
@@ -449,9 +455,9 @@ def demo_rows(c: dict, lang: str, base: str) -> str:
         </div>
         <div class="device">
           <video class="js-clip" muted loop playsinline preload="none"
-            poster="{base}media/{name}.jpg" width="540" height="1174"
+            poster="{base}{v(f'media/{name}.jpg')}" width="540" height="1174"
             aria-label="{e(c["video_label"].format(d["h3"]))}">
-            <source src="{base}media/{name}.mp4" type="video/mp4">
+            <source src="{base}{v(f'media/{name}.mp4')}" type="video/mp4">
           </video>
         </div>
       </div>""")
@@ -504,7 +510,7 @@ def page(lang: str) -> str:
   <meta name="theme-color" content="#c0502e">
 {alternates}
   <link rel="icon" href="{FAVICON}">
-  <link rel="stylesheet" href="{base}style.css">
+  <link rel="stylesheet" href="{base}{v('style.css')}">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -524,7 +530,7 @@ def page(lang: str) -> str:
       </div>
       <div class="hero-visual">
         <div class="device tilt">
-          <img src="{base}media/{CLIP[lang]}-home.webp" width="590" height="1283" alt="{e(c["hero_alt"])}">
+          <img src="{base}{v(f'media/{CLIP[lang]}-home.webp')}" width="590" height="1283" alt="{e(c["hero_alt"])}">
         </div>
         <div class="chips" aria-hidden="true">{chips}</div>
       </div>
@@ -567,7 +573,7 @@ def page(lang: str) -> str:
 
     <section class="final wrap">
       <div class="final-band reveal">
-        <h2>{e(c["cta_h2"])}</h2>
+        <h2>{c["cta_h2_html"]}</h2>
         {buttons(c, base, "bottom")}
       </div>
     </section>
@@ -579,7 +585,8 @@ def page(lang: str) -> str:
     <p>{c["footer_photos_html"]}</p>
     <p><a href="{REPO}">github.com/AnthonySUx/stock_manager</a></p>
   </footer>
-  <script src="{base}site.js" defer></script>
+  <div class="toast" role="status" aria-live="polite" data-text="{e(c["soon"])}"></div>
+  <script src="{base}{v('site.js')}" defer></script>
 </body>
 </html>
 """
