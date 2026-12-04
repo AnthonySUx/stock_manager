@@ -68,7 +68,7 @@ means building the iOS app from this repository.
 
 This is a personal project that one family uses every day. Expect rough
 edges, and open an issue if something breaks. Code contributions are not
-accepted for now.
+accepted for now (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## License
 

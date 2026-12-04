@@ -59,7 +59,7 @@ flowchart LR
 
 ## 状态
 
-这是一个个人项目，一家人每天都在用。遇到问题欢迎开 issue。目前不接受外部代码贡献。
+这是一个个人项目，一家人每天都在用。遇到问题欢迎开 issue。目前不接受外部代码贡献（见 [CONTRIBUTING.md](CONTRIBUTING.md)）。
 
 ## 许可证
 
