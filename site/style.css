@@ -58,7 +58,6 @@ h2 {
   word-break: auto-phrase;
 }
 .sub { color: var(--muted); margin: 0 0 40px; }
-.fine { color: var(--muted); font-size: 14px; margin-top: 20px; }
 
 /* Header */
 header.top {
@@ -103,7 +102,6 @@ nav.lang span { background: var(--card); color: var(--ink); font-weight: 600; }
   transform: translate(-50%, 16px); transition: opacity 0.3s, transform 0.4s var(--ease);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-.note { font-size: 14px; color: var(--muted); margin: 18px 0 0; }
 
 /* Hero */
 .hero {
@@ -189,10 +187,6 @@ nav.lang span { background: var(--card); color: var(--ink); font-weight: 600; }
   width: 30px; height: 30px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 15px;
-}
-.demo-note {
-  margin: 20px 0 0; padding: 12px 16px; border-radius: 14px;
-  background: var(--bg); color: var(--muted); font-size: 14px;
 }
 
 /* Feature cards */

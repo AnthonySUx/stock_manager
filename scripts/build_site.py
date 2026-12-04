@@ -45,7 +45,6 @@ COPY: dict[str, dict] = {
         "btn_app_badge": "Coming soon",
         "soon": "Coming soon to the App Store.| Stay tuned!",
         "btn_self": "Self-host from GitHub",
-        "hero_note": "Coming soon to the App Store. Want it now? Run it on your own server.",
         "chips": ["Milk expires tomorrow", "Added to the shopping list", "Tonight: Chicken stir-fry"],
         "hero_alt": "Home screen: what needs attention first, and today's menu",
         "demo_h2": "See how it works",
@@ -70,10 +69,6 @@ COPY: dict[str, dict] = {
                     "Add it to breakfast, lunch or dinner.",
                     "Everyone can say “Want”, “Either way” or “Don't want”.",
                 ],
-                "note": (
-                    "For now, the menu and votes stay on the device where they "
-                    "were made. Sharing them with the whole family is coming soon."
-                ),
             },
             {
                 "clip": "cook",
@@ -102,17 +97,11 @@ COPY: dict[str, dict] = {
             ("🌏", "Three languages",
              "English, 日本語 and 简体中文. Recipes and units follow your language: 2 斤 shows as 2 jin (1000 g)."),
         ],
-        "ai_note": "“Add it in one sentence” and “Ask for ideas” use AI. Both are optional and need an AI provider set up on the server.",
         "self_h2": "Prefer to host it yourself?",
         "self_p": (
             "The app talks to a small server that you run at home or in the "
             "cloud, and your family's data stays there. All you need is a Mac "
             "or Linux machine that runs Docker."
-        ),
-        "self_note": (
-            "Self-hosting is free for personal, noncommercial use. The App "
-            "Store version will not connect to self-hosted servers, so "
-            "self-hosting means building the app from source."
         ),
         "btn_quickstart": "Mac quick start",
         "flow": [("iPhone / iPad", "SwiftUI"), ("Caddy", "HTTPS"), ("FastAPI", "Python"),
@@ -173,7 +162,6 @@ COPY: dict[str, dict] = {
         "btn_app_badge": "近日公開",
         "soon": "App Store で近日公開予定です。|お楽しみに！",
         "btn_self": "GitHub でセルフホスト",
-        "hero_note": "App Store 版は近日公開。今すぐ使いたい方は、自分のサーバーで動かせます。",
         "chips": ["牛乳の期限は明日まで", "買い物リストに追加", "今夜は肉じゃが"],
         "hero_alt": "ホーム画面：先に対応が必要なものと今日の献立",
         "demo_h2": "使い方を見てみる",
@@ -198,10 +186,6 @@ COPY: dict[str, dict] = {
                     "朝食・昼食・夕食の献立に追加。",
                     "家族それぞれが「食べたい」「指定なし」「今回はパス」で気持ちを伝えます。",
                 ],
-                "note": (
-                    "献立とリアクションは、今のところ操作した端末にだけ保存されます。"
-                    "家族での共有は近日対応予定です。"
-                ),
             },
             {
                 "clip": "cook",
@@ -230,15 +214,10 @@ COPY: dict[str, dict] = {
             ("🌏", "3つの言語",
              "日本語・English・简体中文に対応。レシピも単位も、選んだ言語に合わせて表示します。"),
         ],
-        "ai_note": "「ひと言で登録」と「献立のアイデアを相談」は AI を使う機能です。使わなくても構いません。使う場合は、サーバー側で AI サービスの設定が必要です。",
         "self_h2": "自分のサーバーで動かしたい方へ",
         "self_p": (
             "アプリは、自宅やクラウドで動かす小さなサーバーとつながります。家族のデータは"
             "そのサーバーに保存されます。Docker が動く Mac または Linux があれば始められます。"
-        ),
-        "self_note": (
-            "個人・非商用の利用なら、無料でセルフホストできます。App Store 版はセルフホストの"
-            "サーバーには接続できません。セルフホストする場合は、ソースコードからアプリをビルドしてください。"
         ),
         "btn_quickstart": "Mac クイックスタート（英語）",
         "flow": [("iPhone / iPad", "SwiftUI"), ("Caddy", "HTTPS"), ("FastAPI", "Python"),
@@ -297,7 +276,6 @@ COPY: dict[str, dict] = {
         "btn_app_badge": "即将上线",
         "soon": "即将上线 App Store，敬请期待！",
         "btn_self": "在 GitHub 上自行部署",
-        "hero_note": "App Store 版即将上线。现在就想用？可以部署在自己的服务器上。",
         "chips": ["牛奶明天过期", "已加入购物清单", "今晚吃红烧肉"],
         "hero_alt": "首页：今天要先处理的东西和今日菜单",
         "demo_h2": "看看怎么用",
@@ -322,7 +300,6 @@ COPY: dict[str, dict] = {
                     "加到早餐、午餐或晚餐。",
                     "每个人都能表态：想\u2060吃、都行、不想\u2060吃。",
                 ],
-                "note": "目前今日菜单和表态只保存在当\u2060前设备上。全家同步即将推出。",
             },
             {
                 "clip": "cook",
@@ -351,15 +328,10 @@ COPY: dict[str, dict] = {
             ("🌏", "三种语言",
              "简体中文、日本語、English。切换语言后，菜谱和计量单位也跟着变，比如「2 斤」在英文界面显示为 2 jin (1000 g)。"),
         ],
-        "ai_note": "“一句话入库”和“问问它”用到 AI。这两项可以不用。要用的话，需要在服务器上配置 AI 服务。",
         "self_h2": "想自己部署？",
         "self_p": (
             "App 连接一台你自己运行的小服务器，放在家里或云上都可以，全家的数据都保存在那里。"
             "有一台能跑 Docker 的 Mac 或 Linux 机器就能开始。"
-        ),
-        "self_note": (
-            "个人、非商业用途可以免费自行部署。App Store 版无法连接自建服务器，"
-            "自行部署需要从源码构建 App。"
         ),
         "btn_quickstart": "Mac 快速上手（英文）",
         "flow": [("iPhone / iPad", "SwiftUI"), ("Caddy", "HTTPS"), ("FastAPI", "Python"),
@@ -442,7 +414,6 @@ def demo_rows(c: dict, lang: str, base: str) -> str:
     rows = []
     for i, d in enumerate(c["demos"]):
         steps = "".join(f"<li>{e(s)}</li>" for s in d["steps"])
-        note = f'<p class="demo-note">{e(d["note"])}</p>' if d.get("note") else ""
         name = f"{CLIP[lang]}-{d['clip']}"
         flip = " flip" if i % 2 else ""
         rows.append(f"""
@@ -451,7 +422,6 @@ def demo_rows(c: dict, lang: str, base: str) -> str:
           <span class="kicker">{e(d["kicker"])}</span>
           <h3>{e(d["h3"])}</h3>
           <ol class="steps">{steps}</ol>
-          {note}
         </div>
         <div class="device">
           <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
@@ -526,7 +496,6 @@ def page(lang: str) -> str:
         <h1>{c["h1_html"]}</h1>
         <p class="lead">{e(c["lead"])}</p>
         {buttons(c, base, "top")}
-        <p class="note">{e(c["hero_note"])}</p>
       </div>
       <div class="hero-visual">
         <div class="device tilt">
@@ -545,7 +514,6 @@ def page(lang: str) -> str:
     <section class="more wrap">
       <h2 class="reveal">{e(c["more_h2"])}</h2>
       <div class="grid">{cards}</div>
-      <p class="fine reveal">{e(c["ai_note"])}</p>
     </section>
 
     <section class="self wrap">
@@ -557,7 +525,6 @@ def page(lang: str) -> str:
           <a class="btn primary" href="{REPO}">{e(c["btn_self"])}</a>
           <a class="btn ghost" href="{QUICKSTART}">{e(c["btn_quickstart"])}</a>
         </div>
-        <p class="fine">{e(c["self_note"])}</p>
       </div>
     </section>
 
