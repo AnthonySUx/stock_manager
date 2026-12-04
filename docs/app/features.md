@@ -1,19 +1,19 @@
-# Features
+# Stock and shopping
 
-See [API errors](errors.md) for the HTTP error format and codes.
-
-Core App features for inventory management.
+How the server handles stock, categories, the shopping list, expiry
+reminders, settings and cleanup. HTTP errors are listed in
+[API errors](errors.md).
 
 ---
 
 ## Stock
 
-### Adding Stock
+### Adding stock
 
-The app supports recording:
+A stock item records:
 
 - Name
-- Category (required; chosen from the structured category tree, see [Categories](#categories))
+- Category (required, chosen from the structured category tree, see [Categories](#categories))
 - Purchaser or assigned user
 - Date of purchase
 - Expiration date when unopened / after opening
@@ -26,11 +26,11 @@ For items without an expiration date, use `infinite`.
 On `POST /api/items`, `current_expiration_date` and `status` are optional legacy inputs.
 The server calculates both fields and ignores the supplied values.
 
-The backend also supports [AI-assisted text intake](intake.md) for drafting and reviewing multiple items before saving.
+[AI intake](intake.md) drafts several items from text, speech or photos for review before saving.
 
-### Stock Overview
+### Stock list
 
-Displays current stock with:
+Each item in the list has:
 
 - Name, category, owner, quantity, unit
 - Storage location
@@ -47,7 +47,7 @@ all rows starting at `offset`. An offset past the last row returns an empty arra
 Stock items are ordered by ID. Restock lists show pending entries before done
 entries and order each group by ID.
 
-### Search and Filter
+### Search and filter
 
 - **Search**: by name, category, member name or free-text owner, location, and notes. Case-insensitive, and the keyword
   is matched literally: `%` and `_` are ordinary characters (recipe search works the same way).
@@ -97,7 +97,7 @@ Validation (returns `422`):
 - Including a `status` key in `PATCH /api/items/{id}` returns `item_status_readonly`,
   including when the value is `null`.
 - Dates must be real calendar dates in `YYYY-MM-DD` form (`2026-02-30` is rejected).
-  Expiration dates may also be `infinite`; `purchase_date` and `opened_date` may not.
+  Expiration dates may also be `infinite`. `purchase_date` and `opened_date` may not.
 - An unopened expiration date before the purchase date returns `expiration_before_purchase`.
   The check applies when create or restock completion supplies a purchase date, or when an
   item edit supplies either the purchase date or unopened expiration date. If create or
@@ -107,7 +107,7 @@ Validation (returns `422`):
   `opened_date`, `opened_expiration_date` and `notes`. Setting `opened_date` to
   `null` also clears `opened_expiration_date`.
 
-### Consume and Delete
+### Consume and delete
 
 - **Consume** with `POST /api/items/{id}/consume`. Each request deducts the full
   requested quantity or returns an error. A request above the available stock
@@ -138,7 +138,7 @@ A restock item that points to a category or source item that does not exist is r
 - Users can add their own top-level categories or subcategories. System categories cannot be deleted.
   A category cannot be deleted while it has subcategories or while stock or restock items still use it.
 - Moving: `PATCH /api/categories/{id}` with `"parent_id": <top-level id>` moves a user
-  subcategory under another parent; `"parent_id": null` moves it to top level. Leaving
+  subcategory under another parent. `"parent_id": null` moves it to top level. Leaving
   `parent_id` out keeps the current parent. System categories keep their name and parent,
   and a name must be unique under its (new) parent.
 - Seeding is idempotent: a missing default subcategory is recreated under its existing parent.
@@ -148,31 +148,28 @@ A restock item that points to a category or source item that does not exist is r
 ### Recipe eligibility (`recipe_usage`)
 
 Each category has a `recipe_usage` value. It controls whether its stock is used by recipe
-features: rule-based recommendations, AI today recommendations, Explore, consume preview, and cook.
+features: recommendations, Explore, consume preview and cooking.
 
 | Value | Behavior | Default examples |
 |---|---|---|
 | `always` | Used normally | 蔬菜, 水果, 肉类 |
-| `conditional` | Used with reduced weight (match +6 instead of +10; expiring +20 instead of +40) | 饮品, 零食, 冷冻食品, 罐头/包装食品, 即食/熟食, 其他食品, top-level 食品 |
+| `conditional` | Used with reduced weight (match +6 instead of +10, expiring +20 instead of +40) | 饮品, 零食, 冷冻食品, 罐头/包装食品, 即食/熟食, 其他食品, top-level 食品 |
 | `never` | Never used, never deducted by cooking | 药品, 宠物, 家居清洁, 个人护理, 未分类 |
 
 A new subcategory inherits its parent's `recipe_usage` unless one is given.
 
 ---
 
-## Restock List
+## Shopping list
 
-A separate management area for tracking items to restock.
+The app's shopping list is the restock list in the API (`/api/restock`).
+Entries are `pending` until bought, then `done`.
 
-Features:
-
-- View pending and done restock items
-- Add manual restock items
-- Mark items as done (with partial purchase support). Marking an item that is
-  already done returns `409 Conflict` and adds nothing to stock; the stock item
-  and the restock update are saved together or not at all.
-- Add purchased items to the main stock list
-- Edit and delete restock items
+- Add, edit and delete entries.
+- Mark an entry as bought with `POST /api/restock/{id}/done`, fully or in
+  part. This creates the stock item and updates the entry together, or does
+  neither. An entry that is already done returns `409 Conflict` and adds
+  nothing to stock.
 
 `POST /api/restock` and `PATCH /api/restock/{id}` trim `name` and reject blank
 names with `422`. When supplied, numeric `quantity_value` and
@@ -181,7 +178,7 @@ NaN and Infinity return `422`.
 
 On `PATCH /api/restock/{id}`, send `null` to clear `notes`, `category_id`,
 `quantity_value` or `quantity_unit`. Omit a field to keep its value. A null
-`name` returns `422`; an empty object returns `400`.
+`name` returns `422`. An empty object returns `400`.
 Responses use `pending` and `done`. Use `/done` to complete a purchase.
 Any `status` key in a PATCH request returns `422 restock_status_readonly`.
 
@@ -199,7 +196,7 @@ for each suggestion. The restock quantity and category take precedence.
 The source item and the latest same-name item can supply the owner, location,
 and unopened shelf life. Names use the duplicate-check rules. The draft
 projects unopened shelf life from the household's current date. Review and
-send an explicit `unopened_expiration_date`; older clients still receive the
+send an explicit `unopened_expiration_date`. Older clients still receive the
 `infinite` default if they omit it.
 
 When the purchase is smaller than the listed quantity, send
@@ -264,7 +261,7 @@ adding a second one. It is read-only and `POST /api/restock` does not enforce it
 - There is no substring matching: `egg` does not match `eggplant`, and `鸡蛋`
   does not match `鸭蛋`.
 - Done items are ignored.
-- `name` is required, 1–255 characters, and not blank; otherwise `422`.
+- `name` is required, 1–255 characters, and not blank. Otherwise `422`.
 
 The response has `query` (trimmed), `normalized_name` (the synonym group's
 canonical name, or the trimmed name) and `candidates`: restock items in ID
@@ -285,13 +282,13 @@ entering stock details. Stocking it later still goes through
 - Responses include `shopping_checked` (true when `shopping_checked_at` is set)
   and `shopping_checked_at`. `PATCH` cannot change them.
 - `GET /api/restock?status=pending&shopping_checked=false` lists what is still
-  to buy; `shopping_checked=true` lists what is in the cart.
+  to buy. `shopping_checked=true` lists what is in the cart.
 - A partial `/done` leaves the rest pending and unchecked, so it shows up on
-  the shopping list again. A full `/done` works the same as before.
+  the shopping list again. A full `/done` closes the entry.
 
 ---
 
-## Expiration Reminder
+## Expiry reminders
 
 Items are shown as `expiring soon` when within a configurable number of days (default: 2) of their effective expiration date.
 
@@ -310,19 +307,19 @@ The refresh updates only rows whose status has changed. `GET /api/items/reminder
 
 ## Settings
 
-Manage global app-level settings (`GET` / `PATCH /api/settings`), stored in the database:
+Household settings are read with `GET /api/settings` and changed with
+`PATCH /api/settings`:
 
 - `expiration_reminder_days`: number of days before expiration to trigger `expiring soon` status.
   A whole number from 0 to 365, sent as a number or a numeric string and returned as a string.
   Other values are rejected with `422`.
-- `default_locale` (#65): the language of AI-generated text for the whole household: `zh-CN`,
-  `en` or `ja`. Tags such as `zh-Hans` or `en-US` are normalized; other values are a `422`.
+- `default_locale`: the language of AI-generated text for the whole household: `zh-CN`,
+  `en` or `ja`. Tags such as `zh-Hans` or `en-US` are normalized. Other values are a `422`.
   `null` (the default) means "follow the device" (`Accept-Language`). See
   [Language of AI output](recipes.md#language-of-ai-output).
-- `default_timezone` (#65): an IANA name such as `Asia/Tokyo`, used wherever "today" matters:
+- `default_timezone`: an IANA name such as `Asia/Tokyo`, used wherever "today" matters:
   expiring-soon / expired status, the default purchase date, and stock status after cooking.
   `null` (the default) uses the server's local date. An unknown name is a `422`.
-
 - `kitchen_equipment` contains the household's special equipment codes in catalog order.
   Send a list to replace the entire selection. Omit the field or send `null`
   to keep the current selection.
@@ -332,19 +329,18 @@ Manage global app-level settings (`GET` / `PATCH /api/settings`), stored in the 
 
 Send `""` to clear `default_locale` or `default_timezone` (back to `null`).
 
-`default_database` was removed from the API (the app always uses MySQL); a client that still
-sends it is not rejected, the field is ignored. The legacy CLI keeps its own `settings.json`
+`default_database` was removed from the API (the app always uses MySQL). A client that still
+sends it is not rejected. The field is ignored. The legacy CLI keeps its own `settings.json`
 with `default_database` (see `docs/cli.md`).
 
 ---
 
 ## Cleanup
 
-Batch removal of records that are no longer needed in daily views:
+Cleanup removes records that are no longer needed in daily views.
 
-- Remove done restock items
-- Remove consumed stock items (default)
-- Remove expired stock items (explicitly requested only)
-- Confirmation before deleting
-
-Expired items are not automatically deleted by default because an expired item may still physically exist and require user action.
+- `POST /api/items/clean` removes `consumed` stock by default. It removes
+  `expired` stock only when asked, because an expired item may still be in
+  the house.
+- `POST /api/restock/clean` removes `done` shopping entries.
+- Other statuses return `400`. The app asks for confirmation first.

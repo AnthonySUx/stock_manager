@@ -2,7 +2,7 @@
 
 ## Dish photos
 
-The 20 demo recipes use photos from [Wikimedia Commons](https://commons.wikimedia.org/). They are cropped to 4:3 (1200×900) and bundled in `StockManager/Assets.xcassets/Dishes`. Licences are CC0, CC BY or CC BY-SA; the cropped versions of CC BY-SA photos are shared under the same licence as the original. The app lists the same credits in 设置 → 隐私说明.
+The 20 demo recipes use photos from [Wikimedia Commons](https://commons.wikimedia.org/). They are cropped to 4:3 (1200×900) and bundled in `StockManager/Assets.xcassets/Dishes`. Licences are CC0, CC BY or CC BY-SA. The cropped versions of CC BY-SA photos are shared under the same licence as the original. The app lists the same credits in 设置 → 隐私说明.
 
 These photos only appear in demo mode, for the demo recipes. Recipes from the household server use their own photos.
 

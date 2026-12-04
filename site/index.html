@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock Manager — a shared pantry for the whole family</title>
+  <meta name="description" content="Native iPhone app and self-hosted server for household stock, shopping and recipes, in English, Japanese and Chinese.">
+  <meta property="og:title" content="Stock Manager — a shared pantry for the whole family">
+  <meta property="og:description" content="Native iPhone app and self-hosted server for household stock, shopping and recipes, in English, Japanese and Chinese.">
+  <meta name="theme-color" content="#c0502e">
+  <link rel="alternate" hreflang="en" href="">
+  <link rel="alternate" hreflang="ja" href="ja/">
+  <link rel="alternate" hreflang="zh-CN" href="zh/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23c0502e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">S</span>Stock Manager</a>
+      <nav class="lang" aria-label="Language">
+        <span>English</span><a href="ja/" hreflang="ja">日本語</a><a href="zh/" hreflang="zh-CN">中文</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Breakfast, lunch, <em>dinner</em>. What are we eating?</h1>
+        <p class="lead">Stock Manager keeps one pantry, one shopping list and one recipe book for the whole family, on every iPhone in the house.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/AnthonySUx/stock_manager/blob/main/README.md">View on GitHub</a>
+          <a class="btn ghost" href="https://github.com/AnthonySUx/stock_manager/blob/main/docs/app/mac-quickstart.md">Run it on a Mac</a>
+        </div>
+        <p class="note">App Store version on the way. Until then, build the app and run your own server.</p>
+      </div>
+      <div class="phones" aria-hidden="true">
+        <div class="phone back"><img src="screens/en-inventory.webp" alt="" width="590" height="1283"></div>
+        <div class="phone front"><img src="screens/en-home.webp" alt="" width="590" height="1283"></div>
+      </div>
+    </section>
+
+    <div class="strip" role="img" aria-label="The home screen tells you what needs attention first.">
+      <div class="c1"><b>3</b><span>Expired</span></div>
+      <div class="c2"><b>7</b><span>Expiring</span></div>
+      <div class="c3"><b>4</b><span>Running low</span></div>
+      <div class="c4"><b>28</b><span>Fine</span></div>
+    </div>
+
+    <section>
+      <h2>One app for the whole kitchen</h2>
+      <p class="sub">The screenshots below come from the built-in demo household, The Parkers.</p>
+    <div class="feature">
+      <div>
+        <span class="kicker">Pantry</span>
+        <h3>Know what you have before it goes off</h3>
+        <ul>
+          <li>Quantity, location, owner and expiry date for every item.</li>
+          <li>Expired, expiring and low items rise to the top.</li>
+          <li>Add things by typing a sentence, speaking, or taking a photo of a receipt. The AI drafts the list and you confirm it.</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screens/en-inventory.webp" alt="Stock" loading="lazy" width="590" height="1283"></div>
+    </div>
+    <div class="feature flip">
+      <div>
+        <span class="kicker">Shopping</span>
+        <h3>A list that fills itself</h3>
+        <ul>
+          <li>Missing recipe ingredients and low stock are added for you.</li>
+          <li>Plan the next shopping day, and see how long each item will last.</li>
+          <li>Tick what you bought, and it goes straight into stock.</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screens/en-shopping.webp" alt="Shopping" loading="lazy" width="590" height="1283"></div>
+    </div>
+    <div class="feature">
+      <div>
+        <span class="kicker">Recipes</span>
+        <h3>Cook from what is already in the fridge</h3>
+        <ul>
+          <li>About 370 home-style recipes from HowToCook, plus your own.</li>
+          <li>Each recipe shows what is in stock and what is missing.</li>
+          <li>Today&#x27;s picks favour food that expires soon and match the equipment you own.</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screens/en-recipes.webp" alt="Recipes" loading="lazy" width="590" height="1283"></div>
+    </div>
+    <div class="feature flip">
+      <div>
+        <span class="kicker">Explore</span>
+        <h3>Not sure what you want? Ask.</h3>
+        <ul>
+          <li>Describe a craving: something sour, ready in 15 minutes.</li>
+          <li>Pick ingredients to use up, or let it choose the expiring ones.</li>
+          <li>Save any idea as a recipe draft.</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screens/en-explore.webp" alt="Explore" loading="lazy" width="590" height="1283"></div>
+    </div>
+    </section>
+
+    <div class="grid">
+      <div class="card"><div class="ico" aria-hidden="true">⏱</div><h4>Cooking mode</h4><p>Step by step, with several timers at once. When you finish, the ingredients are deducted from stock.</p></div>
+      <div class="card"><div class="ico" aria-hidden="true">👪</div><h4>Family</h4><p>One household account. Each member has a profile and an optional 4-digit PIN. Shared menu and activity log.</p></div>
+      <div class="card"><div class="ico" aria-hidden="true">🌏</div><h4>Three languages</h4><p>English, 日本語 and 简体中文. Units are translated: 2 斤 shows as 2 jin (1000 g).</p></div>
+    </div>
+
+    <section>
+      <h2>How it works</h2>
+      <p class="sub">The app talks to a small server that you run at home or on a cloud machine. Your data stays there.</p>
+      <div class="flow">
+      <div class="node">iPhone / iPad<small>SwiftUI</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="node">Caddy<small>HTTPS</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="node">FastAPI<small>Python</small></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="node">MySQL<small>Docker</small></div>
+      <span class="arrow" aria-hidden="true">⇢</span>
+      <div class="node opt">AI model<small>optional, OpenAI-compatible</small></div>
+      </div>
+    </section>
+
+    <section class="start">
+      <h2>Try it</h2>
+      <ol>
+        <li>Build the iOS app in Xcode and choose the offline demo household. No server is needed for this.</li>
+        <li>To use it for real, follow the <a href="https://github.com/AnthonySUx/stock_manager/blob/main/docs/app/mac-quickstart.md">Mac quick start</a> to run MySQL and the API on your Mac.</li>
+        <li>To share it with the family away from home, see <a href="https://github.com/AnthonySUx/stock_manager/blob/main/docs/app/deploy.md">Production deployment</a>.</li>
+        <li>An App Store release is planned. It will not connect to self-hosted servers, so self-hosting means building the app from source.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>Source available under the <a href="https://github.com/AnthonySUx/stock_manager/blob/main/LICENSE.md">PolyForm Noncommercial License 1.0.0</a>: free for personal, noncommercial use. Commercial use needs permission.</p>
+      <p>Recipes from <a href="https://github.com/Anduin2017/HowToCook">HowToCook</a> (The Unlicense). The Japanese and English versions are machine translations and have not been reviewed by a person.</p>
+      <p>Demo dish photos from Wikimedia Commons. Authors and licences are listed in <a href="https://github.com/AnthonySUx/stock_manager/blob/main/ios/CREDITS.md">ios/CREDITS.md</a>.</p>
+      <p><a href="https://github.com/AnthonySUx/stock_manager">github.com/AnthonySUx/stock_manager</a></p>
+    </footer>
+  </div>
+</body>
+</html>

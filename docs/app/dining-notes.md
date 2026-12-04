@@ -1,5 +1,7 @@
 # Dining notes
 
+The server supports this. The iOS app does not use it yet.
+
 Use `/api/dining-notes` to track a dish someone ate outside the household.
 Create a note with a title and optional place, taste notes, rating from 1
 to 5, linked `recipe_id`, and `eaten_on` in YYYY-MM-DD. The date defaults to
@@ -29,6 +31,6 @@ nonblank taste notes when the job starts fails with `dining_note_empty`.
 Read the result at `GET /api/ai-jobs/{id}`. It contains `recipe_draft`,
 `draft_hash`, `locale`, `warnings`, `guess: true`, and `guess_notes`. These
 notes describe the evidence and uncertainty. Save a reviewed draft using
-the existing recipe create endpoint with its `ai_draft_hash`, then patch
+the recipe create endpoint with its `ai_draft_hash`, then patch
 the dining note to link the saved recipe. Deleting the linked recipe
 clears the link and leaves the dining note available.

@@ -79,7 +79,9 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 409 | `cook_nothing_consumed` | Every requested deduction failed | `lines` |
 | 422 | `duplicate_item` | Cook request repeats a stock item | `item_id` |
 | 422 | `equipment_unknown` | Settings or recipe request contains unknown equipment codes | `codes` |
-| 429 | `rate_limited` | AI request quota for the token has been reached | `retry_after` (seconds) |
+| 422 | `archive_invalid` | Recipe import received a ZIP that cannot be read | |
+| 422 | `photo_file_missing` | A recipe import lists a photo that is not in the ZIP | |
+| 429 | `rate_limited` | AI request quota for the household token or account has been reached | `retry_after` (seconds) |
 | 500 | `ai_error` | General AI failure | |
 | 502 | `ai_upstream_error` | AI provider failed or returned unusable output | |
 | 503 | `ai_unavailable` | AI is disabled or unconfigured | |
@@ -96,7 +98,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 422 | `intake_text_empty` | |
 | 422 | `intake_text_too_long` | `max` |
 | 422 | `intake_timezone_invalid` | |
-| 422 | `restock_action_required` | A short intake purchase needs a restock decision | `index`, `temporary_id`, `field`, `restock_quantity`, `purchased_quantity` |
+| 422 | `restock_action_required` | `index`, `temporary_id`, `field`, `restock_quantity`, `purchased_quantity` |
 | 422 | `intake_item_invalid` | `index`, `temporary_id`, `field` |
 | 422 | `intake_image_type_unsupported` | `index` |
 | 422 | `intake_multipart_invalid` | |
@@ -199,7 +201,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 
 - `calendar_range_invalid` (422) indicates an inverted range or a range
   longer than 62 inclusive days. The response includes `params.max_days`.
-- Missing or malformed date parameters use the existing `validation_error`.
+- Missing or malformed date parameters return `validation_error`.
 
 ## Accounts and device sessions
 
@@ -235,7 +237,7 @@ Accepted verification-code requests return HTTP 202 with an empty body.
 | Code | HTTP | Meaning |
 | --- | --- | --- |
 | `space_required` | 422 | A device session must select a space using `X-Space-Id`. |
-| `legacy_claim_invalid` | 422 | The supplied shared credential or membership claim is invalid. |
+| `legacy_claim_invalid` | 422 | The household token or member claim is invalid. |
 | `member_managed_by_space` | 409 | Use space operations to manage membership. Profile PINs apply to legacy mode. |
 | `member_not_self` | 403 | Only the member can edit their profile name and color. |
 

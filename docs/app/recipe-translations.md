@@ -1,7 +1,8 @@
 # HowToCook recipe translations
 
 The checked-in JSON files are the source of truth. The API serves a published
-copy from the database. Phase 2a includes one hand-written example per language.
+copy from the database. Japanese and English translations exist for all
+imported dishes. They are machine translations and have not been reviewed by a person.
 
 ## Files and review
 
@@ -27,10 +28,10 @@ command below.
 ## Display and fallback
 
 Recipe display resolves `?locale=`, then `Accept-Language`, then the household
-default, then `zh-CN`. Explore also accepts its existing body locale as an
-explicit preference. The existing locale rules for generated AI text still
-apply to unrelated AI output. Localized recipe responses vary by
-`Accept-Language`.
+default, then `zh-CN`. Explore also accepts `locale` in its request body. Other
+AI output follows the rules in
+[Recipes → Language of AI output](recipes.md#language-of-ai-output). Localized
+recipe responses vary by `Accept-Language`.
 
 An English or Japanese response with a valid translation includes
 `title_original` and `translation` (locale, machine and reviewed).
@@ -45,16 +46,16 @@ If a translation is missing or its hash differs from the current source,
 display uses Chinese with `translation: null` for Japanese or English
 requests. Chinese responses retain their original JSON shape. Stale rows stay
 in the database. Search and Explore linking only use current translations.
-Fork and copy save the translated fields when available and retain the original
-Chinese Markdown. Export keeps the existing permissions and serializes stored
-recipe fields independently of the display language.
+Fork and copy save the translated fields when available and keep the original
+Chinese Markdown. Export writes the stored recipe fields, whatever the display
+language.
 
 ## Prepare translations
 
 Preview work without contacting a provider:
 
 ```sh
-python -m scripts.translate_howtocook --source ~/StockManagerLocal/HowToCook \
+python -m scripts.translate_howtocook --source ../HowToCook \
   --locale ja --locale en --dry-run
 ```
 
@@ -64,8 +65,7 @@ The dry-run reports source recipes, language jobs, unmatched units, and a
 rough two-characters-per-token estimate. The input estimate includes the
 prompt and JSON. The output estimate uses the source text as a proxy.
 
-Outside this phase, running without `--dry-run` uses the configured JSON AI
-client. Each recipe-language job uses the ingredient lexicon, including
+Without `--dry-run`, the generator calls the configured AI provider. Each recipe-language job uses the ingredient lexicon, including
 form-specific names. The generator translates units and quantities using
 `stock_manager/data/recipe_units.json`, retries invalid AI output once, and
 skips unchanged hashes unless `--force` is provided.
@@ -81,7 +81,7 @@ skips unchanged hashes unless `--force` is provided.
 4. Run `python -m scripts.sync_recipe_translations` to publish. The command
    uses `DATABASE_URL` or an explicit `--db-url`.
 
-Keep publication separate from import so deployers can review the translation
-set and validate alignment before writing any translations. Run sync again
+Publishing is separate from import, so you can review the translations and
+check their alignment before writing them. Run sync again
 after later imports or translation changes. The same files can be applied
 repeatedly.

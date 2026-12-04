@@ -8,14 +8,14 @@
 
 - 所有颜色都从 `Tone` 取（`Design/Theme.swift`）。每个颜色在渲染时读当前色卡，所以换色卡就是整套一起换。
 - 一张色卡（`ColorCard`）包含：
-  - 底 `paper`、卡片 `card`、凹陷区 `wash`；
-  - 三级文字 `ink` / `inkSoft` / `inkFaint`，分割线 `hairline`；
-  - 主色 `accent`、辅助色 `accent2`；
+  - 底 `paper`、卡片 `card`、凹陷区 `wash`。
+  - 三级文字 `ink` / `inkSoft` / `inkFaint`，分割线 `hairline`。
+  - 主色 `accent`、辅助色 `accent2`。
   - 状态色 `expired` / `urgent` / `soon` / `fresh` / `restock`，阴影 `shadow`。
 - 每个颜色都有浅色和深色两个值。
 - 三套色卡：暖陶 `terracotta`（默认）、松绿 `pine`、梅子 `plum`。
 - **状态色只出现在小圆点、细条和数字上，从不大面积铺色。** 状态都同时有文字或 SF Symbol，不只靠颜色区分。
-- 底色是带一点温度的灰白，不用米黄；墨色不用纯黑。
+- 底色是带一点温度的灰白，不用米黄。墨色不用纯黑。
 - 不用 emoji 当封面或图标。菜品没有照片时用文字封面（`DishArt.swift`）。
 
 ## 2. 字体
@@ -34,15 +34,15 @@
 
 ## 3. 间距、圆角、阴影
 
-- **间距只用 `Space`：** `xxs 4`、`xs 8`、`s 12`、`m 16`、`l 20`、`xl 28`；大区块之间用 `section 36`；页面左右边距 `page 20`。
+- **间距只用 `Space`：** `xxs 4`、`xs 8`、`s 12`、`m 16`、`l 20`、`xl 28`。大区块之间用 `section 36`。页面左右边距 `page 20`。
 - **圆角只用 `Radius`：** `card 26`（卡片、封面）、`inner 16`（卡片内的块、输入框）、`tile 12`（小方块图标、缩略图）。
 - **阴影只有一种**：`softShadow()`，很淡、很散。
 
 ## 4. 动效
 
 - **同类动效用同一条曲线**（`Motion`）：
-  - `snappy`：状态切换、列表增删；
-  - `smooth`：卡片出现、页面内大块变化；
+  - `snappy`：状态切换、列表增删。
+  - `smooth`：卡片出现、页面内大块变化。
   - `grow`：数据长出来，例如进度条和计数。
 - **依次出现**用 `.reveal(index)`：从下方 12pt 淡入，按序号错开 `Motion.stagger`。
 - **列表到详情**用缩放转场：`zoomSource` / `zoomDestination`。
@@ -66,10 +66,10 @@
 ## 6. 页面与交互
 
 - **底部 5 个 Tab：** 首页、库存、购物、菜谱、设置。每个 Tab 有自己的导航栈，路径存在 `AppStore` 里。
-- **页头：** 主 Tab 用粗体大标题；菜谱详情用通栏大图，滑过后菜名才出现在导航栏。
-- **一屏一个主操作。** 次要操作用 `SoftButtonStyle`；破坏性操作用系统 destructive role，并且要确认。
+- **页头：** 主 Tab 用粗体大标题。菜谱详情用通栏大图，滑过后菜名才出现在导航栏。
+- **一屏一个主操作。** 次要操作用 `SoftButtonStyle`。破坏性操作用系统 destructive role，并且要确认。
 - **所有写操作走 `AppStore.commit`：** 失败时不丢输入，给人话和重试。
-- **文案用中文人话。** 不出现分数、内部编码和英文报错。后端错误码在 `APIErrorText` 里翻译。
+- **文案说人话。** 简体中文、日语、英语都一样，不出现分数、内部编码和原始报错。后端错误码在 `APIErrorText` 里翻译。
 
 ## 7. 适配
 

@@ -1,6 +1,6 @@
 # Production deployment
 
-This guide runs Stock Manager on an Ubuntu Tencent Cloud Lighthouse instance
+This guide runs Stock Manager on a small Ubuntu server. It has been tested
 with 2 vCPUs and 2 GB of RAM. MySQL and the API use private Docker networks.
 Caddy is the public entry point. The API runs a single Uvicorn worker because
 login limits, request quotas, and background AI jobs are held in process memory.
@@ -12,7 +12,7 @@ login limits, request quotas, and background AI jobs are held in process memory.
    Verify the installation with `docker version` and `docker compose version`.
 2. Point the domain's DNS A record at the server's public IPv4 address. Add
    an AAAA record only if the server also serves the domain over IPv6.
-3. In the Tencent Cloud firewall, allow inbound TCP 22, 80, and 443. Restrict
+3. In your cloud provider's firewall, allow inbound TCP 22, 80, and 443. Restrict
    SSH to your administration IP when possible. Apply the same inbound rules
    in Ubuntu. Allow SSH before enabling UFW:
 
@@ -42,18 +42,18 @@ login limits, request quotas, and background AI jobs are held in process memory.
 | `MYSQL_ROOT_PASSWORD` | A strong, unique MySQL administrator password. |
 | `MYSQL_PASSWORD` | A different strong password for the application user, `stock_user`. |
 | `DATABASE_URL` | A SQLAlchemy URL using `mysql+pymysql`, user `stock_user`, the application password, host `mysql`, port `3306`, and database `stock_manager`. Percent-encode any reserved characters in the password within the URL. |
-| `AUTH_SECRET` | A persistent random secret for account authentication features. Generate it independently of the API token. |
-| `API_TOKEN` | A random shared token for legacy clients. Keep it set while legacy authentication is enabled. |
+| `AUTH_SECRET` | A random secret for account sessions. Keep it stable, and make it different from `API_TOKEN`. |
+| `API_TOKEN` | A random household token. The iOS app connects with it today. Required while `LEGACY_API_TOKEN_ENABLED=true` (the default). |
 | `API_DOCS_ENABLED` | Set to `false` in production. |
 | `TRUSTED_PROXY_IP_HEADER` | Set to `X-Real-IP`. Caddy overwrites this header with the address of the connecting client. The header is trustworthy because the API has no published port and clients reach it through Caddy. |
-| `MEDIA_DIR` | Use `/var/lib/stock-manager/media`, the path where the production stack mounts the photo volume. |
 | `EMAIL_DELIVERY` | Use `smtp` for account verification and recovery by email, or `disabled` when intentionally running without email. |
 | `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | Sender address and mail server settings for SMTP. Configure the provider's DNS records as described in [Accounts](accounts.md). |
+| `AI_RECIPE_ENABLED`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` and other `AI_*` keys | Optional. Turns on AI intake, Explore and voice input. See [Server configuration](setup.md#ai). |
 
-The production stack uses the `mysql_data`, `media_data`, and `caddy_data`
-named volumes for the database, photos, and certificates. It also persists
-Caddy's configuration state in `caddy_config`. MySQL's environment passwords
-are applied when the database volume is first initialized.
+`docker-compose.prod.yml` sets `MEDIA_DIR` itself. Data lives in named
+volumes: `mysql_data` (database), `media_data` (photos), `caddy_data` and
+`caddy_config` (certificates and Caddy state). MySQL applies the passwords
+only when it first creates `mysql_data`.
 
 ## First deployment
 
@@ -83,6 +83,17 @@ are applied when the database volume is first initialized.
 
    Replace `stock.example.com` with your hostname.
 
+4. Import the recipe library and publish its translations. Clone
+   [HowToCook](https://github.com/Anduin2017/HowToCook) on the server, then
+   run both commands in one-off containers. The import is safe to repeat.
+
+   ```sh
+   git clone --depth 1 https://github.com/Anduin2017/HowToCook.git ~/HowToCook
+   docker compose -f docker-compose.prod.yml run --rm -e PYTHONPATH=/app \
+     -v "$HOME/HowToCook:/howtocook:ro" api python scripts/import_howtocook.py /howtocook
+   docker compose -f docker-compose.prod.yml run --rm api python -m scripts.sync_recipe_translations
+   ```
+
 ## Routine upgrades
 
 1. Update the release and build the API image while the current service is
@@ -95,7 +106,7 @@ are applied when the database volume is first initialized.
    For a directory that is not a Git clone, upload a commit from your
    workstation's checkout instead. The archive holds only tracked files, so
    the server's `.env` stays in place. Files deleted from the repository stay
-   on the server; remove them by hand if the release deletes any. Replace
+   on the server. Remove them by hand if the release deletes any. Replace
    `<commit>`, the user, and the host with your own.
 
    ```sh
@@ -128,11 +139,9 @@ are applied when the database volume is first initialized.
    curl --fail --show-error https://stock.example.com/api/health
    ```
 
-5. If the release changed the `Caddyfile`, restart Caddy. The file is
-   bind-mounted on its own, so a running container keeps reading the old copy
-   once the checkout replaces the file, and `caddy reload` reloads that old
-   copy too. A restart mounts the new file. Check that the container sees the
-   change.
+5. If the release changed the `Caddyfile`, restart Caddy. A running
+   container keeps the old file, even after `caddy reload`, because the file
+   is mounted on its own. Then check that the container sees the new file.
 
    ```sh
    docker compose -f docker-compose.prod.yml restart caddy
@@ -142,13 +151,16 @@ are applied when the database volume is first initialized.
    If the release changed other services in `docker-compose.prod.yml`, such
    as the MySQL image, apply them with
    `docker compose -f docker-compose.prod.yml up -d --wait`. Changing the
-   MySQL image recreates its container and briefly stops the database; the
+   MySQL image recreates its container and briefly stops the database. The
    data stays in the `mysql_data` volume.
 
-6. Run any follow-up steps the release notes list, such as the ingredient
-   backfill in [Ingredients](ingredients.md#数据库迁移及回填). Run one-off
-   scripts in a container from the new image, for example
+6. Run any one-off step that the changed feature's page asks for, such as
+   the ingredient backfill in [Ingredients](ingredients.md#migration-and-backfill).
+   Run it in a container from the new image, for example
    `docker compose -f docker-compose.prod.yml run --rm api python -m scripts.backfill_ingredient_concepts --dry-run`.
+
+7. To refresh the recipe library, pull `~/HowToCook` and repeat step 4 of
+   [First deployment](#first-deployment).
 
 ## Backups
 
@@ -161,7 +173,7 @@ MySQL and the API must be running. The server also needs Python 3 and gzip.
 ```
 
 `--dest` overrides `BACKUP_DIR`, which defaults to `$HOME/backups`. Each
-completed backup is published in a directory named with the server's local
+completed backup goes into a directory named with the server's local
 time, such as `20261202-040000`. It contains `database.sql.gz`,
 `media.tar.gz`, and `manifest.json` with the size in bytes and SHA-256 of
 each archive. After a successful backup, the script keeps the latest 14

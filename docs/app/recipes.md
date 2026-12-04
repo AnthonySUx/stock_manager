@@ -1,10 +1,12 @@
 # Recipes
 
-Recipes are an feature for app only. They provide a browsing, searching, favoriting, editing, creating, and exploring experience integrated with the user's inventory.
+How the server stores, recommends and cooks recipes, and how the AI features
+Explore and Expand work. Every recipe is scored against the household's
+stock.
 
 ---
 
-## Recipe Library
+## Recipe library
 
 Users can:
 
@@ -55,8 +57,8 @@ computed from the instruction when serving the response.
 Recipes come from:
 
 - **HowToCook** (imported from [Anduin2017/HowToCook](https://github.com/Anduin2017/HowToCook), The Unlicense)
-- **User-created** (created via the API or frontend)
-- **AI-saved** (saved from Explore Recipes drafts)
+- **User-created** (created in the app or through the API)
+- **AI-saved** (saved from an Explore draft)
 
 `is_user_created` indicates that a recipe belongs to the household and can be
 edited or deleted. It is true for both `user` and `ai_saved` recipes.
@@ -65,7 +67,7 @@ household-recipe priority in lists and search.
 
 ### Favorites
 
-Users can favorite/unfavorite recipes. Favorites are prioritized in search results and recommendations.
+Users can favorite and unfavorite recipes. Favorites rank higher in search results and recommendations.
 
 ---
 
@@ -105,7 +107,7 @@ Expand returns required special equipment in `recipe_draft.equipment`, with
 each recognized code in its own group and the groups in catalog order.
 Unrecognized codes are dropped with a warning.
 
-## Today Recommendations
+## Today's recommendations
 
 `GET /api/recipes/recommendations?scene=<scene>&limit=<n>`
 
@@ -122,8 +124,8 @@ inventory statuses before scoring recipes using inventory, favorites, and cookin
 | `all` | everything |
 
 New user recipes must have a `category` from this list (plus `condiment`): `POST /api/recipes`
-without it, or with another value, returns `422`; `PATCH` cannot set it to `null`. AI drafts from
-`explore/expand` suggest a category; an invalid suggestion becomes `null` so the user picks one.
+without it, or with another value, returns `422`. `PATCH` cannot set it to `null`. AI drafts from
+`explore/expand` suggest a category. An invalid suggestion becomes `null` so the user picks one.
 Older user recipes saved before this rule keep working: free-text categories such as 早餐 / 甜品 /
 饮品 are mapped, and ones with no or an unknown category count as `meal`.
 
@@ -135,14 +137,14 @@ recommended.
 For HowToCook recipes the directory is read from `source_path` (`dishes/<dir>/...`), because
 many recipes are nested one level deeper (`dishes/meat_dish/口水鸡/口水鸡.md`).
 
-### How It Works
+### How it works
 
-1. Gathers all `active` and `expiring soon` inventory items whose category is recipe-eligible (`recipe_usage` is `always` or `conditional`; see [Categories](features.md#categories))
-2. Normalizes item names using the [ingredient synonym table](#ingredient-matching) for matching
+1. Gathers all `active` and `expiring soon` inventory items whose category is recipe-eligible (`recipe_usage` is `always` or `conditional`, see [Categories](features.md#categories))
+2. Resolves item names through the [ingredient lexicon](#ingredient-matching)
 3. Scores recipes with a matching ingredient, favorites, and recipes with at most one required ingredient
 4. Returns the top-ranked recipes
 
-### Scoring Rules
+### Scoring rules
 
 | Condition | Score |
 |---|---|
@@ -155,27 +157,32 @@ many recipes are nested one level deeper (`dishes/meat_dish/口水鸡/口水鸡.
 
 Ingredients matched from `conditional` categories (drinks, snacks, frozen, canned, etc.) get reduced weight: +6 instead of +10, and +20 instead of +40 when expiring. Whether an ingredient counts as `always` is checked after synonym resolution, so `西红柿` in a vegetables category keeps full weight when it matches a recipe's `番茄`.
 
-### Ingredient Matching
+### Ingredient matching
 
-To handle cases where inventory names don't exactly match recipe ingredient names (e.g., `西红柿` vs `番茄`, `potato` vs `土豆`, `じゃがいも`), the app uses a local synonym table (`DEFAULT_SYNONYM_MAP`).
+Stock and recipe names often differ (`西红柿` and `番茄`, `potato`, `土豆` and
+`じゃがいも`). The server resolves both through the three-language
+[ingredient lexicon](ingredients.md), so stock named `tomato` matches a recipe
+that says `番茄`.
 
-This is **deterministic**, not AI-based. It covers common names in Chinese, English, and Japanese while being conservative to avoid over-normalization (for example, 人参 is not a carrot: in Chinese it means ginseng). Matching works across languages: stock `tomato` matches recipe `番茄`.
+Matching is **deterministic**, not AI-based, and deliberately conservative.
+For example, 人参 means ginseng in Chinese and carrot in Japanese, so it
+follows the household language.
 
-### Recommendation History
+### Recommendation history
 
 History comes from cooking, not from viewing. `POST /api/recipes/{id}/cook` writes a `cooked`
-event; recipes cooked in the last 7 days (`RECENT_COOKED_DAYS`) get −10 instead of +5, so a dish
+event. Recipes cooked in the last 7 days (`RECENT_COOKED_DAYS`) get −10 instead of +5, so a dish
 you just made is pushed down for a week. `GET /api/recipes/recommendations` writes nothing.
 `is_new_suggestion` is `true` when the recipe was not cooked in that window. Older `recommended`
 events (written before this change) are ignored.
 
 Ties in score are ordered by recipe id, so the list order is stable.
 
-### Consume Preview and Cook
+### Consume preview and cook
 
 After choosing a recipe:
 
-- **Consume Preview** (`GET /api/recipes/{id}/consume-preview`): Suggests which inventory items match the recipe's ingredients and could be consumed. The preview refreshes statuses without deducting stock. Names are matched through the synonym map, like Today Recommendations: stock named 西红柿 matches a recipe that says 番茄 (also 土豆 / 马铃薯, Tomato / 番茄). A name with a qualifier (土鸡蛋 vs 鸡蛋) does not match.
+- **Consume preview** (`GET /api/recipes/{id}/consume-preview`): Suggests which inventory items match the recipe's ingredients and could be consumed. The preview refreshes statuses without deducting stock. Names are matched through the lexicon, like recommendations: stock named 西红柿 matches a recipe that says 番茄 (also 土豆 / 马铃薯, Tomato / 番茄). A name with a qualifier (土鸡蛋 vs 鸡蛋) does not match.
 - **Cook** (`POST /api/recipes/{id}/cook`): Marks the recipe as cooked. The user confirms which items to consume, and inventory quantities are updated accordingly.
   Each `consume_items[].quantity` must be positive and finite. NaN and Infinity return `422`.
   The response can report a `remaining_quantity` of zero when cooking uses up an item.
@@ -218,7 +225,7 @@ It allocates only from batches with compatible units. Existing single-item field
 | `适量`, `1/2`, `2` (no unit), none | any | `null` | `true` |
 
 When `needs_user_input` is `true`, the app must ask the user how much to deduct (in `unit`).
-`recipe_quantity` is the recipe amount as written (e.g. `500克`), for display; `confidence` is
+`recipe_quantity` is the recipe amount as written (e.g. `500克`), for display. `confidence` is
 `high` when an amount is suggested and `low` otherwise.
 
 
@@ -259,14 +266,15 @@ Each affected skipped entry includes `marked_needed_now: true`.
 
 ---
 
-## Explore Recipes
+## Explore
 
 `POST /api/recipes/explore` (all ideas at once) · `POST /api/recipes/explore/stream` (one idea
 at a time, see [Streamed Explore](#streamed-explore))
 
-Generate creative cooking ideas from your current inventory. Unlike Today Recommendations, Explore is **AI-powered** and designed for open-ended discovery.
+Explore asks the AI for cooking ideas based on current stock. Unlike
+recommendations, it is **AI-powered** and meant for open-ended ideas.
 
-### How It Works
+### How it works
 
 1. Sends your recipe-eligible inventory (active / expiring soon) to the AI provider
 2. Uses **one** input, chosen by `mode`:
@@ -278,14 +286,14 @@ Generate creative cooking ideas from your current inventory. Unlike Today Recomm
 
 | `mode` | Required | Must be empty / null |
 |---|---|---|
-| `structured` | `structured` (object; `{}` is fine) | `natural_language` |
+| `structured` | `structured` (object, `{}` is fine) | `natural_language` |
 | `natural_language` | `natural_language` (non-blank text) | `structured` |
 
 A mismatch returns `422`.
 
 `structured.inventory_item_ids` (optional): when non-empty, only those stock items are sent
 to the AI. Each id must be an active / expiring-soon item in a category with
-`recipe_usage` `always` or `conditional`; otherwise the request returns `400` and lists the bad ids.
+`recipe_usage` `always` or `conditional`. Otherwise the request returns `400` and lists the bad ids.
 Empty or omitted → all eligible inventory.
 
 ```json
@@ -311,11 +319,11 @@ Matching (`TitleMatcher` in `text_search.py`):
    punctuation are removed, letters are lower-cased, and Chinese ingredient synonyms of two or
    more characters are mapped to one name (西红柿 → 番茄, 包菜 → 卷心菜), plus 鸡蛋 → 蛋.
 2. A title matches a recipe when it is
-   - the same after normalization: 番茄炒蛋 = 西红柿炒鸡蛋;
-   - very similar, character-bigram Dice ≥ 0.8: 番茄鸡蛋面 → 西红柿鸡蛋挂面;
-   - contained in it or containing it, the shorter at least 3 Chinese characters and Dice
+   - The same after normalization: 番茄炒蛋 = 西红柿炒鸡蛋.
+   - Very similar, character-bigram Dice ≥ 0.8: 番茄鸡蛋面 → 西红柿鸡蛋挂面.
+   - Contained in it or containing it, the shorter at least 3 Chinese characters and Dice
      ≥ 0.5: 红烧肉 → 简易红烧肉, 黄焖鸡米饭 → 黄焖鸡, 蛋花汤 → 紫菜蛋花汤.
-3. The best score wins; on a tie, the older recipe.
+3. The best score wins. On a tie, the older recipe.
 
 The thresholds were tuned on the 373 HowToCook titles. They keep different dishes apart:
 青椒炒肉 is not 辣椒炒肉, 黄瓜炒蛋 is not 黄瓜炒肉, 炒饭 (2 characters) is not 蛋炒饭. The
@@ -326,19 +334,20 @@ sent, like a repeated title. Linking works the same on `/explore` and `/explore/
 
 ### Language of AI output
 
-AI text is generated in one locale: `zh-CN`, `en` or `ja` (#65). It is chosen in this order:
+AI text is generated in one locale: `zh-CN`, `en` or `ja`. It is chosen in this order:
 
-1. `locale` in the request body;
-2. the household setting `default_locale` (`PATCH /api/settings`);
-3. the `Accept-Language` header;
+1. `locale` in the request body.
+2. The household setting `default_locale` (`PATCH /api/settings`).
+3. The `Accept-Language` header.
 4. `zh-CN`.
 
-The setting comes before the header because iOS sends the device language with every request;
-otherwise the household setting could never apply. An unsupported `locale` in the body falls
-back and adds the warning `locale_fallback`; an unsupported header is ignored silently. The
+The setting comes before the header because iOS sends the device language with every request.
+Otherwise the household setting could never apply. An unsupported `locale` in the body falls
+back and adds the warning `locale_fallback`. An unsupported header is ignored silently. The
 response carries the locale that was used (`"locale": "zh-CN"`).
 
-Recipe content from HowToCook is Chinese and is not translated; only AI text follows the locale.
+HowToCook recipes are shown in Japanese or English when a current translation exists. See
+[Recipe translations](recipe-translations.md).
 
 ### AI output validation
 
@@ -351,14 +360,14 @@ language.
 
 | Locale | Rule |
 |---|---|
-| `zh-CN` | Contains Chinese characters; no Japanese kana; Latin words only for units (`g`, `ml`, `°C`) |
-| `ja` | Contains Japanese characters; Latin words only for units |
+| `zh-CN` | Contains Chinese characters. No Japanese kana. Latin words only for units (`g`, `ml`, `°C`) |
+| `ja` | Contains Japanese characters. Latin words only for units |
 | `en` | No Chinese or Japanese characters |
 
 Text with no letters at all (for example `2`) passes. `zh-CN` and `ja` are not told apart
 beyond the kana rule, so a kanji-only Japanese title passes as Chinese.
 
-**Machine fields** are fixed English values; the app translates them for display. An unknown
+**Machine fields** are fixed English values. The app translates them for display. An unknown
 value becomes `null` and adds `field_value_dropped`. Case and `-` / space are tolerated
 (`Stir-Fry` → `stir_fry`).
 
@@ -369,16 +378,16 @@ value becomes `null` and adds `field_value_dropped`. Case and `-` / space are to
 | `difficulty` (drafts) | `easy`, `medium`, `hard` |
 | `category` (drafts) | the recipe categories (`meat_dish`, …) |
 
-`source_type` / `recipe_id` from the model are always discarded; only the backend links an
+`source_type` / `recipe_id` from the model are always discarded. Only the backend links an
 idea to a local recipe (see [Ideas that are local recipes](#ideas-that-are-local-recipes)).
 
 **Ingredient lists in ideas** are recomputed from the inventory that was sent, through the
-synonym table. A name the model lists that matches stock goes to `matched_ingredients` under
-the stock item's exact name (and to `expiring_ingredients` when that item is expiring soon);
-any other name goes to `missing_ingredients`.
+ingredient lexicon. A name the model lists that matches stock goes to `matched_ingredients` under
+the stock item's exact name (and to `expiring_ingredients` when that item is expiring soon).
+Any other name goes to `missing_ingredients`.
 
 **Quantities and units in drafts.** `quantity` is a positive number (`"2"`, `"0.5"`) or a
-"to taste" word; ranges and fractions (`2-3`, `1/2`) are rejected. `unit` must be one of the
+"to taste" word. Ranges and fractions (`2-3`, `1/2`) are rejected. `unit` must be one of the
 locale's units, or the unit of the matching stock item. Spelling variants are mapped to the
 locale's spelling (`g` → `克`, `大勺` → `汤匙`, `pieces` → `pcs`). There is still no conversion
 between units.
@@ -404,7 +413,7 @@ of: 克, 千克, …`. There is at most **one** repair round. Each round has its
 
 | Where | When a repair round is sent | Result |
 |---|---|---|
-| Explore | Fewer than 3 ideas passed and some were dropped | Only the dropped ideas are sent back; repaired ideas are added (duplicate titles skipped) |
+| Explore | Fewer than 3 ideas passed and some were dropped | Only the dropped ideas are sent back. Repaired ideas are added (duplicate titles skipped) |
 | Expand | The draft is unusable (wrong language anywhere, no usable step, not an object) or a quantity / unit had to be cleared | The better draft is used: fewer problems, the repaired one on a tie |
 
 Wrong enum values, servings or a wrong `category` alone do not trigger a repair: they are only
@@ -429,7 +438,7 @@ warning.
 
 ### Warnings
 
-`warnings` is a list of `{"code": "...", "params": {...}}`; the app shows its own text for each
+`warnings` is a list of `{"code": "...", "params": {...}}`. The app shows its own text for each
 code. Identical warnings are merged. Parameter values are strings.
 
 | Code | Params | Meaning |
@@ -447,7 +456,7 @@ code. Identical warnings are merged. Parameter values are strings.
 
 `POST /api/recipes/explore/stream` takes the same body as `/explore` and returns
 `text/event-stream`. Each idea is sent **as soon as the AI has finished writing it and it has
-passed validation**; nothing unvalidated is ever sent (no partial idea, no rejected idea, no
+passed validation**. Nothing unvalidated is ever sent (no partial idea, no rejected idea, no
 reasoning text).
 
 ```
@@ -465,10 +474,10 @@ data: {"mode": "ai", "input_mode": "natural_language", "locale": "zh-CN", "warni
 
 | Event | Data | Notes |
 |---|---|---|
-| `idea` | One idea, exactly as in `ideas[]` of `/explore` | Validated; duplicate titles are not sent again |
+| `idea` | One idea, exactly as in `ideas[]` of `/explore` | Validated. Duplicate titles are not sent again |
 | `done` | `mode`, `input_mode`, `locale`, `warnings`, `count` | Last event on success. `warnings` is final only here |
 | `error` | `{"code": "ai_upstream_error"}` (or `internal_error`) | Last event when no idea could be produced |
-| `: ping` | — | A comment every 10 s while the AI works; ignore it |
+| `: ping` | — | A comment every 10 s while the AI works. Ignore it |
 
 - Ideas from the repair round (if any) follow the first round's ideas in the same stream.
 - Errors known before the AI is called keep their status codes: `400` (bad
@@ -529,14 +538,14 @@ ping keeps an idle-based client timeout (such as `URLRequest.timeoutInterval`) f
 
 ### AI errors
 
-The AI may answer Explore with `{"ideas": [...]}` or a bare list of ideas; both work. As long
+The AI may answer Explore with `{"ideas": [...]}` or a bare list of ideas. Both work. As long
 as one idea passes validation the response is `200`.
 
 Explore and Expand HTTP errors use the standard envelope. See [API errors](errors.md).
 
 | Status | `code` | When | What the app should do |
 |---|---|---|---|
-| `503` | `ai_unavailable` | AI is not configured or is disabled | Hide or disable AI features (see `GET /api/capabilities`); retrying does not help |
+| `503` | `ai_unavailable` | AI is not configured or is disabled | Hide or disable AI features (see `GET /api/capabilities`). Retrying does not help |
 | `502` | `ai_upstream_error` | The provider timed out, failed, or returned nothing usable | Offer "retry" |
 
 The client receives a public detail message. The backend keeps provider diagnostics in its
@@ -557,9 +566,9 @@ Image calls do not log reply text. Their log line shows the time, `finish`, `tok
 | `timeout_round` | The round took longer than the round limit |
 | `timeout` | A non-streamed request timed out |
 | `connection` | The provider could not be reached (or the connection broke mid-reply) |
-| `http_error` | The provider returned an HTTP error; its message is logged (401 / 403: "check AI_API_KEY") |
+| `http_error` | The provider returned an HTTP error. Its message is logged (401 / 403: "check AI_API_KEY") |
 | `stream_error` | The stream carried an error or a broken chunk |
-| `no_content` | The reply was empty or only whitespace. DeepSeek documents that JSON mode occasionally does this. The call is retried once when another attempt of the same length fits in the round limit; the log then shows `rounds=2` |
+| `no_content` | The reply was empty or only whitespace. DeepSeek documents that JSON mode occasionally does this. The call is retried once when another attempt of the same length fits in the round limit. The log then shows `rounds=2` |
 | `truncated` | The reply hit `max_tokens` (`finish=length`) and is not complete JSON, or reasoning used the whole budget before any content. Not retried |
 | `not_json` | The reply is not JSON (its start is logged) |
 | `no_usable_ideas` | Explore: no idea passed validation (the first problems are logged) |
@@ -567,11 +576,13 @@ Image calls do not log reply text. Their log line shows the time, `finish`, `tok
 
 `LOG_LEVEL` (default `INFO`) sets the level of the backend's own log lines.
 
-### Expand Idea to Draft
+### Expand an idea into a draft
 
 `POST /api/recipes/explore/expand`
 
-Select an explore idea and expand it into a structured recipe draft with estimated ingredients and steps. The draft is **not saved automatically** — the frontend should let users review and optionally save it via the recipe creation API.
+Expand turns one Explore idea into a full recipe draft with ingredients and steps. The draft
+is **not saved automatically**. The app lets the user review it and save it with
+`POST /api/recipes`.
 
 Request: `{"idea": <an idea from Explore>, "locale": "zh-CN"}` (`locale` optional).
 
@@ -595,14 +606,13 @@ Response:
 
 - `recipe_draft` has the fields of `POST /api/recipes`. `category` may be `null`: the user picks
   one before saving. Missing `difficulty`, `servings` and `cook_time_minutes` stay `null`
-  (`cook_time_minutes` falls back to the idea's estimate); there are no invented defaults.
+  (`cook_time_minutes` falls back to the idea's estimate). There are no invented defaults.
 - The prompt lists recipe-eligible inventory with units. An ingredient that matches stock
   (synonyms included) uses the stock item's exact name, so cooking the saved recipe finds it.
 - Steps are renumbered 1, 2, 3, ….
 
-When the AI fails, Expand returns `502` / `503` like Explore. There is no fallback draft (it used
-to return just the title with no ingredients or steps); the user can retry or create the recipe
-by hand.
+When the AI fails, Expand returns `502` / `503` like Explore. There is no fallback draft. The
+user can retry or create the recipe by hand.
 
 To save an Expand draft, send its `draft_hash` as `ai_draft_hash` in `POST /api/recipes`.
 The hash excludes `category` and `equipment`. An unchanged draft saves as
@@ -612,15 +622,13 @@ Earlier saved recipes keep their existing source.
 
 ### AI Boundary
 
-Currently AI is used **only** for Explore Recipes. Today Recommendations use local scoring (decided in PR #14).
+AI powers Explore, Expand, AI intake and speech transcription. Today Recommendations use local scoring, not AI.
 
 - `GET /api/capabilities` (needs the API token) tells the app what is available:
   `{"ai": {"text": true, "vision": false, "asr": false}}`. `text` is true when AI is enabled and
-  configured; use it to decide whether to show Explore. `vision` and `asr` turn on with intake
-  (#63) and speech (#32).
+  configured. Use it to decide whether to show Explore and text intake. `vision` enables photo
+  and receipt intake, and `asr` enables speech transcription.
 - If AI is disabled or fails, Explore and Expand return `503` / `502` (see above).
-- `POST /api/recipes/ai/today` was removed in #66 (deprecated since PR #14). Use
-  `GET /api/recipes/recommendations`.
 - All AI calls go through one client (`stock_manager/api/ai_client.py`). It asks for JSON output
   (`response_format: json_object`), also accepts JSON in a code fence, streams text replies, and
   logs every call (see [AI errors](#ai-errors)).
@@ -641,7 +649,7 @@ Currently AI is used **only** for Explore Recipes. Today Recommendations use loc
 | `AI_IDLE_TIMEOUT_SECONDS` | `15` | Streamed: longest allowed gap between chunks |
 | `AI_TIMEOUT_SECONDS` | `30` | Timeout per non-streamed text request (`AI_STREAM=false`) |
 | `AI_IMAGE_TIMEOUT_SECONDS` | `60` | Timeout per image request (images are not streamed) |
-| `AI_TOTAL_TIMEOUT_SECONDS` | `50` | Upper bound for one text round, retry included; the repair round gets its own |
+| `AI_TOTAL_TIMEOUT_SECONDS` | `50` | Upper bound for one text round, retry included. The repair round gets its own |
 | `AI_IMAGE_TOTAL_TIMEOUT_SECONDS` | `110` | Upper bound for one image call, including retries and one retry after an empty reply |
 | `AI_MAX_RETRIES` | `1` | Retries after a connection error, `429` or `5xx`, before any content arrived. Timeouts are not retried |
 
@@ -695,6 +703,8 @@ by source path and preserves each space’s hidden and manual cover settings.
 
 ## Importing recipes from screenshot text
 
+The server supports this. The iOS app does not use it yet.
+
 Send `POST /api/recipes/parse-text-jobs` with `pages` in screenshot order,
 an optional `source_url`, and an optional `locale`. Each page is an object
 with a `text` field. Send 1–9 pages, up to 4,000 characters each and
@@ -715,6 +725,8 @@ and update accept HTTP and HTTPS URLs up to 500 characters. In an update,
 omit `source_url` to keep it or send `null` to clear it.
 
 ## Exporting and importing recipes
+
+The server supports this. The iOS app does not use it yet.
 
 `GET /api/recipes/export` downloads a version 1 ZIP of user-created and
 AI-saved recipes. Use `ids=1,2,3` to select recipes and
