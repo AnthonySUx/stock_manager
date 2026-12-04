@@ -19,7 +19,7 @@ final class IntakeSession {
     var text = ""
     var transcript = ""
     var photos: [UIImage] = []
-    var pickedSample: String?
+    var pickedSample: DemoIntakeSample?
     var phase: AIIntakeView.Phase = .input
     var state: AITaskState = .idle
     var progress = 0.0
@@ -38,7 +38,7 @@ final class IntakeSession {
         switch mode {
         case .text: return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .voice: return !transcript.isEmpty
-        case .receipt, .photo: return !photos.isEmpty || pickedSample != nil
+        case .receipt, .photo: return !photos.isEmpty || pickedSample?.mode == mode
         }
     }
     /// 有没做完的东西：写了没提交 / 在识别 / 识别好了没确认 / 失败了
@@ -176,10 +176,9 @@ extension AppStore {
         switch s.mode {
         case .text: return s.text
         case .voice: return s.transcript
-        case .receipt:
-            return s.pickedSample == "社区超市小票 · 11月24日" ? "挂面2把，生抽1瓶，苹果6个，猫粮2kg" : "土鸡蛋30枚，纯牛奶2盒，西兰花1颗，三文鱼1份，抽纸1提，洗洁精1瓶"
-        case .photo:
-            return s.pickedSample == "一箱可乐" ? "可乐24罐" : "酸奶4杯，西红柿6个，青椒3个，鸡蛋10个"
+        case .receipt, .photo:
+            if let sample = s.pickedSample, sample.mode == s.mode { return sample.input }
+            return s.mode == .receipt ? DemoIntakeSample.supermarketReceipt.input : DemoIntakeSample.fridgePhoto.input
         }
     }
 
@@ -200,7 +199,7 @@ extension AppStore {
         var text = IdeaEngine.preface(ingredients: s.selected, tastes: s.tastes, tools: tools ? cookware.map(\.name) : [])
         var ends: [Int] = []
         for (i, it) in made.enumerated() {
-            text += "\n\n\(i + 1). \(it.title) —— \(it.pitch)"
+            text += "\n\n\(i + 1). \(it.title)\n\(it.pitch)"
             ends.append(text.count)
         }
         s.ideaEnds = ends

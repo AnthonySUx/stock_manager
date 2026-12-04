@@ -218,7 +218,7 @@ struct AccountView: View {
                     Button("设一个进入密码") { pinMode = .set }
                 }
             } header: { Text("进入密码") } footer: {
-                Text("设了以后，在成员选择页点你时要先输入密码；没设就直接进。只管这台设备上别人能不能用你的身份。")
+                Text("设了以后，在成员选择页点你时要先输入密码。没设就直接进。只管这台设备上别人能不能用你的身份。")
             }
         }
         .paperBackground()

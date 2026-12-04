@@ -105,7 +105,7 @@ extension AppStore {
         if item.planPriority {
             let toNext = daysUntilNextShopping
             if left < Double(toNext + shoppingIntervalDays) {
-                let reason = L("还够\(supplyText(left))，\(nextShoppingLabel)去购物；错过这次要等到\(shoppingAfterNext.monthDay)，那时早已用完")
+                let reason = L("还够\(supplyText(left))，\(nextShoppingLabel)去购物。错过这次要等到\(shoppingAfterNext.monthDay)，那时早已用完")
                 return RestockSuggestion(item: item, qty: restock, reason: reason, planDriven: true, daysLeft: left)
             }
         }

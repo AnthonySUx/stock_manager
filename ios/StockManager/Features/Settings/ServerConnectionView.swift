@@ -23,7 +23,7 @@ struct ServerConnectionView: View {
                 SettingsDetailRow(L("数据"), detail: L("库存 \(store.items.count) · 购物 \(store.shopping.count) · 菜谱 \(store.recipes.count)"))
                 SettingsDetailRow(L("菜谱详情"), detail: L("\(store.recipeDetailsLoaded.count)/\(store.recipes.count) 道已加载"))
             } footer: {
-                Text("库存、购物清单、菜谱、分类、成员和设置来自服务器。修改写回服务器的功能还在接入；今日菜单、做饭进度和购物分类暂时只存在这台设备上。")
+                Text("库存、购物清单、菜谱、分类、成员和设置来自服务器。修改写回服务器的功能还在接入。今日菜单、做饭进度和购物分类暂时只存在这台设备上。")
             }
             Section {
                 Button {
