@@ -6,7 +6,7 @@
 
 [English](README.md) · [日本語](README.ja.md) · 简体中文
 
-[在 Mac 上运行（英文）](docs/app/mac-quickstart.md) · [文档（英文）](docs/app.md)
+[官网](https://www.mai678.com/zh/) · [在 Mac 上运行（英文）](docs/app/mac-quickstart.md) · [文档（英文）](docs/app.md)
 
 </div>
 
@@ -14,7 +14,12 @@
   <img src="docs/assets/screens/zh-home.webp" width="200" alt="首页：今天要先处理的东西和今日菜单">
   <img src="docs/assets/screens/zh-inventory.webp" width="200" alt="按过期时间分组的库存">
   <img src="docs/assets/screens/zh-shopping.webp" width="200" alt="带补货建议的购物清单">
+</p>
+
+<p align="center">
   <img src="docs/assets/screens/zh-recipe.webp" width="200" alt="菜谱详情：哪些食材在家、哪些快过期">
+  <img src="docs/assets/screens/zh-explore.webp" width="200" alt="AI 用快过期的食材给出三道菜">
+  <img src="docs/assets/screens/zh-ai.webp" width="200" alt="AI 把语音、小票和商品照片整理成一张入库清单">
 </p>
 
 家里有的、能做的、想吃的，都在这里。缺材料？不会做？想问问家人？都帮你安排好。
@@ -34,7 +39,7 @@ Stock Manager 是一个原生 iPhone / iPad App。App Store 版正在准备中�
 
 - **库存管理**：记住数量、位置、归属、保质期。已过期、快过期、快用完的优先提示。
 - **购物清单**：快用完的、做菜缺的，自动加入清单。从超市回来，勾掉就直接入库。
-- **入库**：手动填写，或借助 AI 一键录入（AI 可以关闭）。打一句话、说一段话或拍下小票，AI 整理成草稿，核对后一次入库。
+- **入库**：手动填写，或借助 AI 一键录入（AI 可以关闭）。打一句话、说一段话，或者拍下小票和商品，可以混着用。AI 整理成一张草稿，核对后一次入库。
 - **菜谱**：内置 [HowToCook](https://github.com/Anduin2017/HowToCook) 约 370 道家常菜，也可以自建菜谱。每道菜标出步骤、食材和所需厨具，缺的食材一键加入购物清单。
 - **今日推荐**：根据库存和家里的厨具推荐菜谱，优先用掉快过期的食材。
 - **菜谱探索**：说说下一顿想吃什么，条件写清楚或模糊描述都可以。AI 匹配现有菜谱或生成新菜，可以编辑后保存。

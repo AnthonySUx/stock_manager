@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stock Manager｜家族の在庫・買い物リスト・レシピをひとつに</title>
-  <meta name="description" content="冷蔵庫に何があるか、何が足りないか、今夜は何を作るか。Stock Manager は家族みんなの在庫、買い物リスト、レシピをひとつにまとめる iPhone・iPad アプリです。">
+  <meta name="description" content="Stock Manager は iPhone・iPad 向けのネイティブアプリです。家族全員で同じ在庫、レシピ、買い物リストを共有します。在庫管理、レシピの提案、買い物リスト、調理のガイドが一つのアプリにそろっています。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Stock Manager｜家族の在庫・買い物リスト・レシピをひとつに">
-  <meta property="og:description" content="冷蔵庫に何があるか、何が足りないか、今夜は何を作るか。Stock Manager は家族みんなの在庫、買い物リスト、レシピをひとつにまとめる iPhone・iPad アプリです。">
+  <meta property="og:description" content="Stock Manager は iPhone・iPad 向けのネイティブアプリです。家族全員で同じ在庫、レシピ、買い物リストを共有します。在庫管理、レシピの提案、買い物リスト、調理のガイドが一つのアプリにそろっています。">
   <meta name="theme-color" content="#c0502e">
   <link rel="alternate" hreflang="en" href=".././">
   <link rel="alternate" hreflang="ja" href="../ja/">
   <link rel="alternate" hreflang="zh-CN" href="../zh/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23c0502e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3ES%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../style.css?v=2d5ff562ed">
+  <link rel="stylesheet" href="../style.css?v=8f4b0a3021">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -27,7 +27,7 @@
       <div class="hero-copy">
         <p class="eyebrow">iPhone・iPad 対応</p>
         <h1>朝ごはん、お昼、<em>夜ごはん</em>。<span class="nb">何にする？</span></h1>
-        <p class="lead">冷蔵庫の中身を覚えて、足りないものは買い物リストへ。期限が近い食材を使えるレシピも提案します。家族みんなで使えるアプリです。</p>
+        <p class="lead">家にあるもの、作れるもの、食べたいもの。全部ここにあります。材料が足りない？作り方が分からない？家族の意見を聞きたい？おまかせください。</p>
         <div class="cta">
           <button type="button" class="btn primary js-soon">
             <svg class="apple" viewBox="0 0 17 20" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.8 1.3 10.3.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>
@@ -54,51 +54,99 @@
       
       <div class="demo reveal">
         <div class="demo-copy">
-          <span class="kicker">買い物</span>
+          <div class="tags"><span class="kicker">買い物</span></div>
           <h3>チェックするだけで、在庫に入る。</h3>
           <ol class="steps"><li>足りない食材や残りわずかなものは、自動で買い物リストに入ります。</li><li>お店では、買ったものにチェック。</li><li>家に帰ったら数量と期限を確認して、まとめて在庫に登録。</li></ol>
         </div>
         <div class="device">
           <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
-            poster="../media/ja-shopping.jpg?v=6f3d8b1d5d" width="540" height="1174"
+            poster="../media/ja-shopping.jpg?v=30d61b6094" width="540" height="1174"
             aria-label="操作画面の録画：チェックするだけで、在庫に入る。">
-            <source src="../media/ja-shopping.mp4?v=e4aa65a9b0" type="video/mp4">
+            <source src="../media/ja-shopping.mp4?v=8b32076c68" type="video/mp4">
           </video>
+          <span class="clip-held" aria-hidden="true"></span>
         </div>
       </div>
       <div class="demo flip reveal">
         <div class="demo-copy">
-          <span class="kicker">今日の献立</span>
+          <div class="tags"><span class="kicker">今日のおすすめ</span></div>
+          <h3>今あるもので、何が作れる？</h3>
+          <ol class="steps"><li>ホームに、今の在庫ですぐ作れる料理が並びます。</li><li>期限の近い食材を使い切れる料理ほど、先に表示されます。</li><li>朝食・昼食・夕食の献立にそのまま追加。食事ごとに、すべてのおすすめも見られます。</li></ol>
+        </div>
+        <div class="device">
+          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+            poster="../media/ja-recs.jpg?v=10022125c9" width="540" height="1174"
+            aria-label="操作画面の録画：今あるもので、何が作れる？">
+            <source src="../media/ja-recs.mp4?v=5e5ce5e512" type="video/mp4">
+          </video>
+          <span class="clip-held" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="demo reveal">
+        <div class="demo-copy">
+          <div class="tags"><span class="kicker">今日の献立</span></div>
           <h3>今夜のごはんは、みんなで決める。</h3>
           <ol class="steps"><li>レシピを開けば、家にある食材と足りない食材がひと目でわかります。</li><li>朝食・昼食・夕食の献立に追加。</li><li>家族それぞれが「食べたい」「指定なし」「今回はパス」で気持ちを伝えます。</li></ol>
         </div>
         <div class="device">
           <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
-            poster="../media/ja-menu.jpg?v=617f04ffd1" width="540" height="1174"
+            poster="../media/ja-menu.jpg?v=47428ff205" width="540" height="1174"
             aria-label="操作画面の録画：今夜のごはんは、みんなで決める。">
-            <source src="../media/ja-menu.mp4?v=11c307be88" type="video/mp4">
+            <source src="../media/ja-menu.mp4?v=96eabaa142" type="video/mp4">
           </video>
+          <span class="clip-held" aria-hidden="true"></span>
         </div>
       </div>
-      <div class="demo reveal">
+      <div class="demo flip reveal">
         <div class="demo-copy">
-          <span class="kicker">調理</span>
+          <div class="tags"><span class="kicker">調理</span></div>
           <h3>手順どおりに作るだけ。在庫は自動で更新。</h3>
           <ol class="steps"><li>下ごしらえリストは、冷蔵庫・冷凍庫・戸棚など保管場所ごとに表示。</li><li>使った量を確認すると、在庫から自動で引かれます。</li><li>大きな文字で一手順ずつ。タイマーが必要な手順は、タップひとつで開始できます。</li></ol>
         </div>
         <div class="device">
           <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
-            poster="../media/ja-cook.jpg?v=54f5d8fcc6" width="540" height="1174"
+            poster="../media/ja-cook.jpg?v=e03cdc37b7" width="540" height="1174"
             aria-label="操作画面の録画：手順どおりに作るだけ。在庫は自動で更新。">
-            <source src="../media/ja-cook.mp4?v=dbd5247dc2" type="video/mp4">
+            <source src="../media/ja-cook.mp4?v=c5e2642879" type="video/mp4">
           </video>
+          <span class="clip-held" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="demo reveal">
+        <div class="demo-copy">
+          <div class="tags"><span class="kicker">AIで在庫に登録</span><span class="ai-badge"><span aria-hidden="true">✦</span> AIアシスタントをオンにして利用</span></div>
+          <h3>話すか撮るだけ。入力は AI に任せる。</h3>
+          <ol class="steps"><li>文章を書く、買ったものを話す、レシートや商品を撮る。組み合わせても使えます。</li><li>AI がまとめて1つのリストにし、数量、カテゴリ、期限まで下書きにします。</li><li>まとめて確認します。すでにある在庫とは合算して、一度に登録できます。</li></ol>
+        </div>
+        <div class="device">
+          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+            poster="../media/ja-ai.jpg?v=5dba022493" width="540" height="1174"
+            aria-label="操作画面の録画：話すか撮るだけ。入力は AI に任せる。">
+            <source src="../media/ja-ai.mp4?v=1046f35933" type="video/mp4">
+          </video>
+          <span class="clip-held" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="demo flip reveal">
+        <div class="demo-copy">
+          <div class="tags"><span class="kicker">レシピを探す</span><span class="ai-badge"><span aria-hidden="true">✦</span> AIアシスタントをオンにして利用</span></div>
+          <h3>迷ったら、AI にアイデアをもらう。</h3>
+          <ol class="steps"><li>期限間近の食材をまとめて選ぶか、食べたいものを書きます。</li><li>手持ちの食材と調理器具に合わせて、3品を提案します。</li><li>気になる料理を展開すると、レシピの下書きに。そのまま保存も、今日の献立への追加もできます。</li></ol>
+        </div>
+        <div class="device">
+          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+            poster="../media/ja-explore.jpg?v=c0322ddcd1" width="540" height="1174"
+            aria-label="操作画面の録画：迷ったら、AI にアイデアをもらう。">
+            <source src="../media/ja-explore.mp4?v=f3e293a703" type="video/mp4">
+          </video>
+          <span class="clip-held" aria-hidden="true"></span>
         </div>
       </div>
     </section>
 
     <section class="more wrap">
       <h2 class="reveal">家族の台所に必要なものを、ひとつに</h2>
-      <div class="grid"><div class="card reveal"><div class="ico" aria-hidden="true">⏰</div><h3>期限がひと目でわかる</h3><p>期限切れ・期限間近・残りわずかのものを先に表示。冷蔵庫の奥で忘れられる食材がなくなります。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">✍️</div><h3>ひと言で登録</h3><p>「牛乳2本と卵1パック」と入力したり話しかけたり、レシートを撮ったりするだけ。AI が下書きを作り、確認して登録します。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">📖</div><h3>家庭料理レシピ約370品</h3><p>HowToCook の家庭料理レシピを内蔵。自分のレシピも追加できます。どのレシピも、家にあるものと足りないものを表示します。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">💡</div><h3>献立のアイデアを相談</h3><p>「15分でできる酸っぱいもの」のように食べたいものを伝えると、手持ちのレシピから選んだり、新しいアイデアを出したりします。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">👪</div><h3>家族それぞれのプロフィール</h3><p>データは家族でひとつ。メンバーは自分のプロフィールを選んで使い、4桁の PIN も設定できます。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">🌏</div><h3>3つの言語</h3><p>日本語・English・简体中文に対応。レシピも単位も、選んだ言語に合わせて表示します。</p></div></div>
+      <div class="grid"><div class="card reveal"><div class="ico" aria-hidden="true">⏰</div><h3>期限がひと目でわかる</h3><p>数量、保管場所、持ち主、期限を記録します。期限切れ・期限間近・残りわずかのものを先に知らせます。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">🛒</div><h3>買い物リスト</h3><p>残りわずかなものやレシピに足りない食材が自動で入ります。買い物から帰ったら、チェックを入れるだけで在庫に入ります。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">✍️</div><h3>まとめて登録</h3><p>フォームに入力するか、AI でまとめて登録します。文章を入力する、話しかける、レシートや商品を撮る。AI が下書きにまとめ、確認して一度に登録します。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">📖</div><h3>家庭料理レシピ約370品</h3><p>HowToCook の家庭料理 約 370 品と、自分のレシピ。手順、材料、必要な調理器具を表示します。足りない材料はワンタップで買い物リストへ。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">⭐</div><h3>今日のおすすめ</h3><p>在庫と家にある調理器具から、期限の近い食材を優先して使うレシピを提案します。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">💡</div><h3>レシピを探す</h3><p>次の食事に食べたいものを伝えます。条件をはっきり書いても、ぼんやりしたイメージでも大丈夫です。AI が既存のレシピから探すか新しく考え、編集して保存できます。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">🍳</div><h3>調理モード</h3><p>手順ごとに案内します。一食分の複数の料理をまとめて調理モードに入れ、下ごしらえをまとめたり、料理を切り替えたりできます。レシピに合わせてタイマーを設定でき、作り終えたら使った分を在庫から差し引きます。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">👪</div><h3>家族それぞれのプロフィール</h3><p>家族で一つのデータを共有します。メンバーごとにプロフィールがあり、4 桁の PIN も設定できます。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">🌏</div><h3>3つの言語</h3><p>日本語・English・简体中文。言語を切⁠り⁠替⁠え⁠る⁠と、レシピと単位もその言語になります。自分で入力した内容はそのままです。</p></div></div>
     </section>
 
     <section class="self wrap">
@@ -115,17 +163,17 @@
 
     <section class="next wrap">
       <h2 class="reveal">これから追加予定</h2>
-      <ul class="next-list reveal"><li>献立とリアクションを家族で共有</li><li>個人アカウントと家族スペース、家族の招待</li><li>食べたいものリストと1週間の献立計画</li><li>ファイルやスクリーンショットからレシピを取り込み</li><li>外で食べた料理を記録して、AI がレシピを推測</li></ul>
+      <ul class="next-list reveal"><li>個人アカウントと個人スペース、家族の作成と招待</li><li>今日の献立とリアクションの家族間での共有</li><li>食べたいものリストと 1 週間の献立計画</li><li>ファイルやスクリーンショットからのレシピ取り込み</li><li>外で食べた料理の記録と、AI による作り方の推測</li></ul>
     </section>
 
     <section class="faq wrap">
       <h2 class="reveal">よくある質問</h2>
-      <details class="reveal"><summary>App Store ではいつ公開されますか？</summary><p>近日公開予定です。公開日が決まったら、このページと GitHub でお知らせします。</p></details><details class="reveal"><summary>料金はかかりますか？</summary><p>個人・非商用でのセルフホストは無料です。App Store 版の料金は公開時にお知らせします。</p></details><details class="reveal"><summary>AI は必須ですか？</summary><p>いいえ。在庫、買い物、レシピ、調理はすべて AI なしで使えます。AI はかんたん登録と献立のアイデア出しを手伝う機能です。</p></details><details class="reveal"><summary>先に試してみることはできますか？</summary><p>はい。アプリをビルドして、最初の画面でオフラインのデモ家族を選んでください。サーバーは必要ありません。</p></details><details class="reveal"><summary>対応している端末は？</summary><p>iOS 17 以降の iPhone と iPad です。</p></details>
+      <details class="reveal"><summary>App Store ではいつ公開されますか？</summary><p>近日公開予定です。公開日が決まったら、このページと GitHub でお知らせします。</p></details><details class="reveal"><summary>料金はかかりますか？</summary><p>App Store 版の基本機能はずっと無料です。AI 機能はサブスクリプションが必要です。個人・非商用でのセルフホストも無料で、AI は自分で設定したサービスを使います。</p></details><details class="reveal"><summary>AI は必須ですか？</summary><p>いいえ。在庫、買い物、レシピ、調理はすべて AI なしで使えます。AI はかんたん登録と献立のアイデア出しを手伝う機能です。</p></details><details class="reveal"><summary>先に試してみることはできますか？</summary><p>はい。アプリをビルドして、最初の画面でオフラインのデモ家族（佐藤家）を選んでください。サーバーは必要ありません。</p></details><details class="reveal"><summary>対応している端末は？</summary><p>iOS 17 以降の iPhone と iPad です。</p></details>
     </section>
 
     <section class="final wrap">
       <div class="final-band reveal">
-        <h2>もう<span class="nb">「今日なに作ろう」</span>で迷わない。</h2>
+        <h2>今日のごはん、<span class="nb">おまかせください。</span></h2>
         <div class="cta">
           <button type="button" class="btn primary js-soon">
             <svg class="apple" viewBox="0 0 17 20" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.8 1.3 10.3.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>
@@ -148,6 +196,6 @@
     <p><a href="https://github.com/AnthonySUx/stock_manager">github.com/AnthonySUx/stock_manager</a></p>
   </footer>
   <div class="toast" role="status" aria-live="polite" data-text="App Store で近日公開予定です。|お楽しみに！"></div>
-  <script src="../site.js?v=ed86fbd20f" defer></script>
+  <script src="../site.js?v=a9569b22b5" defer></script>
 </body>
 </html>

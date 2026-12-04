@@ -29,17 +29,17 @@ COPY: dict[str, dict] = {
         "dir": "",
         "title": "Stock Manager: your family's pantry, shopping list and recipes in one app",
         "description": (
-            "Know what's in the fridge, what's running out and what to cook "
-            "tonight. Stock Manager keeps the whole family's pantry, shopping "
-            "list and recipes in one app for iPhone and iPad."
+            "Stock Manager is a native iPhone and iPad app. The whole family "
+            "shares one pantry, one recipe book and one shopping list. Stock, "
+            "recipe suggestions, shopping and step-by-step cooking, all in one app."
         ),
         "nav_label": "Language",
         "eyebrow": "For iPhone and iPad",
-        "h1_html": "Breakfast, lunch, <em>dinner</em>. What are we eating?",
+        "h1_html": "What's for breakfast? Lunch? <em>Dinner?</em>",
         "lead": (
-            "Stock Manager remembers what's in the fridge, fills the shopping "
-            "list for you and suggests what to cook before food goes off. One "
-            "app for the whole family."
+            "What you have, what you can cook, what you feel like eating: it's "
+            "all here. Missing an ingredient? Not sure how to cook it? Want to "
+            "ask the family? It's taken care of."
         ),
         "btn_app": "Get it on iPhone & iPad",
         "btn_app_badge": "Coming soon",
@@ -58,6 +58,16 @@ COPY: dict[str, dict] = {
                     "Missing ingredients and items running low land on the list by themselves.",
                     "At the shop, tick what you bought.",
                     "Back home, check quantities and expiry dates once, then put everything into stock.",
+                ],
+            },
+            {
+                "clip": "recs",
+                "kicker": "Today's picks",
+                "h3": "What can we cook? It already knows.",
+                "steps": [
+                    "Home lists dishes you can cook right now with what's in stock.",
+                    "Dishes that use up food expiring soon come first.",
+                    "Add one to breakfast, lunch or dinner, or browse every suggestion by meal.",
                 ],
             },
             {
@@ -80,22 +90,51 @@ COPY: dict[str, dict] = {
                     "Follow one big, clear step at a time. When a step needs a timer, start it with a tap.",
                 ],
             },
+            {
+                "clip": "ai",
+                "ai": True,
+                "kicker": "AI stock-in",
+                "h3": "Say it or snap it. AI fills it in.",
+                "steps": [
+                    "Type a sentence, say what you bought, and add photos of receipts or groceries. Mix them as you like.",
+                    "AI turns it all into one list with quantities, categories and expiry dates.",
+                    "Check the batch, merge repeats into what you already have, and stock it all in at once.",
+                ],
+            },
+            {
+                "clip": "explore",
+                "ai": True,
+                "kicker": "Explore recipes",
+                "h3": "Not sure what to cook? Ask for ideas.",
+                "steps": [
+                    "Add everything that's expiring with one tap, or describe what you feel like.",
+                    "Get three ideas that fit your ingredients and the equipment you have.",
+                    "Expand one into a full recipe draft, then save it or add it to today's menu.",
+                ],
+            },
         ],
         "video_label": "Screen recording: {}",
+        "ai_badge": "Requires the AI assistant",
         "more_h2": "Everything a family kitchen needs",
         "cards": [
             ("⏰", "Expiry at a glance",
-             "Expired, expiring and running-low items come first. Nothing gets forgotten at the back of the fridge."),
-            ("✍️", "Add it in one sentence",
-             "Type or say “two cartons of milk and a dozen eggs”, or snap a receipt. AI fills in the form, and you check it."),
+             "Remembers quantity, location, owner and expiry date. Items that are expired, expiring soon or running low come first."),
+            ("🛒", "Shopping list",
+             "Items running low and ingredients a recipe needs are added for you. Back from the shop, tick them off and they go straight into stock."),
+            ("✍️", "Add it all in one go",
+             "Fill in the form, or let AI do it. Type a sentence, say it out loud, or photograph a receipt or the products themselves. AI turns it into a draft, and you confirm the whole batch at once."),
             ("📖", "About 370 home recipes",
-             "Built-in recipes from HowToCook, plus your own. Each one shows what you have and what you still need."),
-            ("💡", "Ask for ideas",
-             "Describe what you feel like, such as something sour in 15 minutes. Get a match from your recipes, or a new idea."),
+             "About 370 home-style dishes from HowToCook, plus your own. Each one lists the steps, ingredients and equipment. Add the missing ingredients to the shopping list with one tap."),
+            ("⭐", "Today's picks",
+             "Recipes suggested from your stock and your kitchen equipment, using up food that expires soon first."),
+            ("💡", "Explore recipes",
+             "Say what you feel like for the next meal, with exact conditions or just a vague idea. AI matches existing recipes or creates new ones, which you can edit and save."),
+            ("🍳", "Cooking mode",
+             "Step-by-step instructions. Several dishes for one meal can share a cooking session, so you prep together and switch between them. Set timers from the recipe. When you finish, the ingredients used come out of stock."),
             ("👪", "A profile for everyone",
-             "One family, one set of data. Everyone picks their own profile, with an optional 4\u2011digit PIN."),
+             "The household shares one set of data. Each member has a profile and can set a 4\u2011digit PIN."),
             ("🌏", "Three languages",
-             "English, 日本語 and 简体中文. Recipes and units follow your language: 2 斤 shows as 2 jin (1000 g)."),
+             "English, 日本語 and 简体中文. Recipes and units follow the language you choose, so 2\u00a0斤 shows as 2\u00a0jin (1000\u00a0g). What you type yourself stays as you wrote it."),
         ],
         "self_h2": "Prefer to host it yourself?",
         "self_p": (
@@ -108,18 +147,18 @@ COPY: dict[str, dict] = {
                  ("MySQL", "Docker"), ("AI model", "optional")],
         "next_h2": "Coming next",
         "next": [
-            "Today's menu and votes shared with the whole family",
-            "Personal accounts, family spaces and invitations",
+            "Personal accounts and spaces, creating a household and inviting family",
+            "Today's menu and reactions shared across the family",
             "A wish list and a weekly meal plan",
-            "Recipe import from files and screenshots",
-            "Notes on meals you ate out, with an AI guess at the recipe",
+            "Importing recipes from files and screenshots",
+            "Saving dishes you ate out, with AI guessing how to make them",
         ],
         "faq_h2": "Questions",
         "faq": [
             ("When will it be on the App Store?",
              "Soon. The date will be announced on this page and on GitHub."),
             ("Is it free?",
-             "Self-hosting is free for personal, noncommercial use. Pricing for the App Store version will be announced at launch."),
+             "The basic features of the App Store version are free forever. AI features need a subscription. Self-hosting is also free for personal, noncommercial use, with AI running on a provider you set up yourself."),
             ("Do I need AI?",
              "No. Stock, shopping, recipes and cooking all work without it. AI only helps with quick entry and recipe ideas."),
             ("Can I try it first?",
@@ -127,7 +166,7 @@ COPY: dict[str, dict] = {
             ("Which devices does it run on?",
              "iPhone and iPad with iOS 17 or later."),
         ],
-        "cta_h2_html": "Never wonder what's for dinner again.",
+        "cta_h2_html": "What's for dinner? Leave it to the app.",
         "footer_license_html": (
             f'Source available under the <a href="{LICENSE}">PolyForm Noncommercial '
             "License 1.0.0</a>. Free for personal, noncommercial use. Commercial "
@@ -148,15 +187,16 @@ COPY: dict[str, dict] = {
         "dir": "ja/",
         "title": "Stock Manager｜家族の在庫・買い物リスト・レシピをひとつに",
         "description": (
-            "冷蔵庫に何があるか、何が足りないか、今夜は何を作るか。Stock Manager は"
-            "家族みんなの在庫、買い物リスト、レシピをひとつにまとめる iPhone・iPad アプリです。"
+            "Stock Manager は iPhone・iPad 向けのネイティブアプリです。家族全員で同じ在庫、"
+            "レシピ、買い物リストを共有します。在庫管理、レシピの提案、買い物リスト、"
+            "調理のガイドが一つのアプリにそろっています。"
         ),
         "nav_label": "言語",
         "eyebrow": "iPhone・iPad 対応",
         "h1_html": "朝ごはん、お昼、<em>夜ごはん</em>。<span class=\"nb\">何にする？</span>",
         "lead": (
-            "冷蔵庫の中身を覚えて、足りないものは買い物リストへ。期限が近い食材を"
-            "使えるレシピも提案します。家族みんなで使えるアプリです。"
+            "家にあるもの、作れるもの、食べたいもの。全部ここにあります。"
+            "材料が足りない？作り方が分からない？家族の意見を聞きたい？おまかせください。"
         ),
         "btn_app": "iPhone・iPad 版を入手",
         "btn_app_badge": "近日公開",
@@ -175,6 +215,16 @@ COPY: dict[str, dict] = {
                     "足りない食材や残りわずかなものは、自動で買い物リストに入ります。",
                     "お店では、買ったものにチェック。",
                     "家に帰ったら数量と期限を確認して、まとめて在庫に登録。",
+                ],
+            },
+            {
+                "clip": "recs",
+                "kicker": "今日のおすすめ",
+                "h3": "今あるもので、何が作れる？",
+                "steps": [
+                    "ホームに、今の在庫ですぐ作れる料理が並びます。",
+                    "期限の近い食材を使い切れる料理ほど、先に表示されます。",
+                    "朝食・昼食・夕食の献立にそのまま追加。食事ごとに、すべてのおすすめも見られます。",
                 ],
             },
             {
@@ -197,22 +247,51 @@ COPY: dict[str, dict] = {
                     "大きな文字で一手順ずつ。タイマーが必要な手順は、タップひとつで開始できます。",
                 ],
             },
+            {
+                "clip": "ai",
+                "ai": True,
+                "kicker": "AIで在庫に登録",
+                "h3": "話すか撮るだけ。入力は AI に任せる。",
+                "steps": [
+                    "文章を書く、買ったものを話す、レシートや商品を撮る。組み合わせても使えます。",
+                    "AI がまとめて1つのリストにし、数量、カテゴリ、期限まで下書きにします。",
+                    "まとめて確認します。すでにある在庫とは合算して、一度に登録できます。",
+                ],
+            },
+            {
+                "clip": "explore",
+                "ai": True,
+                "kicker": "レシピを探す",
+                "h3": "迷ったら、AI にアイデアをもらう。",
+                "steps": [
+                    "期限間近の食材をまとめて選ぶか、食べたいものを書きます。",
+                    "手持ちの食材と調理器具に合わせて、3品を提案します。",
+                    "気になる料理を展開すると、レシピの下書きに。そのまま保存も、今日の献立への追加もできます。",
+                ],
+            },
         ],
         "video_label": "操作画面の録画：{}",
+        "ai_badge": "AIアシスタントをオンにして利用",
         "more_h2": "家族の台所に必要なものを、ひとつに",
         "cards": [
             ("⏰", "期限がひと目でわかる",
-             "期限切れ・期限間近・残りわずかのものを先に表示。冷蔵庫の奥で忘れられる食材がなくなります。"),
-            ("✍️", "ひと言で登録",
-             "「牛乳2本と卵1パック」と入力したり話しかけたり、レシートを撮ったりするだけ。AI が下書きを作り、確認して登録します。"),
+             "数量、保管場所、持ち主、期限を記録します。期限切れ・期限間近・残りわずかのものを先に知らせます。"),
+            ("🛒", "買い物リスト",
+             "残りわずかなものやレシピに足りない食材が自動で入ります。買い物から帰ったら、チェックを入れるだけで在庫に入ります。"),
+            ("✍️", "まとめて登録",
+             "フォームに入力するか、AI でまとめて登録します。文章を入力する、話しかける、レシートや商品を撮る。AI が下書きにまとめ、確認して一度に登録します。"),
             ("📖", "家庭料理レシピ約370品",
-             "HowToCook の家庭料理レシピを内蔵。自分のレシピも追加できます。どのレシピも、家にあるものと足りないものを表示します。"),
-            ("💡", "献立のアイデアを相談",
-             "「15分でできる酸っぱいもの」のように食べたいものを伝えると、手持ちのレシピから選んだり、新しいアイデアを出したりします。"),
+             "HowToCook の家庭料理 約 370 品と、自分のレシピ。手順、材料、必要な調理器具を表示します。足りない材料はワンタップで買い物リストへ。"),
+            ("⭐", "今日のおすすめ",
+             "在庫と家にある調理器具から、期限の近い食材を優先して使うレシピを提案します。"),
+            ("💡", "レシピを探す",
+             "次の食事に食べたいものを伝えます。条件をはっきり書いても、ぼんやりしたイメージでも大丈夫です。AI が既存のレシピから探すか新しく考え、編集して保存できます。"),
+            ("🍳", "調理モード",
+             "手順ごとに案内します。一食分の複数の料理をまとめて調理モードに入れ、下ごしらえをまとめたり、料理を切り替えたりできます。レシピに合わせてタイマーを設定でき、作り終えたら使った分を在庫から差し引きます。"),
             ("👪", "家族それぞれのプロフィール",
-             "データは家族でひとつ。メンバーは自分のプロフィールを選んで使い、4桁の PIN も設定できます。"),
+             "家族で一つのデータを共有します。メンバーごとにプロフィールがあり、4\u00a0桁の PIN も設定できます。"),
             ("🌏", "3つの言語",
-             "日本語・English・简体中文に対応。レシピも単位も、選んだ言語に合わせて表示します。"),
+             "日本語・English・简体中文。言語を切\u2060り\u2060替\u2060え\u2060る\u2060と、レシピと単位もその言語になります。自分で入力した内容はそのままです。"),
         ],
         "self_h2": "自分のサーバーで動かしたい方へ",
         "self_p": (
@@ -224,26 +303,26 @@ COPY: dict[str, dict] = {
                  ("MySQL", "Docker"), ("AI モデル", "任意")],
         "next_h2": "これから追加予定",
         "next": [
-            "献立とリアクションを家族で共有",
-            "個人アカウントと家族スペース、家族の招待",
-            "食べたいものリストと1週間の献立計画",
-            "ファイルやスクリーンショットからレシピを取り込み",
-            "外で食べた料理を記録して、AI がレシピを推測",
+            "個人アカウントと個人スペース、家族の作成と招待",
+            "今日の献立とリアクションの家族間での共有",
+            "食べたいものリストと 1 週間の献立計画",
+            "ファイルやスクリーンショットからのレシピ取り込み",
+            "外で食べた料理の記録と、AI による作り方の推測",
         ],
         "faq_h2": "よくある質問",
         "faq": [
             ("App Store ではいつ公開されますか？",
              "近日公開予定です。公開日が決まったら、このページと GitHub でお知らせします。"),
             ("料金はかかりますか？",
-             "個人・非商用でのセルフホストは無料です。App Store 版の料金は公開時にお知らせします。"),
+             "App Store 版の基本機能はずっと無料です。AI 機能はサブスクリプションが必要です。個人・非商用でのセルフホストも無料で、AI は自分で設定したサービスを使います。"),
             ("AI は必須ですか？",
              "いいえ。在庫、買い物、レシピ、調理はすべて AI なしで使えます。AI はかんたん登録と献立のアイデア出しを手伝う機能です。"),
             ("先に試してみることはできますか？",
-             "はい。アプリをビルドして、最初の画面でオフラインのデモ家族を選んでください。サーバーは必要ありません。"),
+             "はい。アプリをビルドして、最初の画面でオフラインのデモ家族（佐藤家）を選んでください。サーバーは必要ありません。"),
             ("対応している端末は？",
              "iOS 17 以降の iPhone と iPad です。"),
         ],
-        "cta_h2_html": 'もう<span class="nb">「今日なに作ろう」</span>で迷わない。',
+        "cta_h2_html": '今日のごはん、<span class="nb">おまかせください。</span>',
         "footer_license_html": (
             f'ソースコードは <a href="{LICENSE}">PolyForm Noncommercial License 1.0.0</a> '
             "で公開しています。個人・非商用の利用は無料です。商用利用には別途許可が必要です。"
@@ -262,15 +341,15 @@ COPY: dict[str, dict] = {
         "dir": "zh/",
         "title": "Stock Manager：全家的库存、购物清单和菜谱，一个 App 搞定",
         "description": (
-            "冰箱里有什么、什么快用完了、今晚做什么。Stock Manager 把全家的库存、"
-            "购物清单和菜谱放在一起，支持 iPhone 和 iPad。"
+            "Stock Manager 是一个原生 iPhone / iPad App。全家共享同一份库存、菜谱和"
+            "购物清单。库存管理、菜谱推荐、购物清单、烹饪指南，一个 App 解决。"
         ),
         "nav_label": "语言",
         "eyebrow": "支持 iPhone 和 iPad",
         "h1_html": "早饭、午饭、<em>晚饭</em>，<span class=\"nb\">吃什么？</span>",
         "lead": (
-            "冰箱里有什么，它帮你记着。缺什么，自动加进购物清单。快过期的食材，"
-            "它会优先推荐用得上的菜谱。全家人一起用。"
+            "家里有的、能做的、想吃的，都在这\u2060里。"
+            "缺材料？不会做？想\u2060问\u2060问\u2060家\u2060人？都\u2060帮\u2060你\u2060安\u2060排\u2060好。"
         ),
         "btn_app": "下载 iPhone / iPad 版",
         "btn_app_badge": "即将上线",
@@ -289,6 +368,16 @@ COPY: dict[str, dict] = {
                     "做菜缺的、快用完的，自动加进购物清单。",
                     "在超市，买到一样勾一样。",
                     "回到家，核对数量和保\u2060质\u2060期，一次全部入库。",
+                ],
+            },
+            {
+                "clip": "recs",
+                "kicker": "今日推荐",
+                "h3": "今天能做什么，打开就知道。",
+                "steps": [
+                    "首页直接列出用现有库存就能做的菜。",
+                    "能用掉快过期食材的菜，排在前面。",
+                    "一键加到早餐、午餐或晚餐，也能按餐别看全部推荐。",
                 ],
             },
             {
@@ -311,22 +400,51 @@ COPY: dict[str, dict] = {
                     "大字号，一次一步。需要计时的步骤，点一下就开始倒计时。",
                 ],
             },
+            {
+                "clip": "ai",
+                "ai": True,
+                "kicker": "AI 入库",
+                "h3": "说一句、拍一张，剩下的交给 AI。",
+                "steps": [
+                    "打一句话、说出买了什么，再拍下小票和商品，可以混着用。",
+                    "AI 合成一张清单，整理出数量、分类和保质期。",
+                    "整批核对，已有的库存会合并，一次入库。",
+                ],
+            },
+            {
+                "clip": "explore",
+                "ai": True,
+                "kicker": "菜谱探索",
+                "h3": "不知道做什么，就让 AI 出主意。",
+                "steps": [
+                    "一键带上快过期的食材，或者写下想吃什么。",
+                    "按手头的食材和厨具，给出三道菜的灵感。",
+                    "展开一道，就是完整的菜谱草稿。可以直接保存，也能加入今日菜单。",
+                ],
+            },
         ],
         "video_label": "操作录屏：{}",
+        "ai_badge": "需要开启 AI 助手",
         "more_h2": "一家人的厨房，需要的都在这里",
         "cards": [
             ("⏰", "保质期一眼看清",
-             "已过期、快过期、快用完的排在最前面。冰箱角落里的食材，不会再被忘掉。"),
-            ("✍️", "一句话入库",
-             "打一句“两盒牛奶、一板鸡蛋”，或者直接说出来、拍张小票。AI 整理成草稿，你核对后入库。"),
+             "记住数量、位置、归属、保质期。已过期、快过期、快用完的优先提示。"),
+            ("🛒", "购物清单",
+             "快用完的、做菜缺的，自动加入清单。从超市回来，勾掉就直接入库。"),
+            ("✍️", "一键入库",
+             "手动填写，或借助 AI 一键录入。打一句话、说一段话，或者拍下小票和商品，AI 整理成草稿，核对后一次入库。"),
             ("📖", "约 370 道家常菜",
-             "内置 HowToCook 家常菜谱，也可以添加自己的菜谱。每道菜都标出家里有的和还缺的食材。"),
-            ("💡", "不知道吃什么？问问它",
-             "说说想吃什么，比如“15 分钟能做好的酸口菜”。它会从现有菜谱里挑，或者给你新点子。"),
+             "内置 HowToCook 约 370 道家常菜，也可以自建菜谱。每道菜标出步骤、食材和所需厨具，缺的食材一键加入购物清单。"),
+            ("⭐", "今日推荐",
+             "根据库存和家里的厨具推荐菜谱，优先用掉快过期的食材。"),
+            ("💡", "菜谱探索",
+             "说说下一顿想吃什么，条件写清楚或模糊描述都可以。AI 匹配现有菜谱或生成新菜，可以编辑后保存。"),
+            ("🍳", "烹饪模式",
+             "按步骤提示。一顿饭的几道菜可以一起进入烹饪模式，统一备菜、来回切换。按菜谱设定时器，做完按用量扣库存。"),
             ("👪", "每人一个身份",
-             "全家共用一份数据。每个人选自己的身份使用，还可以设 4 位密码。"),
+             "一个家庭共用一份数据，每位成员有自己的资料，可以设 4 位进入密码。"),
             ("🌏", "三种语言",
-             "简体中文、日本語、English。切换语言后，菜谱和计量单位也跟着变，比如「2 斤」在英文界面显示为 2 jin (1000 g)。"),
+             "简体中文、日本語、English。切换语言后，菜谱和计量单位跟着变，例如「2\u00a0斤」在英文界面显示为 2\u00a0jin (1000\u00a0g)。你自己录入的内容保持原文。"),
         ],
         "self_h2": "想自己部署？",
         "self_p": (
@@ -338,26 +456,26 @@ COPY: dict[str, dict] = {
                  ("MySQL", "Docker"), ("AI 模型", "可选")],
         "next_h2": "即将推出",
         "next": [
-            "今日菜单和表态全家同步",
-            "个人账号和家庭空间，邀请家人加入",
+            "个人账号和独立空间，创建家庭、邀请家人加入",
+            "今日菜单和表态在全家同步",
             "想吃清单和一周菜单计划",
-            "从文件、截图导入菜谱",
-            "记录在外面吃到的美食，用 AI 猜做法",
+            "导入菜谱（文件、截图）",
+            "记录在外面吃到的美食，并可用 AI 猜测做法",
         ],
         "faq_h2": "常见问题",
         "faq": [
             ("什么时候上架 App Store？",
              "即将上线。确定日期后，会在这个页面和 GitHub 上公布。"),
             ("收费吗？",
-             "个人、非商业用途自行部署是免费的。App Store 版的价格会在上线时公布。"),
+             "App Store 版的基础功能永久免费，AI 功能需要订阅。个人、非商业用途自行部署也免费，AI 功能使用你自己配置的服务商。"),
             ("一定要用 AI 吗？",
              "不用。库存、购物、菜谱、做饭都不依赖 AI。AI 只负责快速录入和出菜谱点子。"),
             ("能先试试吗？",
-             "可以。构建 App 后，在欢迎页选择离线的演示家庭，不需要服务器。"),
+             "可以。构建 App 后，在欢迎页选择离线的演示家庭「林家小厨」，不需要服务器。"),
             ("支持哪些设备？",
              "iOS 17 及以上的 iPhone 和 iPad。"),
         ],
-        "cta_h2_html": '<span class="nb">从此不再为</span><span class="nb">“吃什么”发愁。</span>',
+        "cta_h2_html": '今天吃什么，<span class="nb">交给它。</span>',
         "footer_license_html": (
             f'源代码以 <a href="{LICENSE}">PolyForm Noncommercial License 1.0.0</a> '
             "公开。个人及非商业用途免费，商业用途需要另行获得许可。"
@@ -416,10 +534,13 @@ def demo_rows(c: dict, lang: str, base: str) -> str:
         steps = "".join(f"<li>{e(s)}</li>" for s in d["steps"])
         name = f"{CLIP[lang]}-{d['clip']}"
         flip = " flip" if i % 2 else ""
+        # 需要开启 AI 助手的功能，在标签旁加一枚提示
+        badge = (f'<span class="ai-badge"><span aria-hidden="true">✦</span> {e(c["ai_badge"])}</span>'
+                 if d.get("ai") else "")
         rows.append(f"""
       <div class="demo{flip} reveal">
         <div class="demo-copy">
-          <span class="kicker">{e(d["kicker"])}</span>
+          <div class="tags"><span class="kicker">{e(d["kicker"])}</span>{badge}</div>
           <h3>{e(d["h3"])}</h3>
           <ol class="steps">{steps}</ol>
         </div>
@@ -429,6 +550,7 @@ def demo_rows(c: dict, lang: str, base: str) -> str:
             aria-label="{e(c["video_label"].format(d["h3"]))}">
             <source src="{base}{v(f'media/{name}.mp4')}" type="video/mp4">
           </video>
+          <span class="clip-held" aria-hidden="true"></span>
         </div>
       </div>""")
     return "".join(rows)

@@ -6,7 +6,7 @@
 
 [English](README.md) · 日本語 · [简体中文](README.zh-CN.md)
 
-[Mac で動かす（英語）](docs/app/mac-quickstart.md) · [ドキュメント（英語）](docs/app.md)
+[公式サイト](https://www.mai678.com/ja/) · [Mac で動かす（英語）](docs/app/mac-quickstart.md) · [ドキュメント（英語）](docs/app.md)
 
 </div>
 
@@ -14,7 +14,12 @@
   <img src="docs/assets/screens/ja-home.webp" width="200" alt="ホーム画面：今日の要対応と献立">
   <img src="docs/assets/screens/ja-inventory.webp" width="200" alt="期限ごとに並んだ在庫一覧">
   <img src="docs/assets/screens/ja-shopping.webp" width="200" alt="補充の目安つきの買い物リスト">
-  <img src="docs/assets/screens/ja-explore.webp" width="200" alt="AI に料理を提案してもらう画面">
+</p>
+
+<p align="center">
+  <img src="docs/assets/screens/ja-recipe.webp" width="200" alt="レシピ詳細：在庫にある食材がひと目でわかる">
+  <img src="docs/assets/screens/ja-explore.webp" width="200" alt="期限間近の食材から AI が提案した 3 品">
+  <img src="docs/assets/screens/ja-ai.webp" width="200" alt="音声、レシート、商品の写真から AI がまとめた登録リスト">
 </p>
 
 家にあるもの、作れるもの、食べたいもの。全部ここにあります。材料が足りない？作り方が分からない？家族の意見を聞きたい？おまかせください。
@@ -34,7 +39,7 @@ Stock Manager は iPhone・iPad 向けのネイティブアプリです。App St
 
 - **在庫管理**：数量、保管場所、持ち主、期限を記録します。期限切れ・期限間近・残りわずかのものを先に知らせます。
 - **買い物リスト**：残りわずかなものやレシピに足りない食材が自動で入ります。買い物から帰ったら、チェックを入れるだけで在庫に入ります。
-- **在庫の登録**：フォームに入力するか、AI でまとめて登録します（AI はオフにできます）。文章を入力する、話しかける、レシートを撮る。AI が下書きにまとめ、確認して一度に登録します。
+- **在庫の登録**：フォームに入力するか、AI でまとめて登録します（AI はオフにできます）。文章を入力する、話しかける、レシートや商品を撮る。組み合わせても使えます。AI が1つの下書きにまとめ、確認して一度に登録します。
 - **レシピ**：[HowToCook](https://github.com/Anduin2017/HowToCook) の家庭料理 約 370 品と、自分のレシピ。手順、材料、必要な調理器具を表示します。足りない材料はワンタップで買い物リストへ。
 - **今日のおすすめ**：在庫と家にある調理器具から、期限の近い食材を優先して使うレシピを提案します。
 - **レシピを探す**：次の食事に食べたいものを伝えます。条件をはっきり書いても、ぼんやりしたイメージでも大丈夫です。AI が既存のレシピから探すか新しく考え、編集して保存できます。

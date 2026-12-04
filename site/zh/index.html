@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stock Manager：全家的库存、购物清单和菜谱，一个 App 搞定</title>
-  <meta name="description" content="冰箱里有什么、什么快用完了、今晚做什么。Stock Manager 把全家的库存、购物清单和菜谱放在一起，支持 iPhone 和 iPad。">
+  <meta name="description" content="Stock Manager 是一个原生 iPhone / iPad App。全家共享同一份库存、菜谱和购物清单。库存管理、菜谱推荐、购物清单、烹饪指南，一个 App 解决。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Stock Manager：全家的库存、购物清单和菜谱，一个 App 搞定">
-  <meta property="og:description" content="冰箱里有什么、什么快用完了、今晚做什么。Stock Manager 把全家的库存、购物清单和菜谱放在一起，支持 iPhone 和 iPad。">
+  <meta property="og:description" content="Stock Manager 是一个原生 iPhone / iPad App。全家共享同一份库存、菜谱和购物清单。库存管理、菜谱推荐、购物清单、烹饪指南，一个 App 解决。">
   <meta name="theme-color" content="#c0502e">
   <link rel="alternate" hreflang="en" href=".././">
   <link rel="alternate" hreflang="ja" href="../ja/">
   <link rel="alternate" hreflang="zh-CN" href="../zh/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23c0502e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3ES%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../style.css?v=2d5ff562ed">
+  <link rel="stylesheet" href="../style.css?v=8f4b0a3021">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -27,7 +27,7 @@
       <div class="hero-copy">
         <p class="eyebrow">支持 iPhone 和 iPad</p>
         <h1>早饭、午饭、<em>晚饭</em>，<span class="nb">吃什么？</span></h1>
-        <p class="lead">冰箱里有什么，它帮你记着。缺什么，自动加进购物清单。快过期的食材，它会优先推荐用得上的菜谱。全家人一起用。</p>
+        <p class="lead">家里有的、能做的、想吃的，都在这⁠里。缺材料？不会做？想⁠问⁠问⁠家⁠人？都⁠帮⁠你⁠安⁠排⁠好。</p>
         <div class="cta">
           <button type="button" class="btn primary js-soon">
             <svg class="apple" viewBox="0 0 17 20" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.8 1.3 10.3.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>
@@ -54,51 +54,99 @@
       
       <div class="demo reveal">
         <div class="demo-copy">
-          <span class="kicker">购物</span>
+          <div class="tags"><span class="kicker">购物</span></div>
           <h3>勾一下，就入库。</h3>
           <ol class="steps"><li>做菜缺的、快用完的，自动加进购物清单。</li><li>在超市，买到一样勾一样。</li><li>回到家，核对数量和保⁠质⁠期，一次全部入库。</li></ol>
         </div>
         <div class="device">
           <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
-            poster="../media/zh-shopping.jpg?v=7731f8ac4c" width="540" height="1174"
+            poster="../media/zh-shopping.jpg?v=9bf07be01e" width="540" height="1174"
             aria-label="操作录屏：勾一下，就入库。">
-            <source src="../media/zh-shopping.mp4?v=1fc14cd885" type="video/mp4">
+            <source src="../media/zh-shopping.mp4?v=0805d88c96" type="video/mp4">
           </video>
+          <span class="clip-held" aria-hidden="true"></span>
         </div>
       </div>
       <div class="demo flip reveal">
         <div class="demo-copy">
-          <span class="kicker">今日菜单</span>
+          <div class="tags"><span class="kicker">今日推荐</span></div>
+          <h3>今天能做什么，打开就知道。</h3>
+          <ol class="steps"><li>首页直接列出用现有库存就能做的菜。</li><li>能用掉快过期食材的菜，排在前面。</li><li>一键加到早餐、午餐或晚餐，也能按餐别看全部推荐。</li></ol>
+        </div>
+        <div class="device">
+          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+            poster="../media/zh-recs.jpg?v=73d5ac946a" width="540" height="1174"
+            aria-label="操作录屏：今天能做什么，打开就知道。">
+            <source src="../media/zh-recs.mp4?v=55163844b1" type="video/mp4">
+          </video>
+          <span class="clip-held" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="demo reveal">
+        <div class="demo-copy">
+          <div class="tags"><span class="kicker">今日菜单</span></div>
           <h3>今晚吃什么，全家一起定。</h3>
           <ol class="steps"><li>打开菜谱，家里有什么、还缺什么一目了然。缺的一键加进清单。</li><li>加到早餐、午餐或晚餐。</li><li>每个人都能表态：想⁠吃、都行、不想⁠吃。</li></ol>
         </div>
         <div class="device">
           <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
-            poster="../media/zh-menu.jpg?v=6fd05fa3fd" width="540" height="1174"
+            poster="../media/zh-menu.jpg?v=55882224ff" width="540" height="1174"
             aria-label="操作录屏：今晚吃什么，全家一起定。">
-            <source src="../media/zh-menu.mp4?v=e2e6f494e0" type="video/mp4">
+            <source src="../media/zh-menu.mp4?v=766dc04e78" type="video/mp4">
           </video>
+          <span class="clip-held" aria-hidden="true"></span>
         </div>
       </div>
-      <div class="demo reveal">
+      <div class="demo flip reveal">
         <div class="demo-copy">
-          <span class="kicker">做饭</span>
+          <div class="tags"><span class="kicker">做饭</span></div>
           <h3>跟着步骤做，库存自动扣。</h3>
           <ol class="steps"><li>备菜清单按冰箱、冷冻、橱柜分好，照着拿就行。</li><li>确认用量后，自动从库存里扣掉。</li><li>大字号，一次一步。需要计时的步骤，点一下就开始倒计时。</li></ol>
         </div>
         <div class="device">
           <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
-            poster="../media/zh-cook.jpg?v=f2ce418d75" width="540" height="1174"
+            poster="../media/zh-cook.jpg?v=f98135f59f" width="540" height="1174"
             aria-label="操作录屏：跟着步骤做，库存自动扣。">
-            <source src="../media/zh-cook.mp4?v=e03713efb7" type="video/mp4">
+            <source src="../media/zh-cook.mp4?v=2bd9ae03bf" type="video/mp4">
           </video>
+          <span class="clip-held" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="demo reveal">
+        <div class="demo-copy">
+          <div class="tags"><span class="kicker">AI 入库</span><span class="ai-badge"><span aria-hidden="true">✦</span> 需要开启 AI 助手</span></div>
+          <h3>说一句、拍一张，剩下的交给 AI。</h3>
+          <ol class="steps"><li>打一句话、说出买了什么，再拍下小票和商品，可以混着用。</li><li>AI 合成一张清单，整理出数量、分类和保质期。</li><li>整批核对，已有的库存会合并，一次入库。</li></ol>
+        </div>
+        <div class="device">
+          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+            poster="../media/zh-ai.jpg?v=49d2de300b" width="540" height="1174"
+            aria-label="操作录屏：说一句、拍一张，剩下的交给 AI。">
+            <source src="../media/zh-ai.mp4?v=392efbe42b" type="video/mp4">
+          </video>
+          <span class="clip-held" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="demo flip reveal">
+        <div class="demo-copy">
+          <div class="tags"><span class="kicker">菜谱探索</span><span class="ai-badge"><span aria-hidden="true">✦</span> 需要开启 AI 助手</span></div>
+          <h3>不知道做什么，就让 AI 出主意。</h3>
+          <ol class="steps"><li>一键带上快过期的食材，或者写下想吃什么。</li><li>按手头的食材和厨具，给出三道菜的灵感。</li><li>展开一道，就是完整的菜谱草稿。可以直接保存，也能加入今日菜单。</li></ol>
+        </div>
+        <div class="device">
+          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+            poster="../media/zh-explore.jpg?v=df1f2ff214" width="540" height="1174"
+            aria-label="操作录屏：不知道做什么，就让 AI 出主意。">
+            <source src="../media/zh-explore.mp4?v=f7b551a0a6" type="video/mp4">
+          </video>
+          <span class="clip-held" aria-hidden="true"></span>
         </div>
       </div>
     </section>
 
     <section class="more wrap">
       <h2 class="reveal">一家人的厨房，需要的都在这里</h2>
-      <div class="grid"><div class="card reveal"><div class="ico" aria-hidden="true">⏰</div><h3>保质期一眼看清</h3><p>已过期、快过期、快用完的排在最前面。冰箱角落里的食材，不会再被忘掉。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">✍️</div><h3>一句话入库</h3><p>打一句“两盒牛奶、一板鸡蛋”，或者直接说出来、拍张小票。AI 整理成草稿，你核对后入库。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">📖</div><h3>约 370 道家常菜</h3><p>内置 HowToCook 家常菜谱，也可以添加自己的菜谱。每道菜都标出家里有的和还缺的食材。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">💡</div><h3>不知道吃什么？问问它</h3><p>说说想吃什么，比如“15 分钟能做好的酸口菜”。它会从现有菜谱里挑，或者给你新点子。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">👪</div><h3>每人一个身份</h3><p>全家共用一份数据。每个人选自己的身份使用，还可以设 4 位密码。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">🌏</div><h3>三种语言</h3><p>简体中文、日本語、English。切换语言后，菜谱和计量单位也跟着变，比如「2 斤」在英文界面显示为 2 jin (1000 g)。</p></div></div>
+      <div class="grid"><div class="card reveal"><div class="ico" aria-hidden="true">⏰</div><h3>保质期一眼看清</h3><p>记住数量、位置、归属、保质期。已过期、快过期、快用完的优先提示。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">🛒</div><h3>购物清单</h3><p>快用完的、做菜缺的，自动加入清单。从超市回来，勾掉就直接入库。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">✍️</div><h3>一键入库</h3><p>手动填写，或借助 AI 一键录入。打一句话、说一段话，或者拍下小票和商品，AI 整理成草稿，核对后一次入库。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">📖</div><h3>约 370 道家常菜</h3><p>内置 HowToCook 约 370 道家常菜，也可以自建菜谱。每道菜标出步骤、食材和所需厨具，缺的食材一键加入购物清单。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">⭐</div><h3>今日推荐</h3><p>根据库存和家里的厨具推荐菜谱，优先用掉快过期的食材。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">💡</div><h3>菜谱探索</h3><p>说说下一顿想吃什么，条件写清楚或模糊描述都可以。AI 匹配现有菜谱或生成新菜，可以编辑后保存。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">🍳</div><h3>烹饪模式</h3><p>按步骤提示。一顿饭的几道菜可以一起进入烹饪模式，统一备菜、来回切换。按菜谱设定时器，做完按用量扣库存。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">👪</div><h3>每人一个身份</h3><p>一个家庭共用一份数据，每位成员有自己的资料，可以设 4 位进入密码。</p></div><div class="card reveal"><div class="ico" aria-hidden="true">🌏</div><h3>三种语言</h3><p>简体中文、日本語、English。切换语言后，菜谱和计量单位跟着变，例如「2 斤」在英文界面显示为 2 jin (1000 g)。你自己录入的内容保持原文。</p></div></div>
     </section>
 
     <section class="self wrap">
@@ -115,17 +163,17 @@
 
     <section class="next wrap">
       <h2 class="reveal">即将推出</h2>
-      <ul class="next-list reveal"><li>今日菜单和表态全家同步</li><li>个人账号和家庭空间，邀请家人加入</li><li>想吃清单和一周菜单计划</li><li>从文件、截图导入菜谱</li><li>记录在外面吃到的美食，用 AI 猜做法</li></ul>
+      <ul class="next-list reveal"><li>个人账号和独立空间，创建家庭、邀请家人加入</li><li>今日菜单和表态在全家同步</li><li>想吃清单和一周菜单计划</li><li>导入菜谱（文件、截图）</li><li>记录在外面吃到的美食，并可用 AI 猜测做法</li></ul>
     </section>
 
     <section class="faq wrap">
       <h2 class="reveal">常见问题</h2>
-      <details class="reveal"><summary>什么时候上架 App Store？</summary><p>即将上线。确定日期后，会在这个页面和 GitHub 上公布。</p></details><details class="reveal"><summary>收费吗？</summary><p>个人、非商业用途自行部署是免费的。App Store 版的价格会在上线时公布。</p></details><details class="reveal"><summary>一定要用 AI 吗？</summary><p>不用。库存、购物、菜谱、做饭都不依赖 AI。AI 只负责快速录入和出菜谱点子。</p></details><details class="reveal"><summary>能先试试吗？</summary><p>可以。构建 App 后，在欢迎页选择离线的演示家庭，不需要服务器。</p></details><details class="reveal"><summary>支持哪些设备？</summary><p>iOS 17 及以上的 iPhone 和 iPad。</p></details>
+      <details class="reveal"><summary>什么时候上架 App Store？</summary><p>即将上线。确定日期后，会在这个页面和 GitHub 上公布。</p></details><details class="reveal"><summary>收费吗？</summary><p>App Store 版的基础功能永久免费，AI 功能需要订阅。个人、非商业用途自行部署也免费，AI 功能使用你自己配置的服务商。</p></details><details class="reveal"><summary>一定要用 AI 吗？</summary><p>不用。库存、购物、菜谱、做饭都不依赖 AI。AI 只负责快速录入和出菜谱点子。</p></details><details class="reveal"><summary>能先试试吗？</summary><p>可以。构建 App 后，在欢迎页选择离线的演示家庭「林家小厨」，不需要服务器。</p></details><details class="reveal"><summary>支持哪些设备？</summary><p>iOS 17 及以上的 iPhone 和 iPad。</p></details>
     </section>
 
     <section class="final wrap">
       <div class="final-band reveal">
-        <h2><span class="nb">从此不再为</span><span class="nb">“吃什么”发愁。</span></h2>
+        <h2>今天吃什么，<span class="nb">交给它。</span></h2>
         <div class="cta">
           <button type="button" class="btn primary js-soon">
             <svg class="apple" viewBox="0 0 17 20" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.8 1.3 10.3.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>
@@ -148,6 +196,6 @@
     <p><a href="https://github.com/AnthonySUx/stock_manager">github.com/AnthonySUx/stock_manager</a></p>
   </footer>
   <div class="toast" role="status" aria-live="polite" data-text="即将上线 App Store，敬请期待！"></div>
-  <script src="../site.js?v=ed86fbd20f" defer></script>
+  <script src="../site.js?v=a9569b22b5" defer></script>
 </body>
 </html>
