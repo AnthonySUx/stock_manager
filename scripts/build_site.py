@@ -310,7 +310,7 @@ COPY: dict[str, dict] = {
                 "steps": [
                     "做菜缺的、快用完的，自动加进购物清单。",
                     "在超市，买到一样勾一样。",
-                    "回到家，核对数量和保质期，一次全部入库。",
+                    "回到家，核对数量和保\u2060质\u2060期，一次全部入库。",
                 ],
             },
             {
@@ -320,9 +320,9 @@ COPY: dict[str, dict] = {
                 "steps": [
                     "打开菜谱，家里有什么、还缺什么一目了然。缺的一键加进清单。",
                     "加到早餐、午餐或晚餐。",
-                    "每个人都能表态：想吃、都行、不想吃。",
+                    "每个人都能表态：想\u2060吃、都行、不想\u2060吃。",
                 ],
-                "note": "目前今日菜单和表态只保存在当前设备上。全家同步即将推出。",
+                "note": "目前今日菜单和表态只保存在当\u2060前设备上。全家同步即将推出。",
             },
             {
                 "clip": "cook",
@@ -454,7 +454,7 @@ def demo_rows(c: dict, lang: str, base: str) -> str:
           {note}
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none"
+          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="{base}{v(f'media/{name}.jpg')}" width="540" height="1174"
             aria-label="{e(c["video_label"].format(d["h3"]))}">
             <source src="{base}{v(f'media/{name}.mp4')}" type="video/mp4">

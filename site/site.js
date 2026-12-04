@@ -46,23 +46,67 @@
     }, { passive: true });
   }
 
-  // Play each screen recording only while it is on screen.
-  // With reduced motion, show the controls and let the visitor start it.
-  var clips = document.querySelectorAll(".js-clip");
-  if (reduceMotion || !("IntersectionObserver" in window)) {
-    clips.forEach(function (video) { video.controls = true; });
+  // Screen recordings behave like silent animations: no controls, they play
+  // while on screen and pause when scrolled away. A tap pauses or resumes one.
+  // Browsers that refuse to autoplay (for example iOS Low Power Mode) start
+  // the visible clips on the visitor's first tap. With reduced motion the
+  // clips wait for a tap instead of starting on their own.
+  var clips = [].slice.call(document.querySelectorAll(".js-clip"));
+  var onScreen = new Set();
+  var pausedByVisitor = new Set();
+
+  function start(video) {
+    video.preload = "auto";
+    var playing = video.play();
+    if (playing && playing.catch) playing.catch(function () { waitForTap(); });
+  }
+
+  var waiting = false;
+  var resumedAt = 0;
+  function waitForTap() {
+    if (waiting) return;
+    waiting = true;
+    var resume = function () {
+      waiting = false;
+      resumedAt = Date.now();
+      document.removeEventListener("touchend", resume, true);
+      document.removeEventListener("click", resume, true);
+      onScreen.forEach(function (video) {
+        if (!pausedByVisitor.has(video)) start(video);
+      });
+    };
+    document.addEventListener("touchend", resume, true);
+    document.addEventListener("click", resume, true);
+  }
+
+  clips.forEach(function (video) {
+    video.controls = false;
+    if (reduceMotion) pausedByVisitor.add(video);
+    video.addEventListener("click", function () {
+      // The tap that just unblocked playback should not also pause the clip.
+      if (Date.now() - resumedAt < 800) return;
+      if (video.paused) {
+        pausedByVisitor.delete(video);
+        start(video);
+      } else {
+        pausedByVisitor.add(video);
+        video.pause();
+      }
+    });
+  });
+
+  if (!("IntersectionObserver" in window)) {
+    if (!reduceMotion) clips.forEach(start);
     return;
   }
   var player = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       var video = entry.target;
       if (entry.isIntersecting) {
-        video.preload = "auto";
-        var playing = video.play();
-        if (playing && playing.catch) {
-          playing.catch(function () { video.controls = true; });
-        }
+        onScreen.add(video);
+        if (!pausedByVisitor.has(video)) start(video);
       } else {
+        onScreen.delete(video);
         video.pause();
       }
     });

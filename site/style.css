@@ -131,6 +131,11 @@ nav.lang span { background: var(--card); color: var(--ink); font-weight: 600; }
   box-shadow: 0 40px 80px -30px rgba(60, 30, 10, 0.45);
 }
 .device img, .device video { width: 100%; border-radius: 36px; background: #f5f1ee; }
+.device video { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Hide the play glyph iOS Safari draws over a clip it will not autoplay. */
+.device video::-webkit-media-controls,
+.device video::-webkit-media-controls-start-playback-button,
+.device video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
 .device.tilt { animation: float 6s ease-in-out infinite; }
 @keyframes float {
   0%, 100% { transform: translateY(0) rotate(-2deg); }
