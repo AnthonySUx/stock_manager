@@ -107,7 +107,7 @@ are applied when the database volume is first initialized.
    For a directory that is not a Git clone, upload a commit from your
    workstation's checkout instead. The archive holds only tracked files, so
    the server's `.env` stays in place. Files deleted from the repository stay
-   on the server; remove them by hand if the release deletes any. Replace
+   on the server. Remove them by hand if the release deletes any. Replace
    `<commit>`, the user, and the host with your own.
 
    ```sh
@@ -154,7 +154,7 @@ are applied when the database volume is first initialized.
    If the release changed other services in `docker-compose.prod.yml`, such
    as the MySQL image, apply them with
    `docker compose -f docker-compose.prod.yml up -d --wait`. Changing the
-   MySQL image recreates its container and briefly stops the database; the
+   MySQL image recreates its container and briefly stops the database. The
    data stays in the `mysql_data` volume.
 
 6. Run any follow-up steps the release notes list, such as the ingredient

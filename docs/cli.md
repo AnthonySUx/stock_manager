@@ -4,7 +4,7 @@
 
 The original command-line interface is still available for local stock management. It uses **SQLite** (not MySQL) and does not require Docker or a running API server.
 
-> **Note**: The CLI and the App/API use **different databases**. The CLI uses local SQLite files; the App uses MySQL via the API. They are not automatically synced.
+> **Note**: The CLI and the App/API use **different databases**. The CLI uses local SQLite files. The App uses MySQL via the API. They are not automatically synced.
 
 ---
 

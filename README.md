@@ -39,7 +39,7 @@ Let the app handle it. Add food in one go, and it remembers the expiry dates. Re
 - **Today's picks**: Recipes suggested from your stock and your kitchen equipment, using up food that expires soon first.
 - **Explore**: Say what you feel like for the next meal, with exact conditions or just a vague idea. AI matches existing recipes or creates new ones, which you can edit and save.
 - **Cooking mode**: Step-by-step instructions. Several dishes for one meal can share a cooking session, so you prep together and switch between them. Set timers from the recipe and pause them. When you finish, the ingredients used are taken out of stock.
-- **Family**: The household shares one set of data. Each member has a profile and can set a 4-digit PIN. Family members can add dishes to today's menu and react to each one with Want, Either way or Don't want. There is also an activity feed.
+- **Family**: The household shares one set of data. Each member has a profile and can set a 4-digit PIN. Today's menu lets you add dishes and react to each one with Want, Either way or Don't want. For now the menu, reactions and activity feed stay on the device.
 - **Three languages**: 简体中文, 日本語 and English. Recipes and units follow the language you choose, so 2 斤 shows as `2 jin (1000 g)` in English. What you type yourself stays as you wrote it.
 
 Want to look around first? On the welcome screen, choose the offline demo household.
@@ -47,6 +47,7 @@ Want to look around first? On the welcome screen, choose the offline demo househ
 ## Coming next
 
 - Personal accounts and spaces, creating a household and inviting family
+- Today's menu and reactions shared across the family
 - A wish list and a weekly meal plan
 - Importing recipes from files and screenshots
 - Saving dishes you ate out, with AI guessing how to make them
