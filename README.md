@@ -6,7 +6,7 @@
 
 English · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-[Run it on a Mac](docs/app/mac-quickstart.md) · [Docs](docs/app.md)
+[Website](https://www.mai678.com/) · [Run it on a Mac](docs/app/mac-quickstart.md) · [Docs](docs/app.md)
 
 </div>
 
@@ -14,7 +14,12 @@ English · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
   <img src="docs/assets/screens/en-home.webp" width="200" alt="Home screen with items to handle today and today's menu">
   <img src="docs/assets/screens/en-inventory.webp" width="200" alt="Stock list grouped by expiry">
   <img src="docs/assets/screens/en-shopping.webp" width="200" alt="Shopping list with restock suggestions">
+</p>
+
+<p align="center">
   <img src="docs/assets/screens/en-recipes.webp" width="200" alt="Recipe library showing what is in stock">
+  <img src="docs/assets/screens/en-explore.webp" width="200" alt="Three AI recipe ideas built from expiring food">
+  <img src="docs/assets/screens/en-ai.webp" width="200" alt="AI stock-in list built from a voice note, a receipt and a product photo">
 </p>
 
 What you have, what you can cook, what you feel like eating: it's all here. Missing an ingredient? Not sure how to cook it? Want to ask the family? It's taken care of.
@@ -34,7 +39,7 @@ Let the app handle it. Add food in one go, and it remembers the expiry dates. Re
 
 - **Pantry**: Remembers quantity, location, owner and expiry date. Items that are expired, expiring soon or running low come first.
 - **Shopping list**: Items running low and ingredients a recipe needs are added for you. Back from the shop, tick them off and they go straight into stock.
-- **Adding stock**: Fill in the form, or let AI do it (AI can be turned off). Type a sentence, say it out loud or photograph a receipt. AI turns it into a draft, and you confirm the whole batch at once.
+- **Adding stock**: Fill in the form, or let AI do it (AI can be turned off). Type a sentence, say it out loud, or photograph receipts and the products themselves, and mix them as you like. AI turns it all into one draft, and you confirm the whole batch at once.
 - **Recipes**: About 370 home-style dishes from [HowToCook](https://github.com/Anduin2017/HowToCook), plus your own. Each one lists the steps, ingredients and equipment. Add the missing ingredients to the shopping list with one tap.
 - **Today's picks**: Recipes suggested from your stock and your kitchen equipment, using up food that expires soon first.
 - **Explore**: Say what you feel like for the next meal, with exact conditions or just a vague idea. AI matches existing recipes or creates new ones, which you can edit and save.
