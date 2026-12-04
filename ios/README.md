@@ -32,7 +32,7 @@ Debug 包的 bundle id 是 `com.stockmanager.native.dev`，可以和其他版本
 3. 首次启动选「连接家里的服务器」：
    - 地址：模拟器填 `http://localhost:8000`，真机填 Mac 的局域网地址加 `:8000`。会自动补上 `/api`。
    - 家庭令牌：`.env` 里的 `API_TOKEN`。
-4. 连上后选自己是谁。设了进入密码的成员要输 4 位数字，由服务器校验；服务器上还没有成员时，先添加一个。
+4. 连上后选自己是谁。设了进入密码的成员要输 4 位数字，由服务器校验。服务器上还没有成员时，先添加一个。
 5. 之后再打开会自动连接，记住的成员直接进。设置 → 服务器连接 可以立即刷新或断开。首页下拉也能刷新。
 
 ### 离线演示家庭
@@ -62,7 +62,7 @@ StockManager/
   Features/     各页面：首页、库存、购物、菜谱、做饭、今日菜单、设置
 StockManagerTests/   单元测试：转换、日期、编码、客户端（URLProtocol 打桩）
 Supporting/Info.plist  构建设置写不了的 Info.plist 项（局域网 HTTP）
-Config/              Debug / Release xcconfig；本机签名放 Local.xcconfig
+Config/              Debug / Release xcconfig，本机签名放 Local.xcconfig
 ```
 
 ## 本机签名配置
