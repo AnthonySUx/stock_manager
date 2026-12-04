@@ -1,35 +1,51 @@
 import SwiftUI
 
 struct AICandidate: Identifiable {
-    let id = UUID()
+    struct ReviewEdits: OptionSet {
+        let rawValue: Int
+        static let name = Self(rawValue: 1 << 0)
+        static let quantity = Self(rawValue: 1 << 1)
+        static let unit = Self(rawValue: 1 << 2)
+        static let category = Self(rawValue: 1 << 3)
+        static let expiration = Self(rawValue: 1 << 4)
+    }
+
+    private(set) var id = UUID()
     var include = true
-    var name: String
-    var qty: String
-    var unit: String
-    var subcategoryID: UUID?
-    var expiryDays: Int?
+    var name: String { didSet { if name != oldValue { edited.insert(.name) } } }
+    var qty: String { didSet { if qty != oldValue { edited.insert(.quantity) } } }
+    var unit: String { didSet { if unit != oldValue { edited.insert(.unit) } } }
+    var subcategoryID: UUID? { didSet { if subcategoryID != oldValue { edited.insert(.category) } } }
+    var expiryDays: Int? { didSet { if expiryDays != oldValue { edited.insert(.expiration) } } }
     var needsReview: String?
     var merge = true
-    // 连服务器时：后端草稿里的 id、匹配到的待买项（确认时一起勾掉）
     var temporaryID: String?
     var matchedRestockID: Int?
     var restockAction: String?
+    private(set) var edited: ReviewEdits = []
+
+    var hasReviewEdits: Bool { !edited.isEmpty || !include || !merge }
+
+    mutating func keepReviewEdits(from previous: Self) {
+        id = previous.id
+        include = previous.include
+        merge = previous.merge
+        if previous.edited.contains(.name) { name = previous.name }
+        if previous.edited.contains(.quantity) { qty = previous.qty }
+        if previous.edited.contains(.unit) { unit = previous.unit }
+        if previous.edited.contains(.category) { subcategoryID = previous.subcategoryID }
+        if previous.edited.contains(.expiration) { expiryDays = previous.expiryDays }
+        edited = previous.edited
+    }
+
+    mutating func addRecognizedQuantity(_ total: Double) {
+        let reviewEdits = edited
+        qty = fmt(total)
+        edited = reviewEdits
+    }
 }
 
 struct AIIntakeView: View {
-    enum Mode: String, CaseIterable, Identifiable {
-        case text = "文字", voice = "语音", receipt = "小票", photo = "商品照片"
-    var title: String { LD(rawValue) }
-        var id: String { rawValue }
-        var symbol: String {
-            switch self {
-            case .text: return "text.cursor"
-            case .voice: return "waveform"
-            case .receipt: return "doc.text.viewfinder"
-            case .photo: return "camera.viewfinder"
-            }
-        }
-    }
     enum Phase { case input, parsing, review }
 
     @Environment(AppStore.self) private var store
@@ -38,22 +54,30 @@ struct AIIntakeView: View {
     @State private var showCapture = false
     @State private var confirmLeave = false
     @State private var confirming = false
+    @FocusState private var writing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 状态都在 store.intake 里：关掉弹窗、切页、退后台都不丢，也不取消识别
     private var session: IntakeSession { store.intake }
 
+    private var allowsText: Bool { !store.isServerMode || store.serverAIText }
+    private var allowsSpeech: Bool { allowsText && (!store.isServerMode || store.serverAISpeech) }
+    private var allowsPhotos: Bool { !store.isServerMode || store.serverAIVision }
+    private var canRecognize: Bool { (allowsText && !session.trimmedText.isEmpty) || (allowsPhotos && !session.photos.isEmpty) }
+    private var includedCount: Int { session.candidates.filter(\.include).count }
+
     var body: some View {
-        @Bindable var session = store.intake
         NavigationStack {
             Group {
-                if !store.aiReady || (store.isServerMode && !store.serverAIText) {
-                    ScrollView { AIOffCard().padding(16) }.background(Tone.paper)
-                } else {
-                    switch session.phase {
-                    case .input: inputView
-                    case .parsing: parsingView
-                    case .review: reviewView
+                switch session.phase {
+                case .input:
+                    if store.aiReady && (allowsText || allowsPhotos) {
+                        inputView
+                    } else {
+                        ScrollView { AIOffCard().padding(16) }.background(Tone.paper)
                     }
+                case .parsing: parsingView
+                case .review: reviewView
                 }
             }
             .navigationTitle("AI 入库")
@@ -61,16 +85,15 @@ struct AIIntakeView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     switch session.phase {
-                    case .review: Button("返回修改") { withAnimation(Motion.smooth) { session.phase = .input; session.state = .idle } }
-                    case .parsing: Button("收起") { dismiss() }   // 识别继续在后台跑
-                    case .input: Button("取消") { if session.hasInput { confirmLeave = true } else { store.discardIntake(); dismiss() } }
-                    }
-                }
-                if session.phase == .review {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("入库 \(session.candidates.filter(\.include).count) 项", action: confirm)
-                            .fontWeight(.semibold)
-                            .disabled(session.candidates.filter(\.include).isEmpty || confirming)
+                    case .review:
+                        Button("返回修改") { continueAdding() }.disabled(confirming)
+                    case .parsing:
+                        Button("收起") { dismiss() }
+                    case .input:
+                        Button("取消") {
+                            if session.isUnfinished { confirmLeave = true }
+                            else { store.discardIntake(); dismiss() }
+                        }
                     }
                 }
             }
@@ -80,18 +103,17 @@ struct AIIntakeView: View {
                 Button("接着填", role: .cancel) {}
             }
         }
+        .interactiveDismissDisabled(confirming)
         .sheet(isPresented: $showCapture) {
-            // 录入用的拍照界面：拍和传可以混着来
-            PhotoCaptureView(title: session.mode == .receipt ? L("拍小票") : L("拍商品"), limit: 6, initial: session.photos) { imgs in
-                session.photos = imgs
-                if !imgs.isEmpty { session.pickedSample = nil }
+            PhotoCaptureView(title: L("小票或商品照片"), limit: IntakeSession.photoLimit - session.photos.count) { images in
+                session.addPhotos(images.map { IntakePhoto(image: $0) })
             }
             .tint(store.palette.accent)
         }
         .onAppear {
             store.intakeVisible = true
             if !store.isServerMode, ProcessInfo.processInfo.arguments.contains("-autoparse"),
-               session.phase == .input, !session.hasInput {
+               !session.isUnfinished {
                 session.text = DemoIntakeSample.text.input
                 store.startIntakeParse()
             }
@@ -102,202 +124,220 @@ struct AIIntakeView: View {
     // MARK: Input
 
     private var inputView: some View {
-        @Bindable var session = store.intake
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
                 if case .failed(let why) = session.state {
                     Label("上次识别没成功：\(why)。内容都还在，可以再试一次。", systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote).foregroundStyle(Tone.expired)
                         .padding(Space.s)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Tone.expired.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.inner, style: .continuous))
+                        .background(Tone.expired.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.inner))
                 }
-                Picker("方式", selection: $session.mode) {
-                    ForEach(modes) { m in Label(m.title, systemImage: m.symbol).tag(m) }
-                }
-                .pickerStyle(.segmented)
-                if store.isServerMode && modes.count < Mode.allCases.count {
+                if store.isServerMode && (!allowsSpeech || !allowsPhotos || !allowsText) {
                     Text(serverMissingNote).font(.caption).foregroundStyle(Tone.inkFaint)
                 }
+                if allowsText { Card { textInput } }
+                if allowsPhotos { Card { photoInput } }
 
-                Card {
-                    switch session.mode {
-                    case .text: textInput
-                    case .voice: voiceInput
-                    case .receipt: photoInput(title: L("拍一张购物小票"), samples: [.supermarketReceipt, .neighborhoodReceipt])
-                    case .photo: photoInput(title: L("拍下刚买的商品"), samples: [.drinksPhoto, .fridgePhoto])
-                    }
-                }
-
-                Button { store.startIntakeParse() } label: {
+                Button {
+                    writing = false
+                    store.startIntakeParse()
+                } label: {
                     Label(session.state.isFailed ? L("再试一次") : L("开始识别"), systemImage: "sparkles")
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(!session.hasInput || !modes.contains(session.mode) || session.recorder.isRecording || session.transcribing)
+                .disabled(!canRecognize || recording || session.voiceTask != nil)
 
+                if !session.candidates.isEmpty && !canRecognize {
+                    Button("返回确认") { withAnimation(Motion.smooth) { session.phase = .review; session.state = .done } }
+                        .buttonStyle(SoftButtonStyle(fullWidth: true))
+                        .disabled(recording || session.voiceTask != nil)
+                }
             }
             .padding(16)
             .readableWidth(640)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(Tone.paper)
-    }
-
-    /// 连服务器时只给服务器开了的方式：看图要 vision，语音要 asr
-    private var modes: [Mode] {
-        guard store.isServerMode else { return Mode.allCases }
-        return Mode.allCases.filter { m in
-            switch m {
-            case .text: return true
-            case .voice: return store.serverAISpeech
-            case .receipt, .photo: return store.serverAIVision
-            }
-        }
     }
 
     private var serverMissingNote: String {
         var missing: [String] = []
-        if !store.serverAISpeech { missing.append(L("语音")) }
-        if !store.serverAIVision { missing.append(L("拍照识别")) }
-        return L("服务器还没开\(missing.joined(separator: L("和")))，现在只能用\(modes.map(\.title).joined(separator: listSep))。")
+        var available: [String] = []
+        if allowsText { available.append(L("文字")) } else { missing.append(L("文字")) }
+        if allowsSpeech { available.append(L("语音")) } else { missing.append(L("语音")) }
+        if allowsPhotos { available.append(L("拍照识别")) } else { missing.append(L("拍照识别")) }
+        return L("服务器还没开\(missing.joined(separator: L("和")))，现在只能用\(available.joined(separator: listSep))。")
     }
 
     private var textInput: some View {
         @Bindable var session = store.intake
         return VStack(alignment: .leading, spacing: 10) {
-            Text("买了什么，随便写").font(.headline)
+            Text(allowsSpeech ? L("写一写或说一说") : L("买了什么，随便写")).font(.headline)
             TextField(store.isServerMode ? L("比如：鸡蛋30个、牛奶2盒、西兰花1颗，还有一提抽纸") : DemoIntakeSample.text.input,
                       text: $session.text, axis: .vertical)
-                .lineLimit(4...8)
+                .lineLimit(3...8)
+                .focused($writing)
+                .accessibilityIdentifier("intake-text")
                 .padding(12)
-                .background(Tone.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            Button("填入示例") {
-                session.text = store.isServerMode
-                    ? "土鸡蛋30个，纯牛奶2盒、西兰花1颗，五花肉500g，抽纸1提，猫砂2袋"
-                    : DemoIntakeSample.text.input
+                .background(Tone.wash, in: RoundedRectangle(cornerRadius: 12))
+            HStack {
+                if allowsSpeech { voiceControl }
+                Spacer()
+                if !store.isServerMode {
+                    Button("填入示例") { session.text = DemoIntakeSample.text.input }
+                        .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
+                }
             }
-                .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
+            if let error = session.voiceError, allowsSpeech {
+                Label(error, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Tone.expired)
+            }
         }
     }
 
-    @ViewBuilder private var voiceInput: some View {
-        if store.isServerMode { serverVoiceInput } else { demoVoiceInput }
-    }
-
-    /// 真录音：录完上传转文字，转好的话显示出来
-    private var serverVoiceInput: some View {
-        let rec = session.recorder
-        return VStack(spacing: 14) {
-            Text(rec.isRecording ? L("正在听…还剩 \(rec.remainingSeconds) 秒") : session.transcribing ? L("正在转成文字…") : (session.transcript.isEmpty ? L("点一下，说出买了什么") : L("听到的话")))
-                .font(.headline)
-            if !session.transcript.isEmpty {
-                Text("“\(session.transcript)”").font(.body).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
-            }
-            if let e = session.voiceError {
-                Label(e, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Tone.expired)
-            }
-            HStack(spacing: 4) {
-                ForEach(0..<18, id: \.self) { i in
-                    Capsule().fill(.tint.opacity(rec.isRecording ? 0.8 : 0.25))
-                        .frame(width: 4, height: rec.isRecording ? max(8, CGFloat(rec.level) * CGFloat([22, 34, 28, 36, 18, 30][i % 6])) : 8)
-                }
-            }
-            .frame(height: 36)
-            .animation(.easeOut(duration: 0.1), value: rec.level)
+    private var voiceControl: some View {
+        let active = store.isServerMode ? session.recorder.isRecording : recording
+        return HStack(spacing: 8) {
             if session.transcribing {
-                ProgressView()
+                ProgressView().controlSize(.small)
+                Text("正在转成文字…").font(.caption).foregroundStyle(Tone.inkSoft)
             } else {
                 Button {
-                    if rec.isRecording { store.stopIntakeVoice() }
-                    else if let client = store.server { store.recordIntakeVoice(client) }
+                    writing = false
+                    if let client = store.server {
+                        if active { store.stopIntakeVoice() } else { store.recordIntakeVoice(client) }
+                    } else {
+                        recording.toggle()
+                        if !recording { session.appendTranscript(DemoIntakeSample.voice.input) }
+                    }
                 } label: {
-                    Image(systemName: rec.isRecording ? "stop.fill" : "mic.fill")
-                        .font(.title)
-                        .foregroundStyle(.white)
-                        .frame(width: 72, height: 72)
-                        .background(rec.isRecording ? AnyShapeStyle(Tone.expired) : AnyShapeStyle(.tint), in: Circle())
-                }
-                .accessibilityLabel(rec.isRecording ? L("停止录音") : L("开始录音"))
-            }
-            Text("最长 2 分钟。录音只用来转文字。").font(.caption).foregroundStyle(Tone.inkFaint)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private var demoVoiceInput: some View {
-        VStack(spacing: 14) {
-            Text(recording ? L("正在听…") : (session.transcript.isEmpty ? L("按住说出买了什么") : L("识别到的话"))).font(.headline)
-            if !session.transcript.isEmpty {
-                Text(session.transcript).font(.body).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
-            }
-            HStack(spacing: 4) {
-                ForEach(0..<18, id: \.self) { i in
-                    Capsule().fill(.tint.opacity(recording ? 0.8 : 0.25))
-                        .frame(width: 4, height: recording ? CGFloat([10, 22, 34, 18, 28, 12][i % 6]) : 8)
-                }
-            }
-            .frame(height: 36)
-            .animation(.easeInOut(duration: 0.3).repeatForever(autoreverses: true), value: recording)
-            Button {
-                if recording {
-                    recording = false
-                    session.transcript = DemoIntakeSample.voice.input
-                } else {
-                    session.transcript = ""
-                    recording = true
-                }
-            } label: {
-                Image(systemName: recording ? "stop.fill" : "mic.fill")
-                    .font(.title)
-                    .foregroundStyle(.white)
-                    .frame(width: 72, height: 72)
-                    .background(recording ? AnyShapeStyle(Tone.expired) : AnyShapeStyle(.tint), in: Circle())
-            }
-            .accessibilityLabel(recording ? L("停止录音") : L("开始录音"))
-            Text("模拟语音").font(.caption).foregroundStyle(Tone.inkFaint)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    /// 拍照 / 传图：打开录入拍照界面；拍好的图在这里排成一行
-    private func photoInput(title: String, samples: [DemoIntakeSample]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
-            if session.photos.isEmpty {
-                Button { showCapture = true } label: {
-                    VStack(spacing: 8) {
-                        Image(systemName: "camera.viewfinder").font(.system(size: 34, weight: .light))
-                        Text("拍照或从相册选").font(.subheadline.weight(.semibold))
-                    }
-                    .foregroundStyle(.tint)
-                    .frame(maxWidth: .infinity).frame(height: 120)
-                    .background(Tone.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                .buttonStyle(PressableStyle())
-            } else {
-                Button { showCapture = true } label: {
-                    HStack(spacing: Space.xs) {
-                        ForEach(Array(session.photos.enumerated()), id: \.offset) { _, img in
-                            Image(uiImage: img).resizable().scaledToFill().frame(width: 64, height: 64)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        }
-                        Spacer(minLength: 0)
-                        Text("改").font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
-                    }
+                    Image(systemName: active ? "stop.fill" : "mic.fill")
+                        .font(.system(size: 16, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                        .foregroundStyle(active ? Tone.expired : store.palette.accent)
+                        .background(Tone.wash, in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("已选 \(session.photos.count) 张照片，点开修改")
-            }
-            if session.photos.isEmpty && !store.isServerMode {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("没有现成照片？用示例试试：").font(.footnote).foregroundStyle(Tone.inkSoft)
-                    FlowLayout(spacing: 6) {
-                        ForEach(samples, id: \.self) { s in
-                            SelectChip(text: s.label, selected: session.pickedSample == s) { session.pickedSample = s }
+                .disabled(session.voiceTask != nil && !active)
+                .accessibilityLabel(active ? L("停止录音") : L("开始录音"))
+                .accessibilityIdentifier("intake-mic")
+                if active {
+                    if store.isServerMode {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("正在听…还剩 \(session.recorder.remainingSeconds) 秒").font(.caption)
+                            waveform(level: CGFloat(session.recorder.level))
                         }
+                    } else if reduceMotion {
+                        Text("正在听…").font(.caption)
+                    } else {
+                        TimelineView(.animation) { context in
+                            waveform(level: 0.55 + 0.35 * sin(context.date.timeIntervalSinceReferenceDate * 16))
+                        }
+                        .accessibilityHidden(true)
+                    }
+                } else {
+                    Text(store.isServerMode ? L("点一下，说出买了什么") : L("模拟语音"))
+                        .font(.caption).foregroundStyle(Tone.inkSoft)
+                }
+            }
+        }
+    }
+
+    private func waveform(level: CGFloat) -> some View {
+        HStack(spacing: 3) {
+            ForEach(0..<9) { i in
+                Capsule().fill(.tint)
+                    .frame(width: 3, height: max(4, level * CGFloat([10, 20, 30, 16, 24][i % 5])))
+            }
+        }
+        .frame(height: 30)
+    }
+
+    private var photoInput: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("小票或商品照片").font(.headline)
+                Spacer()
+                Text("\(session.photos.count)/\(IntakeSession.photoLimit)")
+                    .font(.caption.monospacedDigit()).foregroundStyle(Tone.inkSoft)
+            }
+            if !session.photos.isEmpty {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(session.photos) { photo in
+                            thumbnail(photo.image, size: 64)
+                                .accessibilityLabel(photo.sample?.label ?? L("商品照片"))
+                                .overlay(alignment: .topTrailing) {
+                                    Button {
+                                        session.removePhoto(photo.id)
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .symbolRenderingMode(.palette)
+                                            .foregroundStyle(.white, .black.opacity(0.72))
+                                            .font(.system(size: 20))
+                                            .frame(width: 32, height: 32)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel(L("删除照片"))
+                                }
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+            }
+            Button {
+                writing = false
+                showCapture = true
+            } label: {
+                Label("拍照或从相册选", systemImage: "camera")
+            }
+            .buttonStyle(SoftButtonStyle(fullWidth: true))
+            .disabled(session.photos.count >= IntakeSession.photoLimit)
+            if !store.isServerMode {
+                FlowLayout(spacing: 6) {
+                    ForEach(DemoIntakeSample.photoSamples, id: \.self) { sample in
+                        sampleChip(sample)
                     }
                 }
             }
         }
+    }
+
+    private func sampleChip(_ sample: DemoIntakeSample) -> some View {
+        let existing = session.photos.first { $0.sample == sample }
+        let selected = existing != nil
+        return Button {
+            writing = false
+            if let existing {
+                session.removePhoto(existing.id)
+            } else if let image = sample.previewImage {
+                session.addPhotos([IntakePhoto(image: image, sample: sample)])
+            }
+        } label: {
+            HStack(spacing: 6) {
+                DemoIntakePhoto(sample: sample)
+                    .frame(width: 32, height: 32)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .accessibilityHidden(true)
+                Text(sample.label).font(.caption).foregroundStyle(Tone.ink)
+                if selected {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
+                }
+            }
+            .padding(4)
+            .padding(.trailing, 5)
+            .background(selected ? store.palette.accent.opacity(0.13) : Tone.wash, in: RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("intake-sample-\(sample)")
+        .disabled(!selected && session.photos.count >= IntakeSession.photoLimit)
+    }
+
+    private func thumbnail(_ image: UIImage, size: CGFloat) -> some View {
+        Image(uiImage: image).resizable().scaledToFill()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: 9))
     }
 
     // MARK: Parsing：明确告诉人它在算；可以收起去干别的
@@ -312,7 +352,7 @@ struct AIIntakeView: View {
                     .symbolEffect(.pulse, options: .repeating)
             }
             .frame(width: 96, height: 96)
-            Text(parsingLabel).font(.title(.title3)).foregroundStyle(Tone.ink)
+            Text("AI 正在识别").font(.title(.title3)).foregroundStyle(Tone.ink)
             Text(session.stage.isEmpty ? L("准备中…") : "\(session.stage)…").font(.subheadline).foregroundStyle(Tone.inkSoft)
                 .contentTransition(.opacity)
                 .animation(Motion.snappy, value: session.stage)
@@ -331,20 +371,16 @@ struct AIIntakeView: View {
         .background(Tone.paper)
     }
 
-    private var parsingLabel: String {
-        switch session.mode {
-        case .text: return L("正在理解你写的内容")
-        case .voice: return L("正在整理你说的话")
-        case .receipt: return L("正在识别小票")
-        case .photo: return L("正在识别商品")
-        }
-    }
-
     // MARK: Review
 
     private var reviewView: some View {
         @Bindable var session = store.intake
         return List {
+            Section {
+                Button("继续添加", action: continueAdding)
+                    .disabled(confirming)
+                    .accessibilityIdentifier("intake-continue")
+            }
             ForEach($session.candidates) { $c in
                 Section {
                     CandidateEditor(candidate: $c)
@@ -357,11 +393,29 @@ struct AIIntakeView: View {
             }
             Section {
                 Button("这批都不要了", role: .destructive) { store.discardIntake(); dismiss() }
+                    .disabled(confirming)
             } footer: {
                 Text("关掉也没关系，首页会留一个「查看」入口，回来再确认。")
             }
         }
         .paperBackground()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button(action: confirm) {
+                Text("入库 \(includedCount) 项").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .accessibilityIdentifier("intake-confirm")
+            .disabled(includedCount == 0 || confirming)
+            .padding(.horizontal, Space.page)
+            .padding(.vertical, Space.s)
+            .readableWidth(640)
+            .frame(maxWidth: .infinity)
+            .background(Tone.paper)
+        }
+    }
+
+    private func continueAdding() {
+        withAnimation(Motion.smooth) { session.continueAdding() }
     }
 
     // MARK: Actions

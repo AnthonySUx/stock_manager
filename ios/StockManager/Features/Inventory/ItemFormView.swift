@@ -52,6 +52,7 @@ struct ItemFormView: View {
     @State private var loaded = false
     /// 保存了或明确放弃了：不再留草稿
     @State private var finished = false
+    @State private var showingAI = false
     @FocusState private var focus: Field?
 
     private var isEdit: Bool { if case .edit = mode { return true } else { return false } }
@@ -59,6 +60,23 @@ struct ItemFormView: View {
     private var isDirty: Bool { draft.name != original.name || draft.quantity != original.quantity || draft.note != original.note || draft.unit != original.unit || draft.location != original.location }
 
     var body: some View {
+        Group {
+            if showingAI {
+                AIIntakeView()
+            } else {
+                manualForm
+            }
+        }
+        // 加库存时下滑关掉也不丢：草稿留到首页「继续」；编辑已有物品仍然拦一下
+        .interactiveDismissDisabled(isEdit && isDirty)
+        .onAppear(perform: load)
+        .onDisappear {
+            guard !isEdit, !finished, isDirty else { return }
+            store.itemDraft = (draft, .now)
+        }
+    }
+
+    private var manualForm: some View {
         NavigationStack {
             Form {
                 if !isEdit { aiEntry }
@@ -93,13 +111,6 @@ struct ItemFormView: View {
                 Button("继续填写", role: .cancel) {}
             }
         }
-        // 加库存时下滑关掉也不丢：草稿留到首页「继续」；编辑已有物品仍然拦一下
-        .interactiveDismissDisabled(isEdit && isDirty)
-        .onAppear(perform: load)
-        .onDisappear {
-            guard !isEdit, !finished, isDirty else { return }
-            store.itemDraft = (draft, .now)
-        }
     }
 
     // MARK: Sections
@@ -107,8 +118,8 @@ struct ItemFormView: View {
     private var aiEntry: some View {
         Section {
             Button {
-                store.sheet = nil
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { store.sheet = .aiIntake }
+                focus = nil
+                withAnimation(.easeInOut(duration: 0.2)) { showingAI = true }
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "sparkles").font(.title3).foregroundStyle(.tint)

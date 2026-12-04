@@ -32,7 +32,36 @@ struct IntakeDraftBook {
                 continue
             }
         }
-        unparsed += response.unparsed_fragments.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        for fragment in response.unparsed_fragments where !fragment.trimmingCharacters(in: .whitespaces).isEmpty {
+            if !unparsed.contains(fragment) { unparsed.append(fragment) }
+        }
+    }
+
+    mutating func carryReviewEdits(_ candidates: [AICandidate], from original: IntakeDraftBook) {
+        for candidate in candidates where candidate.hasReviewEdits {
+            guard let id = candidate.temporaryID, let previous = original.item(id) else { continue }
+            let index = items.firstIndex { $0["temporary_id"]?.string == id }
+            var item = index.map { items[$0] } ?? previous
+            if candidate.edited.contains(.name) { item["name"] = .string(candidate.name) }
+            if candidate.edited.contains(.quantity) {
+                item["quantity_value"] = parseNumber(candidate.qty).flatMap { $0.isFinite && $0 > 0 ? .number($0) : nil } ?? .null
+            }
+            if candidate.edited.contains(.unit) { item["quantity_unit"] = .string(candidate.unit) }
+            if candidate.edited.contains(.category) {
+                item["category_id"] = candidate.subcategoryID.flatMap { RemoteID.backendID($0, as: .category) }.map { .number(Double($0)) } ?? .null
+            }
+            if candidate.edited.contains(.expiration) {
+                item["unopened_expiration_date"] = .string(candidate.expiryDays.map { APIDate.formatter.string(from: .day($0)) } ?? "infinite")
+                item["suggested_unopened_expiration_date"] = .null
+                item["expiration_source"] = .string(candidate.expiryDays == nil ? "none" : "stated")
+            }
+            // Parse operations cannot discard a row someone has already edited or deselected.
+            if let index {
+                items[index] = item
+            } else {
+                items.insert(item, at: min(original.items.firstIndex { $0["temporary_id"]?.string == id } ?? items.count, items.count))
+            }
+        }
     }
 
     func item(_ temporaryID: String) -> API.IntakeCandidateJSON? {
@@ -82,49 +111,55 @@ extension AppStore {
 
     func startServerIntakeParse(_ client: APIClient) {
         let s = intake
-        s.task?.cancel()
-        let mode = s.mode
-        let text = (mode == .voice ? s.transcript : s.text).trimmingCharacters(in: .whitespacesAndNewlines)
-        let photos = s.photos
+        let text = serverAIText ? s.trimmedText : ""
+        let photos = serverAIVision ? s.photos.map(\.image) : []
+        guard !text.isEmpty || !photos.isEmpty else { return }
+        let previous = s.candidates
+        let original = s.draft
+        let context = intakeContext
         withAnimation(Motion.smooth) {
             s.phase = .parsing
             s.state = .running
             s.progress = 0
             s.updatedAt = .now
         }
-        let byPhoto = mode == .receipt || mode == .photo
-        s.stage = byPhoto ? L("压缩照片") : L("读懂你写的内容")
+        s.stage = text.isEmpty ? L("压缩照片") : L("拆出名称、数量、单位")
         let endBG = withBackgroundTime("ai-intake")
         s.task = Task { @MainActor [weak self] in
             defer { endBG() }
             // 后端不报进度：进度条慢慢走到 90%，真结果回来再走满
             let ticker = Task { @MainActor in
                 while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: 300_000_000)
-                    withAnimation(.linear(duration: 0.3)) { s.progress += (0.9 - s.progress) * (byPhoto ? 0.02 : 0.06) }
+                    do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+                    withAnimation(.linear(duration: 0.3)) { s.progress += (0.9 - s.progress) * (photos.isEmpty ? 0.06 : 0.02) }
                 }
             }
             defer { ticker.cancel() }
             do {
-                var book = IntakeDraftBook()
-                if byPhoto {
-                    let prepared = try photos.map { try ImagePreparation.prepare($0).jpeg }
-                    let batches = stride(from: 0, to: prepared.count, by: 8).map { Array(prepared[$0..<min($0 + 8, prepared.count)]) }
-                    for (i, batch) in batches.enumerated() {
-                        s.stage = batches.count > 1 ? L("识别第 \(i + 1)/\(batches.count) 批照片") : L("识别照片里的商品")
-                        guard let ctx = self?.intakeContext else { return }
-                        book.apply(try await client.parseIntake(images: batch, draft: book.items, context: ctx))
-                    }
-                } else {
-                    s.stage = L("拆出名称、数量、单位")
-                    guard let ctx = self?.intakeContext else { return }
-                    book.apply(try await client.parseIntake(text: text, draft: [], context: ctx))
+                var book = original
+                book.carryReviewEdits(previous, from: original)
+                if !text.isEmpty {
+                    book.apply(try await client.parseIntake(text: text, draft: book.items, context: context))
+                    try Task.checkCancellation()
+                    book.carryReviewEdits(previous, from: original)
                 }
-                try Task.checkCancellation()
+                if !photos.isEmpty {
+                    s.stage = L("压缩照片")
+                    let prepared = try photos.map { try ImagePreparation.prepare($0).jpeg }
+                    s.stage = L("识别照片里的商品")
+                    book.apply(try await client.parseIntake(images: prepared, draft: book.items, context: context))
+                    try Task.checkCancellation()
+                    book.carryReviewEdits(previous, from: original)
+                }
                 guard let self else { return }
-                let candidates = book.items.map { c in
-                    AICandidate(server: c, question: c["temporary_id"]?.string.flatMap { book.questions[$0] },
-                                categoryExists: { id in self.sub(id) != nil })
+                let candidates = book.items.map { item in
+                    let id = item["temporary_id"]?.string
+                    var candidate = AICandidate(server: item, question: id.flatMap { book.questions[$0] },
+                                                categoryExists: { self.sub($0) != nil })
+                    if let old = previous.first(where: { $0.temporaryID == id }) {
+                        candidate.keepReviewEdits(from: old)
+                    }
+                    return candidate
                 }
                 guard !candidates.isEmpty else {
                     let why = book.unparsed.isEmpty ? L("没认出要入库的东西") : L("没认出要入库的东西（没看懂：\(book.unparsed.prefix(3).joined(separator: listSep))）")
@@ -132,13 +167,9 @@ extension AppStore {
                     return
                 }
                 withAnimation(Motion.smooth) {
-                    s.progress = 1
                     s.draft = book
-                    s.candidates = candidates
-                    s.phase = .review
-                    s.state = .done
+                    s.finishParsing(candidates, consumedText: !text.isEmpty, consumedPhotos: !photos.isEmpty)
                 }
-                s.updatedAt = .now
                 if !self.intakeVisible || UIApplication.shared.applicationState != .active {
                     self.notifyTask(L("AI 识别好了：\(candidates.count) 项等你确认"),
                                     action: ToastAction(label: L("查看")) { [weak self] in self?.sheet = .aiIntake })
@@ -146,16 +177,19 @@ extension AppStore {
             } catch is CancellationError {
                 return
             } catch ImagePreparation.Failure.tooLarge {
+                guard !Task.isCancelled else { return }
                 self?.intakeFailed(L("有张照片太大，换一张试试"))
             } catch ImagePreparation.Failure.unreadable {
+                guard !Task.isCancelled else { return }
                 self?.intakeFailed(L("有张照片读不出来，换一张试试"))
             } catch {
+                guard !Task.isCancelled else { return }
                 self?.intakeFailed(error.localizedDescription)
             }
         }
     }
 
-    private func intakeFailed(_ why: String) {
+    func intakeFailed(_ why: String) {
         let s = intake
         withAnimation(Motion.smooth) {
             s.state = .failed(why)
@@ -171,10 +205,10 @@ extension AppStore {
     @MainActor
     func recordIntakeVoice(_ client: APIClient) {
         let s = intake
-        guard !s.recorder.isRecording, !s.transcribing else { return }
+        guard s.voiceTask == nil else { return }
         s.voiceError = nil
-        s.transcript = ""
         s.voiceTask = Task { @MainActor in
+            defer { s.voiceTask = nil }
             do {
                 let url = try await s.recorder.record()
                 defer { try? FileManager.default.removeItem(at: url) }
@@ -183,8 +217,9 @@ extension AppStore {
                 let wav = try Data(contentsOf: url)
                 let result = try await client.transcribe(wav: wav, feature: "stock_intake")
                 let text = result.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-                s.transcript = text
+                try Task.checkCancellation()
                 if text.isEmpty { s.voiceError = L("没听清，再说一次") }
+                else { s.appendTranscript(text) }
             } catch is CancellationError {
                 return
             } catch {

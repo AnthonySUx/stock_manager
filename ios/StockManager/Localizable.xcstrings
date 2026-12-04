@@ -1,6 +1,86 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+  "删除照片" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Remove photo"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "写真を削除"
+        }
+      }
+    }
+  },
+  "返回确认" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Back to review"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "確認に戻る"
+        }
+      }
+    }
+  },
+  "继续添加" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Add more"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "追加する"
+        }
+      }
+    }
+  },
+  "小票或商品照片" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Receipts or product photos"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "レシートや商品の写真"
+        }
+      }
+    }
+  },
+  "写一写或说一说" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Write or dictate"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "入力するか話す"
+        }
+      }
+    }
+  },
     "番茄略加一点糖炒软，和嫩滑的鸡蛋一起铺在热米饭上。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -347,7 +427,7 @@
         }
       }
     },
-    "盒马小票 · 11月26日" : {
+    "超市小票 · 11月26日" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2717,7 +2797,7 @@
         }
       }
     },
-    "%@ 加的" : {
+    "%@加的" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

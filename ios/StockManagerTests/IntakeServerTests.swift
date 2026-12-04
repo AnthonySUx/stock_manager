@@ -8,6 +8,7 @@ final class IntakeServerTests: XCTestCase {
     struct Sent { let method: String; let path: String; let contentType: String; let body: Data }
     nonisolated(unsafe) static var sent: [Sent] = []
     nonisolated(unsafe) static var parseReply = ""
+    nonisolated(unsafe) static var imageReply: (Int, String)?
 
     /// 鸡蛋（分类 9、印刷日期、匹配到待买的番茄？不，匹配到 3 号番茄）、一项没分类的抽纸、一项被删掉的
     static let textParseReply = #"""
@@ -30,7 +31,11 @@ final class IntakeServerTests: XCTestCase {
         if method == "GET" { return ServerModeTests.household(req) }
         sent.append(Sent(method: method, path: path, contentType: req.value(forHTTPHeaderField: "Content-Type") ?? "", body: body(of: req)))
         switch path {
-        case "/api/intake/parse": return (200, parseReply)
+        case "/api/intake/parse":
+            if req.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/") == true, let imageReply {
+                return imageReply
+            }
+            return (200, parseReply)
         case "/api/intake/confirm":
             return (201, #"{"created": [{"temporary_id": "cand_0000000a", "item_id": 80}, {"temporary_id": "cand_0000000b", "item_id": 81}], "restock_done": [3], "restock_partial": [], "warnings": []}"#)
         case "/api/speech/transcribe": return (200, #"{"transcript": "买了两盒牛奶", "duration_ms": 1800}"#)
@@ -58,6 +63,7 @@ final class IntakeServerTests: XCTestCase {
         savedMember = UserDefaults.standard.object(forKey: "server.memberID")
         Self.sent = []
         Self.parseReply = Self.textParseReply
+        Self.imageReply = nil
         StubProtocol.handler = Self.handler
     }
 
@@ -140,7 +146,6 @@ final class IntakeServerTests: XCTestCase {
 
     func testTextParseThenConfirm() async throws {
         let store = try await connected()
-        store.intake.mode = .text
         store.intake.text = "番茄2个，抽纸1提"
         store.startIntakeParse()
         await store.intake.task?.value
@@ -191,11 +196,10 @@ final class IntakeServerTests: XCTestCase {
 
     func testPhotosAreSentAsMultipart() async throws {
         let store = try await connected()
-        store.intake.mode = .receipt
         let img = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { ctx in
             UIColor.red.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
         }
-        store.intake.photos = [img, img]
+        store.intake.addPhotos([IntakePhoto(image: img), IntakePhoto(image: img)])
         store.startIntakeParse()
         await store.intake.task?.value
 
@@ -206,6 +210,83 @@ final class IntakeServerTests: XCTestCase {
         XCTAssertEqual(text.components(separatedBy: #"name="images"; filename="#).count - 1, 2)
         XCTAssertTrue(text.contains("Content-Type: image/jpeg"))
         XCTAssertEqual(store.intake.candidates.count, 2)
+    }
+
+    func testMixedRequestsReuseDraftAndKeepEditedReviewFields() async throws {
+        let store = try await connected()
+        let session = store.intake
+        let photo = IntakePhoto(image: UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+        })
+        Self.imageReply = (200, #"""
+        {"operations": [
+          {"op":"update", "temporary_id":"cand_0000000a",
+           "changes":{"unopened_expiration_date":"2026-12-20", "expiration_source":"printed"}},
+          {"op":"add", "candidate":{"temporary_id":"cand_0000000d", "name":"牛奶", "quantity_value":2,
+           "quantity_unit":"盒", "confidence":0.9, "source":{"input_kind":"product_closeup"}}}
+        ]}
+        """#)
+        session.text = "番茄2个，抽纸1提"
+        session.addPhotos([photo, photo])
+        store.startIntakeParse()
+        await session.task?.value
+
+        let requests = Self.sent.filter { $0.path == "/api/intake/parse" }
+        XCTAssertEqual(requests.count, 2)
+        XCTAssertTrue(requests.first?.contentType.hasPrefix("application/json") == true)
+        let second = try XCTUnwrap(requests.last)
+        XCTAssertTrue(second.contentType.hasPrefix("multipart/form-data"))
+        let draft = try multipartDraft(second)
+        XCTAssertEqual(draft.compactMap { $0["temporary_id"] as? String }, ["cand_0000000a", "cand_0000000b"])
+        XCTAssertEqual(draft.last?["quantity_value"] as? Double, 3)
+        XCTAssertEqual(session.candidates.map(\.name), ["番茄", "抽纸", "牛奶"])
+        XCTAssertEqual(session.draft.item("cand_0000000a")?["expiration_source"]?.string, "printed")
+
+        let original = try XCTUnwrap(session.candidates.first)
+        session.candidates[0].name = "小番茄"
+        session.candidates[0].qty = "8"
+        session.candidates[0].unit = "盒"
+        session.candidates[0].subcategoryID = nil
+        session.candidates[0].expiryDays = nil
+        session.candidates[0].include = false
+        session.candidates[0].merge = false
+        session.continueAdding()
+        Self.imageReply = (200, #"""
+        {"operations": [
+           {"op":"update", "temporary_id":"cand_0000000a", "changes":{"name":"番茄", "quantity_value":2,
+            "quantity_unit":"个", "category_id":9, "unopened_expiration_date":"2026-12-24", "expiration_source":"printed"}},
+           {"op":"add","candidate":{"temporary_id":"cand_0000000e","name":"豆腐","quantity_value":1,
+            "quantity_unit":"盒","confidence":0.9,"source":{"input_kind":"receipt"}}}
+        ]}
+        """#)
+        session.addPhotos([photo])
+        store.startIntakeParse()
+        await session.task?.value
+
+        let supplement = try multipartDraft(XCTUnwrap(Self.sent.last))
+        let sentEdit = try XCTUnwrap(supplement.first)
+        XCTAssertEqual(sentEdit["name"] as? String, "小番茄")
+        XCTAssertEqual(sentEdit["quantity_value"] as? Double, 8)
+        XCTAssertEqual(sentEdit["quantity_unit"] as? String, "盒")
+        XCTAssertTrue(sentEdit["category_id"] is NSNull)
+        XCTAssertEqual(sentEdit["unopened_expiration_date"] as? String, "infinite")
+        XCTAssertEqual(session.candidates.map(\.name), ["小番茄", "抽纸", "牛奶", "豆腐"])
+        let edited = try XCTUnwrap(session.candidates.first)
+        XCTAssertEqual(edited.id, original.id)
+        XCTAssertEqual(edited.qty, "8")
+        XCTAssertEqual(edited.unit, "盒")
+        XCTAssertNil(edited.subcategoryID)
+        XCTAssertNil(edited.expiryDays)
+        XCTAssertFalse(edited.include)
+        XCTAssertFalse(edited.merge)
+    }
+
+    private func multipartDraft(_ request: Sent) throws -> [[String: Any]] {
+        let body = String(decoding: request.body, as: UTF8.self)
+        let payload = try XCTUnwrap(body.components(separatedBy: "\r\n").first { $0.hasPrefix("{") })
+        let parsed = json(Data(payload.utf8))
+        return try XCTUnwrap((parsed["draft"] as? [String: Any])?["items"] as? [[String: Any]])
     }
 
     func testTranscribeSendsWavAndFeature() async throws {

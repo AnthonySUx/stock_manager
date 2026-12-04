@@ -1,22 +1,23 @@
-import Foundation
+import SwiftUI
 
 enum DemoIntakeSample: CaseIterable {
     case text, voice, supermarketReceipt, neighborhoodReceipt, drinksPhoto, fridgePhoto
 
-    var mode: AIIntakeView.Mode {
-        switch self {
-        case .text: return .text
-        case .voice: return .voice
-        case .supermarketReceipt, .neighborhoodReceipt: return .receipt
-        case .drinksPhoto, .fridgePhoto: return .photo
-        }
+    static let photoSamples: [Self] = [.supermarketReceipt, .neighborhoodReceipt, .drinksPhoto, .fridgePhoto]
+
+    var isReceipt: Bool { self == .supermarketReceipt || self == .neighborhoodReceipt }
+
+    @MainActor var previewImage: UIImage? {
+        let renderer = ImageRenderer(content: DemoIntakePhoto(sample: self).frame(width: 160, height: 160))
+        renderer.scale = 2
+        return renderer.uiImage
     }
 
     var label: String {
         switch self {
         case .text: return L("文字")
         case .voice: return L("语音")
-        case .supermarketReceipt: return L("盒马小票 · 11月26日")
+        case .supermarketReceipt: return L("超市小票 · 11月26日")
         case .neighborhoodReceipt: return L("社区超市小票 · 11月24日")
         case .drinksPhoto: return L("一箱可乐")
         case .fridgePhoto: return L("冰箱里一层的照片")
@@ -31,6 +32,74 @@ enum DemoIntakeSample: CaseIterable {
         case .neighborhoodReceipt: return L("挂面2把，生抽1瓶，苹果6个，猫粮2kg")
         case .drinksPhoto: return L("可乐24罐")
         case .fridgePhoto: return L("老酸奶4杯，西红柿6个，青椒3个，土鸡蛋10枚")
+        }
+    }
+}
+
+/// The same illustration is rendered in the sample chip and in the selected photo strip.
+struct DemoIntakePhoto: View {
+    let sample: DemoIntakeSample
+
+    var body: some View {
+        GeometryReader { geometry in
+            let side = min(geometry.size.width, geometry.size.height)
+            artwork
+                .frame(width: 160, height: 160)
+                .scaleEffect(side / 160)
+                .frame(width: geometry.size.width, height: geometry.size.height)
+        }
+        .clipped()
+    }
+
+    @ViewBuilder private var artwork: some View {
+        if sample.isReceipt {
+            let rows = sample.input.components(separatedBy: CharacterSet(charactersIn: "，、,"))
+            ZStack {
+                Color(red: 0.60, green: 0.69, blue: 0.62)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(sample.label).font(.system(size: 9, weight: .bold))
+                    Rectangle().fill(.black.opacity(0.3)).frame(height: 1)
+                    ForEach(rows.indices, id: \.self) { index in
+                        Text(rows[index].trimmingCharacters(in: .whitespaces))
+                            .font(.system(size: 8, design: .monospaced))
+                            .lineLimit(1).minimumScaleFactor(0.65)
+                    }
+                    HStack(spacing: 2) {
+                        ForEach(0..<24) { index in
+                            Rectangle().frame(width: index.isMultiple(of: 3) ? 2 : 1, height: 10)
+                        }
+                    }
+                    .padding(.top, 5)
+                }
+                .foregroundStyle(.black)
+                .padding(11)
+                .frame(width: 122, height: 138, alignment: .topLeading)
+                .background(.white, in: RoundedRectangle(cornerRadius: 2))
+                .rotationEffect(.degrees(sample == .supermarketReceipt ? -6 : 5))
+                .shadow(color: .black.opacity(0.25), radius: 7, y: 4)
+            }
+        } else if sample == .drinksPhoto {
+            ZStack {
+                Color(red: 0.88, green: 0.79, blue: 0.62)
+                VStack(spacing: -2) {
+                    Text(AppLanguage.current.resolved == .japanese ? "🍵 🍵 🍵" : "🥫 🥫 🥫")
+                    Text(AppLanguage.current.resolved == .japanese ? "🍵 🍵 🍵" : "🥫 🥫 🥫")
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color(red: 0.69, green: 0.45, blue: 0.21))
+                        .frame(width: 128, height: 30)
+                }
+                .font(.system(size: 30))
+            }
+        } else {
+            ZStack {
+                Color(red: 0.67, green: 0.81, blue: 0.87)
+                VStack(spacing: 0) {
+                    Text("🥛 🍅 🫑").font(.system(size: 31))
+                    Rectangle().fill(.white).frame(width: 133, height: 5)
+                    Text("🥚 🥚 🥚").font(.system(size: 31))
+                    Rectangle().fill(.white).frame(width: 133, height: 5)
+                }
+            }
         }
     }
 }
@@ -51,12 +120,33 @@ enum AIParser {
 
     private static let japaneseUnits = ["パック", "カップ", "ロール", "個", "本", "枚", "株", "袋", "束", "缶", "箱", "切れ", "kg", "g", "ml"]
 
-    static func parse(_ raw: String, store: AppStore) -> [AICandidate] {
+    static func parseIntake(text: String, photos: [IntakePhoto], addingTo previous: [AICandidate], store: AppStore) -> [AICandidate] {
+        var merged = previous
+        let candidates = parse(text, store: store) + photos.flatMap { photo in
+            let sample = photo.sample ?? .fridgePhoto
+            return parse(sample.input, store: store, isReceipt: sample.isReceipt)
+        }
+        for candidate in candidates {
+            if let index = merged.firstIndex(where: {
+                $0.include && !$0.edited.contains(.quantity)
+                    && $0.name.caseInsensitiveCompare(candidate.name) == .orderedSame
+                    && $0.unit == candidate.unit
+            }), let current = parseNumber(merged[index].qty), let added = parseNumber(candidate.qty) {
+                merged[index].addRecognizedQuantity(current + added)
+                if merged[index].needsReview == nil { merged[index].needsReview = candidate.needsReview }
+            } else {
+                merged.append(candidate)
+            }
+        }
+        return merged
+    }
+
+    static func parse(_ raw: String, store: AppStore, isReceipt: Bool = false) -> [AICandidate] {
         let content = MockData.Content(.current)
         let separator: String
         switch content.language {
-        case .english: separator = #"(?i)^\s*I (?:bought|picked up|got)\s+|\band\b|[,;\n]|[.!?](?=\s|$)"#
-        case .japanese: separator = #"[、，,。;；\n]|を買いました(?=[。!?！]?$)|を買った(?=[。!?！]?$)"#
+        case .english: separator = #"(?im)^[ \t]*I (?:bought|picked up|got)\s+|\band\b|[,;\n]|[.!?](?=\s|$)"#
+        case .japanese: separator = #"[、，,。;；\n]|を買いました(?=[。!?！]?(?:\n|$))|を買った(?=[。!?！]?(?:\n|$))"#
         default: separator = #"买了|还有|以及|另外|和|[，,、;；\n。]"#
         }
         return raw
@@ -78,7 +168,7 @@ enum AIParser {
                 let food = sub.flatMap { store.sub($0)?.sub.entersRecipes } ?? false
                 var review = parsed.review
                 if parsed.unit == "斤" { review = L("单位是“斤”，不会自动换算成克") }
-                if key == "三文鱼" && store.intake.mode == .receipt {
+                if key == "三文鱼" && isReceipt {
                     review = L("小票上这行有点模糊，核对一下数量")
                 }
                 return AICandidate(name: name, qty: parsed.quantity, unit: parsed.unit ?? content.unit("个"),
