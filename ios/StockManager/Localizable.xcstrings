@@ -251,7 +251,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "plus %lld more"
+            "value" : "%lld more"
           }
         },
         "ja" : {
@@ -268,7 +268,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only %1$@ (%2$@)"
+            "value" : "Cooking with your %1$@ and %2$@"
           }
         },
         "ja" : {
@@ -285,7 +285,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only %@"
+            "value" : "Cooking with your %@"
           }
         },
         "ja" : {
@@ -353,13 +353,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trader Joe’s receipt · Nov 26"
+            "value" : "Grocery receipt · Nov 26"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "イオンのレシート・11月26日"
+            "value" : "スーパーのレシート・11月26日"
           }
         }
       }
@@ -19233,7 +19233,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use %@"
+            "value" : "Using %@"
           }
         },
         "ja" : {

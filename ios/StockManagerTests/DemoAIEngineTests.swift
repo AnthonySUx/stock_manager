@@ -113,7 +113,15 @@ final class DemoAIEngineTests: XCTestCase {
                 let preface = IdeaEngine.preface(ingredients: names, tastes: [taste], tools: store.cookware.map(\.name))
                 checkPunctuation(preface, language: language)
                 XCTAssertTrue(preface.contains(names.prefix(2).joined(separator: language == .english ? ", " : "、")), preface)
-                XCTAssertTrue(preface.contains(["en": "plus 4 more", "ja": "ほか4点", "zh-Hans": "另有 4 件厨具"][language.rawValue] ?? ""), preface)
+                if language == .english {
+                    XCTAssertFalse(preface.contains("Only "), preface)
+                    XCTAssertTrue(preface.contains("Cooking with your wok, skillet, saucepan, steamer and 4 more."), preface)
+                    let oneTool = IdeaEngine.preface(ingredients: [], tastes: [], tools: ["skillet"])
+                    XCTAssertEqual(oneTool, "Cooking with your skillet. Here are three ideas:")
+                } else {
+                    let remaining = language == .japanese ? "ほか4点" : "另有 4 件厨具"
+                    XCTAssertTrue(preface.contains(remaining), preface)
+                }
             }
         }
     }
