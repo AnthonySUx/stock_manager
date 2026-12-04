@@ -118,6 +118,17 @@ final class DemoAIEngineTests: XCTestCase {
         }
     }
 
+    func testRegionalStockSubstitutesDoNotMatchPorkIdeas() {
+        for (language, name) in [(AppLanguage.english, "Chicken breasts"), (.english, "Ground beef"), (.japanese, "牛こま")] {
+            withDemo(language) { store in
+                let ideas = IdeaEngine.ideas(idea: "", ingredients: [name], tastes: [], store: store, onlyMyTools: false)
+                XCTAssertEqual(ideas.count, 3)
+                let porkLoin = MockData.Content(language).name("里脊")
+                XCTAssertFalse(ideas.flatMap(\.ingredients).contains { $0.0 == porkLoin })
+            }
+        }
+    }
+
     private func checkPunctuation(_ text: String, language: AppLanguage, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertFalse(text.contains(";") || text.contains("；"), text, file: file, line: line)
         guard language != .chinese else { return }

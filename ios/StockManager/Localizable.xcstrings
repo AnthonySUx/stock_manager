@@ -1,6 +1,91 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "番茄略加一点糖炒软，和嫩滑的鸡蛋一起铺在热米饭上。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pinch of sugar brings out the sweetness of the tomatoes in this soft scrambled egg and rice bowl."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トマトに砂糖をひとつまみ加えて炒め、ふんわり卵と一緒にごはんにのせます。"
+          }
+        }
+      }
+    },
+    "热油炒软番茄，加少许糖，再倒入蛋液轻推至凝固。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soften the tomatoes in a little oil and add a pinch of sugar. Stir in the eggs and cook until just set."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "油でトマトを炒め、砂糖をひとつまみ加える。溶き卵を流し入れ、大きく混ぜて火を通す。"
+          }
+        }
+      }
+    },
+    "酸辣葱花汤面" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot-and-sour noodle soup with scallions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酸辣ねぎ麺"
+          }
+        }
+      }
+    },
+    "热汤加一点醋和辣椒，配鸡蛋和葱花。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinegar and chili give this scallion and egg noodle soup a bright kick."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酢と唐辛子をきかせた温かいスープに、卵と小ねぎを合わせます。"
+          }
+        }
+      }
+    },
+    "打入鸡蛋煮熟，加醋、辣椒和葱花调味。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crack in the egg and simmer until cooked. Season with vinegar and chili, and finish with scallions."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵を割り入れて火を通し、酢と唐辛子で味を調えて小ねぎを散らす。"
+          }
+        }
+      }
+    },
     "%@。可以试试下面这三道菜：" : {
       "extractionState" : "manual",
       "localizations" : {

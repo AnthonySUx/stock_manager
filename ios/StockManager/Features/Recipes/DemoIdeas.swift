@@ -23,8 +23,17 @@ enum IdeaEngine {
         let content = MockData.Content(.current)
         // Look up the demo seed key before canonicalizing. The same matcher
         // still handles alternate Chinese names and ingredient forms.
-        let bases = Set(ingredients.map { Matcher.canonical(content.stockKey(for: $0) ?? $0).base })
+        let bases = Set(ingredients.map { name in
+            let key = content.stockKey(for: name) ?? name
+            // Some demo households substitute local groceries for the original stock.
+            switch (content.language, key) {
+            case (.english, "五花肉"): return Matcher.canonical("鸡胸肉").base
+            case (.english, "猪肉末"), (.japanese, "五花肉"): return Matcher.canonical("牛肉").base
+            default: return Matcher.canonical(key).base
+            }
+        })
         let prompt = ([idea] + tastes).joined(separator: " ").lowercased()
+        let sweet = prompt.contains("甜") || prompt.contains("甘") || prompt.contains("sweet")
         let spicy = prompt.contains("辣") || prompt.contains("辛") || prompt.contains("spicy")
         let canBake = !onlyMyTools || store.hasTool(content.name("烤箱"))
         let canAirFry = !onlyMyTools || store.hasTool(content.name("空气炸锅"))
@@ -52,10 +61,12 @@ enum IdeaEngine {
 
         func tomato() -> ExploreIdea {
             make(L("番茄滑蛋盖饭"),
-                 L("炒软的番茄和嫩滑的鸡蛋铺在热米饭上。"),
+                 sweet ? L("番茄略加一点糖炒软，和嫩滑的鸡蛋一起铺在热米饭上。")
+                    : L("炒软的番茄和嫩滑的鸡蛋铺在热米饭上。"),
                  [("西红柿", 2, "个"), ("土鸡蛋", 2, "个"), ("米饭", 1, "碗")], "炒锅", 15, [
                 L("番茄切块，鸡蛋打散。"),
-                L("热油炒软番茄，倒入蛋液，轻推至凝固。"),
+                sweet ? L("热油炒软番茄，加少许糖，再倒入蛋液轻推至凝固。")
+                    : L("热油炒软番茄，倒入蛋液，轻推至凝固。"),
                 L("加盐调味，盛在热米饭上。"),
             ])
         }
@@ -134,11 +145,12 @@ enum IdeaEngine {
         }
 
         func noodles() -> ExploreIdea {
-            make(L("葱花鸡蛋汤面"),
-                 L("清汤打底，加鸡蛋和葱花，简单暖胃。"),
+            make(spicy ? L("酸辣葱花汤面") : L("葱花鸡蛋汤面"),
+                 spicy ? L("热汤加一点醋和辣椒，配鸡蛋和葱花。") : L("清汤打底，加鸡蛋和葱花，简单暖胃。"),
                  [("挂面", 1, "把"), ("土鸡蛋", 1, "个"), ("小葱", 2, "根")], "汤锅", 12, [
                 L("汤煮开后下入面条，按包装时间煮熟。"),
-                L("打入鸡蛋煮熟，撒葱花后盛出。"),
+                spicy ? L("打入鸡蛋煮熟，加醋、辣椒和葱花调味。")
+                    : L("打入鸡蛋煮熟，撒葱花后盛出。"),
             ])
         }
 
