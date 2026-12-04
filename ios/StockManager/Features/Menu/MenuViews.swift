@@ -378,7 +378,7 @@ struct MenuEntryRow: View {
     private var byline: String {
         switch entry.status {
         case .cooked(let by, let at): return "\(store.memberName(by)) · \(at.humanAgo)"
-        default: return L("\(store.memberName(entry.proposedBy)) 加的")
+        default: return L("\(store.memberName(entry.proposedBy))加的")
         }
     }
 

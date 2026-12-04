@@ -46,9 +46,9 @@ struct ContinueSection: View {
             out.append(Line(id: "intake", symbol: "exclamationmark.triangle", title: L("AI 识别没成功"),
                             detail: why, tone: Tone.expired,
                             actionTitle: L("重试"), action: { store.startIntakeParse() }, discard: { store.discardIntake() }))
-        case (.input, _) where x.hasInput && !store.intakeVisible:
+        case (.input, _) where x.isUnfinished && !store.intakeVisible:
             out.append(Line(id: "intake", symbol: "sparkles", title: L("AI 入库填到一半"),
-                            detail: "\(x.mode.title) · \(x.updatedAt.humanAgo)",
+                            detail: x.updatedAt.humanAgo,
                             actionTitle: L("继续"), action: { store.sheet = .aiIntake }, discard: { store.discardIntake() }))
         default: break
         }

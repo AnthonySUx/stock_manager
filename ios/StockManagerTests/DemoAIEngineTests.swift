@@ -40,8 +40,7 @@ final class DemoAIEngineTests: XCTestCase {
         for (language, names, units) in expectations {
             withDemo(language) { store in
                 for (index, sample) in DemoIntakeSample.allCases.enumerated() {
-                    store.intake.mode = sample.mode
-                    let candidates = AIParser.parse(sample.input, store: store)
+                    let candidates = AIParser.parse(sample.input, store: store, isReceipt: sample.isReceipt)
                     let context = "\(language.rawValue): \(sample.input)"
                     XCTAssertEqual(candidates.map(\.name), names[index], context)
                     XCTAssertEqual(candidates.map(\.unit), units[index], context)
@@ -55,11 +54,87 @@ final class DemoAIEngineTests: XCTestCase {
                         }
                     }
                 }
-                store.intake.mode = .receipt
-                let receipt = AIParser.parse(DemoIntakeSample.supermarketReceipt.input, store: store)
+                let receipt = AIParser.parse(DemoIntakeSample.supermarketReceipt.input, store: store, isReceipt: true)
                 XCTAssertNotNil(receipt.first { $0.expiryDays == 2 && $0.needsReview != nil })
             }
         }
+    }
+
+    func testMixedIntakeMergesTextVoiceAndExamplePhotosInAllLanguages() async throws {
+        let cases: [(AppLanguage, String, String, String, String)] = [
+            (.chinese, "可乐2罐", "可乐", "罐", "小葱"),
+            (.english, "2 cans of sparkling water", "Sparkling water", "can", "Green onions"),
+            (.japanese, "麦茶2本", "麦茶", "本", "小ねぎ"),
+        ]
+        for (language, text, drink, unit, onions) in cases {
+            let override = AppLanguage.testOverride
+            let saved = UserDefaults.standard.object(forKey: AppLanguage.storageKey)
+            defer {
+                AppLanguage.testOverride = override
+                UserDefaults.standard.set(saved, forKey: AppLanguage.storageKey)
+                AppLanguage.applySaved()
+            }
+            AppLanguage.testOverride = language
+            AppLanguage.apply(language)
+            let store = AppStore()
+            store.apply(MockData.demoFamily(language: language))
+            store.intakeVisible = true
+            let session = store.intake
+            session.text = text
+            session.appendTranscript(DemoIntakeSample.voice.input)
+            XCTAssertEqual(session.text, text + "\n" + DemoIntakeSample.voice.input)
+            session.addPhotos(try [.supermarketReceipt, .drinksPhoto].map(photo))
+            store.startIntakeParse(demoStepDuration: .zero)
+            await session.task?.value
+
+            XCTAssertEqual(session.phase, .review)
+            XCTAssertFalse(session.hasInput)
+            let drinks = session.candidates.filter { $0.name == drink && $0.unit == unit }
+            XCTAssertEqual(drinks.map(\.qty), ["32"])
+            XCTAssertTrue(session.candidates.contains { $0.name == onions })
+            XCTAssertTrue(session.candidates.contains { $0.name == L("三文鱼") })
+        }
+    }
+
+    func testAddingAnotherExamplePreservesDemoReviewEdits() async throws {
+        let store = AppStore()
+        store.intakeVisible = true
+        let session = store.intake
+        session.text = "土鸡蛋3枚"
+        store.startIntakeParse(demoStepDuration: .zero)
+        await session.task?.value
+
+        XCTAssertEqual(session.candidates.count, 1)
+        let category = UUID()
+        session.candidates[0].name = "鸡蛋"
+        session.candidates[0].qty = "8"
+        session.candidates[0].unit = "颗"
+        session.candidates[0].subcategoryID = category
+        session.candidates[0].expiryDays = 14
+        session.candidates[0].include = false
+        session.candidates[0].merge = false
+        let originalID = session.candidates[0].id
+        session.continueAdding()
+        XCTAssertTrue(session.isUnfinished)
+        XCTAssertFalse(session.hasInput)
+        session.addPhotos([try photo(.drinksPhoto)])
+        store.startIntakeParse(demoStepDuration: .zero)
+        await session.task?.value
+
+        XCTAssertEqual(session.phase, .review)
+        XCTAssertEqual(session.candidates.map(\.name), ["鸡蛋", "可乐"])
+        let edited = try XCTUnwrap(session.candidates.first)
+        XCTAssertEqual(edited.id, originalID)
+        XCTAssertEqual(edited.qty, "8")
+        XCTAssertEqual(edited.unit, "颗")
+        XCTAssertEqual(edited.subcategoryID, category)
+        XCTAssertEqual(edited.expiryDays, 14)
+        XCTAssertFalse(edited.include)
+        XCTAssertFalse(edited.merge)
+    }
+
+    private func photo(_ sample: DemoIntakeSample) throws -> IntakePhoto {
+        IntakePhoto(image: try XCTUnwrap(sample.previewImage), sample: sample)
     }
 
     func testIntakeQuantitiesAndMissingQuantityWarning() {

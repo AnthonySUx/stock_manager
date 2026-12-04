@@ -13,13 +13,18 @@ enum AITaskState: Equatable {
 /// AI 入库：输入 → 识别中 → 待确认
 struct PendingNotice { let text: String; let symbol: String; let error: Bool; let action: ToastAction? }
 
+struct IntakePhoto: Identifiable {
+    let id = UUID()
+    let image: UIImage
+    var sample: DemoIntakeSample?
+}
+
 @Observable
 final class IntakeSession {
-    var mode: AIIntakeView.Mode = .text
+    static let photoLimit = 8
+
     var text = ""
-    var transcript = ""
-    var photos: [UIImage] = []
-    var pickedSample: DemoIntakeSample?
+    private(set) var photos: [IntakePhoto] = []
     var phase: AIIntakeView.Phase = .input
     var state: AITaskState = .idle
     var progress = 0.0
@@ -32,17 +37,49 @@ final class IntakeSession {
     let recorder = MainActor.assumeIsolated { VoiceRecorder() }
     var transcribing = false
     var voiceError: String?
-    @ObservationIgnored var voiceTask: Task<Void, Never>?
+    var voiceTask: Task<Void, Never>?
 
-    var hasInput: Bool {
-        switch mode {
-        case .text: return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        case .voice: return !transcript.isEmpty
-        case .receipt, .photo: return !photos.isEmpty || pickedSample?.mode == mode
+    var trimmedText: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var hasInput: Bool { !trimmedText.isEmpty || !photos.isEmpty }
+    var isUnfinished: Bool { phase != .input || state != .idle || hasInput || !candidates.isEmpty }
+
+    func appendTranscript(_ transcript: String) {
+        let addition = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !addition.isEmpty else { return }
+        if trimmedText.isEmpty {
+            text = addition
+        } else {
+            text += text.hasSuffix("\n") ? addition : "\n" + addition
         }
+        updatedAt = .now
     }
-    /// 有没做完的东西：写了没提交 / 在识别 / 识别好了没确认 / 失败了
-    var isUnfinished: Bool { phase != .input || state != .idle || hasInput }
+
+    func addPhotos(_ additions: [IntakePhoto]) {
+        photos.append(contentsOf: additions.prefix(max(0, Self.photoLimit - photos.count)))
+        updatedAt = .now
+    }
+
+    func removePhoto(_ id: UUID) {
+        photos.removeAll { $0.id == id }
+        updatedAt = .now
+    }
+
+    func continueAdding() {
+        phase = .input
+        state = .idle
+        updatedAt = .now
+    }
+
+    func finishParsing(_ result: [AICandidate], consumedText: Bool, consumedPhotos: Bool) {
+        if consumedText { text = "" }
+        if consumedPhotos { photos = [] }
+        voiceError = nil
+        candidates = result
+        phase = .review
+        state = .done
+        progress = 1
+        updatedAt = .now
+    }
 }
 
 /// AI 探索：流式生成灵感、展开成菜谱草稿
@@ -102,15 +139,16 @@ extension AppStore {
 
     // MARK: AI 入库
 
-    func startIntakeParse() {
+    func startIntakeParse(demoStepDuration: Duration = .milliseconds(120)) {
+        guard intake.phase == .input, intake.hasInput, !intake.state.isRunning, intake.voiceTask == nil else { return }
         if let client = server {
             startServerIntakeParse(client)
             return
         }
         let s = intake
-        s.task?.cancel()
-        let source = intakeSource(s)
-        let mode = s.mode
+        let text = s.trimmedText
+        let photos = s.photos
+        let previous = s.candidates
         withAnimation(Motion.smooth) {
             s.phase = .parsing
             s.state = .running
@@ -118,15 +156,21 @@ extension AppStore {
             s.updatedAt = .now
         }
         // 识别要一会儿：照片/小票比文字慢（真接口通常 30–60 秒）
-        let steps = (mode == .photo || mode == .receipt) ? 120 : 24
-        let stages: [String] = (mode == .photo || mode == .receipt)
-            ? [L("上传照片"), L("识别商品和数量"), L("对照家里的库存"), L("整理结果")]
-            : [L("读懂你写的内容"), L("拆出名称、数量、单位"), L("对照家里的库存"), L("整理结果")]
+        let steps = photos.isEmpty ? 24 : 120
+        var stages: [String] = []
+        if !text.isEmpty {
+            stages += [L("读懂你写的内容"), L("拆出名称、数量、单位")]
+        }
+        if !photos.isEmpty {
+            stages += [L("上传照片"), L("识别照片里的商品")]
+        }
+        stages += [L("对照家里的库存"), L("整理结果")]
+        s.stage = stages[0]
         let endBG = withBackgroundTime("ai-intake")
         s.task = Task { @MainActor [weak self] in
             defer { endBG() }
             for i in 1...steps {
-                try? await Task.sleep(nanoseconds: 120_000_000)
+                try? await Task.sleep(for: demoStepDuration)
                 if Task.isCancelled { return }
                 withAnimation(.linear(duration: 0.12)) { s.progress = Double(i) / Double(steps) }
                 s.stage = stages[min(stages.count - 1, (i - 1) * stages.count / steps)]
@@ -142,13 +186,12 @@ extension AppStore {
                                action: ToastAction(label: L("重试")) { [weak self] in self?.startIntakeParse() })
                 return
             }
-            let result = AIParser.parse(source, store: self)
-            withAnimation(Motion.smooth) {
-                s.candidates = result
-                s.phase = .review
-                s.state = .done
+            let result = AIParser.parseIntake(text: text, photos: photos, addingTo: previous, store: self)
+            guard !result.isEmpty else {
+                self.intakeFailed(L("没认出要入库的东西"))
+                return
             }
-            s.updatedAt = .now
+            withAnimation(Motion.smooth) { s.finishParsing(result, consumedText: !text.isEmpty, consumedPhotos: !photos.isEmpty) }
             if !self.intakeVisible || UIApplication.shared.applicationState != .active {
                 self.notifyTask(L("AI 识别好了：\(result.count) 项等你确认"),
                                action: ToastAction(label: L("查看")) { [weak self] in self?.sheet = .aiIntake })
@@ -170,16 +213,6 @@ extension AppStore {
         intake.task?.cancel()
         intake.voiceTask?.cancel()
         intake = IntakeSession()
-    }
-
-    private func intakeSource(_ s: IntakeSession) -> String {
-        switch s.mode {
-        case .text: return s.text
-        case .voice: return s.transcript
-        case .receipt, .photo:
-            if let sample = s.pickedSample, sample.mode == s.mode { return sample.input }
-            return s.mode == .receipt ? DemoIntakeSample.supermarketReceipt.input : DemoIntakeSample.fridgePhoto.input
-        }
     }
 
     // MARK: AI 探索
