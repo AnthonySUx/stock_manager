@@ -69,9 +69,9 @@ database is not at the newest revision.
 .venv/bin/python -m alembic current           # shows "<revision> (head)"
 ```
 
-Migrations keep existing data. Some releases also need a one-off script, such
-as the ingredient backfill in [Ingredients](ingredients.md). Release notes say
-when.
+Migrations keep existing data. A few changes also need a one-off script after
+the migration, such as the ingredient backfill in [Ingredients](ingredients.md).
+The page for that feature says so.
 
 To change the schema, edit `stock_manager/api/models.py`, then generate and
 review a migration and commit both:

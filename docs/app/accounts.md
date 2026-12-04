@@ -1,9 +1,14 @@
-# Personal accounts and device sessions
+# Accounts
 
-Use a session bearer token for account and space endpoints. Business requests
-using a session also include `X-Space-Id`. The server verifies membership and
-uses the account’s member profile. Legacy requests use the shared credential
-and `X-Member-Id` and are fixed to the legacy space. `GET /api/health` is public.
+Email accounts, device sessions, spaces and invitations. The server supports
+all of this. The iOS app does not use accounts yet. It still connects with the
+household token.
+
+Use a session bearer token for account and space endpoints. Other requests
+made with a session also include `X-Space-Id`. The server checks membership
+and uses the account’s member profile. Requests with the household token
+(called legacy below) use `X-Member-Id` and always act in the legacy space.
+`GET /api/health` is public.
 
 ## Derive keys on the client
 
@@ -64,8 +69,9 @@ server returns `login_locked` even if the supplied key is correct. Wait for
   `auth_key` to `POST /api/auth/reset-password`. Use the iteration count from
   prelogin to derive the new keys. You can include `device_name` to label the
   new session. The reset revokes every previous session and returns a new
-  `token`. A password reset restores login. Recovering future end-to-end
-  encrypted data will require another signed-in device or a recovery code.
+  `token`. A password reset restores login. End-to-end encryption is planned. Once
+  it exists, encrypted data will also need another signed-in device or a
+  recovery code.
 - **Change email.** With your current session, send the new `email` and
   `auth_key` to `POST /api/account/email`. Submit the received `email_code`
   to `POST /api/account/email/confirm` with the current session. The server

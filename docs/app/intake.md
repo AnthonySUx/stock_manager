@@ -1,5 +1,6 @@
-# AI-assisted stock intake
+# AI intake
 
+AI intake turns text, speech and photos into a draft list of stock items.
 The app keeps the draft between requests. Parsing text suggests edits to that
 draft. The user reviews the resulting items and confirms them as a batch.
 
@@ -11,12 +12,11 @@ flowchart LR
     Confirm --> Stock["Stock and restock changes"]
 ```
 
-Both endpoints require the shared API token.
+Both endpoints need a bearer token: the household token or an account session.
 
 ## Transcribe a recording
 
-Call `POST /api/speech/transcribe` with the shared API token and
-`multipart/form-data`. Send one file in `audio` and optionally set `feature`
+Call `POST /api/speech/transcribe` with `multipart/form-data`. Send one file in `audio` and optionally set `feature`
 to `stock_intake` or `recipe_explore` for server logs. DeepSeek detects the
 spoken language automatically. The API returns the transcript and duration
 in milliseconds. The app can use the transcript as text for the intake draft.
@@ -180,7 +180,7 @@ uploads in memory and logs the count and total bytes.
 
 Check `GET /api/capabilities` for `ai.vision` before offering image intake.
 It requires a configured AI provider and `AI_VISION_ENABLED=true`.
-The switch defaults to off pending provider validation. See [backend setup](setup.md).
+The switch is off by default. See [Server configuration](setup.md#ai).
 
 ### Product names and labels
 
@@ -268,10 +268,11 @@ candidate has `name: null`, like a generic label, and keeps `raw_name` and any
 `generic_name` for display. The confidence of every first-seen label is capped
 at 0.5. Labels that match an `auto` alias still use the learned name.
 
-`RECEIPT_PRODUCT_LOOKUP_PROVIDER=none` is the available lookup mode. First-seen
-labels use `match_method=ai_knowledge`. Future providers plug into
-`receipt_lookup.lookup_products(raw_names, store)`, whose inputs are limited
-to the store and raw item labels.
+There is no product database lookup yet. `RECEIPT_PRODUCT_LOOKUP_PROVIDER`
+accepts only `none`, and first-seen labels use `match_method=ai_knowledge`.
+A future provider would plug into
+`receipt_lookup.lookup_products(raw_names, store)`, which receives only the
+store and the raw item labels.
 
 ## Confirm the reviewed draft
 
@@ -411,7 +412,8 @@ Send the same JSON or multipart body as `/api/intake/parse` to
 `POST /api/intake/parse-jobs`. Validation, AI availability, and the shared
 AI quota are checked before acceptance. A successful submission counts
 once and returns HTTP 202 with `job_id` and `status: "queued"`.
-The synchronous parse endpoint remains available.
+The synchronous parse endpoint remains available. The iOS app uses it today
+and does not use background jobs yet.
 
 - `GET /api/ai-jobs/{id}` returns the job status, the intake parse response
   under `result` on success, or `error_code` on failure. Set `wait=25` to
@@ -422,10 +424,10 @@ The synchronous parse endpoint remains available.
 - `GET /api/ai-jobs/{id}/result-download` streams the same JSON as the
   detail endpoint. While waiting it sends a space every 10 seconds. After
   10 minutes it sends the current status so the client can reconnect.
-  Disconnecting leaves the job running. iOS can use a background URLSession
-  to report completion when the app is suspended. After a force quit the
-  app can find the result the next time it opens. Capabilities report
-  `push: false`.
+  Disconnecting leaves the job running. A client can use a background
+  URLSession to learn about completion while it is suspended, and find the
+  result after a force quit the next time it opens. There are no push
+  notifications (`push: false` in capabilities).
 
 Run the backend with **one Uvicorn worker**. The server runs up to two AI
 jobs at once. Queued jobs resume on startup. Previously running jobs become

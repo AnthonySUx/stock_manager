@@ -1,9 +1,17 @@
-# Household
+# Family
+
+Members, meal plans, wishes, the activity log, copying between spaces and
+Recently deleted.
+
+The iOS app uses members and profile PINs today. Meal plans, wishes and
+votes, the activity log, spaces and Recently deleted are available on the
+server, but the app does not use them yet. Its today's menu and reactions
+stay on the device.
 
 ## Members
 
-The household uses one API token. Profiles record who acted through the
-optional `X-Member-Id` header. Endpoints that require an acting member return
+With the household token, profiles record who acted through the optional
+`X-Member-Id` header. Endpoints that require an acting member return
 `422 member_required` when the header is missing. Endpoints that read the
 header return `422 member_invalid` for an invalid, missing-in-storage, or
 archived ID.
@@ -20,9 +28,9 @@ archived ID.
 
 ## Profile PINs
 
-A profile PIN helps people avoid selecting the wrong profile. All requests
-still use the shared household token, and the PIN does not authenticate
-`X-Member-Id`. Member responses use `has_pin` to show whether a PIN is set.
+A profile PIN helps people avoid selecting the wrong profile. It is not a
+security boundary. Requests still use the household token, and the PIN does
+not authenticate `X-Member-Id`. Member responses use `has_pin` to show whether a PIN is set.
 
 - `PUT /api/members/{id}/pin` sets a four-digit string `pin`. Include
   `current_pin` when changing an existing PIN.
@@ -125,7 +133,7 @@ Stock, restock items, recipes, and recipe photos expose
 name, color, and archive flag. Existing records and writes without a member
 header have null attribution.
 
-Activity is household information. The shared API token does not verify
+Activity is household information. The household token does not verify
 which member supplied `X-Member-Id`, so the log is not a tamper-proof audit
 trail. Reads, previews, unsaved AI requests, PIN checks, automatic
 stock status refreshes, recommendations, and built-in HowToCook imports

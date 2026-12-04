@@ -27,8 +27,8 @@ Debug 包的 bundle id 是 `com.stockmanager.native.dev`，可以和其他版本
 
 ## 运行
 
-1. 打开 `ios/StockManager.xcodeproj`，选 `StockManager` scheme 和一台 iOS 17 以上的模拟器，按 `Command-R`。
-2. 先按 [Mac quick start](../docs/app/mac-quickstart.md) 启动 MySQL 和后端。
+1. 按 [Mac quick start](../docs/app/mac-quickstart.md) 启动 MySQL 和后端。只看演示家庭可以跳过这一步。
+2. 打开 `ios/StockManager.xcodeproj`，选 `StockManager` scheme 和一台 iOS 17 以上的模拟器，按 `Command-R`。
 3. 首次启动选「连接家里的服务器」：
    - 地址：模拟器填 `http://localhost:8000`，真机填 Mac 的局域网地址加 `:8000`。会自动补上 `/api`。
    - 家庭令牌：`.env` 里的 `API_TOKEN`。
@@ -45,7 +45,7 @@ Debug 包的 bundle id 是 `com.stockmanager.native.dev`，可以和其他版本
 | 日本語 | 佐藤家 | 佐藤 美咲、佐藤 健太、佐藤 和子、佐藤 はる | 猫「もち」 |
 | English | The Parkers | Emily Parker、Daniel Parker、Linda Parker、Ellie Parker | Cat “Maple” |
 
-本地演示账号为 `demo@example.com`，密码为 `123456`。旧账号 `lin@example.com` 也可以登录同一个演示家庭。每套演示数据中有一位成员设置了进入密码 `1234`。在演示家庭切换界面语言会重新生成数据并回到成员选择页。
+演示家庭的登录页可以用 `demo@example.com` / `123456`，旧账号 `lin@example.com` 也能进同一个演示家庭。这些账号只存在于 App 里，不连服务器。每套演示数据中有一位成员设置了进入密码 `1234`。在演示家庭切换界面语言会重新生成数据并回到成员选择页。
 
 本地建家时，默认分类和位置按当时的语言生成。选择示例数据会放入该语言的库存和菜谱，未选择时只带入内置菜谱。简体中文沿用原有 HowToCook 菜谱，日文和英文使用原创家常示例。切换界面语言后，已建立的家庭保留原有数据。
 
@@ -77,18 +77,20 @@ cp ios/Config/Local.xcconfig.example ios/Config/Local.xcconfig
 
 ## 构建和测试
 
+在仓库根目录运行：
+
 ```bash
-./scripts/build.sh build
+./ios/scripts/build.sh build
 ```
 
 ```bash
-./scripts/build.sh test       # 需要可用的 iOS 模拟器
+./ios/scripts/build.sh test       # 需要可用的 iOS 模拟器
 ```
 
 测试默认使用 `iPhone 17`。如果本机没有这台模拟器，可以设置 `IOS_TEST_DESTINATION`，例如：
 
 ```bash
-IOS_TEST_DESTINATION='platform=iOS Simulator,name=iPhone 17 Pro' ./scripts/build.sh test
+IOS_TEST_DESTINATION='platform=iOS Simulator,name=iPhone 17 Pro' ./ios/scripts/build.sh test
 ```
 
 ## 安全与数据
