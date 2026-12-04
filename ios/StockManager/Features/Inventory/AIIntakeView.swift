@@ -90,8 +90,9 @@ struct AIIntakeView: View {
         }
         .onAppear {
             store.intakeVisible = true
-            if ProcessInfo.processInfo.arguments.contains("-autoparse"), session.phase == .input, !session.hasInput {
-                session.text = "土鸡蛋30个，纯牛奶2盒、西兰花1颗，五花肉2斤，抽纸1提，猫砂2袋"
+            if !store.isServerMode, ProcessInfo.processInfo.arguments.contains("-autoparse"),
+               session.phase == .input, !session.hasInput {
+                session.text = DemoIntakeSample.text.input
                 store.startIntakeParse()
             }
         }
@@ -123,8 +124,8 @@ struct AIIntakeView: View {
                     switch session.mode {
                     case .text: textInput
                     case .voice: voiceInput
-                    case .receipt: photoInput(title: L("拍一张购物小票"), samples: ["盒马小票 · 11月26日", "社区超市小票 · 11月24日"])
-                    case .photo: photoInput(title: L("拍下刚买的商品"), samples: ["一箱可乐", "冰箱里一层的照片"])
+                    case .receipt: photoInput(title: L("拍一张购物小票"), samples: [.supermarketReceipt, .neighborhoodReceipt])
+                    case .photo: photoInput(title: L("拍下刚买的商品"), samples: [.drinksPhoto, .fridgePhoto])
                     }
                 }
 
@@ -164,11 +165,16 @@ struct AIIntakeView: View {
         @Bindable var session = store.intake
         return VStack(alignment: .leading, spacing: 10) {
             Text("买了什么，随便写").font(.headline)
-            TextField("比如：鸡蛋30个、牛奶2盒、西兰花1颗，还有一提抽纸", text: $session.text, axis: .vertical)
+            TextField(store.isServerMode ? L("比如：鸡蛋30个、牛奶2盒、西兰花1颗，还有一提抽纸") : DemoIntakeSample.text.input,
+                      text: $session.text, axis: .vertical)
                 .lineLimit(4...8)
                 .padding(12)
                 .background(Tone.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            Button("填入示例") { session.text = "土鸡蛋30个，纯牛奶2盒、西兰花1颗，五花肉500g，抽纸1提，猫砂2袋" }
+            Button("填入示例") {
+                session.text = store.isServerMode
+                    ? "土鸡蛋30个，纯牛奶2盒、西兰花1颗，五花肉500g，抽纸1提，猫砂2袋"
+                    : DemoIntakeSample.text.input
+            }
                 .buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
         }
     }
@@ -221,7 +227,7 @@ struct AIIntakeView: View {
         VStack(spacing: 14) {
             Text(recording ? L("正在听…") : (session.transcript.isEmpty ? L("按住说出买了什么") : L("识别到的话"))).font(.headline)
             if !session.transcript.isEmpty {
-                Text("“\(session.transcript)”").font(.body).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
+                Text(session.transcript).font(.body).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
             }
             HStack(spacing: 4) {
                 ForEach(0..<18, id: \.self) { i in
@@ -234,7 +240,7 @@ struct AIIntakeView: View {
             Button {
                 if recording {
                     recording = false
-                    session.transcript = "买了两斤五花肉，一把小葱，还有一盒老豆腐和六罐可乐"
+                    session.transcript = DemoIntakeSample.voice.input
                 } else {
                     session.transcript = ""
                     recording = true
@@ -253,7 +259,7 @@ struct AIIntakeView: View {
     }
 
     /// 拍照 / 传图：打开录入拍照界面；拍好的图在这里排成一行
-    private func photoInput(title: String, samples: [String]) -> some View {
+    private func photoInput(title: String, samples: [DemoIntakeSample]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline)
             if session.photos.isEmpty {
@@ -286,7 +292,7 @@ struct AIIntakeView: View {
                     Text("没有现成照片？用示例试试：").font(.footnote).foregroundStyle(Tone.inkSoft)
                     FlowLayout(spacing: 6) {
                         ForEach(samples, id: \.self) { s in
-                            SelectChip(text: s, selected: session.pickedSample == s) { session.pickedSample = s }
+                            SelectChip(text: s.label, selected: session.pickedSample == s) { session.pickedSample = s }
                         }
                     }
                 }
@@ -441,7 +447,7 @@ private struct CandidateEditor: View {
                     Section(g.name) { ForEach(g.subs) { s in Text(s.name).tag(Optional(s.id)) } }
                 }
             }
-            Picker("过期", selection: $candidate.expiryDays) {
+            Picker("保质期至", selection: $candidate.expiryDays) {
                 Text("不填").tag(Int?.none)
                 ForEach(expiryChoices, id: \.self) { d in Text(expiryLabel(d)).tag(Optional(d)) }
             }
@@ -458,61 +464,6 @@ private struct CandidateEditor: View {
                     }
                 }
             }
-        }
-    }
-}
-
-/// 模拟 AI 解析：中文顿号/逗号/空格分隔，提取数量和单位
-enum AIParser {
-    static func parse(_ raw: String, store: AppStore) -> [AICandidate] {
-        let cnNums: [String: String] = ["一": "1", "两": "2", "二": "2", "三": "3", "四": "4", "五": "5", "六": "6", "七": "7", "八": "8", "九": "9", "十": "10"]
-        var s = raw
-        for w in ["买了", "还有", "和", "以及", "另外"] { s = s.replacingOccurrences(of: w, with: "，") }
-        let parts = s.components(separatedBy: CharacterSet(charactersIn: "，,、;；\n 。")).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        let units = (Matcher.commonUnits + ["枚", "颗", "斤", "份", "杯", "支", "听", "只"]).sorted { $0.count > $1.count }
-        return parts.map { p in
-            var t = p
-            for (k, v) in cnNums { for u in units { t = t.replacingOccurrences(of: k + u, with: v + u) } }
-            var qty = "1", unit = "", name = t, review: String?
-            let scanner = t
-            if let r = scanner.range(of: "[0-9]+(\\.[0-9]+)?", options: .regularExpression) {
-                qty = String(scanner[r])
-                let before = String(scanner[..<r.lowerBound])
-                let after = String(scanner[r.upperBound...])
-                if let u = units.first(where: { after.hasPrefix($0) }) {
-                    unit = u
-                    let rest = String(after.dropFirst(u.count))
-                    name = before.isEmpty ? rest : before
-                } else if let u = units.first(where: { before.hasSuffix($0) }) {
-                    unit = u
-                    name = after
-                } else {
-                    name = before.isEmpty ? after : before
-                    review = L("没认出单位，请补上")
-                }
-            } else {
-                review = L("没写数量，先按 1 处理")
-            }
-            if unit == L("斤") { review = L("单位是“斤”，不会自动换算成克") }
-            name = name.trimmingCharacters(in: .whitespaces)
-            if name.contains(L("三文鱼")) { review = L("小票上这行有点模糊，核对一下数量") }
-            let sub = store.guessSubcategory(for: name)
-            let isFood = sub.flatMap { store.sub($0)?.sub.entersRecipes } ?? false
-            let days: Int? = isFood ? defaultDays(name) : nil
-            return AICandidate(name: name, qty: qty, unit: unit.isEmpty ? "个" : unit, subcategoryID: sub, expiryDays: days, needsReview: review)
-        }
-    }
-
-    static func defaultDays(_ name: String) -> Int? {
-        let s = Matcher.guessSubcategoryName(name)
-        switch s {
-        case "蔬菜": return 3
-        case "水果": return 7
-        case "肉禽", "水产": return 2
-        case "蛋奶": return name.contains("蛋") ? 14 : 7
-        case "主食": return 90
-        case "调味": return 365
-        default: return nil
         }
     }
 }

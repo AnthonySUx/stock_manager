@@ -15,6 +15,11 @@ extension MockData {
             return language == .japanese ? pair.ja : pair.en
         }
 
+        /// Reverse lookup for the demo engines, using the same names as the seeded stock.
+        func stockKey(for name: String) -> String? {
+            Self.englishStock.keys.first { self.name($0).caseInsensitiveCompare(name) == .orderedSame }
+        }
+
         var familyName: String { name("林家小厨") }
         var petName: String { name("年糕") }
 

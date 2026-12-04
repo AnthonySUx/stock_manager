@@ -543,7 +543,7 @@ struct SuggestionRow: View {
             }
             SupplyGauge(item: s.item, height: 4)
             if s.planDriven {
-                Text("\(store.nextShoppingLabel)去买；错过要等到 \(store.shoppingAfterNext.monthDay)")
+                Text("\(store.nextShoppingLabel)去买。错过要等到 \(store.shoppingAfterNext.monthDay)")
                     .font(.caption).foregroundStyle(Tone.inkSoft)
             }
         }

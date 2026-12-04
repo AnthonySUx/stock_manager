@@ -1,6 +1,1389 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "番茄略加一点糖炒软，和嫩滑的鸡蛋一起铺在热米饭上。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pinch of sugar brings out the sweetness of the tomatoes in this soft scrambled egg and rice bowl."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トマトに砂糖をひとつまみ加えて炒め、ふんわり卵と一緒にごはんにのせます。"
+          }
+        }
+      }
+    },
+    "热油炒软番茄，加少许糖，再倒入蛋液轻推至凝固。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soften the tomatoes in a little oil and add a pinch of sugar. Stir in the eggs and cook until just set."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "油でトマトを炒め、砂糖をひとつまみ加える。溶き卵を流し入れ、大きく混ぜて火を通す。"
+          }
+        }
+      }
+    },
+    "酸辣葱花汤面" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot-and-sour noodle soup with scallions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酸辣ねぎ麺"
+          }
+        }
+      }
+    },
+    "热汤加一点醋和辣椒，配鸡蛋和葱花。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinegar and chili give this scallion and egg noodle soup a bright kick."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酢と唐辛子をきかせた温かいスープに、卵と小ねぎを合わせます。"
+          }
+        }
+      }
+    },
+    "打入鸡蛋煮熟，加醋、辣椒和葱花调味。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crack in the egg and simmer until cooked. Season with vinegar and chili, and finish with scallions."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵を割り入れて火を通し、酢と唐辛子で味を調えて小ねぎを散らす。"
+          }
+        }
+      }
+    },
+    "%@。可以试试下面这三道菜：" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Here are three ideas:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@。おすすめはこの3品です。"
+          }
+        }
+      }
+    },
+    "想吃 %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flavors: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好みは%@"
+          }
+        }
+      }
+    },
+    "米饭" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cooked rice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ごはん"
+          }
+        }
+      }
+    },
+    "淀粉" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cornstarch"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片栗粉"
+          }
+        }
+      }
+    },
+    "芝士" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チーズ"
+          }
+        }
+      }
+    },
+    "面粉" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-purpose flour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小麦粉"
+          }
+        }
+      }
+    },
+    "瓣" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "clove"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片"
+          }
+        }
+      }
+    },
+    "碗" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bowl"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "杯"
+          }
+        }
+      }
+    },
+    "句子分隔符" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ". "
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "，"
+          }
+        }
+      }
+    },
+    "另有 %lld 件厨具" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか%lld点"
+          }
+        }
+      }
+    },
+    "只用 %@（%@）" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cooking with your %1$@ and %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使う器具は%1$@（%2$@）"
+          }
+        }
+      }
+    },
+    "只用 %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cooking with your %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使う器具は%@"
+          }
+        }
+      }
+    },
+    "食材：" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingredients: "
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "材料："
+          }
+        }
+      }
+    },
+    "厨具：" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookware: "
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調理器具："
+          }
+        }
+      }
+    },
+    "保质期至" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限"
+          }
+        }
+      }
+    },
+    "盒马小票 · 11月26日" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grocery receipt · Nov 26"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スーパーのレシート・11月26日"
+          }
+        }
+      }
+    },
+    "社区超市小票 · 11月24日" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neighborhood grocery receipt · Nov 24"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近所のスーパーのレシート・11月24日"
+          }
+        }
+      }
+    },
+    "一箱可乐" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case of sparkling water"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦茶のケース"
+          }
+        }
+      }
+    },
+    "冰箱里一层的照片" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fridge shelf"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冷蔵庫の棚"
+          }
+        }
+      }
+    },
+    "土鸡蛋30枚，纯牛奶2盒，西兰花1颗，五花肉500g，抽纸1提，猫砂2袋" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dozen eggs, 2 cartons of milk, 1 head of broccoli, 1 lb chicken breasts, 1 box of tissues, 2 bags of cat litter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵1パック、牛乳2本、ブロッコリー1株、牛こま300g、ティッシュ1箱、猫砂2袋"
+          }
+        }
+      }
+    },
+    "买了两斤五花肉，一把小葱，还有一盒嫩豆腐和六罐可乐" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I picked up 1 lb chicken breasts, a bunch of green onions, a pack of tofu and 6 cans of sparkling water."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "牛こま300g、小ねぎ1束、絹ごし豆腐1パック、麦茶6本を買いました。"
+          }
+        }
+      }
+    },
+    "土鸡蛋30枚，纯牛奶2盒，西兰花1颗，三文鱼1份，抽纸1提，洗洁精1瓶" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 eggs, 64 fl oz milk, 1 head of broccoli, 1 fillet of salmon, 1 box of tissues, 1 bottle of dish soap"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵10個、牛乳1000ml、ブロッコリー1株、サーモン2切れ、ティッシュ1箱、食器用洗剤1本"
+          }
+        }
+      }
+    },
+    "挂面2把，生抽1瓶，苹果6个，猫粮2kg" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 boxes of spaghetti, 15 fl oz soy sauce, 6 apples, 3 lb cat food"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そうめん2束、めんつゆ1本、りんご6個、キャットフード1200g"
+          }
+        }
+      }
+    },
+    "可乐24罐" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 cans of sparkling water"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦茶24本"
+          }
+        }
+      }
+    },
+    "老酸奶4杯，西红柿6个，青椒3个，土鸡蛋10枚" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 cups of Greek yogurt, 6 tomatoes, 3 bell peppers, 12 eggs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "納豆4パック、トマト6個、ピーマン3個、卵10個"
+          }
+        }
+      }
+    },
+    "菠菜洗净切段，蒜切末，鸡蛋加少许盐打散。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wash and chop the spinach, mince the garlic, and beat the eggs with a pinch of salt."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほうれん草を洗って切り、にんにくを刻む。卵は塩少々を入れて溶く。"
+          }
+        }
+      }
+    },
+    "平底锅倒少许油，炒香蒜末，加入菠菜炒软。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauté the garlic in a little oil, then add the spinach and cook until wilted."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フライパンに油を熱し、にんにくとほうれん草を炒める。"
+          }
+        }
+      }
+    },
+    "倒入蛋液，盖上锅盖小火煎至蛋液凝固。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour in the eggs, cover, and cook over low heat until set."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵液を流し入れ、ふたをして弱火で火を通す。"
+          }
+        }
+      }
+    },
+    "蒜香菠菜鸡蛋饼" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garlic & spinach frittata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほうれん草のガーリックオムレツ"
+          }
+        }
+      }
+    },
+    "菠菜和蛋液一起煎，边缘金黄，里面软嫩。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sautéed spinach and garlic make a quick skillet frittata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "にんにくで炒めたほうれん草を卵でふんわりまとめます。"
+          }
+        }
+      }
+    },
+    "番茄切块，鸡蛋打散。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chop the tomatoes and beat the eggs."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トマトをざく切りにし、卵を溶く。"
+          }
+        }
+      }
+    },
+    "热油炒软番茄，倒入蛋液，轻推至凝固。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soften the tomatoes in a little oil. Add the eggs and gently stir until just set."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "油でトマトを炒め、溶き卵を加えて大きく混ぜながら火を通す。"
+          }
+        }
+      }
+    },
+    "加盐调味，盛在热米饭上。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Season with salt and spoon over warm rice."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "塩で味を調え、温かいごはんにのせる。"
+          }
+        }
+      }
+    },
+    "番茄滑蛋盖饭" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomato & soft-scrambled egg rice bowl"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トマトとふんわり卵の丼"
+          }
+        }
+      }
+    },
+    "炒软的番茄和嫩滑的鸡蛋铺在热米饭上。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juicy tomatoes and soft scrambled eggs go straight over a bowl of warm rice."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "とろっと炒めたトマトとふんわり卵を温かいごはんにのせます。"
+          }
+        }
+      }
+    },
+    "里脊切片，薄裹淀粉，青椒切条。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinly slice the pork and dust it with cornstarch. Slice the pepper into strips."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "豚肉に片栗粉を薄くまぶし、ピーマンを細切りにする。"
+          }
+        }
+      }
+    },
+    "热油煎里脊，下青椒炒到断生。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sear the pork in oil and stir-fry with the pepper until the pork is cooked through."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "豚肉を油で炒め、ピーマンを加えて豚肉に火を通す。"
+          }
+        }
+      }
+    },
+    "加醋、糖和少许酱油翻匀，收汁后出锅。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add vinegar, sugar, and a splash of soy sauce. Toss until the sauce coats the pork."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酢、砂糖、しょうゆ少々を加え、汁気が少なくなるまで炒め合わせる。"
+          }
+        }
+      }
+    },
+    "糖醋小里脊" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sweet-and-sour pork loin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "豚肉とピーマンの甘酢炒め"
+          }
+        }
+      }
+    },
+    "里脊煎香后裹上糖醋汁，配脆青椒。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thin-cut pork and crisp peppers get tossed in a glossy sweet-and-sour sauce."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "豚肉とピーマンに甘酢だれをからめる、ごはんに合うおかずです。"
+          }
+        }
+      }
+    },
+    "里脊切薄片，青椒切条。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinly slice the pork and cut the pepper into strips."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "豚肉は食べやすく切り、ピーマンは細切りにする。"
+          }
+        }
+      }
+    },
+    "热油炒熟里脊和青椒，用酱油和辣椒调味。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stir-fry the pork and pepper in hot oil until the pork is cooked through. Season with soy sauce and chili."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "豚肉とピーマンを炒めて火を通し、しょうゆと唐辛子で味を調える。"
+          }
+        }
+      }
+    },
+    "辣炒里脊青椒" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chili pork & pepper stir-fry"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "豚肉とピーマンのピリ辛炒め"
+          }
+        }
+      }
+    },
+    "薄切里脊和青椒快炒，加少许辣椒提味。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chili gives this quick pork and pepper stir-fry a little heat."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "豚肉とピーマンをさっと炒め、唐辛子をきかせます。"
+          }
+        }
+      }
+    },
+    "鸡蛋和牛奶打匀，吐司两面浸透。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisk the eggs with the milk and soak both sides of the bread."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵と牛乳を混ぜ、食パンの両面にしみ込ませる。"
+          }
+        }
+      }
+    },
+    "平底锅放少许黄油，小火煎至两面金黄、蛋液凝固。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melt a little butter in the skillet. Cook over low heat until both sides are golden and the custard is set."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フライパンにバターを溶かし、両面に焼き色がついて卵液に火が通るまで弱火で焼く。"
+          }
+        }
+      }
+    },
+    "平底锅吐司布丁" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skillet French toast"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フライパンで作るフレンチトースト"
+          }
+        }
+      }
+    },
+    "吐司吸饱蛋奶液，用平底锅慢煎至金黄。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soak thick slices in egg and milk, then pan-fry until golden."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食パンに卵液をしみ込ませ、フライパンでこんがり焼きます。"
+          }
+        }
+      }
+    },
+    "吐司切块，倒入打匀的蛋奶液。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cube the bread and soak it in beaten eggs and milk."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食パンを角切りにし、卵と牛乳を混ぜた液に浸す。"
+          }
+        }
+      }
+    },
+    "放入耐热烤皿，撒上芝士，烤至芝士金黄、蛋液凝固。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer to a baking dish, top with cheese, and bake until golden and set."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "耐熱皿に入れてチーズをのせ、卵液に火が通って表面に焼き色がつくまで焼く。"
+          }
+        }
+      }
+    },
+    "烤箱芝士吐司布丁" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheesy baked bread pudding"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食パンのチーズグラタン"
+          }
+        }
+      }
+    },
+    "吐司块泡蛋奶液，撒芝士烤到表面金黄。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bread, eggs, and milk bake under a crisp layer of cheese."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵液を吸わせた食パンにチーズをのせ、こんがり焼きます。"
+          }
+        }
+      }
+    },
+    "土豆擦丝后挤水，拌入面粉和盐。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shred the potatoes, squeeze out the excess water, and mix with flour and salt."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "じゃがいもを細切りにして水気を絞り、小麦粉と塩を混ぜる。"
+          }
+        }
+      }
+    },
+    "用少量油把土豆丝压成饼，煎至两面金黄。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press into thin patties and fry in a little oil until golden on both sides."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "油を熱したフライパンで薄く広げ、両面をこんがり焼く。"
+          }
+        }
+      }
+    },
+    "香煎土豆饼" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crispy potato pancakes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "じゃがいものガレット"
+          }
+        }
+      }
+    },
+    "土豆擦丝拌少许面粉，用平底锅煎脆。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shredded potatoes turn crisp and golden in a skillet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "細切りにしたじゃがいもをフライパンでカリッと焼きます。"
+          }
+        }
+      }
+    },
+    "小土豆煮熟，沥干后轻轻压扁。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cook the potatoes until tender, drain, and gently flatten them."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "じゃがいもをやわらかくなるまで加熱し、軽くつぶす。"
+          }
+        }
+      }
+    },
+    "拌油、盐和孜然，放入空气炸锅烤至表面酥脆。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toss with oil, salt, and cumin. Air-fry until the edges are crisp."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "油、塩、クミンをまぶし、ノンフライヤーで表面がカリッとするまで焼く。"
+          }
+        }
+      }
+    },
+    "空气炸锅孜然小土豆" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Air-fryer cumin potatoes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "じゃがいものクミン焼き"
+          }
+        }
+      }
+    },
+    "小土豆压扁后用空气炸锅烤脆，撒上孜然。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smashed potatoes crisp up in the air fryer with cumin and oil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レンジでやわらかくしたじゃがいもを軽くつぶし、クミンをふって焼きます。"
+          }
+        }
+      }
+    },
+    "西兰花切小朵，鸡蛋打散，虾仁擦干。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cut the broccoli into florets, beat the eggs, and pat the shrimp dry."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロッコリーを小房に分け、卵を溶く。えびの水気を拭く。"
+          }
+        }
+      }
+    },
+    "西兰花炒至断生，加入虾仁炒熟。倒入蛋液，翻炒至凝固后调味。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stir-fry the broccoli until crisp-tender, then cook the shrimp through. Add the eggs, stir until set, and season."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロッコリーとえびを炒めて火を通す。溶き卵を加え、固まったら味を調える。"
+          }
+        }
+      }
+    },
+    "西兰花虾仁炒蛋" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shrimp & broccoli scramble"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "えびとブロッコリーの卵炒め"
+          }
+        }
+      }
+    },
+    "西兰花、虾仁和嫩炒蛋，一锅就能上桌。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shrimp, broccoli, and soft eggs come together in one pan."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "えびとブロッコリーを炒め、ふんわり卵を合わせます。"
+          }
+        }
+      }
+    },
+    "小葱切碎，加少许盐拌入蛋液。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slice the scallions and whisk them into the eggs with a pinch of salt."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小ねぎを小口切りにして、卵と塩少々を混ぜる。"
+          }
+        }
+      }
+    },
+    "锅里薄薄抹油，分次倒入蛋液，每次将凝固的蛋皮卷起。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lightly oil the pan. Add the egg mixture in batches, rolling each layer as it sets."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フライパンに薄く油を引き、卵液を数回に分けて流し、そのつど巻く。"
+          }
+        }
+      }
+    },
+    "葱香厚蛋烧" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scallion omelet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小ねぎの卵焼き"
+          }
+        }
+      }
+    },
+    "鸡蛋加葱花卷起来，早餐晚餐都合适。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A quick rolled omelet with plenty of sliced scallions."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小ねぎ入りの卵を少しずつ流して巻きます。"
+          }
+        }
+      }
+    },
+    "汤煮开后下入面条，按包装时间煮熟。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring broth to a boil and cook the noodles according to the package directions."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "だしを沸かし、表示時間を目安に麺を煮る。"
+          }
+        }
+      }
+    },
+    "打入鸡蛋煮熟，撒葱花后盛出。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crack in the egg and simmer until cooked. Serve with sliced scallions."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵を割り入れて火を通し、器に盛って小ねぎを散らす。"
+          }
+        }
+      }
+    },
+    "葱花鸡蛋汤面" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scallion & egg noodle soup"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵と小ねぎの温かい麺"
+          }
+        }
+      }
+    },
+    "清汤打底，加鸡蛋和葱花，简单暖胃。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eggs and scallions make a comforting bowl of noodles in clear broth."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温かいだしに麺と卵を合わせ、小ねぎを散らします。"
+          }
+        }
+      }
+    },
+    "淘米后按电饭煲刻度加水，土豆去皮切块。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rinse the rice and add water to the rice cooker’s fill line. Peel and dice the potato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "米を研いで炊飯器の目盛りまで水を入れ、じゃがいもは皮をむいて角切りにする。"
+          }
+        }
+      }
+    },
+    "放入土豆和少许盐，正常煮饭，煮好后拌匀。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the potato and a pinch of salt. Run the regular rice cycle and fluff before serving."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "じゃがいもと塩少々を加えて普通に炊き、炊き上がったらさっくり混ぜる。"
+          }
+        }
+      }
+    },
+    "电饭煲土豆焖饭" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rice cooker potatoes & rice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "じゃがいもの炊き込みごはん"
+          }
+        }
+      }
+    },
+    "土豆切块和米同煮，调味后拌匀即可。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potatoes cook right alongside the rice for an easy one-pot side."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "角切りのじゃがいもを米と一緒に炊き込む、手軽なごはんです。"
+          }
+        }
+      }
+    },
     "" : {
 
     },
@@ -314,13 +1697,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "; %lld item updated"
+                  "value" : ", %lld item updated"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "; %lld items updated"
+                  "value" : ", %lld items updated"
                 }
               }
             }
@@ -342,13 +1725,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "; %lld item no longer have a location"
+                  "value" : ", %lld item no longer have a location"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "; %lld items no longer have a location"
+                  "value" : ", %lld items no longer have a location"
                 }
               }
             }
@@ -370,13 +1753,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "; %1$lld item moved to “%2$@”"
+                  "value" : ", %1$lld item moved to “%2$@”"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "; %1$lld items moved to “%2$@”"
+                  "value" : ", %1$lld items moved to “%2$@”"
                 }
               }
             }
@@ -395,7 +1778,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "; %lld already on the list"
+            "value" : ", %lld already on the list"
           }
         },
         "ja" : {
@@ -411,7 +1794,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "; %lld added to the shopping list"
+            "value" : ", %lld added to the shopping list"
           }
         },
         "ja" : {
@@ -427,7 +1810,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "; the shortfall went back on the list"
+            "value" : ", the shortfall went back on the list"
           }
         },
         "ja" : {
@@ -446,13 +1829,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "; use within %lld day of opening"
+                  "value" : ", use within %lld day of opening"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "; use within %lld days of opening"
+                  "value" : ", use within %lld days of opening"
                 }
               }
             }
@@ -849,7 +2232,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” has no category; the server needs one for every stock item"
+            "value" : "“%@” has no category. The server needs one for every stock item"
           }
         },
         "ja" : {
@@ -865,7 +2248,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” has no category; the server needs one for every stock item"
+            "value" : "“%@” has no category. The server needs one for every stock item"
           }
         },
         "ja" : {
@@ -881,7 +2264,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” has no category; the server needs one to stock it in"
+            "value" : "“%@” has no category. The server needs one to stock it in"
           }
         },
         "ja" : {
@@ -1645,7 +3028,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@; the stock unit “%2$@” doesn't match"
+            "value" : "%1$@. The stock unit “%2$@” doesn't match"
           }
         },
         "ja" : {
@@ -1974,12 +3357,12 @@
         }
       }
     },
-    "%@去买；错过要等到 %@" : {
+    "%@去买。错过要等到 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shop %1$@; after that, not until %2$@"
+            "value" : "Shop %1$@. The next trip is %2$@."
           }
         },
         "ja" : {
@@ -2598,13 +3981,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld recipe have no cooking time; the app should show “time unknown” rather than 0 minutes"
+                  "value" : "%lld recipe has no cooking time. The app should show “time unknown” rather than 0 minutes"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld recipes have no cooking time; the app should show “time unknown” rather than 0 minutes"
+                  "value" : "%lld recipes have no cooking time. The app should show “time unknown” rather than 0 minutes"
                 }
               }
             }
@@ -3093,13 +4476,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI ideas"
+            "value" : "AI Ideas"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIのレシピ提案"
+            "value" : "AIのアイデア"
           }
         }
       }
@@ -3502,7 +4885,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last reading didn't work: %@. Everything is still here; you can try again."
+            "value" : "Last reading didn't work: %@. Everything is still here. You can try again."
           }
         },
         "ja" : {
@@ -4137,7 +5520,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All bought; it will be checked off automatically."
+            "value" : "All bought. It will be checked off automatically."
           }
         },
         "ja" : {
@@ -4877,7 +6260,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cooking “%@”: none of the chosen ingredients could be deducted; they may have been used up. Record it as cooked anyway (without deducting stock)?"
+            "value" : "Cooking “%@”: none of the chosen ingredients could be deducted. They may have been used up. Record it as cooked anyway (without deducting stock)?"
           }
         },
         "ja" : {
@@ -7182,13 +8565,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The unit is “jin” and won't be converted to grams"
+            "value" : "The quantity is in jin. It has been kept as entered."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "単位「斤」はグラムに自動換算しません。"
+            "value" : "単位は中国の斤です。グラムには換算していません。"
           }
         }
       }
@@ -7600,7 +8983,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "List only special equipment beyond woks and pots. Use “Or…” to add alternatives; having any one of them is enough."
+            "value" : "List only special equipment beyond woks and pots. Use “Or…” to add alternatives. Having any one of them is enough."
           }
         },
         "ja" : {
@@ -7760,13 +9143,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can do something else; reading continues in the background and you'll be told when it's done."
+            "value" : "You can do something else. Reading continues in the background, and we’ll let you know when it’s done."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ほかの画面に移動しても読み取りを続けます。終わったらお知らせします。"
+            "value" : "ほかの操作をしている間も、読み取りはバックグラウンドで続きます。完了したらお知らせします。"
           }
         }
       }
@@ -7872,7 +9255,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optional ingredient; tap to undo"
+            "value" : "Optional ingredient. Tap to make it required."
           }
         },
         "ja" : {
@@ -8320,7 +9703,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Writing in the background; you'll be told when it's done"
+            "value" : "Writing continues in the background. We’ll let you know when it’s done."
           }
         },
         "ja" : {
@@ -8336,7 +9719,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the computer running the stock_manager server. Host and port are enough; /api is added automatically. The token is API_TOKEN in the server's .env and is stored only in this device's keychain."
+            "value" : "Enter the computer running the stock_manager server. Host and port are enough. /api is added automatically. The token is API_TOKEN in the server's .env and is stored only in this device's keychain."
           }
         },
         "ja" : {
@@ -8547,13 +9930,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld note photo; tap to view or change"
+                  "value" : "%lld note photo. Tap to view or change"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld note photos; tap to view or change"
+                  "value" : "%lld note photos. Tap to view or change"
                 }
               }
             }
@@ -8830,13 +10213,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK — %@ — thinking…"
+            "value" : "Got it. %@. Thinking…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@さん、料理を考えています…"
+            "value" : "%@。料理を考えています…"
           }
         }
       }
@@ -8846,13 +10229,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK — %@ — here are three ideas:"
+            "value" : "Got it. %@. Here are three ideas:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@さん、3つの料理を提案します："
+            "value" : "%@。おすすめの料理を3つ提案します："
           }
         }
       }
@@ -8862,13 +10245,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK — %@ — here are a few ideas:"
+            "value" : "Got it. %@. Here are a few ideas:"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@さん、料理の提案です："
+            "value" : "%@。おすすめの料理です："
           }
         }
       }
@@ -9709,13 +11092,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This receipt line is a bit blurry; check the quantity"
+            "value" : "This receipt line is blurry. Check the quantity."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レシートのこの行は少しぼやけていますので、数量をご確認ください。"
+            "value" : "レシートのこの行が不鮮明です。数量を確認してください。"
           }
         }
       }
@@ -9891,7 +11274,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stopped; the draft is incomplete"
+            "value" : "Stopped. The draft is incomplete"
           }
         },
         "ja" : {
@@ -10024,13 +11407,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deleted; %lld item no longer have a location"
+                  "value" : "Deleted. %lld item no longer has a location"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deleted; %lld items no longer have a location"
+                  "value" : "Deleted. %lld items no longer have a location"
                 }
               }
             }
@@ -10052,13 +11435,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deleted; %1$lld item moved to “%2$@”"
+                  "value" : "Deleted. %1$lld item moved to “%2$@”"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Deleted; %1$lld items moved to “%2$@”"
+                  "value" : "Deleted. %1$lld items moved to “%2$@”"
                 }
               }
             }
@@ -10093,7 +11476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deleted “%@”; its items moved to Uncategorized"
+            "value" : "Deleted “%@”. Its items moved to Uncategorized"
           }
         },
         "ja" : {
@@ -10233,7 +11616,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passcode removed; you'll go straight in"
+            "value" : "Passcode removed. You'll go straight in"
           }
         },
         "ja" : {
@@ -10287,7 +11670,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In %@; tap to remove"
+            "value" : "In %@. Tap to remove"
           }
         },
         "ja" : {
@@ -10475,7 +11858,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Favorited; tap to remove"
+            "value" : "Favorited. Tap to remove"
           }
         },
         "ja" : {
@@ -10510,13 +11893,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Renamed; %lld item updated"
+                  "value" : "Renamed. %lld item updated"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Renamed; %lld items updated"
+                  "value" : "Renamed. %lld items updated"
                 }
               }
             }
@@ -10847,7 +12230,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Used up; about %@/day"
+            "value" : "Used up. About %@/day"
           }
         },
         "ja" : {
@@ -10904,13 +12287,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ended “%1$@”; %2$lld uncooked dish stay on the menu"
+                  "value" : "Ended “%1$@”. %2$lld uncooked dish stays on the menu"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ended “%1$@”; %2$lld uncooked dishes stay on the menu"
+                  "value" : "Ended “%1$@”. %2$lld uncooked dishes stay on the menu"
                 }
               }
             }
@@ -11122,13 +12505,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld photo chosen; tap to change"
+                  "value" : "%lld photo chosen. Tap to change"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld photos chosen; tap to change"
+                  "value" : "%lld photos chosen. Tap to change"
                 }
               }
             }
@@ -11207,7 +12590,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Declined “%@”; the record is kept"
+            "value" : "Declined “%@”. The record is kept"
           }
         },
         "ja" : {
@@ -11332,12 +12715,12 @@
         }
       }
     },
-    "库存、购物清单、菜谱、分类、成员和设置来自服务器。修改写回服务器的功能还在接入；今日菜单、做饭进度和购物分类暂时只存在这台设备上。" : {
+    "库存、购物清单、菜谱、分类、成员和设置来自服务器。修改写回服务器的功能还在接入。今日菜单、做饭进度和购物分类暂时只存在这台设备上。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stock, the shopping list, recipes, categories, members and settings come from the server. Writing changes back is still being connected; today's menu, cooking progress and shopping categories stay on this device for now."
+            "value" : "Stock, the shopping list, recipes, categories, members and settings come from the server. Writing changes back is still being connected. Today's menu, cooking progress and shopping categories stay on this device for now."
           }
         },
         "ja" : {
@@ -11706,13 +13089,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Finish within %lld day of opening; whichever date comes first counts."
+                  "value" : "Finish within %lld day of opening. Whichever date comes first counts."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Finish within %lld days of opening; whichever date comes first counts."
+                  "value" : "Finish within %lld days of opening. Whichever date comes first counts."
                 }
               }
             }
@@ -11811,7 +13194,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recording is too long; 2 minutes at most"
+            "value" : "Recording is too long. The limit is 2 minutes."
           }
         },
         "ja" : {
@@ -11956,13 +13339,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mildly spicy, goes with rice, less oil"
+            "value" : "mildly spicy, comfort food, less oil"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピリ辛、ご飯に合う、油控えめ"
+            "value" : "ピリ辛、ごはんに合う、油控えめ"
           }
         }
       }
@@ -12117,7 +13500,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votes are only a guide; the cook decides"
+            "value" : "Votes are only a guide. The cook decides"
           }
         },
         "ja" : {
@@ -12960,13 +14343,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Filled from the default shelf life of “%1$@” (%2$lld day); check the package"
+                  "value" : "Filled from the default shelf life of “%1$@” (%2$lld day). Check the package"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Filled from the default shelf life of “%1$@” (%2$lld days); check the package"
+                  "value" : "Filled from the default shelf life of “%1$@” (%2$lld days). Check the package"
                 }
               }
             }
@@ -12988,13 +14371,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Estimated from the default shelf life of “%1$@” (%2$lld day); check the package"
+                  "value" : "Estimated from the default shelf life of “%1$@” (%2$lld day). Check the package"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Estimated from the default shelf life of “%1$@” (%2$lld days); check the package"
+                  "value" : "Estimated from the default shelf life of “%1$@” (%2$lld days). Check the package"
                 }
               }
             }
@@ -13016,13 +14399,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Estimated from %1$@ usually keeping %2$lld day; check the package"
+                  "value" : "Estimated from %1$@ usually keeping %2$lld day. Check the package"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Estimated from %1$@ usually keeping %2$lld days; check the package"
+                  "value" : "Estimated from %1$@ usually keeping %2$lld days. Check the package"
                 }
               }
             }
@@ -13044,13 +14427,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Estimated from the last %1$@ you bought keeping %2$lld day; check the package"
+                  "value" : "Estimated from the last %1$@ you bought keeping %2$lld day. Check the package"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Estimated from the last %1$@ you bought keeping %2$lld days; check the package"
+                  "value" : "Estimated from the last %1$@ you bought keeping %2$lld days. Check the package"
                 }
               }
             }
@@ -13589,13 +14972,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide; tell me when it's done"
+            "value" : "Hide and notify me when done"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "閉じる（できたら通知）"
+            "value" : "閉じて、完了時に通知する"
           }
         }
       }
@@ -14774,7 +16157,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A photo is too large; try another"
+            "value" : "A photo is too large. Try another"
           }
         },
         "ja" : {
@@ -14790,7 +16173,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A photo couldn't be read; try another"
+            "value" : "A photo couldn't be read. Try another"
           }
         },
         "ja" : {
@@ -14903,7 +16286,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server address is wrong; it looks like http://192.168.1.5:8000"
+            "value" : "The server address is wrong. It looks like http://192.168.1.5:8000"
           }
         },
         "ja" : {
@@ -14935,7 +16318,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The server is temporarily unavailable. It's not you; try again in a moment."
+            "value" : "The server is temporarily unavailable. It's not you. Try again in a moment."
           }
         },
         "ja" : {
@@ -15240,7 +16623,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From the stock item; can't be deleted here"
+            "value" : "From the stock item. Can't be deleted here"
           }
         },
         "ja" : {
@@ -15513,7 +16896,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guessed from the name; you can change it"
+            "value" : "Guessed from the name. You can change it"
           }
         },
         "ja" : {
@@ -16297,13 +17680,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No quantity; counting it as 1"
+            "value" : "No quantity given. Using 1 for now."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量の記載がないため、いったん1として扱います。"
+            "value" : "数量の記載がないため、いったん1としています。"
           }
         }
       }
@@ -16537,13 +17920,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unit not recognized; please add it"
+            "value" : "Check the unit and fill it in."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "単位を読み取れませんでした。入力してください。"
+            "value" : "単位を確認して入力してください。"
           }
         }
       }
@@ -16553,7 +17936,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name not recognized; please add it"
+            "value" : "Name not recognized. Please add it"
           }
         },
         "ja" : {
@@ -16569,7 +17952,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quantity not recognized; please add it"
+            "value" : "Quantity not recognized. Please add it"
           }
         },
         "ja" : {
@@ -17165,7 +18548,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Things bought off the list go straight to Bought; check them before stocking in"
+            "value" : "Things bought off the list go straight to Bought. Check them before stocking in"
           }
         },
         "ja" : {
@@ -17344,7 +18727,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basic cookware such as woks, pots and frying pans is assumed; no need to add it."
+            "value" : "You can leave out basic cookware such as woks, pots and frying pans."
           }
         },
         "ja" : {
@@ -17474,7 +18857,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Too many photos; up to 8 at a time"
+            "value" : "Too many photos. Add up to 8 at a time."
           }
         },
         "ja" : {
@@ -17490,7 +18873,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The photo is too large; 5 MB at most"
+            "value" : "The photo is too large. The limit is 5 MB."
           }
         },
         "ja" : {
@@ -17850,7 +19233,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use %@"
+            "value" : "Using %@"
           }
         },
         "ja" : {
@@ -18760,7 +20143,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo %lld; tap to enlarge"
+            "value" : "Photo %lld. Tap to enlarge"
           }
         },
         "ja" : {
@@ -18776,7 +20159,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note photo %lld; tap to enlarge"
+            "value" : "Note photo %lld. Tap to enlarge"
           }
         },
         "ja" : {
@@ -19499,7 +20882,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No network, so “%@” isn't saved yet. Everything you entered is still here; tap Retry when you're back online."
+            "value" : "No network, so “%@” isn't saved yet. Everything you entered is still here. Tap Retry when you're back online."
           }
         },
         "ja" : {
@@ -20229,7 +21612,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "That's more than you have; only %@ left"
+            "value" : "That’s more than you have. Only %@ remains."
           }
         },
         "ja" : {
@@ -20416,12 +21799,12 @@
         }
       }
     },
-    "设了以后，在成员选择页点你时要先输入密码；没设就直接进。只管这台设备上别人能不能用你的身份。" : {
+    "设了以后，在成员选择页点你时要先输入密码。没设就直接进。只管这台设备上别人能不能用你的身份。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once set, you enter it when tapping yourself on the member screen; without one you go straight in. It only controls whether others on this device can use your profile."
+            "value" : "Once set, you enter it when tapping yourself on the member screen. Without one you go straight in. It only controls whether others on this device can use your profile."
           }
         },
         "ja" : {
@@ -21236,12 +22619,12 @@
         }
       }
     },
-    "还够%@，%@去购物；错过这次要等到%@，那时早已用完" : {
+    "还够%@，%@去购物。错过这次要等到%@，那时早已用完" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lasts %1$@; shopping is %2$@. Miss it and the next trip is %3$@, long after it runs out"
+            "value" : "Lasts %1$@. Shopping is %2$@. Miss it and the next trip is %3$@, long after it runs out"
           }
         },
         "ja" : {
@@ -21304,13 +22687,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dish aren't marked done; confirming marks them done and ends this meal."
+                  "value" : "%lld dish isn’t marked done. Confirming marks them done and ends this meal."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dishes aren't marked done; confirming marks them done and ends this meal."
+                  "value" : "%lld dishes aren't marked done. Confirming marks them done and ends this meal."
                 }
               }
             }
@@ -21489,7 +22872,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Equipment not set up; no limit for now"
+            "value" : "No cookware limits until you set up your equipment."
           }
         },
         "ja" : {
@@ -21521,7 +22904,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This batch is too large; up to 100 items at a time"
+            "value" : "This batch is too large. Add up to 100 items at a time."
           }
         },
         "ja" : {
@@ -22244,7 +23627,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To taste; not deducted by default"
+            "value" : "To taste. Not deducted by default"
           }
         },
         "ja" : {
@@ -22324,7 +23707,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "None of the chosen ingredients could be deducted; someone may have used them up"
+            "value" : "None of the chosen ingredients could be deducted. Someone may have used them up"
           }
         },
         "ja" : {
@@ -22503,7 +23886,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Its items aren't deleted; they move to “Uncategorized”."
+            "value" : "Its items aren't deleted. They move to “Uncategorized”."
           }
         },
         "ja" : {
