@@ -5,6 +5,8 @@ import SwiftUI
 /// 看得出是什么事、点进去回到原来的进度；做完或明确放弃后，这一行自己消失。
 struct ContinueSection: View {
     @Environment(AppStore.self) private var store
+    @State private var showIntakeJobs = true
+    @State private var failedJob: API.JobSummary?
 
     private struct Line: Identifiable {
         let id: String
@@ -45,7 +47,8 @@ struct ContinueSection: View {
         case (.input, .failed(let why)):
             out.append(Line(id: "intake", symbol: "exclamationmark.triangle", title: L("AI 识别没成功"),
                             detail: why, tone: Tone.expired,
-                            actionTitle: L("重试"), action: { store.startIntakeParse() }, discard: { store.discardIntake() }))
+                            actionTitle: x.interruptedStep == nil ? L("重试") : L("重新识别"),
+                            action: { store.startIntakeParse() }, discard: { store.discardIntake() }))
         case (.input, _) where x.isUnfinished && !store.intakeVisible:
             out.append(Line(id: "intake", symbol: "sparkles", title: L("AI 入库填到一半"),
                             detail: x.updatedAt.humanAgo,
@@ -82,14 +85,55 @@ struct ContinueSection: View {
 
     var body: some View {
         let list = lines
-        if !list.isEmpty {
+        let jobs = store.historicalIntakeJobs
+        if !list.isEmpty || !jobs.isEmpty {
             VStack(alignment: .leading, spacing: Space.s) {
                 Text("接着做").eyebrow()
                 VStack(spacing: Space.xs) {
                     ForEach(list) { l in row(l).transition(.opacity.combined(with: .move(edge: .top))) }
                 }
+                if !jobs.isEmpty {
+                    DisclosureGroup("其他 AI 入库任务", isExpanded: $showIntakeJobs) {
+                        VStack(spacing: Space.xs) {
+                            ForEach(jobs) { historicalJobRow($0) }
+                        }
+                        .padding(.top, Space.xs)
+                    }
+                    .padding(Space.s)
+                    .background(Tone.card, in: RoundedRectangle(cornerRadius: Radius.inner))
+                }
             }
             .animation(Motion.snappy, value: list.map(\.id))
+            .alert(item: $failedJob) { job in
+                Alert(title: Text("AI 识别没成功"), message: Text(job.intakeFailureText))
+            }
+        }
+    }
+
+    private func historicalJobRow(_ job: API.JobSummary) -> some View {
+        let time = job.finished_at ?? job.started_at ?? job.created_at
+        return HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+            VStack(alignment: .leading, spacing: 3) {
+                if job.status == .failed {
+                    Button(job.status.intakeLabel) { failedJob = job }
+                        .foregroundStyle(Tone.expired)
+                } else {
+                    Text(job.status.intakeLabel).foregroundStyle(Tone.ink)
+                }
+                Text(time, format: .dateTime.month().day().hour().minute())
+                    .font(.caption).foregroundStyle(Tone.inkSoft)
+                if job.status == .succeeded {
+                    Text("结果属于另一次入库会话，无法在这里打开。")
+                        .font(.caption).foregroundStyle(Tone.inkSoft)
+                }
+            }
+            .font(.subheadline)
+            Spacer(minLength: 0)
+            Button(job.status.isActive ? L("取消识别") : L("删除"), role: .destructive) {
+                Task { await store.removeHistoricalIntakeJob(job) }
+            }
+            .font(.subheadline)
+            .disabled(store.intakeJobDeletions.contains(job.id))
         }
     }
 
@@ -125,5 +169,17 @@ struct ContinueSection: View {
         .padding(.horizontal, Space.s).padding(.vertical, Space.s)
         .background(Tone.card, in: RoundedRectangle(cornerRadius: Radius.inner + 4, style: .continuous))
         .surface(radius: Radius.inner + 4)
+    }
+}
+
+private extension API.JobStatus {
+    var intakeLabel: String {
+        switch self {
+        case .queued: L("等待识别")
+        case .running: L("AI 正在识别")
+        case .succeeded: L("识别完成")
+        case .failed: L("AI 识别没成功")
+        case .cancelled: L("识别已取消")
+        }
     }
 }

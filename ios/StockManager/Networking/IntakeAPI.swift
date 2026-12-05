@@ -1,6 +1,6 @@
 import Foundation
 
-// AI 入库和语音转文字：/api/intake/parse、/api/intake/confirm、/api/speech/transcribe。
+// AI 入库和语音转文字。
 // 候选项按原样 JSON 保存（[String: JSONValue]），这样多批照片时可以把草稿原样送回去，
 // 不会因为 App 没建模的字段（小票原文、店名、印刷日期等）丢信息。
 // 这几个接口的字段名都按后端原样写（snake_case），编解码不用自动转换：
@@ -67,6 +67,44 @@ extension API {
         }
     }
 
+    enum JobStatus: String, Decodable {
+        case queued, running, succeeded, failed, cancelled
+
+        var isActive: Bool { self == .queued || self == .running }
+    }
+
+    struct JobAccepted: Decodable {
+        let job_id: UUID
+        let status: JobStatus
+    }
+
+    struct JobSummary: Decodable, Identifiable {
+        let job_id: UUID
+        let kind: String
+        let status: JobStatus
+        let member_id: Int?
+        let error_code: String?
+        let created_at: Date
+        let started_at: Date?
+        let finished_at: Date?
+        let expires_at: Date?
+
+        var id: UUID { job_id }
+    }
+
+    struct JobDetail: Decodable {
+        let summary: JobSummary
+        let result: IntakeParseResponse?
+
+        private enum Keys: String, CodingKey { case result }
+
+        init(from decoder: Decoder) throws {
+            summary = try JobSummary(from: decoder)
+            let fields = try decoder.container(keyedBy: Keys.self)
+            result = try fields.decodeIfPresent(IntakeParseResponse.self, forKey: .result)
+        }
+    }
+
     struct IntakeConfirmDefaults: Encodable {
         var owner_member_id: Int?
         var location: String?
@@ -114,21 +152,61 @@ extension APIClient {
     static let aiTimeout: TimeInterval = 120
 
     func parseIntake(text: String, draft: [API.IntakeCandidateJSON], context: API.IntakeContext) async throws -> API.IntakeParseResponse {
-        let body = try JSONEncoder().encode(API.IntakeTextRequest(input: .init(text: text), draft: .init(items: draft), context: context))
-        var r = try makeRequest("intake/parse", method: "POST", query: [], authenticated: true, body: body,
-                                accept: "application/json", timeout: Self.aiTimeout)
-        r.setValue(AppLanguage.current.serverLocale, forHTTPHeaderField: "Accept-Language")
-        return try await plainJSON(r, path: "intake/parse")
+        try await sendIntakeText("intake/parse", text: text, draft: draft, context: context)
     }
 
-    /// 照片一次最多 8 张，已经 JPEG 压过（ImagePreparation）
     func parseIntake(images: [Data], draft: [API.IntakeCandidateJSON], context: API.IntakeContext) async throws -> API.IntakeParseResponse {
+        try await sendIntakeImages("intake/parse", images: images, draft: draft, context: context)
+    }
+
+    func submitIntakeJob(text: String, draft: [API.IntakeCandidateJSON], context: API.IntakeContext) async throws -> API.JobAccepted {
+        try await sendIntakeText("intake/parse-jobs", text: text, draft: draft, context: context)
+    }
+
+    func submitIntakeJob(images: [Data], draft: [API.IntakeCandidateJSON], context: API.IntakeContext) async throws -> API.JobAccepted {
+        try await sendIntakeImages("intake/parse-jobs", images: images, draft: draft, context: context)
+    }
+
+    func intakeJob(_ id: UUID, wait: Int = 0) async throws -> API.JobDetail {
+        let path = "ai-jobs/\(id.uuidString.lowercased())"
+        let query = wait > 0 ? [URLQueryItem(name: "wait", value: String(wait))] : []
+        let r = try makeRequest(path, method: "GET", query: query, authenticated: true,
+                                body: nil, accept: "application/json", timeout: wait > 0 ? 40 : 15)
+        return try await plainJSON(r, path: path)
+    }
+
+    func listAIJobs() async throws -> [API.JobSummary] {
+        let path = "ai-jobs"
+        let r = try makeRequest(path, method: "GET", query: [], authenticated: true,
+                                body: nil, accept: "application/json", timeout: 15)
+        return try await plainJSON(r, path: path)
+    }
+
+    func deleteAIJob(_ id: UUID) async throws {
+        let path = "ai-jobs/\(id.uuidString.lowercased())"
+        let r = try makeRequest(path, method: "DELETE", query: [], authenticated: true,
+                                body: nil, accept: "application/json", timeout: 15)
+        let (data, response) = try await perform(r)
+        try check(response, data: data, method: "DELETE", path: path)
+    }
+
+    private func sendIntakeText<R: Decodable>(_ path: String, text: String, draft: [API.IntakeCandidateJSON],
+                                              context: API.IntakeContext) async throws -> R {
+        let body = try JSONEncoder().encode(API.IntakeTextRequest(input: .init(text: text), draft: .init(items: draft), context: context))
+        let r = try makeRequest(path, method: "POST", query: [], authenticated: true, body: body,
+                                accept: "application/json", timeout: Self.aiTimeout)
+        return try await plainJSON(r, path: path)
+    }
+
+    /// Each request contains up to eight JPEGs and the current draft.
+    private func sendIntakeImages<R: Decodable>(_ path: String, images: [Data], draft: [API.IntakeCandidateJSON],
+                                                context: API.IntakeContext) async throws -> R {
         var form = MultipartForm()
         form.addField("payload", value: try JSONEncoder().encode(API.IntakeDraftPayload(draft: .init(items: draft), context: context)),
                       contentType: "application/json")
         for (i, jpeg) in images.enumerated() { form.addFile("images", filename: "photo-\(i + 1).jpg", contentType: "image/jpeg", data: jpeg) }
-        let r = try multipartRequest("intake/parse", form: form, timeout: Self.aiTimeout)
-        return try await plainJSON(r, path: "intake/parse")
+        let r = try multipartRequest(path, form: form, timeout: Self.aiTimeout)
+        return try await plainJSON(r, path: path)
     }
 
     func confirmIntake(_ body: API.IntakeConfirmRequest) async throws -> API.IntakeConfirmResponse {
@@ -158,7 +236,15 @@ extension APIClient {
     private func plainJSON<R: Decodable>(_ request: URLRequest, path: String) async throws -> R {
         let (data, response) = try await perform(request)
         try check(response, data: data, method: request.httpMethod ?? "POST", path: path)
-        do { return try JSONDecoder().decode(R.self, from: data) }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let value = try decoder.singleValueContainer()
+            guard let date = APIDate.timestamp(try value.decode(String.self)) else {
+                throw DecodingError.dataCorruptedError(in: value, debugDescription: "Invalid API timestamp")
+            }
+            return date
+        }
+        do { return try decoder.decode(R.self, from: data) }
         catch { throw APIError.decoding("\(path)：\(error.localizedDescription)") }
     }
 }

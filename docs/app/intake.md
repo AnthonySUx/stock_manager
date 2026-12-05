@@ -412,8 +412,10 @@ Send the same JSON or multipart body as `/api/intake/parse` to
 `POST /api/intake/parse-jobs`. Validation, AI availability, and the shared
 AI quota are checked before acceptance. A successful submission counts
 once and returns HTTP 202 with `job_id` and `status: "queued"`.
-The synchronous parse endpoint remains available. The iOS app uses it today
-and does not use background jobs yet.
+The iOS app submits a background job for each intake step and waits for it
+before applying its operations to the current draft. It submits text first,
+then up to eight photos in one request with the updated draft. The synchronous
+parse endpoint remains available.
 
 - `GET /api/ai-jobs/{id}` returns the job status, the intake parse response
   under `result` on success, or `error_code` on failure. Set `wait=25` to

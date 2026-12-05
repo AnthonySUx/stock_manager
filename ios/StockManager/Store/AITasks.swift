@@ -19,6 +19,29 @@ struct IntakePhoto: Identifiable {
     var sample: DemoIntakeSample?
 }
 
+enum IntakeParseStep {
+    case text, photos
+
+    var title: String {
+        switch self {
+        case .text: L("识别文字")
+        case .photos: L("识别照片")
+        }
+    }
+}
+
+struct IntakeParseRound {
+    let id = UUID()
+    let steps: [IntakeParseStep]
+    var nextIndex = 0
+}
+
+struct IntakeJobRecord {
+    let id: UUID
+    let roundID: UUID
+    let stepNumber: Int
+}
+
 @Observable
 final class IntakeSession {
     static let photoLimit = 8
@@ -34,6 +57,21 @@ final class IntakeSession {
     @ObservationIgnored var task: Task<Void, Never>?
     // 连服务器时
     var draft = IntakeDraftBook()
+    var jobs: [IntakeJobRecord] = []
+    var activeJobID: UUID?
+    var interruptedRound: IntakeParseRound?
+    var isCancelling = false
+
+    var interruptedStep: IntakeParseStep? {
+        interruptedRound.map { $0.steps[$0.nextIndex] }
+    }
+
+    func consume(_ step: IntakeParseStep) {
+        switch step {
+        case .text: text = ""
+        case .photos: photos = []
+        }
+    }
     let recorder = MainActor.assumeIsolated { VoiceRecorder() }
     var transcribing = false
     var voiceError: String?
@@ -65,6 +103,7 @@ final class IntakeSession {
     }
 
     func continueAdding() {
+        interruptedRound = nil
         phase = .input
         state = .idle
         updatedAt = .now
@@ -200,19 +239,32 @@ extension AppStore {
     }
 
     func cancelIntakeParse() {
+        if isServerMode {
+            guard intake.state.isRunning, !intake.isCancelling else { return }
+            intake.isCancelling = true
+            intake.task?.cancel()
+            return
+        }
         intake.task?.cancel()
+        resetIntakeAfterCancellation()
+    }
+
+    func resetIntakeAfterCancellation() {
         withAnimation(Motion.smooth) {
             intake.phase = .input
             intake.state = .idle
             intake.progress = 0
         }
+        intake.updatedAt = .now
     }
 
     /// 放弃整个 AI 入库（入口随之消失）
     func discardIntake() {
+        let hadServerJobs = !intake.jobs.isEmpty
         intake.task?.cancel()
         intake.voiceTask?.cancel()
         intake = IntakeSession()
+        if hadServerJobs, isServerMode { Task { await refreshIntakeJobs() } }
     }
 
     // MARK: AI 探索

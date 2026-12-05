@@ -289,6 +289,9 @@ final class AppStore {
     /// 加库存填到一半被关掉的草稿
     var itemDraft: (draft: ItemDraft, at: Date)?
     var intake = IntakeSession()
+    var intakeJobs: [API.JobSummary] = []
+    var intakeJobDeletions: Set<UUID> = []
+    @ObservationIgnored var intakeJobsRevision = UUID()
     /// 做到一半的饭（中途暂停的烹饪）
     var cookSessions: [CookSession] = []
     /// 做饭计时（`Store/CookTimers.swift`），跨几道菜、App 进后台也不停

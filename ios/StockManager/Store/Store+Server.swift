@@ -51,6 +51,7 @@ extension AppStore {
         } else {
             currentMemberID = nil
         }
+        await refreshIntakeJobs()
     }
 
     /// 启动时：钥匙串里有令牌就自动连
@@ -70,6 +71,9 @@ extension AppStore {
         ServerConnection.clearSaved()
         UserDefaults.standard.removeObject(forKey: Self.memberKey)
         server = nil
+        discardIntake()
+        intakeJobs = []
+        intakeJobsRevision = UUID()
         serverIngredientLexicon = nil
         serverHouseholdLocale = nil
         serverAI = nil
@@ -232,7 +236,7 @@ extension AppStore {
         return true
     }
 
-    private func usesServer(_ client: APIClient) -> Bool {
+    func usesServer(_ client: APIClient) -> Bool {
         server?.baseURL == client.baseURL && server?.token == client.token && server?.session === client.session
     }
 

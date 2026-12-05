@@ -5,10 +5,24 @@ import XCTest
 @MainActor
 final class IntakeServerTests: XCTestCase {
 
-    struct Sent { let method: String; let path: String; let contentType: String; let body: Data }
+    struct Sent {
+        let method: String
+        let path: String
+        let query: String?
+        let timeout: TimeInterval
+        let contentType: String
+        let body: Data
+    }
     nonisolated(unsafe) static var sent: [Sent] = []
     nonisolated(unsafe) static var parseReply = ""
     nonisolated(unsafe) static var imageReply: (Int, String)?
+    nonisolated(unsafe) static var results: [String: String] = [:]
+    nonisolated(unsafe) static var history: [String: String] = [:]
+    nonisolated(unsafe) static var detailStatuses: [String] = []
+    nonisolated(unsafe) static var nextImageError: String?
+    static let historicalID = "aaaaaaaa-0000-4000-8000-000000000001"
+    static let otherKindID = "bbbbbbbb-0000-4000-8000-000000000002"
+    static let runningID = "cccccccc-0000-4000-8000-000000000003"
 
     /// 鸡蛋（分类 9、印刷日期、匹配到待买的番茄？不，匹配到 3 号番茄）、一项没分类的抽纸、一项被删掉的
     static let textParseReply = #"""
@@ -28,19 +42,63 @@ final class IntakeServerTests: XCTestCase {
     static func handler(_ req: URLRequest) -> (Int, String) {
         let method = req.httpMethod ?? "GET"
         let path = req.url!.path
-        if method == "GET" { return ServerModeTests.household(req) }
-        sent.append(Sent(method: method, path: path, contentType: req.value(forHTTPHeaderField: "Content-Type") ?? "", body: body(of: req)))
-        switch path {
-        case "/api/intake/parse":
-            if req.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/") == true, let imageReply {
-                return imageReply
+        if method == "GET" && !path.hasPrefix("/api/ai-jobs") { return ServerModeTests.household(req) }
+        sent.append(Sent(method: method, path: path, query: req.url?.query, timeout: req.timeoutInterval,
+                         contentType: req.value(forHTTPHeaderField: "Content-Type") ?? "", body: body(of: req)))
+
+        if path.hasPrefix("/api/ai-jobs/"), let id = req.url?.lastPathComponent {
+            if method == "DELETE" {
+                if history[id]?.contains(#""status":"running""#) == true {
+                    history[id] = jobJSON(id, status: "cancelled")
+                } else {
+                    history.removeValue(forKey: id)
+                }
+                results.removeValue(forKey: id)
+                return (204, "")
             }
-            return (200, parseReply)
+            if !detailStatuses.isEmpty {
+                let status = detailStatuses.removeFirst()
+                if status == "timeout" { return (504, #"{"code":"bad_gateway"}"#) }
+                return (200, jobJSON(id, status: status))
+            }
+            if let result = results[id] { return (200, result) }
+            if let result = history[id] { return (200, result) }
+        }
+
+        switch path {
+        case "/api/ai-jobs":
+            return (200, "[" + history.values.joined(separator: ",") + "]")
+        case "/api/intake/parse-jobs":
+            let id = UUID().uuidString.lowercased()
+            if req.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/") == true {
+                if let error = nextImageError {
+                    results[id] = jobJSON(id, status: "failed", error: error)
+                    nextImageError = nil
+                } else if let (status, body) = imageReply {
+                    guard status == 200 else { return (status, body) }
+                    results[id] = jobJSON(id, result: body)
+                } else {
+                    results[id] = jobJSON(id, result: parseReply)
+                }
+            } else {
+                results[id] = jobJSON(id, result: parseReply)
+            }
+            return (202, #"{"job_id":"\#(id)","status":"queued"}"#)
         case "/api/intake/confirm":
             return (201, #"{"created": [{"temporary_id": "cand_0000000a", "item_id": 80}, {"temporary_id": "cand_0000000b", "item_id": 81}], "restock_done": [3], "restock_partial": [], "warnings": []}"#)
         case "/api/speech/transcribe": return (200, #"{"transcript": "买了两盒牛奶", "duration_ms": 1800}"#)
         default: return (404, #"{"code": "not_found", "params": {}, "detail": "x"}"#)
         }
+    }
+
+    static func jobJSON(_ id: String, kind: String = "intake_parse", status: String = "succeeded",
+                        result: String = "null", error: String? = nil) -> String {
+        let errorValue = error.map { "\"\($0)\"" } ?? "null"
+        return #"""
+        {"job_id":"\#(id)","kind":"\#(kind)","status":"\#(status)","member_id":1,"error_code":\#(errorValue),
+         "created_at":"2026-12-01T08:00:00.123456Z","started_at":"2026-12-01T08:00:01Z",
+         "finished_at":null,"expires_at":null,"result":\#(result)}
+        """#
     }
 
     private static func body(of req: URLRequest) -> Data {
@@ -64,6 +122,10 @@ final class IntakeServerTests: XCTestCase {
         Self.sent = []
         Self.parseReply = Self.textParseReply
         Self.imageReply = nil
+        Self.results = [:]
+        Self.history = [:]
+        Self.detailStatuses = []
+        Self.nextImageError = nil
         StubProtocol.handler = Self.handler
     }
 
@@ -146,17 +208,24 @@ final class IntakeServerTests: XCTestCase {
 
     func testTextParseThenConfirm() async throws {
         let store = try await connected()
+        Self.detailStatuses = ["queued", "running", "timeout", "running"]
         store.intake.text = "番茄2个，抽纸1提"
         store.startIntakeParse()
         await store.intake.task?.value
 
-        let parse = try XCTUnwrap(Self.sent.first { $0.path == "/api/intake/parse" })
+        let parse = try XCTUnwrap(Self.sent.first { $0.path == "/api/intake/parse-jobs" })
         XCTAssertTrue(parse.contentType.hasPrefix("application/json"))
         let body = json(parse.body)
         XCTAssertEqual((body["input"] as? [String: Any])?["text"] as? String, "番茄2个，抽纸1提")
         XCTAssertEqual(((body["draft"] as? [String: Any])?["items"] as? [Any])?.count, 0)
         XCTAssertNotNil((body["context"] as? [String: Any])?["purchase_date"])
 
+        let job = try XCTUnwrap(store.intake.jobs.first)
+        XCTAssertEqual(job.stepNumber, 1)
+        let polls = Self.sent.filter { $0.query == "wait=25" }
+        XCTAssertEqual(polls.count, 5)
+        XCTAssertTrue(polls.allSatisfy { $0.timeout > 25 && $0.path.hasSuffix(job.id.uuidString.lowercased()) })
+        XCTAssertEqual(Self.sent.filter { $0.path == "/api/intake/parse-jobs" }.count, 1)
         XCTAssertEqual(store.intake.phase, .review)
         XCTAssertEqual(store.intake.candidates.map(\.name), ["番茄", "抽纸"])
         XCTAssertEqual(store.intake.candidates[1].qty, "3")
@@ -203,7 +272,7 @@ final class IntakeServerTests: XCTestCase {
         store.startIntakeParse()
         await store.intake.task?.value
 
-        let parse = try XCTUnwrap(Self.sent.first { $0.path == "/api/intake/parse" })
+        let parse = try XCTUnwrap(Self.sent.first { $0.path == "/api/intake/parse-jobs" })
         XCTAssertTrue(parse.contentType.hasPrefix("multipart/form-data; boundary="))
         let text = String(decoding: parse.body, as: UTF8.self)
         XCTAssertTrue(text.contains(#"name="payload""#))
@@ -232,7 +301,7 @@ final class IntakeServerTests: XCTestCase {
         store.startIntakeParse()
         await session.task?.value
 
-        let requests = Self.sent.filter { $0.path == "/api/intake/parse" }
+        let requests = Self.sent.filter { $0.path == "/api/intake/parse-jobs" }
         XCTAssertEqual(requests.count, 2)
         XCTAssertTrue(requests.first?.contentType.hasPrefix("application/json") == true)
         let second = try XCTUnwrap(requests.last)
@@ -264,7 +333,7 @@ final class IntakeServerTests: XCTestCase {
         store.startIntakeParse()
         await session.task?.value
 
-        let supplement = try multipartDraft(XCTUnwrap(Self.sent.last))
+        let supplement = try multipartDraft(XCTUnwrap(Self.sent.last { $0.path == "/api/intake/parse-jobs" }))
         let sentEdit = try XCTUnwrap(supplement.first)
         XCTAssertEqual(sentEdit["name"] as? String, "小番茄")
         XCTAssertEqual(sentEdit["quantity_value"] as? Double, 8)
@@ -280,6 +349,141 @@ final class IntakeServerTests: XCTestCase {
         XCTAssertNil(edited.expiryDays)
         XCTAssertFalse(edited.include)
         XCTAssertFalse(edited.merge)
+    }
+
+    func testInterruptedPhotoStepPreservesTextDraftAndRetriesOnlyPhotos() async throws {
+        let store = try await connected()
+        let session = store.intake
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+        }
+        session.text = "番茄2个"
+        session.addPhotos([IntakePhoto(image: image)])
+        Self.nextImageError = "job_interrupted"
+        Self.imageReply = (200, #"""
+        {"operations":[{"op":"update","temporary_id":"cand_0000000a","changes":{"quantity_value":5}}]}
+        """#)
+
+        store.startIntakeParse()
+        await session.task?.value
+
+        let failure = APIErrorText.text(code: "job_interrupted", status: 500, fallback: "")
+        XCTAssertEqual(failure, "服务器重启了，识别中断。")
+        XCTAssertEqual(session.state, .failed(failure))
+        XCTAssertEqual(session.interruptedStep, .photos)
+        XCTAssertEqual(session.progress, 0.5)
+        XCTAssertEqual(session.text, "")
+        XCTAssertEqual(session.photos.count, 1)
+        XCTAssertEqual(session.draft.item("cand_0000000a")?["quantity_value"]?.number, 2)
+        XCTAssertEqual(session.candidates.map(\.name), ["番茄", "抽纸"])
+
+        store.startIntakeParse()
+        await session.task?.value
+
+        let submissions = Self.sent.filter { $0.path == "/api/intake/parse-jobs" }
+        XCTAssertEqual(submissions.count, 3)
+        XCTAssertEqual(submissions.filter { $0.contentType.hasPrefix("application/json") }.count, 1)
+        for submission in submissions.dropFirst() {
+            let draft = try multipartDraft(submission)
+            XCTAssertEqual(draft.first?["name"] as? String, "番茄")
+        }
+        XCTAssertEqual(session.jobs.map(\.stepNumber), [1, 2, 2])
+        XCTAssertEqual(Set(session.jobs.map(\.roundID)).count, 1)
+        XCTAssertEqual(Set(session.jobs.map(\.id)).count, 3)
+        XCTAssertEqual(session.phase, .review)
+        XCTAssertEqual(session.candidates.first?.qty, "5")
+        XCTAssertNil(session.interruptedStep)
+    }
+
+    func testFailedJobUsesExistingErrorMapping() async throws {
+        let store = try await connected()
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { _ in }
+        store.intake.addPhotos([IntakePhoto(image: image)])
+        Self.nextImageError = "ai_upstream_error"
+        store.startIntakeParse()
+        await store.intake.task?.value
+        XCTAssertEqual(store.intake.state, .failed(APIErrorText.text(code: "ai_upstream_error", status: 500, fallback: "")))
+        XCTAssertNil(store.intake.interruptedStep)
+        XCTAssertEqual(store.intake.photos.count, 1)
+    }
+
+    func testRemoteCancelledStatusReturnsToInput() async throws {
+        let store = try await connected()
+        Self.detailStatuses = ["cancelled"]
+        store.intake.text = "番茄"
+        store.startIntakeParse()
+        await store.intake.task?.value
+        XCTAssertEqual(store.intake.phase, .input)
+        XCTAssertEqual(store.intake.state, .idle)
+        XCTAssertEqual(store.intake.text, "番茄")
+        XCTAssertTrue(store.intake.candidates.isEmpty)
+    }
+
+    func testCancelSendsDeleteForCurrentJobAndStopsRemainingSteps() async throws {
+        let store = try await connected()
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { _ in }
+        Self.detailStatuses = Array(repeating: "running", count: 8)
+        let session = store.intake
+        session.text = "番茄"
+        session.addPhotos([IntakePhoto(image: image)])
+        store.startIntakeParse()
+        let task = try XCTUnwrap(session.task)
+
+        for _ in 0..<200 {
+            if session.activeJobID != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let id = try XCTUnwrap(session.activeJobID)
+        store.cancelIntakeParse()
+        await task.value
+
+        let deletes = Self.sent.filter { $0.method == "DELETE" }
+        XCTAssertEqual(deletes.map(\.path), ["/api/ai-jobs/\(id.uuidString.lowercased())"])
+        XCTAssertEqual(Self.sent.filter { $0.path == "/api/intake/parse-jobs" }.count, 1)
+        XCTAssertEqual(session.phase, .input)
+        XCTAssertEqual(session.state, .idle)
+        XCTAssertEqual(session.text, "番茄")
+        XCTAssertEqual(session.photos.count, 1)
+    }
+
+    func testJobDetailAcceptsLeadingJSONWhitespace() async throws {
+        Self.results[Self.historicalID] = "   " + Self.jobJSON(Self.historicalID, result: Self.textParseReply)
+        let detail = try await ServerModeTests.client().intakeJob(XCTUnwrap(UUID(uuidString: Self.historicalID)))
+        XCTAssertEqual(detail.summary.status, .succeeded)
+        XCTAssertEqual(detail.summary.created_at.timeIntervalSince1970, 1_796_112_000.123456, accuracy: 0.001)
+        XCTAssertNotNil(detail.summary.started_at)
+        XCTAssertEqual(detail.result?.operations.count, 6)
+    }
+
+    func testHistoricalJobsFilterIntakeAndKeepCurrentDraft() async throws {
+        Self.history = [
+            Self.historicalID: Self.jobJSON(Self.historicalID, result: Self.textParseReply),
+            Self.otherKindID: Self.jobJSON(Self.otherKindID, kind: "recipe_parse"),
+            Self.runningID: Self.jobJSON(Self.runningID, status: "running"),
+        ]
+        let store = try await connected()
+        let session = store.intake
+        session.text = "自己的输入"
+        session.draft.apply(try JSONDecoder().decode(API.IntakeParseResponse.self, from: Data(Self.textParseReply.utf8)))
+        let items = session.draft.items
+
+        XCTAssertEqual(Set(store.historicalIntakeJobs.map { $0.id.uuidString.lowercased() }),
+                       Set([Self.historicalID, Self.runningID]))
+        let historical = try XCTUnwrap(store.historicalIntakeJobs.first { $0.status == .succeeded })
+        await store.removeHistoricalIntakeJob(historical)
+        XCTAssertFalse(store.historicalIntakeJobs.contains { $0.id == historical.id })
+        XCTAssertTrue(Self.sent.contains { $0.path == "/api/ai-jobs/\(Self.historicalID)" && $0.method == "DELETE" })
+        XCTAssertFalse(Self.sent.contains { $0.path == "/api/ai-jobs/\(Self.historicalID)" && $0.method == "GET" })
+        XCTAssertNil(store.sheet)
+        XCTAssertEqual(session.phase, .input)
+        XCTAssertEqual(session.text, "自己的输入")
+        XCTAssertEqual(session.draft.items, items)
+
+        let running = try XCTUnwrap(store.historicalIntakeJobs.first { $0.status == .running })
+        await store.removeHistoricalIntakeJob(running)
+        XCTAssertEqual(store.historicalIntakeJobs.first?.status, .cancelled)
+        XCTAssertTrue(Self.sent.contains { $0.path == "/api/ai-jobs/\(Self.runningID)" && $0.method == "DELETE" })
     }
 
     private func multipartDraft(_ request: Sent) throws -> [[String: Any]] {
