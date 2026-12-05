@@ -260,11 +260,15 @@ extension AppStore {
 
     /// 放弃整个 AI 入库（入口随之消失）
     func discardIntake() {
-        let hadServerJobs = !intake.jobs.isEmpty
-        intake.task?.cancel()
-        intake.voiceTask?.cancel()
+        let discarded = intake
+        if isServerMode, discarded.state.isRunning {
+            // The running task keeps this session and may still be waiting for its job ID.
+            discarded.isCancelling = true
+        }
+        discarded.task?.cancel()
+        discarded.voiceTask?.cancel()
         intake = IntakeSession()
-        if hadServerJobs, isServerMode { Task { await refreshIntakeJobs() } }
+        if !discarded.jobs.isEmpty, isServerMode { Task { await refreshIntakeJobs() } }
     }
 
     // MARK: AI 探索

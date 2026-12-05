@@ -447,6 +447,91 @@ final class IntakeServerTests: XCTestCase {
         XCTAssertEqual(session.photos.count, 1)
     }
 
+    func testDiscardDuringRecognitionDeletesCurrentJobAndClearsSession() async throws {
+        let store = try await connected()
+        Self.detailStatuses = Array(repeating: "running", count: 8)
+        let session = store.intake
+        session.text = "番茄"
+        store.startIntakeParse()
+        let task = try XCTUnwrap(session.task)
+
+        for _ in 0..<200 {
+            if session.activeJobID != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let id = try XCTUnwrap(session.activeJobID)
+        store.discardIntake()
+        let replacement = store.intake
+        XCTAssertFalse(replacement === session)
+        XCTAssertFalse(replacement.isUnfinished)
+
+        await task.value
+        let deletes = Self.sent.filter { $0.method == "DELETE" }
+        XCTAssertEqual(deletes.map(\.path), ["/api/ai-jobs/\(id.uuidString.lowercased())"])
+        XCTAssertEqual(Self.sent.last?.path, "/api/ai-jobs")
+        XCTAssertTrue(store.intake === replacement)
+        XCTAssertFalse(replacement.isUnfinished)
+    }
+
+    func testDiscardDuringSubmissionDeletesJobAfterAcceptance() async throws {
+        let store = try await connected()
+        let submitting = expectation(description: "Submission reached the server")
+        let releaseResponse = DispatchSemaphore(value: 0)
+        StubProtocol.handler = { request in
+            let reply = Self.handler(request)
+            if request.url?.path == "/api/intake/parse-jobs" {
+                submitting.fulfill()
+                // Keep the job ID out of the client until the test discards the session.
+                _ = releaseResponse.wait(timeout: .now() + 5)
+            }
+            return reply
+        }
+
+        let session = store.intake
+        session.text = "番茄"
+        store.startIntakeParse()
+        let task = try XCTUnwrap(session.task)
+        do {
+            defer { releaseResponse.signal() }
+            await fulfillment(of: [submitting], timeout: 2)
+            XCTAssertNil(session.activeJobID)
+            store.discardIntake()
+            XCTAssertFalse(store.intake === session)
+            XCTAssertFalse(store.intake.isUnfinished)
+        }
+
+        await task.value
+        let id = try XCTUnwrap(session.jobs.first?.id)
+        let deletes = Self.sent.filter { $0.method == "DELETE" }
+        XCTAssertEqual(deletes.map(\.path), ["/api/ai-jobs/\(id.uuidString.lowercased())"])
+        XCTAssertFalse(Self.sent.contains { $0.query == "wait=25" })
+        XCTAssertFalse(store.intake.isUnfinished)
+    }
+
+    func testDiscardFromReviewKeepsCompletedJobOnServer() async throws {
+        let store = try await connected()
+        let session = store.intake
+        session.text = "番茄"
+        store.startIntakeParse()
+        await session.task?.value
+        XCTAssertEqual(session.phase, .review)
+        let id = try XCTUnwrap(session.jobs.first?.id).uuidString.lowercased()
+
+        let refreshed = expectation(description: "Historical jobs refreshed")
+        StubProtocol.handler = { request in
+            let reply = Self.handler(request)
+            if request.url?.path == "/api/ai-jobs" { refreshed.fulfill() }
+            return reply
+        }
+        store.discardIntake()
+        await fulfillment(of: [refreshed], timeout: 2)
+
+        XCTAssertFalse(Self.sent.contains { $0.method == "DELETE" })
+        XCTAssertNotNil(Self.results[id])
+        XCTAssertFalse(store.intake === session)
+        XCTAssertFalse(store.intake.isUnfinished)
+    }
+
     func testJobDetailAcceptsLeadingJSONWhitespace() async throws {
         Self.results[Self.historicalID] = "   " + Self.jobJSON(Self.historicalID, result: Self.textParseReply)
         let detail = try await ServerModeTests.client().intakeJob(XCTUnwrap(UUID(uuidString: Self.historicalID)))
