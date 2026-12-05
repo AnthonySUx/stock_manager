@@ -78,6 +78,11 @@ final class IngredientLexicon: @unchecked Sendable {
         let japanese: Bool
     }
 
+    struct Resolution {
+        let match: LexiconMatch?
+        let normalizedName: String
+    }
+
     private enum InvalidLexicon: Error { case document, alias }
 
     static let bundled: IngredientLexicon = {
@@ -103,8 +108,7 @@ final class IngredientLexicon: @unchecked Sendable {
     private let targets: [String: Set<String>]
 
     private let cacheLock = NSLock()
-    // Outer dictionary membership distinguishes a cached miss from a new name.
-    private var lookupCache: [LookupKey: LexiconMatch?] = [:]
+    private var lookupCache: [LookupKey: Resolution] = [:]
 
     init(data: Data) throws {
         let decoder = JSONDecoder()
@@ -200,8 +204,13 @@ final class IngredientLexicon: @unchecked Sendable {
     }
 
     func resolve(_ name: String, recipePath: String? = nil, householdLocale: String? = nil) -> LexiconMatch? {
-        if let aliases = recipeAliases[recipePath ?? ""], let match = aliases[Self.normalize(name)] {
-            return match
+        resolution(name, recipePath: recipePath, householdLocale: householdLocale).match
+    }
+
+    func resolution(_ name: String, recipePath: String?, householdLocale: String?) -> Resolution {
+        if let aliases = recipeAliases[recipePath ?? ""] {
+            let key = Self.normalize(name)
+            if let match = aliases[key] { return Resolution(match: match, normalizedName: key) }
         }
         let lookup = LookupKey(name: name, japanese: householdLocale == "ja")
         cacheLock.lock()
@@ -209,10 +218,11 @@ final class IngredientLexicon: @unchecked Sendable {
         cacheLock.unlock()
         if let cached { return cached }
 
-        let result = resolveUncached(name, japanese: lookup.japanese)
+        let key = Self.normalize(name)
+        let result = Resolution(match: resolveUncached(name, key: key, japanese: lookup.japanese), normalizedName: key)
         cacheLock.lock()
         if lookupCache.count >= 8192 { lookupCache.removeAll(keepingCapacity: true) }
-        lookupCache[lookup] = .some(result)
+        lookupCache[lookup] = result
         cacheLock.unlock()
         return result
     }
@@ -249,8 +259,7 @@ final class IngredientLexicon: @unchecked Sendable {
             substitutes[RuleKey(want: genericWant, have: genericHave)]
     }
 
-    private func resolveUncached(_ name: String, japanese: Bool) -> LexiconMatch? {
-        let key = Self.normalize(name)
+    private func resolveUncached(_ name: String, key: String, japanese: Bool) -> LexiconMatch? {
         guard !key.isEmpty, !unresolved.contains(key) else { return nil }
         let text = Self.stripBrackets(name.precomposedStringWithCompatibilityMapping)
         if Self.hasKana(text) { return resolveJapanese(key) }

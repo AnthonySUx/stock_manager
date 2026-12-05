@@ -61,8 +61,9 @@ enum Matcher {
         }
 
         private func canonical(_ name: String, spec: String, recipePath: String?, locale: String?) -> Canon {
-            guard let match = lexicon.resolve(name, recipePath: recipePath, householdLocale: locale) else {
-                return Canon(base: "name:" + Matcher.normalize(name), form: nil)
+            let resolution = lexicon.resolution(name, recipePath: recipePath, householdLocale: locale)
+            guard let match = resolution.match else {
+                return Canon(base: "name:" + resolution.normalizedName, form: nil)
             }
             return Canon(base: match.conceptID,
                          form: match.formID ?? lexicon.specForm(for: match.conceptID, spec: spec))
