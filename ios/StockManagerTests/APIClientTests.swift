@@ -50,6 +50,53 @@ final class APIClientTests: XCTestCase {
         catch { XCTAssertEqual(error as? APIError, .server(status: 404, code: "recipe_not_found", message: "Recipe not found")) }
     }
 
+    @MainActor
+    func testIngredientLexiconRevalidatesAndSelectsTheNewerVersion() async throws {
+        let network = client()
+        let store = AppStore()
+        store.server = network
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let cache = directory.appendingPathComponent("lexicon.json")
+        defer {
+            StubProtocol.responseHeaders = [:]
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let bundled = IngredientLexicon.bundled.version
+
+        func response(version: Int, etag: String) {
+            StubProtocol.responseHeaders = ["ETag": etag]
+            StubProtocol.handler = { request in
+                XCTAssertEqual(request.url?.path, "/api/ingredients/lexicon")
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer t0ken")
+                let document = """
+                {"version":\(version),"concepts":[{"id":"one","names":{"zh-CN":{"name":"一","aliases":[]}}}],"substitutes":[],"form_fit":[]}
+                """
+                return (200, document)
+            }
+        }
+
+        response(version: bundled + 1, etag: "W/\"new\"")
+        let refreshed = try await network.refreshedIngredientLexicon(cacheURL: cache)
+        XCTAssertEqual(refreshed.version, bundled + 1)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: cache.path))
+
+        StubProtocol.handler = { request in
+            XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "W/\"new\"")
+            return (304, "")
+        }
+        let revalidated = try await network.refreshedIngredientLexicon(cacheURL: cache)
+        XCTAssertEqual(revalidated.version, bundled + 1)
+
+        response(version: bundled - 1, etag: "W/\"old\"")
+        let older = try await network.refreshedIngredientLexicon(cacheURL: cache)
+        XCTAssertEqual(older.version, bundled)
+
+        store.serverIngredientLexicon = refreshed
+        StubProtocol.handler = { _ in (503, "") }
+        await store.refreshIngredientLexicon()
+        XCTAssertEqual(store.ingredientMatcher.lexicon.version, bundled)
+    }
+
     func testPhotoPathsResolveAgainstTheHost() async throws {
         var path = ""
         var query: String?
@@ -71,6 +118,7 @@ final class StubProtocol: URLProtocol {
     nonisolated(unsafe) static var failure: URLError?
     /// 设了就用它回二进制内容（图片）
     nonisolated(unsafe) static var dataHandler: ((URLRequest) -> (Int, Data))?
+    nonisolated(unsafe) static var responseHeaders: [String: String] = [:]
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -90,7 +138,9 @@ final class StubProtocol: URLProtocol {
         }
         guard let handler = Self.handler else { return }
         let (status, body) = handler(request)
-        let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!
+        var headers = Self.responseHeaders
+        headers["Content-Type"] = "application/json"
+        let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: headers)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(body.utf8))
         client?.urlProtocolDidFinishLoading(self)

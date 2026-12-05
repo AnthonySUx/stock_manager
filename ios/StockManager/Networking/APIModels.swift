@@ -236,9 +236,11 @@ enum API {
         var isSeasoning = false
         var sortOrder = 0
         var sourceName: String?
+        var conceptId: String?
+        var formId: String?
 
         private enum CodingKeys: String, CodingKey {
-            case ingredientName, normalizedName, quantity, unit, isOptional, isSeasoning, sortOrder, sourceName
+            case ingredientName, normalizedName, quantity, unit, isOptional, isSeasoning, sortOrder, sourceName, conceptId, formId
         }
 
         // source_name describes a translated response and is never part of RecipeWrite.
@@ -308,6 +310,7 @@ enum API {
         let sourceType: String
         let sourceName: String
         let sourceUrl: String?
+        var sourcePath: String?
         let licenseName: String?
         let title: String
         let titleOriginal: String?

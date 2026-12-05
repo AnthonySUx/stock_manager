@@ -1,5 +1,5 @@
 {
-  "version": 20261203,
+  "version": 20261205,
   "concepts": [
     {
       "id": "aburaage",
@@ -8332,6 +8332,20 @@
               "pork slices",
               "sliced pork"
             ]
+          },
+          "spec_names": {
+            "zh-CN": [
+              "片",
+              "切片"
+            ],
+            "ja": [
+              "薄切り",
+              "スライス"
+            ],
+            "en": [
+              "sliced",
+              "slices"
+            ]
           }
         },
         {
@@ -8345,6 +8359,19 @@
             ],
             "en": [
               "pork chunks"
+            ]
+          },
+          "spec_names": {
+            "zh-CN": [
+              "块",
+              "切块"
+            ],
+            "ja": [
+              "角切り"
+            ],
+            "en": [
+              "chunks",
+              "cubed"
             ]
           }
         },
@@ -8361,6 +8388,19 @@
             "en": [
               "shredded pork"
             ]
+          },
+          "spec_names": {
+            "zh-CN": [
+              "丝",
+              "切丝"
+            ],
+            "ja": [
+              "細切り"
+            ],
+            "en": [
+              "shredded",
+              "strips"
+            ]
           }
         },
         {
@@ -8374,6 +8414,20 @@
             ],
             "en": [
               "mince"
+            ]
+          },
+          "spec_names": {
+            "zh-CN": [
+              "末",
+              "馅"
+            ],
+            "ja": [
+              "ひき肉",
+              "ミンチ"
+            ],
+            "en": [
+              "ground",
+              "minced"
             ]
           }
         },
@@ -13381,6 +13435,390 @@
         "ja": "代用可（食感にコシがある）",
         "en": "Works, with a chewier texture"
       }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "fit": "poor",
+      "note": {
+        "zh-CN": "肉末做不出片的口感",
+        "ja": "ひき肉では薄切りの食感にならない",
+        "en": "Mince cannot reproduce the texture of slices"
+      },
+      "want_form": "slice",
+      "have_form": "mince"
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "fit": "poor",
+      "note": {
+        "zh-CN": "肉末做不出丝",
+        "ja": "ひき肉では細切りの食感にならない",
+        "en": "Mince cannot reproduce the texture of strips"
+      },
+      "want_form": "shred",
+      "have_form": "mince"
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "fit": "poor",
+      "note": {
+        "zh-CN": "形态差太多",
+        "ja": "形が大きく異なる",
+        "en": "The cut is too different"
+      },
+      "want_form": "chunk",
+      "have_form": "mince"
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "fit": "good",
+      "note": {
+        "zh-CN": "剁碎即可，肥瘦正好",
+        "ja": "刻めば使え、赤身と脂身のバランスがよい",
+        "en": "Mince it for a good balance of lean meat and fat"
+      },
+      "want_form": "mince",
+      "have_form": "belly"
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "fit": "good",
+      "note": {
+        "zh-CN": "剁碎即可",
+        "ja": "細かく刻めば使える",
+        "en": "Finely mince before cooking"
+      },
+      "want_form": "mince",
+      "have_form": "shoulder"
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "fit": "ok",
+      "note": {
+        "zh-CN": "需要自己剁碎",
+        "ja": "細かく刻む必要がある",
+        "en": "Needs to be minced before cooking"
+      },
+      "want_form": "mince",
+      "have_form": "chunk"
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "fit": "ok",
+      "note": {
+        "zh-CN": "太瘦，可多放点油",
+        "ja": "赤身が多いので油を少し足す",
+        "en": "Lean; add a little more oil"
+      },
+      "want_form": "mince",
+      "have_form": "loin"
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "fit": "ok",
+      "note": {
+        "zh-CN": "剁碎即可",
+        "ja": "細かく刻めば使える",
+        "en": "Finely mince before cooking"
+      },
+      "want_form": "mince",
+      "have_form": "slice"
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "fit": "ok",
+      "note": {
+        "zh-CN": "剁碎即可",
+        "ja": "細かく刻めば使える",
+        "en": "Finely mince before cooking"
+      },
+      "want_form": "mince",
+      "have_form": "shred"
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "fit": "poor",
+      "note": {
+        "zh-CN": "形态差太多",
+        "ja": "形が大きく異なる",
+        "en": "The cut is too different"
+      },
+      "want_form": "belly",
+      "have_form": "mince"
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "fit": "poor",
+      "note": {
+        "zh-CN": "形态差太多",
+        "ja": "形が大きく異なる",
+        "en": "The cut is too different"
+      },
+      "want_form": "loin",
+      "have_form": "mince"
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "fit": "good",
+      "note": {
+        "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+        "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+        "en": "The recipe specifies no cut. Use {have_name} as is"
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "fit": "good",
+      "note": {
+        "zh-CN": "按菜谱处理成末即可",
+        "ja": "ひき肉にすれば使えます",
+        "en": "Mince the pork before cooking"
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "fit": "good",
+      "note": {
+        "zh-CN": "形态相同，可替代",
+        "ja": "形が同じなので代用できます",
+        "en": "Same form, can substitute"
+      },
+      "want_form": "mince",
+      "have_form": "mince"
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "fit": "good",
+      "note": {
+        "zh-CN": "形态相同，可替代",
+        "ja": "形が同じなので代用できます",
+        "en": "Same form, can substitute"
+      },
+      "want_form": "mince",
+      "have_form": "mince"
+    },
+    {
+      "want": "soy_sauce",
+      "have": "light_soy_sauce",
+      "fit": "good",
+      "note": {
+        "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+        "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+        "en": "The recipe specifies no cut. Use {have_name} as is"
+      }
+    },
+    {
+      "want": "soy_sauce",
+      "have": "light_soy_sauce",
+      "fit": "good",
+      "note": {
+        "zh-CN": "形态相同，可替代",
+        "ja": "形が同じなので代用できます",
+        "en": "Same form, can substitute"
+      },
+      "want_form": "light",
+      "have_form": "light"
+    },
+    {
+      "want": "light_soy_sauce",
+      "have": "soy_sauce",
+      "fit": "good",
+      "note": {
+        "zh-CN": "按菜谱处理成生抽即可",
+        "ja": "薄口しょうゆの代わりに使えます",
+        "en": "Use it in place of light soy sauce"
+      }
+    },
+    {
+      "want": "light_soy_sauce",
+      "have": "soy_sauce",
+      "fit": "good",
+      "note": {
+        "zh-CN": "形态相同，可替代",
+        "ja": "形が同じなので代用できます",
+        "en": "Same form, can substitute"
+      },
+      "want_form": "light",
+      "have_form": "light"
+    },
+    {
+      "want": "noodle",
+      "have": "egg_noodles",
+      "fit": "good",
+      "note": {
+        "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+        "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+        "en": "The recipe specifies no cut. Use {have_name} as is"
+      }
+    },
+    {
+      "want": "noodle",
+      "have": "egg_noodles",
+      "fit": "good",
+      "note": {
+        "zh-CN": "形态相同，可替代",
+        "ja": "形が同じなので代用できます",
+        "en": "Same form, can substitute"
+      },
+      "want_form": "dried"
+    },
+    {
+      "want": "noodle",
+      "have": "egg_noodles",
+      "fit": "good",
+      "note": {
+        "zh-CN": "形态不同（{have_name}），可替代",
+        "ja": "形は異なりますが、{have_name}で代用できます",
+        "en": "Different form ({have_name}), can substitute"
+      },
+      "want_form": "fresh"
+    },
+    {
+      "want": "egg_noodles",
+      "have": "noodle",
+      "fit": "good",
+      "note": {
+        "zh-CN": "按菜谱处理成挂面即可",
+        "ja": "乾麺の代わりに使えます",
+        "en": "Use it in place of dried noodles"
+      }
+    },
+    {
+      "want": "egg_noodles",
+      "have": "noodle",
+      "fit": "good",
+      "note": {
+        "zh-CN": "形态相同，可替代",
+        "ja": "形が同じなので代用できます",
+        "en": "Same form, can substitute"
+      },
+      "have_form": "dried"
+    },
+    {
+      "want": "egg_noodles",
+      "have": "noodle",
+      "fit": "good",
+      "note": {
+        "zh-CN": "形态不同（{have_name}），可替代",
+        "ja": "形は異なりますが、{have_name}で代用できます",
+        "en": "Different form ({have_name}), can substitute"
+      },
+      "have_form": "fresh"
+    },
+    {
+      "want": "garlic",
+      "have": "garlic_paste",
+      "fit": "good",
+      "note": {
+        "zh-CN": "蒜和蒜蓉可以互用",
+        "ja": "にんにくとすりおろしにんにくで代用できます",
+        "en": "Garlic and garlic paste can substitute for each other"
+      }
+    },
+    {
+      "want": "garlic_paste",
+      "have": "garlic",
+      "fit": "good",
+      "note": {
+        "zh-CN": "蒜和蒜蓉可以互用",
+        "ja": "にんにくとすりおろしにんにくで代用できます",
+        "en": "Garlic and garlic paste can substitute for each other"
+      }
+    },
+    {
+      "want": "ginger",
+      "have": "ginger_slices",
+      "fit": "good",
+      "note": {
+        "zh-CN": "姜和姜片可以互用",
+        "ja": "しょうがと薄切りしょうがで代用できます",
+        "en": "Ginger and sliced ginger can substitute for each other"
+      }
+    },
+    {
+      "want": "ginger_slices",
+      "have": "ginger",
+      "fit": "good",
+      "note": {
+        "zh-CN": "姜和姜片可以互用",
+        "ja": "しょうがと薄切りしょうがで代用できます",
+        "en": "Ginger and sliced ginger can substitute for each other"
+      }
+    },
+    {
+      "want": "sugar",
+      "have": "soft_white_sugar",
+      "fit": "good",
+      "note": {
+        "zh-CN": "白糖和绵白糖可以互用",
+        "ja": "砂糖とソフト白砂糖で代用できます",
+        "en": "White sugar and soft white sugar can substitute for each other"
+      }
+    },
+    {
+      "want": "soft_white_sugar",
+      "have": "sugar",
+      "fit": "good",
+      "note": {
+        "zh-CN": "白糖和绵白糖可以互用",
+        "ja": "砂糖とソフト白砂糖で代用できます",
+        "en": "White sugar and soft white sugar can substitute for each other"
+      }
+    },
+    {
+      "want": "light_soy_sauce",
+      "have": "dark_soy_sauce",
+      "fit": "ok",
+      "note": {
+        "zh-CN": "颜色更深，少放一点",
+        "ja": "色が濃いので少なめに",
+        "en": "Darker, use a little less"
+      }
+    },
+    {
+      "want": "egg_noodles",
+      "have": "pasta",
+      "fit": "ok",
+      "note": {
+        "zh-CN": "可替代，口感更筋道",
+        "ja": "代用可（食感にコシがある）",
+        "en": "Works, with a chewier texture"
+      }
+    },
+    {
+      "want": "soft_white_sugar",
+      "have": "rock_sugar",
+      "fit": "good",
+      "note": {
+        "zh-CN": "可替代，甜度相近",
+        "ja": "代用可（甘さが近い）",
+        "en": "Works, similar sweetness"
+      }
+    },
+    {
+      "want": "rock_sugar",
+      "have": "soft_white_sugar",
+      "fit": "good",
+      "note": {
+        "zh-CN": "白糖可替代",
+        "ja": "白砂糖で代用可",
+        "en": "White sugar works"
+      }
     }
   ],
   "form_fit": [
@@ -13756,6 +14194,28 @@
         "zh-CN": "形态差太多",
         "ja": "形が大きく異なる",
         "en": "The cut is too different"
+      }
+    },
+    {
+      "concept": "scallion",
+      "want": "large",
+      "have": "small",
+      "fit": "good",
+      "note": {
+        "zh-CN": "{have_name}也行，风味略不同",
+        "ja": "{have_name}でも使えますが、風味が少し異なります",
+        "en": "{have_name} works too, with a slightly different flavor"
+      }
+    },
+    {
+      "concept": "scallion",
+      "want": "small",
+      "have": "large",
+      "fit": "good",
+      "note": {
+        "zh-CN": "{have_name}也行，风味略不同",
+        "ja": "{have_name}でも使えますが、風味が少し異なります",
+        "en": "{have_name} works too, with a slightly different flavor"
       }
     }
   ],

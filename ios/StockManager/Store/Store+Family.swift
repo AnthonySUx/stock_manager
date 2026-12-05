@@ -398,7 +398,7 @@ extension AppStore {
 
     /// 新加物品时按名字猜一个分类（只在有同名预置分类时生效，猜不到就未分类）
     func guessShoppingCategory(for name: String) -> UUID? {
-        let sub = Matcher.guessSubcategoryName(name) ?? ""
+        let sub = ingredientMatcher.guessSubcategoryName(name) ?? ""
         let map: [String: String] = ["蔬菜": "蔬菜水果", "水果": "蔬菜水果", "菌菇": "蔬菜水果",
                                      "肉禽": "肉蛋水产", "水产": "肉蛋水产", "蛋奶": "肉蛋水产", "豆制品": "肉蛋水产",
                                      "主食": "粮油调味", "调味": "粮油调味", "干货": "粮油调味",
@@ -423,14 +423,14 @@ extension AppStore {
 
     /// 已在清单（未买）里的同名项
     func pendingShopping(named name: String) -> ShoppingItem? {
-        pendingShopping.first { Matcher.sameIngredient($0.matchName, name) }
+        pendingShopping.first { ingredientMatcher.sameIngredient($0.matchName, name) }
     }
 
     /// 清单上（未买）所有和这个名字算同一样东西的
     func pendingShoppingMatches(_ name: String) -> [ShoppingItem] {
         let n = name.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty else { return [] }
-        return pendingShopping.filter { Matcher.sameIngredient($0.matchName, n) }
+        return pendingShopping.filter { ingredientMatcher.sameIngredient($0.matchName, n) }
     }
 
     /// 加购物项时查重（#17）。连服务器时以服务器的规则为准（同名、同义词：egg = 鸡蛋，不做子串匹配，

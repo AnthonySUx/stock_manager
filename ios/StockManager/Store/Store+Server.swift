@@ -30,9 +30,13 @@ extension AppStore {
         DishPhotos.bundledPhotosEnabled = false
         RemotePhotos.client = client
         do {
+            async let lexicon: Void = refreshIngredientLexicon()
             try await reloadFromServer(client, firstLoad: true)
+            await lexicon
         } catch {
             server = nil
+            serverIngredientLexicon = nil
+            serverHouseholdLocale = nil
             DishPhotos.bundledPhotosEnabled = true
             RemotePhotos.client = nil
             throw error
@@ -65,6 +69,8 @@ extension AppStore {
         ServerConnection.clearSaved()
         UserDefaults.standard.removeObject(forKey: Self.memberKey)
         server = nil
+        serverIngredientLexicon = nil
+        serverHouseholdLocale = nil
         serverAI = nil
         DishPhotos.bundledPhotosEnabled = true
         RemotePhotos.client = nil
@@ -89,6 +95,17 @@ extension AppStore {
     }
 
     // MARK: 加载
+
+    @MainActor
+    func refreshIngredientLexicon() async {
+        guard let client = server, !refreshingIngredientLexicon else { return }
+        refreshingIngredientLexicon = true
+        defer { refreshingIngredientLexicon = false }
+        let refreshed = try? await client.refreshedIngredientLexicon()
+        guard !Task.isCancelled, usesServer(client) else { return }
+        let newer = refreshed === IngredientLexicon.bundled ? nil : refreshed
+        if newer?.version != serverIngredientLexicon?.version { serverIngredientLexicon = newer }
+    }
 
     /// 刷新：重新拉一遍服务器数据（已拉过详情的菜谱保留详情）
     @MainActor
@@ -196,6 +213,7 @@ extension AppStore {
         // 之后每次刷新：服务器上删掉的菜谱，菜单里也跟着拿掉
         menu.removeAll { !knownRecipes.contains($0.recipeID) }
 
+        serverHouseholdLocale = settings.defaultLocale
         expiringDays = Int(settings.expirationReminderDays) ?? expiringDays
         if let zone = settings.defaultTimezone, let city = TimezoneCity.city(for: zone) { timezoneCity = city }
         cookware = mapper.cookware(settings.kitchenEquipment)

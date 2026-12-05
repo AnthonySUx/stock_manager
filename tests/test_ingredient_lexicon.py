@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import select
 
 from scripts.backfill_ingredient_concepts import main as backfill_main
-from stock_manager.api.ingredient_lexicon import get_lexicon, load, resolve
+from stock_manager.api.ingredient_lexicon import Match, get_lexicon, load, resolve
 from stock_manager.api.models import Item, RecipeIngredient
 from tests.test_accounts import bearer, register
 from tests.test_today_recommendations import _create_item, _create_recipe
@@ -268,3 +268,32 @@ def test_latin_spellings_live_under_english():
             names = concept.names[locale]
             assert not [name for name in [names.name, *names.aliases] if name.isascii()], concept.id
     assert resolve("paprika").concept_id == "paprika_powder"
+
+
+def test_substitute_forms_validate_and_take_precedence():
+    document = get_lexicon().document.model_dump(mode="json")
+    note = {"zh-CN": "可用", "ja": "使用可", "en": "Works"}
+    generic = {"want": "pork", "have": "ground_pork", "fit": "good", "note": note}
+    want_only = {**generic, "want_form": "slice", "fit": "ok"}
+    have_only = {**generic, "have_form": "mince", "fit": "exact"}
+    both = {**want_only, "have_form": "mince", "fit": "poor"}
+
+    for rules in ([generic, want_only, have_only, both], [both, have_only, want_only, generic]):
+        lexicon = load(json.dumps({**document, "substitutes": rules}))
+        pork = Match("pork", "slice")
+        mince = Match("ground_pork", "mince")
+        assert lexicon.substitute(pork, mince).fit == "poor"
+        assert lexicon.substitute(pork, Match("ground_pork")).fit == "ok"
+        assert lexicon.substitute(Match("pork"), mince).fit == "exact"
+        assert lexicon.substitute(Match("pork"), Match("ground_pork")).fit == "good"
+
+    lexicon = load(json.dumps({**document, "substitutes": [generic, have_only, want_only]}))
+    assert lexicon.substitute(Match("pork", "slice"), Match("ground_pork", "mince")).fit == "ok"
+
+    for invalid in ({"want_form": "missing"}, {"have_form": "slice"}):
+        with pytest.raises(ValueError, match="unknown substitute form"):
+            load(json.dumps({**document, "substitutes": [{**generic, **invalid}]}))
+
+    invalid_form_fit = {**document["form_fit"][0], "have_form": "mince"}
+    with pytest.raises(ValueError, match="Extra inputs are not permitted"):
+        load(json.dumps({**document, "form_fit": [invalid_form_fit]}))

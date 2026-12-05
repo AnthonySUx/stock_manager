@@ -123,14 +123,25 @@ enum RecipeSource: String, CaseIterable, Hashable, Identifiable {
     var id: String { rawValue }
 }
 
-struct RecipeIngredient: Identifiable, Hashable {
+struct RecipeIngredient: Identifiable, Hashable, Codable {
     var id = UUID()
-    var name: String
+    var name: String {
+        didSet {
+            guard oldValue != name else { return }
+            sourceName = nil
+            conceptID = nil
+            formID = nil
+            recipePath = nil
+        }
+    }
     var amount: Double?
     var unit: String
     var optional = false
     var sourceName: String?
     var rawQuantity: String?
+    var conceptID: String?
+    var formID: String?
+    var recipePath: String?
 
     var matchName: String { sourceName ?? name }
 }

@@ -171,7 +171,7 @@ struct ItemFormView: View {
         let q = draft.name.trimmingCharacters(in: .whitespaces)
         let list: [HistoryEntry] = q.isEmpty
             ? Array(store.history.prefix(8))
-            : store.history.filter { $0.name.contains(q) || Matcher.sameIngredient($0.name, q) }.filter { $0.name != q }.prefix(6).map { $0 }
+            : store.history.filter { $0.name.contains(q) || store.ingredientMatcher.sameIngredient($0.name, q) }.filter { $0.name != q }.prefix(6).map { $0 }
         if !isEdit && !list.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 Text(q.isEmpty ? L("再买一次") : L("历史记录")).font(.caption).foregroundStyle(Tone.inkSoft)

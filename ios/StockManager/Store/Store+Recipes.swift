@@ -106,15 +106,16 @@ extension AppStore {
     }
 
     private func ingredientMatches(_ ing: RecipeIngredient, inventory: [String: [ScoringItem]]) -> [ScoringMatch] {
-        let want = Matcher.canonical(ing.matchName)
+        let matcher = ingredientMatcher
+        let want = matcher.canonical(ing)
         var res: [ScoringMatch] = []
         for entry in inventory[want.base] ?? [] {
             let item = entry.item
             let have = entry.canonical
             if have.base == want.base {
-                let (fit, note) = Matcher.formFit(base: want.base, want: want.form, have: have.form, haveName: item.name)
+                let (fit, note) = matcher.formFit(want: want, have: have, haveName: item.name)
                 res.append(ScoringMatch(entry: entry, fit: fit, note: note))
-            } else if let (fit, note) = Matcher.substitute(want: want.base, have: have.base) {
+            } else if let (fit, note) = matcher.substitute(want: want, have: have, haveName: item.name) {
                 res.append(ScoringMatch(entry: entry, fit: fit, note: L("用\(item.name)：\(note)")))
             }
         }
@@ -174,7 +175,7 @@ extension AppStore {
         let missingTools = tools.filter { $0.tool.isKey && $0.have == false }
         let substituted = checks.contains { c in
             guard c.satisfied, let b = c.best else { return false }
-            return b.fit < .good || (b.fit == .good && Matcher.canonical(c.ingredient.matchName).form != nil)
+            return b.fit < .good || (b.fit == .good && ingredientMatcher.canonical(c.ingredient).form != nil)
         }
 
         var score = 0
@@ -234,13 +235,14 @@ extension AppStore {
         recommendationCache.advance(to: day)
         if let inventory = recommendationCache.inventory { return inventory }
         var inventory: [String: [ScoringItem]] = [:]
+        let matcher = ingredientMatcher
         for item in foodItems {
-            let canonical = Matcher.canonical(item.name, spec: item.spec)
+            let canonical = matcher.canonical(item.name, spec: item.spec)
             let entry = ScoringItem(item: item, canonical: canonical, unit: Matcher.unitKey(item.unit),
                                     daysLeft: effectiveExpiry(item, calendar: day.calendar).map(day.daysUntil))
             inventory[canonical.base, default: []].append(entry)
             // Build every bucket in inventory order to preserve stable match ties.
-            for target in Matcher.substitutionTargets(for: canonical.base) where target != canonical.base {
+            for target in matcher.lexicon.substitutionTargets(for: canonical.base) where target != canonical.base {
                 inventory[target, default: []].append(entry)
             }
         }

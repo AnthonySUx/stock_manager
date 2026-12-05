@@ -221,7 +221,7 @@ struct RemoteMapper {
             minutes: r.cookTimeMinutes ?? 0,
             servings: Self.leadingInt(r.servings) ?? 2,
             difficulty: Self.difficulty(r.difficulty),
-            ingredients: Self.recipeIngredients(r.ingredients, recipeID: r.id),
+            ingredients: Self.recipeIngredients(r.ingredients, recipeID: r.id, recipePath: r.sourcePath),
             // 外层「都需要」→ 关键厨具；内层多选一时取第一个名字并注明
             tools: r.equipment.enumerated().map { idx, group in
                 RecipeTool(id: RemoteID.uuid(.tool, r.id, sub: idx),
@@ -273,7 +273,7 @@ struct RemoteMapper {
     func recipe(summary r: API.RecipeSummary) -> Recipe {
         Recipe(id: RemoteID.uuid(.recipe, r.id), name: Self.displayTitle(r.title), emoji: "", category: RecipeCategoryCode.title(r.category),
                source: r.sourceType == "howtocook" ? .howToCook : .user, minutes: r.cookTimeMinutes ?? 0, servings: 2,
-               difficulty: Self.difficulty(r.difficulty), ingredients: Self.recipeIngredients(r.ingredients ?? [], recipeID: r.id),
+               difficulty: Self.difficulty(r.difficulty), ingredients: Self.recipeIngredients(r.ingredients ?? [], recipeID: r.id, recipePath: nil),
                tools: r.equipment.enumerated().map { RecipeTool(id: RemoteID.uuid(.tool, r.id, sub: $0.offset), name: $0.element.map(EquipmentCatalog.name).joined(separator: "或")) },
                steps: [], favorite: r.isFavorite, createdAt: APIDate.timestamp(r.createdAt) ?? .now, fromAIDraft: r.sourceType == "ai_saved",
                serverCover: Self.cover(r.coverMode, r.cover)?.imageUrl, serverCoverThumb: Self.cover(r.coverMode, r.cover)?.thumbUrl,
@@ -284,7 +284,7 @@ struct RemoteMapper {
         RecipeTranslation(locale: translation.locale, machine: translation.machine, reviewed: translation.reviewed)
     }
 
-    private static func recipeIngredients(_ ingredients: [API.Ingredient], recipeID: Int) -> [RecipeIngredient] {
+    private static func recipeIngredients(_ ingredients: [API.Ingredient], recipeID: Int, recipePath: String?) -> [RecipeIngredient] {
         ingredients.sorted { $0.sortOrder < $1.sortOrder }.enumerated().map { index, ingredient in
             let quantity = ingredient.quantity?.trimmingCharacters(in: .whitespacesAndNewlines)
             let amount = quantity.flatMap(Self.number)
@@ -297,7 +297,8 @@ struct RemoteMapper {
                                     name: ingredient.ingredientName, amount: amount,
                                     unit: ingredient.unit ?? legacyVagueUnit ?? (amount == nil && rawQuantity == nil ? "适量" : ""),
                                     optional: ingredient.isOptional || ingredient.isSeasoning,
-                                    sourceName: ingredient.sourceName, rawQuantity: legacyVagueUnit == nil ? rawQuantity : nil)
+                                    sourceName: ingredient.sourceName, rawQuantity: legacyVagueUnit == nil ? rawQuantity : nil,
+                                    conceptID: ingredient.conceptId, formID: ingredient.formId, recipePath: recipePath)
         }
     }
 

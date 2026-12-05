@@ -1,16 +1,18 @@
-"""The iOS app must bundle the exact server unit table."""
+"""The iOS targets must bundle exact copies of shared data and fixtures."""
 
 import json
 
-from scripts.sync_ios_data import ROOT
+import pytest
+
+from scripts.sync_ios_data import COPIES, ROOT
 from scripts.translate_howtocook import localize_amount
 
 
-def test_ios_recipe_units_match_the_server_data():
-    source = ROOT / "stock_manager/data/recipe_units.json"
-    bundled = ROOT / "ios/StockManager/Resources/recipe_units.json"
-
-    assert bundled.read_bytes() == source.read_bytes(), "Run python -m scripts.sync_ios_data"
+@pytest.mark.parametrize(("source", "bundled"), COPIES)
+def test_ios_data_matches_source(source, bundled):
+    assert (ROOT / bundled).read_bytes() == (ROOT / source).read_bytes(), (
+        "Run python -m scripts.sync_ios_data"
+    )
 
 
 def test_recipe_translation_uses_conversion_fields_instead_of_display_fields():
