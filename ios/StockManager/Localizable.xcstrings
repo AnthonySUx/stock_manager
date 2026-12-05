@@ -5643,6 +5643,30 @@
         }
       }
     },
+    "人份（单数）" : {
+      "comment" : "Label after a serving count of exactly 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "serving"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人份"
+          }
+        }
+      }
+    },
     "仅库存" : {
       "localizations" : {
         "en" : {
@@ -10207,6 +10231,30 @@
         }
       }
     },
+    "天（单数）" : {
+      "comment" : "Label after a day count of exactly 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天"
+          }
+        }
+      }
+    },
     "天前过期" : {
       "localizations" : {
         "en" : {
@@ -10219,6 +10267,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日前に期限切れ"
+          }
+        }
+      }
+    },
+    "天前过期（单数）" : {
+      "comment" : "Label after a day count of exactly 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day overdue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日前に期限切れ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天前过期"
           }
         }
       }
