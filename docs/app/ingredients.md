@@ -35,12 +35,17 @@ archives and the audit log keep their original shape.
   ingredients from seasonings. A recipe's own `is_seasoning` flag can refine it.
 - `names` holds the preferred name and aliases for `zh-CN`, `ja` and `en`.
   `forms` adds form IDs with their full matchable names in each language.
+  Optional `spec_names` are recognized only in stock specifications for
+  an already identified concept.
 - Names in `no_substring`, and any one-character alias, match only exactly.
   `unresolved` lists inputs that must never be guessed, such as equipment
   names parsed from recipe text.
 - `substitutes` and `form_fit` are directional rules with a `fit` level and a
   note in each language. They are part of the API response, and the server
-  scores recommendations by concept.
+  scores recommendations by concept. A substitute can specify `want_form`
+  and `have_form` from the respective concepts. A rule matching both forms
+  takes precedence, followed by the requested form, the available form and
+  finally a rule without form constraints.
 - `recipe_aliases` apply to one HowToCook source path and override the global
   meaning for that recipe. `legacy_ios_aliases` keep the old iOS groups and
   forms. `legacy_server_aliases` keep the old server's literal names for older
@@ -80,8 +85,9 @@ restrict ambiguous aliases to exact matches. Alias conflicts are checked only
 within one language, so a spelling that means different things in Chinese and
 Japanese goes under each language separately. When two concepts must share an
 alias, set its owner in `alias_priority`. Then raise the integer `version`
-and run `pytest tests/test_ingredient_lexicon.py`. The server checks for
-duplicate IDs, alias conflicts and invalid rule references at startup.
+and regenerate the shared fixtures with `python -m scripts.export_lexicon_cases`
+and `python -m scripts.sync_ios_data`. The server checks for duplicate IDs,
+alias conflicts and invalid rule references at startup.
 
 ## Migration and backfill
 

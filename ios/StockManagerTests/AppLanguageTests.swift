@@ -2,6 +2,30 @@ import XCTest
 @testable import StockManager
 
 final class AppLanguageTests: XCTestCase {
+    @MainActor
+    func testRecipeMetadataSingularAndPlural() {
+        let previous = AppLanguage.current
+        let previousOverride = AppLanguage.testOverride
+        defer {
+            AppLanguage.testOverride = previousOverride
+            AppLanguage.apply(previous)
+        }
+        let labels: [(AppLanguage, [String])] = [
+            (.english, ["serving", "servings", "day", "days", "day overdue", "days overdue"]),
+            (.japanese, ["人前", "人前", "日", "日", "日前に期限切れ", "日前に期限切れ"]),
+            (.chinese, ["人份", "人份", "天", "天", "天前过期", "天前过期"]),
+        ]
+        for (language, expected) in labels {
+            AppLanguage.testOverride = language
+            AppLanguage.apply(language)
+            XCTAssertEqual(servingLabel(1), expected[0])
+            for count in [0, 2, -1] { XCTAssertEqual(servingLabel(count), expected[1]) }
+            for (days, index) in [(1, 2), (0, 3), (2, 3), (-1, 4), (-2, 5)] {
+                XCTAssertEqual(DaysLeftBadge(days: days, tone: .primary).dayLabel, expected[index])
+            }
+        }
+    }
+
     func testSystemLanguageResolution() {
         XCTAssertEqual(AppLanguage.system.resolved(preferredLanguage: "ja"), .japanese)
         XCTAssertEqual(AppLanguage.system.resolved(preferredLanguage: "ja-JP"), .japanese)

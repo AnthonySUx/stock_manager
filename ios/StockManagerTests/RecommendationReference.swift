@@ -40,14 +40,14 @@ extension AppStore {
     }
 
     private func referenceMatches(_ ing: RecipeIngredient) -> [IngredientMatch] {
-        let want = Matcher.uncachedCanonical(ing.name)
+        let want = ingredientMatcher.canonical(ing)
         var res: [IngredientMatch] = []
         for item in items.filter({ entersRecipes($0) && $0.quantity > 0 }) {
-            let have = Matcher.uncachedCanonical(item.name, spec: item.spec)
+            let have = ingredientMatcher.canonical(item.name, spec: item.spec)
             if have.base == want.base {
-                let (fit, note) = Matcher.formFit(base: want.base, want: want.form, have: have.form, haveName: item.name)
+                let (fit, note) = ingredientMatcher.formFit(want: want, have: have, haveName: item.name)
                 res.append(IngredientMatch(item: item, fit: fit, note: note))
-            } else if let (fit, note) = Matcher.substitute(want: want.base, have: have.base) {
+            } else if let (fit, note) = ingredientMatcher.substitute(want: want, have: have, haveName: item.name) {
                 res.append(IngredientMatch(item: item, fit: fit, note: L("用\(item.name)：\(note)")))
             }
         }
@@ -95,7 +95,7 @@ extension AppStore {
         let missingTools = tools.filter { $0.tool.isKey && $0.have == false }
         let substituted = checks.contains { c in
             guard c.satisfied, let b = c.best else { return false }
-            return b.fit < .good || (b.fit == .good && Matcher.uncachedCanonical(c.ingredient.name).form != nil)
+            return b.fit < .good || (b.fit == .good && ingredientMatcher.canonical(c.ingredient).form != nil)
         }
 
         var score = 0

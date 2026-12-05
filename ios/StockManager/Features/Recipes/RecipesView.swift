@@ -128,7 +128,7 @@ struct RecipeLibraryView: View {
             let r = e.recipe
             if !r.matchesTitle(q) && !r.ingredients.contains(where: {
                 $0.name.localizedCaseInsensitiveContains(q) || $0.matchName.localizedCaseInsensitiveContains(q) ||
-                    Matcher.sameIngredient($0.matchName, q)
+                    store.ingredientMatcher.canonical($0).base == store.ingredientMatcher.canonical(q).base
             }) { return false }
             if !filter.sources.isEmpty && !filter.sources.contains(r.source) { return false }
             if !filter.categories.isEmpty && !filter.categories.contains(r.category) { return false }

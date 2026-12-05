@@ -330,8 +330,8 @@ private struct RecCard: View {
                         .minimumScaleFactor(0.8)
                     HStack(spacing: Space.s) {
                         meta("\(r.minutes)", L("分钟"))
-                        meta("\(r.servings)", L("人份"))
-                        Text(r.difficulty).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft)
+                        meta("\(r.servings)", servingLabel(r.servings))
+                        Text(LD(r.difficulty)).font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkSoft)
                     }
                     HStack(spacing: 6) {
                         Circle().fill(status.tone).frame(width: 7, height: 7)
@@ -460,6 +460,12 @@ private struct UrgentRow: View {
 struct DaysLeftBadge: View {
     let days: Int
     let tone: Color
+    /// 英文要区分 1 day 和 2 days。中文和日文写法相同。
+    var dayLabel: String {
+        let one = days == 1 || days == -1
+        if days < 0 { return one ? L("天前过期（单数）") : L("天前过期") }
+        return one ? L("天（单数）") : L("天")
+    }
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
             if days == 0 {
@@ -468,7 +474,7 @@ struct DaysLeftBadge: View {
             } else {
                 Text("\(abs(days))").font(.data(.title2)).foregroundStyle(tone)
                     .contentTransition(.numericText(value: Double(days)))
-                Text(days < 0 ? L("天前过期") : L("天")).font(.caption2.weight(.medium)).foregroundStyle(Tone.inkSoft)
+                Text(dayLabel).font(.caption2.weight(.medium)).foregroundStyle(Tone.inkSoft)
             }
         }
         .frame(minWidth: 44, alignment: .trailing)

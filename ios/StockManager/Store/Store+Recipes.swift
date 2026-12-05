@@ -101,37 +101,57 @@ extension AppStore {
 
     // MARK: Ingredient matching
 
-    func ingredientMatches(_ ing: RecipeIngredient) -> [IngredientMatch] {
-        ingredientMatches(ing, inventory: recommendationInventory(for: currentRecommendationDay)).map(\.match)
+    /// Stock matches depend on the requested concept and form within one scoring pass.
+    /// Quantities requested by individual recipes are checked separately.
+    private struct IngredientScoring {
+        let matcher: Matcher.Ingredients
+        let inventory: [String: [ScoringItem]]
+        private var cached: [Canon: [ScoringMatch]] = [:]
+
+        init(matcher: Matcher.Ingredients, inventory: [String: [ScoringItem]]) {
+            self.matcher = matcher
+            self.inventory = inventory
+        }
+
+        mutating func matches(_ want: Canon) -> [ScoringMatch] {
+            if let matches = cached[want] { return matches }
+            let matches = (inventory[want.base] ?? []).compactMap { entry -> ScoringMatch? in
+                let name = entry.item.name
+                let have = entry.canonical
+                if have.base == want.base {
+                    let (fit, note) = matcher.formFit(want: want, have: have, haveName: name)
+                    return ScoringMatch(entry: entry, fit: fit, note: note)
+                }
+                guard let (fit, note) = matcher.substitute(want: want, have: have, haveName: name) else { return nil }
+                return ScoringMatch(entry: entry, fit: fit, note: L("用\(name)：\(note)"))
+            }.sorted { a, b in
+                let ea = a.entry.expired, eb = b.entry.expired
+                if ea != eb { return !ea }
+                if a.fit != b.fit { return a.fit > b.fit }
+                return (a.entry.daysLeft ?? 999) < (b.entry.daysLeft ?? 999)
+            }
+            cached[want] = matches
+            return matches
+        }
     }
 
-    private func ingredientMatches(_ ing: RecipeIngredient, inventory: [String: [ScoringItem]]) -> [ScoringMatch] {
-        let want = Matcher.canonical(ing.matchName)
-        var res: [ScoringMatch] = []
-        for entry in inventory[want.base] ?? [] {
-            let item = entry.item
-            let have = entry.canonical
-            if have.base == want.base {
-                let (fit, note) = Matcher.formFit(base: want.base, want: want.form, have: have.form, haveName: item.name)
-                res.append(ScoringMatch(entry: entry, fit: fit, note: note))
-            } else if let (fit, note) = Matcher.substitute(want: want.base, have: have.base) {
-                res.append(ScoringMatch(entry: entry, fit: fit, note: L("用\(item.name)：\(note)")))
-            }
-        }
-        return res.sorted { a, b in
-            let ea = a.entry.expired, eb = b.entry.expired
-            if ea != eb { return !ea }
-            if a.fit != b.fit { return a.fit > b.fit }
-            return (a.entry.daysLeft ?? 999) < (b.entry.daysLeft ?? 999)   // 先用快过期的
-        }
+    private func ingredientScoring(for day: RecommendationDay) -> IngredientScoring {
+        IngredientScoring(matcher: ingredientMatcher, inventory: recommendationInventory(for: day))
+    }
+
+    func ingredientMatches(_ ing: RecipeIngredient) -> [IngredientMatch] {
+        var scoring = ingredientScoring(for: currentRecommendationDay)
+        let want = scoring.matcher.canonical(ing)
+        return scoring.matches(want).map(\.match)
     }
 
     func check(_ ing: RecipeIngredient) -> IngredientCheck {
-        check(ing, inventory: recommendationInventory(for: currentRecommendationDay)).check
+        var scoring = ingredientScoring(for: currentRecommendationDay)
+        let want = scoring.matcher.canonical(ing)
+        return check(ing, matches: scoring.matches(want)).check
     }
 
-    private func check(_ ing: RecipeIngredient, inventory: [String: [ScoringItem]]) -> (check: IngredientCheck, expiringName: String?) {
-        let all = ingredientMatches(ing, inventory: inventory)
+    private func check(_ ing: RecipeIngredient, matches all: [ScoringMatch]) -> (check: IngredientCheck, expiringName: String?) {
         let valid = all.filter { !$0.entry.expired && $0.fit >= .ok }
         guard let best = valid.first else {
             let alternatives = all.filter { !$0.entry.expired }.map(\.match)
@@ -161,20 +181,24 @@ extension AppStore {
     func evaluate(_ r: Recipe) -> RecipeEval {
         if let cached = recipeEvaluations().byID[r.id], cached.recipe == r { return cached }
         let day = currentRecommendationDay
-        return score(r, inventory: recommendationInventory(for: day), day: day)
+        var scoring = ingredientScoring(for: day)
+        return score(r, scoring: &scoring, day: day)
     }
 
-    private func score(_ r: Recipe, inventory: [String: [ScoringItem]], day: RecommendationDay) -> RecipeEval {
+    private func score(_ r: Recipe, scoring: inout IngredientScoring, day: RecommendationDay) -> RecipeEval {
         recommendationCache.evaluationCount += 1
-        let results = r.ingredients.map { check($0, inventory: inventory) }
+        let wants = r.ingredients.map(scoring.matcher.canonical)
+        let results = zip(r.ingredients, wants).map { ingredient, want in
+            check(ingredient, matches: scoring.matches(want))
+        }
         let checks = results.map(\.check)
         let tools = r.tools.map { ToolCheck(tool: $0, have: cookwareConfigured ? hasTool($0.name) : nil) }
         let expiringNames = results.compactMap(\.expiringName)
         let missing = checks.filter(\.countsAsMissing)
         let missingTools = tools.filter { $0.tool.isKey && $0.have == false }
-        let substituted = checks.contains { c in
-            guard c.satisfied, let b = c.best else { return false }
-            return b.fit < .good || (b.fit == .good && Matcher.canonical(c.ingredient.matchName).form != nil)
+        let substituted = zip(checks, wants).contains { check, want in
+            guard check.satisfied, let best = check.best else { return false }
+            return best.fit < .good || (best.fit == .good && want.form != nil)
         }
 
         var score = 0
@@ -234,13 +258,14 @@ extension AppStore {
         recommendationCache.advance(to: day)
         if let inventory = recommendationCache.inventory { return inventory }
         var inventory: [String: [ScoringItem]] = [:]
+        let matcher = ingredientMatcher
         for item in foodItems {
-            let canonical = Matcher.canonical(item.name, spec: item.spec)
+            let canonical = matcher.canonical(item.name, spec: item.spec)
             let entry = ScoringItem(item: item, canonical: canonical, unit: Matcher.unitKey(item.unit),
                                     daysLeft: effectiveExpiry(item, calendar: day.calendar).map(day.daysUntil))
             inventory[canonical.base, default: []].append(entry)
             // Build every bucket in inventory order to preserve stable match ties.
-            for target in Matcher.substitutionTargets(for: canonical.base) where target != canonical.base {
+            for target in matcher.lexicon.substitutionTargets(for: canonical.base) where target != canonical.base {
                 inventory[target, default: []].append(entry)
             }
         }
@@ -250,7 +275,7 @@ extension AppStore {
 
     private func recipeEvaluations() -> RecommendationCache.Evaluations {
         let day = currentRecommendationDay
-        let inventory = recommendationInventory(for: day)
+        var scoring = ingredientScoring(for: day)
         if let current = recommendationCache.evaluations { return current }
         let previous = recommendationCache.previousByID
         var byID: [UUID: RecipeEval] = [:]
@@ -259,7 +284,7 @@ extension AppStore {
             if let cached = previous[recipe.id], cached.recipe == recipe {
                 result = cached
             } else {
-                result = score(recipe, inventory: inventory, day: day)
+                result = score(recipe, scoring: &scoring, day: day)
             }
             if byID[recipe.id] == nil { byID[recipe.id] = result }
             return result
