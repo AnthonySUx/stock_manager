@@ -12,14 +12,15 @@ final class APIClientTests: XCTestCase {
         XCTAssertNil(APIClient.normalizedURL("ftp://host"))
     }
 
-    private func client() -> APIClient {
+    private func client(host: String = "stub.local") -> APIClient {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubProtocol.self]
-        return APIClient(baseURL: URL(string: "http://stub.local/api")!, token: "t0ken", session: URLSession(configuration: config))
+        return APIClient(baseURL: URL(string: "http://\(host)/api")!, token: "t0ken", session: URLSession(configuration: config))
     }
 
     override func tearDown() {
         StubProtocol.handler = nil
+        StubProtocol.responseHeaders = [:]
         super.tearDown()
     }
 
@@ -52,31 +53,13 @@ final class APIClientTests: XCTestCase {
 
     @MainActor
     func testIngredientLexiconRevalidatesAndSelectsTheNewerVersion() async throws {
-        let network = client()
-        let store = AppStore()
-        store.server = network
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let cache = directory.appendingPathComponent("lexicon.json")
-        defer {
-            StubProtocol.responseHeaders = [:]
-            try? FileManager.default.removeItem(at: directory)
-        }
+        let network = client(host: "\(UUID()).stub.local")
+        let cache = network.ingredientLexiconCacheURL()
+        defer { try? FileManager.default.removeItem(at: cache) }
         let bundled = IngredientLexicon.bundled.version
 
-        func response(version: Int, etag: String) {
-            StubProtocol.responseHeaders = ["ETag": etag]
-            StubProtocol.handler = { request in
-                XCTAssertEqual(request.url?.path, "/api/ingredients/lexicon")
-                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer t0ken")
-                let document = """
-                {"version":\(version),"concepts":[{"id":"one","names":{"zh-CN":{"name":"一","aliases":[]}}}],"substitutes":[],"form_fit":[]}
-                """
-                return (200, document)
-            }
-        }
-
-        response(version: bundled + 1, etag: "W/\"new\"")
-        let refreshed = try await network.refreshedIngredientLexicon(cacheURL: cache)
+        stubIngredientLexicon(version: bundled + 1)
+        let refreshed = try await network.refreshedIngredientLexicon()
         XCTAssertEqual(refreshed.version, bundled + 1)
         XCTAssertTrue(FileManager.default.fileExists(atPath: cache.path))
 
@@ -84,17 +67,99 @@ final class APIClientTests: XCTestCase {
             XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "W/\"new\"")
             return (304, "")
         }
-        let revalidated = try await network.refreshedIngredientLexicon(cacheURL: cache)
+        let revalidated = try await network.refreshedIngredientLexicon()
         XCTAssertEqual(revalidated.version, bundled + 1)
 
-        response(version: bundled - 1, etag: "W/\"old\"")
-        let older = try await network.refreshedIngredientLexicon(cacheURL: cache)
+        stubIngredientLexicon(version: bundled - 1)
+        let older = try await network.refreshedIngredientLexicon()
         XCTAssertEqual(older.version, bundled)
+    }
 
+    @MainActor
+    func testConnectUsesNewerCachedLexiconWhenLexiconRequestFails() async throws {
+        let network = client(host: "\(UUID()).stub.local")
+        defer { try? FileManager.default.removeItem(at: network.ingredientLexiconCacheURL()) }
+        let version = IngredientLexicon.bundled.version + 1
+        stubIngredientLexicon(version: version)
+        _ = try await network.refreshedIngredientLexicon()
+
+        StubProtocol.handler = { request in
+            if request.url?.path == "/api/ingredients/lexicon" {
+                XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "W/\"new\"")
+                return (503, "")
+            }
+            return ServerModeTests.household(request)
+        }
+        let store = AppStore()
+        try await store.connectServer(network)
+        XCTAssertEqual(store.serverIngredientLexicon?.version, version)
+        XCTAssertEqual(store.ingredientMatcher.lexicon.version, version)
+
+        // A failed household connection still clears the server session.
+        StubProtocol.handler = { _ in (503, "") }
+        do {
+            try await store.connectServer(network)
+            XCTFail("Expected household connection to fail")
+        } catch {
+            XCTAssertNil(store.serverIngredientLexicon)
+            XCTAssertFalse(store.isServerMode)
+        }
+    }
+
+    func testCachedIngredientLexiconIgnoresOlderAndEqualVersions() async throws {
+        let network = client(host: "\(UUID()).stub.local")
+        defer { try? FileManager.default.removeItem(at: network.ingredientLexiconCacheURL()) }
+        let bundled = IngredientLexicon.bundled.version
+        for version in [bundled - 1, bundled] {
+            stubIngredientLexicon(version: version)
+            _ = try await network.refreshedIngredientLexicon()
+            StubProtocol.handler = { _ in
+                XCTFail("Reading the lexicon cache must be local")
+                return (503, "")
+            }
+            XCTAssertNil(network.cachedIngredientLexicon())
+        }
+    }
+
+    func testCachedIngredientLexiconIgnoresCorruptData() throws {
+        let network = client(host: "\(UUID()).stub.local")
+        let cache = network.ingredientLexiconCacheURL()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        try FileManager.default.createDirectory(at: cache.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let invalidLexicon = try JSONEncoder().encode(["data": Data("not a lexicon".utf8)])
+        for contents in [Data("not JSON".utf8), invalidLexicon] {
+            try contents.write(to: cache)
+            XCTAssertNil(network.cachedIngredientLexicon())
+        }
+    }
+
+    @MainActor
+    func testFailedIngredientLexiconRefreshPreservesRecommendations() async throws {
+        let network = client(host: "\(UUID()).stub.local")
+        defer { try? FileManager.default.removeItem(at: network.ingredientLexiconCacheURL()) }
+        stubIngredientLexicon(version: IngredientLexicon.bundled.version + 1)
+        let refreshed = try await network.refreshedIngredientLexicon()
+        let store = AppStore()
+        store.server = network
         store.serverIngredientLexicon = refreshed
+        let revision = store.recommendationRevision
+
         StubProtocol.handler = { _ in (503, "") }
         await store.refreshIngredientLexicon()
-        XCTAssertEqual(store.ingredientMatcher.lexicon.version, bundled)
+        XCTAssertTrue(store.serverIngredientLexicon === refreshed)
+        XCTAssertEqual(store.recommendationRevision, revision)
+    }
+
+    private func stubIngredientLexicon(version: Int) {
+        StubProtocol.responseHeaders = ["ETag": "W/\"new\""]
+        StubProtocol.handler = { request in
+            XCTAssertEqual(request.url?.path, "/api/ingredients/lexicon")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer t0ken")
+            let document = """
+            {"version":\(version),"concepts":[{"id":"one","names":{"zh-CN":{"name":"一","aliases":[]}}}],"substitutes":[],"form_fit":[]}
+            """
+            return (200, document)
+        }
     }
 
     func testPhotoPathsResolveAgainstTheHost() async throws {

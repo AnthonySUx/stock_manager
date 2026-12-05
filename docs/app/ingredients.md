@@ -86,7 +86,8 @@ within one language, so a spelling that means different things in Chinese and
 Japanese goes under each language separately. When two concepts must share an
 alias, set its owner in `alias_priority`. Then raise the integer `version`
 and regenerate the shared fixtures with `python -m scripts.export_lexicon_cases`
-and `python -m scripts.sync_ios_data`. The server checks for duplicate IDs, alias conflicts and invalid rule references at startup.
+and `python -m scripts.sync_ios_data`. The server checks for duplicate IDs,
+alias conflicts and invalid rule references at startup.
 
 ## Migration and backfill
 

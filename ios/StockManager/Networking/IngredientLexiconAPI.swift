@@ -5,12 +5,24 @@ extension APIClient {
     private struct CachedLexicon: Codable {
         let etag: String?
         let data: Data
+
+        static func read(from url: URL) -> Self? {
+            guard let data = try? Data(contentsOf: url) else { return nil }
+            return try? JSONDecoder().decode(Self.self, from: data)
+        }
     }
 
-    func refreshedIngredientLexicon(cacheURL: URL? = nil) async throws -> IngredientLexicon {
+    func cachedIngredientLexicon() -> IngredientLexicon? {
+        guard let entry = CachedLexicon.read(from: ingredientLexiconCacheURL()),
+              let lexicon = try? IngredientLexicon(data: entry.data),
+              lexicon.version > IngredientLexicon.bundled.version else { return nil }
+        return lexicon
+    }
+
+    func refreshedIngredientLexicon() async throws -> IngredientLexicon {
         let path = "ingredients/lexicon"
-        let url = try cacheURL ?? ingredientLexiconCacheURL()
-        let cached = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(CachedLexicon.self, from: $0) }
+        let url = ingredientLexiconCacheURL()
+        let cached = CachedLexicon.read(from: url)
         let stored = cached.flatMap { try? IngredientLexicon(data: $0.data) }
         var request = try makeRequest(path, method: "GET", query: [], authenticated: true,
                                       body: nil, accept: "application/json", timeout: 8)
@@ -31,10 +43,8 @@ extension APIClient {
         return downloaded.version > bundled.version ? downloaded : bundled
     }
 
-    private func ingredientLexiconCacheURL() throws -> URL {
-        let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                                  appropriateFor: nil, create: true)
+    func ingredientLexiconCacheURL() -> URL {
         let key = SHA256.hash(data: Data(baseURL.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
-        return support.appendingPathComponent("IngredientLexicons").appendingPathComponent(key + ".json")
+        return URL.applicationSupportDirectory.appendingPathComponent("IngredientLexicons").appendingPathComponent(key + ".json")
     }
 }

@@ -27,6 +27,7 @@ extension AppStore {
     @MainActor
     func connectServer(_ client: APIClient) async throws {
         server = client
+        serverIngredientLexicon = client.cachedIngredientLexicon()
         DishPhotos.bundledPhotosEnabled = false
         RemotePhotos.client = client
         do {
@@ -101,8 +102,8 @@ extension AppStore {
         guard let client = server, !refreshingIngredientLexicon else { return }
         refreshingIngredientLexicon = true
         defer { refreshingIngredientLexicon = false }
-        let refreshed = try? await client.refreshedIngredientLexicon()
-        guard !Task.isCancelled, usesServer(client) else { return }
+        guard let refreshed = try? await client.refreshedIngredientLexicon(),
+              !Task.isCancelled, usesServer(client) else { return }
         let newer = refreshed === IngredientLexicon.bundled ? nil : refreshed
         if newer?.version != serverIngredientLexicon?.version { serverIngredientLexicon = newer }
     }
