@@ -81,6 +81,102 @@
       }
     }
   },
+    "勉强" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poor fit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やや不向き"
+          }
+        }
+      }
+    },
+    "可替代" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can substitute"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代用可"
+          }
+        }
+      }
+    },
+    "完全匹配" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exact match"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全一致"
+          }
+        }
+      }
+    },
+    "形态不同（%@），可替代" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Different form (%@), can substitute"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "形は異なりますが、%@で代用できます"
+          }
+        }
+      }
+    },
+    "很适合" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good fit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく合う"
+          }
+        }
+      }
+    },
+    "按菜谱处理成%@即可" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare it as %@ as directed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシピに合わせて%@にすれば使えます"
+          }
+        }
+      }
+    },
     "番茄略加一点糖炒软，和嫩滑的鸡蛋一起铺在热米饭上。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -111,6 +207,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "油でトマトを炒め、砂糖をひとつまみ加える。溶き卵を流し入れ、大きく混ぜて火を通す。"
+          }
+        }
+      }
+    },
+    "菜谱没指定形态，%@可以直接用" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The recipe specifies no form. Use %@ as is"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシピに形の指定がないため、%@はそのまま使えます"
           }
         }
       }
@@ -5643,6 +5755,30 @@
         }
       }
     },
+    "人份（单数）" : {
+      "comment" : "Label after a serving count of exactly 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "serving"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人份"
+          }
+        }
+      }
+    },
     "仅库存" : {
       "localizations" : {
         "en" : {
@@ -10207,6 +10343,30 @@
         }
       }
     },
+    "天（单数）" : {
+      "comment" : "Label after a day count of exactly 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天"
+          }
+        }
+      }
+    },
     "天前过期" : {
       "localizations" : {
         "en" : {
@@ -10219,6 +10379,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日前に期限切れ"
+          }
+        }
+      }
+    },
+    "天前过期（单数）" : {
+      "comment" : "Label after a day count of exactly 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day overdue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日前に期限切れ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天前过期"
           }
         }
       }

@@ -23,13 +23,14 @@ enum IdeaEngine {
         let content = MockData.Content(.current)
         // Look up the demo seed key before canonicalizing. The same matcher
         // still handles alternate Chinese names and ingredient forms.
+        let matcher = store.ingredientMatcher
         let bases = Set(ingredients.map { name in
             let key = content.stockKey(for: name) ?? name
             // Some demo households substitute local groceries for the original stock.
             switch (content.language, key) {
-            case (.english, "五花肉"): return Matcher.canonical("鸡胸肉").base
-            case (.english, "猪肉末"), (.japanese, "五花肉"): return Matcher.canonical("牛肉").base
-            default: return Matcher.canonical(key).base
+            case (.english, "五花肉"): return matcher.canonical("鸡胸肉").base
+            case (.english, "猪肉末"), (.japanese, "五花肉"): return matcher.canonical("牛肉").base
+            default: return matcher.canonical(key).base
             }
         })
         let prompt = ([idea] + tastes).joined(separator: " ").lowercased()
@@ -165,12 +166,12 @@ enum IdeaEngine {
 
 
         var pool: [ExploreIdea] = []
-        if bases.contains("菠菜") || bases.contains("鸡蛋") { pool.append(spinach()) }
-        if bases.contains("番茄") { pool.append(tomato()) }
-        if bases.contains("猪肉") { pool.append(spicy ? spicyPork() : pork()) }
-        if bases.contains("吐司") { pool.append(canBake ? ovenBread() : skilletBread()) }
-        if bases.contains("土豆") { pool.append(canAirFry ? airPotato() : skilletPotato()) }
-        if bases.contains("西兰花") { pool.append(broccoli()) }
+        if bases.contains("spinach") || bases.contains("egg") { pool.append(spinach()) }
+        if bases.contains("tomato") { pool.append(tomato()) }
+        if bases.contains("pork") || bases.contains("ground_pork") { pool.append(spicy ? spicyPork() : pork()) }
+        if bases.contains("toast") { pool.append(canBake ? ovenBread() : skilletBread()) }
+        if bases.contains("potato") { pool.append(canAirFry ? airPotato() : skilletPotato()) }
+        if bases.contains("broccoli") { pool.append(broccoli()) }
         pool += [eggs(), noodles(), rice()]
         return Array(pool.lazy.filter { !onlyMyTools || $0.tools.allSatisfy { store.hasTool($0) } }.prefix(3))
     }

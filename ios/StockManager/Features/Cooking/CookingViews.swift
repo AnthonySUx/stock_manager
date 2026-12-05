@@ -188,7 +188,7 @@ struct MealCookView: View {
     private func addAll(_ list: [PrepLine]) {
         var new: [ShoppingItem] = []
         for p in list where store.pendingShopping(named: p.matchName) == nil {
-            guard !new.contains(where: { Matcher.sameIngredient($0.matchName, p.matchName) }) else { continue }
+            guard !new.contains(where: { store.ingredientMatcher.sameIngredient($0.matchName, p.matchName) }) else { continue }
             let dish = p.uses.first?.recipeName ?? ""
             if let item = p.item, let s = p.shortage {
                 new.append(ShoppingItem(name: p.name, quantity: Matcher.roundFor(unit: item.unit, s), unit: item.unit,
@@ -492,7 +492,7 @@ struct DeductRow: View {
             ForEach(line.options, id: \.item.id) { m in
                 SelectChip(text: "\(m.item.name) \(qtyText(m.item.quantity, m.item.unit))", selected: m.item.id == line.itemID) {
                     let prep = PrepLine(id: line.id, name: m.item.name, item: m.item, options: line.options, uses: line.uses)
-                    var l = CookPlanner.line(for: m.item, prep: prep)
+                    var l = CookPlanner.line(for: m.item, prep: prep, store: store)
                     l.include = line.include || l.auto != nil
                     line = l
                 }

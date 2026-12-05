@@ -153,7 +153,7 @@ struct RecipeDetailView: View {
                 if localized.recipe.translation != nil { translationToggle }
                 HStack(spacing: Space.xl) {
                     stat("\(r.minutes)", L("分钟"))
-                    stat("\(r.servings)", L("人份"))
+                    stat("\(r.servings)", servingLabel(r.servings))
                     stat(LD(r.difficulty), L("难度"), isText: true)
                 }
             }

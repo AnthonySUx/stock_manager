@@ -194,12 +194,16 @@ final class RecommendationCacheTests: XCTestCase {
         }
     }
 
-    func testCanonicalCacheKeysIncludeRawNameAndSpec() {
-        for (name, spec) in [("新鲜 猪肉（有机）", "切片"), ("新鲜 猪肉（有机）", "肉馅"),
-                             ("猪肉丝", "片"), ("野生红蘑菇", ""), ("青椒酱", ""), ("", "")] {
-            let expected = Matcher.uncachedCanonical(name, spec: spec)
-            XCTAssertEqual(Matcher.canonical(name, spec: spec), expected)
-            XCTAssertEqual(Matcher.canonical(name, spec: spec), expected)
+    func testLexiconCanonicalCacheKeepsStockSpecificationsIndependent() {
+        let matcher = Matcher.Ingredients(householdLocale: "zh-CN")
+        let cases: [(String, String, Canon)] = [
+            ("新鲜 猪肉（有机）", "切片", Canon(base: "pork", form: "slice")),
+            ("新鲜 猪肉（有机）", "肉馅", Canon(base: "pork", form: "mince")),
+            ("猪肉丝", "片", Canon(base: "pork", form: "shred")),
+            ("猪肉", "猪肉 · 切块", Canon(base: "pork", form: "chunk")),
+        ]
+        for (name, spec, expected) in cases + cases {
+            XCTAssertEqual(matcher.canonical(name, spec: spec), expected)
         }
     }
 

@@ -119,7 +119,7 @@ extension AppStore {
         items.compactMap { restockSuggestion(for: $0) }
             .filter { s in
                 !dismissedSuggestions.contains(s.item.id) &&
-                !shopping.contains { !$0.isDone && ($0.linkedItemID == s.item.id || Matcher.sameIngredient($0.name, s.item.name)) }
+                !shopping.contains { !$0.isDone && ($0.linkedItemID == s.item.id || ingredientMatcher.sameIngredient($0.name, s.item.name)) }
             }
             .sorted { $0.daysLeft < $1.daysLeft }
     }
@@ -162,7 +162,7 @@ extension AppStore {
         let q = q.trimmingCharacters(in: .whitespaces).lowercased()
         guard !q.isEmpty else { return true }
         let hay = [item.name, item.spec, categoryPath(item.subcategoryID), memberName(item.ownerID), item.location, item.note].joined(separator: " ").lowercased()
-        return hay.contains(q) || Matcher.sameIngredient(item.name, q)
+        return hay.contains(q) || ingredientMatcher.sameIngredient(item.name, q)
     }
 
     func filtered(search: String, filter: InventoryFilter) -> [InventoryItem] {
@@ -248,7 +248,7 @@ extension AppStore {
             return (Date.day(d), L("按「\(s.name)」的默认保质期 \(d) 天推算，核对一下包装"))
         }
         if let d = AIParser.defaultDays(name) {
-            return (Date.day(d), L("按\(Matcher.guessSubcategoryName(name) ?? "同类")一般放 \(d) 天推算，核对一下包装"))
+            return (Date.day(d), L("按\(ingredientMatcher.guessSubcategoryName(name) ?? "同类")一般放 \(d) 天推算，核对一下包装"))
         }
         return nil
     }
@@ -284,9 +284,9 @@ extension AppStore {
 
     /// 同名（宽容匹配）的现有库存，用于防重复和合并
     func existingItem(named name: String, unit: String? = nil) -> InventoryItem? {
-        let c = Matcher.canonical(name)
+        let c = ingredientMatcher.canonical(name)
         return items.first { other in
-            let oc = Matcher.canonical(other.name, spec: other.spec)
+            let oc = ingredientMatcher.canonical(other.name, spec: other.spec)
             guard oc.base == c.base, oc.form == c.form || Matcher.normalize(other.name) == Matcher.normalize(name) else { return false }
             if let unit, !unit.isEmpty { return Matcher.sameUnit(unit, other.unit) }
             return true
@@ -295,15 +295,15 @@ extension AppStore {
 
     func guessSubcategory(for name: String) -> UUID? {
         if let h = history.first(where: { $0.name == name }) { return h.subcategoryID }
-        if let n = Matcher.guessSubcategoryName(name), let id = subID(named: n) { return id }
+        if let n = ingredientMatcher.guessSubcategoryName(name), let id = subID(named: n) { return id }
         return nil
     }
 
     /// 能用到这件食材的菜
     func recipes(using item: InventoryItem) -> [Recipe] {
         guard entersRecipes(item) else { return [] }
-        let c = Matcher.canonical(item.name, spec: item.spec)
-        return recipes.filter { r in r.ingredients.contains { Matcher.canonical($0.name).base == c.base } }
+        let c = ingredientMatcher.canonical(item.name, spec: item.spec)
+        return recipes.filter { r in r.ingredients.contains { ingredientMatcher.canonical($0).base == c.base } }
     }
 }
 

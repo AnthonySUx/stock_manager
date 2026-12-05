@@ -86,6 +86,7 @@ class Names(_Schema):
 class Form(_Schema):
     id: Id
     names: dict[Locale, list[Word]]
+    spec_names: dict[Locale, list[Word]] = Field(default_factory=dict)
 
 
 class Concept(_Schema):
@@ -96,14 +97,19 @@ class Concept(_Schema):
     no_substring: list[Word] = Field(default_factory=list)
 
 
-class Substitute(_Schema):
+class _FitRule(_Schema):
     want: Id
     have: Id
     fit: Fit
     note: dict[Locale, Word]
 
 
-class FormFit(Substitute):
+class Substitute(_FitRule):
+    want_form: Id | None = None
+    have_form: Id | None = None
+
+
+class FormFit(_FitRule):
     concept: Id
 
 
@@ -224,10 +230,18 @@ class Lexicon:
         self._ja_suffixes = ("", *sorted({normalize(word) for word in affixes.ja_suffixes}, key=len, reverse=True))
         self._en_modifiers = {word.casefold() for word in affixes.en_modifiers}
         self._zh_derived = tuple(sorted({normalize(word) for word in affixes.zh_derived_suffixes}, key=len, reverse=True))
+        self._substitutes: dict[tuple[str, str, str | None, str | None], Substitute] = {}
         for rule in document.substitutes:
             self._check_languages(rule.note, "substitute")
             if rule.want == rule.have or {rule.want, rule.have} - self.concepts.keys():
                 raise ValueError(f"invalid substitute {rule.want!r} -> {rule.have!r}")
+            for concept, form in ((rule.want, rule.want_form), (rule.have, rule.have_form)):
+                if form is not None and form not in forms[concept]:
+                    raise ValueError(f"unknown substitute form {concept!r}/{form!r}")
+            key = (rule.want, rule.have, rule.want_form, rule.have_form)
+            if key in self._substitutes:
+                raise ValueError(f"duplicate substitute {key!r}")
+            self._substitutes[key] = rule
         for rule in document.form_fit:
             self._check_languages(rule.note, "form fit")
             if {rule.want, rule.have} - forms.get(rule.concept, set()):
@@ -332,6 +346,16 @@ class Lexicon:
         """
         contextual = self._recipe_aliases.get(recipe_path or "", {}).get(normalize(name))
         return contextual or self._lookup(name, locale if locale in _LOCALES else None)
+
+    def substitute(self, want: Match, have: Match) -> Substitute | None:
+        """Prefer two form constraints, then the wanted form, then the stocked form."""
+        for want_form, have_form in (
+            (want.form_id, have.form_id), (want.form_id, None), (None, have.form_id), (None, None),
+        ):
+            rule = self._substitutes.get((want.concept_id, have.concept_id, want_form, have_form))
+            if rule is not None:
+                return rule
+        return None
 
     def synonym_map(self) -> dict[str, list[str]]:
         """Exact spellings for legacy title and duplicate matching."""

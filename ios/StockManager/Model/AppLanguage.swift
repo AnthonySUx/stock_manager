@@ -86,6 +86,10 @@ func L(_ value: String.LocalizationValue) -> String {
     String(localized: value, table: nil, bundle: AppLanguage.bundle, locale: AppLanguage.current.resolved.locale, comment: nil)
 }
 
+func servingLabel(_ count: Int) -> String {
+    count == 1 ? L("人份（单数）") : L("人份")
+}
+
 /// 列举用的分隔符：中文「、」，英文「, 」
 var listSep: String { L("、") }
 

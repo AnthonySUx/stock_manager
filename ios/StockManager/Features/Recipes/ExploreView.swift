@@ -310,7 +310,7 @@ struct IngredientPickerSheet: View {
 
     private var groups: [(String, [InventoryItem])] {
         let food = store.items.filter { store.entersRecipes($0) && !store.isExpired($0) && $0.quantity > 0 }
-            .filter { search.isEmpty || $0.name.contains(search) || Matcher.sameIngredient($0.name, search) }
+            .filter { search.isEmpty || $0.name.contains(search) || store.ingredientMatcher.sameIngredient($0.name, search) }
         var out: [(String, [InventoryItem])] = []
         for g in store.categories { for s in g.subs {
             let its = food.filter { $0.subcategoryID == s.id }.sorted { (store.daysLeft($0) ?? 999) < (store.daysLeft($1) ?? 999) }

@@ -1,0 +1,5047 @@
+{
+  "lexicon_sha256": "cd63944346598e6623963c68bcd03a53614fbcdeb22665259535939f1f36bea7",
+  "version": 20261205,
+  "resolutions": [
+    {
+      "name": "番茄",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tomato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "西红柿",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tomato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "洋柿子",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tomato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "番茄酱",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ketchup",
+        "form_id": null
+      }
+    },
+    {
+      "name": "番茄沙司",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ketchup",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鸡蛋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "土鸡蛋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": "free_range"
+      }
+    },
+    {
+      "name": "柴鸡蛋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": "free_range"
+      }
+    },
+    {
+      "name": "草鸡蛋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": "free_range"
+      }
+    },
+    {
+      "name": "鸡子儿",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "可生食鸡蛋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "面条",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "noodle",
+        "form_id": null
+      }
+    },
+    {
+      "name": "挂面",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "noodle",
+        "form_id": "dried"
+      }
+    },
+    {
+      "name": "鸡蛋面",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg_noodles",
+        "form_id": null
+      }
+    },
+    {
+      "name": "手擀面",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "noodle",
+        "form_id": "fresh"
+      }
+    },
+    {
+      "name": "拉面",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "noodle",
+        "form_id": "fresh"
+      }
+    },
+    {
+      "name": "猪肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": null
+      }
+    },
+    {
+      "name": "猪肉片",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "slice"
+      }
+    },
+    {
+      "name": "肉片",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "slice"
+      }
+    },
+    {
+      "name": "猪肉块",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "chunk"
+      }
+    },
+    {
+      "name": "猪肉丝",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "shred"
+      }
+    },
+    {
+      "name": "肉丝",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "shred"
+      }
+    },
+    {
+      "name": "猪肉末",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ground_pork",
+        "form_id": "mince"
+      }
+    },
+    {
+      "name": "肉末",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ground_pork",
+        "form_id": "mince"
+      }
+    },
+    {
+      "name": "肉馅",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ground_pork",
+        "form_id": "mince"
+      }
+    },
+    {
+      "name": "猪肉馅",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ground_pork",
+        "form_id": "mince"
+      }
+    },
+    {
+      "name": "绞肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ground_pork",
+        "form_id": "mince"
+      }
+    },
+    {
+      "name": "五花肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "belly"
+      }
+    },
+    {
+      "name": "猪五花",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "belly"
+      }
+    },
+    {
+      "name": "里脊",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "loin"
+      }
+    },
+    {
+      "name": "猪里脊",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "loin"
+      }
+    },
+    {
+      "name": "里脊肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "loin"
+      }
+    },
+    {
+      "name": "梅花肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "shoulder"
+      }
+    },
+    {
+      "name": "前腿肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "shoulder"
+      }
+    },
+    {
+      "name": "牛肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "beef",
+        "form_id": null
+      }
+    },
+    {
+      "name": "牛腩",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "beef",
+        "form_id": "brisket"
+      }
+    },
+    {
+      "name": "肥牛",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "beef",
+        "form_id": "fatty_slice"
+      }
+    },
+    {
+      "name": "肥牛卷",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "beef",
+        "form_id": "fatty_slice"
+      }
+    },
+    {
+      "name": "牛里脊",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "beef",
+        "form_id": "loin"
+      }
+    },
+    {
+      "name": "牛肉片",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "beef",
+        "form_id": "slice"
+      }
+    },
+    {
+      "name": "鸡翅",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_wing",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鸡翅中",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_wing",
+        "form_id": "flat"
+      }
+    },
+    {
+      "name": "鸡中翅",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_wing",
+        "form_id": "flat"
+      }
+    },
+    {
+      "name": "翅中",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_wing",
+        "form_id": "flat"
+      }
+    },
+    {
+      "name": "翅根",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_wing",
+        "form_id": "drumette"
+      }
+    },
+    {
+      "name": "鸡胸肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_breast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鸡胸",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_breast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鸡腿",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_leg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "琵琶腿",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_leg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鸡腿肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_leg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "土豆",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "potato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "马铃薯",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "potato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "洋芋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "potato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "葱",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": null
+      }
+    },
+    {
+      "name": "小葱",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": "small"
+      }
+    },
+    {
+      "name": "香葱",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": "small"
+      }
+    },
+    {
+      "name": "大葱",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": "large"
+      }
+    },
+    {
+      "name": "葱花",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": "small"
+      }
+    },
+    {
+      "name": "蒜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic",
+        "form_id": null
+      }
+    },
+    {
+      "name": "大蒜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic",
+        "form_id": null
+      }
+    },
+    {
+      "name": "蒜头",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic",
+        "form_id": null
+      }
+    },
+    {
+      "name": "蒜瓣",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic",
+        "form_id": null
+      }
+    },
+    {
+      "name": "蒜蓉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic_paste",
+        "form_id": null
+      }
+    },
+    {
+      "name": "姜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "生姜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "老姜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "姜片",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ginger_slices",
+        "form_id": null
+      }
+    },
+    {
+      "name": "酱油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "soy_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "生抽",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "light_soy_sauce",
+        "form_id": "light"
+      }
+    },
+    {
+      "name": "味极鲜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "light_soy_sauce",
+        "form_id": "light"
+      }
+    },
+    {
+      "name": "老抽",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "dark_soy_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "青椒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "green_pepper",
+        "form_id": null
+      }
+    },
+    {
+      "name": "尖椒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "green_pepper",
+        "form_id": "pointed"
+      }
+    },
+    {
+      "name": "杭椒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "green_pepper",
+        "form_id": "pointed"
+      }
+    },
+    {
+      "name": "菜椒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "green_pepper",
+        "form_id": null
+      }
+    },
+    {
+      "name": "豆腐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tofu",
+        "form_id": null
+      }
+    },
+    {
+      "name": "嫩豆腐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tofu",
+        "form_id": "soft"
+      }
+    },
+    {
+      "name": "老豆腐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tofu",
+        "form_id": "firm"
+      }
+    },
+    {
+      "name": "北豆腐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tofu",
+        "form_id": "firm"
+      }
+    },
+    {
+      "name": "南豆腐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tofu",
+        "form_id": "soft"
+      }
+    },
+    {
+      "name": "内酯豆腐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tofu",
+        "form_id": "soft"
+      }
+    },
+    {
+      "name": "牛奶",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "milk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "纯牛奶",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "milk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鲜牛奶",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "milk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "全脂牛奶",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "milk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "酸奶",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "yogurt",
+        "form_id": null
+      }
+    },
+    {
+      "name": "老酸奶",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "yogurt",
+        "form_id": null
+      }
+    },
+    {
+      "name": "大米",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "米",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "东北大米",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "米饭",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice",
+        "form_id": "cooked"
+      }
+    },
+    {
+      "name": "虾",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "shrimp",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鲜虾",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "shrimp",
+        "form_id": null
+      }
+    },
+    {
+      "name": "虾仁",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "shrimp",
+        "form_id": "peeled"
+      }
+    },
+    {
+      "name": "基围虾",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "shrimp",
+        "form_id": null
+      }
+    },
+    {
+      "name": "糖",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sugar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "白糖",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sugar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "白砂糖",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sugar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "绵白糖",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "soft_white_sugar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "冰糖",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rock_sugar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "盐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "salt",
+        "form_id": null
+      }
+    },
+    {
+      "name": "食盐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "salt",
+        "form_id": null
+      }
+    },
+    {
+      "name": "食用油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oil",
+        "form_id": null
+      }
+    },
+    {
+      "name": "花生油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oil",
+        "form_id": null
+      }
+    },
+    {
+      "name": "菜籽油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oil",
+        "form_id": null
+      }
+    },
+    {
+      "name": "玉米油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oil",
+        "form_id": null
+      }
+    },
+    {
+      "name": "油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oil",
+        "form_id": null
+      }
+    },
+    {
+      "name": "西兰花",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "broccoli",
+        "form_id": null
+      }
+    },
+    {
+      "name": "西蓝花",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "broccoli",
+        "form_id": null
+      }
+    },
+    {
+      "name": "青花菜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "broccoli",
+        "form_id": null
+      }
+    },
+    {
+      "name": "菠菜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "spinach",
+        "form_id": null
+      }
+    },
+    {
+      "name": "茄子",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "eggplant",
+        "form_id": null
+      }
+    },
+    {
+      "name": "长茄子",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "eggplant",
+        "form_id": null
+      }
+    },
+    {
+      "name": "圆茄子",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "eggplant",
+        "form_id": null
+      }
+    },
+    {
+      "name": "吐司",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "toast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "面包片",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "toast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "切片面包",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "toast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "燕麦",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oats",
+        "form_id": null
+      }
+    },
+    {
+      "name": "燕麦片",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oats",
+        "form_id": null
+      }
+    },
+    {
+      "name": "即食燕麦",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oats",
+        "form_id": null
+      }
+    },
+    {
+      "name": "可乐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "cola",
+        "form_id": null
+      }
+    },
+    {
+      "name": "可口可乐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "cola",
+        "form_id": null
+      }
+    },
+    {
+      "name": "百事可乐",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "cola",
+        "form_id": null
+      }
+    },
+    {
+      "name": "胡萝卜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "carrot",
+        "form_id": null
+      }
+    },
+    {
+      "name": "红萝卜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "carrot",
+        "form_id": null
+      }
+    },
+    {
+      "name": "木耳",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "wood_ear",
+        "form_id": null
+      }
+    },
+    {
+      "name": "黑木耳",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "wood_ear",
+        "form_id": null
+      }
+    },
+    {
+      "name": "蒜苗",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "green_garlic",
+        "form_id": null
+      }
+    },
+    {
+      "name": "青蒜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "green_garlic",
+        "form_id": null
+      }
+    },
+    {
+      "name": "豆瓣酱",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "doubanjiang",
+        "form_id": null
+      }
+    },
+    {
+      "name": "郫县豆瓣",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "doubanjiang",
+        "form_id": null
+      }
+    },
+    {
+      "name": "草鱼",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "grass_carp",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鲩鱼",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "grass_carp",
+        "form_id": null
+      }
+    },
+    {
+      "name": "酸菜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pickled_cabbage",
+        "form_id": null
+      }
+    },
+    {
+      "name": "老坛酸菜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pickled_cabbage",
+        "form_id": null
+      }
+    },
+    {
+      "name": "苹果",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple",
+        "form_id": null
+      }
+    },
+    {
+      "name": "红富士",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple",
+        "form_id": null
+      }
+    },
+    {
+      "name": "蜂蜜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "honey",
+        "form_id": null
+      }
+    },
+    {
+      "name": "日式油豆腐皮",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "aburaage",
+        "form_id": null
+      }
+    },
+    {
+      "name": "当归",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "angelica_sinensis",
+        "form_id": null
+      }
+    },
+    {
+      "name": "培根片",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "bacon",
+        "form_id": null
+      }
+    },
+    {
+      "name": "巴沙鱼",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "basa",
+        "form_id": null
+      }
+    },
+    {
+      "name": "漓泉啤酒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "beer",
+        "form_id": null
+      }
+    },
+    {
+      "name": "黑米",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "black_rice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "瓠瓜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "bottle_gourd",
+        "form_id": null
+      }
+    },
+    {
+      "name": "牛蒡",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "burdock",
+        "form_id": null
+      }
+    },
+    {
+      "name": "番茄罐头",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "canned_tomato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "根芹菜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "celeriac",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鸡",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken",
+        "form_id": null
+      }
+    },
+    {
+      "name": "烤鹰嘴豆粉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chickpea_flour",
+        "form_id": null
+      }
+    },
+    {
+      "name": "菜心",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "choy_sum",
+        "form_id": null
+      }
+    },
+    {
+      "name": "椰浆",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "coconut_milk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "虫草花",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "cordyceps_militaris",
+        "form_id": null
+      }
+    },
+    {
+      "name": "奶油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "cream",
+        "form_id": null
+      }
+    },
+    {
+      "name": "白萝卜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "daikon",
+        "form_id": null
+      }
+    },
+    {
+      "name": "面团",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "dough",
+        "form_id": null
+      }
+    },
+    {
+      "name": "咸鸭蛋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "duck_egg_salted",
+        "form_id": null
+      }
+    },
+    {
+      "name": "熟蛋黄",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg_yolk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "醪糟",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "fermented_sweet_rice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "五香粉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "five_spice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "韭菜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic_chives",
+        "form_id": null
+      }
+    },
+    {
+      "name": "明虾",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "giant_prawn",
+        "form_id": null
+      }
+    },
+    {
+      "name": "糯米粉 a",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "glutinous_rice_flour",
+        "form_id": null
+      }
+    },
+    {
+      "name": "青辣椒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "green_chili",
+        "form_id": null
+      }
+    },
+    {
+      "name": "姜粉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ground_ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "爱尔兰百利甜酒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "irish_cream",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鱼板",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "kamaboko",
+        "form_id": null
+      }
+    },
+    {
+      "name": "魔芋粉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "konjac_powder",
+        "form_id": null
+      }
+    },
+    {
+      "name": "叶菜类蔬菜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "leafy_greens",
+        "form_id": null
+      }
+    },
+    {
+      "name": "生抽酱油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "light_soy_sauce",
+        "form_id": "light"
+      }
+    },
+    {
+      "name": "麻辣香锅调料",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mala_stir_fry_base",
+        "form_id": null
+      }
+    },
+    {
+      "name": "抹茶",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "matcha",
+        "form_id": null
+      }
+    },
+    {
+      "name": "薄荷汁",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mint_juice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鸡蛋鸭蛋鹅蛋鸵鸟蛋等蛋类",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mixed_shell_eggs",
+        "form_id": null
+      }
+    },
+    {
+      "name": "白菜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "napa_cabbage",
+        "form_id": null
+      }
+    },
+    {
+      "name": "橄榄",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "olive",
+        "form_id": null
+      }
+    },
+    {
+      "name": "牛至",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oregano",
+        "form_id": null
+      }
+    },
+    {
+      "name": "欧芹",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "parsley",
+        "form_id": null
+      }
+    },
+    {
+      "name": "胡椒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pepper",
+        "form_id": null
+      }
+    },
+    {
+      "name": "熟松子仁",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pine_nut",
+        "form_id": null
+      }
+    },
+    {
+      "name": "柑橘酱油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ponzu",
+        "form_id": null
+      }
+    },
+    {
+      "name": "土豆干粉条",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "potato_noodle",
+        "form_id": null
+      }
+    },
+    {
+      "name": "藜麦",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "quinoa",
+        "form_id": null
+      }
+    },
+    {
+      "name": "红油瓣酱",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "red_oil_doubanjiang",
+        "form_id": null
+      }
+    },
+    {
+      "name": "米醋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice_vinegar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "迷迭香",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rosemary",
+        "form_id": null
+      }
+    },
+    {
+      "name": "山奈",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sand_ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "手抓饼",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion_pancake_wrapper",
+        "form_id": null
+      }
+    },
+    {
+      "name": "白芝麻",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sesame_seed",
+        "form_id": null
+      }
+    },
+    {
+      "name": "虾滑馅",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "shrimp_paste_mince",
+        "form_id": null
+      }
+    },
+    {
+      "name": "白木耳",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "snow_fungus",
+        "form_id": null
+      }
+    },
+    {
+      "name": "生粉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "starch",
+        "form_id": null
+      }
+    },
+    {
+      "name": "高汤",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "stock",
+        "form_id": null
+      }
+    },
+    {
+      "name": "甜面酱",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sweet_bean_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "茶粉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tea_powder",
+        "form_id": null
+      }
+    },
+    {
+      "name": "腐竹",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tofu_skin",
+        "form_id": null
+      }
+    },
+    {
+      "name": "火鸡肉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "turkey",
+        "form_id": null
+      }
+    },
+    {
+      "name": "香醋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "vinegar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "谷朊粉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "wheat_gluten",
+        "form_id": null
+      }
+    },
+    {
+      "name": "白醋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "white_vinegar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "酵母粉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "yeast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "灰树花",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "maitake",
+        "form_id": null
+      }
+    },
+    {
+      "name": "沙丁鱼",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sardine",
+        "form_id": null
+      }
+    },
+    {
+      "name": "红葡萄酒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "red_wine",
+        "form_id": null
+      }
+    },
+    {
+      "name": "人参",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ginseng",
+        "form_id": null
+      }
+    },
+    {
+      "name": "酒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "liquor",
+        "form_id": null
+      }
+    },
+    {
+      "name": "米粉",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice_noodle",
+        "form_id": null
+      }
+    },
+    {
+      "name": "柚子",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pomelo",
+        "form_id": null
+      }
+    },
+    {
+      "name": "苹果汁",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple_juice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "juice",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "juice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "eggs",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "白ねぎ",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": "large"
+      }
+    },
+    {
+      "name": "ＦＲＥＳＨ　ＥＧＧＳ【Ｌ】",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "フレッシュトマト",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "fresh organic hard-boiled eggs",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "boneless skinless chicken breast",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_breast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "organic potatoes",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "potato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "strawberries",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "strawberry",
+        "form_id": null
+      }
+    },
+    {
+      "name": "牛肉丸",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "🍎",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "豚肉切り落とし",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "slice"
+      }
+    },
+    {
+      "name": "冷凍うどん",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "udon",
+        "form_id": null
+      }
+    },
+    {
+      "name": "減塩醤油",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "soy_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "おろし生姜",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "チューブにんにく",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic",
+        "form_id": null
+      }
+    },
+    {
+      "name": "さば缶",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mackerel",
+        "form_id": null
+      }
+    },
+    {
+      "name": "野生红蘑菇",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mushroom",
+        "form_id": null
+      }
+    },
+    {
+      "name": "有机 新鲜 鸡蛋（大）",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "新鲜　猪肉【切丝】",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": null
+      }
+    },
+    {
+      "name": "新鲜（去皮（净重））苹果",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple",
+        "form_id": null
+      }
+    },
+    {
+      "name": "冻 魔芋",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "konnyaku",
+        "form_id": null
+      }
+    },
+    {
+      "name": "あぶらあげ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "aburaage",
+        "form_id": null
+      }
+    },
+    {
+      "name": "当帰",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "angelica_sinensis",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ベーコン",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "bacon",
+        "form_id": null
+      }
+    },
+    {
+      "name": "バサ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "basa",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ビール",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "beer",
+        "form_id": null
+      }
+    },
+    {
+      "name": "黒米",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "black_rice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ユウガオ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "bottle_gourd",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ゴボウ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "burdock",
+        "form_id": null
+      }
+    },
+    {
+      "name": "缶詰トマト",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "canned_tomato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "根セロリ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "celeriac",
+        "form_id": null
+      }
+    },
+    {
+      "name": "とりにく",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ひよこ豆粉",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chickpea_flour",
+        "form_id": null
+      }
+    },
+    {
+      "name": "サイシン",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "choy_sum",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ココナッツミルク",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "coconut_milk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "サナギタケ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "cordyceps_militaris",
+        "form_id": null
+      }
+    },
+    {
+      "name": "クリーム",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "cream",
+        "form_id": null
+      }
+    },
+    {
+      "name": "だいこん",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "daikon",
+        "form_id": null
+      }
+    },
+    {
+      "name": "生地",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "dough",
+        "form_id": null
+      }
+    },
+    {
+      "name": "塩漬けアヒル卵",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "duck_egg_salted",
+        "form_id": null
+      }
+    },
+    {
+      "name": "黄身",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg_yolk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "甘酒用発酵もち米",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "fermented_sweet_rice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ウーシャンフェン",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "five_spice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ニラ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic_chives",
+        "form_id": null
+      }
+    },
+    {
+      "name": "車海老",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "giant_prawn",
+        "form_id": null
+      }
+    },
+    {
+      "name": "もち粉",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "glutinous_rice_flour",
+        "form_id": null
+      }
+    },
+    {
+      "name": "青とうがらし",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "green_chili",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ジンジャーパウダー",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ground_ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "蜂蜜",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "honey",
+        "form_id": null
+      }
+    },
+    {
+      "name": "アイリッシュクリーム",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "irish_cream",
+        "form_id": null
+      }
+    },
+    {
+      "name": "蒲鉾",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "kamaboko",
+        "form_id": null
+      }
+    },
+    {
+      "name": "こんにゃく粉",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "konjac_powder",
+        "form_id": null
+      }
+    },
+    {
+      "name": "葉物野菜",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "leafy_greens",
+        "form_id": null
+      }
+    },
+    {
+      "name": "中華薄口醤油",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "light_soy_sauce",
+        "form_id": "light"
+      }
+    },
+    {
+      "name": "麻辣炒めの素",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mala_stir_fry_base",
+        "form_id": null
+      }
+    },
+    {
+      "name": "まっちゃ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "matcha",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ミント汁",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mint_juice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "殻付き卵",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mixed_shell_eggs",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ハクサイ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "napa_cabbage",
+        "form_id": null
+      }
+    },
+    {
+      "name": "オリーブ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "olive",
+        "form_id": null
+      }
+    },
+    {
+      "name": "オレガノ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oregano",
+        "form_id": null
+      }
+    },
+    {
+      "name": "パセリ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "parsley",
+        "form_id": null
+      }
+    },
+    {
+      "name": "コショウ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pepper",
+        "form_id": null
+      }
+    },
+    {
+      "name": "松の実",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pine_nut",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ぽん酢",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ponzu",
+        "form_id": null
+      }
+    },
+    {
+      "name": "じゃがいものでんぷん麺",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "potato_noodle",
+        "form_id": null
+      }
+    },
+    {
+      "name": "キヌア",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "quinoa",
+        "form_id": null
+      }
+    },
+    {
+      "name": "紅油豆板醤",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "red_oil_doubanjiang",
+        "form_id": null
+      }
+    },
+    {
+      "name": "米酢",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice_vinegar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ローズマリー",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rosemary",
+        "form_id": null
+      }
+    },
+    {
+      "name": "バンウコン",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sand_ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "手抓餅の皮",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion_pancake_wrapper",
+        "form_id": null
+      }
+    },
+    {
+      "name": "胡麻",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sesame_seed",
+        "form_id": null
+      }
+    },
+    {
+      "name": "エビのすり身",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "shrimp_paste_mince",
+        "form_id": null
+      }
+    },
+    {
+      "name": "シロキクラゲ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "snow_fungus",
+        "form_id": null
+      }
+    },
+    {
+      "name": "醤油",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "soy_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "でんぷん",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "starch",
+        "form_id": null
+      }
+    },
+    {
+      "name": "スープストック",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "stock",
+        "form_id": null
+      }
+    },
+    {
+      "name": "テンメンジャン",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sweet_bean_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "粉末茶",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tea_powder",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ゆば",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tofu_skin",
+        "form_id": null
+      }
+    },
+    {
+      "name": "七面鳥肉",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "turkey",
+        "form_id": null
+      }
+    },
+    {
+      "name": "お酢",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "vinegar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "小麦グルテン",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "wheat_gluten",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ホワイトビネガー",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "white_vinegar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ドライイースト",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "yeast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "まいたけ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "maitake",
+        "form_id": null
+      }
+    },
+    {
+      "name": "鰯",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sardine",
+        "form_id": null
+      }
+    },
+    {
+      "name": "赤ワイン",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "red_wine",
+        "form_id": null
+      }
+    },
+    {
+      "name": "人参",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "carrot",
+        "form_id": null
+      }
+    },
+    {
+      "name": "酒",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sake",
+        "form_id": null
+      }
+    },
+    {
+      "name": "米粉",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice_flour",
+        "form_id": null
+      }
+    },
+    {
+      "name": "柚子",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "yuzu",
+        "form_id": null
+      }
+    },
+    {
+      "name": "苹果汁",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple_juice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "juice",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "juice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "苹果",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple",
+        "form_id": null
+      }
+    },
+    {
+      "name": "eggs",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "大葱",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": "large"
+      }
+    },
+    {
+      "name": "白ねぎ",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": "large"
+      }
+    },
+    {
+      "name": "ＦＲＥＳＨ　ＥＧＧＳ【Ｌ】",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "フレッシュトマト",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "fresh organic hard-boiled eggs",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "boneless skinless chicken breast",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_breast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "organic potatoes",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "potato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "strawberries",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "strawberry",
+        "form_id": null
+      }
+    },
+    {
+      "name": "牛肉丸",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "🍎",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "豚肉切り落とし",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "slice"
+      }
+    },
+    {
+      "name": "冷凍うどん",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "udon",
+        "form_id": null
+      }
+    },
+    {
+      "name": "減塩醤油",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "soy_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "おろし生姜",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "チューブにんにく",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic",
+        "form_id": null
+      }
+    },
+    {
+      "name": "さば缶",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mackerel",
+        "form_id": null
+      }
+    },
+    {
+      "name": "野生红蘑菇",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mushroom",
+        "form_id": null
+      }
+    },
+    {
+      "name": "有机 新鲜 鸡蛋（大）",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "新鲜　猪肉【切丝】",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": null
+      }
+    },
+    {
+      "name": "新鲜（去皮（净重））苹果",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple",
+        "form_id": null
+      }
+    },
+    {
+      "name": "冻 魔芋",
+      "locale": "ja",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "konnyaku",
+        "form_id": null
+      }
+    },
+    {
+      "name": "thin fried tofu",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "aburaage",
+        "form_id": null
+      }
+    },
+    {
+      "name": "Chinese angelica root",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "angelica_sinensis",
+        "form_id": null
+      }
+    },
+    {
+      "name": "bacon",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "bacon",
+        "form_id": null
+      }
+    },
+    {
+      "name": "basa fish",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "basa",
+        "form_id": null
+      }
+    },
+    {
+      "name": "beers",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "beer",
+        "form_id": null
+      }
+    },
+    {
+      "name": "black rice",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "black_rice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "bottle gourd",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "bottle_gourd",
+        "form_id": null
+      }
+    },
+    {
+      "name": "burdock root",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "burdock",
+        "form_id": null
+      }
+    },
+    {
+      "name": "canned tomatoes",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "canned_tomato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "celery root",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "celeriac",
+        "form_id": null
+      }
+    },
+    {
+      "name": "chicken",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken",
+        "form_id": null
+      }
+    },
+    {
+      "name": "gram flour",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chickpea_flour",
+        "form_id": null
+      }
+    },
+    {
+      "name": "choy sum",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "choy_sum",
+        "form_id": null
+      }
+    },
+    {
+      "name": "coconut milk",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "coconut_milk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "cordyceps flower",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "cordyceps_militaris",
+        "form_id": null
+      }
+    },
+    {
+      "name": "cream",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "cream",
+        "form_id": null
+      }
+    },
+    {
+      "name": "white radish",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "daikon",
+        "form_id": null
+      }
+    },
+    {
+      "name": "dough",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "dough",
+        "form_id": null
+      }
+    },
+    {
+      "name": "salted duck egg",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "duck_egg_salted",
+        "form_id": null
+      }
+    },
+    {
+      "name": "egg yolks",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg_yolk",
+        "form_id": null
+      }
+    },
+    {
+      "name": "sweet fermented rice",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "fermented_sweet_rice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "five-spice powder",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "five_spice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "garlic chives",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic_chives",
+        "form_id": null
+      }
+    },
+    {
+      "name": "kuruma prawn",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "giant_prawn",
+        "form_id": null
+      }
+    },
+    {
+      "name": "glutinous rice flour",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "glutinous_rice_flour",
+        "form_id": null
+      }
+    },
+    {
+      "name": "green chili",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "green_chili",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ground ginger",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ground_ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "honey",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "honey",
+        "form_id": null
+      }
+    },
+    {
+      "name": "Irish cream liqueur",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "irish_cream",
+        "form_id": null
+      }
+    },
+    {
+      "name": "Japanese fish cake",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "kamaboko",
+        "form_id": null
+      }
+    },
+    {
+      "name": "konjac powder",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "konjac_powder",
+        "form_id": null
+      }
+    },
+    {
+      "name": "leafy greens",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "leafy_greens",
+        "form_id": null
+      }
+    },
+    {
+      "name": "light soy sauce",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "light_soy_sauce",
+        "form_id": "light"
+      }
+    },
+    {
+      "name": "mala stir-fry seasoning",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mala_stir_fry_base",
+        "form_id": null
+      }
+    },
+    {
+      "name": "matcha powder",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "matcha",
+        "form_id": null
+      }
+    },
+    {
+      "name": "mint juice",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mint_juice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "shell egg assortment",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mixed_shell_eggs",
+        "form_id": null
+      }
+    },
+    {
+      "name": "Chinese cabbage",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "napa_cabbage",
+        "form_id": null
+      }
+    },
+    {
+      "name": "olives",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "olive",
+        "form_id": null
+      }
+    },
+    {
+      "name": "oregano",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "oregano",
+        "form_id": null
+      }
+    },
+    {
+      "name": "parsley",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "parsley",
+        "form_id": null
+      }
+    },
+    {
+      "name": "peppercorn",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pepper",
+        "form_id": null
+      }
+    },
+    {
+      "name": "pine nuts",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pine_nut",
+        "form_id": null
+      }
+    },
+    {
+      "name": "ponzu",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ponzu",
+        "form_id": null
+      }
+    },
+    {
+      "name": "potato starch noodles",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "potato_noodle",
+        "form_id": null
+      }
+    },
+    {
+      "name": "quinoa",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "quinoa",
+        "form_id": null
+      }
+    },
+    {
+      "name": "red oil doubanjiang",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "red_oil_doubanjiang",
+        "form_id": null
+      }
+    },
+    {
+      "name": "rice vinegar",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice_vinegar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "rosemary",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rosemary",
+        "form_id": null
+      }
+    },
+    {
+      "name": "kencur",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sand_ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "shou zhua bing wrapper",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion_pancake_wrapper",
+        "form_id": null
+      }
+    },
+    {
+      "name": "sesame seeds",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sesame_seed",
+        "form_id": null
+      }
+    },
+    {
+      "name": "minced shrimp paste",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "shrimp_paste_mince",
+        "form_id": null
+      }
+    },
+    {
+      "name": "snow fungus",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "snow_fungus",
+        "form_id": null
+      }
+    },
+    {
+      "name": "soy sauce",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "soy_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "cooking starch",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "starch",
+        "form_id": null
+      }
+    },
+    {
+      "name": "broth",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "stock",
+        "form_id": null
+      }
+    },
+    {
+      "name": "sweet bean sauce",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sweet_bean_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "tea powder",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tea_powder",
+        "form_id": null
+      }
+    },
+    {
+      "name": "yuba",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "tofu_skin",
+        "form_id": null
+      }
+    },
+    {
+      "name": "turkey",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "turkey",
+        "form_id": null
+      }
+    },
+    {
+      "name": "vinegar",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "vinegar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "wheat gluten",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "wheat_gluten",
+        "form_id": null
+      }
+    },
+    {
+      "name": "white vinegar",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "white_vinegar",
+        "form_id": null
+      }
+    },
+    {
+      "name": "dry yeast",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "yeast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "hen of the woods",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "maitake",
+        "form_id": null
+      }
+    },
+    {
+      "name": "sardine",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "sardine",
+        "form_id": null
+      }
+    },
+    {
+      "name": "red wine",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "red_wine",
+        "form_id": null
+      }
+    },
+    {
+      "name": "人参",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ginseng",
+        "form_id": null
+      }
+    },
+    {
+      "name": "酒",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "liquor",
+        "form_id": null
+      }
+    },
+    {
+      "name": "米粉",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "rice_noodle",
+        "form_id": null
+      }
+    },
+    {
+      "name": "柚子",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pomelo",
+        "form_id": null
+      }
+    },
+    {
+      "name": "苹果汁",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple_juice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "juice",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "juice",
+        "form_id": null
+      }
+    },
+    {
+      "name": "苹果",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple",
+        "form_id": null
+      }
+    },
+    {
+      "name": "eggs",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "大葱",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": "large"
+      }
+    },
+    {
+      "name": "白ねぎ",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "scallion",
+        "form_id": "large"
+      }
+    },
+    {
+      "name": "ＦＲＥＳＨ　ＥＧＧＳ【Ｌ】",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "フレッシュトマト",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "fresh organic hard-boiled eggs",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "boneless skinless chicken breast",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "chicken_breast",
+        "form_id": null
+      }
+    },
+    {
+      "name": "organic potatoes",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "potato",
+        "form_id": null
+      }
+    },
+    {
+      "name": "strawberries",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "strawberry",
+        "form_id": null
+      }
+    },
+    {
+      "name": "牛肉丸",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "🍎",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "豚肉切り落とし",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": "slice"
+      }
+    },
+    {
+      "name": "冷凍うどん",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "udon",
+        "form_id": null
+      }
+    },
+    {
+      "name": "減塩醤油",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "soy_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "おろし生姜",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "チューブにんにく",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "garlic",
+        "form_id": null
+      }
+    },
+    {
+      "name": "さば缶",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mackerel",
+        "form_id": null
+      }
+    },
+    {
+      "name": "野生红蘑菇",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "mushroom",
+        "form_id": null
+      }
+    },
+    {
+      "name": "有机 新鲜 鸡蛋（大）",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "egg",
+        "form_id": null
+      }
+    },
+    {
+      "name": "新鲜　猪肉【切丝】",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "pork",
+        "form_id": null
+      }
+    },
+    {
+      "name": "新鲜（去皮（净重））苹果",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "apple",
+        "form_id": null
+      }
+    },
+    {
+      "name": "冻 魔芋",
+      "locale": "en",
+      "recipe_path": null,
+      "expected": {
+        "concept_id": "konnyaku",
+        "form_id": null
+      }
+    },
+    {
+      "name": "克数称",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "克称",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "吸管",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "塑料簸箕",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "小斧头",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "带脚",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "干净密封玻璃",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "搅拌工具",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "搅拌棒",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "未过期的",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "汤匙",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "炭火",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "煲汤盅",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "燃气",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "电饼铛",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "秒表",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "过滤豆浆渣的纱布",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "遇水发光冰块",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "eggshell",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "卵の殻",
+      "locale": "zh-CN",
+      "recipe_path": null,
+      "expected": null
+    },
+    {
+      "name": "黄酒",
+      "locale": "zh-CN",
+      "recipe_path": "dishes/aquatic/油焖大虾/油焖大虾.md",
+      "expected": {
+        "concept_id": "cooking_wine",
+        "form_id": null
+      }
+    },
+    {
+      "name": "生抽",
+      "locale": "zh-CN",
+      "recipe_path": "dishes/meat_dish/山西过油肉.md",
+      "expected": {
+        "concept_id": "soy_sauce",
+        "form_id": null
+      }
+    },
+    {
+      "name": "干辣椒",
+      "locale": "zh-CN",
+      "recipe_path": "dishes/meat_dish/杀猪菜.md",
+      "expected": {
+        "concept_id": "red_chili",
+        "form_id": null
+      }
+    },
+    {
+      "name": "炸腐竹",
+      "locale": "zh-CN",
+      "recipe_path": "dishes/meat_dish/枝竹羊腩煲/枝竹羊腩煲.md",
+      "expected": {
+        "concept_id": "tofu_skin",
+        "form_id": null
+      }
+    },
+    {
+      "name": "姜片",
+      "locale": "zh-CN",
+      "recipe_path": "dishes/meat_dish/老妈蹄花/老妈蹄花.md",
+      "expected": {
+        "concept_id": "ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "高度白酒",
+      "locale": "zh-CN",
+      "recipe_path": "dishes/meat_dish/血浆鸭/血浆鸭.md",
+      "expected": {
+        "concept_id": "liquor",
+        "form_id": null
+      }
+    },
+    {
+      "name": "酱油",
+      "locale": "zh-CN",
+      "recipe_path": "dishes/meat_dish/黄瓜炒肉.md",
+      "expected": {
+        "concept_id": "light_soy_sauce",
+        "form_id": "light"
+      }
+    },
+    {
+      "name": "姜片",
+      "locale": "zh-CN",
+      "recipe_path": "dishes/staple/蒸卤面.md",
+      "expected": {
+        "concept_id": "ginger",
+        "form_id": null
+      }
+    },
+    {
+      "name": "豆腐",
+      "locale": "zh-CN",
+      "recipe_path": "dishes/vegetable_dish/金针菇日本豆腐煲.md",
+      "expected": {
+        "concept_id": "egg_tofu",
+        "form_id": null
+      }
+    }
+  ],
+  "substitutions": [
+    {
+      "want": "chicken_breast",
+      "have": "chicken_leg",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，更嫩更油",
+          "ja": "代用可（より柔らかく脂が多い）",
+          "en": "Works, more tender and fattier"
+        }
+      }
+    },
+    {
+      "want": "chicken_leg",
+      "have": "chicken_breast",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，偏柴",
+          "ja": "代用可（ややパサつく）",
+          "en": "Works, but drier"
+        }
+      }
+    },
+    {
+      "want": "egg_noodles",
+      "have": "noodle",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成挂面即可",
+          "ja": "乾麺の代わりに使えます",
+          "en": "Use it in place of dried noodles"
+        }
+      }
+    },
+    {
+      "want": "egg_noodles",
+      "have": "noodle",
+      "want_form": null,
+      "have_form": "dried",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "形态相同，可替代",
+          "ja": "形が同じなので代用できます",
+          "en": "Same form, can substitute"
+        }
+      }
+    },
+    {
+      "want": "egg_noodles",
+      "have": "noodle",
+      "want_form": null,
+      "have_form": "fresh",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "形态不同（{have_name}），可替代",
+          "ja": "形は異なりますが、{have_name}で代用できます",
+          "en": "Different form ({have_name}), can substitute"
+        }
+      }
+    },
+    {
+      "want": "egg_noodles",
+      "have": "pasta",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，口感更筋道",
+          "ja": "代用可（食感にコシがある）",
+          "en": "Works, with a chewier texture"
+        }
+      }
+    },
+    {
+      "want": "garlic",
+      "have": "garlic_paste",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "蒜和蒜蓉可以互用",
+          "ja": "にんにくとすりおろしにんにくで代用できます",
+          "en": "Garlic and garlic paste can substitute for each other"
+        }
+      }
+    },
+    {
+      "want": "garlic_paste",
+      "have": "garlic",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "蒜和蒜蓉可以互用",
+          "ja": "にんにくとすりおろしにんにくで代用できます",
+          "en": "Garlic and garlic paste can substitute for each other"
+        }
+      }
+    },
+    {
+      "want": "ginger",
+      "have": "ginger_slices",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "姜和姜片可以互用",
+          "ja": "しょうがと薄切りしょうがで代用できます",
+          "en": "Ginger and sliced ginger can substitute for each other"
+        }
+      }
+    },
+    {
+      "want": "ginger_slices",
+      "have": "ginger",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "姜和姜片可以互用",
+          "ja": "しょうがと薄切りしょうがで代用できます",
+          "en": "Ginger and sliced ginger can substitute for each other"
+        }
+      }
+    },
+    {
+      "want": "green_pepper",
+      "have": "bell_pepper",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，偏甜",
+          "ja": "代用可（やや甘め）",
+          "en": "Works, a little sweeter"
+        }
+      }
+    },
+    {
+      "want": "green_pepper",
+      "have": "bell_pepper",
+      "want_form": "pointed",
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，偏甜",
+          "ja": "代用可（やや甘め）",
+          "en": "Works, a little sweeter"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成末即可",
+          "ja": "ひき肉にすれば使えます",
+          "en": "Mince the pork before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": null,
+      "have_form": "slice",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成末即可",
+          "ja": "ひき肉にすれば使えます",
+          "en": "Mince the pork before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": null,
+      "have_form": "chunk",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成末即可",
+          "ja": "ひき肉にすれば使えます",
+          "en": "Mince the pork before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": null,
+      "have_form": "shred",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成末即可",
+          "ja": "ひき肉にすれば使えます",
+          "en": "Mince the pork before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": null,
+      "have_form": "mince",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成末即可",
+          "ja": "ひき肉にすれば使えます",
+          "en": "Mince the pork before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": null,
+      "have_form": "belly",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成末即可",
+          "ja": "ひき肉にすれば使えます",
+          "en": "Mince the pork before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": null,
+      "have_form": "loin",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成末即可",
+          "ja": "ひき肉にすれば使えます",
+          "en": "Mince the pork before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": null,
+      "have_form": "shoulder",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成末即可",
+          "ja": "ひき肉にすれば使えます",
+          "en": "Mince the pork before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": "mince",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成末即可",
+          "ja": "ひき肉にすれば使えます",
+          "en": "Mince the pork before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": "mince",
+      "have_form": "slice",
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "剁碎即可",
+          "ja": "細かく刻めば使える",
+          "en": "Finely mince before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": "mince",
+      "have_form": "chunk",
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "需要自己剁碎",
+          "ja": "細かく刻む必要がある",
+          "en": "Needs to be minced before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": "mince",
+      "have_form": "shred",
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "剁碎即可",
+          "ja": "細かく刻めば使える",
+          "en": "Finely mince before cooking"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": "mince",
+      "have_form": "mince",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "形态相同，可替代",
+          "ja": "形が同じなので代用できます",
+          "en": "Same form, can substitute"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": "mince",
+      "have_form": "belly",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "剁碎即可，肥瘦正好",
+          "ja": "刻めば使え、赤身と脂身のバランスがよい",
+          "en": "Mince it for a good balance of lean meat and fat"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": "mince",
+      "have_form": "loin",
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "太瘦，可多放点油",
+          "ja": "赤身が多いので油を少し足す",
+          "en": "Lean; add a little more oil"
+        }
+      }
+    },
+    {
+      "want": "ground_pork",
+      "have": "pork",
+      "want_form": "mince",
+      "have_form": "shoulder",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "剁碎即可",
+          "ja": "細かく刻めば使える",
+          "en": "Finely mince before cooking"
+        }
+      }
+    },
+    {
+      "want": "light_soy_sauce",
+      "have": "dark_soy_sauce",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "颜色更深，少放一点",
+          "ja": "色が濃いので少なめに",
+          "en": "Darker, use a little less"
+        }
+      }
+    },
+    {
+      "want": "light_soy_sauce",
+      "have": "dark_soy_sauce",
+      "want_form": "light",
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "颜色更深，少放一点",
+          "ja": "色が濃いので少なめに",
+          "en": "Darker, use a little less"
+        }
+      }
+    },
+    {
+      "want": "light_soy_sauce",
+      "have": "soy_sauce",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成生抽即可",
+          "ja": "薄口しょうゆの代わりに使えます",
+          "en": "Use it in place of light soy sauce"
+        }
+      }
+    },
+    {
+      "want": "light_soy_sauce",
+      "have": "soy_sauce",
+      "want_form": null,
+      "have_form": "light",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成生抽即可",
+          "ja": "薄口しょうゆの代わりに使えます",
+          "en": "Use it in place of light soy sauce"
+        }
+      }
+    },
+    {
+      "want": "light_soy_sauce",
+      "have": "soy_sauce",
+      "want_form": "light",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "按菜谱处理成生抽即可",
+          "ja": "薄口しょうゆの代わりに使えます",
+          "en": "Use it in place of light soy sauce"
+        }
+      }
+    },
+    {
+      "want": "light_soy_sauce",
+      "have": "soy_sauce",
+      "want_form": "light",
+      "have_form": "light",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "形态相同，可替代",
+          "ja": "形が同じなので代用できます",
+          "en": "Same form, can substitute"
+        }
+      }
+    },
+    {
+      "want": "milk",
+      "have": "oat_milk",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，味道略不同",
+          "ja": "代用可（風味が少し違う）",
+          "en": "Works, with a slightly different flavor"
+        }
+      }
+    },
+    {
+      "want": "noodle",
+      "have": "egg_noodles",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "noodle",
+      "have": "egg_noodles",
+      "want_form": "dried",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "形态相同，可替代",
+          "ja": "形が同じなので代用できます",
+          "en": "Same form, can substitute"
+        }
+      }
+    },
+    {
+      "want": "noodle",
+      "have": "egg_noodles",
+      "want_form": "fresh",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "形态不同（{have_name}），可替代",
+          "ja": "形は異なりますが、{have_name}で代用できます",
+          "en": "Different form ({have_name}), can substitute"
+        }
+      }
+    },
+    {
+      "want": "noodle",
+      "have": "pasta",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，口感更筋道",
+          "ja": "代用可（食感にコシがある）",
+          "en": "Works, with a chewier texture"
+        }
+      }
+    },
+    {
+      "want": "noodle",
+      "have": "pasta",
+      "want_form": "dried",
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，口感更筋道",
+          "ja": "代用可（食感にコシがある）",
+          "en": "Works, with a chewier texture"
+        }
+      }
+    },
+    {
+      "want": "noodle",
+      "have": "pasta",
+      "want_form": "fresh",
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，口感更筋道",
+          "ja": "代用可（食感にコシがある）",
+          "en": "Works, with a chewier texture"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": null,
+      "have_form": "mince",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "slice",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "slice",
+      "have_form": "mince",
+      "expected": {
+        "fit": "poor",
+        "note": {
+          "zh-CN": "肉末做不出片的口感",
+          "ja": "ひき肉では薄切りの食感にならない",
+          "en": "Mince cannot reproduce the texture of slices"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "chunk",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "chunk",
+      "have_form": "mince",
+      "expected": {
+        "fit": "poor",
+        "note": {
+          "zh-CN": "形态差太多",
+          "ja": "形が大きく異なる",
+          "en": "The cut is too different"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "shred",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "shred",
+      "have_form": "mince",
+      "expected": {
+        "fit": "poor",
+        "note": {
+          "zh-CN": "肉末做不出丝",
+          "ja": "ひき肉では細切りの食感にならない",
+          "en": "Mince cannot reproduce the texture of strips"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "mince",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "mince",
+      "have_form": "mince",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "形态相同，可替代",
+          "ja": "形が同じなので代用できます",
+          "en": "Same form, can substitute"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "belly",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "belly",
+      "have_form": "mince",
+      "expected": {
+        "fit": "poor",
+        "note": {
+          "zh-CN": "形态差太多",
+          "ja": "形が大きく異なる",
+          "en": "The cut is too different"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "loin",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "loin",
+      "have_form": "mince",
+      "expected": {
+        "fit": "poor",
+        "note": {
+          "zh-CN": "形态差太多",
+          "ja": "形が大きく異なる",
+          "en": "The cut is too different"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "shoulder",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "pork",
+      "have": "ground_pork",
+      "want_form": "shoulder",
+      "have_form": "mince",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "rock_sugar",
+      "have": "soft_white_sugar",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "白糖可替代",
+          "ja": "白砂糖で代用可",
+          "en": "White sugar works"
+        }
+      }
+    },
+    {
+      "want": "rock_sugar",
+      "have": "sugar",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "白糖可替代",
+          "ja": "白砂糖で代用可",
+          "en": "White sugar works"
+        }
+      }
+    },
+    {
+      "want": "scallion",
+      "have": "onion",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "poor",
+        "note": {
+          "zh-CN": "风味差别较大",
+          "ja": "風味がかなり異なる",
+          "en": "Quite different in flavor"
+        }
+      }
+    },
+    {
+      "want": "scallion",
+      "have": "onion",
+      "want_form": "small",
+      "have_form": null,
+      "expected": {
+        "fit": "poor",
+        "note": {
+          "zh-CN": "风味差别较大",
+          "ja": "風味がかなり異なる",
+          "en": "Quite different in flavor"
+        }
+      }
+    },
+    {
+      "want": "scallion",
+      "have": "onion",
+      "want_form": "large",
+      "have_form": null,
+      "expected": {
+        "fit": "poor",
+        "note": {
+          "zh-CN": "风味差别较大",
+          "ja": "風味がかなり異なる",
+          "en": "Quite different in flavor"
+        }
+      }
+    },
+    {
+      "want": "soft_white_sugar",
+      "have": "rock_sugar",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "可替代，甜度相近",
+          "ja": "代用可（甘さが近い）",
+          "en": "Works, similar sweetness"
+        }
+      }
+    },
+    {
+      "want": "soft_white_sugar",
+      "have": "sugar",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "白糖和绵白糖可以互用",
+          "ja": "砂糖とソフト白砂糖で代用できます",
+          "en": "White sugar and soft white sugar can substitute for each other"
+        }
+      }
+    },
+    {
+      "want": "soy_sauce",
+      "have": "dark_soy_sauce",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "颜色更深，少放一点",
+          "ja": "色が濃いので少なめに",
+          "en": "Darker, use a little less"
+        }
+      }
+    },
+    {
+      "want": "soy_sauce",
+      "have": "dark_soy_sauce",
+      "want_form": "light",
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "颜色更深，少放一点",
+          "ja": "色が濃いので少なめに",
+          "en": "Darker, use a little less"
+        }
+      }
+    },
+    {
+      "want": "soy_sauce",
+      "have": "light_soy_sauce",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "soy_sauce",
+      "have": "light_soy_sauce",
+      "want_form": null,
+      "have_form": "light",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "soy_sauce",
+      "have": "light_soy_sauce",
+      "want_form": "light",
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "菜谱没指定形态，{have_name}可以直接用",
+          "ja": "レシピに形の指定がないため、{have_name}はそのまま使えます",
+          "en": "The recipe specifies no cut. Use {have_name} as is"
+        }
+      }
+    },
+    {
+      "want": "soy_sauce",
+      "have": "light_soy_sauce",
+      "want_form": "light",
+      "have_form": "light",
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "形态相同，可替代",
+          "ja": "形が同じなので代用できます",
+          "en": "Same form, can substitute"
+        }
+      }
+    },
+    {
+      "want": "sugar",
+      "have": "rock_sugar",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "可替代，甜度相近",
+          "ja": "代用可（甘さが近い）",
+          "en": "Works, similar sweetness"
+        }
+      }
+    },
+    {
+      "want": "sugar",
+      "have": "soft_white_sugar",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "good",
+        "note": {
+          "zh-CN": "白糖和绵白糖可以互用",
+          "ja": "砂糖とソフト白砂糖で代用できます",
+          "en": "White sugar and soft white sugar can substitute for each other"
+        }
+      }
+    },
+    {
+      "want": "tomato",
+      "have": "cherry_tomato",
+      "want_form": null,
+      "have_form": null,
+      "expected": {
+        "fit": "ok",
+        "note": {
+          "zh-CN": "可替代，偏甜",
+          "ja": "代用可（やや甘め）",
+          "en": "Works, a little sweeter"
+        }
+      }
+    }
+  ]
+}

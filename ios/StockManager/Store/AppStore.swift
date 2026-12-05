@@ -137,8 +137,26 @@ final class AppStore {
     // MARK: Server（连家里的服务器时）
     /// 非 nil = 数据来自家庭服务器；nil = 演示数据
     var server: APIClient? {
-        didSet { invalidateRecommendations(.scores) }
+        didSet { invalidateRecommendations(.inventory) }
     }
+    @ObservationIgnored var refreshingIngredientLexicon = false
+    var serverIngredientLexicon: IngredientLexicon? {
+        didSet {
+            if oldValue !== serverIngredientLexicon { invalidateRecommendations(.inventory) }
+        }
+    }
+    var serverHouseholdLocale: String? {
+        didSet {
+            if oldValue != serverHouseholdLocale { invalidateRecommendations(.inventory) }
+        }
+    }
+
+    var ingredientMatcher: Matcher.Ingredients {
+        Matcher.Ingredients(lexicon: isServerMode ? (serverIngredientLexicon ?? .bundled) : .bundled,
+                            householdLocale: isServerMode ? serverHouseholdLocale :
+                                (demoDataLanguage ?? language).serverLocale)
+    }
+
     /// 服务器开了哪些 AI（/api/capabilities）：文字识别、看图、语音转文字
     var serverAI: API.Capabilities.AI?
     /// 扣库存确认页上写的做饭笔记，随下一次做饭记录发出去（发完清空）
@@ -221,7 +239,7 @@ final class AppStore {
     var language: AppLanguage = AppLanguage.current {
         didSet {
             AppLanguage.apply(language)
-            invalidateRecommendations(.scores)
+            invalidateRecommendations(isServerMode ? .scores : .inventory)
             if isServerMode && oldValue.serverLocale != language.serverLocale {
                 recipeDetailsLoaded.removeAll()
                 recipeDetailVersions.removeAll()

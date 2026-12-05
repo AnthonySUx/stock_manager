@@ -101,7 +101,7 @@ enum CookPlanner {
             for ing in r.ingredients {
                 let opts = store.ingredientMatches(ing).filter { !store.isExpired($0.item) && $0.fit >= .ok }
                 let use = PrepUse(recipeName: r.name, ingredient: ing)
-                let key = opts.first.map { $0.item.id.uuidString } ?? "missing:" + Matcher.canonical(ing.matchName).base
+                let key = opts.first.map { $0.item.id.uuidString } ?? "missing:" + store.ingredientMatcher.canonical(ing).base
                 if let i = lines.firstIndex(where: { $0.id == key }) {
                     lines[i].uses.append(use)
                 } else {
@@ -117,13 +117,13 @@ enum CookPlanner {
     static func deductions(_ prep: [PrepLine], store: AppStore) -> [DeductLine] {
         prep.compactMap { p in
             guard let item = p.item else { return nil }
-            return line(for: item, prep: p)
+            return line(for: item, prep: p, store: store)
         }
     }
 
     /// 换一份库存（比如两盒鸡蛋选另一盒）时重新算
-    static func line(for item: InventoryItem, prep p: PrepLine) -> DeductLine {
-        let base = Matcher.canonical(item.name, spec: item.spec).base
+    static func line(for item: InventoryItem, prep p: PrepLine, store: AppStore) -> DeductLine {
+        let base = store.ingredientMatcher.canonical(item.name, spec: item.spec).base
         let real = p.uses.filter { !$0.isVague }
         let vagueOnly = real.isEmpty
         var sum = 0.0
@@ -201,13 +201,13 @@ extension Matcher {
 
     /// 一个大概多重（克）
     private static let gramsPerPiece: [String: Double] = [
-        "番茄": 150, "土豆": 200, "鸡蛋": 50, "茄子": 250, "青椒": 100, "胡萝卜": 150, "西兰花": 300,
-        "苹果": 200, "洋葱": 200, "姜": 50, "黄瓜": 200,
+        "tomato": 150, "potato": 200, "egg": 50, "eggplant": 250, "green_pepper": 100, "carrot": 150, "broccoli": 300,
+        "apple": 200, "onion": 200, "ginger": 50, "cucumber": 200,
     ]
     /// 小单位 → 大单位的大概比例
     private static let ratios: [String: [String: (String, Double)]] = [
-        "蒜": ["瓣": ("头", 1.0 / 10)],
-        "葱": ["根": ("把", 1.0 / 8)],
+        "garlic": ["瓣": ("头", 1.0 / 10)],
+        "scallion": ["根": ("把", 1.0 / 8)],
     ]
 
     /// 跨量纲的大概估算（菜谱写 g、库存是“个”这种）
