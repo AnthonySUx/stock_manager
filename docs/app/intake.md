@@ -431,6 +431,14 @@ parse endpoint remains available.
   result after a force quit the next time it opens. There are no push
   notifications (`push: false` in capabilities).
 
+On iOS, the server-backed intake draft and the current step are stored on the
+device. After the app is suspended, a background download can process the
+active step and deliver a local notification if permission is granted. If an
+additional step is needed, opening the app resumes it with the updated draft.
+Force quitting cancels iOS background transfers. Reopen the app to check the
+saved job and recover its result while it is still available. Confirming or
+discarding intake removes the saved draft and its photos.
+
 Run the backend with **one Uvicorn worker**. The server runs up to two AI
 jobs at once. Queued jobs resume on startup. Previously running jobs become
 failed with `job_interrupted`. Results expire 24 hours after completion.

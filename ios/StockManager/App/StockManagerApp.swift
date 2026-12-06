@@ -2,12 +2,30 @@ import SwiftUI
 
 @main
 struct StockManagerApp: App {
-    @State private var store = AppStore.bootstrap()
+    @State private var store: AppStore
+    @UIApplicationDelegateAdaptor(IntakeApplicationDelegate.self) private var intakeDelegate
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         AppLanguage.applySaved()
         NavBarStyle.configure()
+
+        let store = AppStore.bootstrap()
+        _store = State(initialValue: store)
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        let downloader = IntakeBackgroundDownloads.shared
+        store.intakeInForeground = false
+        store.intakePersistence = .applicationSupport
+        store.intakeDownloads = downloader
+        store.intakeNotifier = AppStore.systemTimerNotifier
+        downloader.onResult = { [weak store] id, data, response in
+            guard let store, let client = store.server ?? ServerConnection.savedClient() else { return }
+            store.receiveIntakeDownload(id, data: data, response: response, client: client)
+        }
+        AppStore.systemTimerNotifier.onOpenIntake = { [weak store] id in
+            store?.pendingIntakeOpen = id
+            store?.openIntakeNotificationIfReady()
+        }
     }
 
     var body: some Scene {
@@ -21,8 +39,11 @@ struct StockManagerApp: App {
                 .tint(store.palette.accent)
                 .preferredColorScheme(store.appearance.colorScheme)
                 // 回到前台：把在后台期间完成/失败的 AI 任务提示补上
-                .onChange(of: scenePhase) { _, phase in
+                .onChange(of: store.phase, initial: true) { _, _ in store.openIntakeNotificationIfReady() }
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    if phase == .background { store.updateIntakeForeground(false) }
                     if phase == .active {
+                        store.updateIntakeForeground(true)
                         store.flushPendingNotice()
                         store.checkCookTimers()
                         store.refreshRecommendationDay()

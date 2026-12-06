@@ -51,6 +51,8 @@ extension AppStore {
         } else {
             currentMemberID = nil
         }
+        restoreSavedIntake(client)
+        updateIntakeForeground(intakeInForeground)
         await refreshIntakeJobs()
     }
 
