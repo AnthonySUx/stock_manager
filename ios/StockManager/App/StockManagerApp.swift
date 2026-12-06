@@ -27,6 +27,7 @@ struct StockManagerApp: App {
                         store.checkCookTimers()
                         store.refreshRecommendationDay()
                         Task { await store.refreshIngredientLexicon() }
+                        Task { await store.refreshIntakeJobs() }
                         // 回到前台：距上次同步超过一分钟就刷新一次服务器数据
                         if store.isServerMode, (store.lastSync.map { Date().timeIntervalSince($0) > 60 } ?? true) {
                             Task { await store.refreshFromServer() }

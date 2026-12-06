@@ -1,6 +1,6 @@
 import SwiftUI
 
-// 连服务器时的 AI 入库：识别走 /api/intake/parse，确认走 /api/intake/confirm。
+// 连服务器时的 AI 入库：识别走 /api/intake/parse-jobs，确认走 /api/intake/confirm。
 // 页面和任务状态沿用 IntakeSession（不绑页面，切走也接着跑），只是把本地模拟换成真接口。
 //
 // 识别结果是一串「增量操作」（add / update / delete / clarify），作用在草稿上。
@@ -113,80 +113,179 @@ extension AppStore {
         let s = intake
         let text = serverAIText ? s.trimmedText : ""
         let photos = serverAIVision ? s.photos.map(\.image) : []
-        guard !text.isEmpty || !photos.isEmpty else { return }
-        let previous = s.candidates
-        let original = s.draft
+        var steps: [IntakeParseStep] = []
+        if !text.isEmpty { steps.append(.text) }
+        if !photos.isEmpty { steps.append(.photos) }
+        guard !steps.isEmpty else { return }
+        if let interruptedStep = s.interruptedStep, !steps.contains(interruptedStep) { return }
+
+        let round = s.interruptedRound ?? IntakeParseRound(steps: steps)
+        s.interruptedRound = nil
         let context = intakeContext
         withAnimation(Motion.smooth) {
             s.phase = .parsing
             s.state = .running
-            s.progress = 0
+            s.progress = Double(round.nextIndex) / Double(round.steps.count)
+            s.stage = round.steps[round.nextIndex].title
             s.updatedAt = .now
         }
-        s.stage = text.isEmpty ? L("压缩照片") : L("拆出名称、数量、单位")
+
         let endBG = withBackgroundTime("ai-intake")
         s.task = Task { @MainActor [weak self] in
-            defer { endBG() }
-            // 后端不报进度：进度条慢慢走到 90%，真结果回来再走满
-            let ticker = Task { @MainActor in
-                while !Task.isCancelled {
-                    do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
-                    withAnimation(.linear(duration: 0.3)) { s.progress += (0.9 - s.progress) * (photos.isEmpty ? 0.06 : 0.02) }
-                }
+            defer {
+                s.task = nil
+                s.activeJobID = nil
+                s.isCancelling = false
+                endBG()
             }
-            defer { ticker.cancel() }
-            do {
+            guard let self else { return }
+            await self.runIntakeRound(round, text: text, photos: photos, context: context, session: s, client: client)
+        }
+    }
+
+    @MainActor
+    private func runIntakeRound(_ initialRound: IntakeParseRound, text: String, photos: [UIImage],
+                                context: API.IntakeContext, session: IntakeSession, client: APIClient) async {
+        var round = initialRound
+        do {
+            while round.nextIndex < round.steps.count {
+                try Task.checkCancellation()
+                let step = round.steps[round.nextIndex]
+                session.stage = step.title
+
+                let original = session.draft
+                let previous = session.candidates
                 var book = original
                 book.carryReviewEdits(previous, from: original)
-                if !text.isEmpty {
-                    book.apply(try await client.parseIntake(text: text, draft: book.items, context: context))
-                    try Task.checkCancellation()
-                    book.carryReviewEdits(previous, from: original)
-                }
-                if !photos.isEmpty {
-                    s.stage = L("压缩照片")
-                    let prepared = try photos.map { try ImagePreparation.prepare($0).jpeg }
-                    s.stage = L("识别照片里的商品")
-                    book.apply(try await client.parseIntake(images: prepared, draft: book.items, context: context))
-                    try Task.checkCancellation()
-                    book.carryReviewEdits(previous, from: original)
-                }
-                guard let self else { return }
-                let candidates = book.items.map { item in
-                    let id = item["temporary_id"]?.string
-                    var candidate = AICandidate(server: item, question: id.flatMap { book.questions[$0] },
-                                                categoryExists: { self.sub($0) != nil })
-                    if let old = previous.first(where: { $0.temporaryID == id }) {
-                        candidate.keepReviewEdits(from: old)
+
+                // If a later input was removed while editing after an interruption, skip it.
+                if step == .photos && photos.isEmpty { break }
+                let images = step == .photos ? try photos.map { try ImagePreparation.prepare($0).jpeg } : []
+                let draft = book.items
+                // Keep the POST alive through a user cancellation so we can DELETE its job ID.
+                let submission = Task {
+                    switch step {
+                    case .text: try await client.submitIntakeJob(text: text, draft: draft, context: context)
+                    case .photos: try await client.submitIntakeJob(images: images, draft: draft, context: context)
                     }
-                    return candidate
                 }
-                guard !candidates.isEmpty else {
-                    let why = book.unparsed.isEmpty ? L("没认出要入库的东西") : L("没认出要入库的东西（没看懂：\(book.unparsed.prefix(3).joined(separator: listSep))）")
-                    self.intakeFailed(why)
+                let accepted = try await submission.value
+                session.jobs.append(.init(id: accepted.job_id, roundID: round.id, stepNumber: round.nextIndex + 1))
+                session.activeJobID = accepted.job_id
+                try Task.checkCancellation()
+
+                let detail = try await Self.waitForIntakeJob(accepted.job_id, client: client)
+                try Task.checkCancellation()
+                session.activeJobID = nil
+                switch detail.summary.status {
+                case .failed:
+                    if detail.summary.error_code == "job_interrupted" { session.interruptedRound = round }
+                    intakeFailed(detail.summary.intakeFailureText)
                     return
+                case .cancelled:
+                    resetIntakeAfterCancellation()
+                    return
+                case .succeeded:
+                    guard let result = detail.result else { throw APIError.invalidResponse }
+                    book.apply(result)
+                    book.carryReviewEdits(previous, from: original)
+                    let candidates = intakeCandidates(from: book, preserving: previous)
+                    round.nextIndex += 1
+                    if candidates.isEmpty, round.nextIndex == round.steps.count {
+                        intakeFailed(emptyIntakeMessage(for: book))
+                        return
+                    }
+                    session.draft = book
+                    session.candidates = candidates
+                    session.consume(step)
+                    session.progress = Double(round.nextIndex) / Double(round.steps.count)
+                case .queued, .running:
+                    throw APIError.invalidResponse
                 }
-                withAnimation(Motion.smooth) {
-                    s.draft = book
-                    s.finishParsing(candidates, consumedText: !text.isEmpty, consumedPhotos: !photos.isEmpty)
+            }
+            finishServerIntake(session)
+        } catch {
+            if Task.isCancelled || error is CancellationError {
+                if session.isCancelling, let id = session.activeJobID {
+                    // This request must outlive cancellation of the polling task.
+                    await Task { await deleteIntakeJob(id, client: client) }.value
                 }
-                if !self.intakeVisible || UIApplication.shared.applicationState != .active {
-                    self.notifyTask(L("AI 识别好了：\(candidates.count) 项等你确认"),
-                                    action: ToastAction(label: L("查看")) { [weak self] in self?.sheet = .aiIntake })
-                }
-            } catch is CancellationError {
+                if intake === session { resetIntakeAfterCancellation() }
                 return
-            } catch ImagePreparation.Failure.tooLarge {
-                guard !Task.isCancelled else { return }
-                self?.intakeFailed(L("有张照片太大，换一张试试"))
-            } catch ImagePreparation.Failure.unreadable {
-                guard !Task.isCancelled else { return }
-                self?.intakeFailed(L("有张照片读不出来，换一张试试"))
-            } catch {
-                guard !Task.isCancelled else { return }
-                self?.intakeFailed(error.localizedDescription)
+            }
+            switch error {
+            case ImagePreparation.Failure.tooLarge:
+                intakeFailed(L("有张照片太大，换一张试试"))
+            case ImagePreparation.Failure.unreadable:
+                intakeFailed(L("有张照片读不出来，换一张试试"))
+            default:
+                intakeFailed(error.localizedDescription)
             }
         }
+    }
+
+    private static func waitForIntakeJob(_ id: UUID, client: APIClient) async throws -> API.JobDetail {
+        let clock = ContinuousClock()
+        var retryDelay = 1
+        while true {
+            try Task.checkCancellation()
+            let nextPoll = clock.now + .seconds(1)
+            do {
+                let detail = try await client.intakeJob(id, wait: 25)
+                if !detail.summary.status.isActive { return detail }
+                retryDelay = 1
+            } catch where Self.isRetryableIntakeWait(error) {
+                try await Task.sleep(for: .seconds(retryDelay))
+                retryDelay = min(15, retryDelay * 2)
+                continue
+            }
+            // The server normally holds the request for 25 seconds while the job is active.
+            try await clock.sleep(until: nextPoll)
+        }
+    }
+
+    private static func isRetryableIntakeWait(_ error: Error) -> Bool {
+        if error is URLError { return true }
+        switch error as? APIError {
+        case .offline: return true
+        case .server(let status, _, _): return status == 429 || (500...599).contains(status)
+        default: return false
+        }
+    }
+
+    private func intakeCandidates(from book: IntakeDraftBook, preserving previous: [AICandidate]) -> [AICandidate] {
+        book.items.map { item in
+            let id = item["temporary_id"]?.string
+            var candidate = AICandidate(server: item, question: id.flatMap { book.questions[$0] },
+                                        categoryExists: { self.sub($0) != nil })
+            if let old = previous.first(where: { $0.temporaryID == id }) {
+                candidate.keepReviewEdits(from: old)
+            }
+            return candidate
+        }
+    }
+
+    private func finishServerIntake(_ s: IntakeSession) {
+        let candidates = s.candidates
+        guard !candidates.isEmpty else {
+            intakeFailed(emptyIntakeMessage(for: s.draft))
+            return
+        }
+        withAnimation(Motion.smooth) {
+            s.finishParsing(candidates, consumedText: false, consumedPhotos: false)
+        }
+        if !intakeVisible || UIApplication.shared.applicationState != .active {
+            notifyTask(L("AI 识别好了：\(candidates.count) 项等你确认"),
+                       action: ToastAction(label: L("查看")) { [weak self, weak s] in
+                           guard let self, let s, self.intake === s, s.phase == .review else { return }
+                           self.sheet = .aiIntake
+                       })
+        }
+    }
+
+    private func emptyIntakeMessage(for draft: IntakeDraftBook) -> String {
+        guard !draft.unparsed.isEmpty else { return L("没认出要入库的东西") }
+        return L("没认出要入库的东西（没看懂：\(draft.unparsed.prefix(3).joined(separator: listSep))）")
     }
 
     func intakeFailed(_ why: String) {
@@ -197,7 +296,57 @@ extension AppStore {
         }
         s.updatedAt = .now
         notifyTask(L("AI 识别失败：\(why)"), symbol: "exclamationmark.triangle.fill", error: true,
-                   action: ToastAction(label: L("重试")) { [weak self] in self?.startIntakeParse() })
+                   action: ToastAction(label: s.interruptedRound == nil ? L("重试") : L("重新识别")) { [weak self, weak s] in
+                       guard let self, let s, self.intake === s, s.state.isFailed else { return }
+                       self.startIntakeParse()
+                   })
+    }
+
+    // MARK: Historical jobs
+
+    var historicalIntakeJobs: [API.JobSummary] {
+        guard isServerMode else { return [] }
+        let currentIDs = Set(intake.jobs.map(\.id))
+        return intakeJobs.filter { !currentIDs.contains($0.id) }
+    }
+
+    @MainActor
+    func refreshIntakeJobs() async {
+        guard let client = server else { return }
+        let revision = UUID()
+        intakeJobsRevision = revision
+        guard let jobs = try? await client.listAIJobs(), !Task.isCancelled,
+              intakeJobsRevision == revision, usesServer(client) else { return }
+        intakeJobs = jobs.filter { $0.kind == "intake_parse" }
+    }
+
+    @MainActor
+    func removeHistoricalIntakeJob(_ job: API.JobSummary) async {
+        guard let client = server, historicalIntakeJobs.contains(where: { $0.id == job.id }) else { return }
+        await deleteIntakeJob(job.id, client: client)
+    }
+
+    @MainActor
+    private func deleteIntakeJob(_ id: UUID, client: APIClient) async {
+        guard usesServer(client), intakeJobDeletions.insert(id).inserted else { return }
+        defer { intakeJobDeletions.remove(id) }
+        do {
+            try await client.deleteAIJob(id)
+        } catch APIError.server(status: 404, code: _, message: _) {
+            // The job may have expired or already been deleted on another device.
+        } catch {
+            guard usesServer(client) else { return }
+            notifyTask(error.localizedDescription, symbol: "exclamationmark.triangle.fill", error: true,
+                       action: ToastAction(label: L("重试")) { [weak self] in
+                           Task { await self?.deleteIntakeJob(id, client: client) }
+                       })
+            return
+        }
+        guard usesServer(client) else { return }
+        // Invalidate an older list response so it cannot restore a deleted row.
+        intakeJobsRevision = UUID()
+        intakeJobs.removeAll { $0.id == id }
+        await refreshIntakeJobs()
     }
 
     // MARK: 语音：录完就转文字，转好的话显示出来，再按「开始识别」
@@ -299,5 +448,11 @@ extension AppStore {
             specificity: o?["specificity"]?.string,
             matched_restock_id: c.matchedRestockID,
             restock_action: c.matchedRestockID == nil ? nil : c.restockAction)
+    }
+}
+
+extension API.JobSummary {
+    var intakeFailureText: String {
+        APIErrorText.text(code: error_code, status: 500, fallback: L("AI 识别没成功"))
     }
 }

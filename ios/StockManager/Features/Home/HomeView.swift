@@ -32,7 +32,12 @@ struct HomeView: View {
             }
             .background(Tone.paper)
             // 连服务器时下拉刷新
-            .refreshable { if store.isServerMode { await store.refreshFromServer() } }
+            .refreshable {
+                guard store.isServerMode else { return }
+                async let jobs: Void = store.refreshIntakeJobs()
+                await store.refreshFromServer()
+                await jobs
+            }
             .animation(Motion.snappy, value: store.menu)
             .animation(Motion.snappy, value: store.suggestions.map(\.id))
             .onAppear {

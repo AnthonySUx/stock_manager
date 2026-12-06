@@ -64,6 +64,13 @@ struct AIIntakeView: View {
     private var allowsSpeech: Bool { allowsText && (!store.isServerMode || store.serverAISpeech) }
     private var allowsPhotos: Bool { !store.isServerMode || store.serverAIVision }
     private var canRecognize: Bool { (allowsText && !session.trimmedText.isEmpty) || (allowsPhotos && !session.photos.isEmpty) }
+    private var canStartRecognition: Bool {
+        switch session.interruptedStep {
+        case .text: allowsText && !session.trimmedText.isEmpty
+        case .photos: allowsPhotos && !session.photos.isEmpty
+        case nil: canRecognize
+        }
+    }
     private var includedCount: Int { session.candidates.filter(\.include).count }
 
     var body: some View {
@@ -145,12 +152,12 @@ struct AIIntakeView: View {
                     writing = false
                     store.startIntakeParse()
                 } label: {
-                    Label(session.state.isFailed ? L("再试一次") : L("开始识别"), systemImage: "sparkles")
+                    Label(recognitionActionTitle, systemImage: "sparkles")
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(!canRecognize || recording || session.voiceTask != nil)
+                .disabled(!canStartRecognition || recording || session.voiceTask != nil)
 
-                if !session.candidates.isEmpty && !canRecognize {
+                if !session.candidates.isEmpty && (!canRecognize || (store.isServerMode && session.state.isFailed)) {
                     Button("返回确认") { withAnimation(Motion.smooth) { session.phase = .review; session.state = .done } }
                         .buttonStyle(SoftButtonStyle(fullWidth: true))
                         .disabled(recording || session.voiceTask != nil)
@@ -161,6 +168,11 @@ struct AIIntakeView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Tone.paper)
+    }
+
+    private var recognitionActionTitle: String {
+        if session.interruptedStep != nil { return L("重新识别") }
+        return session.state.isFailed ? L("再试一次") : L("开始识别")
     }
 
     private var serverMissingNote: String {
@@ -355,7 +367,7 @@ struct AIIntakeView: View {
             }
             .frame(width: 96, height: 96)
             Text("AI 正在识别").font(.title(.title3)).foregroundStyle(Tone.ink)
-            Text(session.stage.isEmpty ? L("准备中…") : "\(session.stage)…").font(.subheadline).foregroundStyle(Tone.inkSoft)
+            Text(parsingStageTitle).font(.subheadline).foregroundStyle(Tone.inkSoft)
                 .contentTransition(.opacity)
                 .animation(Motion.snappy, value: session.stage)
             Text("可以先去干别的，识别会在后台接着跑，好了会提醒你。").font(.footnote).foregroundStyle(Tone.inkFaint)
@@ -365,12 +377,18 @@ struct AIIntakeView: View {
                     .buttonStyle(SoftButtonStyle(fullWidth: true))
                 Button("取消识别") { store.cancelIntakeParse() }
                     .font(.subheadline).foregroundStyle(Tone.inkSoft)
+                    .disabled(session.isCancelling)
             }
             Spacer()
         }
         .padding(24)
         .frame(maxWidth: .infinity)
         .background(Tone.paper)
+    }
+
+    private var parsingStageTitle: String {
+        if session.isCancelling { return L("正在取消识别…") }
+        return session.stage.isEmpty ? L("准备中…") : "\(session.stage)…"
     }
 
     // MARK: Review

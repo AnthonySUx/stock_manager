@@ -1,6 +1,166 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+  "识别文字" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Recognizing text"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "テキストを認識中"
+        }
+      }
+    }
+  },
+  "识别照片" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Recognizing photos"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "写真を認識中"
+        }
+      }
+    }
+  },
+  "重新识别" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Retry recognition"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "認識をやり直す"
+        }
+      }
+    }
+  },
+  "服务器重启了，识别中断。" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "The server restarted and recognition was interrupted."
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "サーバーが再起動したため、認識が中断されました。"
+        }
+      }
+    }
+  },
+  "正在取消识别…" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Cancelling recognition…"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "認識をキャンセル中…"
+        }
+      }
+    }
+  },
+  "其他 AI 入库任务" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Other AI intake jobs"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "その他の AI 在庫登録タスク"
+        }
+      }
+    }
+  },
+  "等待识别" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Queued"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "待機中"
+        }
+      }
+    }
+  },
+  "识别完成" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Recognition complete"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "認識完了"
+        }
+      }
+    }
+  },
+  "识别已取消" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Recognition cancelled"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "認識をキャンセルしました"
+        }
+      }
+    }
+  },
+  "结果属于另一次入库会话，无法在这里打开。" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This result belongs to another intake session and can’t be opened here."
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "別の在庫登録セッションの結果のため、ここでは開けません。"
+        }
+      }
+    }
+  },
   "删除照片" : {
     "localizations" : {
       "en" : {
