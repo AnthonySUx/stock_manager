@@ -52,11 +52,19 @@ protocol CookTimerNotifier: AnyObject {
     func ring()
 }
 
-final class SystemCookTimerNotifier: NSObject, CookTimerNotifier, UNUserNotificationCenterDelegate {
+protocol IntakeNotifying: AnyObject {
+    func requestPermissionIfNeeded()
+    func sendIntakeNotice(_ id: UUID, body: String)
+    func removeIntakeNotice(_ id: UUID)
+}
+
+final class SystemCookTimerNotifier: NSObject, CookTimerNotifier, IntakeNotifying, UNUserNotificationCenterDelegate {
     private var asked = UserDefaults.standard.bool(forKey: "cookTimer.askedNotifications")
     private(set) var allowed = false
     /// 点通知时回到对应的做饭页
     var onOpen: ((String) -> Void)?
+    var onOpenIntake: ((UUID) -> Void)?
+    private static let intakePrefix = "ai-intake-"
 
     override init() {
         super.init()
@@ -98,6 +106,33 @@ final class SystemCookTimerNotifier: NSObject, CookTimerNotifier, UNUserNotifica
         if !allowed { AudioServicesPlayAlertSound(1005) }
     }
 
+    func sendIntakeNotice(_ id: UUID, body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = L("AI 入库")
+        content.body = body
+        content.sound = .default
+        // 由系统按当前授权决定是否投递。
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Self.intakePrefix + id.uuidString, content: content, trigger: nil)
+        )
+    }
+
+    func removeIntakeNotice(_ id: UUID) {
+        let center = UNUserNotificationCenter.current()
+        let identifier = Self.intakePrefix + id.uuidString
+        center.removePendingNotificationRequests(withIdentifiers: [identifier])
+        center.removeDeliveredNotifications(withIdentifiers: [identifier])
+    }
+
+    func openNotification(identifier: String, userInfo: [AnyHashable: Any]) {
+        if identifier.hasPrefix(Self.intakePrefix),
+           let id = UUID(uuidString: String(identifier.dropFirst(Self.intakePrefix.count))) {
+            onOpenIntake?(id)
+        } else if let key = userInfo["sessionKey"] as? String {
+            onOpen?(key)
+        }
+    }
+
     // App 在前台时也显示横幅、响铃
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
@@ -106,10 +141,11 @@ final class SystemCookTimerNotifier: NSObject, CookTimerNotifier, UNUserNotifica
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler done: @escaping () -> Void) {
-        if let key = response.notification.request.content.userInfo["sessionKey"] as? String {
-            DispatchQueue.main.async { self.onOpen?(key) }
+        let request = response.notification.request
+        DispatchQueue.main.async {
+            self.openNotification(identifier: request.identifier, userInfo: request.content.userInfo)
+            done()
         }
-        done()
     }
 }
 

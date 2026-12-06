@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct AICandidate: Identifiable {
-    struct ReviewEdits: OptionSet {
+struct AICandidate: Identifiable, Codable {
+    struct ReviewEdits: OptionSet, Codable {
         let rawValue: Int
         static let name = Self(rawValue: 1 << 0)
         static let quantity = Self(rawValue: 1 << 1)
@@ -46,7 +46,7 @@ struct AICandidate: Identifiable {
 }
 
 struct AIIntakeView: View {
-    enum Phase { case input, parsing, review }
+    enum Phase: String, Codable { case input, parsing, review }
 
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -436,6 +436,7 @@ struct AIIntakeView: View {
 
     private func continueAdding() {
         withAnimation(Motion.smooth) { session.continueAdding() }
+        store.persistIntake()
     }
 
     // MARK: Actions

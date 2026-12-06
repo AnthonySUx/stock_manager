@@ -175,6 +175,15 @@ extension APIClient {
         return try await plainJSON(r, path: path)
     }
 
+    func intakeResultDownload(_ id: UUID) throws -> URLRequest {
+        try makeRequest("ai-jobs/\(id.uuidString.lowercased())/result-download", method: "GET", query: [],
+                        authenticated: true, body: nil, accept: "application/json", timeout: 660)
+    }
+
+    func decodeIntakeResult(_ data: Data, response: URLResponse) throws -> API.JobDetail {
+        try decodeIntakeJSON(data, response: response, method: "GET", path: "ai-jobs/result-download")
+    }
+
     func listAIJobs() async throws -> [API.JobSummary] {
         let path = "ai-jobs"
         let r = try makeRequest(path, method: "GET", query: [], authenticated: true,
@@ -235,7 +244,12 @@ extension APIClient {
 
     private func plainJSON<R: Decodable>(_ request: URLRequest, path: String) async throws -> R {
         let (data, response) = try await perform(request)
-        try check(response, data: data, method: request.httpMethod ?? "POST", path: path)
+        return try decodeIntakeJSON(data, response: response, method: request.httpMethod ?? "POST", path: path)
+    }
+
+    private func decodeIntakeJSON<R: Decodable>(_ data: Data, response: URLResponse,
+                                                method: String, path: String) throws -> R {
+        try check(response, data: data, method: method, path: path)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let value = try decoder.singleValueContainer()

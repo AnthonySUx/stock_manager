@@ -1,6 +1,70 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+  "识别完成，打开 App 确认入库。" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Recognition is complete. Open the app to review your intake."
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "認識が完了しました。アプリを開いて在庫登録を確認してください。"
+        }
+      }
+    }
+  },
+  "识别未完成，打开 App 查看详情。" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Recognition could not finish. Open the app for details."
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "認識を完了できませんでした。アプリを開いて詳細を確認してください。"
+        }
+      }
+    }
+  },
+  "打开 App 继续识别剩余内容。" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Open the app to continue recognition."
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "アプリを開いて認識を続けてください。"
+        }
+      }
+    }
+  },
+  "识别结果已过期，请重新识别" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "The recognition result expired. Run recognition again."
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "認識結果の有効期限が切れました。認識をやり直してください。"
+        }
+      }
+    }
+  },
   "识别文字" : {
     "localizations" : {
       "en" : {

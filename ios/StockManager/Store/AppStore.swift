@@ -289,6 +289,12 @@ final class AppStore {
     /// 加库存填到一半被关掉的草稿
     var itemDraft: (draft: ItemDraft, at: Date)?
     var intake = IntakeSession()
+    @ObservationIgnored var intakePersistence: IntakePersistence?
+    @ObservationIgnored var intakeDownloads: IntakeDownloading?
+    @ObservationIgnored var intakeNotifier: IntakeNotifying?
+    @ObservationIgnored var intakeInForeground = true
+    @ObservationIgnored var didRestoreIntake = false
+    @ObservationIgnored var pendingIntakeOpen: UUID?
     var intakeJobs: [API.JobSummary] = []
     var intakeJobDeletions: Set<UUID> = []
     @ObservationIgnored var intakeJobsRevision = UUID()

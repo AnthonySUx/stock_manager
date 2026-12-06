@@ -5,7 +5,7 @@ import SwiftUI
 // 完成或失败用消息提示通知（人不在那一页时）。
 // 演示家庭里识别和生成都是本地模拟的。连服务器时走真接口：AI 入库见 Store+Intake.swift，AI 探索见 Store+Explore.swift。
 
-enum AITaskState: Equatable {
+enum AITaskState: Codable, Equatable {
     case idle, running, done, failed(String)
     var isRunning: Bool { self == .running }
 }
@@ -14,12 +14,20 @@ enum AITaskState: Equatable {
 struct PendingNotice { let text: String; let symbol: String; let error: Bool; let action: ToastAction? }
 
 struct IntakePhoto: Identifiable {
-    let id = UUID()
+    let id: UUID
     let image: UIImage
     var sample: DemoIntakeSample?
+    var preparedJPEG: Data?
+
+    init(id: UUID = UUID(), image: UIImage, sample: DemoIntakeSample? = nil, preparedJPEG: Data? = nil) {
+        self.id = id
+        self.image = image
+        self.sample = sample
+        self.preparedJPEG = preparedJPEG
+    }
 }
 
-enum IntakeParseStep {
+enum IntakeParseStep: String, Codable {
     case text, photos
 
     var title: String {
@@ -30,13 +38,17 @@ enum IntakeParseStep {
     }
 }
 
-struct IntakeParseRound {
-    let id = UUID()
+struct IntakeParseRound: Codable {
+    var id = UUID()
     let steps: [IntakeParseStep]
     var nextIndex = 0
+
+    var isValid: Bool {
+        (steps == [.text] || steps == [.photos] || steps == [.text, .photos]) && steps.indices.contains(nextIndex)
+    }
 }
 
-struct IntakeJobRecord {
+struct IntakeJobRecord: Codable {
     let id: UUID
     let roundID: UUID
     let stepNumber: Int
@@ -45,6 +57,10 @@ struct IntakeJobRecord {
 @Observable
 final class IntakeSession {
     static let photoLimit = 8
+
+    let id: UUID
+
+    init(id: UUID = UUID()) { self.id = id }
 
     var text = ""
     private(set) var photos: [IntakePhoto] = []
@@ -59,8 +75,27 @@ final class IntakeSession {
     var draft = IntakeDraftBook()
     var jobs: [IntakeJobRecord] = []
     var activeJobID: UUID?
+    var round: IntakeParseRound?
+    @ObservationIgnored var pollTask: Task<API.JobDetail, Error>?
+    @ObservationIgnored var needsRecoveryProbe = false
+    @ObservationIgnored var didConfirm = false
     var interruptedRound: IntakeParseRound?
     var isCancelling = false
+
+    func preparePhotos() throws {
+        for index in photos.indices where photos[index].preparedJPEG == nil {
+            photos[index].preparedJPEG = try ImagePreparation.prepare(photos[index].image).jpeg
+        }
+    }
+
+    func updateStepProgress() {
+        if let round {
+            stage = round.steps[round.nextIndex].title
+            progress = Double(round.nextIndex) / Double(round.steps.count)
+        } else {
+            progress = phase == .review ? 1 : 0
+        }
+    }
 
     var interruptedStep: IntakeParseStep? {
         interruptedRound.map { $0.steps[$0.nextIndex] }
@@ -241,8 +276,7 @@ extension AppStore {
     func cancelIntakeParse() {
         if isServerMode {
             guard intake.state.isRunning, !intake.isCancelling else { return }
-            intake.isCancelling = true
-            intake.task?.cancel()
+            stopServerIntake(intake)
             return
         }
         intake.task?.cancel()
@@ -262,11 +296,13 @@ extension AppStore {
     func discardIntake() {
         let discarded = intake
         if isServerMode, discarded.state.isRunning {
-            // The running task keeps this session and may still be waiting for its job ID.
-            discarded.isCancelling = true
+            stopServerIntake(discarded)
+        } else {
+            discarded.pollTask?.cancel()
+            discarded.task?.cancel()
         }
-        discarded.task?.cancel()
         discarded.voiceTask?.cancel()
+        clearSavedIntake(discarded)
         intake = IntakeSession()
         if !discarded.jobs.isEmpty, isServerMode { Task { await refreshIntakeJobs() } }
     }

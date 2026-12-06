@@ -134,9 +134,14 @@ final class IntakeServerTests: XCTestCase {
         UserDefaults.standard.set(savedMember, forKey: "server.memberID")
     }
 
-    private func connected() async throws -> AppStore {
+    private func connected(persistence: IntakePersistence? = nil, downloads: IntakeDownloading? = nil,
+                           notifier: IntakeNotifying? = nil, foreground: Bool = true) async throws -> AppStore {
         UserDefaults.standard.set(1, forKey: "server.memberID")
         let store = AppStore()
+        store.intakePersistence = persistence
+        store.intakeDownloads = downloads
+        store.intakeNotifier = notifier
+        store.intakeInForeground = foreground
         try await store.connectServer(ServerModeTests.client())
         return store
     }
@@ -569,6 +574,274 @@ final class IntakeServerTests: XCTestCase {
         await store.removeHistoricalIntakeJob(running)
         XCTAssertEqual(store.historicalIntakeJobs.first?.status, .cancelled)
         XCTAssertTrue(Self.sent.contains { $0.path == "/api/ai-jobs/\(Self.runningID)" && $0.method == "DELETE" })
+    }
+
+    private final class DownloadRecorder: IntakeDownloading {
+        var started: [(UUID, URLRequest)] = []
+        var cancelled: [UUID] = []
+
+        func start(_ request: URLRequest, jobID: UUID) { started.append((jobID, request)) }
+        func cancel(jobID: UUID) { cancelled.append(jobID) }
+    }
+
+    private final class NoticeRecorder: IntakeNotifying {
+        var delivered: [(UUID, String)] = []
+        func requestPermissionIfNeeded() {}
+        func sendIntakeNotice(_ id: UUID, body: String) { delivered.append((id, body)) }
+        func removeIntakeNotice(_ id: UUID) {}
+    }
+
+    private func makePersistence() -> IntakePersistence {
+        IntakePersistence(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    }
+
+    private func photo() -> IntakePhoto {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image {
+            UIColor.red.setFill()
+            $0.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
+        }
+        return IntakePhoto(image: image)
+    }
+
+    private func savedSession(_ persistence: IntakePersistence, id: UUID,
+                              steps: [IntakeParseStep] = [.text], nextIndex: Int = 0,
+                              photoPending: Bool = false) throws -> IntakeSession {
+        let session = IntakeSession()
+        let round = IntakeParseRound(steps: steps, nextIndex: nextIndex)
+        session.round = round
+        session.jobs = [.init(id: id, roundID: round.id, stepNumber: nextIndex + 1)]
+        session.activeJobID = id
+        session.state = .running
+        session.phase = .parsing
+        session.text = "还没识别的文字"
+        session.draft.apply(try JSONDecoder().decode(API.IntakeParseResponse.self, from: Data(Self.textParseReply.utf8)))
+        var candidate = AICandidate(server: try XCTUnwrap(session.draft.items.first), question: nil, categoryExists: { _ in true })
+        candidate.name = "手动修改的番茄"
+        candidate.include = false
+        session.candidates = [candidate]
+        if photoPending { session.addPhotos([photo()]) }
+        try session.preparePhotos()
+        try persistence.save(session, server: ServerModeTests.client().baseURL)
+        return session
+    }
+
+    func testSavedIntakeRoundTripsDraftCandidatesAndPreparedPhotos() throws {
+        let persistence = makePersistence()
+        defer { persistence.clear() }
+        let id = UUID()
+        let session = try savedSession(persistence, id: id, steps: [.text, .photos], nextIndex: 1, photoPending: true)
+
+        let restored = try XCTUnwrap(persistence.load(server: ServerModeTests.client().baseURL))
+        XCTAssertEqual(restored.id, session.id)
+        XCTAssertEqual(restored.draft.items, session.draft.items)
+        XCTAssertEqual(restored.draft.questions, session.draft.questions)
+        XCTAssertEqual(restored.draft.unparsed, session.draft.unparsed)
+        XCTAssertEqual(restored.candidates.first?.id, session.candidates.first?.id)
+        XCTAssertEqual(restored.candidates.first?.name, "手动修改的番茄")
+        XCTAssertEqual(restored.candidates.first?.include, false)
+        XCTAssertEqual(restored.candidates.first?.edited, .name)
+        XCTAssertEqual(restored.round?.id, session.round?.id)
+        XCTAssertEqual(restored.round?.steps, [.text, .photos])
+        XCTAssertEqual(restored.round?.nextIndex, 1)
+        XCTAssertEqual(restored.activeJobID, id)
+        XCTAssertEqual(restored.jobs.first?.stepNumber, 2)
+        XCTAssertEqual(restored.text, session.text)
+        let image = try XCTUnwrap(restored.photos.first)
+        let jpeg = try XCTUnwrap(image.preparedJPEG)
+        XCTAssertEqual(image.id, session.photos.first?.id)
+        XCTAssertEqual(jpeg, session.photos.first?.preparedJPEG)
+        XCTAssertEqual(jpeg.prefix(2), Data([0xff, 0xd8]))
+        let files = try FileManager.default.contentsOfDirectory(atPath: persistence.directory.path)
+        XCTAssertEqual(Set(files), ["session.json", "\(image.id.uuidString).jpg"])
+        let json = try String(contentsOf: persistence.directory.appendingPathComponent("session.json"), encoding: .utf8)
+        XCTAssertFalse(json.contains(jpeg.base64EncodedString()))
+        XCTAssertFalse(json.contains(ServerModeTests.client().token))
+    }
+
+    func testCorruptOrOldIntakeSnapshotIsDiscardedWithItsPhotos() throws {
+        let persistence = makePersistence()
+        defer { persistence.clear() }
+        let path = persistence.directory.appendingPathComponent("session.json")
+        let client = ServerModeTests.client()
+        for invalid in ["corrupt JSON", "old version"] {
+            _ = try savedSession(persistence, id: UUID(), photoPending: true)
+            if invalid == "old version" {
+                var snapshot = json(try Data(contentsOf: path))
+                snapshot["version"] = 0
+                try JSONSerialization.data(withJSONObject: snapshot).write(to: path)
+            } else {
+                try Data(invalid.utf8).write(to: path)
+            }
+            XCTAssertNil(persistence.load(server: client.baseURL))
+            XCTAssertFalse(FileManager.default.fileExists(atPath: persistence.directory.path))
+        }
+    }
+
+    private func deliver(_ body: String, id: UUID, to store: AppStore, status: Int = 200) throws {
+        let client = try XCTUnwrap(store.server)
+        let request = try client.intakeResultDownload(id)
+        let response = try XCTUnwrap(HTTPURLResponse(url: try XCTUnwrap(request.url), statusCode: status,
+                                                    httpVersion: nil, headerFields: nil))
+        store.receiveIntakeDownload(id, data: Data(body.utf8), response: response, client: client)
+    }
+
+    func testBackgroundRunningRedownloadsAndSuccessIsAppliedOnce() async throws {
+        let persistence = makePersistence()
+        defer { persistence.clear() }
+        let id = UUID()
+        _ = try savedSession(persistence, id: id)
+        let downloads = DownloadRecorder()
+        let notices = NoticeRecorder()
+        let store = try await connected(persistence: persistence, downloads: downloads, notifier: notices, foreground: false)
+        let first = try XCTUnwrap(downloads.started.first?.1)
+        XCTAssertTrue(first.url?.path.hasSuffix("/result-download") == true)
+        XCTAssertEqual(first.value(forHTTPHeaderField: "Authorization"), "Bearer \(ServerModeTests.client().token)")
+        XCTAssertEqual(first.value(forHTTPHeaderField: "Accept-Language"), AppLanguage.current.serverLocale)
+        let jobID = id.uuidString.lowercased()
+        try deliver("   " + Self.jobJSON(jobID, status: "running"), id: id, to: store)
+        XCTAssertEqual(downloads.started.map(\.0), [id, id])
+        XCTAssertEqual(store.intake.activeJobID, id)
+
+        let success = Self.jobJSON(jobID, result: Self.textParseReply)
+        try deliver(success, id: id, to: store)
+        XCTAssertEqual(store.intake.phase, .review)
+        XCTAssertNil(store.intake.activeJobID)
+        XCTAssertEqual(store.intake.candidates.map(\.name), ["手动修改的番茄", "抽纸"])
+        store.intake.candidates[0].name = "新编辑"
+        try deliver(success, id: id, to: store)
+        XCTAssertEqual(store.intake.candidates.first?.name, "新编辑")
+        XCTAssertEqual(notices.delivered.map(\.0), [store.intake.id])
+        XCTAssertEqual(persistence.load(server: ServerModeTests.client().baseURL)?.phase, .review)
+    }
+
+    func testBackgroundTextResultPersistsBeforePhotosResumeInForeground() async throws {
+        let persistence = makePersistence()
+        defer { persistence.clear() }
+        let id = UUID()
+        _ = try savedSession(persistence, id: id, steps: [.text, .photos], photoPending: true)
+        let notices = NoticeRecorder()
+        let store = try await connected(persistence: persistence, downloads: DownloadRecorder(), notifier: notices, foreground: false)
+        try deliver(Self.jobJSON(id.uuidString.lowercased(), result: Self.textParseReply), id: id, to: store)
+        XCTAssertFalse(Self.sent.contains { $0.method == "POST" })
+        XCTAssertNil(store.intake.activeJobID)
+        XCTAssertEqual(notices.delivered.first?.1, L("打开 App 继续识别剩余内容。"))
+        let saved = try XCTUnwrap(persistence.load(server: ServerModeTests.client().baseURL))
+        XCTAssertEqual(saved.round?.nextIndex, 1)
+        XCTAssertEqual(saved.draft.items.first?["name"]?.string, "手动修改的番茄")
+        XCTAssertEqual(saved.photos.count, 1)
+        XCTAssertEqual(saved.text, "")
+
+        store.updateIntakeForeground(true)
+        await store.intake.task?.value
+        let posted = Self.sent.filter { $0.path == "/api/intake/parse-jobs" }
+        XCTAssertEqual(posted.count, 1)
+        XCTAssertEqual(try multipartDraft(XCTUnwrap(posted.first)).first?["name"] as? String, "手动修改的番茄")
+        XCTAssertEqual(store.intake.phase, .review)
+    }
+
+    func testStartupAppliesAlreadyCompletedJobWithoutPollingOrResubmitting() async throws {
+        let persistence = makePersistence()
+        defer { persistence.clear() }
+        let id = UUID()
+        _ = try savedSession(persistence, id: id)
+        let path = id.uuidString.lowercased()
+        Self.results[path] = Self.jobJSON(path, result: Self.textParseReply)
+        let store = try await connected(persistence: persistence)
+        await store.intake.task?.value
+        XCTAssertEqual(store.intake.phase, .review)
+        let checks = Self.sent.filter { $0.path == "/api/ai-jobs/\(path)" }
+        XCTAssertEqual(checks.count, 1)
+        XCTAssertNil(checks.first?.query)
+        XCTAssertFalse(Self.sent.contains { $0.path == "/api/intake/parse-jobs" })
+    }
+
+    func testStartupLongPollsWhenRecoveredJobIsStillRunning() async throws {
+        let persistence = makePersistence()
+        defer { persistence.clear() }
+        let id = UUID()
+        _ = try savedSession(persistence, id: id)
+        let path = id.uuidString.lowercased()
+        Self.detailStatuses = ["running"]
+        Self.results[path] = Self.jobJSON(path, result: Self.textParseReply)
+        let store = try await connected(persistence: persistence)
+        await store.intake.task?.value
+        let checks = Self.sent.filter { $0.path == "/api/ai-jobs/\(path)" }
+        XCTAssertEqual(checks.count, 2)
+        XCTAssertNil(checks.first?.query)
+        XCTAssertEqual(checks.last?.query, "wait=25")
+        XCTAssertEqual(store.intake.phase, .review)
+    }
+
+    func testStartupExpiredJobPreservesDraftAndUnrecognizedInputs() async throws {
+        let persistence = makePersistence()
+        defer { persistence.clear() }
+        let previous = try savedSession(persistence, id: UUID(), steps: [.text, .photos], photoPending: true)
+        let store = try await connected(persistence: persistence)
+        await store.intake.task?.value
+        let s = store.intake
+        XCTAssertEqual(s.state, .failed(L("识别结果已过期，请重新识别")))
+        XCTAssertEqual(s.interruptedStep, .text)
+        XCTAssertNil(s.activeJobID)
+        XCTAssertEqual(s.draft.items, previous.draft.items)
+        XCTAssertEqual(s.candidates.first?.name, previous.candidates.first?.name)
+        XCTAssertEqual(s.text, previous.text)
+        XCTAssertEqual(s.photos.first?.preparedJPEG, previous.photos.first?.preparedJPEG)
+    }
+
+    func testDiscardWhileBackgroundWaitsClearsFilesAndCancelsJobAndDownload() async throws {
+        let persistence = makePersistence()
+        defer { persistence.clear() }
+        let id = UUID()
+        _ = try savedSession(persistence, id: id, photoPending: true)
+        let downloads = DownloadRecorder()
+        let store = try await connected(persistence: persistence, downloads: downloads, foreground: false)
+        let old = store.intake
+        XCTAssertEqual(downloads.started.map(\.0), [id])
+
+        store.discardIntake()
+        await old.task?.value
+        XCTAssertFalse(FileManager.default.fileExists(atPath: persistence.directory.path))
+        XCTAssertTrue(downloads.cancelled.contains(id))
+        XCTAssertTrue(Self.sent.contains { $0.method == "DELETE" && $0.path == "/api/ai-jobs/\(id.uuidString.lowercased())" })
+        XCTAssertFalse(store.intake.isUnfinished)
+    }
+
+    func testConfirmIntakeDeletesSnapshotAndPhotos() async throws {
+        let persistence = makePersistence()
+        defer { persistence.clear() }
+        let store = try await connected(persistence: persistence)
+        let session = store.intake
+        session.state = .done
+        session.phase = .review
+        session.addPhotos([photo()])
+        store.persistIntake()
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: persistence.directory.path).count, 2)
+        var candidate = AICandidate(name: "番茄", qty: "2", unit: "个", subcategoryID: RemoteID.uuid(.category, 9),
+                                    expiryDays: nil, needsReview: nil)
+        candidate.merge = false
+        let confirmed = await store.confirmServerIntake([candidate], client: try XCTUnwrap(store.server))
+        XCTAssertTrue(confirmed)
+        store.persistIntake()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: persistence.directory.path))
+    }
+
+    func testSharedNotificationDelegateRoutesIntakeAndCookTimersIndependently() {
+        let notifier = AppStore.systemTimerNotifier
+        let originalCook = notifier.onOpen
+        let originalIntake = notifier.onOpenIntake
+        defer {
+            notifier.onOpen = originalCook
+            notifier.onOpenIntake = originalIntake
+        }
+        let id = UUID()
+        var openedIntake: [UUID] = []
+        var openedCook: [String] = []
+        notifier.onOpen = { openedCook.append($0) }
+        notifier.onOpenIntake = { openedIntake.append($0) }
+        notifier.openNotification(identifier: "ai-intake-\(id.uuidString)", userInfo: ["sessionKey": "unrelated"])
+        notifier.openNotification(identifier: "cook-timer-\(UUID().uuidString)", userInfo: ["sessionKey": "dinner"])
+        XCTAssertEqual(openedIntake, [id])
+        XCTAssertEqual(openedCook, ["dinner"])
     }
 
     private func multipartDraft(_ request: Sent) throws -> [[String: Any]] {

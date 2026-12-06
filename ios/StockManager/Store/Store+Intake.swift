@@ -8,7 +8,7 @@ import SwiftUI
 // 确认时再把人改过的字段和原样字段（小票原文、店名、匹配到的待买项…）一起送回去。
 
 /// 草稿：后端候选项的原样 JSON，按出现顺序
-struct IntakeDraftBook {
+struct IntakeDraftBook: Codable {
     private(set) var items: [API.IntakeCandidateJSON] = []
     /// AI 要人确认的问题，按候选项
     private(set) var questions: [String: String] = [:]
@@ -111,117 +111,320 @@ extension AppStore {
 
     func startServerIntakeParse(_ client: APIClient) {
         let s = intake
-        let text = serverAIText ? s.trimmedText : ""
-        let photos = serverAIVision ? s.photos.map(\.image) : []
         var steps: [IntakeParseStep] = []
-        if !text.isEmpty { steps.append(.text) }
-        if !photos.isEmpty { steps.append(.photos) }
+        if serverAIText, !s.trimmedText.isEmpty { steps.append(.text) }
+        if serverAIVision, !s.photos.isEmpty { steps.append(.photos) }
         guard !steps.isEmpty else { return }
         if let interruptedStep = s.interruptedStep, !steps.contains(interruptedStep) { return }
+        do {
+            try s.preparePhotos()
+        } catch ImagePreparation.Failure.tooLarge {
+            intakeFailed(L("有张照片太大，换一张试试"))
+            return
+        } catch {
+            intakeFailed(L("有张照片读不出来，换一张试试"))
+            return
+        }
 
-        let round = s.interruptedRound ?? IntakeParseRound(steps: steps)
+        s.round = s.interruptedRound ?? IntakeParseRound(steps: steps)
         s.interruptedRound = nil
-        let context = intakeContext
         withAnimation(Motion.smooth) {
             s.phase = .parsing
             s.state = .running
-            s.progress = Double(round.nextIndex) / Double(round.steps.count)
-            s.stage = round.steps[round.nextIndex].title
             s.updatedAt = .now
+            s.updateStepProgress()
         }
+        persistIntake(client: client)
+        intakeNotifier?.requestPermissionIfNeeded()
+        resumeServerIntake(client)
+    }
 
+    func resumeServerIntake(_ client: APIClient) {
+        let s = intake
+        guard s.state.isRunning, s.round != nil, s.task == nil, !s.isCancelling else { return }
+        guard intakeInForeground else {
+            startIntakeDownload(s, client: client)
+            return
+        }
         let endBG = withBackgroundTime("ai-intake")
         s.task = Task { @MainActor [weak self] in
             defer {
                 s.task = nil
-                s.activeJobID = nil
                 s.isCancelling = false
                 endBG()
             }
             guard let self else { return }
-            await self.runIntakeRound(round, text: text, photos: photos, context: context, session: s, client: client)
+            await self.runIntakeRound(session: s, client: client)
         }
     }
 
     @MainActor
-    private func runIntakeRound(_ initialRound: IntakeParseRound, text: String, photos: [UIImage],
-                                context: API.IntakeContext, session: IntakeSession, client: APIClient) async {
-        var round = initialRound
+    private func runIntakeRound(session: IntakeSession, client: APIClient) async {
         do {
-            while round.nextIndex < round.steps.count {
+            while let round = session.round {
                 try Task.checkCancellation()
-                let step = round.steps[round.nextIndex]
-                session.stage = step.title
-
-                let original = session.draft
-                let previous = session.candidates
-                var book = original
-                book.carryReviewEdits(previous, from: original)
-
-                // If a later input was removed while editing after an interruption, skip it.
-                if step == .photos && photos.isEmpty { break }
-                let images = step == .photos ? try photos.map { try ImagePreparation.prepare($0).jpeg } : []
-                let draft = book.items
-                // Keep the POST alive through a user cancellation so we can DELETE its job ID.
-                let submission = Task {
-                    switch step {
-                    case .text: try await client.submitIntakeJob(text: text, draft: draft, context: context)
-                    case .photos: try await client.submitIntakeJob(images: images, draft: draft, context: context)
-                    }
+                guard intakeInForeground else {
+                    startIntakeDownload(session, client: client)
+                    return
                 }
-                let accepted = try await submission.value
-                session.jobs.append(.init(id: accepted.job_id, roundID: round.id, stepNumber: round.nextIndex + 1))
-                session.activeJobID = accepted.job_id
-                try Task.checkCancellation()
 
-                let detail = try await Self.waitForIntakeJob(accepted.job_id, client: client)
-                try Task.checkCancellation()
-                session.activeJobID = nil
-                switch detail.summary.status {
-                case .failed:
-                    if detail.summary.error_code == "job_interrupted" { session.interruptedRound = round }
-                    intakeFailed(detail.summary.intakeFailureText)
-                    return
-                case .cancelled:
-                    resetIntakeAfterCancellation()
-                    return
-                case .succeeded:
-                    guard let result = detail.result else { throw APIError.invalidResponse }
-                    book.apply(result)
-                    book.carryReviewEdits(previous, from: original)
-                    let candidates = intakeCandidates(from: book, preserving: previous)
-                    round.nextIndex += 1
-                    if candidates.isEmpty, round.nextIndex == round.steps.count {
-                        intakeFailed(emptyIntakeMessage(for: book))
+                let id: UUID
+                if let active = session.activeJobID {
+                    id = active
+                } else {
+                    let step = round.steps[round.nextIndex]
+                    let images = session.photos.compactMap(\.preparedJPEG)
+                    if step == .photos && images.isEmpty {
+                        session.round = nil
+                        finishServerIntake(session)
+                        persistIntake(client: client)
                         return
                     }
-                    session.draft = book
-                    session.candidates = candidates
-                    session.consume(step)
-                    session.progress = Double(round.nextIndex) / Double(round.steps.count)
-                case .queued, .running:
-                    throw APIError.invalidResponse
+                    var submissionDraft = session.draft
+                    submissionDraft.carryReviewEdits(session.candidates, from: session.draft)
+                    let draft = submissionDraft.items
+                    let text = session.trimmedText
+                    let context = intakeContext
+                    // 取消时仍保留 POST，收到任务 ID 后才能删除服务器任务。
+                    let submission = Task {
+                        switch step {
+                        case .text: try await client.submitIntakeJob(text: text, draft: draft, context: context)
+                        case .photos: try await client.submitIntakeJob(images: images, draft: draft, context: context)
+                        }
+                    }
+                    let accepted = try await submission.value
+                    id = accepted.job_id
+                    session.jobs.append(.init(id: id, roundID: round.id, stepNumber: round.nextIndex + 1))
+                    session.activeJobID = id
+                    try Task.checkCancellation()
+                    if intake === session, usesServer(client) { persistIntake(client: client) }
+                    guard intakeInForeground else {
+                        startIntakeDownload(session, client: client)
+                        return
+                    }
                 }
+
+                let probe = session.needsRecoveryProbe
+                let poll = Task {
+                    if probe {
+                        do {
+                            let detail = try await client.intakeJob(id)
+                            if !detail.summary.status.isActive { return detail }
+                        } catch where Self.isRetryableIntakeWait(error) {
+                            // 短暂断网时交给现有的长轮询退避。
+                        }
+                    }
+                    return try await Self.waitForIntakeJob(id, client: client)
+                }
+                session.pollTask = poll
+                do {
+                    let detail = try await poll.value
+                    try Task.checkCancellation()
+                    session.needsRecoveryProbe = false
+                    applyIntakeDetail(detail, jobID: id, session: session, client: client)
+                } catch is CancellationError where !Task.isCancelled {
+                    // 切到后台时，把同一个任务交给下载。如果已经回前台就继续等。
+                }
+                session.pollTask = nil
             }
-            finishServerIntake(session)
         } catch {
+            session.pollTask = nil
             if Task.isCancelled || error is CancellationError {
-                if session.isCancelling, let id = session.activeJobID {
-                    // This request must outlive cancellation of the polling task.
-                    await Task { await deleteIntakeJob(id, client: client) }.value
+                if session.isCancelling {
+                    await Task { await finishIntakeCancellation(session, client: client) }.value
                 }
-                if intake === session { resetIntakeAfterCancellation() }
                 return
             }
-            switch error {
-            case ImagePreparation.Failure.tooLarge:
-                intakeFailed(L("有张照片太大，换一张试试"))
-            case ImagePreparation.Failure.unreadable:
-                intakeFailed(L("有张照片读不出来，换一张试试"))
-            default:
-                intakeFailed(error.localizedDescription)
+            guard intake === session, usesServer(client) else { return }
+            finishIntakeWaitError(error, session: session, client: client)
+        }
+    }
+
+    func stopServerIntake(_ session: IntakeSession) {
+        guard let client = server, !session.isCancelling else { return }
+        session.isCancelling = true
+        if let id = session.activeJobID { intakeDownloads?.cancel(jobID: id) }
+        session.pollTask?.cancel()
+        if let task = session.task {
+            task.cancel()
+        } else {
+            // 后台下载等待时可能没有前台任务，由独立任务完成取消。
+            session.task = Task { @MainActor in
+                defer { session.task = nil }
+                await finishIntakeCancellation(session, client: client)
             }
         }
+    }
+
+    @MainActor
+    private func finishIntakeCancellation(_ session: IntakeSession, client: APIClient) async {
+        if let id = session.activeJobID { await deleteIntakeJob(id, client: client) }
+        session.activeJobID = nil
+        session.round = nil
+        session.needsRecoveryProbe = false
+        session.isCancelling = false
+        guard intake === session, usesServer(client) else { return }
+        resetIntakeAfterCancellation()
+        persistIntake(client: client)
+    }
+
+    private func applyIntakeDetail(_ detail: API.JobDetail, jobID: UUID, session: IntakeSession, client: APIClient) {
+        // 前台查询和后台下载共用此入口。只有当前步骤的任务 ID 能消费结果。
+        guard intake === session, session.activeJobID == jobID, detail.summary.id == jobID,
+              !session.isCancelling, var round = session.round else { return }
+        if detail.summary.status.isActive {
+            if !intakeInForeground { startIntakeDownload(session, client: client) }
+            return
+        }
+        session.activeJobID = nil
+        session.needsRecoveryProbe = false
+        intakeDownloads?.cancel(jobID: jobID)
+        session.round = nil
+
+        switch detail.summary.status {
+        case .failed:
+            if detail.summary.error_code == "job_interrupted" { session.interruptedRound = round }
+            intakeFailed(detail.summary.intakeFailureText)
+        case .cancelled:
+            resetIntakeAfterCancellation()
+            persistIntake(client: client)
+            return
+        case .succeeded:
+            guard let result = detail.result else {
+                intakeFailed(APIError.invalidResponse.localizedDescription)
+                break
+            }
+            let original = session.draft
+            var book = original
+            let previous = session.candidates
+            book.carryReviewEdits(previous, from: original)
+            book.apply(result)
+            book.carryReviewEdits(previous, from: original)
+            let candidates = intakeCandidates(from: book, preserving: previous)
+            let step = round.steps[round.nextIndex]
+            round.nextIndex += 1
+            if candidates.isEmpty, round.nextIndex == round.steps.count {
+                intakeFailed(emptyIntakeMessage(for: book))
+                break
+            }
+            session.draft = book
+            session.candidates = candidates
+            session.consume(step)
+            session.updatedAt = .now
+            if round.nextIndex == round.steps.count {
+                finishServerIntake(session)
+            } else {
+                session.round = round
+                session.updateStepProgress()
+            }
+        case .queued, .running:
+            return
+        }
+        persistIntake(client: client)
+        notifyIntakeInBackground(session)
+    }
+
+    private func finishIntakeWaitError(_ error: Error, session: IntakeSession, client: APIClient) {
+        if let id = session.activeJobID { intakeDownloads?.cancel(jobID: id) }
+        if case APIError.server(status: 404, code: _, message: _) = error, session.activeJobID != nil {
+            session.interruptedRound = session.round
+            intakeFailed(L("识别结果已过期，请重新识别"))
+        } else {
+            intakeFailed(error.localizedDescription)
+        }
+        session.activeJobID = nil
+        session.round = nil
+        session.needsRecoveryProbe = false
+        persistIntake(client: client)
+        notifyIntakeInBackground(session)
+    }
+
+    // MARK: 后台下载与进度恢复
+
+    func persistIntake(client: APIClient? = nil) {
+        guard let persistence = intakePersistence, let client = client ?? server, !intake.didConfirm else { return }
+        guard intake.isUnfinished else {
+            if didRestoreIntake { persistence.clear() }
+            return
+        }
+        do {
+            try intake.preparePhotos()
+            try persistence.save(intake, server: client.intakeStorageURL)
+        } catch {
+            // 保留上一次完整的快照。当前的识别仍可在前台继续。
+        }
+    }
+
+    func clearSavedIntake(_ session: IntakeSession) {
+        if let id = session.activeJobID { intakeDownloads?.cancel(jobID: id) }
+        intakePersistence?.clear()
+        intakeNotifier?.removeIntakeNotice(session.id)
+        if pendingIntakeOpen == session.id { pendingIntakeOpen = nil }
+    }
+
+    func restoreSavedIntake(_ client: APIClient) {
+        guard !didRestoreIntake, let persistence = intakePersistence else { return }
+        didRestoreIntake = true
+        guard !intake.isUnfinished, let saved = persistence.load(server: client.intakeStorageURL) else { return }
+        intake = saved
+        openIntakeNotificationIfReady()
+    }
+
+    func updateIntakeForeground(_ foreground: Bool) {
+        intakeInForeground = foreground
+        guard let client = server else { return }
+        if foreground {
+            if let id = intake.activeJobID { intakeDownloads?.cancel(jobID: id) }
+            resumeServerIntake(client)
+        } else {
+            persistIntake(client: client)
+            startIntakeDownload(intake, client: client)
+            intake.pollTask?.cancel()
+        }
+    }
+
+    private func startIntakeDownload(_ session: IntakeSession, client: APIClient) {
+        guard !session.isCancelling, let id = session.activeJobID,
+              let request = try? client.intakeResultDownload(id) else { return }
+        intakeDownloads?.start(request, jobID: id)
+    }
+
+    func receiveIntakeDownload(_ jobID: UUID, data: Data, response: URLResponse, client: APIClient) {
+        restoreSavedIntake(client)
+        let s = intake
+        guard s.activeJobID == jobID, !s.isCancelling else { return }
+        do {
+            let detail = try client.decodeIntakeResult(data, response: response)
+            applyIntakeDetail(detail, jobID: jobID, session: s, client: client)
+            if intakeInForeground, !detail.summary.status.isActive {
+                s.pollTask?.cancel()
+                if let connected = server { resumeServerIntake(connected) }
+            }
+        } catch where Self.isRetryableIntakeWait(error) {
+            if !intakeInForeground { startIntakeDownload(s, client: client) }
+        } catch {
+            finishIntakeWaitError(error, session: s, client: client)
+            s.pollTask?.cancel()
+        }
+    }
+
+    private func notifyIntakeInBackground(_ session: IntakeSession) {
+        guard !intakeInForeground else { return }
+        let body: String
+        switch session.state {
+        case .done: body = L("识别完成，打开 App 确认入库。")
+        case .failed: body = L("识别未完成，打开 App 查看详情。")
+        case .running: body = L("打开 App 继续识别剩余内容。")
+        case .idle: return
+        }
+        intakeNotifier?.sendIntakeNotice(session.id, body: body)
+    }
+
+    func openIntakeNotificationIfReady() {
+        guard let id = pendingIntakeOpen, id == intake.id, phase == .main else { return }
+        pendingIntakeOpen = nil
+        selectedTab = .home
+        sheet = .aiIntake
     }
 
     private static func waitForIntakeJob(_ id: UUID, client: APIClient) async throws -> API.JobDetail {
@@ -257,7 +460,7 @@ extension AppStore {
         book.items.map { item in
             let id = item["temporary_id"]?.string
             var candidate = AICandidate(server: item, question: id.flatMap { book.questions[$0] },
-                                        categoryExists: { self.sub($0) != nil })
+                                        categoryExists: { self.categories.isEmpty || self.sub($0) != nil })
             if let old = previous.first(where: { $0.temporaryID == id }) {
                 candidate.keepReviewEdits(from: old)
             }
@@ -385,7 +588,8 @@ extension AppStore {
     /// 一次 /intake/confirm 建好所有新库存（匹配到的待买项一起勾掉）；选了「合并到已有库存」的走普通修改。
     @MainActor
     func confirmServerIntake(_ chosen: [AICandidate], client: APIClient) async -> Bool {
-        let book = intake.draft
+        let session = intake
+        let book = session.draft
         let merges = chosen.filter { c in c.merge && c.matchedRestockID == nil && existingItem(named: c.name, unit: c.unit) != nil }
         let creates = chosen.filter { c in !merges.contains { $0.id == c.id } }
 
@@ -423,6 +627,10 @@ extension AppStore {
             }
         }
 
+        if intake === session {
+            session.didConfirm = true
+            clearSavedIntake(session)
+        }
         await refreshFromServer()
         showToast(L("已入库 \(chosen.count) 项"))
         UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -454,5 +662,16 @@ extension AppStore {
 extension API.JobSummary {
     var intakeFailureText: String {
         APIErrorText.text(code: error_code, status: 500, fallback: L("AI 识别没成功"))
+    }
+}
+
+private extension APIClient {
+    var intakeStorageURL: URL {
+        var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
+        components?.user = nil
+        components?.password = nil
+        components?.query = nil
+        components?.fragment = nil
+        return components?.url ?? URL(fileURLWithPath: "/")
     }
 }
