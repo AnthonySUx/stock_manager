@@ -518,12 +518,13 @@ extension AppStore {
         shopping[i].reconciled = true
         let s = shopping[i]
         guard keepRest, shortfall > 0 else { return }
-        if pendingShopping(named: s.matchName) != nil { return }
+        if !isServerMode, pendingShopping(named: s.matchName) != nil { return }
         var rest = ShoppingItem(name: s.name, quantity: shortfall, unit: s.unit, source: s.source, addedBy: s.addedBy, addedAt: .now,
                                 note: s.note, linkedItemID: s.linkedItemID, sourceName: s.sourceName, unitSource: s.unitSource)
         rest.forToday = s.forToday
         rest.categoryID = s.categoryID
         rest.notePhotos = PhotoStore.copy(s.notePhotos, toShopping: rest.id)
+        if isServerMode { shopping[i].remainderID = rest.id }
         shopping.insert(rest, at: 0)
         log(L("把 \(s.name) 还差的 \(s.quantityText(shortfall)) 放回了待买"), symbol: "arrow.uturn.backward")
     }
@@ -568,11 +569,14 @@ extension AppStore {
             let allowed = shopping[si].unstockedQty
             guard allowed > 0, e.qty > 0 else { continue }
             let qty = min(e.qty, allowed)
-            if let target = e.mergeTargetID, items.contains(where: { $0.id == target }) {
+            if !isServerMode, let target = e.mergeTargetID, items.contains(where: { $0.id == target }) {
                 mergeInto(target, qty: qty, expiry: e.expiry)
             } else {
-                let item = InventoryItem(name: e.name, quantity: qty, unit: e.unit, subcategoryID: guessSubcategory(for: e.name),
+                let row = shopping[si]
+                let category = isServerMode ? row.stockCategoryID ?? row.linkedItemID.flatMap { item($0)?.subcategoryID } : nil
+                let item = InventoryItem(name: e.name, quantity: qty, unit: e.unit, subcategoryID: category ?? guessSubcategory(for: e.name),
                                          expiry: e.expiry, location: e.location, createdBy: meID)
+                if isServerMode { shopping[si].stockedItemID = item.id }
                 addItem(item)
             }
             shopping[si].stockedQty += qty

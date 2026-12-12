@@ -187,6 +187,62 @@ final class ServerWriteTests: XCTestCase {
     }
 
     /// 在店里勾掉（买到了），清掉记录，只看入库发了什么
+    private func payload(_ sent: Sent) throws -> [String: Any] {
+        try XCTUnwrap(JSONSerialization.jsonObject(with: Data(sent.body.utf8)) as? [String: Any])
+    }
+
+    func testStockInNeverMergesServerBatches() async throws {
+        for expiry in [Date.day(8), Date.day(2), nil] {
+            let id = await boughtTomato()
+            var old = egg
+            old.name = tomato.name
+            old.expiry = .day(2)
+            store.items = [old]
+            store.commit("入库") {
+                _ = self.store.stockIn([.init(shoppingID: id, name: old.name, qty: 2, unit: "个",
+                                               location: "冰箱", expiry: expiry, mergeTargetID: old.id)], reviewed: true)
+            }
+            XCTAssertEqual(store.item(old.id), old)
+            XCTAssertEqual(store.items.first { $0.id != old.id }?.quantity, 2)
+            let requests = await writes()
+            XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["POST /api/restock/3/done"])
+            let body = try payload(XCTUnwrap(requests.first))
+            XCTAssertEqual(body["unopened_expiration_date"] as? String, APIDate.string(expiry))
+            XCTAssertEqual(body["purchased_quantity"] as? Int, 2)
+        }
+    }
+
+    func testSameNameStockInKeepsRowIdentity() async throws {
+        let id = await boughtTomato()
+        var second = tomato
+        second.id = RemoteID.uuid(.restock, 4)
+        var source = egg
+        source.id = RemoteID.uuid(.item, 8)
+        source.subcategoryID = RemoteID.uuid(.category, 10)
+        store.items.append(source)
+        second.linkedItemID = source.id
+        store.shopping = [tomato, second]
+        store.shopping[0].linkedItemID = egg.id
+        store.commit("入库") {
+            _ = self.store.stockIn([
+                .init(shoppingID: id, name: "番茄", qty: 1, unit: "个", location: "A", expiry: nil, mergeTargetID: nil),
+                .init(shoppingID: second.id, name: "番茄", qty: 1.5, unit: "个", location: "B", expiry: .day(4), mergeTargetID: nil),
+            ], reviewed: true)
+            self.store.settleShortfall(id, keepRest: true, shortfall: 1)
+            self.store.settleShortfall(second.id, keepRest: false, shortfall: 0.5)
+        }
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["POST /api/restock/3/done", "POST /api/restock/4/done"])
+        for (i, req) in requests.prefix(2).enumerated() {
+            let json = try payload(req)
+            XCTAssertEqual(json["category_id"] as? Int, 9 + i)
+            XCTAssertEqual(json["purchased_quantity"] as? Double, i == 0 ? 1 : 1.5)
+            XCTAssertEqual(json["location"] as? String, i == 0 ? "A" : "B")
+            XCTAssertEqual(json["remaining_action"] as? String, i == 0 ? "keep" : "drop")
+            XCTAssertEqual(json["unopened_expiration_date"] as? String, i == 0 ? "infinite" : APIDate.string(.day(4)))
+        }
+    }
+
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个
         store.markBought(id)

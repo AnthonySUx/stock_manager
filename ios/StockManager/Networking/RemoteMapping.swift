@@ -207,6 +207,7 @@ struct RemoteMapper {
             unitSource: r.unitSource ?? .stored
         )
         s.linkedItemID = r.sourceItemId.map { RemoteID.uuid(.item, $0) }
+        s.stockCategoryID = r.categoryId.map { RemoteID.uuid(.category, $0) }
         s.notePhotoCount = r.notePhotoCount ?? 0
         return s
     }

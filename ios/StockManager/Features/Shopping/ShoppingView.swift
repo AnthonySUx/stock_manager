@@ -777,7 +777,7 @@ struct StockInSheet: View {
                                     DatePicker("过期日", selection: $l.expiry, displayedComponents: .date)
                                     if let h = l.expiryHint { Text(h).font(.caption).foregroundStyle(Tone.inkSoft) }
                                 }
-                                if let t = l.targetID, let existing = store.item(t) {
+                                if !store.isServerMode, let t = l.targetID, let existing = store.item(t) {
                                     Toggle(isOn: $l.merge) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text("合并到已有库存")
@@ -837,7 +837,7 @@ struct StockInSheet: View {
             let planned = s.reconciled ? nil : s.quantity.map { max(0, $0 - s.stockedQty) }
             return Line(id: s.id, name: s.name, qty: fmt(qty), unit: s.unit.isEmpty ? (target?.unit ?? "") : s.unit,
                         location: target?.location ?? store.lastLocation, hasExpiry: est != nil, expiry: est?.date ?? .day(7),
-                        expiryHint: est?.hint, merge: target != nil, targetID: target?.id,
+                        expiryHint: est?.hint, merge: !store.isServerMode && target != nil, targetID: target?.id,
                         alreadyStocked: s.unstockedQty <= 0 && s.stockedQty > 0, planned: planned)
         }
     }

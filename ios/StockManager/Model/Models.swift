@@ -357,6 +357,10 @@ struct ShoppingItem: Identifiable, Hashable {
     var notePhotoCount = 0
     /// 已买区里对过账：差额已经决定（放回待买或不要了）
     var reconciled = false
+    // 同名购物行可能属于不同批次，入库与差额只按行关联。
+    var stockedItemID: UUID?
+    var remainderID: UUID?
+    var stockCategoryID: UUID?
     /// 用户自建的购物分类（nil = 未分类）
     var categoryID: UUID?
     /// 清单外补登：买的时候顺手买的，直接记在已买里
