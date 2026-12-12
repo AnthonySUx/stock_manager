@@ -6,7 +6,14 @@ struct ShoppingView: View {
     @State private var addingOffList = false
     @State private var offName = ""
     @State private var offQty = "1"
+    @State private var offListError: String?
     @State private var offUnit = "个"
+
+    static func offListQuantity(_ input: String) -> Double? {
+        guard let value = parseNumber(input), value.isFinite, value > 0, value <= maxStockQuantity else { return nil }
+        let rounded = (value * 1000).rounded() / 1000
+        return rounded > 0 ? rounded : nil
+    }
 
     var body: some View {
         LoadGate(key: "shopping") {
@@ -108,20 +115,29 @@ struct ShoppingView: View {
             Button("下一步：核对入库") {
                 let n = offName.trimmingCharacters(in: .whitespaces)
                 guard !n.isEmpty else { return }
-                let q = parseNumber(offQty) ?? 1
+                guard let q = Self.offListQuantity(offQty) else {
+                    offListError = (parseNumber(offQty) ?? 0) > maxStockQuantity
+                        ? L("数量不能超过 999999999.999") : L("填一个大于 0 的数字")
+                    DispatchQueue.main.async { addingOffList = true }
+                    return
+                }
                 var id: UUID?
-                if store.commit("补登", toast: nil, { id = store.addOffListBought(name: n, qty: max(q, 0.01), unit: offUnit.trimmingCharacters(in: .whitespaces)) }), let id {
+                if store.commit("补登", toast: nil, { id = store.addOffListBought(name: n, qty: q, unit: offUnit.trimmingCharacters(in: .whitespaces)) }), let id {
                     // 直接进同一套入库审核表单
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { store.sheet = .stockIn([id]) }
                 }
             }
-        } message: { Text("清单里没有、顺手买回来的，直接记到已买，再核对入库") }
+        } message: {
+            if let offListError { Text(offListError) }
+            else { Text("清单里没有、顺手买回来的，直接记到已买，再核对入库") }
+        }
     }
 
     /// 已买区顶部的两个入口
     private var boughtActions: some View {
         HStack(spacing: Space.xs) {
             Button {
+                offListError = nil
                 offName = ""; offQty = "1"; offUnit = "个"
                 addingOffList = true
             } label: {

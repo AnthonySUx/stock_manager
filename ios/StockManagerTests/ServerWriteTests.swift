@@ -352,6 +352,16 @@ final class ServerWriteTests: XCTestCase {
     }
 
     /// 在店里勾掉（买到了），清掉记录，只看入库发了什么
+    func testOffListEntryRejectsOversizedInputAndKeepsThreeDecimals() {
+        for raw in ["0.001", "0.049", "0.125", "1.25", "0.333", "999999999.999"] {
+            XCTAssertEqual(ShoppingView.offListQuantity(raw), Double(raw))
+        }
+        XCTAssertEqual(ShoppingView.offListQuantity("0.1257"), 0.126)
+        XCTAssertNil(ShoppingView.offListQuantity("12345678901234567890"))
+        XCTAssertNil(ShoppingView.offListQuantity("1000000000"))
+        XCTAssertNil(ShoppingView.offListQuantity("0"))
+    }
+
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个
         store.markBought(id)

@@ -242,7 +242,10 @@ struct QtyStepper: View {
                 let t = input.trimmingCharacters(in: .whitespaces)
                 if t.isEmpty, emptyLabel != nil { value = nil }
                 else if let v = parseNumber(t) {
-                    guard v.isFinite, v <= maxStockQuantity else { tooLarge = true; return }
+                    guard v.isFinite, v <= maxStockQuantity else {
+                        tooLarge = true
+                        return
+                    }
                     if clampsTypedInput { set(v) } else { value = v }
                 }
             }
@@ -268,7 +271,10 @@ struct QtyStepper: View {
     }
 
     private func set(_ raw: Double) {
-        guard raw <= maxStockQuantity else { tooLarge = true; return }
+        guard raw <= maxStockQuantity else {
+            tooLarge = true
+            return
+        }
         let scale = pow(10.0, Double(fractionDigits ?? 3))
         var v = (raw * scale).rounded() / scale
         v = Swift.max(min, v)
