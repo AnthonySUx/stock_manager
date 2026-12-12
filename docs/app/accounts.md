@@ -2,8 +2,9 @@
 
 Email accounts, device sessions, spaces and invitations. The server supports
 all of this. The iOS app signs in with accounts and no longer uses the
-household token (#208); spaces, invitations, copy/move and Recently deleted
-follow in later iOS PRs.
+household token (#208). It switches spaces, creates and joins shared spaces,
+and leaves or removes members; copy/move and Recently deleted follow in later
+iOS PRs.
 
 Use a session bearer token for account and space endpoints. Other requests
 made with a session also include `X-Space-Id`. The server checks membership

@@ -139,6 +139,8 @@ final class AppStore {
     var signedInAccount: SavedAccount?
     /// 当前账号能进的空间（个人空间在前）
     var spaces: [API.Space] = []
+    /// A space is opening: the switcher shows progress and ignores more taps.
+    var switchingSpace = false
     /// 会话失效后回到登录页时预填的账号
     var reloginAccount: SavedAccount?
     /// 账号列表改了（登录、退出、会话失效）：让账号页重新读一遍

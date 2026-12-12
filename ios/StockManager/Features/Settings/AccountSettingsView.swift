@@ -373,13 +373,26 @@ struct MemberOrAccountPicker: View {
         if store.isServerMode {
             List {
                 Section {
+                    ForEach(store.orderedSpaces) { s in
+                        SpaceRow(space: s, isCurrent: s.id == store.server?.spaceID) {
+                            dismiss()
+                            Task { await store.switchSpace(to: s.id) }
+                        }
+                    }
+                    Button {
+                        dismiss()
+                        store.selectedTab = .settings
+                        store.settingsPath = [.family]
+                    } label: { Label("管理空间", systemImage: "square.stack") }
+                } header: { Text("空间") }
+                Section {
                     ForEach(store.savedAccounts) { a in
                         AccountRow(account: a, isCurrent: a.id == store.signedInAccount?.id) {
                             dismiss()
                             Task { await store.switchAccount(to: a) }
                         }
                     }
-                } footer: { Text("点一下就切换，不用输密码。") }
+                } header: { Text("这台设备上的账号") } footer: { Text("点一下就切换，不用输密码。") }
                 Section {
                     Button { dismiss(); store.clearServerSession() } label: { Label("添加另一个账号", systemImage: "person.badge.plus") }
                     Button {
@@ -390,7 +403,8 @@ struct MemberOrAccountPicker: View {
                 }
             }
             .paperBackground()
-            .navigationTitle("切换账号")
+            .navigationTitle("切换空间或账号")
+            .task { await store.refreshSpaces() }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } } }
         } else {

@@ -14,7 +14,7 @@ extension AppStore {
         "加入今日菜单", "取消加入", "表态", "确认菜单", "驳回菜单", "撤回提议", "重新提议",
         "这道做好了", "完成这顿饭", "做完了",
         "新建分类", "移分类", "删除分类",
-        "购物计划优先", "家庭名称",
+        "购物计划优先",
     ]
 
     var isServerMode: Bool { server != nil }
@@ -51,22 +51,13 @@ extension AppStore {
     @MainActor
     func clearServerSession() {
         server = nil
-        discardIntake()
-        didRestoreIntake = false
-        intakeJobs = []
-        intakeJobsRevision = UUID()
+        resetSpaceCaches()
         serverIngredientLexicon = nil
         serverHouseholdLocale = nil
         serverAI = nil
         DishPhotos.bundledPhotosEnabled = true
         RemotePhotos.client = nil
         lastSync = nil
-        recipeDetailsLoaded = []
-        recipeDetailVersions = [:]
-        recipeListLocale = nil
-        recipeLocaleRevision += 1
-        createdIDs = [:]
-        syncChain?.cancel(); syncChain = nil
         members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
         menu = []; activities = []; cookHistory = [:]; cookSessions = []
         clearCookState()
@@ -74,6 +65,21 @@ extension AppStore {
         signedInAccount = nil
         spaces = []
         logout()
+    }
+
+    /// 只属于当前空间的缓存：换空间和退出账号都要清
+    @MainActor
+    func resetSpaceCaches() {
+        discardIntake()
+        didRestoreIntake = false
+        intakeJobs = []
+        intakeJobsRevision = UUID()
+        recipeDetailsLoaded = []
+        recipeDetailVersions = [:]
+        recipeListLocale = nil
+        recipeLocaleRevision += 1
+        createdIDs = [:]
+        syncChain?.cancel(); syncChain = nil
     }
 
     /// 这个账号在当前空间里是哪个成员：先用这台设备记住的，再按名字找，最后取第一个
@@ -116,6 +122,8 @@ extension AppStore {
         } catch is CancellationError {
         } catch APIError.sessionInvalid {
             // handleSessionInvalid already went back to sign-in and said why
+        } catch APIError.server(_, let code?, _) where code == "space_not_found" {
+            await spaceWentAway()
         } catch {
             showToast(L("刷新失败：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
         }
@@ -166,7 +174,7 @@ extension AppStore {
 
         let active = apiMembers.filter { !$0.archived }.sorted { $0.position < $1.position }
         let newMembers = active.map(RemoteMapper.member)
-        if currentMemberID == nil || !newMembers.contains(where: { $0.id == currentMemberID }) {
+        if firstLoad || currentMemberID == nil || !newMembers.contains(where: { $0.id == currentMemberID }) {
             currentMemberID = resolveSelfMember(newMembers)
         }
         let me = currentMemberID ?? newMembers.first?.id ?? UUID()
@@ -239,6 +247,7 @@ extension AppStore {
 
     func usesServer(_ client: APIClient) -> Bool {
         server?.baseURL == client.baseURL && server?.token == client.token && server?.session === client.session
+            && server?.spaceID == client.spaceID
     }
 
     /// 打开菜谱或开始做饭时补齐步骤等详情
