@@ -18,7 +18,7 @@ extension AppStore {
     static let syncedWrites: Set<String> = [
         "添加库存", "修改库存", "删除", "改保质期", "消耗", "合并库存", "AI 入库",
         "加入购物清单", "加购物项", "购物项", "勾选", "移回待买", "入库", "补登", "调整数量", "部分购买",
-        "撤销", "扣库存", "菜谱", "保存菜谱", "删除菜谱",
+        "撤销", "扣库存", "加一道菜", "菜谱", "保存菜谱", "删除菜谱",
         "提醒设置", "时区", "添加厨具", "删除厨具", "厨具", "添加成员", "移除成员", "资料",
         "位置改名", "删除位置",
     ]
@@ -77,7 +77,7 @@ extension AppStore {
         if let problem = preflight(since: before, mapper: mapper) { return problem }
         var needsRefresh = false
         // 做饭扣库存：库存的减少由 /recipes/{id}/cook 一起完成（cook() / cookMeal() 里已排队），这里不再逐件 consume
-        let itemsHandledByCook = what == "扣库存"
+        let itemsHandledByCook = what == "扣库存" || what == "加一道菜"
 
         let oldItems = Dictionary(uniqueKeysWithValues: before.items.map { ($0.id, $0) })
         let newItems = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })

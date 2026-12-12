@@ -331,6 +331,23 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(try payload(XCTUnwrap(requests.last))["purchased_quantity"] as? Int, 2)
     }
 
+    func testAddDishOnlyUsesCookForDeductions() async throws {
+        let recipe = store.recipes[0].id
+        for deduct in [false, true] {
+            store.startCookSession(key: "test", title: "Test", meal: nil, recipeIDs: [], entryIDs: [], deducted: false)
+            XCTAssertTrue(store.commit("加一道菜") {
+                self.store.addDishToCook("test", recipeID: recipe,
+                                          deductions: deduct ? [.init(itemID: self.egg.id, amount: 2)] : [], addToShopping: [])
+            })
+            XCTAssertEqual(store.cookSessions.last?.recipeIDs, [recipe])
+            let requests = await writes()
+            XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, deduct ? ["POST /api/recipes/359/cook"] : [])
+            if deduct {
+                XCTAssertTrue(try XCTUnwrap(requests.first).body.contains(#""quantity":2"#))
+            }
+        }
+    }
+
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个
         store.markBought(id)
