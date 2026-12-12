@@ -41,6 +41,7 @@ extension AppStore {
         } catch APIError.sessionInvalid {
             handleSessionInvalid(token: old.token)
         } catch is CancellationError {
+            clearFailedSpaceSession()
         } catch {
             let message = L("没能打开这个空间：\(error.localizedDescription)")
             do {
@@ -48,14 +49,17 @@ extension AppStore {
                 showToast(message, symbol: "wifi.exclamationmark", error: true)
             } catch APIError.sessionInvalid {
                 handleSessionInvalid(token: old.token)
-            } catch is CancellationError {
             } catch {
-                // Neither space opens: go back to sign-in rather than show a half-loaded account.
-                let saved = signedInAccount
-                clearServerSession()
-                reloginAccount = saved
+                clearFailedSpaceSession()
             }
         }
+    }
+
+    @MainActor
+    private func clearFailedSpaceSession() {
+        guard server == nil, let saved = signedInAccount else { return }
+        clearServerSession()
+        reloginAccount = saved
     }
 
     @MainActor
@@ -154,7 +158,9 @@ extension AppStore {
             } catch APIError.sessionInvalid {
                 handleSessionInvalid(token: client.token)
             } catch is CancellationError {
+                clearFailedSpaceSession()
             } catch {
+                clearFailedSpaceSession()
                 showToast(L("没能打开这个空间：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
             }
         }
