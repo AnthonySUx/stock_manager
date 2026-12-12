@@ -193,6 +193,23 @@ final class TrashTests: XCTestCase {
         XCTAssertEqual(store.toast?.text, "已恢复「鸡蛋」")
     }
 
+    func testUndoAfterDiscardingExpiredStockRestoresTheSameItem() async throws {
+        let store = try await signedIn()
+        let id = eggsID
+        XCTAssertTrue(store.commit("扔掉 鸡蛋", toast: nil) { store.discardExpired(id) })
+        let undo = try XCTUnwrap(store.toast?.action)
+        undo.run()
+        try await waitFor("/api/trash/item/7/restore", in: store)
+
+        let paths = requests.map { "\($0.httpMethod ?? "") \($0.url!.path)" }
+        let delete = try XCTUnwrap(paths.firstIndex(of: "DELETE /api/items/7"))
+        let restore = try XCTUnwrap(paths.firstIndex(of: "POST /api/trash/item/7/restore"))
+        XCTAssertLessThan(delete, restore, "the delete reaches the server first")
+        XCTAssertFalse(paths.contains("POST /api/items"), "no new copy is created")
+        XCTAssertNotNil(store.item(eggsID))
+        XCTAssertEqual(store.toast?.text, "已恢复「鸡蛋」")
+    }
+
     func testUndoAfterDeletingARecipeRestoresIt() async throws {
         let store = try await signedIn()
         let recipe = RemoteID.uuid(.recipe, 500)

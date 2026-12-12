@@ -262,6 +262,7 @@ extension AppStore {
         log(L("扔掉了过期的 \(removed.name)"), symbol: "trash")
         showToast(L("已扔掉 \(removed.name)"), symbol: "trash", action: ToastAction(label: L("撤销")) { [weak self] in
             guard let self else { return }
+            if self.undoDeleteFromTrash(.item, removed.id, name: removed.name) { return }
             self.commit("撤销", toast: nil) { self.items.insert(removed, at: min(i, self.items.count)) }
         })
     }
