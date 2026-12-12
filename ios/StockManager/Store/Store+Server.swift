@@ -201,7 +201,7 @@ extension AppStore {
                         creatorID: newMembers.first?.id ?? me, memberIDs: newMembers.map(\.id), inviteCode: "")
 
         categories = mapper.categories(tree)
-        items = apiItems.filter { $0.status != .consumed }.map(mapper.item)
+        items = apiItems.filter { !$0.status.isGone }.map(mapper.item)
         let knownShopping = firstLoad ? [:] : Dictionary(shopping.compactMap { item -> (Int, ShoppingItem)? in
             backendID(item.id, .restock).map { ($0, item) }
         }, uniquingKeysWith: { first, _ in first })

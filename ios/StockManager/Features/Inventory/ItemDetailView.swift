@@ -6,6 +6,7 @@ struct ItemDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let itemID: UUID
     @State private var confirmDelete = false
+    @State private var moving = false
 
     var body: some View {
         if let item = store.item(itemID) {
@@ -31,6 +32,13 @@ struct ItemDetailView: View {
                 if !item.note.isEmpty {
                     Section("备注") { Text(item.note).foregroundStyle(Tone.ink) }
                 }
+                if !store.otherSpaces.isEmpty {
+                    Section {
+                        Button { moving = true } label: { Label("移到其他空间…", systemImage: "arrow.right.circle") }
+                    } footer: {
+                        Text("把一部分或全部放到你的另一个空间")
+                    }
+                }
                 Section {
                     Button("删除这件物品", role: .destructive) { confirmDelete = true }
                 }
@@ -42,6 +50,9 @@ struct ItemDetailView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("编辑") { store.sheet = .editItem(item.id) }
                 }
+            }
+            .sheet(isPresented: $moving) {
+                MoveItemSheet(itemID: item.id) { all in if all { dismiss() } }
             }
             .confirmationDialog("删除「\(item.name)」？", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("删除", role: .destructive) {
