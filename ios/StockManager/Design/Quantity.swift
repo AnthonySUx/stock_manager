@@ -173,12 +173,23 @@ struct QtyStepper: View {
     /// 0 时显示的字（比如扣减里的“不扣”）
     var zeroLabel: String? = nil
     var title: String = L("数量")
+    var fractionDigits: Int? = nil
+    var clampsTypedInput = true
 
     @State private var typing = false
     @State private var input = ""
 
     private var step: Double {
         QuantityStep.step(unit: formattedUnit(unit), reference: Swift.max(value ?? 0, max ?? 0), context: context)
+    }
+
+    private func formattedNumber(_ value: Double) -> String {
+        guard let fractionDigits else { return fmt(value) }
+        return value.formatted(.number.grouping(.never).precision(.fractionLength(0...fractionDigits)))
+    }
+
+    private func quantityText(_ value: Double) -> String {
+        qtyText(formattedNumber(value), unit, value: value, source: unitSource)
     }
 
     private func formattedUnit(_ unit: String) -> String {
@@ -196,10 +207,10 @@ struct QtyStepper: View {
                 set(v - step)
             }
             .accessibilityLabel("减少")
-            Button { input = value.map(fmt) ?? ""; typing = true } label: {
+            Button { input = value.map(formattedNumber) ?? ""; typing = true } label: {
                 HStack(alignment: .firstTextBaseline, spacing: display.spacing) {
                     if let v = value, !(v == 0 && zeroLabel != nil) {
-                        Text(fmt(v)).font(.data(.headline)).foregroundStyle(Tone.ink)
+                        Text(formattedNumber(v)).font(.data(.headline)).foregroundStyle(Tone.ink)
                             .contentTransition(.numericText(value: v))
                         if !displayUnit.isEmpty { Text(displayUnit).font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft) }
                     } else {
@@ -214,7 +225,7 @@ struct QtyStepper: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(title)：\(value.map { perDay ? L("\(qtyText($0, unit, source: unitSource))/天") : qtyText($0, unit, source: unitSource) } ?? (emptyLabel ?? L("未填")))，点按输入")
+            .accessibilityLabel("\(title)：\(value.map { perDay ? L("\(quantityText($0))/天") : quantityText($0) } ?? (emptyLabel ?? L("未填")))，点按输入")
             button("plus", enabled: max.map { (value ?? 0) < $0 - 0.0001 } ?? true) {
                 set((value ?? (min > 0 ? min - step : 0)) + step)
             }
@@ -223,15 +234,17 @@ struct QtyStepper: View {
         .background(Tone.wash, in: Capsule())
         .animation(Motion.snappy, value: value)
         .alert(title, isPresented: $typing) {
-            TextField(fmt(value ?? 0), text: $input).keyboardType(.decimalPad)
+            TextField(formattedNumber(value ?? 0), text: $input).keyboardType(.decimalPad)
             Button("取消", role: .cancel) {}
             Button("好") {
                 let t = input.trimmingCharacters(in: .whitespaces)
                 if t.isEmpty, emptyLabel != nil { value = nil }
-                else if let v = parseNumber(t) { set(v) }
+                else if let v = parseNumber(t), v.isFinite {
+                    if clampsTypedInput { set(v) } else { value = v }
+                }
             }
         } message: {
-            if let max { Text(L("最多 \(qtyText(max, unit, source: unitSource))")) }
+            if let max { Text(L("最多 \(quantityText(max))")) }
         }
     }
 
@@ -252,7 +265,8 @@ struct QtyStepper: View {
     }
 
     private func set(_ raw: Double) {
-        var v = (raw * 100).rounded() / 100
+        let scale = pow(10.0, Double(fractionDigits ?? 2))
+        var v = (raw * scale).rounded() / scale
         v = Swift.max(min, v)
         if let max { v = Swift.min(max, v) }
         value = v

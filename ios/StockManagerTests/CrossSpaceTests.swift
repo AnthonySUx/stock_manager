@@ -212,4 +212,37 @@ final class CrossSpaceTests: XCTestCase {
         XCTAssertEqual(options.locations, ["柜子", "冰箱"], "most used first; moved stock does not count")
         XCTAssertEqual(store.server?.spaceID, 12, "reading the target does not switch space")
     }
+
+    func testAllUsesTheLatestAvailableQuantityWithoutSendingANumber() throws {
+        let selection = MoveAmount.all
+        for quantity in [0.25, 1.25, 0.04, 0.333, 8] {
+            XCTAssertNil(try selection.request(available: quantity), "available: \(quantity)")
+        }
+    }
+
+    func testHalfRoundsToThreePlacesAndNeverRoundsSmallestAmountToZero() throws {
+        for (available, expected) in [(0.25, 0.125), (1.25, 0.625), (0.04, 0.02), (0.333, 0.167), (7, 3.5)] {
+            XCTAssertEqual(try MoveAmount.half(of: available).request(available: available), expected)
+        }
+        XCTAssertNil(try MoveAmount.half(of: 0.001).request(available: 0.001))
+    }
+
+    func testManualQuantityKeepsPrecisionAndTreatsExactMatchAsAll() throws {
+        XCTAssertEqual(try MoveAmount.partial(0.04).request(available: 0.25), 0.04)
+        XCTAssertEqual(try MoveAmount.partial(0.333).request(available: 1.25), 0.333)
+        XCTAssertNil(try MoveAmount.partial(0.333).request(available: 0.333))
+        XCTAssertEqual(try MoveAmount.partial(2).request(available: 4), 2)
+    }
+
+    func testManualQuantityAboveLatestLimitOrBelowMinimumIsRejected() {
+        XCTAssertThrowsError(try MoveAmount.partial(2.001).request(available: 2)) {
+            XCTAssertEqual($0 as? MoveAmount.ValidationError, .aboveAvailable)
+        }
+        XCTAssertThrowsError(try MoveAmount.partial(0.251).request(available: 0.25)) {
+            XCTAssertEqual($0 as? MoveAmount.ValidationError, .aboveAvailable)
+        }
+        XCTAssertThrowsError(try MoveAmount.partial(0).request(available: 0.333)) {
+            XCTAssertEqual($0 as? MoveAmount.ValidationError, .invalid)
+        }
+    }
 }
