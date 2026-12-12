@@ -23,6 +23,20 @@ extension AppStore {
         accountsRevision += 1
         do {
             try await connectServer(client)
+        } catch APIError.server(_, let code?, _) where code == "space_not_found" || code == "space_required" {
+            // The remembered space was left or removed on another device: open the personal space.
+            do {
+                let list = try await client.spaces()
+                guard let fallback = (list.first(where: \.isPersonal) ?? list.first)?.id, fallback != client.spaceID else {
+                    throw APIError.server(status: 404, code: "space_not_found", message: "")
+                }
+                SavedAccounts.update(saved.id) { $0.lastSpaceID = fallback }
+                signedInAccount?.lastSpaceID = fallback
+                try await connectServer(client.inSpace(fallback))
+            } catch {
+                signedInAccount = nil
+                throw error
+            }
         } catch {
             signedInAccount = nil
             throw error

@@ -199,7 +199,7 @@ struct RouteView: View {
         case .recipe(let id): RecipeDetailView(recipeID: id)
         case .recommendations: RecommendationsView()
         case .cookware: CookwareListView()
-        case .family: FamilyView()
+        case .family: FamilyOrSpaceView()
         case .account: AccountRouteView()
         case .reminders: RemindersView()
         case .categories: CategoriesView()

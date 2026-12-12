@@ -440,7 +440,7 @@ extension AppStore {
         let previous = syncChain
         syncChain = Task { @MainActor [weak self] in
             await previous?.value
-            guard let self, self.usesServer(client), !Task.isCancelled else { return }
+            guard let self, self.usesServer(client), self.spaceRecovery == nil, !Task.isCancelled else { return }
             self.pendingWrites += 1
             defer { self.pendingWrites -= 1 }
             do {
@@ -448,9 +448,12 @@ extension AppStore {
                 guard self.usesServer(client), !Task.isCancelled else { return }
             } catch is CancellationError {
             } catch APIError.sessionInvalid {
+                guard self.usesServer(client) else { return }
                 self.handleSessionInvalid(token: client.token)
+            } catch APIError.server(_, let code?, _) where code == "space_not_found" {
+                await self.spaceWentAway(from: client)
             } catch {
-                guard self.usesServer(client), !Task.isCancelled else { return }
+                guard self.usesServer(client), self.spaceRecovery == nil, !Task.isCancelled else { return }
                 self.writeFailureRevision += 1
                 let message = L("「\(label)」没写进服务器：\(error.localizedDescription)")
                 withAnimation(Motion.snappy) {

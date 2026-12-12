@@ -53,6 +53,9 @@ extension API {
     struct PasswordChange: Encodable { let currentAuthKey: String; let authKey: String; let salt: String }
     struct EmailChange: Encodable { let email: String; let authKey: String }
     struct CodeBody: Encodable { let emailCode: String }
+    struct SpaceName: Encodable { let name: String }
+    struct JoinBody: Encodable { let code: String }
+    struct Invite: Decodable { let code: String }
 
     struct Space: Decodable, Hashable, Identifiable {
         let id: Int
@@ -61,6 +64,7 @@ extension API {
         let name: String
         let memberCount: Int
         let canRemove: Bool
+        var memberId: Int? = nil
         var isPersonal: Bool { kind == "personal" }
     }
 }
@@ -107,6 +111,19 @@ extension APIClient {
     // MARK: 空间
 
     func spaces() async throws -> [API.Space] { try await getJSON("spaces") }
+    func createSpace(name: String) async throws -> API.Space { try await post("spaces", API.SpaceName(name: name)) }
+    func renameSpace(_ id: Int, name: String) async throws -> API.Space { try await post("spaces/\(id)", API.SpaceName(name: name), method: "PATCH") }
+    /// Eight characters; expires after seven days or one join.
+    func createInvite(space id: Int) async throws -> String {
+        let r: API.Invite = try await post("spaces/\(id)/invites", Optional<API.EmailBody>.none)
+        return r.code
+    }
+    func joinSpace(code: String) async throws -> API.Space { try await post("spaces/join", API.JoinBody(code: code)) }
+    func leaveSpace(_ id: Int) async throws { try await postEmpty("spaces/\(id)/leave", Optional<API.EmailBody>.none) }
+    /// Only the member with `can_remove`; the password is confirmed with the current auth key.
+    func removeSpaceMember(space id: Int, member: Int, authKey: String) async throws {
+        try await postEmpty("spaces/\(id)/members/\(member)", API.AuthKeyBody(authKey: authKey), method: "DELETE")
+    }
 
     // MARK: - Plumbing（账号接口有 204 / 202 空响应）
 
@@ -122,7 +139,7 @@ extension APIClient {
         return try await decoded(request, path: path)
     }
 
-    private func post<R: Decodable, B: Encodable>(_ path: String, _ body: B, method: String = "POST", authenticated: Bool = true) async throws -> R {
+    private func post<R: Decodable, B: Encodable>(_ path: String, _ body: B?, method: String = "POST", authenticated: Bool = true) async throws -> R {
         let request = try makeRequest(path, method: method, query: [], authenticated: authenticated,
                                       body: try encoded(body), accept: "application/json", timeout: 30)
         return try await decoded(request, path: path)

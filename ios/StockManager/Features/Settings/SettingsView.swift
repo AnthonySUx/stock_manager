@@ -27,7 +27,8 @@ struct SettingsView: View {
 
             Section("家庭") {
                 NavigationLink(value: Route.family) {
-                    row("house", L("家庭与成员"), detail: L("\(store.family?.name ?? "") · \(store.familyMembers.count) 人"))
+                    row(store.isServerMode ? "square.stack" : "house", store.isServerMode ? L("空间与成员") : L("家庭与成员"),
+                        detail: L("\(store.family?.name ?? "") · \(store.familyMembers.count) 人"))
                 }
                 // 演示家庭：退出当前成员，回到成员选择页。连服务器时每人一个账号，在「账号」里切换
                 if !store.isServerMode {

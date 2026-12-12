@@ -113,6 +113,10 @@ enum APIErrorText {
         case "space_required", "space_not_found": return L("这个空间已经不在了，换一个空间再试")
         case "member_managed_by_space": return L("成员通过空间加入和离开，这里不能改")
         case "member_not_self": return L("只能改自己的名字和颜色")
+        case "invite_invalid": return L("邀请码不对、已过期或已经用过了")
+        case "already_member": return L("你已经在这个空间里了")
+        case "personal_space_locked": return L("个人空间不能邀请别人，也不能离开")
+        case "removal_not_allowed": return L("你不能移除这位成员")
         default: return fallback.isEmpty ? L("请求失败（\(status)）") : fallback
         }
     }

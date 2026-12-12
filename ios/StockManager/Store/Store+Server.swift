@@ -14,7 +14,7 @@ extension AppStore {
         "加入今日菜单", "取消加入", "表态", "确认菜单", "驳回菜单", "撤回提议", "重新提议",
         "这道做好了", "完成这顿饭", "做完了",
         "新建分类", "移分类", "删除分类",
-        "购物计划优先", "家庭名称",
+        "购物计划优先",
     ]
 
     var isServerMode: Bool { server != nil }
@@ -53,25 +53,13 @@ extension AppStore {
     @MainActor
     func clearServerSession() {
         server = nil
-        banner = nil
-        toast = nil
-        sheet = nil
-        discardIntake()
-        didRestoreIntake = false
-        intakeJobs = []
-        intakeJobsRevision = UUID()
+        resetSpaceCaches()
         serverIngredientLexicon = nil
         serverHouseholdLocale = nil
         serverAI = nil
         DishPhotos.bundledPhotosEnabled = true
         RemotePhotos.client = nil
         lastSync = nil
-        recipeDetailsLoaded = []
-        recipeDetailVersions = [:]
-        recipeListLocale = nil
-        recipeLocaleRevision += 1
-        createdIDs = [:]
-        syncChain?.cancel(); syncChain = nil
         members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
         menu = []; activities = []; cookHistory = [:]; cookSessions = []
         clearCookState()
@@ -81,9 +69,31 @@ extension AppStore {
         logout()
     }
 
-    /// 这个账号在当前空间里是哪个成员：先用这台设备记住的，再按名字找，最后取第一个
-    func resolveSelfMember(_ list: [Member]) -> UUID? {
+    /// 只属于当前空间的缓存：换空间和退出账号都要清
+    @MainActor
+    func resetSpaceCaches() {
+        discardIntake()
+        didRestoreIntake = false
+        intakeJobs = []
+        intakeJobsRevision = UUID()
+        recipeDetailsLoaded = []
+        recipeDetailVersions = [:]
+        recipeListLocale = nil
+        recipeLocaleRevision += 1
+        createdIDs = [:]
+        banner = nil
+        toast = nil
+        sheet = nil
+        syncChain = nil
+    }
+
+    /// 旧服务器没有返回成员 ID 时，才用本机记录或名字匹配。
+    func resolveSelfMember(_ list: [Member], memberID: Int?) -> UUID? {
         guard let saved = signedInAccount, let spaceID = server?.spaceID else { return list.first?.id }
+        if let memberID {
+            rememberSelfMember(memberID, account: saved, spaceID: spaceID)
+            return RemoteID.uuid(.member, memberID)
+        }
         if let remembered = saved.memberIDs[spaceID], list.contains(where: { $0.id == RemoteID.uuid(.member, remembered) }) {
             return RemoteID.uuid(.member, remembered)
         }
@@ -91,12 +101,16 @@ extension AppStore {
         let found = list.first { $0.name == name }
             ?? list.first { $0.name.hasPrefix(name + "（") }   // 同名时服务器加后缀，如「小周（2）」
             ?? (list.count == 1 ? list.first : nil)
-            ?? list.first
         if let found, let backendID = RemoteID.backendID(found.id, as: .member) {
-            SavedAccounts.update(saved.id) { $0.memberIDs[spaceID] = backendID }
-            signedInAccount?.memberIDs[spaceID] = backendID
+            rememberSelfMember(backendID, account: saved, spaceID: spaceID)
         }
-        return found?.id
+        return found?.id ?? list.first?.id
+    }
+
+    private func rememberSelfMember(_ id: Int, account: SavedAccount, spaceID: Int) {
+        guard account.memberIDs[spaceID] != id else { return }
+        SavedAccounts.update(account.id) { $0.memberIDs[spaceID] = id }
+        signedInAccount?.memberIDs[spaceID] = id
     }
 
     // MARK: 加载
@@ -121,6 +135,8 @@ extension AppStore {
         } catch is CancellationError {
         } catch APIError.sessionInvalid {
             // handleSessionInvalid already went back to sign-in and said why
+        } catch APIError.server(_, let code?, _) where code == "space_not_found" {
+            await spaceWentAway(from: client)
         } catch {
             guard usesServer(client) else { return }
             showToast(L("刷新失败：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
@@ -172,8 +188,9 @@ extension AppStore {
 
         let active = apiMembers.filter { !$0.archived }.sorted { $0.position < $1.position }
         let newMembers = active.map(RemoteMapper.member)
-        if currentMemberID == nil || !newMembers.contains(where: { $0.id == currentMemberID }) {
-            currentMemberID = resolveSelfMember(newMembers)
+        let memberID = spaces.first { $0.id == client.spaceID }?.memberId
+        if firstLoad || memberID != nil || currentMemberID == nil || !newMembers.contains(where: { $0.id == currentMemberID }) {
+            currentMemberID = resolveSelfMember(newMembers, memberID: memberID)
         }
         let me = currentMemberID ?? newMembers.first?.id ?? UUID()
         let mapper = RemoteMapper(members: newMembers, actingMemberID: me)
