@@ -187,10 +187,9 @@ final class ServerWriteTests: XCTestCase {
         let clearedWrites = await writes()
         let cleared = try XCTUnwrap(clearedWrites.last)
         XCTAssertTrue(cleared.body.contains(#""quantity_unit":null"#), cleared.body)
-        XCTAssertTrue(cleared.body.contains(#""unit_source":"stored""#), cleared.body)
+        XCTAssertFalse(cleared.body.contains("unit_source"), cleared.body)
     }
 
-    /// 在店里勾掉（买到了），清掉记录，只看入库发了什么
     private func payload(_ sent: Sent) throws -> [String: Any] {
         try XCTUnwrap(JSONSerialization.jsonObject(with: Data(sent.body.utf8)) as? [String: Any])
     }
@@ -352,6 +351,7 @@ final class ServerWriteTests: XCTestCase {
         }
     }
 
+    /// 在店里勾掉（买到了），清掉记录，只看入库发了什么
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个
         store.markBought(id)
