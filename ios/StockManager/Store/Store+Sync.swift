@@ -118,6 +118,9 @@ extension AppStore {
                     remainingAction: short ? (keep ? "keep" : "drop") : nil)
                 enqueue(L("入库 \(s.name)")) { client, store in
                     guard let id = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }
+                    if old.unit.isEmpty, !s.unit.isEmpty {
+                        _ = try await client.updateRestock(id, .init(quantityUnit: .value(s.unit)))
+                    }
                     _ = try await client.completeRestock(id, body)
                 }
             }

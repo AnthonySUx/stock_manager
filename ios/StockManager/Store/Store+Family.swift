@@ -572,9 +572,12 @@ extension AppStore {
             if !isServerMode, let target = e.mergeTargetID, items.contains(where: { $0.id == target }) {
                 mergeInto(target, qty: qty, expiry: e.expiry)
             } else {
+                if isServerMode, shopping[si].unit.isEmpty {
+                    shopping[si].setUnit(e.unit.trimmingCharacters(in: .whitespacesAndNewlines))
+                }
                 let row = shopping[si]
                 let category = isServerMode ? row.stockCategoryID ?? row.linkedItemID.flatMap { item($0)?.subcategoryID } : nil
-                let item = InventoryItem(name: e.name, quantity: qty, unit: e.unit, subcategoryID: category ?? guessSubcategory(for: e.name),
+                let item = InventoryItem(name: e.name, quantity: qty, unit: isServerMode ? row.unit : e.unit, subcategoryID: category ?? guessSubcategory(for: e.name),
                                          expiry: e.expiry, location: e.location, createdBy: meID)
                 if isServerMode { shopping[si].stockedItemID = item.id }
                 addItem(item)

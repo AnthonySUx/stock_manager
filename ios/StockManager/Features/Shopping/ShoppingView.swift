@@ -767,7 +767,11 @@ struct StockInSheet: View {
                                 LabeledContent("数量") {
                                     HStack {
                                         QtyStepper(text: $l.qty, unit: "", context: .stock, title: L("入库数量"))
-                                        TextField("单位", text: $l.unit).frame(width: 52).multilineTextAlignment(.center).padding(.vertical, 4).background(Tone.wash, in: Capsule())
+                                        if store.isServerMode, let unit = store.shoppingItem(l.id)?.unit, !unit.isEmpty {
+                                            Text(unit)
+                                        } else {
+                                            TextField("单位", text: $l.unit).frame(width: 52).multilineTextAlignment(.center).padding(.vertical, 4).background(Tone.wash, in: Capsule())
+                                        }
                                     }
                                 }
                                 shortfallRow($l)

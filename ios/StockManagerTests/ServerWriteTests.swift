@@ -317,6 +317,20 @@ final class ServerWriteTests: XCTestCase {
         }
     }
 
+    func testStockInSavesMissingUnitFirst() async throws {
+        let id = await boughtTomato()
+        store.shopping = [tomato]
+        store.shopping[0].setUnit("")
+        store.commit("入库") {
+            _ = self.store.stockIn([.init(shoppingID: id, name: "番茄", qty: 2, unit: "kg",
+                                           location: "A", expiry: nil)], reviewed: true)
+        }
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["PATCH /api/restock/3", "POST /api/restock/3/done"])
+        XCTAssertEqual(try payload(XCTUnwrap(requests.first))["quantity_unit"] as? String, "kg")
+        XCTAssertEqual(try payload(XCTUnwrap(requests.last))["purchased_quantity"] as? Int, 2)
+    }
+
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个
         store.markBought(id)
