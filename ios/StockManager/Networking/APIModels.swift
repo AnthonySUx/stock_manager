@@ -91,10 +91,26 @@ enum API {
 
     // MARK: - 库存 /api/items
 
-    /// "active" | "expiring soon" | "expired" | "consumed"（后端按日期算，只读）
+    /// "active" | "expiring soon" | "expired" | "consumed" | "moved"（后端按日期算，只读）
+    /// moved：整件移到了另一个空间，只剩一条购买记录（#208）
     enum ItemStatus: String, Codable, Hashable {
-        case active, expired, consumed
+        case active, expired, consumed, moved
         case expiringSoon = "expiring soon"
+
+        /// 用完或移走了：不再算库存
+        var isGone: Bool { self == .consumed || self == .moved }
+    }
+
+    /// POST /api/recipes/{id}/copy
+    struct CopyTarget: Encodable { let targetSpaceId: Int }
+
+    /// POST /api/items/{id}/move：数量不传 = 全部；分类不传 = 服务器按同名分类匹配；主人不传 = 共用
+    struct MoveItem: Encodable {
+        let targetSpaceId: Int
+        var quantityValue: Double?
+        let location: String
+        var categoryId: Int?
+        var ownerMemberId: Int?
     }
 
     struct Item: Decodable, Hashable, Identifiable {

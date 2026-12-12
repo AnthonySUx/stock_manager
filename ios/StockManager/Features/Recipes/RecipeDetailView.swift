@@ -109,6 +109,15 @@ struct RecipeDetailView: View {
                 Menu {
                     Button { store.sheet = .recipeEditor(.edit(r.id)) } label: { Label("编辑", systemImage: "pencil") }
                     Button { store.sheet = .recipeEditor(.fork(r.id)) } label: { Label("复刻一份我的版本", systemImage: "doc.on.doc") }
+                    if !store.otherSpaces.isEmpty {
+                        Menu {
+                            ForEach(store.otherSpaces) { space in
+                                Button(space.isPersonal ? L("\(space.name)（个人）") : space.name) {
+                                    Task { await store.copyRecipe(r.id, to: space) }
+                                }
+                            }
+                        } label: { Label("复制到…", systemImage: "square.on.square") }
+                    }
                     Divider()
                     Button(role: .destructive) { confirmDelete = true } label: { Label("删除", systemImage: "trash") }
                 } label: { Image(systemName: "ellipsis.circle") }
