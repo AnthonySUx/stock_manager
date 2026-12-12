@@ -12,6 +12,8 @@ final class SpaceTests: XCTestCase {
     private var requests: [URLRequest] = []
     /// What GET /api/spaces returns; tests change it as the server would.
     private var spaces: [String] = []
+    private var failPersonalItems = false
+    private var failSpaceList = false
 
     private static let token = String(repeating: "S", count: 43)
     private static let personal = #"{"id": 11, "kind": "personal", "name": "妈妈", "member_count": 1, "can_remove": true}"#
@@ -63,6 +65,9 @@ final class SpaceTests: XCTestCase {
                 return (404, #"{"code": "space_not_found", "params": {}, "detail": "Space not found"}"#)
             }
             switch (method, path) {
+            case ("GET", "/api/spaces") where self.failSpaceList,
+                 ("GET", "/api/items") where self.failPersonalItems && self.spaceHeader(request) == "11":
+                return (500, "{}")
             case ("GET", "/api/spaces"):
                 return (200, "[" + self.spaces.joined(separator: ",") + "]")
             case ("POST", "/api/spaces"):
@@ -232,6 +237,55 @@ final class SpaceTests: XCTestCase {
         XCTAssertNil(store.reloginAccount)
         XCTAssertNil(store.banner)
         XCTAssertEqual(store.toast?.text, "你已不在「我家」里了")
+    }
+
+    func testFailedPersonalSpaceRecoveryReturnsToAuthAndCanReopen() async throws {
+        let store = try await signedIn(space: 12)
+        let accountID = try XCTUnwrap(store.signedInAccount?.id)
+        spaces.removeAll { $0 == Self.shared }
+        failPersonalItems = true
+
+        store.enqueue("write") { client, _ in try await client.deleteItem(7) }
+        await store.waitForPendingWrites()
+
+        XCTAssertEqual(store.phase, .auth)
+        XCTAssertNil(store.server)
+        XCTAssertNil(store.signedInAccount)
+        XCTAssertEqual(store.reloginAccount?.id, accountID)
+        XCTAssertEqual(store.reloginAccount?.lastSpaceID, 11)
+        XCTAssertFalse(store.isChangingServerContext)
+        XCTAssertEqual(store.toast?.text, "没能打开这个空间：请求失败（500）")
+        XCTAssertEqual(store.toast?.isError, true)
+
+        let saved = try XCTUnwrap(SavedAccounts.all.first { $0.id == accountID })
+        XCTAssertTrue(saved.hasSession)
+        XCTAssertEqual(saved.lastSpaceID, 11)
+        failPersonalItems = false
+        requests = []
+        try await store.openAccount(saved)
+        XCTAssertEqual(store.phase, .main)
+        XCTAssertEqual(store.server?.spaceID, 11)
+        XCTAssertNil(store.reloginAccount)
+        XCTAssertFalse(requests.contains { spaceHeader($0) == "12" })
+    }
+
+    func testFailedSpaceListDuringRecoveryLeavesCurrentSpaceConnected() async throws {
+        let store = try await signedIn(space: 12)
+        let accountID = try XCTUnwrap(store.signedInAccount?.id)
+        spaces.removeAll { $0 == Self.shared }
+        failSpaceList = true
+
+        store.enqueue("write") { client, _ in try await client.deleteItem(7) }
+        await store.waitForPendingWrites()
+
+        XCTAssertEqual(store.phase, .main)
+        XCTAssertEqual(store.server?.spaceID, 12)
+        XCTAssertEqual(store.signedInAccount?.id, accountID)
+        XCTAssertEqual(SavedAccounts.current?.lastSpaceID, 12)
+        XCTAssertNil(store.reloginAccount)
+        XCTAssertFalse(store.isChangingServerContext)
+        XCTAssertEqual(store.toast?.text, "没能打开这个空间：请求失败（500）")
+        XCTAssertEqual(store.toast?.isError, true)
     }
 
     func testRemovalDiscardsTheRestOfTheQueueAndRecoversOnce() async throws {
