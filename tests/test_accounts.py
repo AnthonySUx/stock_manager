@@ -105,6 +105,8 @@ def test_registration_prelogin_login_logout_and_scope(client, db_session, monkey
 
     assert client.post("/api/auth/logout", headers=bearer(token)).status_code == 204
     assert client.get("/api/account", headers=bearer(token)).json()["code"] == "session_invalid"
+    business = client.get("/api/items", headers={**bearer(token), "X-Space-Id": str(own_space)})
+    assert (business.status_code, business.json()["code"]) == (401, "session_invalid")
     assert client.get("/api/account", headers=bearer(original)).status_code == 200
     duplicate = register(client, "owner@example.test", **keys)
     assert duplicate.status_code == 409
@@ -132,15 +134,20 @@ def test_account_mutations_require_current_key_and_keep_other_accounts(client, d
     assert client.get("/api/account", headers=first).status_code == 200
     assert login(client, key=original["auth_key"]).json()["code"] == "login_invalid"
     other = bearer(login(client, key=replacement["auth_key"]).json()["token"])
+    space_id = client.get("/api/spaces", headers=other).json()[0]["id"]
+    other_business = {**other, "X-Space-Id": str(space_id)}
 
     for method, path in (("POST", "/api/account/sessions/revoke-others"), ("DELETE", "/api/account")):
         response = client.request(method, path, headers=first, json={"auth_key": original["auth_key"]})
         assert response.status_code == 422
         assert response.json()["code"] == "auth_key_invalid"
     assert client.get("/api/account", headers=other).status_code == 200
+    assert client.get("/api/items", headers=other_business).status_code == 200
     current = {"auth_key": replacement["auth_key"]}
     assert client.post("/api/account/sessions/revoke-others", headers=first, json=current).status_code == 204
     assert client.get("/api/account", headers=other).json()["code"] == "session_invalid"
+    business = client.get("/api/items", headers=other_business)
+    assert (business.status_code, business.json()["code"]) == (401, "session_invalid")
     assert client.get("/api/account", headers=first).status_code == 200
 
     # Observe the two account operations before deletion removes their private history.
@@ -185,7 +192,8 @@ def test_sliding_expiry_and_hourly_prune(client, db_session, monkeypatch):
     token = register(client).json()["token"]
     headers = bearer(token)
     row = db_session.scalar(select(AccountSession))
-    starting_at = utcnow()
+    # MySQL 的会话时间字段只保留到秒。
+    starting_at = utcnow().replace(microsecond=0)
     row.last_used_at = starting_at
     db_session.commit()
 
@@ -202,6 +210,8 @@ def test_sliding_expiry_and_hourly_prune(client, db_session, monkeypatch):
     assert row.last_used_at == refreshed_at
     now += timedelta(days=90)
     assert client.get("/api/account", headers=headers).json()["code"] == "session_invalid"
+    business = client.get("/api/items", headers=headers)
+    assert (business.status_code, business.json()["code"]) == (401, "session_invalid")
 
     monkeypatch.setattr("stock_manager.api.ai_job_runner.utcnow", lambda: now)
     db_session.rollback()
