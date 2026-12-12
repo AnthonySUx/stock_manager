@@ -43,8 +43,11 @@ def test_personal_space_and_legacy_members_are_separate(client, db_session):
     name = "名" * MEMBER_NAME_MAX_LENGTH
     session = bearer(register(client, display_name=name).json()["token"])
     personal, = client.get("/api/spaces", headers=session).json()
-    assert personal == {"id": personal["id"], "kind": "personal", "name": name, "member_count": 1, "can_remove": False}
     member = db_session.scalar(select(HouseholdMember).where(HouseholdMember.space_id == personal["id"]).execution_options(space_bypass=True))
+    assert personal == {
+        "id": personal["id"], "kind": "personal", "name": name, "member_id": member.id,
+        "member_count": 1, "can_remove": False,
+    }
     assert (member.name, member.color, member.joined_at is not None) == (name, "#007AFF", True)
 
     for suffix in ("invites", "leave"):
@@ -63,7 +66,9 @@ def test_invitation_join_expiry_and_nonmember_denial(client, db_session, people,
     profiles, keys = people
     owner = profiles["Owner"]
     outsider = profiles["Outsider"]
-    space_id = _create(client, owner)
+    created = client.post("/api/spaces", headers=owner, json={"name": "Shared"})
+    assert created.status_code == 201
+    space_id = created.json()["id"]
     for method, path, body in (
         ("PATCH", f"/api/spaces/{space_id}", {"name": "Denied"}),
         ("POST", f"/api/spaces/{space_id}/invites", None),
@@ -77,12 +82,24 @@ def test_invitation_join_expiry_and_nonmember_denial(client, db_session, people,
     row = db_session.scalar(select(SpaceInvite))
     assert len(code) == 8 and set(code).isdisjoint("0O1I")
     assert row.code_hash == space_services._invite_hash(code) and code != row.code_hash
-    joined = _join(client, profiles["First"], code.lower())
+    guest = profiles["First"]
+    joined = _join(client, guest, code.lower())
     assert joined.status_code == 200 and joined.json()["member_count"] == 2 and not joined.json()["can_remove"]
+    member_ids = []
+    for headers, response in ((owner, created), (guest, joined)):
+        account_id = client.get("/api/account", headers=headers).json()["id"]
+        member = db_session.scalar(space_services.active_members(space_id).where(
+            HouseholdMember.account_id == account_id,
+        ).execution_options(space_bypass=True))
+        listed = next(space for space in client.get("/api/spaces", headers=headers).json() if space["id"] == space_id)
+        assert response.json()["member_id"] == listed["member_id"] == member.id
+        member_ids.append(member.id)
+    assert member_ids[0] != member_ids[1]
     replay = _join(client, outsider, code)
     assert replay.status_code == 422 and replay.json()["code"] == "invite_invalid"
-    rename = client.patch(f"/api/spaces/{space_id}", headers=profiles["First"], json={"name": "Member renamed"})
+    rename = client.patch(f"/api/spaces/{space_id}", headers=guest, json={"name": "Member renamed"})
     assert rename.status_code == 200 and rename.json()["name"] == "Member renamed"
+    assert rename.json()["member_id"] == joined.json()["member_id"]
 
     spare = _invite(client, profiles["First"], space_id)
     duplicate = _join(client, profiles["First"], spare)

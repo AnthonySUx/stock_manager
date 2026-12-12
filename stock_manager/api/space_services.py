@@ -13,8 +13,10 @@ from stock_manager.api.auth import auth_secret
 from stock_manager.api.category_services import seed_default_categories
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH, member_name_key
-from stock_manager.api.models import Account, Base, DiningNote, DiningNotePhoto, HouseholdMember, ProductNotePhoto
-from stock_manager.api.models import RecipePhoto, Setting, Space, SpaceInvite, utcnow
+from stock_manager.api.models import (
+    Account, Base, Category, DiningNote, DiningNotePhoto, HouseholdMember, Meal, MealEntry, ProductNotePhoto,
+    Recipe, RecipePhoto, Setting, Space, SpaceInvite, utcnow,
+)
 from stock_manager.api.space_scope import GLOBAL_MODELS, LOCAL_MODELS, use_space
 
 DEFAULT_MEMBER_COLOR = "#007AFF"
@@ -135,7 +137,7 @@ def create_invite(db: Session, space: Space, member: HouseholdMember) -> str:
     return code
 
 
-def join(db: Session, account: Account, raw_code: str) -> Space:
+def join(db: Session, account: Account, raw_code: str) -> tuple[Space, HouseholdMember]:
     code = raw_code.strip().upper()
     if len(code) != 8 or not all(char in INVITE_ALPHABET for char in code):
         raise invite_invalid()
@@ -161,7 +163,7 @@ def join(db: Session, account: Account, raw_code: str) -> Space:
     member = _add_member(db, space, account)
     invite.used_at = utcnow()
     _record(db, space, member, "join")
-    return space
+    return space, member
 
 
 def delete_space(db: Session, space: Space) -> set[str]:
@@ -179,10 +181,22 @@ def delete_space(db: Session, space: Space) -> set[str]:
             notes, notes.c.id == photos.c.note_id,
         ).where(notes.c.space_id == space.id)))
     db.execute(delete(SpaceInvite).where(SpaceInvite.space_id == space.id))
+    entries, meals = MealEntry.__table__, Meal.__table__
     scoped_tables = {model.__table__ for model in (*LOCAL_MODELS, *GLOBAL_MODELS)}
     for table in reversed(Base.metadata.sorted_tables):
-        if table in scoped_tables:
-            db.execute(delete(table).where(table.c.space_id == space.id))
+        if table is entries:
+            # 餐单条目限制删除关联菜谱，而餐单本身在菜谱之后删除。
+            db.execute(delete(entries).where(entries.c.meal_id.in_(
+                select(meals.c.id).where(meals.c.space_id == space.id),
+            )))
+        elif table in scoped_tables:
+            in_space = table.c.space_id == space.id
+            if table is Recipe.__table__:
+                # InnoDB 逐行检查外键，先解除任意深度的复刻引用。
+                db.execute(update(table).where(in_space, table.c.base_recipe_id.is_not(None)).values(base_recipe_id=None))
+            elif table is Category.__table__:
+                db.execute(delete(table).where(in_space, table.c.parent_id.is_not(None)))
+            db.execute(delete(table).where(in_space))
     db.delete(space)
     db.flush()
     return hashes

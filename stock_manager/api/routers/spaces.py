@@ -37,6 +37,7 @@ class SpaceResponse(BaseModel):
     id: int
     kind: Literal["personal", "shared"]
     name: str
+    member_id: int
     member_count: int
     can_remove: bool
 
@@ -45,9 +46,9 @@ class InviteResponse(BaseModel):
     code: str
 
 
-def _response(space: Space, account_id: int, member_count: int) -> SpaceResponse:
+def _response(space: Space, account_id: int, member_id: int, member_count: int) -> SpaceResponse:
     return SpaceResponse(
-        id=space.id, kind=space.kind, name=space.name, member_count=member_count,
+        id=space.id, kind=space.kind, name=space.name, member_id=member_id, member_count=member_count,
         can_remove=space.remover_account_id == account_id,
     )
 
@@ -62,12 +63,12 @@ def list_spaces(auth: CurrentAuth, db: DB):
     counts = select(members.space_id, func.count().label("member_count")).where(
         members.account_id.is_not(None), members.archived_at.is_(None),
     ).group_by(members.space_id).subquery()
-    rows = db.execute(select(Space, counts.c.member_count).join(
+    rows = db.execute(select(Space, members.id, counts.c.member_count).join(
         members, members.space_id == Space.id,
     ).join(counts, counts.c.space_id == Space.id).where(
         members.account_id == auth.account.id, members.archived_at.is_(None),
     ).order_by(Space.id))
-    return [_response(space, auth.account.id, count) for space, count in rows]
+    return [_response(space, auth.account.id, member_id, count) for space, member_id, count in rows]
 
 
 @router.post("", response_model=SpaceResponse, status_code=201)
@@ -75,7 +76,7 @@ def create_shared_space(body: SpaceInput, auth: CurrentAuth, db: DB):
     account, _ = account_services.lock_current_account(db, auth)
     space, member = space_services.create_space(db, account, body.name, kind="shared")
     space_services.record_creation(db, space, member)
-    response = _response(space, account.id, 1)
+    response = _response(space, account.id, member.id, 1)
     db.commit()
     return response
 
@@ -85,7 +86,7 @@ def rename_space(space_id: int, body: SpaceInput, auth: CurrentAuth, db: DB):
     account, _ = account_services.lock_current_account(db, auth)
     space, member = space_services.member_space(db, space_id, account.id)
     space_services.rename_space(db, space, member, body.name)
-    response = _response(space, account.id, _member_count(db, space.id))
+    response = _response(space, account.id, member.id, _member_count(db, space.id))
     db.commit()
     return response
 
@@ -102,8 +103,8 @@ def invite(space_id: int, auth: CurrentAuth, db: DB):
 @router.post("/join", response_model=SpaceResponse)
 def join(body: JoinInput, auth: CurrentAuth, db: DB):
     account, _ = account_services.lock_current_account(db, auth)
-    space = space_services.join(db, account, body.code)
-    response = _response(space, account.id, _member_count(db, space.id))
+    space, member = space_services.join(db, account, body.code)
+    response = _response(space, account.id, member.id, _member_count(db, space.id))
     db.commit()
     return response
 
@@ -168,6 +169,6 @@ def claim_legacy(body: ClaimInput, auth: CurrentAuth, db: DB):
         changes={}, operation_id=activity.new_operation_id(), space_id=space.id,
     )
     db.flush()
-    result = _response(space, account.id, _member_count(db, space.id))
+    result = _response(space, account.id, member.id, _member_count(db, space.id))
     db.commit()
     return result

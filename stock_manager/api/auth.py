@@ -165,6 +165,8 @@ def require_auth(
                 db.commit()
             auth = AuthContext("session", account, session)
             return auth if account_only else _in_space(request, db, auth)
+        if not auth_disabled():
+            raise invalid_session()
 
     if account_only:
         raise invalid_session()
