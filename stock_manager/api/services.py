@@ -243,10 +243,11 @@ def calculate_current_expiration_date(item_data: dict) -> str:
     opened_expiration = item_data.get("opened_expiration_date")
     unopened_expiration = item_data.get("unopened_expiration_date", "infinite")
 
-    if opened_date and opened_expiration:
+    if not opened_date or not opened_expiration or opened_expiration == "infinite":
+        return unopened_expiration
+    if unopened_expiration == "infinite":
         return opened_expiration
-
-    return unopened_expiration
+    return min(unopened_expiration, opened_expiration)
 
 
 def derive_item_dates_and_status(

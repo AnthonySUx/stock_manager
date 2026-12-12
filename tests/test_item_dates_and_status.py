@@ -65,7 +65,35 @@ def _status_and_expiration(item):
             "unopened_expiration_date": YESTERDAY,
             "opened_date": "2026-11-21",
             "opened_expiration_date": "infinite",
+        }, YESTERDAY, "expired"),
+        ({
+            "unopened_expiration_date": YESTERDAY,
+            "opened_date": "2026-11-21",
+            "opened_expiration_date": "2026-12-01",
+        }, YESTERDAY, "expired"),
+        ({
+            "unopened_expiration_date": TODAY.isoformat(),
+            "opened_date": "2026-11-21",
+            "opened_expiration_date": TODAY.isoformat(),
+        }, TODAY.isoformat(), "expiring soon"),
+        ({
+            "unopened_expiration_date": "infinite",
+            "opened_date": "2026-11-21",
+            "opened_expiration_date": "infinite",
         }, "infinite", "active"),
+        ({
+            "unopened_expiration_date": "infinite",
+            "opened_date": "2026-11-21",
+            "opened_expiration_date": YESTERDAY,
+        }, YESTERDAY, "expired"),
+        ({
+            "unopened_expiration_date": "2026-12-01",
+            "opened_date": "2026-11-21",
+        }, "2026-12-01", "active"),
+        ({
+            "unopened_expiration_date": "2026-12-01",
+            "opened_expiration_date": YESTERDAY,
+        }, "2026-12-01", "active"),
     ],
 )
 def test_stock_write_paths_derive_identical_dates_and_status(
@@ -147,9 +175,11 @@ def test_create_with_default_purchase_date_accepts_already_expired_item(
     assert response.json()["code"] == "expiration_before_purchase"
 
 
-def test_patch_clears_opened_expiration_when_opened_date_is_cleared(client, item_payload):
+@pytest.mark.parametrize("package_date", ["infinite", "2026-12-01"])
+def test_patch_clears_opened_expiration_when_opened_date_is_cleared(client, item_payload, package_date):
     item = _post_created(client, "/api/items", {
-        **item_payload, "opened_date": "2026-11-21", "opened_expiration_date": YESTERDAY,
+        **item_payload, "unopened_expiration_date": package_date,
+        "opened_date": "2026-11-21", "opened_expiration_date": YESTERDAY,
     })
     url = f"/api/items/{item['id']}"
     assert item["current_expiration_date"] == YESTERDAY
@@ -157,10 +187,10 @@ def test_patch_clears_opened_expiration_when_opened_date_is_cleared(client, item
     response = client.patch(url, json={"opened_date": None})
     assert response.status_code == 200, response.text
     assert response.json()["opened_expiration_date"] is None
-    assert response.json()["current_expiration_date"] == "infinite"
+    assert response.json()["current_expiration_date"] == package_date
     reopened = client.patch(url, json={"opened_date": TODAY.isoformat()})
     assert reopened.status_code == 200, reopened.text
-    assert reopened.json()["current_expiration_date"] == "infinite"
+    assert reopened.json()["current_expiration_date"] == package_date
 
 
 def test_restock_done_resolves_each_field_and_defaults_purchase_date(
@@ -200,7 +230,10 @@ def test_recipe_inventory_excludes_stale_active_item(
     today = TODAY - timedelta(days=4)
     monkeypatch.setattr("stock_manager.api.services.household_today", lambda db: today)
     item = _post_created(
-        client, "/api/items", {**item_payload, "unopened_expiration_date": YESTERDAY},
+        client, "/api/items", {
+            **item_payload, "unopened_expiration_date": YESTERDAY,
+            "opened_date": "2026-11-20", "opened_expiration_date": "2026-12-01",
+        },
     )
     recipe = _post_created(client, "/api/recipes", {
         "title": "Tomato soup", "category": "soup",
@@ -282,3 +315,14 @@ def test_settings_change_refreshes_stored_statuses(
 
     assert response.status_code == 200, response.text
     assert db_session.get(Item, item["id"]).status == expected_status
+
+
+def test_calendar_and_reminders_use_package_limit(client, item_payload):
+    item = _post_created(client, "/api/items", {
+        **item_payload, "unopened_expiration_date": TODAY.isoformat(),
+        "opened_date": "2026-11-21", "opened_expiration_date": "2026-12-01",
+    })
+    days = client.get("/api/calendar", params={"from": TODAY.isoformat(), "to": "2026-12-01"}).json()["days"]
+    assert [day["date"] for day in days if day["summary"]["expiring"]] == [TODAY.isoformat()]
+    reminder, = client.get("/api/items/reminders").json()
+    assert (reminder["id"], reminder["status"]) == (item["id"], "expiring soon")

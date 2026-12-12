@@ -99,6 +99,15 @@ def test_all_five_types_can_be_restored_by_another_member(db_session, tmp_path, 
     assert client.get("/api/trash").json() == []
 
 
+def test_restore_preserves_package_limit(client, db_session):
+    item = _item(client, db_session, purchase_date="2026-12-18", opened_date="2026-12-19",
+                 unopened_expiration_date="2026-12-20", opened_expiration_date="2026-12-22")
+    url = f"/api/items/{item['id']}"
+    assert client.delete(url).is_success
+    assert _restore(client, "item", item["id"]).is_success
+    assert client.get(url).json()["current_expiration_date"] == "2026-12-20"
+
+
 def test_clean_soft_deletes_stock_and_restock_and_restore_detaches_owner(client, db_session):
     member = _create(client, "members", {"name": "Will be removed", "color": "#AABBCC"})
     category = _create(client, "categories", {"name": "Temporary"})

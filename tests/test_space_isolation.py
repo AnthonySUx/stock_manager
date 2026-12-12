@@ -596,6 +596,19 @@ def test_copy_meal_keeps_builtin_links_and_drops_votes(worlds):
     assert recorded["status"] == "done"
 
 
+def test_move_preserves_package_limit(worlds):
+    client, _, _, alpha, seeded, _, beta = worlds
+    target, _ = _shared_space(client, alpha, beta)
+    path = f"/api/items/{seeded['item_id']}"
+    edited = client.patch(path, headers=alpha, json={
+        "purchase_date": "2026-12-18", "opened_date": "2026-12-19",
+        "unopened_expiration_date": "2026-12-20", "opened_expiration_date": "2026-12-22",
+    })
+    assert edited.status_code == 200, edited.text
+    moved = _post(client, alpha, f"{path}/move", {"target_space_id": target, "location": "Pantry"})
+    assert moved["current_expiration_date"] == "2026-12-20"
+
+
 def test_move_stock_quantity_validation_and_paired_activity(worlds):
     client, _, a, alpha, seeded, b, beta = worlds
     b, target = _shared_space(client, alpha, beta)
