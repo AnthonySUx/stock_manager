@@ -325,8 +325,11 @@ def test_claim_legacy_and_session_member_rules(worlds):
     assert client.post(path, headers=alpha, json={**body, "api_token": "test-wrong-token"}).json()["code"] == "legacy_claim_invalid"
     claimed = _post(client, alpha, path, body)
     assert claimed["can_remove"]
+    assert claimed["member_id"] == legacy_member["id"]
     assert client.post(path, headers=beta, json=body).json()["code"] == "legacy_claim_invalid"
-    assert not _post(client, beta, path, {**body, "member_id": other_member["id"]})["can_remove"]
+    other_claim = _post(client, beta, path, {**body, "member_id": other_member["id"]})
+    assert not other_claim["can_remove"]
+    assert other_claim["id"] == claimed["id"] and other_claim["member_id"] == other_member["id"]
 
     headers = {**alpha, "X-Space-Id": str(claimed["id"]), "X-Member-Id": str(other_member["id"])}
     self_url = f"/api/members/{legacy_member['id']}"

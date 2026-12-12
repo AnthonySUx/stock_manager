@@ -137,7 +137,7 @@ def create_invite(db: Session, space: Space, member: HouseholdMember) -> str:
     return code
 
 
-def join(db: Session, account: Account, raw_code: str) -> Space:
+def join(db: Session, account: Account, raw_code: str) -> tuple[Space, HouseholdMember]:
     code = raw_code.strip().upper()
     if len(code) != 8 or not all(char in INVITE_ALPHABET for char in code):
         raise invite_invalid()
@@ -163,7 +163,7 @@ def join(db: Session, account: Account, raw_code: str) -> Space:
     member = _add_member(db, space, account)
     invite.used_at = utcnow()
     _record(db, space, member, "join")
-    return space
+    return space, member
 
 
 def delete_space(db: Session, space: Space) -> set[str]:

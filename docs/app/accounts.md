@@ -130,6 +130,11 @@ display name. List your spaces with `GET /api/spaces`. Each result includes its
 kind, active member count, and whether you hold the right to remove members.
 Use your session token for these endpoints.
 
+Each space response includes `member_id` (integer), the ID of your active
+member profile in that space. The list, create, rename, join, and legacy claim
+endpoints all return this field. Accounts in the same space receive their own
+member IDs.
+
 - Create a shared space with `POST /api/spaces` and a `name`. Its creator
   becomes the first member and holds the removal right. Members can rename the
   space with `PATCH /api/spaces/{space_id}`.
