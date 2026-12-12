@@ -128,6 +128,7 @@ enum APIErrorText {
 struct APIClient: Sendable {
     let baseURL: URL
     let token: String
+    private(set) var contextID = UUID()
     var session: URLSession = .shared
     /// 当前空间：业务请求带 `X-Space-Id`。账号和空间接口不带（#208）
     var spaceID: Int? = nil
@@ -141,6 +142,7 @@ struct APIClient: Sendable {
     func inSpace(_ id: Int?) -> APIClient {
         var c = self
         c.spaceID = id
+        c.contextID = UUID()
         return c
     }
 

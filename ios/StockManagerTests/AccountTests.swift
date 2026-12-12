@@ -274,4 +274,143 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(SavedAccounts.all.map(\.id), [dad.id])
         XCTAssertEqual(store.signedInAccount?.id, dad.id)
     }
+
+    func testForcedSessionChangeDiscardsQueuedWrites() async throws {
+        let fallback = accountServer()
+        StubProtocol.handler = { request in
+            let response = fallback(request)
+            return request.httpMethod == "DELETE" ? (200, #"{"message": "ok"}"#) : response
+        }
+        let mom = save(42, name: "妈妈", token: Self.token, space: 11)
+        let dad = save(43, name: "爸爸", token: Self.otherToken, space: 12)
+        let store = AppStore()
+        try await store.openAccount(mom)
+
+        let (started, start) = AsyncStream<Void>.makeStream()
+        let (release, resume) = AsyncStream<Void>.makeStream()
+        store.enqueue("first") { client, _ in
+            try await client.deleteItem(70)
+            start.yield(())
+            for await _ in release { break }
+        }
+        for id in [71, 72] {
+            store.enqueue("queued") { client, _ in try await client.deleteItem(id) }
+        }
+        let oldQueue = store.syncChain
+        for await _ in started { break }
+        store.handleSessionInvalid(token: Self.token)
+        try await store.openAccount(dad)
+        resume.yield(())
+        await oldQueue?.value
+        let writes = requests.filter { $0.httpMethod == "DELETE" }
+        XCTAssertEqual(writes.map { $0.url?.path }, ["/api/items/70"])
+        XCTAssertTrue(writes.allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == "Bearer \(Self.token)" })
+    }
+
+    func testSwitchDrainsAllWritesBeforeOpeningNextAccount() async throws {
+        try await exerciseSwitchWhileWriting(fail: false)
+    }
+
+    func testFailedWriteDuringSwitchKeepsCurrentAccountUntilNextAttempt() async throws {
+        try await exerciseSwitchWhileWriting(fail: true)
+    }
+
+    private func exerciseSwitchWhileWriting(fail: Bool) async throws {
+        let fallback = accountServer()
+        StubProtocol.handler = { request in
+            let response = fallback(request)
+            if request.httpMethod == "DELETE" {
+                return fail ? (500, "{}") : (200, #"{"message": "ok"}"#)
+            }
+            return response
+        }
+        let mom = save(42, name: "妈妈", token: Self.token, space: 11)
+        let dad = save(43, name: "爸爸", token: Self.otherToken, space: 12)
+        let store = AppStore()
+        try await store.openAccount(mom)
+        requests = []
+
+        let (started, start) = AsyncStream<Void>.makeStream()
+        let (release, resume) = AsyncStream<Void>.makeStream()
+        store.enqueue("first") { client, _ in
+            start.yield(())
+            for await _ in release { break }
+            try await client.deleteItem(70)
+        }
+        for id in [71, 72] {
+            store.enqueue("queued") { client, _ in try await client.deleteItem(id) }
+        }
+        let oldQueue = store.syncChain
+        for await _ in started { break }
+        let switching = Task { await store.switchAccount(to: dad) }
+        // 给切换任务一次运行机会，同时保持第一条写入挂起。
+        await Task { @MainActor in
+            XCTAssertEqual(store.signedInAccount?.id, mom.id)
+            resume.yield(())
+        }.value
+        await switching.value
+        await oldQueue?.value
+
+        let writes = requests.filter { $0.httpMethod == "DELETE" }
+        XCTAssertEqual(writes.map { $0.url?.path }, ["/api/items/70", "/api/items/71", "/api/items/72"])
+        XCTAssertTrue(writes.allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == "Bearer \(Self.token)" })
+        if fail {
+            XCTAssertEqual(store.signedInAccount?.id, mom.id)
+            XCTAssertNotNil(store.banner)
+            await store.switchAccount(to: dad)
+        } else {
+            let lastWrite = try XCTUnwrap(requests.lastIndex { $0.httpMethod == "DELETE" })
+            let firstNextRead = try XCTUnwrap(requests.firstIndex {
+                $0.value(forHTTPHeaderField: "Authorization") == "Bearer \(Self.otherToken)"
+            })
+            XCTAssertLessThan(lastWrite, firstNextRead)
+        }
+        XCTAssertEqual(store.signedInAccount?.id, dad.id)
+        XCTAssertNil(store.banner)
+    }
+
+    func testOldFailureRetryCannotWriteAfterSwitch() async throws {
+        let fallback = accountServer()
+        StubProtocol.handler = { request in
+            let response = fallback(request)
+            return request.httpMethod == "DELETE" ? (500, "{}") : response
+        }
+        let mom = save(42, name: "妈妈", token: Self.token, space: 11)
+        let dad = save(43, name: "爸爸", token: Self.otherToken, space: 12)
+        let store = AppStore()
+        try await store.openAccount(mom)
+        store.enqueue("write") { client, _ in try await client.deleteItem(70) }
+        await store.waitForPendingWrites()
+        let retry = try XCTUnwrap(store.banner?.retry)
+        await store.switchAccount(to: dad)
+        XCTAssertNil(store.banner)
+        requests = []
+        retry()
+        await store.waitForPendingWrites()
+        XCTAssertTrue(requests.isEmpty)
+    }
+
+    func testForgettingOtherAccountLogsOutItsTokenEvenIfServerFails() async throws {
+        let fallback = accountServer()
+        let logout = expectation(description: "other session logged out")
+        StubProtocol.handler = { request in
+            let response = fallback(request)
+            if request.url?.path == "/api/auth/logout" {
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer \(Self.otherToken)")
+                logout.fulfill()
+                return (500, "{}")
+            }
+            return response
+        }
+        let mom = save(42, name: "妈妈", token: Self.token, space: 11)
+        let dad = save(43, name: "爸爸", token: Self.otherToken, space: 12)
+        let store = AppStore()
+        try await store.openAccount(mom)
+        store.forgetAccount(dad)
+        XCTAssertEqual(SavedAccounts.all.map(\.id), [mom.id])
+        XCTAssertNil(SessionVault.token(for: dad.id))
+        await fulfillment(of: [logout], timeout: 2)
+        XCTAssertEqual(store.signedInAccount?.id, mom.id)
+        XCTAssertNil(store.banner)
+    }
 }
