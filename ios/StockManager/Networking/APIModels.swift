@@ -101,6 +101,21 @@ enum API {
         var isGone: Bool { self == .consumed || self == .moved }
     }
 
+    // MARK: - 最近删除 /api/trash（#208）
+
+    /// item | restock | recipe | meal | dining_note；不认识的类型照样列出来
+    struct TrashEntry: Decodable, Hashable, Identifiable {
+        let type: String
+        let id: Int
+        let title: String
+        /// UTC，不带时区
+        let deletedAt: String
+        let deletedByMemberId: Int?
+        let deletedByMemberName: String?
+
+        var key: String { "\(type)-\(id)" }
+    }
+
     /// POST /api/recipes/{id}/copy
     struct CopyTarget: Encodable { let targetSpaceId: Int }
 

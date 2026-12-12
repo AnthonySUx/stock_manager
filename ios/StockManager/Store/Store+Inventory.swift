@@ -232,6 +232,8 @@ extension AppStore {
         if undoable {
             showToast(L("已删除 \(removed.name)"), symbol: "trash", action: ToastAction(label: L("撤销")) { [weak self] in
                 guard let self else { return }
+                // 账号模式：从最近删除恢复同一件（#208）
+                if self.undoDeleteFromTrash(.item, removed.id, name: removed.name) { return }
                 // 走 commit：连服务器时撤销 = 重新建一件
                 self.commit("撤销", toast: nil) { self.items.insert(removed, at: min(i, self.items.count)) }
             })

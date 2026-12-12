@@ -57,6 +57,7 @@ enum Route: Hashable {
     case server
     case notePhotos
     case language
+    case trash
 }
 
 enum RecipeEditorMode: Hashable {

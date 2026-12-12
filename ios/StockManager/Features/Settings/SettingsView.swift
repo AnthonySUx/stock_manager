@@ -35,6 +35,9 @@ struct SettingsView: View {
                     Button { store.switchMember() } label: { row("person.2", L("切换成员"), detail: L("回到选人页")) }
                 }
                 NavigationLink(value: Route.activity) { row("clock", L("家里动态"), detail: nil) }
+                if store.hasTrash {
+                    NavigationLink(value: Route.trash) { row("trash", L("最近删除"), detail: nil) }
+                }
             }
 
             Section("厨房") {

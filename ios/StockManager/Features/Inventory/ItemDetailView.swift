@@ -58,6 +58,8 @@ struct ItemDetailView: View {
                 Button("删除", role: .destructive) {
                     if store.commit("删除", toast: nil, { store.deleteItem(item.id) }) { dismiss() }
                 }
+            } message: {
+                if let hint = store.restorableHint { Text(hint) }
             }
         } else {
             EmptyStateView(art: .shelf, title: L("这件物品已经不在了"))
