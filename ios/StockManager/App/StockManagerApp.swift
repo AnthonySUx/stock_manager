@@ -12,6 +12,11 @@ struct StockManagerApp: App {
 
         let store = AppStore.bootstrap()
         _store = State(initialValue: store)
+        // 任何请求遇到 session_invalid：删掉那个账号的令牌，当前账号就回登录页（#208）
+        NotificationCenter.default.addObserver(forName: APIClient.sessionInvalidNotification, object: nil, queue: .main) { [weak store] note in
+            guard let token = note.userInfo?["token"] as? String else { return }
+            MainActor.assumeIsolated { store?.handleSessionInvalid(token: token) }
+        }
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         let downloader = IntakeBackgroundDownloads.shared
         store.intakeInForeground = false
@@ -19,7 +24,7 @@ struct StockManagerApp: App {
         store.intakeDownloads = downloader
         store.intakeNotifier = AppStore.systemTimerNotifier
         downloader.onResult = { [weak store] id, data, response in
-            guard let store, let client = store.server ?? ServerConnection.savedClient() else { return }
+            guard let store, let client = store.server ?? SavedAccounts.currentClient() else { return }
             store.receiveIntakeDownload(id, data: data, response: response, client: client)
         }
         AppStore.systemTimerNotifier.onOpenIntake = { [weak store] id in
@@ -79,6 +84,7 @@ struct RootView: View {
             case .main: MainTabView().transition(.opacity)
             }
         }
+        .disabled(store.isChangingServerContext)
         .animation(Motion.smooth, value: store.phase)
         .task { await store.restoreServerIfSaved() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
@@ -98,7 +104,21 @@ struct RootView: View {
             }
         }
         .overlay(alignment: .bottom) { ToastOverlay().animation(Motion.snappy, value: store.toast?.id) }
-        .overlay(alignment: .top) { BannerOverlay().animation(Motion.snappy, value: store.banner?.id) }
+        .overlay(alignment: .top) {
+            BannerOverlay()
+                .animation(Motion.snappy, value: store.banner?.id)
+                .disabled(store.isChangingServerContext)
+        }
+        .overlay {
+            if store.isChangingServerContext {
+                ZStack {
+                    Color.black.opacity(0.15).ignoresSafeArea()
+                    ProgressView(L("正在切换…"))
+                        .padding(Space.l)
+                        .surface(radius: Radius.inner)
+                }
+            }
+        }
     }
 }
 
@@ -128,6 +148,7 @@ struct MainTabView: View {
         }
         .sheet(item: $store.sheet) { route in
             SheetHost(route: route)
+                .disabled(store.isChangingServerContext)
                 .environment(store)
                 .tint(store.palette.accent)
                 .preferredColorScheme(store.appearance.colorScheme)
@@ -155,7 +176,7 @@ struct SheetHost: View {
         case .addToMenu(let id, let origin): AddToMenuSheet(recipeID: id, origin: origin)
         case .reject(let id): RejectMenuSheet(entryID: id)
         case .menuPicker: MenuPickerSheet()
-        case .memberPicker: NavigationStack { ProfilePickerView(isOnboarding: false) }
+        case .memberPicker: NavigationStack { MemberOrAccountPicker() }
         case .enableAI: NavigationStack { AISettingsView(asSheet: true) }
         case .addCookware: AddCookwareSheet()
         case .editCookware(let id): EditCookwareSheet(cookwareID: id)
@@ -179,7 +200,7 @@ struct RouteView: View {
         case .recommendations: RecommendationsView()
         case .cookware: CookwareListView()
         case .family: FamilyView()
-        case .account: AccountView()
+        case .account: AccountRouteView()
         case .reminders: RemindersView()
         case .categories: CategoriesView()
         case .timezone: TimezoneView()

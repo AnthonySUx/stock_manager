@@ -19,11 +19,9 @@ extension AppStore {
 
     var isServerMode: Bool { server != nil }
 
-    private static let memberKey = "server.memberID"
-
     // MARK: 连接与恢复
 
-    /// 首次连接：拉全部数据，进入选成员页
+    /// 连上一个账号的当前空间：拉全部数据，直接以这个账号在空间里的成员身份进入（#208，没有选人页）
     @MainActor
     func connectServer(_ client: APIClient) async throws {
         server = client
@@ -34,7 +32,9 @@ extension AppStore {
             async let lexicon: Void = refreshIngredientLexicon()
             try await reloadFromServer(client, firstLoad: true)
             await lexicon
+            guard usesServer(client) else { throw CancellationError() }
         } catch {
+            guard usesServer(client) else { throw error }
             server = nil
             serverIngredientLexicon = nil
             serverHouseholdLocale = nil
@@ -42,38 +42,22 @@ extension AppStore {
             RemotePhotos.client = nil
             throw error
         }
-        account = Account(email: client.baseURL.host ?? L("家里的服务器"))
+        account = Account(email: signedInAccount?.email ?? client.baseURL.host ?? L("服务器"))
         familyAccountEmail = nil
-        // 记住的成员还在就直接进；不在了就去选人页
-        if let saved = UserDefaults.standard.object(forKey: Self.memberKey) as? Int,
-           members.contains(where: { $0.id == RemoteID.uuid(.member, saved) }) {
-            currentMemberID = RemoteID.uuid(.member, saved)
-        } else {
-            currentMemberID = nil
-        }
         restoreSavedIntake(client)
         updateIntakeForeground(intakeInForeground)
         await refreshIntakeJobs()
     }
 
-    /// 启动时：钥匙串里有令牌就自动连
+    /// 清掉内存里这个账号的服务器数据，回到登录页。保存的账号和令牌不动（切换账号、会话失效、退出都先走这里）
     @MainActor
-    func restoreServerIfSaved() async {
-        guard server == nil, account == nil, let client = ServerConnection.savedClient() else { return }
-        do {
-            try await connectServer(client)
-        } catch {
-            showToast(L("连不上家里的服务器：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
-        }
-    }
-
-    /// 断开：清掉令牌和记住的成员，回到欢迎页
-    @MainActor
-    func disconnectServer() {
-        ServerConnection.clearSaved()
-        UserDefaults.standard.removeObject(forKey: Self.memberKey)
+    func clearServerSession() {
         server = nil
+        banner = nil
+        toast = nil
+        sheet = nil
         discardIntake()
+        didRestoreIntake = false
         intakeJobs = []
         intakeJobsRevision = UUID()
         serverIngredientLexicon = nil
@@ -92,13 +76,27 @@ extension AppStore {
         menu = []; activities = []; cookHistory = [:]; cookSessions = []
         clearCookState()
         serverEquipmentConfigured = false
+        signedInAccount = nil
+        spaces = []
         logout()
     }
 
-    /// 选了成员：服务器模式下记住是谁（只存在这台设备上）
-    func rememberServerMember(_ id: UUID) {
-        guard isServerMode, let backendID = RemoteID.backendID(id, as: .member) else { return }
-        UserDefaults.standard.set(backendID, forKey: Self.memberKey)
+    /// 这个账号在当前空间里是哪个成员：先用这台设备记住的，再按名字找，最后取第一个
+    func resolveSelfMember(_ list: [Member]) -> UUID? {
+        guard let saved = signedInAccount, let spaceID = server?.spaceID else { return list.first?.id }
+        if let remembered = saved.memberIDs[spaceID], list.contains(where: { $0.id == RemoteID.uuid(.member, remembered) }) {
+            return RemoteID.uuid(.member, remembered)
+        }
+        let name = saved.displayName
+        let found = list.first { $0.name == name }
+            ?? list.first { $0.name.hasPrefix(name + "（") }   // 同名时服务器加后缀，如「小周（2）」
+            ?? (list.count == 1 ? list.first : nil)
+            ?? list.first
+        if let found, let backendID = RemoteID.backendID(found.id, as: .member) {
+            SavedAccounts.update(saved.id) { $0.memberIDs[spaceID] = backendID }
+            signedInAccount?.memberIDs[spaceID] = backendID
+        }
+        return found?.id
     }
 
     // MARK: 加载
@@ -121,7 +119,10 @@ extension AppStore {
         do {
             try await reloadFromServer(client)
         } catch is CancellationError {
+        } catch APIError.sessionInvalid {
+            // handleSessionInvalid already went back to sign-in and said why
         } catch {
+            guard usesServer(client) else { return }
             showToast(L("刷新失败：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
         }
     }
@@ -157,26 +158,30 @@ extension AppStore {
         async let recipesReq = client.allRecipes()
         async let settingsReq = client.settings()
         async let capabilitiesReq = client.capabilities()
+        async let spacesReq = client.spaces()
         let (apiMembers, tree, apiItems, restock, summaries, settings) =
             try await (membersReq, treeReq, itemsReq, restockReq, recipesReq, settingsReq)
         // AI 开关不影响能不能用，取不到就当没开
         let ai = (try? await capabilitiesReq)?.ai
+        let spaceList = try? await spacesReq
         try Task.checkCancellation()
         guard usesServer(client) else { throw CancellationError() }
         guard revision == recipeLocaleRevision else { return false }
         serverAI = ai
+        if let spaceList { spaces = spaceList }
 
         let active = apiMembers.filter { !$0.archived }.sorted { $0.position < $1.position }
         let newMembers = active.map(RemoteMapper.member)
+        if currentMemberID == nil || !newMembers.contains(where: { $0.id == currentMemberID }) {
+            currentMemberID = resolveSelfMember(newMembers)
+        }
         let me = currentMemberID ?? newMembers.first?.id ?? UUID()
         let mapper = RemoteMapper(members: newMembers, actingMemberID: me)
 
         members = newMembers
-        family = Family(id: family?.id ?? UUID(), name: family?.name ?? L("我家"),
+        let spaceName = spaces.first { $0.id == client.spaceID }?.name
+        family = Family(id: family?.id ?? UUID(), name: spaceName ?? family?.name ?? L("我家"),
                         creatorID: newMembers.first?.id ?? me, memberIDs: newMembers.map(\.id), inviteCode: "")
-        if let cur = currentMemberID, !newMembers.contains(where: { $0.id == cur }) {
-            currentMemberID = nil   // 成员被归档了：回选人页
-        }
 
         categories = mapper.categories(tree)
         items = apiItems.filter { $0.status != .consumed }.map(mapper.item)
@@ -239,7 +244,7 @@ extension AppStore {
     }
 
     func usesServer(_ client: APIClient) -> Bool {
-        server?.baseURL == client.baseURL && server?.token == client.token && server?.session === client.session
+        server?.contextID == client.contextID && server?.spaceID == client.spaceID
     }
 
     /// 打开菜谱或开始做饭时补齐步骤等详情
@@ -295,26 +300,5 @@ extension AppStore {
                 showToast(L("收藏没保存：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
             }
         }
-    }
-
-    /// 服务器上一个成员都没有时，先建一个
-    @MainActor
-    func createServerMember(name: String, colorHex: UInt32) async throws {
-        guard let client = server else { return }
-        let m = try await client.createMember(API.MemberCreate(name: name, color: RemoteMapper.colorString(colorHex)))
-        let member = RemoteMapper.member(m)
-        members.append(member)
-        if family == nil {
-            family = Family(name: L("我家"), creatorID: member.id, memberIDs: [member.id], inviteCode: "")
-        } else {
-            family?.memberIDs.append(member.id)
-        }
-    }
-
-    /// 服务器模式下校验成员的 4 位密码
-    @MainActor
-    func verifyServerPin(_ memberID: UUID, _ pin: String) async throws -> Bool {
-        guard let client = server, let backendID = RemoteID.backendID(memberID, as: .member) else { return false }
-        return try await client.verifyPin(memberID: backendID, pin: pin)
     }
 }

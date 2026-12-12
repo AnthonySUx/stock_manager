@@ -1,7 +1,7 @@
 import XCTest
 @testable import StockManager
 
-/// 连服务器时的加载、成员 PIN 校验和写入拦截。服务器用 StubProtocol 按路径回放真实格式的 JSON。
+/// 连服务器时的加载、认出自己是哪个成员和写入拦截。服务器用 StubProtocol 按路径回放真实格式的 JSON。
 @MainActor
 final class ServerModeTests: XCTestCase {
 
@@ -11,18 +11,8 @@ final class ServerModeTests: XCTestCase {
         return APIClient(baseURL: URL(string: "http://stub.local/api")!, token: "t0ken", session: URLSession(configuration: config))
     }
 
-    /// 测试跑在 App 里、和 App 共用 UserDefaults：先存下真正记住的成员，测完放回去
-    private var savedMember: Any?
-
-    override func setUp() {
-        super.setUp()
-        savedMember = UserDefaults.standard.object(forKey: "server.memberID")
-        UserDefaults.standard.removeObject(forKey: "server.memberID")
-    }
-
     override func tearDown() {
         StubProtocol.handler = nil
-        UserDefaults.standard.set(savedMember, forKey: "server.memberID")
         super.tearDown()
     }
 
@@ -85,11 +75,8 @@ final class ServerModeTests: XCTestCase {
             """#)
         case "/api/capabilities":
             return (200, #"{"ai": {"text": true, "vision": true, "asr": false}}"#)
-        case "/api/members/1/verify-pin":
-            let body = String(data: req.bodyStreamData ?? req.httpBody ?? Data(), encoding: .utf8) ?? ""
-            if body.contains("1234") { return (204, "") }
-            if body.contains("9999") { return (429, #"{"code": "pin_locked", "params": {"retry_after": 240}, "detail": "locked"}"#) }
-            return (422, #"{"code": "pin_incorrect", "params": {}, "detail": "wrong"}"#)
+        case "/api/spaces":
+            return (200, #"[{"id": 11, "kind": "personal", "name": "妈妈", "member_count": 1, "can_remove": true}, {"id": 12, "kind": "shared", "name": "我家", "member_count": 1, "can_remove": true}]"#)
         default:
             return (404, #"{"code": "not_found", "params": {}, "detail": "\#(path)"}"#)
         }
@@ -101,9 +88,9 @@ final class ServerModeTests: XCTestCase {
         try await store.connectServer(Self.client())
 
         XCTAssertTrue(store.isServerMode)
-        XCTAssertEqual(store.phase, .profilePicker, "connected, nobody picked yet")
+        XCTAssertEqual(store.phase, .main, "accounts have no member picker (#208)")
         XCTAssertEqual(store.members.map(\.name), ["妈妈"], "archived members are hidden")
-        XCTAssertTrue(store.members[0].hasPin)
+        XCTAssertFalse(store.members[0].hasPin, "profile PINs are not used with accounts")
         XCTAssertEqual(store.items.map(\.name), ["鸡蛋"], "consumed items are not shown")
         XCTAssertEqual(store.items[0].ownerID, RemoteID.uuid(.member, 1))
         XCTAssertEqual(store.shopping.map(\.name), ["番茄"])
@@ -214,31 +201,27 @@ final class ServerModeTests: XCTestCase {
         XCTAssertEqual(fork.servings, 4)
     }
 
-    func testRememberedMemberSkipsThePicker() async throws {
-        StubProtocol.handler = ServerModeTests.household
-        UserDefaults.standard.set(1, forKey: "server.memberID")
-        let store = AppStore()
-        try await store.connectServer(Self.client())
-        XCTAssertEqual(store.phase, .main)
-        XCTAssertEqual(store.me?.name, "妈妈")
-    }
-
-    func testPinVerification() async throws {
-        StubProtocol.handler = ServerModeTests.household
-        let store = AppStore()
-        try await store.connectServer(Self.client())
-        let mom = store.members[0].id
-        let right = try await store.verifyServerPin(mom, "1234")
-        XCTAssertTrue(right)
-        let wrong = try await store.verifyServerPin(mom, "0000")
-        XCTAssertFalse(wrong)
-        do {
-            _ = try await store.verifyServerPin(mom, "9999")
-            XCTFail("expected pin_locked")
-        } catch {
-            XCTAssertEqual(error as? APIError, .pinLocked(retryAfter: 240))
-            XCTAssertEqual(error.localizedDescription, "密码错太多次，请 4 分钟后再试")
+    /// 账号在空间里的成员：按名字认出来，并记在这台设备上
+    func testSignedInAccountIsItsOwnMemberInTheSpace() async throws {
+        StubProtocol.handler = { request in
+            if request.url?.path == "/api/members" {
+                return (200, #"""
+                [{"id": 1, "name": "爸爸", "color": "#C0532E", "archived": false, "position": 0, "has_pin": false,
+                  "created_at": "2026-11-29T00:00:00", "updated_at": "2026-11-29T00:00:00", "archived_at": null},
+                 {"id": 4, "name": "妈妈（2）", "color": "#3F7AA6", "archived": false, "position": 1, "has_pin": false,
+                  "created_at": "2026-11-29T00:00:00", "updated_at": "2026-11-29T00:00:00", "archived_at": null}]
+                """#)
+            }
+            return Self.household(request)
         }
+        let store = AppStore()
+        store.signedInAccount = SavedAccount(serverURL: "http://stub.local/api", accountID: 3, email: "mom@example.com",
+                                             displayName: "妈妈", lastSpaceID: 12)
+        try await store.connectServer(Self.client().inSpace(12))
+        XCTAssertEqual(store.phase, .main)
+        XCTAssertEqual(store.me?.name, "妈妈（2）", "a name the space made unique still matches")
+        XCTAssertEqual(store.signedInAccount?.memberIDs[12], 4)
+        XCTAssertEqual(store.family?.name, "我家", "the household shown is the current space")
     }
 
     func testServerWritesAreBlockedButLocalOnesAreNot() async throws {
@@ -257,7 +240,7 @@ final class ServerModeTests: XCTestCase {
         StubProtocol.handler = { _ in (401, #"{"code":"unauthorized","params":{},"detail":"Missing or invalid API token"}"#) }
         let store = AppStore()
         do { try await store.connectServer(Self.client()); XCTFail("expected 401") }
-        catch { XCTAssertEqual(error as? APIError, .unauthorized) }
+        catch { XCTAssertEqual(error as? APIError, .sessionInvalid, "a 401 with a token is a lost session") }
         XCTAssertFalse(store.isServerMode)
         XCTAssertEqual(store.phase, .auth)
     }

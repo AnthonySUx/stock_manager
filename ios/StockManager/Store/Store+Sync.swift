@@ -157,6 +157,7 @@ extension AppStore {
                 let local = it
                 enqueue(L("添加 \(it.name)")) { client, store in
                     let created = try await client.createItem(try mapper.itemCreate(local))
+                    guard store.usesServer(client), !Task.isCancelled else { return }
                     store.createdIDs[local.id] = created.id
                 }
             }
@@ -178,6 +179,7 @@ extension AppStore {
                 let body = mapper.restockCreate(s)
                 enqueue(L("加入 \(s.name)")) { client, store in
                     let created = try await client.createRestock(body)
+                    guard store.usesServer(client), !Task.isCancelled else { return }
                     store.createdIDs[localID] = created.id
                     // 同一样东西以前附过图：服务器在新建时就带上张数（#146）
                     if let n = created.notePhotoCount, let i = store.shopping.firstIndex(where: { $0.id == localID }) {
@@ -236,10 +238,12 @@ extension AppStore {
                     if let src = forkOf, let srcID = store.backendID(src, .recipe) {
                         // 复刻：先让服务器复刻（记下 base_recipe_id），再把编辑过的内容写上去
                         let forked = try await client.forkRecipe(srcID)
+                        guard store.usesServer(client), !Task.isCancelled else { return }
                         created = try await client.updateRecipe(forked.id, body)
                     } else {
                         created = try await client.createRecipe(body)
                     }
+                    guard store.usesServer(client), !Task.isCancelled else { return }
                     store.createdIDs[localID] = created.id
                     store.recipeDetailsLoaded.insert(localID)
                 }
@@ -282,6 +286,7 @@ extension AppStore {
                 let body = API.MemberCreate(name: m.name, color: RemoteMapper.colorString(m.colorHex))
                 enqueue(L("添加成员 \(m.name)")) { client, store in
                     let created = try await client.createMember(body)
+                    guard store.usesServer(client), !Task.isCancelled else { return }
                     store.createdIDs[localID] = created.id
                 }
             }
@@ -370,9 +375,11 @@ extension AppStore {
                 }
                 do {
                     let result = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote))
+                    guard store.usesServer(client), !Task.isCancelled else { return }
                     store.reportCookShortfalls(name, result.lines ?? [])
                 } catch APIError.server(status: 409, code: "cook_nothing_consumed", _) {
                     // 选的食材一样都没扣成功（多半被别人先用掉了）：问一句要不要不扣库存、只记做过（#122）
+                    guard store.usesServer(client), !Task.isCancelled else { return }
                     store.offerCookWithoutDeducting(recipeID: bid, name: name, note: myNote)
                 }
             }
@@ -392,11 +399,14 @@ extension AppStore {
 
     @MainActor
     func offerCookWithoutDeducting(recipeID: Int, name: String, note: String?) {
+        guard let client = server else { return }
+        writeFailureRevision += 1
         withAnimation(Motion.snappy) {
             banner = NetworkBanner(message: L("做「\(name)」：选的食材都没有扣成功，可能已经被用掉了。仍然记为做过（不扣库存）吗？"),
                                    retry: { [weak self] in
-                                       self?.banner = nil
-                                       self?.enqueue(L("记为做过「\(name)」")) { client, _ in
+                                       guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
+                                       self.banner = nil
+                                       self.enqueue(L("记为做过「\(name)」")) { client, _ in
                                            _ = try await client.cook(recipeID: recipeID, API.CookRequest(consumeItems: [], notes: note))
                                        }
                                    },
@@ -426,21 +436,28 @@ extension AppStore {
     /// 一个接一个地发：后一个请求可能要用前一个请求建出来的 id
     @MainActor
     func enqueue(_ label: String, _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) {
+        guard let client = server, !isChangingServerContext else { return }
         let previous = syncChain
         syncChain = Task { @MainActor [weak self] in
             await previous?.value
-            guard let self, let client = self.server else { return }
+            guard let self, self.usesServer(client), !Task.isCancelled else { return }
             self.pendingWrites += 1
             defer { self.pendingWrites -= 1 }
             do {
                 try await op(client, self)
+                guard self.usesServer(client), !Task.isCancelled else { return }
             } catch is CancellationError {
+            } catch APIError.sessionInvalid {
+                self.handleSessionInvalid(token: client.token)
             } catch {
+                guard self.usesServer(client), !Task.isCancelled else { return }
+                self.writeFailureRevision += 1
                 let message = L("「\(label)」没写进服务器：\(error.localizedDescription)")
                 withAnimation(Motion.snappy) {
                     self.banner = NetworkBanner(message: message, retry: { [weak self] in
-                        self?.banner = nil
-                        self?.enqueue(label, op)
+                        guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
+                        self.banner = nil
+                        self.enqueue(label, op)
                     })
                 }
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
@@ -485,9 +502,11 @@ extension AppStore {
                 let subs = g.subs.filter { $0.name != g.name }
                 enqueue(L("新建分类「\(g.name)」")) { client, store in
                     let top = try await client.createCategory(API.CategoryCreate(name: g.name, recipeUsage: g.entersRecipes ? "always" : "never"))
+                    guard store.usesServer(client), !Task.isCancelled else { return }
                     store.createdIDs[groupID] = top.id
                     for s in subs {
                         let child = try await client.createCategory(API.CategoryCreate(name: s.name, parentId: top.id, recipeUsage: s.entersRecipes ? "always" : "never", defaultShelfLifeDays: s.shelfDays))
+                        guard store.usesServer(client), !Task.isCancelled else { return }
                         store.createdIDs[s.id] = child.id
                     }
                 }
@@ -508,6 +527,7 @@ extension AppStore {
                     enqueue(L("新建分类「\(s.name)」")) { client, store in
                         guard let parent = store.backendID(groupID, .category) else { throw SyncError.notSynced(g.name) }
                         let child = try await client.createCategory(API.CategoryCreate(name: s.name, parentId: parent, recipeUsage: s.entersRecipes ? "always" : "never", defaultShelfLifeDays: s.shelfDays))
+                        guard store.usesServer(client), !Task.isCancelled else { return }
                         store.createdIDs[subID] = child.id
                     }
                 }
@@ -522,21 +542,5 @@ extension AppStore {
         }
         enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
         return nil
-    }
-
-    /// 设 / 改自己的进入密码：服务器校验旧密码（current），成功后本机只记「设了」
-    @MainActor
-    func setServerPin(_ pin: String, current: String?, for memberID: UUID) async throws {
-        guard let client = server, let bid = backendID(memberID, .member) else { return }
-        let m = try await client.setPin(memberID: bid, API.PinSet(pin: pin, currentPin: current))
-        if let i = members.firstIndex(where: { $0.id == memberID }) { members[i].pin = m.hasPin ? Member.serverPin : nil }
-    }
-
-    /// 取消进入密码：带现在的密码，服务器校验
-    @MainActor
-    func clearServerPin(current: String, for memberID: UUID) async throws {
-        guard let client = server, let bid = backendID(memberID, .member) else { return }
-        let m = try await client.clearPin(memberID: bid, API.PinClear(currentPin: current))
-        if let i = members.firstIndex(where: { $0.id == memberID }) { members[i].pin = m.hasPin ? Member.serverPin : nil }
     }
 }
