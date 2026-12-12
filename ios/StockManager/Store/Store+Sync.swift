@@ -18,7 +18,7 @@ extension AppStore {
     static let syncedWrites: Set<String> = [
         "添加库存", "修改库存", "删除", "改保质期", "消耗", "合并库存", "AI 入库",
         "加入购物清单", "加购物项", "购物项", "勾选", "移回待买", "入库", "补登", "调整数量", "部分购买",
-        "撤销", "扣库存", "菜谱", "保存菜谱", "删除菜谱",
+        "撤销", "扣库存", "加一道菜", "菜谱", "保存菜谱", "删除菜谱",
         "提醒设置", "时区", "添加厨具", "删除厨具", "厨具", "添加成员", "移除成员", "资料",
         "位置改名", "删除位置",
     ]
@@ -77,30 +77,29 @@ extension AppStore {
         if let problem = preflight(since: before, mapper: mapper) { return problem }
         var needsRefresh = false
         // 做饭扣库存：库存的减少由 /recipes/{id}/cook 一起完成（cook() / cookMeal() 里已排队），这里不再逐件 consume
-        let itemsHandledByCook = what == "扣库存"
+        let itemsHandledByCook = what == "扣库存" || what == "加一道菜"
 
         let oldItems = Dictionary(uniqueKeysWithValues: before.items.map { ($0.id, $0) })
         let newItems = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
         let oldShop = Dictionary(uniqueKeysWithValues: before.shopping.map { ($0.id, $0) })
 
-        // 1. 购物清单里「入库了」的：后端 /done 一次完成「补货项结束 + 建库存」，本机为此新建/合并的库存就不再单独发
-        var stockedNames = Set<String>()
-        var restNames = Set<String>()
+        // /done 已同时创建独立批次和保留的差额，不能再次提交。
+        var stockedRows = Set<UUID>()
+        var stockedItems = Set<UUID>()
+        var remainders = Set<UUID>()
         for s in shopping {
             guard let old = oldShop[s.id], s.stockedQty > old.stockedQty + 0.0001 else { continue }
             let qty = s.stockedQty - old.stockedQty
-            stockedNames.insert(s.name)
+            stockedRows.insert(s.id)
             // 差额：清单原计划还没入库的部分比这次少
             let planned = old.quantity.map { max(0, $0 - old.stockedQty) }
             let short = planned.map { qty + 0.0001 < $0 } ?? false
-            // 差额要不要：入库审核里选「放回待买」时，本机会新插一条同名待买（settleShortfall）
-            let keep = shopping.contains { oldShop[$0.id] == nil && $0.name == s.name && !$0.isDone }
-            if keep { restNames.insert(s.name) }
-            // 入库后的库存：本机这次新建的同名那件（或合并的那件）提供位置、保质期、分类
-            let stockItem = items.first { oldItems[$0.id] == nil && $0.name == s.name }
-                ?? items.first { $0.name == s.name && (oldItems[$0.id]?.quantity ?? .infinity) < $0.quantity }
+            let keep = s.remainderID != nil || !s.isDone
+            if let remainder = s.remainderID { remainders.insert(remainder) }
+            let stockItem = s.stockedItemID.flatMap { newItems[$0] }
+            if let stockItem { stockedItems.insert(stockItem.id) }
             let localID = s.id
-            if s.offList || backendID(localID, .restock) == nil {
+            if s.offList {
                 // 清单外补登的：服务器上没有对应补货项，直接建库存
                 if var created = stockItem {
                     created.quantity = qty
@@ -119,6 +118,9 @@ extension AppStore {
                     remainingAction: short ? (keep ? "keep" : "drop") : nil)
                 enqueue(L("入库 \(s.name)")) { client, store in
                     guard let id = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }
+                    if old.unit.isEmpty, !s.unit.isEmpty {
+                        _ = try await client.updateRestock(id, .init(quantityUnit: .value(s.unit)))
+                    }
                     _ = try await client.completeRestock(id, body)
                 }
             }
@@ -135,8 +137,6 @@ extension AppStore {
         for it in items where !itemsHandledByCook {
             if let old = oldItems[it.id] {
                 guard old != it else { continue }
-                // 入库合并带来的数量增加，已经由 /done 处理
-                if stockedNames.contains(it.name), it.quantity > old.quantity, sameExceptQuantity(old, it) { continue }
                 let localID = it.id
                 if it.quantity < old.quantity - 0.0001, sameExceptQuantity(old, it) {
                     // 只少了数量 = 用掉了：走 consume，后端会记消耗、用完会标成已消耗
@@ -147,13 +147,16 @@ extension AppStore {
                     }
                 } else {
                     let category = it.subcategoryID.flatMap { backendID($0, .category) }
-                    let body = mapper.itemUpdate(it, categoryID: category)
+                    let body = mapper.itemUpdate(it, from: old, categoryID: category)
+                    let clear = it.quantity == 0 && old.quantity > 0
+                    guard body != nil || clear else { continue }
                     enqueue(L("修改 \(it.name)")) { client, store in
                         guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(it.name) }
-                        _ = try await client.updateItem(bid, body)
+                        if let body { _ = try await client.updateItem(bid, body) }
+                        if clear { _ = try await client.consumeItem(bid, .init(quantity: old.quantity)) }
                     }
                 }
-            } else if !stockedNames.contains(it.name) {
+            } else if !stockedItems.contains(it.id) {
                 let local = it
                 enqueue(L("添加 \(it.name)")) { client, store in
                     let created = try await client.createItem(try mapper.itemCreate(local))
@@ -175,7 +178,7 @@ extension AppStore {
             let localID = s.id
             guard let old = oldShop[s.id] else {
                 // 新加的：清单外补登的只在本机；入库时「放回待买」的差额由后端自己留在原来那条上
-                if s.offList || restNames.contains(s.name) { continue }
+                if s.offList || remainders.contains(s.id) { continue }
                 let body = mapper.restockCreate(s)
                 enqueue(L("加入 \(s.name)")) { client, store in
                     let created = try await client.createRestock(body)
@@ -188,10 +191,10 @@ extension AppStore {
                 }
                 continue
             }
-            if s.offList || stockedNames.contains(s.name) { continue }
+            if s.offList || stockedRows.contains(s.id) { continue }
             if s.name != old.name || s.quantity != old.quantity || s.unit != old.unit ||
                 s.unitSource != old.unitSource || s.note != old.note {
-                let body = mapper.restockUpdate(s)
+                let body = mapper.restockUpdate(s, from: old)
                 enqueue(L("修改 \(s.name)")) { client, store in
                     guard let bid = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }
                     _ = try await client.updateRestock(bid, body)
@@ -304,9 +307,7 @@ extension AppStore {
         let oldItems = Dictionary(uniqueKeysWithValues: before.items.map { ($0.id, $0) })
         for it in items where oldItems[it.id] == nil {
             // 新库存要有服务器认识的分类（入库由 /done 处理分类，这里只管直接新建的）
-            let stockedIn = shopping.contains { s in
-                s.name == it.name && s.stockedQty > (before.shopping.first { $0.id == s.id }?.stockedQty ?? 0)
-            }
+            let stockedIn = shopping.contains { !$0.offList && $0.stockedItemID == it.id }
             if it.subcategoryID.flatMap({ backendID($0, .category) }) == nil, !stockedIn {
                 return L("「\(it.name)」还没选分类，服务器要求每件库存都有分类")
             }

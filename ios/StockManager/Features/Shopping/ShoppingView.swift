@@ -6,7 +6,14 @@ struct ShoppingView: View {
     @State private var addingOffList = false
     @State private var offName = ""
     @State private var offQty = "1"
+    @State private var offListError: String?
     @State private var offUnit = "个"
+
+    static func offListQuantity(_ input: String) -> Double? {
+        guard let value = parseNumber(input), value.isFinite, value > 0, value <= maxStockQuantity else { return nil }
+        let rounded = (value * 1000).rounded() / 1000
+        return rounded > 0 ? rounded : nil
+    }
 
     var body: some View {
         LoadGate(key: "shopping") {
@@ -108,20 +115,29 @@ struct ShoppingView: View {
             Button("下一步：核对入库") {
                 let n = offName.trimmingCharacters(in: .whitespaces)
                 guard !n.isEmpty else { return }
-                let q = parseNumber(offQty) ?? 1
+                guard let q = Self.offListQuantity(offQty) else {
+                    offListError = (parseNumber(offQty) ?? 0) > maxStockQuantity
+                        ? L("数量不能超过 999999999.999") : L("填一个大于 0 的数字")
+                    DispatchQueue.main.async { addingOffList = true }
+                    return
+                }
                 var id: UUID?
-                if store.commit("补登", toast: nil, { id = store.addOffListBought(name: n, qty: max(q, 0.01), unit: offUnit.trimmingCharacters(in: .whitespaces)) }), let id {
+                if store.commit("补登", toast: nil, { id = store.addOffListBought(name: n, qty: q, unit: offUnit.trimmingCharacters(in: .whitespaces)) }), let id {
                     // 直接进同一套入库审核表单
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { store.sheet = .stockIn([id]) }
                 }
             }
-        } message: { Text("清单里没有、顺手买回来的，直接记到已买，再核对入库") }
+        } message: {
+            if let offListError { Text(offListError) }
+            else { Text("清单里没有、顺手买回来的，直接记到已买，再核对入库") }
+        }
     }
 
     /// 已买区顶部的两个入口
     private var boughtActions: some View {
         HStack(spacing: Space.xs) {
             Button {
+                offListError = nil
                 offName = ""; offQty = "1"; offUnit = "个"
                 addingOffList = true
             } label: {
@@ -316,6 +332,9 @@ struct ShoppingRow: View {
                         .buttonStyle(SmallPillButtonStyle())
                 }
                 .transition(.scale.combined(with: .opacity))
+            } else if store.isServerMode && item.unstockedQty > 0 {
+                Button(L("核对入库")) { store.sheet = .stockIn([item.id]) }
+                    .buttonStyle(SmallPillButtonStyle())
             }
         }
         .padding(.vertical, 4)
@@ -460,7 +479,7 @@ struct ShoppingFormView: View {
             case .add(let d): draft = d ?? ShoppingDraft(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nameFocused = true }
             case .edit(let id):
                 if let s = store.shoppingItem(id) {
-                    draft = ShoppingDraft(name: s.name, quantity: s.quantity.map(fmt) ?? "", unit: s.unit, note: s.note, source: s.source, linkedItemID: s.linkedItemID, forToday: s.forToday, categoryID: s.categoryID)
+                    draft = ShoppingDraft(name: s.name, quantity: s.quantity.map(editableQuantity) ?? "", unit: s.unit, note: s.note, source: s.source, linkedItemID: s.linkedItemID, forToday: s.forToday, categoryID: s.categoryID)
                     photos = s.notePhotos.compactMap(PhotoStore.load)
                     if store.isServerMode && s.notePhotoCount > 0 {
                         serverPhotosLoading = true
@@ -565,7 +584,7 @@ struct ShoppingFormView: View {
                 Text("快用完的").font(.caption).foregroundStyle(Tone.inkSoft)
                 FlowLayout(spacing: 6) {
                     ForEach(Array(low)) { i in
-                        Button { draft.name = i.name; draft.unit = i.unit; draft.linkedItemID = i.id; if let r = i.restockQty { draft.quantity = fmt(r) } } label: {
+                        Button { draft.name = i.name; draft.unit = i.unit; draft.linkedItemID = i.id; if let r = i.restockQty { draft.quantity = editableQuantity(r) } } label: {
                             Text(i.name).font(.footnote).padding(.horizontal, 10).padding(.vertical, 5).background(Tone.wash, in: Capsule()).foregroundStyle(Tone.ink)
                         }.buttonStyle(.plain)
                     }
@@ -656,13 +675,7 @@ struct PartialBuySheet: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("保存") {
                             guard let v = parseNumber(qty), v > 0 else { error = L("填一个大于 0 的数字"); return }
-                            let ok = store.commit("部分购买", toast: L("已记下买到 \(item.quantityText(v))")) {
-                                store.partialBuy(item.id, qty: v)
-                                if stockNow {
-                                    let target = store.existingItem(named: item.name, unit: item.unit)
-                                    _ = store.stockIn([AppStore.StockInEntry(shoppingID: item.id, name: item.name, qty: v, unit: item.unit, location: target?.location ?? store.lastLocation, expiry: nil, mergeTargetID: target?.id)])
-                                }
-                            }
+                            let ok = Self.save(item, qty: v, stockNow: stockNow, store: store)
                             if ok { dismiss() }
                         }.fontWeight(.semibold)
                     }
@@ -673,8 +686,24 @@ struct PartialBuySheet: View {
         .onAppear {
             // 默认值：剩下的一半（至少 1），再用加减号调
             if qty.isEmpty, let it = store.shoppingItem(shoppingID) {
-                qty = fmt(max(1, ((it.remaining ?? 2) / 2).rounded(.down)))
+                qty = editableQuantity(max(1, ((it.remaining ?? 2) / 2).rounded(.down)))
             }
+        }
+    }
+
+    static func save(_ item: ShoppingItem, qty: Double, stockNow: Bool, store: AppStore) -> Bool {
+        let line = stockNow ? StockInSheet.reviewLine(item, store: store) : nil
+        let missing = line?.needsCategory == true
+        let message = missing ? L("已记下购买数量。请到核对入库选择分类后再入库。") : L("已记下买到 \(item.quantityText(qty))")
+        return store.commit("部分购买", toast: message) {
+            store.partialBuy(item.id, qty: qty)
+            guard let line, !missing else { return }
+            var entry = line.entry(qty: qty)
+            if !store.isServerMode {
+                entry.unit = item.unit
+                entry.expiry = nil
+            }
+            _ = store.stockIn([entry])
         }
     }
 }
@@ -693,7 +722,7 @@ struct AdjustBoughtSheet: View {
                 Form {
                     Section {
                         LabeledContent("实际买到") {
-                            QtyStepper(text: $qty, unit: item.unit, unitSource: item.unitSource, context: .stock, min: max(0.01, item.stockedQty), title: L("实际买到"))
+                            QtyStepper(text: $qty, unit: item.unit, unitSource: item.unitSource, context: .stock, min: max(0.001, item.stockedQty), title: L("实际买到"))
                         }
                     } footer: {
                         Text(item.quantity.map { L("清单上是 \(item.quantityText($0))。少买的部分，入库时再决定要不要放回待买。") } ?? L("清单上没写数量。"))
@@ -713,7 +742,7 @@ struct AdjustBoughtSheet: View {
                         .disabled((parseNumber(qty) ?? 0) <= 0)
                     }
                 }
-                .onAppear { if qty.isEmpty { qty = fmt(item.boughtQty) } }
+                .onAppear { if qty.isEmpty { qty = editableQuantity(item.boughtQty) } }
             }
         }
         .presentationDetents([.height(260)])
@@ -745,6 +774,16 @@ struct StockInSheet: View {
         /// 清单原计划数量（还没入库的部分），用来对账
         var planned: Double?
         var rest: Rest?
+        var needsCategory = false
+        var stockCategoryID: UUID?
+
+        var missingCategory: Bool { needsCategory && stockCategoryID == nil }
+
+        func entry(qty: Double) -> AppStore.StockInEntry {
+            .init(shoppingID: id, name: name, qty: qty, unit: unit, location: location,
+                  expiry: hasExpiry ? expiry : nil, mergeTargetID: merge ? targetID : nil,
+                  stockCategoryID: stockCategoryID)
+        }
 
         func shortfall() -> Double {
             guard let p = planned, let q = parseNumber(qty) else { return 0 }
@@ -767,7 +806,26 @@ struct StockInSheet: View {
                                 LabeledContent("数量") {
                                     HStack {
                                         QtyStepper(text: $l.qty, unit: "", context: .stock, title: L("入库数量"))
-                                        TextField("单位", text: $l.unit).frame(width: 52).multilineTextAlignment(.center).padding(.vertical, 4).background(Tone.wash, in: Capsule())
+                                        if store.isServerMode, let unit = store.shoppingItem(l.id)?.unit, !unit.isEmpty {
+                                            Text(unit)
+                                        } else {
+                                            TextField("单位", text: $l.unit).frame(width: 52).multilineTextAlignment(.center).padding(.vertical, 4).background(Tone.wash, in: Capsule())
+                                        }
+                                    }
+                                }
+                                if l.needsCategory {
+                                    Picker(L("分类"), selection: $l.stockCategoryID) {
+                                        Text(L("未分类")).tag(UUID?.none)
+                                        ForEach(store.categories) { group in
+                                            Section(group.name) {
+                                                ForEach(group.subs) { sub in
+                                                    Text(sub.name).tag(Optional(sub.id))
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if l.missingCategory {
+                                        FieldError(text: L("无法确定库存分类，请先选择分类。"))
                                     }
                                 }
                                 shortfallRow($l)
@@ -777,7 +835,7 @@ struct StockInSheet: View {
                                     DatePicker("过期日", selection: $l.expiry, displayedComponents: .date)
                                     if let h = l.expiryHint { Text(h).font(.caption).foregroundStyle(Tone.inkSoft) }
                                 }
-                                if let t = l.targetID, let existing = store.item(t) {
+                                if !store.isServerMode, let t = l.targetID, let existing = store.item(t) {
                                     Toggle(isOn: $l.merge) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text("合并到已有库存")
@@ -798,7 +856,8 @@ struct StockInSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("入库", action: confirm)
                         .fontWeight(.semibold)
-                        .disabled(lines.allSatisfy { $0.alreadyStocked || !$0.include })
+                        .disabled(lines.allSatisfy { $0.alreadyStocked || !$0.include }
+                                  || lines.contains { $0.include && !$0.alreadyStocked && $0.missingCategory })
                 }
             }
         }
@@ -828,18 +887,21 @@ struct StockInSheet: View {
 
     private func prefill() {
         guard lines.isEmpty else { return }
-        lines = shoppingIDs.compactMap { store.shoppingItem($0) }.map { s in
-            let target = store.existingItem(named: s.name, unit: s.unit)
-            // 数量默认 = 已买数量（没入库的部分）
-            let qty = s.unstockedQty > 0 ? s.unstockedQty : (s.quantity ?? 1)
-            let est = store.estimatedExpiry(for: s.name, existing: target, subcategoryID: target?.subcategoryID)
-            // 对账基数：清单原计划里还没入库的部分；已经对过账的不再问
-            let planned = s.reconciled ? nil : s.quantity.map { max(0, $0 - s.stockedQty) }
-            return Line(id: s.id, name: s.name, qty: fmt(qty), unit: s.unit.isEmpty ? (target?.unit ?? "") : s.unit,
-                        location: target?.location ?? store.lastLocation, hasExpiry: est != nil, expiry: est?.date ?? .day(7),
-                        expiryHint: est?.hint, merge: target != nil, targetID: target?.id,
-                        alreadyStocked: s.unstockedQty <= 0 && s.stockedQty > 0, planned: planned)
-        }
+        lines = shoppingIDs.compactMap { store.shoppingItem($0) }.map { Self.reviewLine($0, store: store) }
+    }
+
+    static func reviewLine(_ s: ShoppingItem, store: AppStore) -> Line {
+        let (target, category) = store.stockInDefaults(for: s)
+        // 数量默认 = 已买数量（没入库的部分）
+        let qty = s.unstockedQty > 0 ? s.unstockedQty : (s.quantity ?? 1)
+        let est = store.estimatedExpiry(for: s.name, existing: target, subcategoryID: category)
+        // 对账基数：清单原计划里还没入库的部分；已经对过账的不再问
+        let planned = s.reconciled || (store.isServerMode && !s.isDone) ? nil : s.quantity.map { max(0, $0 - s.stockedQty) }
+        return Line(id: s.id, name: s.name, qty: editableQuantity(qty), unit: s.unit.isEmpty ? (target?.unit ?? "") : s.unit,
+                    location: target?.location ?? store.lastLocation, hasExpiry: est != nil, expiry: est?.date ?? .day(7),
+                    expiryHint: est?.hint, merge: !store.isServerMode && target != nil, targetID: store.isServerMode ? nil : target?.id,
+                    alreadyStocked: s.unstockedQty <= 0 && s.stockedQty > 0, planned: planned,
+                    needsCategory: store.isServerMode && category == nil, stockCategoryID: category)
     }
 
     private func confirm() {
@@ -849,9 +911,14 @@ struct StockInSheet: View {
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             return
         }
+        if Self.submit(active, store: store) { dismiss() }
+    }
+
+    static func submit(_ active: [Line], store: AppStore) -> Bool {
+        guard !active.contains(where: { $0.missingCategory }) else { return false }
         let entries = active.compactMap { l -> AppStore.StockInEntry? in
             guard let q = parseNumber(l.qty), q > 0 else { return nil }
-            return AppStore.StockInEntry(shoppingID: l.id, name: l.name, qty: q, unit: l.unit, location: l.location, expiry: l.hasExpiry ? l.expiry : nil, mergeTargetID: l.merge ? l.targetID : nil)
+            return l.entry(qty: q)
         }
         var n = 0
         let ok = store.commit("入库", toast: nil) {
@@ -864,7 +931,7 @@ struct StockInSheet: View {
         if ok {
             let back = active.filter { $0.shortfall() > 0 && $0.rest == .keep }.count
             store.showToast(n > 0 ? L("已入库 \(n) 项") + (back > 0 ? L("，差额已放回待买") : "") : L("没有需要入库的"))
-            dismiss()
         }
+        return ok
     }
 }

@@ -518,12 +518,13 @@ extension AppStore {
         shopping[i].reconciled = true
         let s = shopping[i]
         guard keepRest, shortfall > 0 else { return }
-        if pendingShopping(named: s.matchName) != nil { return }
+        if !isServerMode, pendingShopping(named: s.matchName) != nil { return }
         var rest = ShoppingItem(name: s.name, quantity: shortfall, unit: s.unit, source: s.source, addedBy: s.addedBy, addedAt: .now,
                                 note: s.note, linkedItemID: s.linkedItemID, sourceName: s.sourceName, unitSource: s.unitSource)
         rest.forToday = s.forToday
         rest.categoryID = s.categoryID
         rest.notePhotos = PhotoStore.copy(s.notePhotos, toShopping: rest.id)
+        if isServerMode { shopping[i].remainderID = rest.id }
         shopping.insert(rest, at: 0)
         log(L("把 \(s.name) 还差的 \(s.quantityText(shortfall)) 放回了待买"), symbol: "arrow.uturn.backward")
     }
@@ -545,6 +546,23 @@ extension AppStore {
         })
     }
 
+    func stockInDefaults(for row: ShoppingItem) -> (source: InventoryItem?, category: UUID?) {
+        guard isServerMode else {
+            let target = existingItem(named: row.name, unit: row.unit)
+            return (target, target?.subcategoryID)
+        }
+        let linked = row.linkedItemID.flatMap { item($0) }
+        // 同名批次只提供表单默认值，不能成为联网入库的合并目标。
+        func validCategory(_ id: UUID?) -> UUID? {
+            guard let id, backendID(id, .category) != nil else { return nil }
+            return id
+        }
+        let category = validCategory(row.stockCategoryID) ?? validCategory(linked?.subcategoryID)
+        if let linked, let category { return (linked, category) }
+        let match = existingItem(named: row.name, unit: row.unit, newest: true)
+        return (linked ?? match, category ?? validCategory(match?.subcategoryID) ?? validCategory(guessSubcategory(for: row.name)))
+    }
+
     struct StockInEntry {
         let shoppingID: UUID
         var name: String
@@ -553,6 +571,7 @@ extension AppStore {
         var location: String
         var expiry: Date?
         var mergeTargetID: UUID?
+        var stockCategoryID: UUID?
     }
 
     /// 购买完成入库：按“已买未入库”数量入库，重复点击不会重复加
@@ -561,6 +580,13 @@ extension AppStore {
         var count = 0
         for e in entries {
             guard let si = shopping.firstIndex(where: { $0.id == e.shoppingID }) else { continue }
+            let category: UUID?
+            if isServerMode {
+                category = e.stockCategoryID ?? stockInDefaults(for: shopping[si]).category
+                guard let category, backendID(category, .category) != nil else { continue }
+            } else {
+                category = nil
+            }
             if reviewed, shopping[si].isDone {
                 // 审核时改了数量：以审核为准（多买了就记多买的）
                 shopping[si].boughtQty = shopping[si].stockedQty + e.qty
@@ -568,11 +594,16 @@ extension AppStore {
             let allowed = shopping[si].unstockedQty
             guard allowed > 0, e.qty > 0 else { continue }
             let qty = min(e.qty, allowed)
-            if let target = e.mergeTargetID, items.contains(where: { $0.id == target }) {
+            if !isServerMode, let target = e.mergeTargetID, items.contains(where: { $0.id == target }) {
                 mergeInto(target, qty: qty, expiry: e.expiry)
             } else {
-                let item = InventoryItem(name: e.name, quantity: qty, unit: e.unit, subcategoryID: guessSubcategory(for: e.name),
+                if isServerMode, shopping[si].unit.isEmpty {
+                    shopping[si].setUnit(e.unit.trimmingCharacters(in: .whitespacesAndNewlines))
+                }
+                let row = shopping[si]
+                let item = InventoryItem(name: e.name, quantity: qty, unit: isServerMode ? row.unit : e.unit, subcategoryID: category ?? guessSubcategory(for: e.name),
                                          expiry: e.expiry, location: e.location, createdBy: meID)
+                if isServerMode { shopping[si].stockedItemID = item.id }
                 addItem(item)
             }
             shopping[si].stockedQty += qty

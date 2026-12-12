@@ -1,6 +1,14 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "已记下购买数量。请到核对入库选择分类后再入库。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Purchase quantity saved. Choose a category in the stock review before adding it to inventory."}}, "ja": {"stringUnit": {"state": "translated", "value": "購入数量を記録しました。入庫の確認画面で分類を選んでから入庫してください。"}}}},
+    "无法确定库存分类，请先选择分类。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Choose a stock category before adding this item."}}, "ja": {"stringUnit": {"state": "translated", "value": "在庫の分類を特定できません。先に分類を選んでください。"}}}},
+    "数量不能超过 999999999.999" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quantity cannot exceed 999999999.999" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "数量は999999999.999以下で入力してください" } }
+      }
+    },
   "识别完成，打开 App 确认入库。" : {
     "localizations" : {
       "en" : {

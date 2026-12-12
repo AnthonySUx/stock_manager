@@ -72,8 +72,11 @@ final class ServerWriteTests: XCTestCase {
 
     private var store: AppStore!
     private var savedMember: Any?
+    private var savedCookState: Any?
 
     override func setUp() async throws {
+        savedCookState = UserDefaults.standard.object(forKey: AppStore.cookStateKey)
+        UserDefaults.standard.removeObject(forKey: AppStore.cookStateKey)
         savedMember = UserDefaults.standard.object(forKey: "server.memberID")
         Self.sent = []
         Self.failPaths = []
@@ -85,6 +88,7 @@ final class ServerWriteTests: XCTestCase {
 
     override func tearDown() {
         StubProtocol.handler = nil
+        UserDefaults.standard.set(savedCookState, forKey: AppStore.cookStateKey)
         UserDefaults.standard.set(savedMember, forKey: "server.memberID")
         super.tearDown()
     }
@@ -107,7 +111,7 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertTrue(w[0].body.contains("\"quantity\":2"), w[0].body)
     }
 
-    func testEditingSendsPatchWithOwnerMember() async {
+    func testEditingLocationOmitsUnchangedOwner() async {
         var e = egg
         e.location = "冰箱冷冻"
         store.commit("修改库存") { self.store.updateItem(e) }
@@ -115,7 +119,7 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(w.map(\.method), ["PATCH"])
         XCTAssertEqual(w[0].path, "/api/items/7")
         XCTAssertTrue(w[0].body.contains("\"location\":\"冰箱冷冻\""), w[0].body)
-        XCTAssertTrue(w[0].body.contains("\"owner_member_id\":1"), w[0].body)
+        XCTAssertFalse(w[0].body.contains("\"owner_member_id\""), w[0].body)
     }
 
     func testAddingThenEditingUsesTheNewServerID() async {
@@ -170,7 +174,7 @@ final class ServerWriteTests: XCTestCase {
         let preservedWrites = await writes()
         let preserved = try XCTUnwrap(preservedWrites.last)
         XCTAssertEqual(preserved.method, "PATCH")
-        XCTAssertTrue(preserved.body.contains(#""unit_source":"localized""#), preserved.body)
+        XCTAssertFalse(preserved.body.contains("unit_source"), preserved.body)
 
         XCTAssertTrue(store.commit("购物项") { self.store.shopping[id].setUnit("杯") })
         let changedWrites = await writes()
@@ -183,10 +187,373 @@ final class ServerWriteTests: XCTestCase {
         let clearedWrites = await writes()
         let cleared = try XCTUnwrap(clearedWrites.last)
         XCTAssertTrue(cleared.body.contains(#""quantity_unit":null"#), cleared.body)
-        XCTAssertTrue(cleared.body.contains(#""unit_source":"stored""#), cleared.body)
+        XCTAssertFalse(cleared.body.contains("unit_source"), cleared.body)
+    }
+
+    private func payload(_ sent: Sent) throws -> [String: Any] {
+        try XCTUnwrap(JSONSerialization.jsonObject(with: Data(sent.body.utf8)) as? [String: Any])
+    }
+
+    func testStockInNeverMergesServerBatches() async throws {
+        for expiry in [Date.day(8), Date.day(2), nil] {
+            let id = await boughtTomato()
+            var old = egg
+            old.name = tomato.name
+            old.expiry = .day(2)
+            store.items = [old]
+            store.commit("入库") {
+                _ = self.store.stockIn([.init(shoppingID: id, name: old.name, qty: 2, unit: "个",
+                                               location: "冰箱", expiry: expiry, mergeTargetID: old.id)], reviewed: true)
+            }
+            XCTAssertEqual(store.item(old.id), old)
+            XCTAssertEqual(store.items.first { $0.id != old.id }?.quantity, 2)
+            let requests = await writes()
+            XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["POST /api/restock/3/done"])
+            let body = try payload(XCTUnwrap(requests.first))
+            XCTAssertEqual(body["unopened_expiration_date"] as? String, APIDate.string(expiry))
+            XCTAssertEqual(body["purchased_quantity"] as? Int, 2)
+        }
+    }
+
+    func testSameNameStockInKeepsRowIdentity() async throws {
+        let id = await boughtTomato()
+        var second = tomato
+        second.id = RemoteID.uuid(.restock, 4)
+        var source = egg
+        source.id = RemoteID.uuid(.item, 8)
+        source.subcategoryID = RemoteID.uuid(.category, 10)
+        store.items.append(source)
+        second.linkedItemID = source.id
+        store.shopping = [tomato, second]
+        store.shopping[0].linkedItemID = egg.id
+        store.commit("入库") {
+            _ = self.store.stockIn([
+                .init(shoppingID: id, name: "番茄", qty: 1, unit: "个", location: "A", expiry: nil, mergeTargetID: nil),
+                .init(shoppingID: second.id, name: "番茄", qty: 1.5, unit: "个", location: "B", expiry: .day(4), mergeTargetID: nil),
+            ], reviewed: true)
+            self.store.settleShortfall(id, keepRest: true, shortfall: 1)
+            self.store.settleShortfall(second.id, keepRest: false, shortfall: 0.5)
+        }
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["POST /api/restock/3/done", "POST /api/restock/4/done"])
+        for (i, req) in requests.prefix(2).enumerated() {
+            let json = try payload(req)
+            XCTAssertEqual(json["category_id"] as? Int, 9 + i)
+            XCTAssertEqual(json["purchased_quantity"] as? Double, i == 0 ? 1 : 1.5)
+            XCTAssertEqual(json["location"] as? String, i == 0 ? "A" : "B")
+            XCTAssertEqual(json["remaining_action"] as? String, i == 0 ? "keep" : "drop")
+            XCTAssertEqual(json["unopened_expiration_date"] as? String, i == 0 ? "infinite" : APIDate.string(.day(4)))
+        }
+    }
+
+    func testFormSavesAcrossLanguages() async throws {
+        let previous = AppLanguage.current
+        let previousOverride = AppLanguage.testOverride
+        defer {
+            AppLanguage.testOverride = previousOverride
+            AppLanguage.apply(previous)
+        }
+        for language in [AppLanguage.chinese, .english, .japanese] {
+            AppLanguage.testOverride = language
+            AppLanguage.apply(language)
+            Self.sent = []
+            var draft = ItemDraft(item: egg)
+            var errors: [ItemFormView.Field: String] = [:]
+            draft.name = "New"
+            XCTAssertTrue(draft.save(editingID: nil, store: store, errors: &errors))
+            let id = try XCTUnwrap(store.items.last?.id)
+            draft.note = "Edited"
+            XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
+            let requests = await writes()
+            XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["POST /api/items", "PATCH /api/items/50"])
+            if requests.count == 2 {
+                XCTAssertEqual(try payload(requests[0])["name"] as? String, "New")
+                XCTAssertEqual(try payload(requests[1])["notes"] as? String, "Edited")
+            }
+        }
+    }
+
+    func testDraftPreservesStockPrecision() {
+        let large = parseNumber("12345678901234567890")!
+        XCTAssertGreaterThan(large, maxStockQuantity)
+        XCTAssertFalse(fmt(large).isEmpty)
+        for amount in [0.001, 0.049, 0.125, 1.25, 0.333, 999999999.999] {
+            var value = egg
+            value.quantity = amount
+            XCTAssertEqual(parseNumber(ItemDraft(item: value).quantity), amount)
+        }
+    }
+
+    func testOnlyChangedFieldsAndStockZero() async throws {
+        let id = egg.id
+        var draft = ItemDraft(item: egg)
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
+        draft.note = "A"
+        XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
+        draft.note = ""
+        let old = egg.quantity
+        draft.quantity = "0"
+        XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, [
+            "PATCH /api/items/7", "PATCH /api/items/7", "POST /api/items/7/consume",
+        ])
+        guard requests.count == 3 else { return }
+        XCTAssertEqual(try payload(requests[0]) as? [String: String], ["notes": "A"])
+        let clear = try payload(requests[1])
+        XCTAssertEqual(Array(clear.keys), ["notes"])
+        XCTAssertTrue(clear["notes"] is NSNull)
+        XCTAssertEqual(try payload(requests[2])["quantity"] as? Double, old)
+    }
+
+    func testShoppingClearsAreExplicit() async throws {
+        let i = try XCTUnwrap(store.shopping.firstIndex { $0.id == tomato.id })
+        store.commit("购物项") { self.store.shopping[i].note = "A" }
+        store.commit("购物项") { self.store.shopping[i].note = "" }
+        store.commit("购物项") { self.store.shopping[i].quantity = nil }
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, Array(repeating: "PATCH /api/restock/3", count: 3))
+        guard requests.count == 3 else { return }
+        XCTAssertEqual(try payload(requests[0]) as? [String: String], ["notes": "A"])
+        for (i, key) in ["notes", "quantity_value"].enumerated() {
+            let json = try payload(requests[i + 1])
+            XCTAssertEqual(Array(json.keys), [key])
+            XCTAssertTrue(json[key] is NSNull)
+        }
+    }
+
+    func testStockInSavesMissingUnitFirst() async throws {
+        let id = await boughtTomato()
+        store.shopping = [tomato]
+        store.shopping[0].setUnit("")
+        store.commit("入库") {
+            _ = self.store.stockIn([.init(shoppingID: id, name: "番茄", qty: 2, unit: "kg",
+                                           location: "A", expiry: nil)], reviewed: true)
+        }
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["PATCH /api/restock/3", "POST /api/restock/3/done"])
+        XCTAssertEqual(try payload(XCTUnwrap(requests.first))["quantity_unit"] as? String, "kg")
+        XCTAssertEqual(try payload(XCTUnwrap(requests.last))["purchased_quantity"] as? Int, 2)
+    }
+
+    func testAddDishOnlyUsesCookForDeductions() async throws {
+        let recipe = store.recipes[0].id
+        for deduct in [false, true] {
+            store.startCookSession(key: "test", title: "Test", meal: nil, recipeIDs: [], entryIDs: [], deducted: false)
+            XCTAssertTrue(store.commit("加一道菜") {
+                self.store.addDishToCook("test", recipeID: recipe,
+                                          deductions: deduct ? [.init(itemID: self.egg.id, amount: 2)] : [], addToShopping: [])
+            })
+            XCTAssertEqual(store.cookSessions.last?.recipeIDs, [recipe])
+            let requests = await writes()
+            XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, deduct ? ["POST /api/recipes/359/cook"] : [])
+            if deduct {
+                XCTAssertTrue(try XCTUnwrap(requests.first).body.contains(#""quantity":2"#))
+            }
+        }
     }
 
     /// 在店里勾掉（买到了），清掉记录，只看入库发了什么
+    func testOffListEntryRejectsOversizedInputAndKeepsThreeDecimals() {
+        for raw in ["0.001", "0.049", "0.125", "1.25", "0.333", "999999999.999"] {
+            XCTAssertEqual(ShoppingView.offListQuantity(raw), Double(raw))
+        }
+        XCTAssertEqual(ShoppingView.offListQuantity("0.1257"), 0.126)
+        XCTAssertNil(ShoppingView.offListQuantity("12345678901234567890"))
+        XCTAssertNil(ShoppingView.offListQuantity("1000000000"))
+        XCTAssertNil(ShoppingView.offListQuantity("0"))
+    }
+
+    func testFormRejectsNewZeroStockAndOversizedQuantities() async throws {
+        for raw in ["0", "12345678901234567890", "1000000000"] {
+            var draft = ItemDraft(item: egg)
+            var errors: [ItemFormView.Field: String] = [:]
+            draft.quantity = raw
+            XCTAssertFalse(draft.save(editingID: nil, store: store, errors: &errors))
+            XCTAssertNotNil(errors[.quantity])
+            XCTAssertEqual(draft.quantity, raw)
+            if raw != "0" {
+                XCTAssertFalse(draft.save(editingID: egg.id, store: store, errors: &errors))
+                XCTAssertNotNil(errors[.quantity])
+            }
+        }
+        let requests = await writes()
+        XCTAssertTrue(requests.isEmpty)
+    }
+
+    func testUnchangedThousandthsAndNoteOnlyEdit() async throws {
+        for amount in [0.125, 1.25] {
+            var stock = egg
+            stock.quantity = amount
+            store.items = [stock]
+            var draft = ItemDraft(item: stock)
+            if amount == 1.25 { draft.note = "Note" }
+            var errors: [ItemFormView.Field: String] = [:]
+            XCTAssertTrue(draft.save(editingID: stock.id, store: store, errors: &errors))
+            let requests = await writes()
+            XCTAssertEqual(egg.quantity, amount)
+            XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, amount == 0.125 ? [] : ["PATCH /api/items/7"])
+            if amount == 1.25 {
+                XCTAssertEqual(try payload(XCTUnwrap(requests.first)) as? [String: String], ["notes": "Note"])
+            }
+        }
+    }
+
+    func testReviewPrefillUsesLinkedBatchesAndDefaultsForUnlinkedRows() {
+        var first = egg
+        first.name = tomato.name
+        first.location = "A"
+        first.createdAt = .day(0)
+        first.expiry = .day(2)
+        var second = first
+        second.id = RemoteID.uuid(.item, 8)
+        second.location = "B"
+        second.expiry = .day(6)
+        store.items = [first, second]
+        store.lastLocation = "C"
+
+        var row = tomato
+        for stock in [first, second] {
+            row.linkedItemID = stock.id
+            let line = StockInSheet.reviewLine(row, store: store)
+            XCTAssertEqual(line.location, stock.location)
+            XCTAssertEqual(APIDate.string(line.expiry), APIDate.string(stock.expiry))
+            XCTAssertFalse(line.merge)
+        }
+        row.linkedItemID = nil
+        row.unit = ""
+        let unlinked = StockInSheet.reviewLine(row, store: store)
+        XCTAssertEqual(unlinked.location, "B")
+        XCTAssertEqual(unlinked.unit, second.unit)
+        XCTAssertEqual(APIDate.string(unlinked.expiry), APIDate.string(second.expiry))
+        XCTAssertNil(unlinked.targetID)
+        store.items.reverse()
+        XCTAssertEqual(StockInSheet.reviewLine(row, store: store).location, "B")
+        row.linkedItemID = UUID()
+        XCTAssertEqual(StockInSheet.reviewLine(row, store: store).location, "B")
+        first.createdAt = .day(1)
+        store.items = [second, first]
+        XCTAssertEqual(StockInSheet.reviewLine(row, store: store).location, "A")
+        row.unit = "kg"
+        XCTAssertEqual(StockInSheet.reviewLine(row, store: store).location, "C")
+    }
+
+    private func petFood(withStock: Bool) -> ShoppingItem {
+        var stock = egg
+        stock.name = "旺财专用粮"
+        stock.subcategoryID = RemoteID.uuid(.category, 9)
+        stock.location = "阳台柜"
+        stock.createdAt = .day(0)
+        stock.expiry = .day(6)
+        var row = tomato
+        row.name = stock.name
+        row.unit = stock.unit
+        row.linkedItemID = nil
+        row.stockCategoryID = nil
+        store.items = withStock ? [stock] : []
+        store.history = []
+        store.lastLocation = "冰箱冷藏"
+        store.shopping = [row]
+        store.toast = nil
+        return row
+    }
+
+    private func checkFoodWrite(quantity: Double) async throws {
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["POST /api/restock/3/done"])
+        let body = try payload(XCTUnwrap(requests.first))
+        XCTAssertEqual(body["category_id"] as? Int, 9)
+        XCTAssertEqual(body["location"] as? String, "阳台柜")
+        XCTAssertEqual(body["purchased_quantity"] as? Double, quantity)
+        XCTAssertEqual(body["unopened_expiration_date"] as? String, APIDate.string(.day(6)))
+    }
+
+    func testManualPurchaseUsesExistingStockWithoutMerging() async throws {
+        let row = petFood(withStock: true)
+        let old = store.items[0]
+        store.markDone(row.id)
+        let line = StockInSheet.reviewLine(store.shopping[0], store: store)
+        XCTAssertFalse(line.merge)
+        XCTAssertNil(line.targetID)
+        XCTAssertTrue(StockInSheet.submit([line], store: store))
+        XCTAssertEqual(store.item(old.id), old)
+        XCTAssertEqual(store.items.count, 2)
+        try await checkFoodWrite(quantity: 2)
+    }
+
+    func testMissingCategoryCannotBypassReview() async {
+        let row = petFood(withStock: false)
+        store.markDone(row.id)
+        store.commit("入库", toast: nil) {
+            _ = self.store.stockIn([.init(shoppingID: row.id, name: row.name, qty: 2, unit: row.unit,
+                                           location: "阳台柜", expiry: nil)], reviewed: true)
+        }
+        XCTAssertEqual(store.shopping[0].unstockedQty, 2)
+        XCTAssertTrue(store.items.isEmpty)
+        let requests = await writes()
+        XCTAssertTrue(requests.isEmpty)
+    }
+
+    func testReviewBlocksMissingCategoryUntilSelection() async throws {
+        let row = petFood(withStock: false)
+        store.markDone(row.id)
+        var line = StockInSheet.reviewLine(store.shopping[0], store: store)
+        XCTAssertTrue(line.missingCategory)
+        XCTAssertFalse(StockInSheet.submit([line], store: store))
+        XCTAssertTrue(store.items.isEmpty)
+        XCTAssertNil(store.toast)
+        let requests = await writes()
+        XCTAssertTrue(requests.isEmpty)
+        line.stockCategoryID = RemoteID.uuid(.category, 9)
+        XCTAssertTrue(StockInSheet.submit([line], store: store))
+        let sent = await writes()
+        XCTAssertEqual(sent.map { "\($0.method) \($0.path)" }, ["POST /api/restock/3/done"])
+        XCTAssertEqual(try payload(XCTUnwrap(sent.first))["category_id"] as? Int, 9)
+    }
+
+    func testPartialPurchaseWithReference() async throws {
+        let row = petFood(withStock: true)
+        XCTAssertTrue(PartialBuySheet.save(row, qty: 1, stockNow: true, store: store))
+        XCTAssertEqual(store.shopping[0].boughtQty, 1)
+        try await checkFoodWrite(quantity: 1)
+    }
+
+    func testPartialPurchaseWaitsForCategory() async throws {
+        let row = petFood(withStock: false)
+        XCTAssertTrue(PartialBuySheet.save(row, qty: 1, stockNow: true, store: store))
+        XCTAssertEqual(store.shopping[0].unstockedQty, 1)
+        XCTAssertTrue(store.items.isEmpty)
+        XCTAssertTrue(store.toast?.text.contains("选择分类") == true)
+        let requests = await writes()
+        XCTAssertTrue(requests.isEmpty)
+        var line = StockInSheet.reviewLine(store.shopping[0], store: store)
+        XCTAssertTrue(line.missingCategory)
+        line.stockCategoryID = RemoteID.uuid(.category, 9)
+        XCTAssertTrue(StockInSheet.submit([line], store: store))
+        let sent = await writes()
+        XCTAssertEqual(sent.map { "\($0.method) \($0.path)" }, ["POST /api/restock/3/done"])
+        let body = try payload(XCTUnwrap(sent.first))
+        XCTAssertEqual(body["purchased_quantity"] as? Int, 1)
+        XCTAssertEqual(body["remaining_action"] as? String, "keep")
+    }
+
+    func testStockCategoryPriority() {
+        var row = petFood(withStock: true)
+        var linked = store.items[0]
+        linked.id = RemoteID.uuid(.item, 99)
+        linked.name = "另一件"
+        linked.subcategoryID = RemoteID.uuid(.category, 10)
+        store.items.append(linked)
+        row.linkedItemID = linked.id
+        row.stockCategoryID = RemoteID.uuid(.category, 11)
+        XCTAssertEqual(store.stockInDefaults(for: row).category, row.stockCategoryID)
+        row.stockCategoryID = nil
+        XCTAssertEqual(store.stockInDefaults(for: row).category, linked.subcategoryID)
+        store.items[1].subcategoryID = nil
+        XCTAssertEqual(store.stockInDefaults(for: row).category, RemoteID.uuid(.category, 9))
+    }
+
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个
         store.markBought(id)

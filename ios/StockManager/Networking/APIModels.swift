@@ -223,10 +223,10 @@ enum API {
     struct RestockUpdate: Encodable {
         var name: String?
         var categoryId: Int?
-        var quantityValue: Double?
+        var quantityValue: Clearable<Double>?
         var quantityUnit: Clearable<String>?
-        var unitSource: UnitSource = .stored
-        var notes: String?
+        var unitSource: UnitSource?
+        var notes: Clearable<String>?
     }
 
     /// 买到了 → 入库：后端在一个事务里把补货项标完成并建库存
