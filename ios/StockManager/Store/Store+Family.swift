@@ -546,6 +546,11 @@ extension AppStore {
         })
     }
 
+    func stockInSource(for row: ShoppingItem) -> InventoryItem? {
+        if isServerMode { return row.linkedItemID.flatMap { item($0) } }
+        return existingItem(named: row.name, unit: row.unit)
+    }
+
     struct StockInEntry {
         let shoppingID: UUID
         var name: String
@@ -576,7 +581,7 @@ extension AppStore {
                     shopping[si].setUnit(e.unit.trimmingCharacters(in: .whitespacesAndNewlines))
                 }
                 let row = shopping[si]
-                let category = isServerMode ? row.stockCategoryID ?? row.linkedItemID.flatMap { item($0)?.subcategoryID } : nil
+                let category = isServerMode ? row.stockCategoryID ?? stockInSource(for: row)?.subcategoryID : nil
                 let item = InventoryItem(name: e.name, quantity: qty, unit: isServerMode ? row.unit : e.unit, subcategoryID: category ?? guessSubcategory(for: e.name),
                                          expiry: e.expiry, location: e.location, createdBy: meID)
                 if isServerMode { shopping[si].stockedItemID = item.id }

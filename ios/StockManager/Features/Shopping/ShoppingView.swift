@@ -675,7 +675,7 @@ struct PartialBuySheet: View {
                             let ok = store.commit("部分购买", toast: L("已记下买到 \(item.quantityText(v))")) {
                                 store.partialBuy(item.id, qty: v)
                                 if stockNow {
-                                    let target = store.existingItem(named: item.name, unit: item.unit)
+                                    let target = store.stockInSource(for: item)
                                     _ = store.stockIn([AppStore.StockInEntry(shoppingID: item.id, name: item.name, qty: v, unit: item.unit, location: target?.location ?? store.lastLocation, expiry: nil, mergeTargetID: target?.id)])
                                 }
                             }
@@ -848,18 +848,20 @@ struct StockInSheet: View {
 
     private func prefill() {
         guard lines.isEmpty else { return }
-        lines = shoppingIDs.compactMap { store.shoppingItem($0) }.map { s in
-            let target = store.existingItem(named: s.name, unit: s.unit)
-            // 数量默认 = 已买数量（没入库的部分）
-            let qty = s.unstockedQty > 0 ? s.unstockedQty : (s.quantity ?? 1)
-            let est = store.estimatedExpiry(for: s.name, existing: target, subcategoryID: target?.subcategoryID)
-            // 对账基数：清单原计划里还没入库的部分；已经对过账的不再问
-            let planned = s.reconciled ? nil : s.quantity.map { max(0, $0 - s.stockedQty) }
-            return Line(id: s.id, name: s.name, qty: editableQuantity(qty), unit: s.unit.isEmpty ? (target?.unit ?? "") : s.unit,
-                        location: target?.location ?? store.lastLocation, hasExpiry: est != nil, expiry: est?.date ?? .day(7),
-                        expiryHint: est?.hint, merge: !store.isServerMode && target != nil, targetID: target?.id,
-                        alreadyStocked: s.unstockedQty <= 0 && s.stockedQty > 0, planned: planned)
-        }
+        lines = shoppingIDs.compactMap { store.shoppingItem($0) }.map { Self.reviewLine($0, store: store) }
+    }
+
+    static func reviewLine(_ s: ShoppingItem, store: AppStore) -> Line {
+        let target = store.stockInSource(for: s)
+        // 数量默认 = 已买数量（没入库的部分）
+        let qty = s.unstockedQty > 0 ? s.unstockedQty : (s.quantity ?? 1)
+        let est = store.estimatedExpiry(for: s.name, existing: target, subcategoryID: s.stockCategoryID ?? target?.subcategoryID)
+        // 对账基数：清单原计划里还没入库的部分；已经对过账的不再问
+        let planned = s.reconciled ? nil : s.quantity.map { max(0, $0 - s.stockedQty) }
+        return Line(id: s.id, name: s.name, qty: editableQuantity(qty), unit: !store.isServerMode && s.unit.isEmpty ? (target?.unit ?? "") : s.unit,
+                    location: target?.location ?? store.lastLocation, hasExpiry: est != nil, expiry: est?.date ?? .day(7),
+                    expiryHint: est?.hint, merge: !store.isServerMode && target != nil, targetID: target?.id,
+                    alreadyStocked: s.unstockedQty <= 0 && s.stockedQty > 0, planned: planned)
     }
 
     private func confirm() {

@@ -400,6 +400,35 @@ final class ServerWriteTests: XCTestCase {
         }
     }
 
+    func testReviewPrefillUsesLinkedBatchesAndDefaultsForUnlinkedRows() {
+        var first = egg
+        first.name = tomato.name
+        first.location = "A"
+        first.createdAt = .day(0)
+        first.expiry = .day(2)
+        var second = first
+        second.id = RemoteID.uuid(.item, 8)
+        second.location = "B"
+        second.expiry = .day(6)
+        store.items = [first, second]
+        store.lastLocation = "C"
+
+        var row = tomato
+        for stock in [first, second] {
+            row.linkedItemID = stock.id
+            let line = StockInSheet.reviewLine(row, store: store)
+            XCTAssertEqual(line.location, stock.location)
+            XCTAssertEqual(APIDate.string(line.expiry), APIDate.string(stock.expiry))
+            XCTAssertFalse(line.merge)
+        }
+        row.linkedItemID = nil
+        row.unit = ""
+        let unlinked = StockInSheet.reviewLine(row, store: store)
+        XCTAssertEqual(unlinked.location, "C")
+        XCTAssertTrue(unlinked.unit.isEmpty)
+        XCTAssertNil(unlinked.targetID)
+    }
+
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个
         store.markBought(id)
