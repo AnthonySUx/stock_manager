@@ -292,9 +292,12 @@ entering stock details. Stocking it later still goes through
 
 Items are shown as `expiring soon` when within a configurable number of days (default: 2) of their effective expiration date.
 
-- Opened items use the opened expiration date
-- Unopened items use the unopened expiration date
-- Items with `infinite` expiration are excluded
+- When both the opening date and the after-opening expiration are set, use
+  the earlier of the package expiration and the after-opening expiration.
+- If either field is missing, use the package expiration. Clearing the opening
+  date also clears the after-opening expiration.
+- `infinite` is later than any finite date. If both dates are `infinite`, the
+  effective expiration is `infinite`. Items with no effective deadline are excluded.
 - Consumed and deleted items are excluded
 
 The backend refreshes stored statuses before listing, searching, or cleaning up stock,

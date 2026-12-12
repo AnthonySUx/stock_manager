@@ -3,8 +3,6 @@
 The test engine enforces foreign keys (see conftest), like MySQL does.
 """
 
-from datetime import date, timedelta
-
 import pytest
 from sqlalchemy import text
 
@@ -189,10 +187,12 @@ class TestDateValidation:
         assert client.get(f"/api/restock/{created['id']}").json()["status"] == "pending"
 
     def test_valid_dates_still_work(self, client, db_session):
-        future = (date.today() + timedelta(days=10)).isoformat()
         item = _create_item(
             client, db_session,
-            opened_date=date.today().isoformat(),
-            opened_expiration_date=future,
+            purchase_date="2026-12-18",
+            opened_date="2026-12-19",
+            unopened_expiration_date="2026-12-20",
+            opened_expiration_date="2026-12-22",
         )
-        assert item["current_expiration_date"] == future
+        assert item["opened_expiration_date"] == "2026-12-22"
+        assert item["current_expiration_date"] == "2026-12-20"

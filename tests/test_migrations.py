@@ -6,6 +6,7 @@ dropped).
 """
 
 from contextlib import contextmanager
+from datetime import datetime
 from decimal import Decimal
 from io import StringIO
 
@@ -1391,3 +1392,48 @@ def test_0031_adds_nullable_restock_unit_source_and_preserves_existing_rows(fres
     assert "unit_source" not in {column["name"] for column in inspect(engine).get_columns("restock_items")}
     with engine.connect() as connection:
         assert connection.scalar(sa.select(restock.c.name).where(restock.c.id == item_id)) == "Original item"
+
+
+def test_0032_corrects_only_earlier_package_dates(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0031")
+    spaces, categories, items = (Base.metadata.tables[name] for name in ("spaces", "categories", "items"))
+    opened, early, late = "2026-12-19", "2026-12-20", "2026-12-22"
+    stamp = datetime(2026, 12, 19, 12, 34, 56)
+    cases = [
+        ("earlier", early, opened, late, early),
+        ("deleted", early, opened, "infinite", early),
+        ("consumed", early, opened, late, early),
+        ("later", late, opened, early, early),
+        ("equal", early, opened, early, early),
+        ("no limit", "infinite", opened, "infinite", "infinite"),
+        ("only opened", "infinite", opened, late, late),
+        ("unopened", early, None, late, early),
+        ("no opened expiry", early, opened, None, early),
+    ]
+
+    def rows():
+        with engine.connect() as connection:
+            return [dict(row) for row in connection.execute(sa.select(items).order_by(items.c.id)).mappings()]
+
+    with engine.begin() as connection:
+        space_id = connection.scalar(sa.select(spaces.c.id).where(spaces.c.legacy.is_(True)))
+        category_id, = connection.execute(categories.insert().values(
+            space_id=space_id, slug="expiry", name="Expiry", recipe_usage="never",
+        )).inserted_primary_key
+        for name, package, start, after, _ in cases:
+            connection.execute(items.insert().values(
+                space_id=space_id, category_id=category_id, name=name, owner="", location="Pantry",
+                quantity_value=0 if name == "consumed" else 2, quantity_unit="pcs", purchase_date=opened,
+                unopened_expiration_date=package, opened_date=start, opened_expiration_date=after,
+                current_expiration_date=after if start and after else package, updated_at=stamp,
+                status="consumed" if name == "consumed" else "active",
+                deleted_at=stamp if name == "deleted" else None,
+            ))
+    original = rows()
+    command.upgrade(config, "0032")
+    expected = {name: expiry for name, _, _, _, expiry in cases}
+    assert rows() == [dict(row, current_expiration_date=expected[row["name"]]) for row in original]
+    command.downgrade(config, "0031")
+    assert rows() == original
