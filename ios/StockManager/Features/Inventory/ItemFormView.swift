@@ -365,6 +365,7 @@ struct ItemFormView: View {
         let qty = parseNumber(draft.quantity)
         if qty == nil { e[.quantity] = L("数量要填数字，比如 2 或 0.5") } else if qty! < 0 { e[.quantity] = L("数量不能是负数") }
         if let qty, !qty.isFinite || qty > maxStockQuantity { e[.quantity] = L("数量不能超过 999999999.999") }
+        if !isEdit, qty == 0 { e[.quantity] = L("填一个大于 0 的数字") }
         var afterOpen: Int?
         if draft.isOpened, !draft.daysAfterOpen.isEmpty {
             if let v = Int(draft.daysAfterOpen), v > 0 { afterOpen = v } else { e[.daysAfterOpen] = L("填一个整数天数，比如 3") }

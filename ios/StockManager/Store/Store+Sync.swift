@@ -144,10 +144,13 @@ extension AppStore {
                     }
                 } else {
                     let category = it.subcategoryID.flatMap { backendID($0, .category) }
-                    let body = mapper.itemUpdate(it, categoryID: category)
+                    let body = mapper.itemUpdate(it, from: old, categoryID: category)
+                    let clear = it.quantity == 0 && old.quantity > 0
+                    guard body != nil || clear else { continue }
                     enqueue(L("修改 \(it.name)")) { client, store in
                         guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(it.name) }
-                        _ = try await client.updateItem(bid, body)
+                        if let body { _ = try await client.updateItem(bid, body) }
+                        if clear { _ = try await client.consumeItem(bid, .init(quantity: old.quantity)) }
                     }
                 }
             } else if !stockedItems.contains(it.id) {
@@ -188,7 +191,7 @@ extension AppStore {
             if s.offList || stockedRows.contains(s.id) { continue }
             if s.name != old.name || s.quantity != old.quantity || s.unit != old.unit ||
                 s.unitSource != old.unitSource || s.note != old.note {
-                let body = mapper.restockUpdate(s)
+                let body = mapper.restockUpdate(s, from: old)
                 enqueue(L("修改 \(s.name)")) { client, store in
                     guard let bid = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }
                     _ = try await client.updateRestock(bid, body)

@@ -388,27 +388,46 @@ extension RemoteMapper {
                               notes: i.note.isEmpty ? nil : i.note)
     }
 
-    /// 编辑库存：把 App 里能改的字段都带上（PATCH，不改的字段后端保持原值）
-    func itemUpdate(_ i: InventoryItem, categoryID: Int?) -> API.ItemUpdate {
-        let openedExpiry: String? = {
-            guard let o = i.openedAt, let d = i.daysAfterOpen else { return nil }
+    func itemUpdate(_ i: InventoryItem, from old: InventoryItem, categoryID: Int?) -> API.ItemUpdate? {
+        var patch = API.ItemUpdate()
+        var changed = false
+        if i.name != old.name { patch.name = i.name; changed = true }
+        if i.subcategoryID != old.subcategoryID, let categoryID { patch.categoryId = categoryID; changed = true }
+        if i.quantity != old.quantity, i.quantity > 0 { patch.quantityValue = i.quantity; changed = true }
+        if i.unit != old.unit { patch.quantityUnit = i.unit; changed = true }
+        if i.location != old.location, !i.location.isEmpty { patch.location = i.location; changed = true }
+        if APIDate.string(i.expiry) != APIDate.string(old.expiry) {
+            patch.unopenedExpirationDate = APIDate.string(i.expiry)
+            changed = true
+        }
+        func openedExpiry(_ item: InventoryItem) -> String? {
+            guard let o = item.openedAt, let d = item.daysAfterOpen else { return nil }
             return APIDate.string(Calendar.current.date(byAdding: .day, value: d, to: o))
-        }()
-        return API.ItemUpdate(
-            name: i.name, categoryId: categoryID,
-            quantityValue: i.quantity > 0 ? i.quantity : nil, quantityUnit: i.unit,
-            location: i.location.isEmpty ? nil : i.location,
-            unopenedExpirationDate: APIDate.string(i.expiry),
-            openedExpirationDate: openedExpiry.map { .value($0) } ?? .null,
-            openedDate: i.openedAt.map { .value(APIDate.formatter.string(from: $0)) } ?? .null,
-            notes: i.note.isEmpty ? .null : .value(i.note),
-            ownerMemberId: i.ownerID.flatMap { RemoteID.backendID($0, as: .member) }.map { .value($0) } ?? .null)
+        }
+        if openedExpiry(i) != openedExpiry(old) {
+            patch.openedExpirationDate = openedExpiry(i).map { .value($0) } ?? .null
+            changed = true
+        }
+        if APIDate.string(i.openedAt) != APIDate.string(old.openedAt) {
+            patch.openedDate = i.openedAt.map { .value(APIDate.formatter.string(from: $0)) } ?? .null
+            changed = true
+        }
+        if i.note != old.note { patch.notes = i.note.isEmpty ? .null : .value(i.note); changed = true }
+        if i.ownerID != old.ownerID {
+            patch.ownerMemberId = i.ownerID.flatMap { RemoteID.backendID($0, as: .member) }.map { .value($0) } ?? .null
+            changed = true
+        }
+        return changed ? patch : nil
     }
 
-    func restockUpdate(_ s: ShoppingItem) -> API.RestockUpdate {
-        API.RestockUpdate(name: s.name, quantityValue: s.quantity,
-                          quantityUnit: s.unit.isEmpty ? .null : .value(s.unit), unitSource: s.unitSource,
-                          notes: s.note.isEmpty ? nil : s.note)
+    func restockUpdate(_ s: ShoppingItem, from old: ShoppingItem) -> API.RestockUpdate {
+        var patch = API.RestockUpdate()
+        if s.name != old.name { patch.name = s.name }
+        if s.quantity != old.quantity { patch.quantityValue = s.quantity.map { .value($0) } ?? .null }
+        if s.unit != old.unit { patch.quantityUnit = s.unit.isEmpty ? .null : .value(s.unit) }
+        if s.unitSource != old.unitSource { patch.unitSource = s.unitSource }
+        if s.note != old.note { patch.notes = s.note.isEmpty ? .null : .value(s.note) }
+        return patch
     }
 
     func restockCreate(_ s: ShoppingItem) -> API.RestockCreate {

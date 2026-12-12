@@ -107,7 +107,7 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertTrue(w[0].body.contains("\"quantity\":2"), w[0].body)
     }
 
-    func testEditingSendsPatchWithOwnerMember() async {
+    func testEditingLocationOmitsUnchangedOwner() async {
         var e = egg
         e.location = "冰箱冷冻"
         store.commit("修改库存") { self.store.updateItem(e) }
@@ -115,7 +115,7 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(w.map(\.method), ["PATCH"])
         XCTAssertEqual(w[0].path, "/api/items/7")
         XCTAssertTrue(w[0].body.contains("\"location\":\"冰箱冷冻\""), w[0].body)
-        XCTAssertTrue(w[0].body.contains("\"owner_member_id\":1"), w[0].body)
+        XCTAssertFalse(w[0].body.contains("\"owner_member_id\""), w[0].body)
     }
 
     func testAddingThenEditingUsesTheNewServerID() async {
@@ -170,7 +170,7 @@ final class ServerWriteTests: XCTestCase {
         let preservedWrites = await writes()
         let preserved = try XCTUnwrap(preservedWrites.last)
         XCTAssertEqual(preserved.method, "PATCH")
-        XCTAssertTrue(preserved.body.contains(#""unit_source":"localized""#), preserved.body)
+        XCTAssertFalse(preserved.body.contains("unit_source"), preserved.body)
 
         XCTAssertTrue(store.commit("购物项") { self.store.shopping[id].setUnit("杯") })
         let changedWrites = await writes()
@@ -277,6 +277,43 @@ final class ServerWriteTests: XCTestCase {
             var value = egg
             value.quantity = amount
             XCTAssertEqual(parseNumber(ItemDraft(item: value).quantity), amount)
+        }
+    }
+
+    func testOnlyChangedFieldsAndStockZero() async throws {
+        var row = egg
+        XCTAssertTrue(ItemDraft.save(row, isEdit: true, store: store))
+        row.note = "A"
+        XCTAssertTrue(ItemDraft.save(row, isEdit: true, store: store))
+        row.note = ""
+        let old = row.quantity
+        row.quantity = 0
+        XCTAssertTrue(ItemDraft.save(row, isEdit: true, store: store))
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, [
+            "PATCH /api/items/7", "PATCH /api/items/7", "POST /api/items/7/consume",
+        ])
+        guard requests.count == 3 else { return }
+        XCTAssertEqual(try payload(requests[0]) as? [String: String], ["notes": "A"])
+        let clear = try payload(requests[1])
+        XCTAssertEqual(Array(clear.keys), ["notes"])
+        XCTAssertTrue(clear["notes"] is NSNull)
+        XCTAssertEqual(try payload(requests[2])["quantity"] as? Double, old)
+    }
+
+    func testShoppingClearsAreExplicit() async throws {
+        let i = try XCTUnwrap(store.shopping.firstIndex { $0.id == tomato.id })
+        store.commit("购物项") { self.store.shopping[i].note = "A" }
+        store.commit("购物项") { self.store.shopping[i].note = "" }
+        store.commit("购物项") { self.store.shopping[i].quantity = nil }
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, Array(repeating: "PATCH /api/restock/3", count: 3))
+        guard requests.count == 3 else { return }
+        XCTAssertEqual(try payload(requests[0]) as? [String: String], ["notes": "A"])
+        for (i, key) in ["notes", "quantity_value"].enumerated() {
+            let json = try payload(requests[i + 1])
+            XCTAssertEqual(Array(json.keys), [key])
+            XCTAssertTrue(json[key] is NSNull)
         }
     }
 
