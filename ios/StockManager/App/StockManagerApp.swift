@@ -84,6 +84,7 @@ struct RootView: View {
             case .main: MainTabView().transition(.opacity)
             }
         }
+        .disabled(store.isChangingServerContext)
         .animation(Motion.smooth, value: store.phase)
         .task { await store.restoreServerIfSaved() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
@@ -103,7 +104,21 @@ struct RootView: View {
             }
         }
         .overlay(alignment: .bottom) { ToastOverlay().animation(Motion.snappy, value: store.toast?.id) }
-        .overlay(alignment: .top) { BannerOverlay().animation(Motion.snappy, value: store.banner?.id) }
+        .overlay(alignment: .top) {
+            BannerOverlay()
+                .animation(Motion.snappy, value: store.banner?.id)
+                .disabled(store.isChangingServerContext)
+        }
+        .overlay {
+            if store.isChangingServerContext {
+                ZStack {
+                    Color.black.opacity(0.15).ignoresSafeArea()
+                    ProgressView(L("正在切换…"))
+                        .padding(Space.l)
+                        .surface(radius: Radius.inner)
+                }
+            }
+        }
     }
 }
 
@@ -133,6 +148,7 @@ struct MainTabView: View {
         }
         .sheet(item: $store.sheet) { route in
             SheetHost(route: route)
+                .disabled(store.isChangingServerContext)
                 .environment(store)
                 .tint(store.palette.accent)
                 .preferredColorScheme(store.appearance.colorScheme)
