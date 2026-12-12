@@ -32,7 +32,9 @@ extension AppStore {
             async let lexicon: Void = refreshIngredientLexicon()
             try await reloadFromServer(client, firstLoad: true)
             await lexicon
+            guard usesServer(client) else { throw CancellationError() }
         } catch {
+            guard usesServer(client) else { throw error }
             server = nil
             serverIngredientLexicon = nil
             serverHouseholdLocale = nil
@@ -51,6 +53,9 @@ extension AppStore {
     @MainActor
     func clearServerSession() {
         server = nil
+        banner = nil
+        toast = nil
+        sheet = nil
         discardIntake()
         didRestoreIntake = false
         intakeJobs = []
@@ -117,6 +122,7 @@ extension AppStore {
         } catch APIError.sessionInvalid {
             // handleSessionInvalid already went back to sign-in and said why
         } catch {
+            guard usesServer(client) else { return }
             showToast(L("刷新失败：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
         }
     }
@@ -238,7 +244,7 @@ extension AppStore {
     }
 
     func usesServer(_ client: APIClient) -> Bool {
-        server?.baseURL == client.baseURL && server?.token == client.token && server?.session === client.session
+        server?.contextID == client.contextID && server?.spaceID == client.spaceID
     }
 
     /// 打开菜谱或开始做饭时补齐步骤等详情

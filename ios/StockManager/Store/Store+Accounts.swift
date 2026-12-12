@@ -48,13 +48,17 @@ extension AppStore {
     /// One tap, no password: leave the current account and open another saved one.
     @MainActor
     func switchAccount(to saved: SavedAccount) async {
-        guard saved.id != signedInAccount?.id else { return }
+        guard saved.id != signedInAccount?.id, !isChangingServerContext else { return }
+        isChangingAccount = true
+        defer { isChangingAccount = false }
+        guard await finishWritesBeforeLeaving() else { return }
         clearServerSession()
         guard saved.hasSession else { reloginAccount = saved; return }
         do {
             try await openAccount(saved)
         } catch APIError.sessionInvalid {
             reloginAccount = saved
+        } catch is CancellationError {
         } catch {
             showToast(L("切换没成功：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
         }
@@ -63,8 +67,13 @@ extension AppStore {
     /// Sign out of the current account on this device. Another signed-in account opens if there is one.
     @MainActor
     func signOut() async {
+        guard !isChangingServerContext else { return }
+        isChangingAccount = true
+        defer { isChangingAccount = false }
+        guard await finishWritesBeforeLeaving() else { return }
         guard let saved = signedInAccount else { clearServerSession(); return }
         if let client = server { try? await client.logout() }
+        guard signedInAccount?.id == saved.id || reloginAccount?.id == saved.id else { return }
         SavedAccounts.remove(saved.id)
         accountsRevision += 1
         clearServerSession()
@@ -73,10 +82,30 @@ extension AppStore {
         }
     }
 
+    @MainActor
+    func addAnotherAccount() async {
+        guard !isChangingServerContext else { return }
+        isChangingAccount = true
+        defer { isChangingAccount = false }
+        guard await finishWritesBeforeLeaving() else { return }
+        clearServerSession()
+    }
+
+    @MainActor
+    func finishWritesBeforeLeaving() async -> Bool {
+        let client = server
+        let revision = writeFailureRevision
+        await waitForPendingWrites()
+        return (client.map(usesServer) ?? (server == nil)) && revision == writeFailureRevision
+    }
+
     /// Forget an account that is not the current one (its token and its entry).
     func forgetAccount(_ saved: SavedAccount) {
+        guard saved.id != signedInAccount?.id else { return }
+        let client = SavedAccounts.client(for: saved)
         SavedAccounts.remove(saved.id)
         accountsRevision += 1
+        if let client { Task { try? await client.logout() } }
     }
 
     /// The server answered `session_invalid`: remove that account's token. If it is the current one,
