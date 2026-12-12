@@ -369,7 +369,10 @@ extension AppStore {
         let r = recipes.remove(at: i)
         log(L("删除了菜谱「\(r.name)」"), symbol: "trash")
         showToast(L("已删除「\(r.name)」"), symbol: "trash", action: ToastAction(label: L("撤销")) { [weak self] in
-            self?.recipes.insert(r, at: min(i, self?.recipes.count ?? 0))
+            guard let self else { return }
+            // 账号模式：从最近删除恢复（#208）；演示数据只在本机放回去
+            if self.undoDeleteFromTrash(.recipe, r.id, name: r.name) { return }
+            self.recipes.insert(r, at: min(i, self.recipes.count))
         })
     }
 

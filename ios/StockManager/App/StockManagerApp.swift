@@ -211,6 +211,7 @@ struct RouteView: View {
         case .export: ExportView()
         case .rejectedMenu: RejectedMenuView()
         case .activity: ActivityView()
+        case .trash: TrashView()
         case .server: ServerConnectionView()
         case .locations: LocationsView()
         case .notePhotos: NotePhotoProductsView()

@@ -128,6 +128,8 @@ struct RecipeDetailView: View {
             Button("删除", role: .destructive) {
                 if store.commit("删除菜谱", toast: nil, { store.deleteRecipe(r.id) }) { dismiss() }
             }
+        } message: {
+            if let hint = store.restorableHint { Text(hint) }
         }
     }
 

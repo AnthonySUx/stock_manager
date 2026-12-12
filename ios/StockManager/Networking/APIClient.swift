@@ -117,6 +117,7 @@ enum APIErrorText {
         case "already_member": return L("你已经在这个空间里了")
         case "personal_space_locked": return L("个人空间不能邀请别人，也不能离开")
         case "removal_not_allowed": return L("你不能移除这位成员")
+        case "trash_not_found": return L("这条已经恢复过，或者已经彻底删除了")
         case "item_not_movable": return L("这件已经用完或移走了")
         case "move_quantity_invalid": return L("移走的数量要大于 0，而且不能超过现有的")
         case "target_space_invalid": return L("不能移到或复制到现在这个空间")
@@ -182,6 +183,14 @@ struct APIClient: Sendable {
     func deleteItem(_ id: Int) async throws { let _: API.Message = try await send("items/\(id)", method: "DELETE") }
     /// #208：把全部或一部分移到当前账号的另一个空间，返回目标空间里的新物品
     func moveItem(_ id: Int, _ body: API.MoveItem) async throws -> API.Item { try await send("items/\(id)/move", method: "POST", body: body) }
+
+    // MARK: 最近删除（#208）
+
+    /// 当前空间删掉的记录，最新的在前；30 天后服务器彻底清除
+    func trash() async throws -> [API.TrashEntry] { try await get("trash") }
+    func restoreTrash(type: String, id: Int) async throws {
+        let _: API.Message = try await send("trash/\(type)/\(id)/restore", method: "POST")
+    }
 
     // MARK: 补货 / 购物
 
