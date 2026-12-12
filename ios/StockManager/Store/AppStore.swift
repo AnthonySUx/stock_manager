@@ -142,6 +142,7 @@ final class AppStore {
     var spaces: [API.Space] = []
     /// A space is opening: the switcher shows progress and ignores more taps.
     var switchingSpace = false
+    var spaceRecovery: Task<Void, Never>?
     /// 会话失效后回到登录页时预填的账号
     var reloginAccount: SavedAccount?
     /// 账号列表改了（登录、退出、会话失效）：让账号页重新读一遍
@@ -189,6 +190,9 @@ final class AppStore {
     var syncChain: Task<Void, Never>?
     /// 还没发完的写入数
     var pendingWrites = 0
+    var writeFailureRevision = 0
+    var isChangingAccount = false
+    var isChangingServerContext: Bool { isChangingAccount || switchingSpace || spaceRecovery != nil }
 
     var phase: AppPhase {
         if account == nil { return .auth }
@@ -434,6 +438,7 @@ final class AppStore {
     /// 所有写操作都走这里：断网时不丢输入，给人话 + 重试。返回 true 表示已保存。
     @discardableResult
     func commit(_ what: String, toast success: String? = L("已保存"), _ change: @escaping () -> Void) -> Bool {
+        guard !isChangingServerContext else { return false }
         // 连服务器时：库存和购物清单的改动先在本机生效，再按差异写回服务器（Store+Sync.swift）
         if server != nil && Self.isSyncedWrite(what) {
             let before = syncSnapshot()

@@ -59,7 +59,7 @@ struct AccountSettingsView: View {
                         }
                     }
                 }
-                Button { store.clearServerSession() } label: { Label("添加另一个账号", systemImage: "person.badge.plus") }
+                Button { Task { await store.addAnotherAccount() } } label: { Label("添加另一个账号", systemImage: "person.badge.plus") }
             } header: { Text("这台设备上的账号") } footer: {
                 Text("点一下就切换，不用输密码。适合全家共用的 iPad。")
             }
@@ -394,7 +394,7 @@ struct MemberOrAccountPicker: View {
                     }
                 } header: { Text("这台设备上的账号") } footer: { Text("点一下就切换，不用输密码。") }
                 Section {
-                    Button { dismiss(); store.clearServerSession() } label: { Label("添加另一个账号", systemImage: "person.badge.plus") }
+                    Button { dismiss(); Task { await store.addAnotherAccount() } } label: { Label("添加另一个账号", systemImage: "person.badge.plus") }
                     Button {
                         dismiss()
                         store.selectedTab = .settings

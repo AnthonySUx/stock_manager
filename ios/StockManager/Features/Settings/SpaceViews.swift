@@ -97,8 +97,7 @@ struct SpaceView: View {
                 }
             }
             .paperBackground()
-            .disabled(working || store.switchingSpace)
-            .overlay { if store.switchingSpace { ProgressView().controlSize(.large) } }
+            .disabled(working)
         }
         .navigationTitle("空间与成员")
         .navigationBarTitleDisplayMode(.inline)

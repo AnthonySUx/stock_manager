@@ -68,14 +68,19 @@ extension AppStore {
     /// Move all or part of a stock item to another space.
     /// `quantity` nil moves everything; a full move leaves only a purchase record here.
     @MainActor
+    @discardableResult
     func moveItem(_ id: UUID, to space: Int, quantity: Double?, location: String,
-                  categoryID: Int?, ownerID: Int?) async throws {
+                  categoryID: Int?, ownerID: Int?) async throws -> Double {
         guard let client = server else { throw AppError.server }
         await waitForPendingWrites()
-        guard usesServer(client), let backend = backendID(id, .item) else { throw AppError.server }
+        guard usesServer(client), !isChangingServerContext else { throw CancellationError() }
+        guard let backend = backendID(id, .item) else { throw AppError.server }
         let body = API.MoveItem(targetSpaceId: space, quantityValue: quantity, location: location,
                                 categoryId: categoryID, ownerMemberId: ownerID)
-        _ = try await client.moveItem(backend, body)
+        let moved = try await client.moveItem(backend, body)
+        guard usesServer(client) else { throw CancellationError() }
         await refreshFromServer()
+        guard usesServer(client) else { throw CancellationError() }
+        return moved.quantityValue
     }
 }

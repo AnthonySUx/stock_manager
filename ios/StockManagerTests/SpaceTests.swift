@@ -221,4 +221,59 @@ final class SpaceTests: XCTestCase {
         XCTAssertEqual(store.server?.spaceID, 11)
         XCTAssertEqual(store.toast?.text, "你已不在「我家」里了")
     }
+
+    func testQueuedWriteDetectingRemovalOpensPersonalSpaceWithoutSigningOut() async throws {
+        let store = try await signedIn(space: 12)
+        spaces.removeAll { $0 == Self.shared }
+        store.enqueue("write") { client, _ in try await client.deleteItem(7) }
+        await store.waitForPendingWrites()
+        XCTAssertEqual(store.server?.spaceID, 11)
+        XCTAssertEqual(store.phase, .main)
+        XCTAssertNil(store.reloginAccount)
+        XCTAssertNil(store.banner)
+        XCTAssertEqual(store.toast?.text, "你已不在「我家」里了")
+    }
+
+    func testRemovalDiscardsTheRestOfTheQueueAndRecoversOnce() async throws {
+        let store = try await signedIn(space: 12)
+        spaces.removeAll { $0 == Self.shared }
+        for id in [7, 8, 9] {
+            store.enqueue("write") { client, _ in try await client.deleteItem(id) }
+        }
+        await store.waitForPendingWrites()
+        let writes = requests.filter { $0.httpMethod == "DELETE" }
+        XCTAssertEqual(writes.map { $0.url?.path }, ["/api/items/7"])
+        XCTAssertEqual(writes.compactMap(spaceHeader), ["12"])
+        let personalLoads = requests.filter { $0.url?.path == "/api/items" && spaceHeader($0) == "11" }
+        XCTAssertEqual(personalLoads.count, 1)
+        XCTAssertNil(store.banner)
+        XCTAssertEqual(store.toast?.text, "你已不在「我家」里了")
+    }
+
+    func testSpaceMemberIDReplacesARememberedMemberDuringRefresh() async throws {
+        let store = try await signedIn(space: 12)
+        XCTAssertEqual(store.currentMemberID, RemoteID.uuid(.member, 1))
+        spaces = [Self.personal, Self.shared.replacingOccurrences(of: "}", with: #", "member_id": 5}"#)]
+        await store.refreshFromServer()
+        XCTAssertEqual(store.currentMemberID, RemoteID.uuid(.member, 5))
+        XCTAssertEqual(store.signedInAccount?.memberIDs[12], 5)
+        XCTAssertEqual(SavedAccounts.all.first?.memberIDs[12], 5)
+    }
+
+    func testLegacySpaceUsesNameMatchingWithoutRememberingAGuess() async throws {
+        let store = try await signedIn(space: 11)
+        let id = try XCTUnwrap(store.signedInAccount?.id)
+        SavedAccounts.update(id) { $0.displayName = "改名后" }
+        store.signedInAccount?.displayName = "改名后"
+        await store.switchSpace(to: 12)
+        XCTAssertEqual(store.currentMemberID, RemoteID.uuid(.member, 1))
+        XCTAssertNil(store.signedInAccount?.memberIDs[12])
+        XCTAssertNil(SavedAccounts.all.first?.memberIDs[12])
+
+        store.accountRenamed("爸爸")
+        await store.switchSpace(to: 11)
+        await store.switchSpace(to: 12)
+        XCTAssertEqual(store.currentMemberID, RemoteID.uuid(.member, 5))
+        XCTAssertEqual(SavedAccounts.all.first?.memberIDs[12], 5)
+    }
 }

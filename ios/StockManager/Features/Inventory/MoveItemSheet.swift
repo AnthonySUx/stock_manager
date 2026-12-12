@@ -10,7 +10,7 @@ struct MoveItemSheet: View {
     var onMoved: (Bool) -> Void = { _ in }
 
     @State private var spaceID: Int?
-    @State private var amount = ""
+    @State private var amount = MoveAmount.all
     @State private var location = ""
     @State private var categoryID: Int?
     @State private var ownerID: Int?
@@ -30,12 +30,21 @@ struct MoveItemSheet: View {
             }
         }
         .presentationDetents([.large])
-        .interactiveDismissDisabled(moving)
+        .disabled(store.isChangingServerContext)
+        .interactiveDismissDisabled(moving || store.isChangingServerContext)
     }
 
     private func form(_ item: InventoryItem) -> some View {
-        let value = parseNumber(amount) ?? 0
-        let left = max(0, item.quantity - value)
+        let request = Result { try amount.request(available: item.quantity) }
+        let amountBinding = Binding<Double?>(
+            get: { amount.displayed(available: item.quantity) },
+            set: { value in
+                if let value {
+                    amount = .partial(value)
+                    error = nil
+                }
+            }
+        )
         let spaces = store.otherSpaces
         return Form {
             Section {
@@ -43,7 +52,7 @@ struct MoveItemSheet: View {
                     ItemGlyph(symbol: store.symbol(for: item), size: 44)
                     VStack(alignment: .leading) {
                         Text(item.name).font(.title(.headline))
-                        Text("现有 \(qtyText(item.quantity, item.unit))").font(.footnote).foregroundStyle(Tone.inkSoft)
+                        Text(L("现有 \(moveQuantityText(item.quantity, item.unit))")).font(.footnote).foregroundStyle(Tone.inkSoft)
                     }
                 }
             }
@@ -56,15 +65,29 @@ struct MoveItemSheet: View {
             }
             Section {
                 LabeledContent("移走") {
-                    QtyStepper(text: $amount, unit: item.unit, context: .use, max: item.quantity, title: L("移走多少"))
+                    QtyStepper(value: amountBinding, unit: item.unit, context: .use, max: item.quantity,
+                               title: L("移走多少"), fractionDigits: 3, clampsTypedInput: false)
                 }
                 HStack {
-                    Button("一半") { amount = fmt((item.quantity / 2 * 10).rounded() / 10) }.buttonStyle(SmallPillButtonStyle())
-                    Button("全部") { amount = fmt(item.quantity) }.buttonStyle(SmallPillButtonStyle())
+                    Button("一半") {
+                        amount = .half(of: item.quantity)
+                        error = nil
+                    }.buttonStyle(SmallPillButtonStyle())
+                    Button("全部") {
+                        amount = .all
+                        error = nil
+                    }.buttonStyle(SmallPillButtonStyle())
                 }
                 FieldError(text: error)
             } footer: {
-                Text(left <= 0.0001 ? L("全部移走后，这里只留一条购买记录") : L("这里还剩 \(qtyText(left, item.unit))"))
+                switch request {
+                case .success(.none):
+                    Text(L("全部移走后，这里只留一条购买记录"))
+                case .success(.some(let value)):
+                    Text(L("这里还剩 \(moveQuantityText(item.quantity - value, item.unit))"))
+                case .failure:
+                    EmptyView()
+                }
             }
             Section("放在") {
                 TextField("存放位置", text: $location)
@@ -80,6 +103,7 @@ struct MoveItemSheet: View {
             }
             targetSection
         }
+        .disabled(moving)
         .paperBackground()
         .navigationTitle("移到其他空间")
         .navigationBarTitleDisplayMode(.inline)
@@ -87,7 +111,7 @@ struct MoveItemSheet: View {
             ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() }.disabled(moving) }
             ToolbarItem(placement: .confirmationAction) {
                 if moving { ProgressView() } else {
-                    Button("移动") { Task { await move(item) } }
+                    Button("移动") { Task { await move() } }
                         .fontWeight(.semibold)
                         .disabled(spaceID == nil || location.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
@@ -96,7 +120,6 @@ struct MoveItemSheet: View {
         .onAppear {
             if snapshot == nil { snapshot = item }
             if spaceID == nil { spaceID = spaces.first?.id }
-            if amount.isEmpty { amount = fmt(item.quantity) }
             if location.isEmpty { location = item.location }
         }
         .task(id: spaceID) { await loadOptions() }
@@ -143,25 +166,76 @@ struct MoveItemSheet: View {
     }
 
     @MainActor
-    private func move(_ item: InventoryItem) async {
-        guard let spaceID, let space = store.otherSpaces.first(where: { $0.id == spaceID }) else { return }
-        guard let v = parseNumber(amount), v > 0 else { error = L("填一个大于 0 的数字"); return }
-        guard v <= item.quantity + 0.0001 else { error = L("最多只有 \(qtyText(item.quantity, item.unit))"); return }
+    private func move() async {
+        guard !moving, !store.isChangingServerContext, let item = store.item(itemID),
+              let spaceID, let space = store.otherSpaces.first(where: { $0.id == spaceID }) else { return }
+        let quantity: Double?
+        do {
+            quantity = try amount.request(available: item.quantity)
+        } catch MoveAmount.ValidationError.aboveAvailable {
+            self.error = L("最多只有 \(moveQuantityText(item.quantity, item.unit))")
+            return
+        } catch {
+            self.error = L("填一个大于 0 的数字")
+            return
+        }
         error = nil
-        let all = v >= item.quantity - 0.0001
         moving = true
         defer { moving = false }
         do {
-            try await store.moveItem(item.id, to: spaceID, quantity: all ? nil : v,
-                                     location: location.trimmingCharacters(in: .whitespaces),
-                                     categoryID: categoryID, ownerID: ownerID)
-            store.showToast(L("已把 \(qtyText(v, item.unit))「\(item.name)」移到「\(space.name)」"), symbol: "arrow.right.circle")
+            let movedQuantity = try await store.moveItem(
+                item.id, to: spaceID, quantity: quantity,
+                location: location.trimmingCharacters(in: .whitespaces),
+                categoryID: categoryID, ownerID: ownerID
+            )
+            let moved = moveQuantityText(movedQuantity, item.unit)
+            store.showToast(L("已把 \(moved)「\(item.name)」移到「\(space.name)」"), symbol: "arrow.right.circle")
             dismiss()
-            onMoved(all)
+            onMoved(quantity == nil)
         } catch APIError.sessionInvalid {
+            dismiss()
+        } catch is CancellationError {
             dismiss()
         } catch {
             self.error = error.localizedDescription
+        }
+    }
+}
+
+private func moveQuantityText(_ quantity: Double, _ unit: String) -> String {
+    qtyText(quantity.formatted(.number.grouping(.never).precision(.fractionLength(0...3))), unit, value: quantity)
+}
+
+enum MoveAmount {
+    case all
+    case partial(Double)
+
+    enum ValidationError: Error, Equatable {
+        case invalid
+        case aboveAvailable
+    }
+
+    static func half(of available: Double) -> Self {
+        .partial(min(available, (available * 1000 / 2).rounded() / 1000))
+    }
+
+    func displayed(available: Double) -> Double {
+        switch self {
+        case .all: return available
+        case .partial(let value): return value
+        }
+    }
+
+    func request(available: Double) throws -> Double? {
+        guard available.isFinite, available > 0 else { throw ValidationError.invalid }
+        switch self {
+        case .all: return nil
+        case .partial(let raw):
+            guard raw.isFinite, raw > 0 else { throw ValidationError.invalid }
+            guard raw <= available else { throw ValidationError.aboveAvailable }
+            let rounded = (raw * 1000).rounded() / 1000
+            guard rounded > 0 else { throw ValidationError.invalid }
+            return rounded >= available ? nil : rounded
         }
     }
 }
