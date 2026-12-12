@@ -529,8 +529,14 @@ extension View {
 
 func roundToTenth(_ value: Double) -> Double { (value * 10).rounded() / 10 }
 
+let maxStockQuantity = 999_999_999.999
+
+func editableQuantity(_ value: Double) -> String {
+    value.formatted(.number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(.fractionLength(0...3)))
+}
+
 func fmt(_ d: Double) -> String {
-    if d.rounded() == d { return String(Int(d)) }
+    if let integer = Int(exactly: d) { return String(integer) }
     let s = String(format: "%.1f", roundToTenth(d))
     return s.hasSuffix(".0") ? String(s.dropLast(2)) : s
 }

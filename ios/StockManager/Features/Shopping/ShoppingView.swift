@@ -460,7 +460,7 @@ struct ShoppingFormView: View {
             case .add(let d): draft = d ?? ShoppingDraft(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nameFocused = true }
             case .edit(let id):
                 if let s = store.shoppingItem(id) {
-                    draft = ShoppingDraft(name: s.name, quantity: s.quantity.map(fmt) ?? "", unit: s.unit, note: s.note, source: s.source, linkedItemID: s.linkedItemID, forToday: s.forToday, categoryID: s.categoryID)
+                    draft = ShoppingDraft(name: s.name, quantity: s.quantity.map(editableQuantity) ?? "", unit: s.unit, note: s.note, source: s.source, linkedItemID: s.linkedItemID, forToday: s.forToday, categoryID: s.categoryID)
                     photos = s.notePhotos.compactMap(PhotoStore.load)
                     if store.isServerMode && s.notePhotoCount > 0 {
                         serverPhotosLoading = true
@@ -565,7 +565,7 @@ struct ShoppingFormView: View {
                 Text("快用完的").font(.caption).foregroundStyle(Tone.inkSoft)
                 FlowLayout(spacing: 6) {
                     ForEach(Array(low)) { i in
-                        Button { draft.name = i.name; draft.unit = i.unit; draft.linkedItemID = i.id; if let r = i.restockQty { draft.quantity = fmt(r) } } label: {
+                        Button { draft.name = i.name; draft.unit = i.unit; draft.linkedItemID = i.id; if let r = i.restockQty { draft.quantity = editableQuantity(r) } } label: {
                             Text(i.name).font(.footnote).padding(.horizontal, 10).padding(.vertical, 5).background(Tone.wash, in: Capsule()).foregroundStyle(Tone.ink)
                         }.buttonStyle(.plain)
                     }
@@ -673,7 +673,7 @@ struct PartialBuySheet: View {
         .onAppear {
             // 默认值：剩下的一半（至少 1），再用加减号调
             if qty.isEmpty, let it = store.shoppingItem(shoppingID) {
-                qty = fmt(max(1, ((it.remaining ?? 2) / 2).rounded(.down)))
+                qty = editableQuantity(max(1, ((it.remaining ?? 2) / 2).rounded(.down)))
             }
         }
     }
@@ -693,7 +693,7 @@ struct AdjustBoughtSheet: View {
                 Form {
                     Section {
                         LabeledContent("实际买到") {
-                            QtyStepper(text: $qty, unit: item.unit, unitSource: item.unitSource, context: .stock, min: max(0.01, item.stockedQty), title: L("实际买到"))
+                            QtyStepper(text: $qty, unit: item.unit, unitSource: item.unitSource, context: .stock, min: max(0.001, item.stockedQty), title: L("实际买到"))
                         }
                     } footer: {
                         Text(item.quantity.map { L("清单上是 \(item.quantityText($0))。少买的部分，入库时再决定要不要放回待买。") } ?? L("清单上没写数量。"))
@@ -713,7 +713,7 @@ struct AdjustBoughtSheet: View {
                         .disabled((parseNumber(qty) ?? 0) <= 0)
                     }
                 }
-                .onAppear { if qty.isEmpty { qty = fmt(item.boughtQty) } }
+                .onAppear { if qty.isEmpty { qty = editableQuantity(item.boughtQty) } }
             }
         }
         .presentationDetents([.height(260)])
@@ -835,7 +835,7 @@ struct StockInSheet: View {
             let est = store.estimatedExpiry(for: s.name, existing: target, subcategoryID: target?.subcategoryID)
             // 对账基数：清单原计划里还没入库的部分；已经对过账的不再问
             let planned = s.reconciled ? nil : s.quantity.map { max(0, $0 - s.stockedQty) }
-            return Line(id: s.id, name: s.name, qty: fmt(qty), unit: s.unit.isEmpty ? (target?.unit ?? "") : s.unit,
+            return Line(id: s.id, name: s.name, qty: editableQuantity(qty), unit: s.unit.isEmpty ? (target?.unit ?? "") : s.unit,
                         location: target?.location ?? store.lastLocation, hasExpiry: est != nil, expiry: est?.date ?? .day(7),
                         expiryHint: est?.hint, merge: !store.isServerMode && target != nil, targetID: target?.id,
                         alreadyStocked: s.unstockedQty <= 0 && s.stockedQty > 0, planned: planned)

@@ -269,6 +269,17 @@ final class ServerWriteTests: XCTestCase {
         }
     }
 
+    func testDraftPreservesStockPrecision() {
+        let large = parseNumber("12345678901234567890")!
+        XCTAssertGreaterThan(large, maxStockQuantity)
+        XCTAssertFalse(fmt(large).isEmpty)
+        for amount in [0.001, 0.049, 0.125, 1.25, 0.333, 999999999.999] {
+            var value = egg
+            value.quantity = amount
+            XCTAssertEqual(parseNumber(ItemDraft(item: value).quantity), amount)
+        }
+    }
+
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个
         store.markBought(id)

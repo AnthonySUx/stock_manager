@@ -176,6 +176,7 @@ struct QtyStepper: View {
     var fractionDigits: Int? = nil
     var clampsTypedInput = true
 
+    @State private var tooLarge = false
     @State private var typing = false
     @State private var input = ""
 
@@ -184,7 +185,7 @@ struct QtyStepper: View {
     }
 
     private func formattedNumber(_ value: Double) -> String {
-        guard let fractionDigits else { return fmt(value) }
+        guard let fractionDigits else { return editableQuantity(value) }
         return value.formatted(.number.grouping(.never).precision(.fractionLength(0...fractionDigits)))
     }
 
@@ -233,13 +234,15 @@ struct QtyStepper: View {
         }
         .background(Tone.wash, in: Capsule())
         .animation(Motion.snappy, value: value)
+        .alert(L("数量不能超过 999999999.999"), isPresented: $tooLarge) {}
         .alert(title, isPresented: $typing) {
             TextField(formattedNumber(value ?? 0), text: $input).keyboardType(.decimalPad)
             Button("取消", role: .cancel) {}
             Button("好") {
                 let t = input.trimmingCharacters(in: .whitespaces)
                 if t.isEmpty, emptyLabel != nil { value = nil }
-                else if let v = parseNumber(t), v.isFinite {
+                else if let v = parseNumber(t) {
+                    guard v.isFinite, v <= maxStockQuantity else { tooLarge = true; return }
                     if clampsTypedInput { set(v) } else { value = v }
                 }
             }
@@ -265,7 +268,8 @@ struct QtyStepper: View {
     }
 
     private func set(_ raw: Double) {
-        let scale = pow(10.0, Double(fractionDigits ?? 2))
+        guard raw <= maxStockQuantity else { tooLarge = true; return }
+        let scale = pow(10.0, Double(fractionDigits ?? 3))
         var v = (raw * scale).rounded() / scale
         v = Swift.max(min, v)
         if let max { v = Swift.min(max, v) }
@@ -278,7 +282,7 @@ extension QtyStepper {
     init(text: Binding<String>, unit: String, unitSource: UnitSource = .stored, context: QuantityContext = .stock,
          perDay: Bool = false, min: Double = 0, max: Double? = nil, emptyLabel: String? = nil, title: String = L("数量")) {
         self.init(value: Binding(get: { parseNumber(text.wrappedValue) },
-                                 set: { text.wrappedValue = $0.map(fmt) ?? "" }),
+                                 set: { text.wrappedValue = $0.map(editableQuantity) ?? "" }),
                   unit: unit, unitSource: unitSource, context: context, perDay: perDay, min: min, max: max, emptyLabel: emptyLabel, title: title)
     }
 }

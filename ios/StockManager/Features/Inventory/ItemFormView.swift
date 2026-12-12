@@ -29,14 +29,14 @@ struct ItemDraft {
     }
 
     init(item: InventoryItem) {
-        name = item.name; spec = item.spec; quantity = fmt(item.quantity); unit = item.unit
+        name = item.name; spec = item.spec; quantity = editableQuantity(item.quantity); unit = item.unit
         subcategoryID = item.subcategoryID; location = item.location; ownerID = item.ownerID
         hasExpiry = item.expiry != nil; expiry = item.expiry ?? .day(7)
         isOpened = item.openedAt != nil; openedAt = item.openedAt ?? .day(0)
         daysAfterOpen = item.daysAfterOpen.map(String.init) ?? ""
-        note = item.note; dailyUsage = item.dailyUsage.map(fmt) ?? ""
+        note = item.note; dailyUsage = item.dailyUsage.map(editableQuantity) ?? ""
         thresholdDays = item.thresholdDays.map(String.init) ?? ""
-        restockQty = item.restockQty.map(fmt) ?? ""; planPriority = item.planPriority
+        restockQty = item.restockQty.map(editableQuantity) ?? ""; planPriority = item.planPriority
     }
 }
 
@@ -352,7 +352,7 @@ struct ItemFormView: View {
 
     private func applyHistory(_ h: HistoryEntry) {
         draft.name = h.name
-        draft.quantity = fmt(h.lastQty)
+        draft.quantity = editableQuantity(h.lastQty)
         if !h.unit.isEmpty { draft.unit = h.unit }
         if let s = h.subcategoryID { draft.subcategoryID = s }
         if !h.location.isEmpty { draft.location = h.location }
@@ -364,6 +364,7 @@ struct ItemFormView: View {
         if name.isEmpty { e[.name] = L("名称不能空着") }
         let qty = parseNumber(draft.quantity)
         if qty == nil { e[.quantity] = L("数量要填数字，比如 2 或 0.5") } else if qty! < 0 { e[.quantity] = L("数量不能是负数") }
+        if let qty, !qty.isFinite || qty > maxStockQuantity { e[.quantity] = L("数量不能超过 999999999.999") }
         var afterOpen: Int?
         if draft.isOpened, !draft.daysAfterOpen.isEmpty {
             if let v = Int(draft.daysAfterOpen), v > 0 { afterOpen = v } else { e[.daysAfterOpen] = L("填一个整数天数，比如 3") }

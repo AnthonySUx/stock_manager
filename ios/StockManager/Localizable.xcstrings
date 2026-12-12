@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "数量不能超过 999999999.999" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quantity cannot exceed 999999999.999" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "数量は999999999.999以下で入力してください" } }
+      }
+    },
   "识别完成，打开 App 确认入库。" : {
     "localizations" : {
       "en" : {
