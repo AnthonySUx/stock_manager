@@ -134,6 +134,16 @@ final class AppStore {
     var currentMemberID: UUID?
     var members: [Member] = []
 
+    // MARK: Account（#208）
+    /// 当前登录的账号（服务器模式）。演示家庭时为 nil
+    var signedInAccount: SavedAccount?
+    /// 当前账号能进的空间（个人空间在前）
+    var spaces: [API.Space] = []
+    /// 会话失效后回到登录页时预填的账号
+    var reloginAccount: SavedAccount?
+    /// 账号列表改了（登录、退出、会话失效）：让账号页重新读一遍
+    var accountsRevision = 0
+
     // MARK: Server（连家里的服务器时）
     /// 非 nil = 数据来自家庭服务器；nil = 演示数据
     var server: APIClient? {

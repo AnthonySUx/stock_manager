@@ -162,7 +162,6 @@ extension AppStore {
     func chooseMember(_ id: UUID) {
         currentMemberID = id
         homePath = []
-        rememberServerMember(id)
     }
 
     func removeMember(_ id: UUID) {

@@ -38,11 +38,13 @@ struct FamilyView: View {
                                     Text(m.name).font(.body.weight(.medium)).lineLimit(1)
                                     if m.id == store.meID { Text("我").font(.caption2.weight(.bold)).foregroundStyle(.tint) }
                                 }
-                                Text(m.hasPin ? L("设了进入密码") : L("没设进入密码"))
-                                    .font(.caption)
-                                    .foregroundStyle(Tone.inkSoft)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
+                                if !store.isServerMode {
+                                    Text(m.hasPin ? L("设了进入密码") : L("没设进入密码"))
+                                        .font(.caption)
+                                        .foregroundStyle(Tone.inkSoft)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
+                                }
                             }
                             .layoutPriority(1)
                             Spacer(minLength: 0)
@@ -59,7 +61,7 @@ struct FamilyView: View {
                 } header: { Text("成员 · \(store.familyMembers.count)") }
 
                 Section {
-                    SettingsDetailRow(store.isServerMode ? L("服务器") : L("家庭账号"), detail: store.account?.email ?? "")
+                    SettingsDetailRow(store.isServerMode ? L("账号") : L("家庭账号"), detail: store.account?.email ?? "")
                     Button { newMember = ""; addingMember = true } label: { Label("添加成员", systemImage: "person.badge.plus") }
                 } header: { Text("账号") } footer: {
                     Text("全家用同一个家庭账号登录，进来后在成员选择页点自己。每个人可以在「我的资料」里给自己设进入密码。")
@@ -147,6 +149,7 @@ private struct TransferSheet: View {
 
 // MARK: - 谁在用这个 App？（像 Netflix 的成员选择）
 
+/// 演示家庭的「谁在用」。连服务器时用账号登录，没有这一页（#208）
 struct ProfilePickerView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -160,7 +163,7 @@ struct ProfilePickerView: View {
                     Text(store.family?.name ?? "").font(.subheadline).foregroundStyle(Tone.inkSoft)
                     Text("谁在用\(AppInfo.displayName)？").font(.title(.largeTitle)).foregroundStyle(Tone.ink)
                     if isOnboarding, let a = store.account {
-                        Text(store.isServerMode ? L("已连接 \(a.email)") : L("家庭账号 \(a.email)")).font(.caption).foregroundStyle(Tone.inkFaint)
+                        Text(L("家庭账号 \(a.email)")).font(.caption).foregroundStyle(Tone.inkFaint)
                     }
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 20, alignment: .top)], alignment: .center, spacing: 28) {
@@ -191,14 +194,8 @@ struct ProfilePickerView: View {
                         .accessibilityLabel("以 \(m.name) 的身份使用\(m.hasPin ? "，需要密码" : "")")
                     }
                 }
-                // 连服务器、服务器上还没有成员：先建一个
-                if store.isServerMode && store.familyMembers.isEmpty {
-                    FirstServerMember()
-                }
                 if isOnboarding {
-                    Button(store.isServerMode ? L("断开服务器") : L("退出家庭账号")) {
-                        if store.isServerMode { store.disconnectServer() } else { store.logout() }
-                    }
+                    Button(L("退出家庭账号")) { store.logout() }
                         .font(.footnote).foregroundStyle(Tone.inkSoft)
                         .padding(.top, Space.s)
                 }
@@ -226,33 +223,6 @@ struct ProfilePickerView: View {
     private func enter(_ m: Member) {
         store.chooseMember(m.id)
         if !isOnboarding { store.showToast(L("现在是 \(m.name)"), symbol: "person.crop.circle.badge.checkmark"); dismiss() }
-    }
-}
-
-/// 服务器上一个成员都没有时：填名字建第一个成员
-private struct FirstServerMember: View {
-    @Environment(AppStore.self) private var store
-    @State private var name = ""
-    @State private var working = false
-    @State private var error: String?
-
-    var body: some View {
-        VStack(spacing: Space.s) {
-            Text("服务器上还没有家庭成员，先添加你自己").font(.subheadline).foregroundStyle(Tone.inkSoft)
-            TextField("名字", text: $name)
-                .textFieldStyle(.roundedBorder).frame(maxWidth: 260)
-            if let error { Text(error).font(.footnote).foregroundStyle(Tone.expired) }
-            Button(working ? L("正在添加…") : L("添加")) {
-                Task { @MainActor in
-                    working = true
-                    defer { working = false }
-                    do { try await store.createServerMember(name: name.trimmingCharacters(in: .whitespaces), colorHex: 0xC0532E) }
-                    catch { self.error = error.localizedDescription }
-                }
-            }
-            .buttonStyle(PrimaryButtonStyle(fullWidth: false))
-            .disabled(working || name.trimmingCharacters(in: .whitespaces).isEmpty)
-        }
     }
 }
 

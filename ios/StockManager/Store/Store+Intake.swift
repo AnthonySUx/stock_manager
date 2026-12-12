@@ -672,6 +672,10 @@ private extension APIClient {
         components?.password = nil
         components?.query = nil
         components?.fragment = nil
-        return components?.url ?? URL(fileURLWithPath: "/")
+        var url = components?.url ?? URL(fileURLWithPath: "/")
+        // 同一台服务器上可能有几个账号、几个空间：没做完的识别只在同一个账号和空间里恢复（#208）
+        if let accountID { url.appendPathComponent("account-\(accountID)") }
+        if let spaceID { url.appendPathComponent("space-\(spaceID)") }
+        return url
     }
 }

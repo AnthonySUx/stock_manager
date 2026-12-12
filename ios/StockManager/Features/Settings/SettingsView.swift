@@ -14,8 +14,11 @@ struct SettingsView: View {
                     HStack(spacing: 14) {
                         MemberAvatar(member: store.me, size: 54)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(store.me?.name ?? "").font(.title(.title3)).foregroundStyle(Tone.ink)
-                            Text(store.me?.hasPin == true ? L("我的资料 · 设了进入密码") : L("我的资料 · 进入密码未设")).font(.footnote).foregroundStyle(Tone.inkSoft)
+                            Text(store.isServerMode ? (store.signedInAccount?.displayName ?? "") : (store.me?.name ?? ""))
+                                .font(.title(.title3)).foregroundStyle(Tone.ink)
+                            Text(store.isServerMode ? L("账号 · \(store.signedInAccount?.email ?? "")")
+                                 : (store.me?.hasPin == true ? L("我的资料 · 设了进入密码") : L("我的资料 · 进入密码未设")))
+                                .font(.footnote).foregroundStyle(Tone.inkSoft)
                         }
                     }
                     .padding(.vertical, 4)
@@ -26,8 +29,10 @@ struct SettingsView: View {
                 NavigationLink(value: Route.family) {
                     row("house", L("家庭与成员"), detail: L("\(store.family?.name ?? "") · \(store.familyMembers.count) 人"))
                 }
-                // 退出当前成员，回到成员选择页（家庭账号不退）
-                Button { store.switchMember() } label: { row("person.2", L("切换成员"), detail: L("回到选人页")) }
+                // 演示家庭：退出当前成员，回到成员选择页。连服务器时每人一个账号，在「账号」里切换
+                if !store.isServerMode {
+                    Button { store.switchMember() } label: { row("person.2", L("切换成员"), detail: L("回到选人页")) }
+                }
                 NavigationLink(value: Route.activity) { row("clock", L("家里动态"), detail: nil) }
             }
 
@@ -72,7 +77,7 @@ struct SettingsView: View {
             }
 
             Section {
-                Button(store.isServerMode ? L("断开服务器") : L("退出家庭账号"), role: .destructive) { confirmLogout = true }
+                Button(store.isServerMode ? L("退出这个账号") : L("退出家庭账号"), role: .destructive) { confirmLogout = true }
             } footer: {
                 Text("\(AppInfo.displayName) \(AppInfo.version)").frame(maxWidth: .infinity).padding(.top, 12)
             }
@@ -86,9 +91,12 @@ struct SettingsView: View {
             Text("会删除家庭的全部库存、购物清单、今日菜单、自建菜谱和厨具，所有家人都会受影响。")
         }
         .sheet(isPresented: $showDeleteFinal) { DeleteAllSheet() }
-        .confirmationDialog("退出家庭账号？", isPresented: $confirmLogout, titleVisibility: .visible) {
-            Button("退出", role: .destructive) { if store.isServerMode { store.disconnectServer() } else { store.logout() } }
-        } message: { Text("这台设备会回到登录页。家庭数据会保留，重新登录后还在。只想换个人用，点「切换成员」就行。") }
+        .confirmationDialog(store.isServerMode ? L("退出这个账号？") : L("退出家庭账号？"), isPresented: $confirmLogout, titleVisibility: .visible) {
+            Button("退出", role: .destructive) { if store.isServerMode { Task { await store.signOut() } } else { store.logout() } }
+        } message: {
+            Text(store.isServerMode ? L("这台设备会忘记这个账号，再用要重新输入密码。服务器上的数据不受影响。")
+                 : L("这台设备会回到登录页。家庭数据会保留，重新登录后还在。只想换个人用，点「切换成员」就行。"))
+        }
     }
 
     private func row(_ symbol: String, _ title: String, detail: String?) -> some View {

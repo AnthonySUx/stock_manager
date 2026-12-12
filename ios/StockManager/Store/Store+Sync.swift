@@ -523,20 +523,4 @@ extension AppStore {
         enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
         return nil
     }
-
-    /// 设 / 改自己的进入密码：服务器校验旧密码（current），成功后本机只记「设了」
-    @MainActor
-    func setServerPin(_ pin: String, current: String?, for memberID: UUID) async throws {
-        guard let client = server, let bid = backendID(memberID, .member) else { return }
-        let m = try await client.setPin(memberID: bid, API.PinSet(pin: pin, currentPin: current))
-        if let i = members.firstIndex(where: { $0.id == memberID }) { members[i].pin = m.hasPin ? Member.serverPin : nil }
-    }
-
-    /// 取消进入密码：带现在的密码，服务器校验
-    @MainActor
-    func clearServerPin(current: String, for memberID: UUID) async throws {
-        guard let client = server, let bid = backendID(memberID, .member) else { return }
-        let m = try await client.clearPin(memberID: bid, API.PinClear(currentPin: current))
-        if let i = members.firstIndex(where: { $0.id == memberID }) { members[i].pin = m.hasPin ? Member.serverPin : nil }
-    }
 }

@@ -355,17 +355,6 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertTrue(w[1].body.contains("\"name\":\"老妈\""), w[1].body)
     }
 
-    func testSettingChangingAndClearingMyPin() async throws {
-        let me = store.meID
-        try await store.setServerPin("4321", current: "1234", for: me)
-        try await store.clearServerPin(current: "4321", for: me)
-        let w = Self.sent
-        XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["PUT /api/members/1/pin", "DELETE /api/members/1/pin"])
-        XCTAssertTrue(w[0].body.contains("\"pin\":\"4321\"") && w[0].body.contains("\"current_pin\":\"1234\""), w[0].body)
-        XCTAssertTrue(w[1].body.contains("\"current_pin\":\"4321\""), w[1].body)
-        XCTAssertFalse(store.me?.hasPin ?? true)
-    }
-
     // MARK: 分类
 
     func testCategoryChangesFromTheManagementScreen() async {

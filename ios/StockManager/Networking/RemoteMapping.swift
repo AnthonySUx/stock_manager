@@ -305,7 +305,7 @@ struct RemoteMapper {
     /// 后端成员 → App 成员。PIN 本身从不下发，只知道有没有设；校验走服务器
     static func member(_ m: API.Member) -> Member {
         Member(id: RemoteID.uuid(.member, m.id), name: m.name, emoji: "", colorHex: colorHex(m.color) ?? 0x7A7067,
-               email: "", pin: m.hasPin ? Member.serverPin : nil)
+               email: "")
     }
 
     static func colorHex(_ s: String) -> UInt32? {

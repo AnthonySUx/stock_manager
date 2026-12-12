@@ -14,8 +14,6 @@ struct Member: Identifiable, Hashable {
     var sampleMonogram: String? = nil
     var color: Color { Color(uiColor: UIColor(hex: colorHex)) }
     var hasPin: Bool { pin != nil }
-    /// 连服务器时成员的 pin 只是占位：真正的 PIN 只在服务器上，校验走 verify-pin
-    static let serverPin = "__server__"
 }
 
 struct Family: Identifiable, Hashable {
