@@ -64,6 +64,7 @@ extension API {
         let name: String
         let memberCount: Int
         let canRemove: Bool
+        var memberId: Int? = nil
         var isPersonal: Bool { kind == "personal" }
     }
 }

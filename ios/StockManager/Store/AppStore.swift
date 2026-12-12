@@ -141,6 +141,7 @@ final class AppStore {
     var spaces: [API.Space] = []
     /// A space is opening: the switcher shows progress and ignores more taps.
     var switchingSpace = false
+    var spaceRecovery: Task<Void, Never>?
     /// 会话失效后回到登录页时预填的账号
     var reloginAccount: SavedAccount?
     /// 账号列表改了（登录、退出、会话失效）：让账号页重新读一遍
@@ -190,7 +191,7 @@ final class AppStore {
     var pendingWrites = 0
     var writeFailureRevision = 0
     var isChangingAccount = false
-    var isChangingServerContext: Bool { isChangingAccount }
+    var isChangingServerContext: Bool { isChangingAccount || switchingSpace || spaceRecovery != nil }
 
     var phase: AppPhase {
         if account == nil { return .auth }

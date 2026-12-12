@@ -27,29 +27,44 @@ extension AppStore {
     /// Open another space of the current account. Pending writes go out to the old space first.
     @MainActor
     func switchSpace(to id: Int) async {
-        guard let old = server, old.spaceID != id, switchingSpace == false else { return }
+        guard let old = server, old.spaceID != id, !isChangingServerContext else { return }
         switchingSpace = true
         defer { switchingSpace = false }
-        await waitForPendingWrites()
-        guard usesServer(old) else { return }
-        rememberSpace(id)
-        resetSpaceCaches()
-        clearCookState()
-        homePath = []; inventoryPath = []; shoppingPath = []; recipesPath = []
+        guard await finishWritesBeforeLeaving() else { return }
+        await switchSpace(to: id, from: old)
+    }
+
+    @MainActor
+    private func switchSpace(to id: Int, from old: APIClient) async {
         do {
-            try await connectServer(old.inSpace(id))
+            try await openSpace(id, from: old)
         } catch APIError.sessionInvalid {
-            // handleSessionInvalid went back to sign-in
+            handleSessionInvalid(token: old.token)
+        } catch is CancellationError {
         } catch {
-            showToast(L("没能打开这个空间：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
-            rememberSpace(old.spaceID)
-            do { try await connectServer(old) } catch {
+            let message = L("没能打开这个空间：\(error.localizedDescription)")
+            do {
+                try await openSpace(old.spaceID, from: old)
+                showToast(message, symbol: "wifi.exclamationmark", error: true)
+            } catch APIError.sessionInvalid {
+                handleSessionInvalid(token: old.token)
+            } catch is CancellationError {
+            } catch {
                 // Neither space opens: go back to sign-in rather than show a half-loaded account.
                 let saved = signedInAccount
                 clearServerSession()
                 reloginAccount = saved
             }
         }
+    }
+
+    @MainActor
+    private func openSpace(_ id: Int?, from client: APIClient) async throws {
+        rememberSpace(id)
+        resetSpaceCaches()
+        clearCookState()
+        homePath = []; inventoryPath = []; shoppingPath = []; recipesPath = []
+        try await connectServer(client.inSpace(id))
     }
 
     private func rememberSpace(_ id: Int?) {
@@ -93,16 +108,19 @@ extension AppStore {
     /// Leave the current shared space and go back to the personal space.
     @MainActor
     func leaveCurrentSpace() async throws {
-        guard let client = server, let id = client.spaceID else { throw AppError.server }
-        await waitForPendingWrites()
+        guard let client = server, let id = client.spaceID, !isChangingServerContext else { throw AppError.server }
+        switchingSpace = true
+        defer { switchingSpace = false }
+        guard await finishWritesBeforeLeaving() else { return }
         try await client.leaveSpace(id)
+        guard usesServer(client) else { return }
         if let saved = signedInAccount {
             SavedAccounts.update(saved.id) { $0.memberIDs[id] = nil }
             signedInAccount?.memberIDs[id] = nil
         }
         spaces.removeAll { $0.id == id }
         if let personal = spaces.first(where: \.isPersonal) ?? spaces.first {
-            await switchSpace(to: personal.id)
+            await switchSpace(to: personal.id, from: client)
         }
         await refreshSpaces()
     }
@@ -117,17 +135,30 @@ extension AppStore {
         await refreshSpaces()
     }
 
-    /// The current space answered `space_not_found`: this account left it or was removed on another device.
     @MainActor
-    func spaceWentAway() async {
-        guard let client = server, let id = client.spaceID else { return }
+    func spaceWentAway(from client: APIClient) async {
+        guard usesServer(client), let id = client.spaceID else { return }
+        if let spaceRecovery { await spaceRecovery.value; return }
+
         let name = currentSpace?.name ?? family?.name ?? ""
-        guard let list = try? await client.spaces(), usesServer(client), !list.contains(where: { $0.id == id }) else { return }
-        spaces = list
-        guard let next = (list.first(where: \.isPersonal) ?? list.first)?.id else { return }
-        // Unsent writes belong to the space that is gone.
-        syncChain?.cancel(); syncChain = nil
-        await switchSpace(to: next)
-        showToast(L("你已不在「\(name)」里了"), symbol: "person.crop.circle.badge.xmark", error: true)
+        // 写入失败也会走到这里，恢复任务不能等写入队列。
+        let recovery = Task { @MainActor in
+            defer { spaceRecovery = nil }
+            do {
+                let list = try await client.spaces()
+                guard usesServer(client), !list.contains(where: { $0.id == id }),
+                      let personal = list.first(where: \.isPersonal) else { return }
+                spaces = list
+                try await openSpace(personal.id, from: client)
+                showToast(L("你已不在「\(name)」里了"), symbol: "person.crop.circle.badge.xmark", error: true)
+            } catch APIError.sessionInvalid {
+                handleSessionInvalid(token: client.token)
+            } catch is CancellationError {
+            } catch {
+                showToast(L("没能打开这个空间：\(error.localizedDescription)"), symbol: "wifi.exclamationmark", error: true)
+            }
+        }
+        spaceRecovery = recovery
+        await recovery.value
     }
 }
