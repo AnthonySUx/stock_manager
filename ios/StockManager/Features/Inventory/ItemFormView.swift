@@ -22,8 +22,37 @@ struct ItemDraft {
     init() {}
 
     @MainActor
-    static func save(_ item: InventoryItem, isEdit: Bool, store: AppStore) -> Bool {
-        store.commit(isEdit ? "修改库存" : "添加库存", toast: isEdit ? L("已保存修改") : L("已加入库存：\(item.name)")) {
+    func save(editingID: UUID?, store: AppStore, errors: inout [ItemFormView.Field: String]) -> Bool {
+        let draft = self
+        let isEdit = editingID != nil
+        var e: [ItemFormView.Field: String] = [:]
+        let name = draft.name.trimmingCharacters(in: .whitespaces)
+        if name.isEmpty { e[.name] = L("名称不能空着") }
+        let qty = parseNumber(draft.quantity)
+        if qty == nil { e[.quantity] = L("数量要填数字，比如 2 或 0.5") } else if qty! < 0 { e[.quantity] = L("数量不能是负数") }
+        if let qty, !qty.isFinite || qty > maxStockQuantity { e[.quantity] = L("数量不能超过 999999999.999") }
+        if !isEdit, qty == 0 { e[.quantity] = L("填一个大于 0 的数字") }
+        var afterOpen: Int?
+        if draft.isOpened, !draft.daysAfterOpen.isEmpty {
+            if let v = Int(draft.daysAfterOpen), v > 0 { afterOpen = v } else { e[.daysAfterOpen] = L("填一个整数天数，比如 3") }
+        }
+        var daily: Double?
+        if !draft.dailyUsage.isEmpty { if let v = parseNumber(draft.dailyUsage), v >= 0 { daily = v } else { e[.dailyUsage] = L("日均消耗要填数字") } }
+        var threshold: Int?
+        if !draft.thresholdDays.isEmpty { if let v = Int(draft.thresholdDays), v >= 0 { threshold = v } else { e[.threshold] = L("阈值填整数天") } }
+        var restock: Double?
+        if !draft.restockQty.isEmpty { if let v = parseNumber(draft.restockQty), v > 0 { restock = v } else { e[.restock] = L("补货量要填大于 0 的数字") } }
+        errors = e
+        guard e.isEmpty, let qty else { return false }
+        let base = editingID.flatMap { store.item($0) }
+        let item = InventoryItem(
+            id: base?.id ?? UUID(), name: name, spec: draft.spec, quantity: qty, unit: draft.unit,
+            subcategoryID: draft.subcategoryID, expiry: draft.hasExpiry ? draft.expiry : nil,
+            openedAt: draft.isOpened ? draft.openedAt : nil, daysAfterOpen: draft.isOpened ? afterOpen : nil,
+            location: draft.location, ownerID: draft.ownerID, createdAt: base?.createdAt ?? .now,
+            createdBy: base?.createdBy ?? store.meID, updatedBy: base?.updatedBy, updatedAt: base?.updatedAt,
+            note: draft.note, dailyUsage: daily, thresholdDays: threshold, restockQty: restock, planPriority: draft.planPriority)
+        return store.commit(isEdit ? "修改库存" : "添加库存", toast: isEdit ? L("已保存修改") : L("已加入库存：\(item.name)")) {
             if isEdit { store.updateItem(item) } else { store.addItem(item) }
         }
     }
@@ -358,44 +387,18 @@ struct ItemFormView: View {
         if !h.location.isEmpty { draft.location = h.location }
     }
 
-    private func validate() -> InventoryItem? {
-        var e: [Field: String] = [:]
-        let name = draft.name.trimmingCharacters(in: .whitespaces)
-        if name.isEmpty { e[.name] = L("名称不能空着") }
-        let qty = parseNumber(draft.quantity)
-        if qty == nil { e[.quantity] = L("数量要填数字，比如 2 或 0.5") } else if qty! < 0 { e[.quantity] = L("数量不能是负数") }
-        if let qty, !qty.isFinite || qty > maxStockQuantity { e[.quantity] = L("数量不能超过 999999999.999") }
-        if !isEdit, qty == 0 { e[.quantity] = L("填一个大于 0 的数字") }
-        var afterOpen: Int?
-        if draft.isOpened, !draft.daysAfterOpen.isEmpty {
-            if let v = Int(draft.daysAfterOpen), v > 0 { afterOpen = v } else { e[.daysAfterOpen] = L("填一个整数天数，比如 3") }
-        }
-        var daily: Double?
-        if !draft.dailyUsage.isEmpty { if let v = parseNumber(draft.dailyUsage), v >= 0 { daily = v } else { e[.dailyUsage] = L("日均消耗要填数字"); showMore = true } }
-        var threshold: Int?
-        if !draft.thresholdDays.isEmpty { if let v = Int(draft.thresholdDays), v >= 0 { threshold = v } else { e[.threshold] = L("阈值填整数天"); showMore = true } }
-        var restock: Double?
-        if !draft.restockQty.isEmpty { if let v = parseNumber(draft.restockQty), v > 0 { restock = v } else { e[.restock] = L("补货量要填大于 0 的数字"); showMore = true } }
-        errors = e
-        guard e.isEmpty, let qty else {
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
-            focus = e[.name] != nil ? .name : (e[.quantity] != nil ? .quantity : nil)
-            return nil
-        }
-        let base = editingID.flatMap { store.item($0) }
-        return InventoryItem(
-            id: base?.id ?? UUID(), name: name, spec: draft.spec, quantity: qty, unit: draft.unit,
-            subcategoryID: draft.subcategoryID, expiry: draft.hasExpiry ? draft.expiry : nil,
-            openedAt: draft.isOpened ? draft.openedAt : nil, daysAfterOpen: draft.isOpened ? afterOpen : nil,
-            location: draft.location, ownerID: draft.ownerID, createdAt: base?.createdAt ?? .now,
-            createdBy: base?.createdBy ?? store.meID, updatedBy: base?.updatedBy, updatedAt: base?.updatedAt,
-            note: draft.note, dailyUsage: daily, thresholdDays: threshold, restockQty: restock, planPriority: draft.planPriority)
-    }
-
     private func save() {
-        guard let item = validate() else { return }
-        let ok = ItemDraft.save(item, isEdit: isEdit, store: store)
-        if ok { finished = true; dismiss() }
+        guard draft.save(editingID: editingID, store: store, errors: &errors) else {
+            guard !errors.isEmpty else { return }
+            if errors[.dailyUsage] != nil || errors[.threshold] != nil || errors[.restock] != nil {
+                showMore = true
+            }
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            focus = errors[.name] != nil ? .name : (errors[.quantity] != nil ? .quantity : nil)
+            return
+        }
+        finished = true
+        dismiss()
     }
 
     private func mergeIntoExisting(_ existing: InventoryItem) {

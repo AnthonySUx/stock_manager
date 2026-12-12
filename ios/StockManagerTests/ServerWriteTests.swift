@@ -257,12 +257,13 @@ final class ServerWriteTests: XCTestCase {
             AppLanguage.testOverride = language
             AppLanguage.apply(language)
             Self.sent = []
-            var value = egg
-            value.id = UUID()
-            value.name = "New"
-            XCTAssertTrue(ItemDraft.save(value, isEdit: false, store: store))
-            value.note = "Edited"
-            XCTAssertTrue(ItemDraft.save(value, isEdit: true, store: store))
+            var draft = ItemDraft(item: egg)
+            var errors: [ItemFormView.Field: String] = [:]
+            draft.name = "New"
+            XCTAssertTrue(draft.save(editingID: nil, store: store, errors: &errors))
+            let id = try XCTUnwrap(store.items.last?.id)
+            draft.note = "Edited"
+            XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
             let requests = await writes()
             XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["POST /api/items", "PATCH /api/items/50"])
             if requests.count == 2 {
@@ -284,14 +285,16 @@ final class ServerWriteTests: XCTestCase {
     }
 
     func testOnlyChangedFieldsAndStockZero() async throws {
-        var row = egg
-        XCTAssertTrue(ItemDraft.save(row, isEdit: true, store: store))
-        row.note = "A"
-        XCTAssertTrue(ItemDraft.save(row, isEdit: true, store: store))
-        row.note = ""
-        let old = row.quantity
-        row.quantity = 0
-        XCTAssertTrue(ItemDraft.save(row, isEdit: true, store: store))
+        let id = egg.id
+        var draft = ItemDraft(item: egg)
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
+        draft.note = "A"
+        XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
+        draft.note = ""
+        let old = egg.quantity
+        draft.quantity = "0"
+        XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
         let requests = await writes()
         XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, [
             "PATCH /api/items/7", "PATCH /api/items/7", "POST /api/items/7/consume",
@@ -360,6 +363,41 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertNil(ShoppingView.offListQuantity("12345678901234567890"))
         XCTAssertNil(ShoppingView.offListQuantity("1000000000"))
         XCTAssertNil(ShoppingView.offListQuantity("0"))
+    }
+
+    func testFormRejectsNewZeroStockAndOversizedQuantities() async throws {
+        for raw in ["0", "12345678901234567890", "1000000000"] {
+            var draft = ItemDraft(item: egg)
+            var errors: [ItemFormView.Field: String] = [:]
+            draft.quantity = raw
+            XCTAssertFalse(draft.save(editingID: nil, store: store, errors: &errors))
+            XCTAssertNotNil(errors[.quantity])
+            XCTAssertEqual(draft.quantity, raw)
+            if raw != "0" {
+                XCTAssertFalse(draft.save(editingID: egg.id, store: store, errors: &errors))
+                XCTAssertNotNil(errors[.quantity])
+            }
+        }
+        let requests = await writes()
+        XCTAssertTrue(requests.isEmpty)
+    }
+
+    func testUnchangedThousandthsAndNoteOnlyEdit() async throws {
+        for amount in [0.125, 1.25] {
+            var stock = egg
+            stock.quantity = amount
+            store.items = [stock]
+            var draft = ItemDraft(item: stock)
+            if amount == 1.25 { draft.note = "Note" }
+            var errors: [ItemFormView.Field: String] = [:]
+            XCTAssertTrue(draft.save(editingID: stock.id, store: store, errors: &errors))
+            let requests = await writes()
+            XCTAssertEqual(egg.quantity, amount)
+            XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, amount == 0.125 ? [] : ["PATCH /api/items/7"])
+            if amount == 1.25 {
+                XCTAssertEqual(try payload(XCTUnwrap(requests.first)) as? [String: String], ["notes": "Note"])
+            }
+        }
     }
 
     private func boughtTomato() async -> UUID {
