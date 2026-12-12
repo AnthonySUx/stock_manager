@@ -72,8 +72,11 @@ final class ServerWriteTests: XCTestCase {
 
     private var store: AppStore!
     private var savedMember: Any?
+    private var savedCookState: Any?
 
     override func setUp() async throws {
+        savedCookState = UserDefaults.standard.object(forKey: AppStore.cookStateKey)
+        UserDefaults.standard.removeObject(forKey: AppStore.cookStateKey)
         savedMember = UserDefaults.standard.object(forKey: "server.memberID")
         Self.sent = []
         Self.failPaths = []
@@ -85,6 +88,7 @@ final class ServerWriteTests: XCTestCase {
 
     override func tearDown() {
         StubProtocol.handler = nil
+        UserDefaults.standard.set(savedCookState, forKey: AppStore.cookStateKey)
         UserDefaults.standard.set(savedMember, forKey: "server.memberID")
         super.tearDown()
     }
