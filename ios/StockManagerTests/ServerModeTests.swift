@@ -28,6 +28,16 @@ final class ServerModeTests: XCTestCase {
 
     private static let category = #"{"id": 9, "name": "蔬菜", "slug": "veg", "parent_id": 1, "recipe_usage": "always", "is_system": true, "sort_order": 0}"#
 
+    /// Thirty days from today. A fixed date made this stock expire on 2026-12-10, and with it every test
+    /// that matches or deducts the eggs (explore ideas, Japanese tomato).
+    static var freshUntil: String {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: Date().addingTimeInterval(30 * 86_400))
+    }
+
     /// 一个最小的家庭服务器：2 个成员（一个归档）、1 件库存、1 条待买、2 道菜
     static func household(_ req: URLRequest) -> (Int, String) {
         let path = req.url!.path
@@ -45,8 +55,8 @@ final class ServerModeTests: XCTestCase {
             return (200, #"""
             [{"id": 7, "name": "鸡蛋", "category_id": 9, "category": \#(Self.category), "owner": "妈妈", "owner_member_id": 1,
               "purchase_date": "2026-11-27", "quantity_value": 6, "quantity_unit": "个", "location": "冰箱",
-              "unopened_expiration_date": "2026-12-10", "opened_expiration_date": null, "opened_date": null,
-              "current_expiration_date": "2026-12-10", "status": "active", "notes": null, "created_at": null, "updated_at": null},
+              "unopened_expiration_date": "\#(Self.freshUntil)", "opened_expiration_date": null, "opened_date": null,
+              "current_expiration_date": "\#(Self.freshUntil)", "status": "active", "notes": null, "created_at": null, "updated_at": null},
              {"id": 8, "name": "用完的牛奶", "category_id": 9, "category": \#(Self.category), "owner": "", "owner_member_id": null,
               "purchase_date": "2026-11-20", "quantity_value": 1, "quantity_unit": "盒", "location": "冰箱",
               "unopened_expiration_date": "2026-11-25", "opened_expiration_date": null, "opened_date": null,
