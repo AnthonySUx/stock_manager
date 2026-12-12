@@ -21,6 +21,13 @@ struct ItemDraft {
 
     init() {}
 
+    @MainActor
+    static func save(_ item: InventoryItem, isEdit: Bool, store: AppStore) -> Bool {
+        store.commit(isEdit ? "修改库存" : "添加库存", toast: isEdit ? L("已保存修改") : L("已加入库存：\(item.name)")) {
+            if isEdit { store.updateItem(item) } else { store.addItem(item) }
+        }
+    }
+
     init(item: InventoryItem) {
         name = item.name; spec = item.spec; quantity = fmt(item.quantity); unit = item.unit
         subcategoryID = item.subcategoryID; location = item.location; ownerID = item.ownerID
@@ -385,9 +392,7 @@ struct ItemFormView: View {
 
     private func save() {
         guard let item = validate() else { return }
-        let ok = store.commit(isEdit ? L("修改库存") : L("添加库存"), toast: isEdit ? L("已保存修改") : L("已加入库存：\(item.name)")) {
-            if isEdit { store.updateItem(item) } else { store.addItem(item) }
-        }
+        let ok = ItemDraft.save(item, isEdit: isEdit, store: store)
         if ok { finished = true; dismiss() }
     }
 

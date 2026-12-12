@@ -243,6 +243,32 @@ final class ServerWriteTests: XCTestCase {
         }
     }
 
+    func testFormSavesAcrossLanguages() async throws {
+        let previous = AppLanguage.current
+        let previousOverride = AppLanguage.testOverride
+        defer {
+            AppLanguage.testOverride = previousOverride
+            AppLanguage.apply(previous)
+        }
+        for language in [AppLanguage.chinese, .english, .japanese] {
+            AppLanguage.testOverride = language
+            AppLanguage.apply(language)
+            Self.sent = []
+            var value = egg
+            value.id = UUID()
+            value.name = "New"
+            XCTAssertTrue(ItemDraft.save(value, isEdit: false, store: store))
+            value.note = "Edited"
+            XCTAssertTrue(ItemDraft.save(value, isEdit: true, store: store))
+            let requests = await writes()
+            XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["POST /api/items", "PATCH /api/items/50"])
+            if requests.count == 2 {
+                XCTAssertEqual(try payload(requests[0])["name"] as? String, "New")
+                XCTAssertEqual(try payload(requests[1])["notes"] as? String, "Edited")
+            }
+        }
+    }
+
     private func boughtTomato() async -> UUID {
         let id = tomato.id   // 清单上 2 个
         store.markBought(id)
