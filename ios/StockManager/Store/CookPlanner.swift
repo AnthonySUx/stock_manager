@@ -247,18 +247,20 @@ extension AppStore {
     /// 一顿饭做完：一次扣完全部库存，所有菜标成“做好了”
     /// 一顿饭扣完库存、开始做：只扣库存、开一个烹饪进度。菜不在这里标「做好了」——
     /// 每道菜做好时单独标，或者最后点「完成这顿饭」一起收尾。中途退出 = 暂停，不算完成。
-    func cookMeal(_ meal: MealSlot, entryIDs: [UUID], deductions: [Deduction], addToShopping: [ShoppingItem]) {
+    func cookMeal(_ mealID: UUID, entryIDs: [UUID], deductions: [Deduction], addToShopping: [ShoppingItem]) {
+        guard let meal = plannedMeal(mealID) else { return }
+        let dishes = entryIDs.compactMap { id in meal.dishes.first { $0.id == id } }
+        let rids = dishes.compactMap(\.recipeID)
         if isServerMode {
-            let rids = entryIDs.compactMap { id in menu.first { $0.id == id }?.recipeID }
-            MainActor.assumeIsolated { pushCook(recipeIDs: rids, deductions: deductions) }
+            // 打算做的饭：带上 meal_id，服务器在这顿饭的菜都做过后把它记成做完
+            MainActor.assumeIsolated { pushCook(recipeIDs: rids, deductions: deductions, mealID: meal.isPlanned ? mealID : nil) }
         }
         applyDeductions(deductions)
         for s in addToShopping { shopping.insert(s, at: 0) }
-        let names = entryIDs.compactMap { id in menu.first { $0.id == id }.flatMap { recipe($0.recipeID)?.name } }
-        startCookSession(key: CookSession.key(meal), title: meal.rawValue, meal: meal,
-                         recipeIDs: entryIDs.compactMap { id in menu.first { $0.id == id }?.recipeID }, entryIDs: entryIDs,
-                         deducted: !deductions.isEmpty)
-        log(L("开始做\(meal.title)：\(names.joined(separator: listSep))，一次扣减 \(deductions.count) 项家庭库存"), symbol: "flame")
+        let names = rids.compactMap { recipe($0)?.name }
+        startCookSession(key: CookSession.key(meal: mealID), title: meal.slot.rawValue, meal: meal.slot, mealID: mealID,
+                         recipeIDs: rids, entryIDs: dishes.map(\.id), deducted: !deductions.isEmpty)
+        log(L("开始做\(meal.slot.title)：\(names.joined(separator: listSep))，一次扣减 \(deductions.count) 项家庭库存"), symbol: "flame")
     }
 
     func applyDeductions(_ deductions: [Deduction]) {

@@ -8,8 +8,10 @@ struct CookSession: Identifiable, Hashable, Codable {
     let key: String
     let title: String
     let meal: MealSlot?
+    /// 从餐计划里哪顿饭开始做的（#115）。旧版本存下的进度没有，按 meal 找今天那一餐
+    var mealID: UUID?
     var recipeIDs: [UUID]
-    /// 和 recipeIDs 一一对应：这道菜在今日菜单里的条目（单做一道、不在菜单里的为 nil）
+    /// 和 recipeIDs 一一对应：这道菜在餐计划里的条目（单做一道、不在菜单里的为 nil）
     var entryIDs: [UUID?]
     var dish = 0
     var step = 0
@@ -23,23 +25,24 @@ struct CookSession: Identifiable, Hashable, Codable {
     var isMeal: Bool { meal != nil }
     var allDone: Bool { recipeIDs.allSatisfy { done.contains($0) } }
 
-    static func key(_ meal: MealSlot) -> String { "meal:\(meal.rawValue)" }
+    static func key(meal id: UUID) -> String { "meal:\(id.uuidString)" }
     static func key(_ recipeID: UUID) -> String { "dish:\(recipeID.uuidString)" }
 
-    init(key: String, title: String, meal: MealSlot?, recipeIDs: [UUID], entryIDs: [UUID?], deducted: Bool) {
-        self.key = key; self.title = title; self.meal = meal
+    init(key: String, title: String, meal: MealSlot?, mealID: UUID? = nil, recipeIDs: [UUID], entryIDs: [UUID?], deducted: Bool) {
+        self.key = key; self.title = title; self.meal = meal; self.mealID = mealID
         self.recipeIDs = recipeIDs; self.entryIDs = entryIDs; self.deducted = deducted
     }
 
     // 旧版本存下的进度没有 checkedIngredients：解码时给默认值
     private enum CodingKeys: String, CodingKey {
-        case key, title, meal, recipeIDs, entryIDs, dish, step, done, deducted, startedAt, updatedAt, checkedIngredients
+        case key, title, meal, mealID, recipeIDs, entryIDs, dish, step, done, deducted, startedAt, updatedAt, checkedIngredients
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         key = try c.decode(String.self, forKey: .key)
         title = try c.decode(String.self, forKey: .title)
         meal = try c.decodeIfPresent(MealSlot.self, forKey: .meal)
+        mealID = try c.decodeIfPresent(UUID.self, forKey: .mealID)
         recipeIDs = try c.decode([UUID].self, forKey: .recipeIDs)
         entryIDs = try c.decode([UUID?].self, forKey: .entryIDs)
         dish = try c.decodeIfPresent(Int.self, forKey: .dish) ?? 0
@@ -55,17 +58,17 @@ struct CookSession: Identifiable, Hashable, Codable {
 extension AppStore {
 
     func cookSession(_ key: String) -> CookSession? { cookSessions.first { $0.key == key } }
-    func cookSession(for meal: MealSlot) -> CookSession? { cookSession(CookSession.key(meal)) }
+    func cookSession(forMeal id: UUID) -> CookSession? { cookSession(CookSession.key(meal: id)) }
 
     /// 这次做饭里的菜（按加进来的顺序；找不到的菜谱跳过）
     func sessionRecipes(_ key: String) -> [Recipe] {
         cookSession(key)?.recipeIDs.compactMap { recipe($0) } ?? []
     }
 
-    func startCookSession(key: String, title: String, meal: MealSlot?, recipeIDs: [UUID], entryIDs: [UUID?], deducted: Bool) {
+    func startCookSession(key: String, title: String, meal: MealSlot?, mealID: UUID? = nil, recipeIDs: [UUID], entryIDs: [UUID?], deducted: Bool) {
         cancelCookTimers(key)
         cookSessions.removeAll { $0.key == key }
-        cookSessions.append(CookSession(key: key, title: title, meal: meal, recipeIDs: recipeIDs, entryIDs: entryIDs, deducted: deducted))
+        cookSessions.append(CookSession(key: key, title: title, meal: meal, mealID: mealID, recipeIDs: recipeIDs, entryIDs: entryIDs, deducted: deducted))
         saveCookState()
     }
 
@@ -109,9 +112,7 @@ extension AppStore {
         cookSessions[i].done.insert(recipeID)
         cookSessions[i].updatedAt = .now
         cookHistory[recipeID] = .now
-        if let eid = cookSessions[i].entryIDs[idx], let m = menu.firstIndex(where: { $0.id == eid }) {
-            menu[m].status = .cooked(by: meID, at: .now)
-        }
+        if let eid = cookSessions[i].entryIDs[idx] { markMealDishCooked(eid) }
         saveCookState()
         if let r = recipe(recipeID) { log(L("做好了「\(r.name)」"), symbol: "checkmark.circle") }
     }
@@ -138,7 +139,7 @@ extension AppStore {
 
     /// 回到烹饪：打开原来的弹窗，停在原来的步骤
     func resumeCook(_ s: CookSession) {
-        if let m = s.meal { sheet = .cookMeal(m) }
+        if let id = s.mealID ?? s.meal.flatMap({ todayMeal($0)?.id }) { sheet = .cookMeal(id) }
         else if let rid = s.recipeIDs.first { sheet = .cook(rid, s.entryIDs.first ?? nil) }
     }
 }

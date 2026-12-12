@@ -7,7 +7,7 @@ struct MealCookView: View {
 
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    let meal: MealSlot
+    let mealID: UUID
 
     @State private var stage: Stage = .prep
     @State private var entries: [MenuEntry] = []
@@ -18,7 +18,15 @@ struct MealCookView: View {
     @State private var built = false
     @State private var confirmFinish = false
 
-    private var recipes: [Recipe] { entries.compactMap { store.recipe($0.recipeID) } }
+    private var recipes: [Recipe] { entries.compactMap { $0.recipeID.flatMap { store.recipe($0) } } }
+    private var key: String { CookSession.key(meal: mealID) }
+    private var planned: PlannedMeal? { store.plannedMeal(mealID) }
+    private var meal: MealSlot { planned?.slot ?? store.cookSession(key)?.meal ?? .dinner }
+    /// 「午餐」；不是今天的饭带上日子：「明天晚餐」
+    private var mealTitle: String {
+        guard let planned, !Calendar.current.isDateInToday(planned.day) else { return meal.title }
+        return store.mealLabel(planned.day, meal)
+    }
 
     var body: some View {
         NavigationStack {
@@ -26,7 +34,7 @@ struct MealCookView: View {
                 switch stage {
                 case .prep: prepStage
                 case .deduct: deductStage
-                case .cooking: CookStepsView(recipes: recipes, sessionKey: CookSession.key(meal)) { confirmFinish = true }
+                case .cooking: CookStepsView(recipes: recipes, sessionKey: key) { confirmFinish = true }
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -54,18 +62,18 @@ struct MealCookView: View {
         .onAppear(perform: build)
         .confirmationDialog(finishTitle, isPresented: $confirmFinish, titleVisibility: .visible) {
             Button("完成这顿饭") {
-                store.commit("完成这顿饭", toast: L("\(meal.title)做完了")) { store.finishCook(CookSession.key(meal)) }
+                store.commit("完成这顿饭", toast: L("\(mealTitle)做完了")) { store.finishCook(key) }
                 dismiss()
             }
             Button("还没，接着做", role: .cancel) {}
         } message: { Text(finishMessage) }
     }
 
-    private var finishTitle: String { L("\(meal.title)做完了？") }
+    private var finishTitle: String { L("\(mealTitle)做完了？") }
     private var finishMessage: String {
-        let s = store.cookSession(for: meal)
+        let s = store.cookSession(key)
         let left = s.map { sess in sess.recipeIDs.filter { !sess.done.contains($0) }.count } ?? 0
-        let timers = store.cookTimers(in: CookSession.key(meal)).count
+        let timers = store.cookTimers(in: key).count
         let timerNote = timers > 0 ? L("还在跑的 \(timers) 个计时会一起取消。") : ""
         return (left > 0 ? L("还有 \(left) 道没标做好，确认后也一起算做好，这一餐结束。") : L("确认后这一餐结束，首页不再显示它。")) + timerNote
     }
@@ -80,17 +88,17 @@ struct MealCookView: View {
         guard !built else { return }
         built = true
         // 做到一半回来：直接回到烹饪，用当时那几道菜
-        if let s = store.cookSession(for: meal) {
-            entries = s.entryIDs.compactMap { id in id.flatMap { i in store.menu.first { $0.id == i } } }
+        if let s = store.cookSession(key) {
+            entries = s.entryIDs.compactMap { id in id.flatMap { store.dish($0) } }
             stage = .cooking
             return
         }
-        entries = store.cookableEntries(meal)
+        entries = planned?.cookableDishes ?? []
         prep = CookPlanner.prep(recipes, store: store)
         lines = CookPlanner.deductions(prep, store: store)
         if store.demoMealStage == 1 { stage = .deduct; store.demoMealStage = 0 }
         if store.demoMealStage == 2 {
-            store.startCookSession(key: CookSession.key(meal), title: meal.title, meal: meal, recipeIDs: entries.map(\.recipeID), entryIDs: entries.map(\.id), deducted: false)
+            store.startCookSession(key: key, title: meal.rawValue, meal: meal, mealID: mealID, recipeIDs: entries.compactMap(\.recipeID), entryIDs: entries.map(\.id), deducted: false)
             stage = .cooking; store.demoMealStage = 0
         }
     }
@@ -109,7 +117,7 @@ struct MealCookView: View {
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                MealHeader(meal: meal, recipes: recipes, title: L("备菜清单"))
+                MealHeader(mealTitle: mealTitle, recipes: recipes, title: L("备菜清单"))
 
                 VStack(alignment: .leading, spacing: Space.xs) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -211,14 +219,14 @@ struct MealCookView: View {
     // MARK: 一次扣完
 
     private var deductStage: some View {
-        DeductionPage(eyebrow: L("\(meal.title) · \(recipes.count) 道菜"), lines: $lines,
+        DeductionPage(eyebrow: L("\(mealTitle) · \(recipes.count) 道菜"), lines: $lines,
                       confirmTitle: L("确认扣库存，开始做")) { deductions in
             let ok = store.commit("扣库存", toast: L("已扣减 \(deductions.count) 项家庭库存")) {
-                store.cookMeal(meal, entryIDs: entries.map(\.id), deductions: deductions, addToShopping: [])
+                store.cookMeal(mealID, entryIDs: entries.map(\.id), deductions: deductions, addToShopping: [])
             }
             if ok { withAnimation(Motion.smooth) { stage = .cooking } }
         } skip: {
-            store.cookMeal(meal, entryIDs: entries.map(\.id), deductions: [], addToShopping: [])
+            store.cookMeal(mealID, entryIDs: entries.map(\.id), deductions: [], addToShopping: [])
             withAnimation(Motion.smooth) { stage = .cooking }
         }
         .navigationTitle("扣减确认")
@@ -228,13 +236,13 @@ struct MealCookView: View {
 // MARK: - 顶部：餐次 + 几道菜
 
 struct MealHeader: View {
-    let meal: MealSlot
+    let mealTitle: String
     let recipes: [Recipe]
     let title: String
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(meal.title) · \(recipes.count) 道菜").eyebrow()
+                Text("\(mealTitle) · \(recipes.count) 道菜").eyebrow()
                 Text(title).font(.display(.largeTitle)).foregroundStyle(Tone.ink)
             }
             ScrollView(.horizontal, showsIndicators: false) {

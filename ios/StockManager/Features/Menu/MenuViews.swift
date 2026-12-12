@@ -7,22 +7,24 @@ struct TodayMenuSection: View {
     @State private var heights: [MealSlot: CGFloat] = [:]
 
     var body: some View {
-        let meal = store.viewingMeal
+        let slots = store.todaySlots
+        let meal = slots.contains(store.viewingMeal) ? store.viewingMeal : (slots.first ?? .dinner)
         VStack(alignment: .leading, spacing: Space.m) {
-            // 标题和总数固定在区块顶部，不随翻页变化
-            SectionHeader(title: L("今日菜单"), count: store.activeMenu.isEmpty ? nil : store.activeMenu.count, actionTitle: L("添加")) {
+            // 标题和总数固定在区块顶部，不随翻页变化。日历 = 餐计划：看过去吃了什么、排以后几天（#115）
+            SectionHeader(title: L("今日菜单"), count: store.activeMenu.isEmpty ? nil : store.activeMenu.count, actionTitle: L("添加"),
+                          accessory: AnyView(calendarButton)) {
                 store.sheet = .menuPicker
             }
-            MealTabs(selection: meal, counts: Dictionary(uniqueKeysWithValues: MealSlot.allCases.map { m in (m, store.activeMenu.filter { $0.meal == m }.count) })) { m in
+            MealTabs(slots: slots, selection: meal, counts: Dictionary(uniqueKeysWithValues: slots.map { m in (m, store.activeMenu.filter { $0.meal == m }.count) })) { m in
                 withAnimation(Motion.smooth) { store.viewingMeal = m }
                 UISelectionFeedbackGenerator().selectionChanged()
             }
 
-            // 三页横向翻：系统分页滚动，滑动时不会误触页里的按钮
+            // 每个餐次一页横向翻：系统分页滚动，滑动时不会误触页里的按钮
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Space.page * 2) {
-                        ForEach(MealSlot.allCases) { m in
+                        ForEach(slots) { m in
                             MealPage(meal: m)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .containerRelativeFrame(.horizontal)
@@ -37,42 +39,36 @@ struct TodayMenuSection: View {
                 .scrollTargetBehavior(.viewAligned)
                 .scrollClipDisabled()
                 .clipsToColumn()
-                .scrollPosition(id: Binding(get: { Optional(store.viewingMeal) },
+                .scrollPosition(id: Binding(get: { Optional(meal) },
                                             set: { if let v = $0, v != store.viewingMeal { store.viewingMeal = v; UISelectionFeedbackGenerator().selectionChanged() } }))
                 .frame(height: heights[meal])
                 .animation(Motion.smooth, value: heights[meal])
-                .onAppear { DispatchQueue.main.async { proxy.scrollTo(store.viewingMeal, anchor: .leading) } }
+                .onAppear { DispatchQueue.main.async { proxy.scrollTo(meal, anchor: .leading) } }
                 // 点标签、加菜后跳餐次：都显式滚到那一页（只靠 scrollPosition 绑定时偶尔不跟）
                 .onChange(of: store.viewingMeal) { _, m in
                     withAnimation(Motion.smooth) { proxy.scrollTo(m, anchor: .leading) }
                 }
             }
-
-            if !store.rejectedMenu.isEmpty {
-                // 次要入口：一行轻文字链接，不做成像按钮的灰胶囊
-                HStack {
-                    Spacer()
-                    NavigationLink(value: Route.rejectedMenu) {
-                        HStack(spacing: 4) {
-                            Text("已驳回").foregroundStyle(Tone.inkSoft)
-                            Text("\(store.rejectedMenu.count) 道").font(.data(.subheadline)).foregroundStyle(Tone.expired)
-                                .contentTransition(.numericText(value: Double(store.rejectedMenu.count)))
-                            Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Tone.inkFaint)
-                        }
-                        .font(.subheadline.weight(.medium))
-                        .padding(.vertical, Space.xs).padding(.leading, Space.m)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressableStyle())
-                }
-                .padding(.top, -Space.xs)
-            }
         }
+    }
+
+    private var calendarButton: some View {
+        Button { store.homePath.append(.mealPlan) } label: {
+            Image(systemName: "calendar")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Tone.inkSoft)
+                .frame(width: 34, height: 30)
+                .background(Tone.wash, in: Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel(L("餐计划"))
+        .accessibilityHint(L("看过去的菜单，安排以后几天"))
     }
 }
 
-/// 早 / 午 / 晚 三个标签：选中态就是页指示；数字告诉你别的餐次有几道
+/// 早 / 午 / 晚（今天有下午茶、夜宵时也在）几个标签：选中态就是页指示；数字告诉你别的餐次有几道
 private struct MealTabs: View {
+    let slots: [MealSlot]
     let selection: MealSlot
     let counts: [MealSlot: Int]
     let select: (MealSlot) -> Void
@@ -80,7 +76,7 @@ private struct MealTabs: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(MealSlot.allCases) { m in
+            ForEach(slots) { m in
                 let on = m == selection
                 let n = counts[m] ?? 0
                 Button { select(m) } label: {
@@ -208,8 +204,8 @@ private struct MealCard: View {
     let entries: [MenuEntry]
 
     var body: some View {
-        // 一进菜单就能做：不看确认、不看意见
-        let ready = entries.filter { !$0.isCooked }
+        // 一进菜单就能做：不看投票。一句话（比如「想出去吃」）不用做
+        let ready = entries.filter { !$0.isCooked && !$0.isFreeText }
         Card(padding: 0) {
             VStack(spacing: 0) {
                 ForEach(Array(entries.enumerated()), id: \.element.id) { idx, entry in
@@ -219,7 +215,7 @@ private struct MealCard: View {
                     if idx < entries.count - 1 { RowDivider(inset: 92) }
                 }
                 // 这一餐唯一的主操作：放在菜的下面，看完菜再开工
-                if let s = store.cookSession(for: meal) {
+                if let planned = store.todayMeal(meal), let s = store.cookSession(forMeal: planned.id) {
                     // 做到一半：同一个位置换成「继续」，并说清做到哪了
                     Button { store.resumeCook(s) } label: {
                         HStack(spacing: 6) {
@@ -231,8 +227,8 @@ private struct MealCard: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .padding(.horizontal, Space.m).padding(.top, Space.xs).padding(.bottom, Space.m)
                     .transition(.opacity)
-                } else if !ready.isEmpty {
-                    Button { store.sheet = .cookMeal(meal) } label: {
+                } else if let planned = store.todayMeal(meal), !ready.isEmpty {
+                    Button { store.sheet = .cookMeal(planned.id) } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "flame.fill")
                             Text("开始做这顿饭")
@@ -249,7 +245,7 @@ private struct MealCard: View {
     }
 }
 
-// MARK: - 加入今日菜单：选餐次
+// MARK: - 加入餐计划：选哪天、哪一餐
 
 struct AddToMenuSheet: View {
     @Environment(AppStore.self) private var store
@@ -257,6 +253,7 @@ struct AddToMenuSheet: View {
     let recipeID: UUID
     let origin: MenuOrigin
     @State private var meal: MealSlot = .suggested()
+    @State private var day: Date = .now
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
@@ -264,53 +261,92 @@ struct AddToMenuSheet: View {
                 HStack(spacing: Space.s) {
                     DishThumb(recipe: r, width: 72)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("加入今日菜单").eyebrow()
+                        Text("加入餐计划").eyebrow()
                         Text(r.name).font(.title(.title3)).foregroundStyle(Tone.ink).lineLimit(2)
                     }
                     Spacer(minLength: 0)
                 }
             }
+            DayPicker(day: $day)
             MealPicker(meal: $meal)
             Button {
-                store.propose(recipeID, origin: origin, meal: meal)
-                store.viewingMeal = meal
+                store.propose(recipeID, origin: origin, meal: meal, day: day)
+                if Calendar.current.isDateInToday(day) { store.viewingMeal = meal }
                 dismiss()
-            } label: { Text("加入\(meal.title)") }
+            } label: { Text("加入\(store.mealLabel(day, meal))") }
                 .buttonStyle(PrimaryButtonStyle())
         }
         .padding(Space.page)
         .padding(.top, Space.xs)
-        .presentationDetents([.height(300)])
+        .presentationDetents([.height(380)])
         .presentationCornerRadius(Radius.card + 6)
         .presentationBackground(Tone.paper)
     }
 }
 
-/// 早 / 中 / 晚 三选一（默认按现在的时间）
+/// 哪天：今天、明天，或者选一个日子
+struct DayPicker: View {
+    @Binding var day: Date
+    @State private var choosing = false
+
+    var body: some View {
+        let cal = Calendar.current
+        let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: .now)) ?? .now
+        HStack(spacing: Space.xs) {
+            SelectChip(text: L("今天"), selected: cal.isDateInToday(day)) { day = .now }
+            SelectChip(text: L("明天"), selected: cal.isDateInTomorrow(day)) { day = tomorrow }
+            let other = !cal.isDateInToday(day) && !cal.isDateInTomorrow(day)
+            SelectChip(text: other ? day.formatted(.dateTime.month().day().weekday()) : L("选日子…"), selected: other) { choosing = true }
+            Spacer(minLength: 0)
+        }
+        .sheet(isPresented: $choosing) {
+            NavigationStack {
+                DatePicker("日子", selection: $day, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .padding(Space.page)
+                    .navigationTitle("选日子")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("好") { choosing = false } } }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("哪天")
+    }
+}
+
+/// 五个餐次选一个（默认按现在的时间在三餐里选）
 struct MealPicker: View {
     @Binding var meal: MealSlot
+    var options: [MealSlot] = MealSlot.allCases
     var body: some View {
-        CapsuleSegment(selection: $meal, options: MealSlot.allCases) { $0.title }
+        CapsuleSegment(selection: $meal, options: options) { $0.title }
             .accessibilityLabel("餐次")
     }
 }
 
 struct MenuStatusBadge: View {
-    @Environment(AppStore.self) private var store
     let status: MenuStatus
     var body: some View {
         Group {
             switch status {
-            case .proposed, .confirmed: EmptyView()   // 菜单里的菜不分“待确认/已确认”
-            case .rejected: StatusBadge(text: L("已驳回"), tone: Tone.expired)
+            case .proposed: EmptyView()
             case .cooked: StatusBadge(text: L("做好了"), tone: Tone.restock)
             }
         }
         .transition(.opacity.combined(with: .scale(scale: 0.9)))
-        .id(statusKey)
     }
-    private var statusKey: Int {
-        switch status { case .proposed: 0; case .confirmed: 1; case .rejected: 2; case .cooked: 3 }
+}
+
+/// 一句话的菜（「想出去吃」）没有菜谱封面：放一个说话的图标
+struct FreeTextThumb: View {
+    var width: CGFloat = 64
+    var body: some View {
+        RoundedRectangle(cornerRadius: Radius.tile + 2, style: .continuous)
+            .fill(Tone.wash)
+            .overlay(Image(systemName: "text.bubble").font(.system(size: width * 0.32, weight: .medium)).foregroundStyle(Tone.inkSoft))
+            .frame(width: width, height: width * 3 / 4)
+            .accessibilityHidden(true)
     }
 }
 
@@ -321,35 +357,30 @@ struct MenuEntryRow: View {
     @State private var showWho = false
 
     var body: some View {
-        if let r = store.recipe(entry.recipeID) {
-            // 一行三层：菜名 + 状态 / 谁提议 / 这一行能做的事。缩略图与文字顶对齐，行高收紧
-            VStack(alignment: .leading, spacing: 0) {
+        let r = entry.recipeID.flatMap { store.recipe($0) }
+        // 一行三层：菜名 + 状态 / 谁提议 / 这一行能做的事。缩略图与文字顶对齐，行高收紧
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: Space.s) {
-                NavigationLink(value: Route.recipe(r.id)) {
-                    DishThumb(recipe: r, width: 64)
-                }
-                .buttonStyle(PressableStyle())
-                .accessibilityLabel("查看\(r.name)")
-                VStack(alignment: .leading, spacing: Space.xs) {
+                if let r {
                     NavigationLink(value: Route.recipe(r.id)) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(r.name).font(.headline).foregroundStyle(Tone.ink).lineLimit(1)
-                            HStack(spacing: 6) {
-                                MemberAvatar(member: store.member(entry.proposedBy), size: 18)
-                                Text(byline).font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
-                                if entry.isRejected || entry.isCooked {
-                                    Spacer(minLength: 0)
-                                    MenuStatusBadge(status: entry.status).fixedSize(horizontal: true, vertical: false)
-                                }
-                            }
-                        }
-                        .contentShape(Rectangle())
+                        DishThumb(recipe: r, width: 64)
                     }
                     .buttonStyle(PressableStyle())
+                    .accessibilityLabel("查看\(r.name)")
+                } else {
+                    FreeTextThumb(width: 64)
+                }
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    if let r {
+                        NavigationLink(value: Route.recipe(r.id)) { titleBlock }
+                            .buttonStyle(PressableStyle())
+                    } else {
+                        titleBlock
+                    }
                 }
             }
             .padding(.horizontal, Space.m).padding(.top, Space.s)
-            if !entry.isRejected && !entry.isCooked {
+            if !entry.isCooked {
                 if typeSize.isAccessibilitySize {
                     actions(r)
                         .padding(.horizontal, Space.m)
@@ -367,22 +398,48 @@ struct MenuEntryRow: View {
                     .padding(.top, Space.xs)
                 }
             }
-            // 家人的意见：挂在这道菜下面，占满整行宽，只是参考
-            ReactionBar(entry: entry, expanded: $showWho)
-                .padding(.horizontal, Space.m).padding(.top, Space.xs).padding(.bottom, Space.s)
+            // 家人的投票：挂在这道菜下面，占满整行宽，只是参考。这顿做完以后就不能再投了
+            if store.mealContaining(entry.id)?.isPlanned ?? true {
+                ReactionBar(entry: entry, expanded: $showWho)
+                    .padding(.horizontal, Space.m).padding(.top, Space.xs).padding(.bottom, Space.s)
+            } else {
+                Color.clear.frame(height: Space.s)
             }
         }
+    }
+
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(store.dishTitle(entry)).font(.headline).foregroundStyle(Tone.ink).lineLimit(1)
+            HStack(spacing: 6) {
+                if entry.proposedBy != nil || entry.isCooked {
+                    MemberAvatar(member: store.member(byMember), size: 18)
+                    Text(byline).font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
+                }
+                if entry.isCooked {
+                    Spacer(minLength: 0)
+                    MenuStatusBadge(status: entry.status).fixedSize(horizontal: true, vertical: false)
+                }
+            }
+        }
+        .contentShape(Rectangle())
+    }
+
+    private var byMember: UUID? {
+        if case let .cooked(by, _) = entry.status, let by { return by }
+        return entry.proposedBy
     }
 
     /// 谁加的 / 谁做好——只说一次
     private var byline: String {
         switch entry.status {
-        case .cooked(let by, let at): return "\(store.memberName(by)) · \(at.humanAgo)"
-        default: return L("\(store.memberName(entry.proposedBy))加的")
+        case .cooked(let by?, let at): return "\(store.memberName(by)) · \(at.humanAgo)"
+        case .cooked: return entry.proposedBy.map { L("\(store.memberName($0))加的") } ?? ""
+        case .proposed: return entry.proposedBy.map { L("\(store.memberName($0))加的") } ?? ""
         }
     }
 
-    private func actions(_ recipe: Recipe) -> some View {
+    private func actions(_ recipe: Recipe?) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
             : AnyLayout(HStackLayout(spacing: Space.xs))
@@ -392,162 +449,23 @@ struct MenuEntryRow: View {
     }
 
     @ViewBuilder
-    private func actionButtons(_ recipe: Recipe) -> some View {
+    private func actionButtons(_ recipe: Recipe?) -> some View {
         let style = SmallPillButtonStyle(tone: Tone.inkSoft, fullWidth: typeSize.isAccessibilitySize)
-        // 单独做这一道：次一级的样式，主操作留给「开始做这顿饭」
-        Button { store.sheet = .cook(recipe.id, entry.id) } label: {
-            Label {
-                Text("单做这道")
-            } icon: {
-                Image(systemName: "flame")
-                    .fixedSize()
-            }
-        }
-        .buttonStyle(style)
-        if entry.proposedBy == store.meID {
-            // 自己加的：改主意直接取消，不走驳回
-            Button(L("从菜单取消加入")) { store.cancelMyMenuEntry(entry.id) }
-                .buttonStyle(style)
-        } else {
-            // 别人加的：做饭的人自己决定要不要拿下
-            Button("驳回") { store.sheet = .reject(entry.id) }
-                .buttonStyle(style)
-        }
-    }
-}
-
-// MARK: - 驳回（必须给理由）
-
-struct RejectMenuSheet: View {
-    @Environment(AppStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    let entryID: UUID
-    @State private var preset: String?
-    @State private var custom = ""
-    @State private var showError = false
-    @FocusState private var focused: Bool
-
-    private let presets = [L("今天不想吃"), L("最近吃过"), L("口味不合"), L("时间不合适"), L("食材不太新鲜")]
-
-    private var reason: String {
-        let c = custom.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let preset, !c.isEmpty { return "\(preset)：\(c)" }
-        return preset ?? c
-    }
-
-    var body: some View {
-        let entry = store.menu.first { $0.id == entryID }
-        let r = entry.flatMap { store.recipe($0.recipeID) }
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    if let r {
-                        HStack(spacing: Space.s) {
-                            DishThumb(recipe: r, width: 88)
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(r.name).font(.title(.title3)).foregroundStyle(Tone.ink)
-                                HStack(spacing: 6) {
-                                    MemberAvatar(member: store.member(entry?.proposedBy), size: 20)
-                                    Text("\(store.memberName(entry?.proposedBy)) 提议").font(.caption).foregroundStyle(Tone.inkSoft)
-                                }
-                            }
-                            Spacer(minLength: 0)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        Text("为什么不想吃？").font(.headline).foregroundStyle(Tone.ink)
-                        FlowLayout(spacing: Space.xs) {
-                            ForEach(presets, id: \.self) { p in
-                                SelectChip(text: p, selected: preset == p) {
-                                    preset = preset == p ? nil : p
-                                    showError = false
-                                }
-                            }
-                        }
-                        TextField("补一句（可选）", text: $custom, axis: .vertical)
-                            .lineLimit(1...3)
-                            .focused($focused)
-                            .padding(.horizontal, Space.m).padding(.vertical, Space.s)
-                            .background(Tone.wash, in: RoundedRectangle(cornerRadius: Radius.inner, style: .continuous))
-                            .frame(maxWidth: .infinity)
-                            .onChange(of: custom) { _, _ in showError = false }
-                        FieldError(text: showError ? L("选一个理由，或者写一句") : nil)
-                    }
-                }
-                .padding(Space.page)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .animation(Motion.snappy, value: showError)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .background(Tone.paper)
-            .navigationTitle("驳回")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("驳回") {
-                        guard !reason.isEmpty else { showError = true; return }
-                        if store.rejectMenu(entryID, reason: reason) { dismiss() }
-                    }
-                    .fontWeight(.semibold)
+        if let recipe {
+            // 单独做这一道：次一级的样式，主操作留给「开始做这顿饭」
+            Button { store.sheet = .cook(recipe.id, entry.id) } label: {
+                Label {
+                    Text("单做这道")
+                } icon: {
+                    Image(systemName: "flame")
+                        .fixedSize()
                 }
             }
+            .buttonStyle(style)
         }
-        .presentationDetents([.medium, .large])
-        .presentationCornerRadius(Radius.card + 6)
-    }
-}
-
-// MARK: - 已驳回记录
-
-struct RejectedMenuView: View {
-    @Environment(AppStore.self) private var store
-    var body: some View {
-        ScrollView {
-            VStack(spacing: Space.m) {
-                if store.rejectedMenu.isEmpty {
-                    EmptyStateView(art: .calm, title: L("没有被驳回的菜")).padding(.top, 60)
-                }
-                ForEach(Array(store.rejectedMenu.enumerated()), id: \.element.id) { idx, entry in
-                    if case let .rejected(by, reason, at) = entry.status, let r = store.recipe(entry.recipeID) {
-                        Card {
-                            VStack(alignment: .leading, spacing: Space.m) {
-                                HStack(spacing: Space.s) {
-                                    DishThumb(recipe: r, width: 76)
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(r.name).font(.headline).foregroundStyle(Tone.ink)
-                                        Text("\(store.memberName(entry.proposedBy)) 提议 · \(entry.proposedAt.humanAgo)")
-                                            .font(.caption).foregroundStyle(Tone.inkSoft)
-                                    }
-                                    Spacer(minLength: 0)
-                                }
-                                HStack(alignment: .top, spacing: Space.s) {
-                                    Rectangle().fill(Tone.expired).frame(width: 2.5).clipShape(Capsule())
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text("“\(reason)”").font(.body.weight(.medium)).foregroundStyle(Tone.ink)
-                                        HStack(spacing: 6) {
-                                            MemberAvatar(member: store.member(by), size: 18)
-                                            Text("\(store.memberName(by)) · \(at.humanAgo)").font(.caption).foregroundStyle(Tone.inkSoft)
-                                        }
-                                    }
-                                }
-                                .fixedSize(horizontal: false, vertical: true)
-                                Button { store.restoreMenu(entry.id) } label: { Label("重新提议", systemImage: "arrow.uturn.backward") }
-                                    .buttonStyle(SmallPillButtonStyle())
-                            }
-                        }
-                        .reveal(idx)
-                        .transition(.opacity.combined(with: .scale(scale: 0.96)))
-                    }
-                }
-            }
-            .padding(Space.page)
-            .readableWidth()
-            .animation(Motion.snappy, value: store.rejectedMenu.map(\.id))
-        }
-        .background(Tone.paper)
-        .navigationTitle("驳回菜单")
+        // 谁加的都能拿掉；不同意就投「不想吃」，灯会变红（#115）
+        Button(L("从菜单拿掉")) { store.removeDish(entry.id) }
+            .buttonStyle(style)
     }
 }
 
@@ -564,7 +482,9 @@ struct MenuPickerSheet: View {
             List {
                 ForEach(store.recommendations.filter { $0.recipe.matchesTitle(search) }) { e in
                     Button {
-                        if store.isOnMenu(e.recipe.id) { store.toggleMenu(e.recipe.id, origin: .library); return }
+                        if store.todayMeal(meal)?.dishes.contains(where: { $0.recipeID == e.recipe.id }) == true {
+                            store.toggleMenu(e.recipe.id, origin: .library); return
+                        }
                         store.propose(e.recipe.id, origin: .library, meal: meal)
                         store.viewingMeal = meal
                         dismiss()

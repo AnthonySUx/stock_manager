@@ -3,9 +3,8 @@
 Email accounts, device sessions, spaces and invitations. The server supports
 all of this. The iOS app signs in with accounts and no longer uses the
 household token (#208). It switches spaces, creates and joins shared spaces,
-and leaves or removes members. It copies recipes and moves stock to another
-space, and restores records from Recently deleted. Meal copy waits until the
-app syncs its menu.
+and leaves or removes members. It copies recipes and meals and moves stock to
+another space, and restores records from Recently deleted.
 
 Use a session bearer token for account and space endpoints. Other requests
 made with a session also include `X-Space-Id`. The server checks membership

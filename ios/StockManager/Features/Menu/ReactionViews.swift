@@ -156,7 +156,7 @@ struct ReactionDetail: View {
             }
             if !silent.isEmpty {
                 row(face: AnyView(Circle().strokeBorder(Tone.inkFaint, style: StrokeStyle(lineWidth: 1.2, dash: [2.5, 2.5])).frame(width: 18, height: 18)),
-                    title: L("还没表态"), ids: silent, faint: true)
+                    title: L("还没投票"), ids: silent, faint: true)
             }
             Text("意见只是参考，做什么由做饭的人定").font(.caption2).foregroundStyle(Tone.inkFaint).padding(.top, 2)
         }

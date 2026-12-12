@@ -3,10 +3,11 @@
 Members, meal plans, wishes, the activity log, copying between spaces and
 Recently deleted.
 
-The iOS app uses members and profile PINs today. Meal plans, wishes and
-votes, the activity log, spaces and Recently deleted are available on the
-server, but the app does not use them yet. Its today's menu and reactions
-stay on the device.
+The iOS app uses members, meal plans with votes (#115), meal copy, spaces
+and Recently deleted. Today's menu on the home screen is the part of the meal
+plan dated today; a calendar button opens the plan for earlier and later
+days. Wishes and the activity log are available on the server, but the app
+does not use them yet.
 
 ## Members
 

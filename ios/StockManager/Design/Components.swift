@@ -52,6 +52,8 @@ struct SectionHeader: View {
     let title: String
     var count: Int? = nil
     var actionTitle: String? = nil
+    /// 放在右侧按钮前面的小图标按钮（比如今日菜单的日历）
+    var accessory: AnyView? = nil
     var action: (() -> Void)? = nil
 
     var body: some View {
@@ -62,6 +64,7 @@ struct SectionHeader: View {
                     .contentTransition(.numericText(value: Double(count)))
             }
             Spacer(minLength: Space.xs)
+            if let accessory { accessory }
             if let actionTitle, let action {
                 Button(action: action) {
                     HStack(spacing: 2) {

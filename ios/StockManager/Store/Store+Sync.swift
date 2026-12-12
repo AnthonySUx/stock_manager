@@ -371,7 +371,7 @@ extension AppStore {
     /// App 里一餐的扣减是合在一起算的，不知道每样归哪道菜：全部扣减挂在第一道，其余几道只记「做过」。
     /// 「不扣库存，只看步骤」不算做过：没有扣减就什么都不发。
     @MainActor
-    func pushCook(recipeIDs: [UUID], deductions: [Deduction]) {
+    func pushCook(recipeIDs: [UUID], deductions: [Deduction], mealID: UUID? = nil) {
         let note = cookNote
         cookNote = ""
         guard server != nil, !recipeIDs.isEmpty, !deductions.isEmpty else { return }
@@ -390,7 +390,8 @@ extension AppStore {
                     return API.CookConsumeItem(itemId: item, quantity: l.amount, ingredientName: l.name)
                 }
                 do {
-                    let result = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote))
+                    let meal = mealID.flatMap { store.backendID($0, .meal) }
+                    let result = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote, mealId: meal))
                     guard store.usesServer(client), !Task.isCancelled else { return }
                     store.reportCookShortfalls(name, result.lines ?? [])
                 } catch APIError.server(status: 409, code: "cook_nothing_consumed", _) {

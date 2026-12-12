@@ -387,13 +387,12 @@ struct ShoppingItem: Identifiable, Hashable {
     var fullyStocked: Bool { isDone && unstockedQty <= 0.0001 && stockedQty > 0 }
 }
 
-// MARK: - Today's menu
+// MARK: - Meal plan（今日菜单是餐计划里今天的那几顿，#115）
 
+/// 一道菜在这顿饭里的状态。做好了：谁做的不一定知道（服务器只记这顿饭做完了）
 enum MenuStatus: Hashable {
     case proposed
-    case confirmed(by: UUID)
-    case rejected(by: UUID, reason: String, at: Date)
-    case cooked(by: UUID, at: Date)
+    case cooked(by: UUID?, at: Date)
 }
 
 enum MenuOrigin: String, Hashable {
@@ -402,24 +401,52 @@ enum MenuOrigin: String, Hashable {
     case recommendation = "来自推荐"
     case library = "来自菜谱库"
     case explore = "来自探索"
+    case plan = "来自餐计划"
 }
 
-/// 餐次
+/// 餐次：早餐、午餐、晚餐每天都有一页；下午茶、夜宵有安排时才出现
 enum MealSlot: String, CaseIterable, Hashable, Identifiable, Comparable, Codable {
     /// 显示用：原值是中文数据，按当前语言显示
     var title: String { LD(rawValue) }
-    case breakfast = "早餐", lunch = "午餐", dinner = "晚餐"
+    case breakfast = "早餐", lunch = "午餐", afternoonTea = "下午茶", dinner = "晚餐", lateNight = "夜宵"
     var id: String { rawValue }
-    var order: Int { switch self { case .breakfast: 0; case .lunch: 1; case .dinner: 2 } }
+    var order: Int {
+        switch self {
+        case .breakfast: 0
+        case .lunch: 1
+        case .afternoonTea: 2
+        case .dinner: 3
+        case .lateNight: 4
+        }
+    }
     static func < (a: MealSlot, b: MealSlot) -> Bool { a.order < b.order }
+    /// 每天固定的三餐
+    static let main: [MealSlot] = [.breakfast, .lunch, .dinner]
+    var isMain: Bool { Self.main.contains(self) }
     var symbol: String {
         switch self {
         case .breakfast: return "sunrise"
         case .lunch: return "sun.max"
+        case .afternoonTea: return "cup.and.saucer"
         case .dinner: return "moon.stars"
+        case .lateNight: return "moon.zzz"
         }
     }
-    /// 按当前时间给一个默认餐次：
+    /// 服务器上的写法（#111）
+    var serverValue: String {
+        switch self {
+        case .breakfast: "breakfast"
+        case .lunch: "lunch"
+        case .afternoonTea: "afternoon_tea"
+        case .dinner: "dinner"
+        case .lateNight: "late_night"
+        }
+    }
+    init?(serverValue: String) {
+        guard let s = Self.allCases.first(where: { $0.serverValue == serverValue }) else { return nil }
+        self = s
+    }
+    /// 按当前时间给一个默认餐次（只在三餐里选）：
     ///   00:00–10:29 早餐（凌晨也算早餐：今日菜单按自然日走，这时最近的一顿就是早餐）
     ///   10:30–15:59 午餐
     ///   16:00–23:59 晚餐
@@ -432,7 +459,7 @@ enum MealSlot: String, CaseIterable, Hashable, Identifiable, Comparable, Codable
     }
 }
 
-/// 家人对一道菜的态度：只是意见，不影响能不能做
+/// 家人对一道菜的投票：想吃 / 无所谓 / 不想吃（#112）。只是意见，不影响能不能做
 enum MenuReaction: String, CaseIterable, Hashable, Identifiable {
     case want, fine, pass
     var id: String { rawValue }
@@ -440,28 +467,99 @@ enum MenuReaction: String, CaseIterable, Hashable, Identifiable {
     var label: String {
         switch self {
         case .want: return L("想吃")
-        case .fine: return L("都行")
+        case .fine: return L("无所谓")
         case .pass: return L("不想吃")
+        }
+    }
+    var serverValue: String {
+        switch self {
+        case .want: "want"
+        case .fine: "neutral"
+        case .pass: "not_want"
+        }
+    }
+    init?(serverValue: String) {
+        guard let r = Self.allCases.first(where: { $0.serverValue == serverValue }) else { return nil }
+        self = r
+    }
+}
+
+/// 一道菜的红绿灯（#115）：有人不想吃 = 红；没人不想吃、有人想吃 = 绿；其余（只有无所谓、还没人投）= 黄
+enum VoteLight: Hashable {
+    case red, yellow, green
+
+    init(_ reactions: [UUID: MenuReaction]) {
+        let votes = Set(reactions.values)
+        if votes.contains(.pass) { self = .red }
+        else if votes.contains(.want) { self = .green }
+        else { self = .yellow }
+    }
+
+    var label: String {
+        switch self {
+        case .red: return L("有人不想吃")
+        case .yellow: return L("还没人想吃")
+        case .green: return L("有人想吃，没人反对")
         }
     }
 }
 
+/// 一顿饭里的一道菜：菜谱，或者一句话（比如「想出去吃」）
 struct MenuEntry: Identifiable, Hashable {
     var id = UUID()
-    var recipeID: UUID
+    /// 自由文本没有菜谱
+    var recipeID: UUID?
+    /// 自由文本的内容；菜谱的这里放服务器给的名字，菜谱找不到时拿来显示
+    var text: String? = nil
     var meal: MealSlot = .dinner
-    var proposedBy: UUID
-    var proposedAt: Date
-    var origin: MenuOrigin
+    /// 谁加的：服务器不记每道菜是谁加的，那时用这顿饭的创建人
+    var proposedBy: UUID?
+    var proposedAt: Date = .now
+    var origin: MenuOrigin = .plan
     var status: MenuStatus = .proposed
-    /// 成员 → 态度。每人最多一个，可改可撤
+    /// 成员 → 投票。每人最多一个，可改可撤
     var reactions: [UUID: MenuReaction] = [:]
+
+    init(id: UUID = UUID(), recipeID: UUID?, text: String? = nil, meal: MealSlot = .dinner, proposedBy: UUID?,
+         proposedAt: Date = .now, origin: MenuOrigin = .plan, status: MenuStatus = .proposed,
+         reactions: [UUID: MenuReaction] = [:]) {
+        self.id = id; self.recipeID = recipeID; self.text = text; self.meal = meal; self.proposedBy = proposedBy
+        self.proposedAt = proposedAt; self.origin = origin; self.status = status; self.reactions = reactions
+    }
 
     func members(_ r: MenuReaction) -> [UUID] { reactions.filter { $0.value == r }.map(\.key) }
 
-    var isRejected: Bool { if case .rejected = status { return true } else { return false } }
-    var isConfirmed: Bool { if case .confirmed = status { return true } else { return false } }
     var isCooked: Bool { if case .cooked = status { return true } else { return false } }
+    var isFreeText: Bool { recipeID == nil }
+    var light: VoteLight { VoteLight(reactions) }
+}
+
+/// 餐计划里的一顿饭：哪天、哪一餐、几道菜（#111、#115）
+struct PlannedMeal: Identifiable, Hashable {
+    enum Status: String, Hashable {
+        case planned, done, skipped
+    }
+
+    var id = UUID()
+    /// 当天 0 点（手机本地时间）
+    var day: Date
+    var slot: MealSlot
+    var status: Status = .planned
+    var note: String = ""
+    var createdBy: UUID?
+    var dishes: [MenuEntry] = []
+
+    init(id: UUID = UUID(), day: Date, slot: MealSlot, status: Status = .planned, note: String = "",
+         createdBy: UUID? = nil, dishes: [MenuEntry] = []) {
+        self.id = id
+        self.day = Calendar.current.startOfDay(for: day)
+        self.slot = slot; self.status = status; self.note = note; self.createdBy = createdBy
+        self.dishes = dishes.map { var d = $0; d.meal = slot; return d }
+    }
+
+    var isPlanned: Bool { status == .planned }
+    /// 做饭模式只做菜谱，一句话的跳过
+    var cookableDishes: [MenuEntry] { dishes.filter { !$0.isFreeText && !$0.isCooked } }
 }
 
 // MARK: - Activity (who did what)
@@ -584,7 +682,13 @@ enum RecipeScene: String, CaseIterable, Identifiable, Hashable {
     }
 
     /// 这一餐该推荐哪类：早餐推早餐，午餐晚餐都推正餐
-    static func `for`(_ meal: MealSlot) -> RecipeScene { meal == .breakfast ? .breakfast : .meal }
+    static func `for`(_ meal: MealSlot) -> RecipeScene {
+        switch meal {
+        case .breakfast: .breakfast
+        case .afternoonTea: .dessertDrink
+        default: .meal
+        }
+    }
 
     /// 首页「今天能做什么」：看现在几点（MealSlot.suggested）
     static func current(at date: Date = .now) -> RecipeScene { .for(MealSlot.suggested(at: date)) }

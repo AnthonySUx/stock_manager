@@ -225,6 +225,7 @@ extension MockData {
             "让老板帮忙片好": ("帰りにスーパーで買う。", "Pick up on the way home."),
             "周日给奶奶过生日": ("日曜はおばあちゃんの誕生日。", "Grandma’s birthday is Sunday."),
             "最近吃过": ("最近食べた", "Had it recently"),
+            "想出去吃": ("外で食べたい", "Eat out"),
             "家常": ("定番", "Weeknight"), "下饭": ("ごはんに合う", "Comfort food"),
         ]
     }
