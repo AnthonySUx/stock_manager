@@ -66,20 +66,27 @@ extension AppStore {
         enqueue(L("「\(name)」的备注图")) { client, store in
             guard let bid = store.backendID(shoppingID, .restock) else { throw SyncError.notSynced(name) }
             for id in edits.deleted where !done.deleted.contains(id) {
+                guard store.usesServer(client), !Task.isCancelled else { return }
                 do { try await client.deleteNotePhoto(id) }
                 catch APIError.server(status: 404, _, _) {}   // 已经被别人删了
                 done.deleted.insert(id)
             }
             if !done.moved && order != original {
-                for (i, id) in order.enumerated() { _ = try await client.moveNotePhoto(id, to: i) }
+                for (i, id) in order.enumerated() {
+                    guard store.usesServer(client), !Task.isCancelled else { return }
+                    _ = try await client.moveNotePhoto(id, to: i)
+                }
                 done.moved = true
             }
             while done.uploaded < jpegs.count {
+                guard store.usesServer(client), !Task.isCancelled else { return }
                 _ = try await client.uploadRestockPhoto(bid, jpeg: jpegs[done.uploaded])
                 done.uploaded += 1
             }
             // 数量以服务器为准（含来自库存物品的）
+            guard store.usesServer(client), !Task.isCancelled else { return }
             let now = try await client.restockPhotos(bid)
+            guard store.usesServer(client), !Task.isCancelled else { return }
             if let i = store.shopping.firstIndex(where: { $0.id == shoppingID }) { store.shopping[i].notePhotoCount = now.count }
         }
     }

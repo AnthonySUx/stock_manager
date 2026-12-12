@@ -435,14 +435,23 @@ struct ToastOverlay: View {
                 Image(systemName: toast.symbol)
                     .foregroundStyle(toast.isError ? Tone.expired : Tone.paper.opacity(0.8))
                 Text(toast.text).font(.subheadline.weight(.medium)).foregroundStyle(Tone.paper)
+                    .padding(.trailing, toast.action == nil ? 20 : 0)
                 if let action = toast.action {
-                    Button(action.label) { action.run(); store.toast = nil }
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(.tint)
-                        .padding(.leading, 4)
+                    // 点按区域撑满胶囊右侧整段高度（至少 44pt），不只是「撤销」两个字的字形
+                    Button { action.run(); store.toast = nil } label: {
+                        Text(action.label)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.tint)
+                            .padding(.leading, 4).padding(.trailing, 20)
+                            .padding(.vertical, 14)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 20).padding(.vertical, 14)
+            .padding(.leading, 20)
+            .padding(.vertical, toast.action == nil ? 14 : 0)
             .background(Tone.ink, in: Capsule())
             .softShadow()
             .padding(.bottom, 70)

@@ -1,21 +1,49 @@
 import Foundation
-import Observation
 import Security
 
-// 服务器连接：地址存 UserDefaults，家庭令牌存 Keychain（仅本机、首次解锁后可读），界面上不回显令牌。
-// 这一步只做「连得上、看得懂」：测试连接 + 只读预览后端数据能否映射到App 模型。
-// 不替换演示数据，也不往后端写任何东西。
+// Signed-in accounts on this device (#208).
+//
+// · The list of accounts (server, email, display name, last space) is in UserDefaults.
+// · Each account's session token is in the Keychain, device-only, readable after first unlock.
+// · Switching account needs no password: the token is already there. A shared iPad works this way.
+// · When the server answers `session_invalid`, only that account's token is removed; the entry stays
+//   in the list so the account can sign in again with its email filled in.
+// The password and the derived encryption key are never stored.
 
-struct KeychainToken {
-    let service = AppInfo.keychainService
-    let account = "household-token"
+struct SavedAccount: Codable, Hashable, Identifiable {
+    /// Normalized API base URL, e.g. http://192.168.1.5:8000/api
+    var serverURL: String
+    var accountID: Int
+    var email: String
+    var displayName: String
+    /// Last space used on this device; restored on the next launch or switch.
+    var lastSpaceID: Int?
+    /// The account's own member profile in each space it has opened here: space id → member id.
+    var memberIDs: [Int: Int] = [:]
 
-    private var base: [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
+    var id: String { Self.key(serverURL: serverURL, accountID: accountID) }
+    var baseURL: URL? { URL(string: serverURL) }
+    var serverHost: String {
+        guard let url = baseURL, let host = url.host else { return serverURL }
+        return url.port.map { "\(host):\($0)" } ?? host
+    }
+    var hasSession: Bool { SessionVault.token(for: id)?.isEmpty == false }
+
+    static func key(serverURL: String, accountID: Int) -> String { "\(serverURL)#\(accountID)" }
+}
+
+/// Session tokens in the Keychain, one item per account.
+enum SessionVault {
+    private static var service: String { AppInfo.keychainService }
+
+    private static func query(_ key: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: service,
+         kSecAttrAccount as String: "session:\(key)"]
     }
 
-    func read() -> String? {
-        var q = base
+    static func token(for key: String) -> String? {
+        var q = query(key)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
@@ -24,11 +52,11 @@ struct KeychainToken {
     }
 
     @discardableResult
-    func save(_ token: String) -> Bool {
+    static func save(_ token: String, for key: String) -> Bool {
         let data = Data(token.utf8)
-        let status = SecItemUpdate(base as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        let status = SecItemUpdate(query(key) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if status == errSecItemNotFound {
-            var q = base
+            var q = query(key)
             q[kSecValueData as String] = data
             q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
@@ -36,136 +64,184 @@ struct KeychainToken {
         return status == errSecSuccess
     }
 
-    func remove() { SecItemDelete(base as CFDictionary) }
+    static func remove(_ key: String) { SecItemDelete(query(key) as CFDictionary) }
+
+    /// The household token from before accounts. The app no longer uses it: delete it once.
+    static func removeLegacyHouseholdToken() {
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                kSecAttrService as String: service,
+                                kSecAttrAccount as String: "household-token"]
+        SecItemDelete(q as CFDictionary)
+        UserDefaults.standard.removeObject(forKey: "server.memberID")
+    }
 }
 
-/// 只读预览的结果：后端有多少数据、映射成App 模型后是什么样、哪些地方对不上
-struct RemotePreview: Hashable {
-    var items = 0, expired = 0, expiringSoon = 0
-    var restockPending = 0, restockChecked = 0
-    var recipes = 0, favorites = 0
-    var categoryGroups = 0
-    var cookware: [String] = []
-    var reminderDays = ""
-    var sampleItems: [String] = []
-    var sampleRecipes: [String] = []
-    /// 对不上的地方（人话），如：3 件库存的主人不是任何成员
-    var mismatches: [String] = []
+/// The account list and the current account.
+enum SavedAccounts {
+    private static let listKey = "accounts.saved"
+    private static let currentKey = "accounts.current"
+    private static let serverKey = "server.apiBaseURL"
+    nonisolated(unsafe) static var defaults: UserDefaults = .standard
+    /// Tests swap in a stubbed session.
+    nonisolated(unsafe) static var urlSession: URLSession = .shared
+
+    static var all: [SavedAccount] {
+        get {
+            guard let data = defaults.data(forKey: listKey) else { return [] }
+            return (try? JSONDecoder().decode([SavedAccount].self, from: data)) ?? []
+        }
+        set { defaults.set(try? JSONEncoder().encode(newValue), forKey: listKey) }
+    }
+
+    static var currentKeyValue: String? {
+        get { defaults.string(forKey: currentKey) }
+        set { defaults.set(newValue, forKey: currentKey) }
+    }
+
+    static var current: SavedAccount? {
+        guard let key = currentKeyValue else { return nil }
+        return all.first { $0.id == key }
+    }
+
+    /// The server address typed last, to fill in the sign-in form.
+    static var lastServerText: String {
+        get { defaults.string(forKey: serverKey) ?? "" }
+        set { defaults.set(newValue, forKey: serverKey) }
+    }
+
+    static func upsert(_ account: SavedAccount) {
+        var list = all
+        if let i = list.firstIndex(where: { $0.id == account.id }) { list[i] = account } else { list.append(account) }
+        all = list
+    }
+
+    static func update(_ key: String, _ change: (inout SavedAccount) -> Void) {
+        var list = all
+        guard let i = list.firstIndex(where: { $0.id == key }) else { return }
+        change(&list[i])
+        all = list
+    }
+
+    /// Sign out: forget the token and the entry.
+    static func remove(_ key: String) {
+        SessionVault.remove(key)
+        all = all.filter { $0.id != key }
+        if currentKeyValue == key { currentKeyValue = nil }
+    }
+
+    static func client(for account: SavedAccount, session: URLSession = SavedAccounts.urlSession) -> APIClient? {
+        guard let url = account.baseURL, let token = SessionVault.token(for: account.id), !token.isEmpty else { return nil }
+        var c = APIClient(baseURL: url, token: token, session: session, spaceID: account.lastSpaceID)
+        c.accountID = account.accountID
+        return c
+    }
+
+    /// The current account's client (startup and background intake downloads).
+    static func currentClient() -> APIClient? { current.flatMap { client(for: $0) } }
+
+    /// Which account a token belongs to (to handle `session_invalid`).
+    static func account(withToken token: String) -> SavedAccount? {
+        all.first { SessionVault.token(for: $0.id) == token }
+    }
 }
 
-@MainActor @Observable
-final class ServerConnection {
-    enum State: Equatable {
-        case notConfigured
-        case checking
-        case connected(version: String, aiText: Bool, aiVision: Bool, aiSpeech: Bool)
-        case failed(String)
+/// Sign in, register and reset the password. Each returns a saved account with its token in the Keychain.
+enum AccountSignIn {
+    struct Problem: LocalizedError {
+        let message: String
+        var errorDescription: String? { message }
     }
 
-    private(set) var state: State = .notConfigured
-    private(set) var preview: RemotePreview?
-    private(set) var previewing = false
-    private(set) var previewError: String?
+    static let minPasswordLength = 8
 
-    private let keychain = KeychainToken()
-    private static let urlKey = "server.apiBaseURL"
-
-    var urlText: String = UserDefaults.standard.string(forKey: ServerConnection.urlKey) ?? ""
-    var hasSavedToken: Bool { keychain.read()?.isEmpty == false }
-
-    /// 已保存的地址 + 令牌（启动时自动连接用）
-    static func savedClient() -> APIClient? {
-        guard let text = UserDefaults.standard.string(forKey: urlKey), let url = APIClient.normalizedURL(text),
-              let token = KeychainToken().read(), !token.isEmpty else { return nil }
-        return APIClient(baseURL: url, token: token)
+    static func validate(serverText: String, email: String) throws -> (URL, String) {
+        guard let url = APIClient.normalizedURL(serverText) else { throw APIError.invalidURL }
+        let e = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard e.contains("@"), e.split(separator: "@").last?.contains(".") == true else { throw Problem(message: L("邮箱格式不对")) }
+        return (url, e)
     }
 
-    static func clearSaved() {
-        KeychainToken().remove()
-        UserDefaults.standard.removeObject(forKey: urlKey)
+    static func checkNewPassword(_ password: String) throws {
+        guard password.count >= minPasswordLength else { throw Problem(message: L("密码至少 \(minPasswordLength) 位")) }
     }
 
-    var client: APIClient? {
-        guard let url = APIClient.normalizedURL(urlText), let token = keychain.read(), !token.isEmpty else { return nil }
-        return APIClient(baseURL: url, token: token)
+    static func signIn(serverText: String, email: String, password: String, session: URLSession = .shared) async throws -> SavedAccount {
+        let (url, email) = try validate(serverText: serverText, email: email)
+        guard !password.isEmpty else { throw Problem(message: L("请输入密码")) }
+        let anon = APIClient(baseURL: url, token: "", session: session)
+        let keys = try await keysForExisting(anon, email: email, password: password)
+        let token = try await anon.login(API.LoginBody(email: email, authKey: keys.authKeyText, deviceName: AccountAPI.deviceName))
+        return try await finish(url: url, email: email, token: token, session: session)
     }
 
-    /// 测试连接：/health（不要令牌）→ /settings（验令牌）→ /capabilities。全部通过才保存地址和令牌
-    func connect(urlText: String, token newToken: String) async {
-        let token = newToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? (keychain.read() ?? "") : newToken.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = APIClient.normalizedURL(urlText) else { state = .failed(APIError.invalidURL.localizedDescription); return }
-        guard !token.isEmpty else { state = .failed(L("请填家庭令牌（后端 .env 里的 API_TOKEN）")); return }
-        state = .checking
-        preview = nil
-        let c = APIClient(baseURL: url, token: token)
-        do {
-            let health = try await c.health()
-            _ = try await c.settings()
-            let caps = try await c.capabilities()
-            keychain.save(token)
-            self.urlText = url.absoluteString
-            UserDefaults.standard.set(url.absoluteString, forKey: Self.urlKey)
-            state = .connected(version: health.version, aiText: caps.ai.text, aiVision: caps.ai.vision, aiSpeech: caps.ai.asr)
-        } catch {
-            state = .failed(error.localizedDescription)
+    /// Registration uses a fresh salt and the server's iteration count, read from prelogin.
+    static func register(serverText: String, email: String, displayName: String, password: String,
+                         emailCode: String?, session: URLSession = .shared) async throws -> SavedAccount {
+        let (url, email) = try validate(serverText: serverText, email: email)
+        let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { throw Problem(message: L("请填名字")) }
+        guard name.count <= 30 else { throw Problem(message: L("名字最多 30 个字")) }
+        try checkNewPassword(password)
+        let anon = APIClient(baseURL: url, token: "", session: session)
+        let (salt, keys) = try await freshKeys(anon, email: email, password: password)
+        let code = emailCode?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let token = try await anon.register(API.RegisterBody(
+            email: email, authKey: keys.authKeyText, deviceName: AccountAPI.deviceName, displayName: name,
+            salt: Base64URL.encode(salt), emailCode: code?.isEmpty == false ? code : nil))
+        return try await finish(url: url, email: email, token: token, session: session)
+    }
+
+    static func resetPassword(serverText: String, email: String, code: String, newPassword: String,
+                              session: URLSession = .shared) async throws -> SavedAccount {
+        let (url, email) = try validate(serverText: serverText, email: email)
+        try checkNewPassword(newPassword)
+        let anon = APIClient(baseURL: url, token: "", session: session)
+        let (salt, keys) = try await freshKeys(anon, email: email, password: newPassword)
+        let token = try await anon.resetPassword(API.ResetBody(
+            email: email, emailCode: code.trimmingCharacters(in: .whitespacesAndNewlines), authKey: keys.authKeyText,
+            salt: Base64URL.encode(salt), deviceName: AccountAPI.deviceName))
+        return try await finish(url: url, email: email, token: token, session: session)
+    }
+
+    /// Keys from the account's stored salt and iteration count (sign-in and password confirmation).
+    static func keysForExisting(_ client: APIClient, email: String, password: String) async throws -> AuthKeys.Derived {
+        let pre = try await client.prelogin(email: email)
+        guard let salt = Base64URL.decode(pre.salt) else { throw APIError.invalidResponse }
+        return try await AuthKeys.deriveInBackground(password: password, salt: salt, iterations: pre.iterations)
+    }
+
+    /// A fresh random salt with the iteration count prelogin reports (the server's setting, or the account's).
+    static func freshKeys(_ client: APIClient, email: String, password: String) async throws -> (Data, AuthKeys.Derived) {
+        let pre = try await client.prelogin(email: email)
+        let salt = AuthKeys.randomSalt()
+        return (salt, try await AuthKeys.deriveInBackground(password: password, salt: salt, iterations: pre.iterations))
+    }
+
+    /// Change the password: confirm the current one, then a fresh salt with the same iteration count.
+    static func changePassword(client: APIClient, email: String, current: String, new: String) async throws {
+        try checkNewPassword(new)
+        let old = try await keysForExisting(client, email: email, password: current)
+        let (salt, fresh) = try await freshKeys(client, email: email, password: new)
+        try await client.changePassword(API.PasswordChange(currentAuthKey: old.authKeyText, authKey: fresh.authKeyText,
+                                                           salt: Base64URL.encode(salt)))
+    }
+
+    /// Save the token, read the account and pick a space: the last one used here, else the personal space.
+    private static func finish(url: URL, email: String, token: String, session: URLSession) async throws -> SavedAccount {
+        let client = APIClient(baseURL: url, token: token, session: session)
+        let info = try await client.account()
+        let spaces = try await client.spaces()
+        let key = SavedAccount.key(serverURL: url.absoluteString, accountID: info.id)
+        var saved = SavedAccounts.all.first { $0.id == key }
+            ?? SavedAccount(serverURL: url.absoluteString, accountID: info.id, email: email, displayName: info.displayName)
+        saved.email = email
+        saved.displayName = info.displayName
+        if saved.lastSpaceID == nil || !spaces.contains(where: { $0.id == saved.lastSpaceID }) {
+            saved.lastSpaceID = (spaces.first(where: \.isPersonal) ?? spaces.first)?.id
         }
-    }
-
-    func disconnect() {
-        keychain.remove()
-        UserDefaults.standard.removeObject(forKey: Self.urlKey)
-        urlText = ""
-        preview = nil
-        state = .notConfigured
-    }
-
-    /// 只读：把后端的库存、补货、菜谱、分类、厨具拉下来，用 RemoteMapper 转一遍，统计结果和对不上的地方
-    func loadPreview(members: [Member], me: UUID) async {
-        guard let c = client else { return }
-        previewing = true
-        previewError = nil
-        defer { previewing = false }
-        do {
-            async let itemsReq = c.items()
-            async let restockReq = c.restock(status: "pending")
-            async let recipesReq = c.allRecipes()
-            async let treeReq = c.categoryTree()
-            async let settingsReq = c.settings()
-            let (items, restock, recipes, tree, settings) = try await (itemsReq, restockReq, recipesReq, treeReq, settingsReq)
-
-            let mapper = RemoteMapper(members: members, actingMemberID: me)
-            let live = items.filter { $0.status != .consumed }
-            let mappedItems = live.map(mapper.item)
-            let groups = mapper.categories(tree)
-
-            var p = RemotePreview()
-            p.items = live.count
-            p.expired = live.filter { $0.status == .expired }.count
-            p.expiringSoon = live.filter { $0.status == .expiringSoon }.count
-            p.restockPending = restock.filter { !$0.shoppingChecked }.count
-            p.restockChecked = restock.filter(\.shoppingChecked).count
-            p.recipes = recipes.count
-            p.favorites = recipes.filter(\.isFavorite).count
-            p.categoryGroups = groups.count
-            p.cookware = settings.kitchenEquipment.map(EquipmentCatalog.name)
-            p.reminderDays = settings.expirationReminderDays
-            p.sampleItems = mappedItems.prefix(5).map { "\($0.name) \(qtyText($0.quantity.formatted(), $0.unit, value: $0.quantity))" }
-            p.sampleRecipes = recipes.prefix(5).map { mapper.recipe(summary: $0).name }
-
-            let unknownOwners = Set(live.map(\.owner).filter { mapper.memberID(forOwner: $0) == nil && !RemoteMapper.sharedOwnerNames.contains($0.lowercased()) })
-            if !unknownOwners.isEmpty {
-                p.mismatches.append(L("库存主人「\(unknownOwners.sorted().prefix(4).joined(separator: ")、L("))」不是 App 里的家庭成员，会按全家共用显示"))
-            }
-            let onTop = live.filter { $0.category.parentId == nil }.count
-            if onTop > 0 { p.mismatches.append(L("\(onTop) 件库存只选了大类（如「食品」），会放进该大类的「未细分」")) }
-            let noCategory = recipes.filter { $0.category == nil }.count
-            if noCategory > 0 { p.mismatches.append(L("\(noCategory) 道菜谱没有分类")) }
-            let noTime = recipes.filter { $0.cookTimeMinutes == nil }.count
-            if noTime > 0 { p.mismatches.append(L("\(noTime) 道菜谱没有用时，界面要显示「用时未知」而不是 0 分钟")) }
-            if !settings.kitchenEquipmentConfigured { p.mismatches.append(L("后端还没设置家里的厨具")) }
-            preview = p
-        } catch {
-            previewError = error.localizedDescription
-        }
+        SessionVault.save(token, for: key)
+        SavedAccounts.upsert(saved)
+        SavedAccounts.lastServerText = url.absoluteString
+        return saved
     }
 }

@@ -44,7 +44,7 @@ final class APIClientTests: XCTestCase {
     func testUnauthorizedAndServerErrors() async {
         StubProtocol.handler = { _ in (401, #"{"code":"unauthorized","params":{},"detail":"Missing or invalid API token"}"#) }
         do { _ = try await client().settings(); XCTFail("expected 401") }
-        catch { XCTAssertEqual(error as? APIError, .unauthorized) }
+        catch { XCTAssertEqual(error as? APIError, .sessionInvalid, "a 401 on a request with a session token") }
 
         StubProtocol.handler = { _ in (404, #"{"code":"recipe_not_found","params":{},"detail":"Recipe not found"}"#) }
         do { _ = try await client().recipe(1); XCTFail("expected 404") }

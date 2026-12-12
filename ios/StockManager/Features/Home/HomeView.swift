@@ -53,7 +53,7 @@ struct HomeView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button { store.sheet = .memberPicker } label: { MemberAvatar(member: store.me, size: 32) }
-                    .accessibilityLabel("切换家庭成员，当前：\(store.me?.name ?? "")")
+                    .accessibilityLabel(store.isServerMode ? L("切换账号，当前：\(store.signedInAccount?.displayName ?? "")") : L("切换家庭成员，当前：\(store.me?.name ?? "")"))
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button { store.sheet = .addShopping(nil) } label: { Image(systemName: "cart.badge.plus") }

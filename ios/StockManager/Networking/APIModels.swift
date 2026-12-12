@@ -58,12 +58,6 @@ enum API {
 
     struct MemberCreate: Encodable { let name: String; let color: String }
     struct MemberUpdate: Encodable { var name: String?; var color: String? }
-    /// 设 / 改 PIN：已经有 PIN 时要带 current_pin
-    struct PinSet: Encodable { let pin: String; var currentPin: String? }
-    /// 取消 PIN：带 current_pin 校验，或 force（忘了 PIN）
-    struct PinClear: Encodable { var currentPin: String?; var force: Bool?
-    }
-    struct PinVerify: Encodable { let pin: String }
 
     // MARK: - 分类 /api/categories（两级树）
 
@@ -97,10 +91,41 @@ enum API {
 
     // MARK: - 库存 /api/items
 
-    /// "active" | "expiring soon" | "expired" | "consumed"（后端按日期算，只读）
+    /// "active" | "expiring soon" | "expired" | "consumed" | "moved"（后端按日期算，只读）
+    /// moved：整件移到了另一个空间，只剩一条购买记录（#208）
     enum ItemStatus: String, Codable, Hashable {
-        case active, expired, consumed
+        case active, expired, consumed, moved
         case expiringSoon = "expiring soon"
+
+        /// 用完或移走了：不再算库存
+        var isGone: Bool { self == .consumed || self == .moved }
+    }
+
+    // MARK: - 最近删除 /api/trash（#208）
+
+    /// item | restock | recipe | meal | dining_note；不认识的类型照样列出来
+    struct TrashEntry: Decodable, Hashable, Identifiable {
+        let type: String
+        let id: Int
+        let title: String
+        /// UTC，不带时区
+        let deletedAt: String
+        let deletedByMemberId: Int?
+        let deletedByMemberName: String?
+
+        var key: String { "\(type)-\(id)" }
+    }
+
+    /// POST /api/recipes/{id}/copy
+    struct CopyTarget: Encodable { let targetSpaceId: Int }
+
+    /// POST /api/items/{id}/move：数量不传 = 全部；分类不传 = 服务器按同名分类匹配；主人不传 = 共用
+    struct MoveItem: Encodable {
+        let targetSpaceId: Int
+        var quantityValue: Double?
+        let location: String
+        var categoryId: Int?
+        var ownerMemberId: Int?
     }
 
     struct Item: Decodable, Hashable, Identifiable {

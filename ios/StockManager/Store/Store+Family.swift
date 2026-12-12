@@ -162,7 +162,6 @@ extension AppStore {
     func chooseMember(_ id: UUID) {
         currentMemberID = id
         homePath = []
-        rememberServerMember(id)
     }
 
     func removeMember(_ id: UUID) {
@@ -541,6 +540,7 @@ extension AppStore {
         let removed = shopping.remove(at: i)
         showToast(L("已移除 \(removed.name)"), symbol: "trash", action: ToastAction(label: L("撤销")) { [weak self] in
             guard let self else { return }
+            if self.undoDeleteFromTrash(.restock, removed.id, name: removed.name) { return }
             self.commit("撤销", toast: nil) { self.shopping.insert(removed, at: min(i, self.shopping.count)) }
         })
     }

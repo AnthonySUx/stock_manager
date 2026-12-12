@@ -4,7 +4,8 @@ import UIKit
 // iOS App → stock_manager 后端的 HTTP 客户端。
 // 约定沿用 stock_manager/ios 里已经跑通的 StockManager 客户端：
 //   · 根地址形如 http://127.0.0.1:8000/api（只填主机时自动补 /api）
-//   · 除 /api/health 外都带 `Authorization: Bearer <家庭令牌>`
+//   · 除 /api/health 和登录注册外都带 `Authorization: Bearer <账号会话令牌>`（#208）
+//   · 业务请求带 `X-Space-Id`（当前空间）
 //   · JSON 字段 snake_case，错误体 {code, params, detail}
 //
 // 这一层只负责收发，不碰 AppStore；切换数据源时由同步层调用它。
@@ -16,18 +17,18 @@ enum APIError: LocalizedError, Equatable {
     case offline
     case server(status: Int, code: String?, message: String)
     case decoding(String)
-    /// PIN 错太多次，服务器锁了 retryAfter 秒（#109）
-    case pinLocked(retryAfter: Int)
+    /// 这台设备上这个账号的会话失效了（被撤销、过期或账号已删除），要重新登录（#208）
+    case sessionInvalid
 
     var errorDescription: String? {
         switch self {
         case .invalidURL: return L("服务器地址不对，形如 http://192.168.1.5:8000")
         case .invalidResponse: return L("服务器回了看不懂的内容")
-        case .unauthorized: return L("家庭令牌不对或已失效")
+        case .unauthorized: return L("登录已失效，请重新登录")
+        case .sessionInvalid: return L("这个账号在这台设备上的登录已失效，请重新登录")
         case .offline: return L("连不上服务器，检查一下网络和地址")
         case .server(let status, let code, let message): return APIErrorText.text(code: code, status: status, fallback: message)
         case .decoding(let m): return L("服务器数据和 App 对不上：\(m)")
-        case .pinLocked(let s): return L("密码错太多次，请 \(max(1, Int((Double(s) / 60).rounded(.up)))) 分钟后再试")
         }
     }
 }
@@ -37,7 +38,13 @@ enum APIErrorText {
     /// 这些错误把 params 里的一项放进 message：429 几秒后再试、扣多了家里还剩多少、哪一栏没填
     static let paramKey: [String: String] = [
         "rate_limited": "retry_after", "consume_exceeds_stock": "available", "restock_item_invalid": "field",
+        "login_locked": "retry_after", "email_code_locked": "retry_after",
     ]
+
+    /// 秒 → 「N 分钟」，至少 1 分钟
+    static func minutes(_ seconds: String) -> Int? {
+        Double(seconds).map { max(1, Int(($0 / 60).rounded(.up))) }
+    }
     /// 解码时 params 的键也会被转成驼峰（retry_after → retryAfter）
     static func camel(_ s: String) -> String {
         let parts = s.split(separator: "_")
@@ -96,6 +103,24 @@ enum APIErrorText {
         case "photo_not_found": return L("这张照片已经不在了")
         case "media_unavailable": return L("服务器没开照片存储")
         case "restock_not_found": return L("这条购物项已经不在了")
+        case "email_taken": return L("这个邮箱已经注册过了，直接登录就行")
+        case "login_invalid": return L("邮箱或密码不对")
+        case "login_locked": return minutes(fallback).map { L("请 \($0) 分钟后再试") } ?? L("试得太多了，请稍后再试")
+        case "email_code_locked": return minutes(fallback).map { L("请 \($0) 分钟后再试") } ?? L("验证码试得太多了，请稍后再试")
+        case "email_code_invalid": return L("验证码不对或已过期，重新获取一个")
+        case "auth_key_invalid": return L("密码不对")
+        case "session_invalid": return L("这个账号在这台设备上的登录已失效，请重新登录")
+        case "space_required", "space_not_found": return L("这个空间已经不在了，换一个空间再试")
+        case "member_managed_by_space": return L("成员通过空间加入和离开，这里不能改")
+        case "member_not_self": return L("只能改自己的名字和颜色")
+        case "invite_invalid": return L("邀请码不对、已过期或已经用过了")
+        case "already_member": return L("你已经在这个空间里了")
+        case "personal_space_locked": return L("个人空间不能邀请别人，也不能离开")
+        case "removal_not_allowed": return L("你不能移除这位成员")
+        case "trash_not_found": return L("这条已经恢复过，或者已经彻底删除了")
+        case "item_not_movable": return L("这件已经用完或移走了")
+        case "move_quantity_invalid": return L("移走的数量要大于 0，而且不能超过现有的")
+        case "target_space_invalid": return L("不能移到或复制到现在这个空间")
         default: return fallback.isEmpty ? L("请求失败（\(status)）") : fallback
         }
     }
@@ -104,7 +129,23 @@ enum APIErrorText {
 struct APIClient: Sendable {
     let baseURL: URL
     let token: String
+    private(set) var contextID = UUID()
     var session: URLSession = .shared
+    /// 当前空间：业务请求带 `X-Space-Id`。账号和空间接口不带（#208）
+    var spaceID: Int? = nil
+    /// 哪个账号的会话（只用来区分本机保存的东西，不发给服务器）
+    var accountID: Int? = nil
+
+    /// 会话失效时发出，userInfo["token"] 是失效的令牌：AppStore 据此删掉对应账号的令牌
+    static let sessionInvalidNotification = Notification.Name("APIClient.sessionInvalid")
+
+    /// 同一个服务器和令牌、换一个空间
+    func inSpace(_ id: Int?) -> APIClient {
+        var c = self
+        c.spaceID = id
+        c.contextID = UUID()
+        return c
+    }
 
     // MARK: 连接
 
@@ -120,28 +161,6 @@ struct APIClient: Sendable {
     func createMember(_ body: API.MemberCreate) async throws -> API.Member { try await send("members", method: "POST", body: body) }
     func updateMember(_ id: Int, _ body: API.MemberUpdate) async throws -> API.Member { try await send("members/\(id)", method: "PATCH", body: body) }
     func archiveMember(_ id: Int) async throws -> API.Member { try await send("members/\(id)/archive", method: "POST") }
-    func setPin(memberID: Int, _ body: API.PinSet) async throws -> API.Member { try await send("members/\(memberID)/pin", method: "PUT", body: body) }
-    func clearPin(memberID: Int, _ body: API.PinClear) async throws -> API.Member { try await send("members/\(memberID)/pin", method: "DELETE", body: body) }
-
-    /// true = 密码对；false = 不对。错太多次抛 .pinLocked
-    func verifyPin(memberID: Int, pin: String) async throws -> Bool {
-        let encoder = JSONEncoder()
-        let request = try makeRequest("members/\(memberID)/verify-pin", method: "POST", query: [], authenticated: true,
-                                      body: try encoder.encode(API.PinVerify(pin: pin)), accept: "application/json", timeout: 15)
-        let (data, response) = try await perform(request)
-        guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
-        if http.statusCode == 204 { return true }
-        let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        let body = try? decoder.decode(API.ErrorBody.self, from: data)
-        if body?.code == "pin_incorrect" { return false }
-        if body?.code == "pin_locked" {
-            let retry = body?.params?["retry_after"]?.text.flatMap { Double($0) }.map { Int($0) } ?? 300
-            throw APIError.pinLocked(retryAfter: retry)
-        }
-        try check(response, data: data, method: "POST", path: "verify-pin")
-        throw APIError.invalidResponse
-    }
 
     // MARK: 分类
 
@@ -162,6 +181,16 @@ struct APIClient: Sendable {
     func updateItem(_ id: Int, _ body: API.ItemUpdate) async throws -> API.Item { try await send("items/\(id)", method: "PATCH", body: body) }
     func consumeItem(_ id: Int, _ body: API.ConsumeRequest) async throws -> API.ConsumeResponse { try await send("items/\(id)/consume", method: "POST", body: body) }
     func deleteItem(_ id: Int) async throws { let _: API.Message = try await send("items/\(id)", method: "DELETE") }
+    /// #208：把全部或一部分移到当前账号的另一个空间，返回目标空间里的新物品
+    func moveItem(_ id: Int, _ body: API.MoveItem) async throws -> API.Item { try await send("items/\(id)/move", method: "POST", body: body) }
+
+    // MARK: 最近删除（#208）
+
+    /// 当前空间删掉的记录，最新的在前；30 天后服务器彻底清除
+    func trash() async throws -> [API.TrashEntry] { try await get("trash") }
+    func restoreTrash(type: String, id: Int) async throws {
+        let _: API.Message = try await send("trash/\(type)/\(id)/restore", method: "POST")
+    }
 
     // MARK: 补货 / 购物
 
@@ -206,6 +235,10 @@ struct APIClient: Sendable {
     func updateRecipe(_ id: Int, _ body: API.RecipeWrite) async throws -> API.Recipe { try await send("recipes/\(id)", method: "PATCH", body: body) }
     func deleteRecipe(_ id: Int) async throws { let _: API.Message = try await send("recipes/\(id)", method: "DELETE") }
     func forkRecipe(_ id: Int) async throws -> API.Recipe { try await send("recipes/\(id)/fork", method: "POST") }
+    /// #208：复制到当前账号的另一个空间，返回目标空间里的新菜谱
+    func copyRecipe(_ id: Int, to space: Int) async throws -> API.Recipe {
+        try await send("recipes/\(id)/copy", method: "POST", body: API.CopyTarget(targetSpaceId: space))
+    }
     func setFavorite(_ id: Int, _ on: Bool) async throws { let _: API.Message = try await send("recipes/\(id)/favorite", method: on ? "POST" : "DELETE") }
     /// scene: all | breakfast | meal（午/晚餐）| dessert_drink
     func recommendations(scene: String = "all", limit: Int = 20) async throws -> API.Recommendations {
@@ -268,11 +301,24 @@ struct APIClient: Sendable {
 
     func check(_ response: URLResponse, data: Data, method: String, path: String) throws {
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
-        if http.statusCode == 401 { throw APIError.unauthorized }
         guard 200..<300 ~= http.statusCode else {
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
             let body = try? decoder.decode(API.ErrorBody.self, from: data)
+            if http.statusCode == 401 {
+                // 登录时密码不对也是 401（login_invalid），不能当成会话失效
+                if body?.code == "login_invalid" {
+                    throw APIError.server(status: 401, code: "login_invalid", message: "")
+                }
+                // The app only holds account session tokens now. Account routes answer `session_invalid`;
+                // business routes currently answer a plain `unauthorized` for a revoked session, so any 401
+                // on a request that carried a token means this device's session is gone.
+                if !token.isEmpty {
+                    NotificationCenter.default.post(name: Self.sessionInvalidNotification, object: nil, userInfo: ["token": token])
+                    throw APIError.sessionInvalid
+                }
+                throw APIError.unauthorized
+            }
             // 有的错误带一个要说给人听的数字或字段（#122）：放进 message，由 APIErrorText 拼成一句话
             if let code = body?.code, let key = APIErrorText.paramKey[code], let p = body?.params,
                let v = p[key] ?? p[APIErrorText.camel(key)] {
@@ -305,7 +351,10 @@ struct APIClient: Sendable {
         r.setValue(accept, forHTTPHeaderField: "Accept")
         r.setValue(AppLanguage.current.serverLocale, forHTTPHeaderField: "Accept-Language")
         if body != nil { r.setValue("application/json", forHTTPHeaderField: "Content-Type") }
-        if authenticated { r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if authenticated && !token.isEmpty { r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if authenticated, let spaceID, !AccountAPI.isAccountPath(path) {
+            r.setValue(String(spaceID), forHTTPHeaderField: "X-Space-Id")
+        }
         r.httpBody = body
         return r
     }
