@@ -286,13 +286,19 @@ extension AppStore {
     }
 
     /// 同名（宽容匹配）的现有库存，用于防重复和合并
-    func existingItem(named name: String, unit: String? = nil) -> InventoryItem? {
+    func existingItem(named name: String, unit: String? = nil, newest: Bool = false) -> InventoryItem? {
         let c = ingredientMatcher.canonical(name)
-        return items.first { other in
+        func matches(_ other: InventoryItem) -> Bool {
             let oc = ingredientMatcher.canonical(other.name, spec: other.spec)
             guard oc.base == c.base, oc.form == c.form || Matcher.normalize(other.name) == Matcher.normalize(name) else { return false }
             if let unit, !unit.isEmpty { return Matcher.sameUnit(unit, other.unit) }
             return true
+        }
+        guard newest else { return items.first(where: matches) }
+        // 服务器时间戳可能相同，用记录 ID 打破平局，避免刷新后换了参考批次。
+        return items.lazy.filter(matches).max { a, b in
+            if a.createdAt != b.createdAt { return a.createdAt < b.createdAt }
+            return a.id.uuidString < b.id.uuidString
         }
     }
 

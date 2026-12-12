@@ -546,9 +546,21 @@ extension AppStore {
         })
     }
 
-    func stockInSource(for row: ShoppingItem) -> InventoryItem? {
-        if isServerMode { return row.linkedItemID.flatMap { item($0) } }
-        return existingItem(named: row.name, unit: row.unit)
+    func stockInDefaults(for row: ShoppingItem) -> (source: InventoryItem?, category: UUID?) {
+        guard isServerMode else {
+            let target = existingItem(named: row.name, unit: row.unit)
+            return (target, target?.subcategoryID)
+        }
+        let linked = row.linkedItemID.flatMap { item($0) }
+        // 同名批次只提供表单默认值，不能成为联网入库的合并目标。
+        func validCategory(_ id: UUID?) -> UUID? {
+            guard let id, backendID(id, .category) != nil else { return nil }
+            return id
+        }
+        let category = validCategory(row.stockCategoryID) ?? validCategory(linked?.subcategoryID)
+        if let linked, let category { return (linked, category) }
+        let match = existingItem(named: row.name, unit: row.unit, newest: true)
+        return (linked ?? match, category ?? validCategory(match?.subcategoryID) ?? validCategory(guessSubcategory(for: row.name)))
     }
 
     struct StockInEntry {
@@ -559,6 +571,7 @@ extension AppStore {
         var location: String
         var expiry: Date?
         var mergeTargetID: UUID?
+        var stockCategoryID: UUID?
     }
 
     /// 购买完成入库：按“已买未入库”数量入库，重复点击不会重复加
@@ -567,6 +580,13 @@ extension AppStore {
         var count = 0
         for e in entries {
             guard let si = shopping.firstIndex(where: { $0.id == e.shoppingID }) else { continue }
+            let category: UUID?
+            if isServerMode {
+                category = e.stockCategoryID ?? stockInDefaults(for: shopping[si]).category
+                guard let category, backendID(category, .category) != nil else { continue }
+            } else {
+                category = nil
+            }
             if reviewed, shopping[si].isDone {
                 // 审核时改了数量：以审核为准（多买了就记多买的）
                 shopping[si].boughtQty = shopping[si].stockedQty + e.qty
@@ -581,7 +601,6 @@ extension AppStore {
                     shopping[si].setUnit(e.unit.trimmingCharacters(in: .whitespacesAndNewlines))
                 }
                 let row = shopping[si]
-                let category = isServerMode ? row.stockCategoryID ?? stockInSource(for: row)?.subcategoryID : nil
                 let item = InventoryItem(name: e.name, quantity: qty, unit: isServerMode ? row.unit : e.unit, subcategoryID: category ?? guessSubcategory(for: e.name),
                                          expiry: e.expiry, location: e.location, createdBy: meID)
                 if isServerMode { shopping[si].stockedItemID = item.id }
