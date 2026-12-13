@@ -78,11 +78,42 @@ Each item in the list has:
 - Status (`active`, `consumed`, `expiring soon`, `expired`)
 - Whether notes exist
 
+### Stock preferences
+
+`POST /api/items` and `PATCH /api/items/{id}` accept the following fields.
+All members of the space see the same values in item responses.
+
+| Field | Accepted values | Default |
+| --- | --- | --- |
+| `daily_usage` | Number from 0 to 999999999.999 in the item's unit per day, up to three decimal places | `null` |
+| `low_stock_days` | Integer from 0 to 2147483647, the number of days of supply that triggers a reminder | `null` |
+| `restock_quantity` | Number greater than 0 and at most 999999999.999 in the item's unit, up to three decimal places | `null` |
+| `plan_priority` | Boolean indicating priority in the shopping plan | `false` |
+
+Omit a field on PATCH to retain its value. Pass `null` to clear any of the
+first three fields. Use `false` to turn off `plan_priority`, which rejects `null`.
+Product form or size continues to use `label`.
+
+Full and partial moves preserve all four values. A purchase linked to a source
+item inherits its preferences. When the new batch uses a different unit,
+`daily_usage` and `restock_quantity` are cleared because no conversion is made.
+Purchases without a source use the defaults.
+
+`GET /api/items/{id}` computes the current status for the household date on
+each read, even before a list refresh. Moved records keep their `moved` status.
+
 ### List pagination
 
 `GET /api/items` and `GET /api/restock` accept optional `limit` (1–100) and
 `offset` (0 or greater). The response is a JSON array. Omit `limit` to return
 all rows starting at `offset`. An offset past the last row returns an empty array.
+
+Use `GET /api/items?in_stock=true` to exclude consumed and moved items before
+pagination. This filter combines with category, owner, location and status.
+With `in_stock` omitted or false, the default list includes consumed items
+and excludes moved items unless explicitly requested with `status=moved`.
+A consumed item can still be edited and returns to current stock once its
+quantity is positive.
 
 Stock items are ordered by ID. Restock lists show pending entries before done
 entries and order each group by ID.
