@@ -178,8 +178,6 @@ def update_item_endpoint(
         item_data["status"] = "moved"
 
     if check_quantity:
-        if existing.status == "consumed":
-            raise APIError(409, "item_already_consumed", "Stock has been consumed")
         check_expected_quantity(existing, payload.expected_quantity_value)
     result = update_item(db, item_id, item_data, member=actor.member, operation_id=actor.operation_id)
     if result is None:

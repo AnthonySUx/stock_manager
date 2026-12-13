@@ -37,6 +37,14 @@ three decimal places. A mismatch rejects the whole patch with
 `409 item_quantity_changed` or `409 restock_quantity_changed`. Check the
 current `params.quantity` and `params.unit` before editing again.
 
+A consumed item can be stocked again by patching its quantity to a positive
+value. Set `expected_quantity_value` to `0` to ensure it is still empty. The
+server recalculates the status using the new quantity and effective expiry.
+A different expectation returns `409 item_quantity_changed` with
+`params.quantity` equal to zero. Moved items still return `409 item_not_movable`,
+and completed restock entries reject conditional changes with
+`409 restock_already_done`.
+
 ## Stock
 
 ### Adding stock

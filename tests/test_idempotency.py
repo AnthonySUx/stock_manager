@@ -49,6 +49,47 @@ def test_consume(client, db_session, stock):
     assert client.get(f"/api/items/{stock['id']}").json()["quantity_value"] == 1
 
 
+@pytest.fixture
+def consumed_path(client, stock):
+    path = f"/api/items/{stock['id']}"
+    consumed = client.post(path + "/consume", json={"quantity": 5})
+    assert consumed.json()["status"] == "consumed"
+    return path
+
+
+def test_restore_consumed_quantity(client, consumed_path):
+    result = client.patch(consumed_path, json={"quantity_value": 5, "expected_quantity_value": 0})
+    assert result.status_code == 200
+    assert result.json()["quantity_value"] == 5
+    assert result.json()["status"] == "active"
+
+
+def test_restore_consumed_quantity_conflict(client, consumed_path):
+    result = client.patch(consumed_path, json={"quantity_value": 5, "expected_quantity_value": 1})
+    assert result.status_code == 409
+    assert result.json()["code"] == "item_quantity_changed"
+    assert result.json()["params"] == {"quantity": 0, "unit": "瓶"}
+    assert client.get(consumed_path).json()["status"] == "consumed"
+
+
+def test_restore_consumed_quantity_replay(client, db_session, consumed_path):
+    before = db_session.query(ActivityLog).count()
+    body = {"quantity_value": 5, "expected_quantity_value": 0}
+    assert repeat(client, consumed_path, body, method="PATCH")["quantity_value"] == 5
+    assert db_session.query(ActivityLog).count() == before + 1
+
+
+def test_done_restock_still_rejects_quantity_patch(client, db_session):
+    row = client.post("/api/restock", json={
+        "name": "a", "category_id": _category(db_session), "quantity_value": 2,
+    }).json()
+    path = f"/api/restock/{row['id']}"
+    assert client.post(path + "/done", json={"purchased_quantity": 2, "location": "A"}).is_success
+    result = client.patch(path, json={"quantity_value": 5, "expected_quantity_value": 2})
+    assert result.status_code == 409
+    assert result.json()["code"] == "restock_already_done"
+
+
 def test_restock_partial(client, db_session):
     row = repeat(client, "/api/restock", {
         "name": "a", "category_id": _category(db_session), "quantity_value": 6,
@@ -194,6 +235,11 @@ def test_account_space_and_cross_space_permissions(client, db_session):
         "title": "Soup", "category": "soup", "ingredients": [{"ingredient_name": "a"}],
     }).json()
     repeat(client, f"/api/items/{stock['id']}/move", {"target_space_id": target, "location": "A"}, headers=source)
+    moved = client.patch(f"/api/items/{stock['id']}", headers=source, json={
+        "quantity_value": 5, "expected_quantity_value": 0,
+    })
+    assert moved.status_code == 409
+    assert moved.json()["code"] == "item_not_movable"
     copy_key = {**source, **key()}
     def copy():
         return client.post(f"/api/recipes/{recipe['id']}/copy", headers=copy_key, json={"target_space_id": target})
