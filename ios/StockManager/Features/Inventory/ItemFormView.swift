@@ -307,7 +307,7 @@ struct ItemFormView: View {
                 }
                 FieldError(text: errors[.dailyUsage])
                 LabeledContent("提醒阈值") {
-                    QtyStepper(text: $draft.thresholdDays, unit: L("天"), min: 1, emptyLabel: L("默认 \(store.defaultThresholdDays) 天"), title: L("提醒阈值"))
+                    QtyStepper(text: $draft.thresholdDays, unit: L("天"), emptyLabel: L("默认 \(store.defaultThresholdDays) 天"), title: L("提醒阈值"))
                 }
                 FieldError(text: errors[.threshold])
                 LabeledContent("默认补货量") {

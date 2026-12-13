@@ -224,8 +224,10 @@ struct APIClient: Sendable {
     // MARK: 库存
 
     /// 后端单页最多 100 条；不传 limit 时返回全部
-    func items(status: API.ItemStatus? = nil) async throws -> [API.Item] {
-        try await get("items", query: status.map { [URLQueryItem(name: "status", value: $0.rawValue)] } ?? [])
+    func items(status: API.ItemStatus? = nil, inStock: Bool = false) async throws -> [API.Item] {
+        var query = status.map { [URLQueryItem(name: "status", value: $0.rawValue)] } ?? []
+        if inStock { query.append(URLQueryItem(name: "in_stock", value: "true")) }
+        return try await get("items", query: query)
     }
     func item(_ id: Int) async throws -> API.Item { try await get("items/\(id)") }
     func reminders() async throws -> [API.Item] { try await get("items/reminders") }
