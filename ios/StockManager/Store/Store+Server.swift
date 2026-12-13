@@ -14,7 +14,6 @@ extension AppStore {
         "加入今日菜单", "取消加入", "表态", "确认菜单", "驳回菜单", "撤回提议", "重新提议",
         "这道做好了", "完成这顿饭", "做完了",
         "新建分类", "移分类", "删除分类",
-        "购物计划优先",
     ]
 
     var isServerMode: Bool { server != nil }
@@ -197,7 +196,7 @@ extension AppStore {
         let locale = language.serverLocale
         async let membersReq = client.members()
         async let treeReq = client.categoryTree()
-        async let itemsReq = client.items()
+        async let itemsReq = client.items(inStock: true)
         async let restockReq = client.restock(status: "pending")
         async let recipesReq = client.allRecipes()
         async let settingsReq = client.settings()
@@ -230,7 +229,10 @@ extension AppStore {
                         creatorID: newMembers.first?.id ?? me, memberIDs: newMembers.map(\.id), inviteCode: "")
 
         categories = mapper.categories(tree)
-        items = apiItems.filter { !$0.status.isGone }.map(mapper.item)
+        let knownItems = firstLoad ? [:] : Dictionary(items.compactMap { item -> (Int, InventoryItem)? in
+            backendID(item.id, .item).map { ($0, item) }
+        }, uniquingKeysWith: { first, _ in first })
+        items = apiItems.filter { !$0.status.isGone }.map { mapper.item($0, previous: knownItems[$0.id]) }
         let knownShopping = firstLoad ? [:] : Dictionary(shopping.compactMap { item -> (Int, ShoppingItem)? in
             backendID(item.id, .restock).map { ($0, item) }
         }, uniquingKeysWith: { first, _ in first })

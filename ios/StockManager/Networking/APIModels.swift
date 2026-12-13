@@ -150,6 +150,11 @@ enum API {
         let updatedAt: String?
         /// #140：主人可以是家庭成员（优先），也可以是一段文字；都没有 = 全家共用
         var ownerMemberId: Int?
+        let label: StockField<String?>
+        let dailyUsage: StockField<Double?>
+        let lowStockDays: StockField<Int?>
+        let restockQuantity: StockField<Double?>
+        let planPriority: StockField<Bool>
     }
 
     struct ItemCreate: Encodable {
@@ -166,6 +171,11 @@ enum API {
         var openedExpirationDate: String?
         var openedDate: String?
         var notes: String?
+        var label: String?
+        var dailyUsage: Double?
+        var lowStockDays: Int?
+        var restockQuantity: Double?
+        var planPriority = false
     }
 
     /// PATCH：不传 = 不改。opened_* 与 notes 需要能显式传 null 来清空
@@ -184,6 +194,11 @@ enum API {
         var notes: Clearable<String>?
         /// #140：传成员 id；.null = 不再属于某个成员
         var ownerMemberId: Clearable<Int>?
+        var label: Clearable<String>?
+        var dailyUsage: Clearable<Double>?
+        var lowStockDays: Clearable<Int>?
+        var restockQuantity: Clearable<Double>?
+        var planPriority: Bool?
     }
 
     struct ConsumeRequest: Encodable { let quantity: Double; var addToRestock = false }
@@ -531,5 +546,29 @@ enum JSONValue: Codable, Hashable {
         case .bool(let b): return b ? "true" : "false"
         default: return nil
         }
+    }
+}
+
+/// 旧版服务器缺字段时沿用本机值，显式 null 才代表清空。
+enum StockField<Value: Decodable & Hashable>: Decodable, Hashable {
+    case absent
+    case present(Value)
+
+    init(from decoder: Decoder) throws {
+        self = .present(try Value(from: decoder))
+    }
+
+    func resolved(or fallback: Value) -> Value {
+        switch self {
+        case .absent: return fallback
+        case .present(let value): return value
+        }
+    }
+}
+
+extension KeyedDecodingContainer {
+    func decode<T>(_ type: StockField<T>.Type, forKey key: Key) throws -> StockField<T> {
+        guard contains(key) else { return .absent }
+        return .present(try decode(T.self, forKey: key))
     }
 }

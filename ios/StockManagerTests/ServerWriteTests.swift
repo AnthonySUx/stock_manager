@@ -13,6 +13,8 @@ final class ServerWriteTests: XCTestCase {
     nonisolated(unsafe) static var stockReads = 0
     nonisolated(unsafe) static var held: (() -> Void)?
     nonisolated(unsafe) static var serverQty = 6
+    nonisolated(unsafe) static var inventoryQuery: String?
+    nonisolated(unsafe) static var preferenceFields: String?
 
     private static let category = #"{"id": 9, "name": "蔬菜", "slug": "veg", "parent_id": 1, "recipe_usage": "always", "is_system": true, "sort_order": 0}"#
 
@@ -36,6 +38,11 @@ final class ServerWriteTests: XCTestCase {
         let path = req.url!.path
         if method == "GET", path == "/api/items" {
             stockReads += 1
+            inventoryQuery = req.url?.query
+            if let fields = preferenceFields {
+                let row = itemJSON(id: 7, name: "鸡蛋", qty: Double(serverQty))
+                return (200, "[\(row.dropLast()),\(fields)}]")
+            }
             if serverQty != 6 { return (200, "[" + itemJSON(id: 7, name: "鸡蛋", qty: Double(serverQty)) + "]") }
         }
         if method == "GET" { return ServerModeTests.household(req) }
@@ -91,6 +98,8 @@ final class ServerWriteTests: XCTestCase {
         Self.sent = []
         Self.failPaths = []
         Self.serverQty = 6
+        Self.preferenceFields = nil
+        Self.inventoryQuery = nil
         Self.forced = [:]
         StubProtocol.handler = Self.handler
         UserDefaults.standard.set(1, forKey: "server.memberID")
@@ -117,6 +126,129 @@ final class ServerWriteTests: XCTestCase {
     }
 
     // MARK: 库存
+
+    private func configuredEgg() -> InventoryItem {
+        var value = egg
+        value.spec = "六个装"
+        value.dailyUsage = 1.125
+        value.thresholdDays = 2
+        value.restockQty = 12.345
+        value.planPriority = true
+        return value
+    }
+
+    private func assertConfigured(_ item: InventoryItem) {
+        XCTAssertEqual(item.spec, "六个装")
+        XCTAssertEqual(item.dailyUsage, 1.125)
+        XCTAssertEqual(item.thresholdDays, 2)
+        XCTAssertEqual(item.restockQty, 12.345)
+        XCTAssertTrue(item.planPriority)
+    }
+
+    func testPreferencesOnCreateAndCombinedQuantityPatch() async throws {
+        let originalID = egg.id
+        var draft = ItemDraft(item: configuredEgg())
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: nil, store: store, errors: &errors))
+        draft.quantity = "4"
+        XCTAssertTrue(draft.save(editingID: originalID, store: store, errors: &errors))
+        let sent = await writes()
+        XCTAssertEqual(sent.map { "\($0.method) \($0.path)" }, ["POST /api/items", "PATCH /api/items/7"])
+        for request in sent {
+            let body = try payload(request)
+            XCTAssertEqual(body["label"] as? String, "六个装")
+            XCTAssertEqual(body["daily_usage"] as? Double, 1.125)
+            XCTAssertEqual(body["low_stock_days"] as? Int, 2)
+            XCTAssertEqual(body["restock_quantity"] as? Double, 12.345)
+            XCTAssertEqual(body["plan_priority"] as? Bool, true)
+            if request.method == "PATCH" {
+                XCTAssertEqual(body["quantity_value"] as? Int, 4)
+                XCTAssertEqual(body["expected_quantity_value"] as? Int, 6)
+            }
+        }
+    }
+
+    func testSinglePreferencePatchesAndExplicitClears() async throws {
+        let original = egg
+        var state = original
+        func edit(_ key: String, _ change: (inout InventoryItem) -> Void) {
+            change(&state)
+            let snapshot = state
+            store.commit(key) { self.store.updateItem(snapshot) }
+        }
+        edit("修改库存") { $0.spec = "鲜蛋" }
+        edit("修改库存") { $0.dailyUsage = 0 }
+        edit("修改库存") { $0.thresholdDays = 0 }
+        edit("修改库存") { $0.restockQty = 0.001 }
+        edit("购物计划优先") { $0.planPriority = true }
+        store.commit("修改库存") { self.store.updateItem(original) }
+        let requests = await writes()
+        let fields = ["label", "daily_usage", "low_stock_days", "restock_quantity", "plan_priority"]
+        XCTAssertEqual(requests.count, 6)
+        guard requests.count == 6 else { return }
+        for (request, field) in zip(requests, fields) {
+            XCTAssertEqual(request.method, "PATCH")
+            XCTAssertEqual(request.path, "/api/items/7")
+            XCTAssertEqual(Array(try payload(request).keys), [field])
+        }
+        XCTAssertEqual(try payload(requests[1])["daily_usage"] as? Double, 0)
+        XCTAssertEqual(try payload(requests[2])["low_stock_days"] as? Int, 0)
+        XCTAssertEqual(try payload(requests[3])["restock_quantity"] as? Double, 0.001)
+        XCTAssertEqual(try payload(requests[4])["plan_priority"] as? Bool, true)
+        let cleared = try payload(requests[5])
+        XCTAssertEqual(Set(cleared.keys), Set(fields))
+        for field in fields.dropLast() { XCTAssertTrue(cleared[field] is NSNull) }
+        XCTAssertEqual(cleared["plan_priority"] as? Bool, false)
+    }
+
+    func testPreferenceRefreshReconnectAndShoppingSuggestions() async throws {
+        Self.preferenceFields = #""label":"六个装","daily_usage":1.125,"low_stock_days":2,"restock_quantity":12.345,"plan_priority":true"#
+        store.nextShoppingDate = .day(1)
+        store.shoppingIntervalDays = 7
+        await store.refreshFromServer()
+        assertConfigured(egg)
+        let suggestion = try XCTUnwrap(store.restockSuggestion(for: egg))
+        XCTAssertTrue(suggestion.planDriven)
+        XCTAssertEqual(suggestion.qty, 12.345)
+        store.clearServerSession()
+        try await store.connectServer(ServerModeTests.client())
+        assertConfigured(egg)
+        XCTAssertEqual(store.restockSuggestion(for: egg)?.reason, suggestion.reason)
+        Self.serverQty = 2
+        await store.refreshFromServer()
+        let urgent = try XCTUnwrap(store.restockSuggestion(for: egg))
+        XCTAssertFalse(urgent.planDriven)
+        XCTAssertEqual(urgent.qty, 12.345)
+    }
+
+    func testAbsentPreferenceFieldsPreserveLocalValuesButNullClearsThem() async {
+        store.items = [configuredEgg()]
+        await store.refreshFromServer()
+        assertConfigured(egg)
+        Self.preferenceFields = #""label":null,"daily_usage":null,"low_stock_days":null,"restock_quantity":null,"plan_priority":false"#
+        await store.refreshFromServer()
+        XCTAssertEqual(egg.spec, "")
+        XCTAssertNil(egg.dailyUsage)
+        XCTAssertNil(egg.thresholdDays)
+        XCTAssertNil(egg.restockQty)
+        XCTAssertFalse(egg.planPriority)
+    }
+
+    func testCurrentStockQueryFiltersOnlyOnReload() async throws {
+        XCTAssertEqual(Self.inventoryQuery, "in_stock=true")
+        XCTAssertFalse(store.items.contains { $0.name == "用完的牛奶" })
+        let id = egg.id
+        store.commit("消耗") { self.store.consume(id, amount: 6) }
+        await store.waitForPendingWrites()
+        var depleted = try XCTUnwrap(store.item(id))
+        XCTAssertEqual(depleted.quantity, 0)
+        depleted.quantity = 2
+        store.commit("修改库存") { self.store.updateItem(depleted) }
+        let requests = await writes()
+        let patch = try payload(XCTUnwrap(requests.last))
+        XCTAssertEqual(patch["expected_quantity_value"] as? Double, 0)
+        XCTAssertEqual(patch["quantity_value"] as? Double, 2)
+    }
 
     func testConsumingSendsConsume() async {
         let id = egg.id

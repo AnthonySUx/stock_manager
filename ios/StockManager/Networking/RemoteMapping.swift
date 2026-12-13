@@ -162,7 +162,7 @@ struct RemoteMapper {
         }
     }
 
-    func item(_ i: API.Item) -> InventoryItem {
+    func item(_ i: API.Item, previous: InventoryItem? = nil) -> InventoryItem {
         let opened = APIDate.date(i.openedDate)
         // App 用「开封后 N 天」：由开封日和开封后到期日反推
         let daysAfterOpen: Int? = {
@@ -172,6 +172,7 @@ struct RemoteMapper {
         return InventoryItem(
             id: RemoteID.uuid(.item, i.id),
             name: i.name,
+            spec: i.label.resolved(or: previous?.spec) ?? "",
             quantity: i.quantityValue,
             unit: i.quantityUnit,
             subcategoryID: RemoteID.uuid(.category, i.categoryId),
@@ -184,8 +185,11 @@ struct RemoteMapper {
             createdAt: APIDate.timestamp(i.createdAt) ?? APIDate.date(i.purchaseDate) ?? .now,
             createdBy: actingMemberID,
             updatedAt: APIDate.timestamp(i.updatedAt),
-            note: i.notes ?? ""
-            // spec / dailyUsage / thresholdDays / restockQty / planPriority：后端没有，保持默认
+            note: i.notes ?? "",
+            dailyUsage: i.dailyUsage.resolved(or: previous?.dailyUsage),
+            thresholdDays: i.lowStockDays.resolved(or: previous?.thresholdDays),
+            restockQty: i.restockQuantity.resolved(or: previous?.restockQty),
+            planPriority: i.planPriority.resolved(or: previous?.planPriority ?? false)
         )
     }
 
@@ -385,7 +389,10 @@ extension RemoteMapper {
                               unopenedExpirationDate: APIDate.string(i.expiry),
                               openedExpirationDate: openedExpiry,
                               openedDate: i.openedAt.map { APIDate.formatter.string(from: $0) },
-                              notes: i.note.isEmpty ? nil : i.note)
+                              notes: i.note.isEmpty ? nil : i.note,
+                              label: i.spec.isEmpty ? nil : i.spec,
+                              dailyUsage: i.dailyUsage, lowStockDays: i.thresholdDays,
+                              restockQuantity: i.restockQty, planPriority: i.planPriority)
     }
 
     func itemUpdate(_ i: InventoryItem, from old: InventoryItem, categoryID: Int?) -> API.ItemUpdate? {
@@ -419,6 +426,26 @@ extension RemoteMapper {
         if i.note != old.note { patch.notes = i.note.isEmpty ? .null : .value(i.note); changed = true }
         if i.ownerID != old.ownerID {
             patch.ownerMemberId = i.ownerID.flatMap { RemoteID.backendID($0, as: .member) }.map { .value($0) } ?? .null
+            changed = true
+        }
+        if i.spec != old.spec {
+            patch.label = i.spec.isEmpty ? .null : .value(i.spec)
+            changed = true
+        }
+        if i.dailyUsage != old.dailyUsage {
+            patch.dailyUsage = i.dailyUsage.map { .value($0) } ?? .null
+            changed = true
+        }
+        if i.thresholdDays != old.thresholdDays {
+            patch.lowStockDays = i.thresholdDays.map { .value($0) } ?? .null
+            changed = true
+        }
+        if i.restockQty != old.restockQty {
+            patch.restockQuantity = i.restockQty.map { .value($0) } ?? .null
+            changed = true
+        }
+        if i.planPriority != old.planPriority {
+            patch.planPriority = i.planPriority
             changed = true
         }
         return changed ? patch : nil
