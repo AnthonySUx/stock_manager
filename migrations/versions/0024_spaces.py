@@ -146,10 +146,10 @@ def downgrade() -> None:
     op.execute("DELETE FROM household_members WHERE space_id NOT IN (SELECT id FROM spaces WHERE legacy = 1)")
     op.execute("DELETE FROM activity_log WHERE entity_type = 'space'")
     with op.batch_alter_table(_MEMBER_TABLE, copy_from=_copy_from(constrained=True)) as batch:
-        batch.drop_index("ix_household_members_account_id")
-        batch.drop_constraint("uq_household_members_space_account", type_="unique")
         batch.drop_constraint("fk_members_account", type_="foreignkey")
         batch.drop_constraint("fk_members_space", type_="foreignkey")
+        batch.drop_index("ix_household_members_account_id")
+        batch.drop_constraint("uq_household_members_space_account", type_="unique")
         batch.drop_column("joined_at")
         batch.drop_column("account_id")
         batch.drop_column("space_id")

@@ -231,6 +231,7 @@ def downgrade() -> None:
         with _batch(name) as batch:
             if name in CHECKS:
                 batch.drop_constraint(CHECKS[name][0], type_="check")
+            batch.drop_constraint(f"fk_{name}_space", type_="foreignkey")
             if name in COMPOUND_KEYS:
                 _drop_pk(batch, name)
                 batch.create_primary_key(f"pk_{name}", [COMPOUND_KEYS[name]])
@@ -247,7 +248,6 @@ def downgrade() -> None:
             elif name == "ai_jobs":
                 batch.drop_constraint("fk_ai_jobs_account", type_="foreignkey")
                 batch.drop_column("account_id")
-            batch.drop_constraint(f"fk_{name}_space", type_="foreignkey")
             if name in INDEXES:
                 batch.drop_index(INDEXES[name][0])
             batch.drop_column("space_id")

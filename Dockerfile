@@ -1,12 +1,10 @@
 FROM python:3.11-slim AS dependencies
 
 WORKDIR /build
-COPY pyproject.toml .
-# Use the same runtime dependency list as the Python package.
+COPY stock_manager/requirements.lock .
 RUN python -m venv /opt/venv \
-    && python -c 'import tomllib; print(*tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"], sep="\n")' \
-        > /tmp/runtime-requirements.txt \
-    && /opt/venv/bin/pip install --no-cache-dir -r /tmp/runtime-requirements.txt
+    && /opt/venv/bin/pip install --no-cache-dir -r requirements.lock \
+    && /opt/venv/bin/pip check
 
 FROM python:3.11-slim
 

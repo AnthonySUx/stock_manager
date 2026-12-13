@@ -38,7 +38,7 @@ IS_SQLITE = TEST_DATABASE_URL.startswith("sqlite")
 test_engine = create_engine(
     TEST_DATABASE_URL,
     connect_args={"check_same_thread": False} if IS_SQLITE else {},
-    poolclass=StaticPool,
+    **({"poolclass": StaticPool} if IS_SQLITE else {}),
 )
 
 
@@ -55,7 +55,9 @@ if IS_SQLITE:
 
 @pytest.fixture()
 def db_engine(request, tmp_path):
-    if not IS_SQLITE or getattr(request, "param", None) != "file":
+    # 任务写入与轮询请求会重叠，共用内存连接时请求回滚会撤销后台写入。
+    background_jobs = {"job_client", "dining_client"}.intersection(request.fixturenames)
+    if not IS_SQLITE or (not background_jobs and getattr(request, "param", None) != "file"):
         yield test_engine
         return
 

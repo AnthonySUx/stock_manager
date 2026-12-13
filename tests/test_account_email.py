@@ -92,7 +92,8 @@ def test_email_codes_expire_lock_and_get_replaced(mail_app, db_session, monkeypa
     client, mail = mail_app
     values = iter((111111, 222222, 333333))
     monkeypatch.setattr(account_email.secrets, "randbelow", lambda maximum: next(values))
-    sent_at = utcnow()
+    # 与 MySQL 的秒级 DATETIME 对齐，才能精确断言到期瞬间和剩余秒数。
+    sent_at = utcnow().replace(microsecond=0)
     now = sent_at
     monkeypatch.setattr(account_email, "utcnow", lambda: now)
     elapsed = 0.0

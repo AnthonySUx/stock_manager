@@ -23,6 +23,10 @@ dependencies = [
     "pillow>=11.0",
 ]
 
+# 修改版本范围后，先刷新运行锁，再按同一组版本生成包含测试工具的锁。
+# 只更新某个包时，在相应命令中加 --upgrade-package '包名<下一主版本'。
+# uv pip compile pyproject.toml --universal --python-version 3.11 --no-annotate --no-header -o stock_manager/requirements.lock
+# uv pip compile pyproject.toml --extra dev --universal --python-version 3.11 --no-annotate --no-header -c stock_manager/requirements.lock -o tests/requirements.lock
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
