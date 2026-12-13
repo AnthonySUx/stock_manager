@@ -290,16 +290,21 @@ footer p { margin: 6px 0; }
   opacity: 0; transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .demo .device.is-playing::before { opacity: 1; }
-.clip-held {
-  position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px;
-  border-radius: 50%; background: rgba(29, 26, 24, 0.55); pointer-events: none;
-  opacity: 0; transform: scale(0.8); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+.clip-toggle {
+  position: absolute; right: 22px; bottom: 24px; width: 44px; height: 44px;
+  display: grid; place-items: center; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 2px solid #fff; background: rgba(29, 26, 24, 0.9); color: #fff;
+  box-shadow: 0 2px 8px rgba(29, 26, 24, 0.28);
 }
-.clip-held::after {
-  content: ""; position: absolute; left: 26px; top: 21px;
-  border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent #fff;
+.clip-toggle::after {
+  content: ""; margin-left: 3px; border-style: solid;
+  border-width: 9px 0 9px 14px; border-color: transparent transparent transparent currentColor;
 }
-.demo .device.is-held .clip-held { opacity: 1; transform: none; }
+.clip-toggle.playing::after {
+  margin-left: 0; width: 14px; height: 16px; border: 0; border-inline: 5px solid currentColor;
+}
+.clip-toggle:focus-visible { outline: 3px solid #1d1a18; outline-offset: 2px; box-shadow: 0 0 0 7px #fff; }
+.demo .device.is-held .clip-toggle { background: #1d1a18; }
 @media (prefers-reduced-motion: no-preference) {
   .js .demo .device {
     transform: scale(0.96);
