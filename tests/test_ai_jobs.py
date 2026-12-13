@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
 from datetime import timedelta
 from threading import Event, get_ident, local
@@ -53,6 +54,37 @@ def pause_jobs(job_client, monkeypatch):
     schedule = runner.schedule
     monkeypatch.setattr(runner, "schedule", lambda job_id: None)
     return schedule
+
+
+def test_request_rollback_does_not_undo_worker_result(job_client, pause_jobs, db_session):
+    runner = job_client.app.state.ai_jobs
+    job_id = _submit(job_client, json=_payload())
+    assert runner._claim_job(job_id)
+    engine = db_session.get_bind()
+    updated = Event()
+    request_done = Event()
+
+    # 在后台写入结果与提交之间结束一个读请求，强制触发请求会话的回滚。
+    def pause_after_update(connection, cursor, statement, parameters, context, executemany):
+        if statement.startswith("UPDATE ai_jobs"):
+            updated.set()
+            assert request_done.wait(10)
+
+    event.listen(engine, "after_cursor_execute", pause_after_update)
+    try:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            worker = pool.submit(runner._finish_job, job_id, "succeeded", EMPTY_REPLY, None)
+            try:
+                assert updated.wait(10)
+                assert job_client.get("/api/items/999").status_code == 404
+            finally:
+                request_done.set()
+            worker.result()
+    finally:
+        event.remove(engine, "after_cursor_execute", pause_after_update)
+
+    job = db_session.get(AIJob, job_id)
+    assert (job.status, job.result) == ("succeeded", EMPTY_REPLY)
 
 
 def test_text_validation_quota_and_parse_result(job_client, fake_ai, monkeypatch):
@@ -202,8 +234,11 @@ def test_concurrency_limit_running_cancel_and_job_audits(job_client, db_session,
     jobs = [_submit(client, json=_payload(text), headers=submit_headers) for text in ("one", "two", "three")]
     assert two_running.wait(1)
     listing = client.get(JOBS).json()
-    assert [job["job_id"] for job in listing] == jobs[::-1]
-    assert [job["status"] for job in listing] == ["queued", "running", "running"]
+    # MySQL 中同一秒的任务按随机 ID 排序，位置不能代表提交顺序。
+    assert len(listing) == len(jobs)
+    assert {job["job_id"]: job["status"] for job in listing} == {
+        jobs[0]: "running", jobs[1]: "running", jobs[2]: "queued",
+    }
     assert client.delete(f"{JOBS}/{jobs[0]}", headers=remove_headers).status_code == 204
     overlap = _overlap_job_finishes(runner, jobs[1], jobs[2], monkeypatch) if (
         db_session.get_bind().dialect.name == "sqlite"
