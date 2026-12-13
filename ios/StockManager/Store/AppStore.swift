@@ -191,6 +191,7 @@ final class AppStore {
     /// 还没发完的写入数
     var pendingWrites = 0
     var queuedWrites = 0
+    @ObservationIgnored var creationIssues: [UUID: CreationIssue] = [:]
     var writeRevision = 0
     var refreshRequested = false
     var moveWrite = FormWriteIdentity()

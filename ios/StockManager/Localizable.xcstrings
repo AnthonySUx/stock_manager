@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "%@。后续改动也没有执行。" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%@. The changes that depended on it were not applied either." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@。続く変更も実行されませんでした。" } }
+      }
+    },
     "无法确定新记录，请刷新后核对，后续操作未执行。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The new record could not be identified. Check after refreshing. The remaining steps were not performed."}}, "ja": {"stringUnit": {"state": "translated", "value": "新しいデータを特定できませんでした。更新後に確認してください。後続の操作は行われていません。"}}}},
     "「%@」的数量已被改成 %@，未能清空，请核对后重新修改" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The quantity of “%@” changed to %@ and could not be cleared. Check the quantity and edit it again."}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」の数量が%@に変更されたため、空欄にできませんでした。確認してから再編集してください。"}}}},
     "「%@」的数量现在未填写，你填的 %@没有保存，请核对后重新修改" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The quantity of “%@” is now blank. Your entry of %@ was not saved. Check the quantity and edit it again."}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」の数量は現在未入力です。入力した%@は保存されていません。確認してから再編集してください。"}}}},

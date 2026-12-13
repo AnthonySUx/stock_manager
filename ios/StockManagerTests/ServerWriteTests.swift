@@ -771,6 +771,71 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(Self.stockReads, before)
     }
 
+    private func checkFailedCreate(_ path: String, label: String, id: UUID, remote: Int) async throws {
+        let first = await writes()
+        XCTAssertEqual(first.map(\.path), [path])
+        XCTAssertTrue(store.banner?.message.contains(label) == true, store.banner?.message ?? "")
+        XCTAssertTrue(store.banner?.message.contains("后续改动也没有执行") == true)
+        XCTAssertFalse(store.banner?.message.contains("无法确定新记录") == true)
+        let key = try XCTUnwrap(first.first?.key)
+        Self.failPaths = []
+        try XCTUnwrap(store.banner?.retry)()
+        let retried = await writes()
+        XCTAssertEqual(retried.map(\.path), [path, path])
+        XCTAssertEqual(retried.last?.key, key)
+        XCTAssertEqual(store.createdIDs[id], remote)
+        XCTAssertNil(store.banner)
+    }
+
+    func testFailedItemCreatePreservesRetryAfterDependentConsume() async throws {
+        Self.failPaths = ["/api/items"]
+        var value = egg
+        value.id = UUID()
+        value.name = "新鸡蛋"
+        store.commit("添加库存") { self.store.addItem(value) }
+        store.commit("消耗") { self.store.consume(value.id, amount: 1) }
+        try await checkFailedCreate("/api/items", label: "添加 新鸡蛋", id: value.id, remote: 50)
+    }
+
+    func testFailedShoppingCreatePreservesRetryAfterEditsAndPhotos() async throws {
+        Self.failPaths = ["/api/restock"]
+        store.addToShopping(name: "小葱", qty: 1, unit: "把", source: .manual)
+        let i = try XCTUnwrap(store.shopping.firstIndex { $0.name == "小葱" })
+        let id = store.shopping[i].id
+        store.commit("购物项") { self.store.shopping[i].note = "备注" }
+        var edits = NotePhotoEdits()
+        edits.added = [UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in }]
+        store.pushNotePhotoEdits(edits, shoppingID: id, name: "小葱")
+        try await checkFailedCreate("/api/restock", label: "加入 小葱", id: id, remote: 60)
+    }
+
+    func testAppliedCreateWithoutIDStopsDependentConsumption() async {
+        Self.forced["/api/items"] = (409, #"{"code":"request_already_applied"}"#)
+        var value = egg
+        value.id = UUID()
+        store.commit("添加库存") { self.store.addItem(value) }
+        store.commit("消耗") { self.store.consume(value.id, amount: 1) }
+        let sent = await writes()
+        XCTAssertEqual(sent.map(\.path), ["/api/items"])
+        XCTAssertTrue(store.banner?.message.contains("无法确定新记录") == true)
+        XCTAssertNil(store.banner?.retry)
+    }
+
+    func testUnrelatedFailureKeepsItsOwnRetry() async throws {
+        Self.failPaths = ["/api/items", "/api/items/7/consume"]
+        let existing = egg.id
+        var value = egg
+        value.id = UUID()
+        store.commit("添加库存") { self.store.addItem(value) }
+        store.commit("消耗") { self.store.consume(existing, amount: 1) }
+        await store.waitForPendingWrites()
+        XCTAssertTrue(store.banner?.message.contains("消耗") == true)
+        Self.failPaths = []
+        try XCTUnwrap(store.banner?.retry)()
+        let sent = await writes()
+        XCTAssertEqual(sent.map(\.path), ["/api/items", "/api/items/7/consume", "/api/items/7/consume"])
+    }
+
     func testAppliedCategoryWithoutIDStopsChildren() async throws {
         let original = store.categories
         let before = Self.stockReads
