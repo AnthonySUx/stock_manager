@@ -122,6 +122,13 @@ enum APIErrorText {
         case "item_not_movable": return L("这件已经用完或移走了")
         case "move_quantity_invalid": return L("移走的数量要大于 0，而且不能超过现有的")
         case "target_space_invalid": return L("不能移到或复制到现在这个空间")
+        case "meal_not_found": return L("这顿饭已经不在了，可能刚被家人删掉")
+        case "meal_entry_not_found": return L("这道菜已经不在这顿饭里了")
+        case "meal_not_planned": return L("这顿饭已经做完或跳过了，不能再投票")
+        case "meal_entry_invalid": return L("这道菜谱已经不在了")
+        case "meal_entry_order_invalid": return L("菜的顺序和服务器上的对不上，刷新后再排一次")
+        case "meal_recipe_mismatch": return L("这道菜不在这顿饭里了")
+        case "meal_date_range_invalid": return L("一次最多看 62 天的餐计划")
         default: return fallback.isEmpty ? L("请求失败（\(status)）") : fallback
         }
     }
@@ -246,6 +253,40 @@ struct APIClient: Sendable {
         let _: API.Message = try await send("trash/\(type)/\(id)/restore", method: "POST")
     }
 
+    // MARK: 餐计划（#115）
+
+    /// 不传日期：今天起 7 天，加上更早还没做的（planned）。传日期：两头都算，最多 62 天
+    func meals(from: String? = nil, to: String? = nil) async throws -> [API.Meal] {
+        var q: [URLQueryItem] = []
+        if let from { q.append(.init(name: "from", value: from)) }
+        if let to { q.append(.init(name: "to", value: to)) }
+        return try await get("meals", query: q)
+    }
+    func meal(_ id: Int) async throws -> API.Meal { try await get("meals/\(id)") }
+    func createMeal(_ body: API.MealCreate) async throws -> API.Meal { try await send("meals", method: "POST", body: body) }
+    func updateMeal(_ id: Int, _ body: API.MealUpdate) async throws -> API.Meal { try await send("meals/\(id)", method: "PATCH", body: body) }
+    func deleteMeal(_ id: Int) async throws { try await sendEmpty("meals/\(id)", method: "DELETE") }
+    func setMealStatus(_ id: Int, _ status: String) async throws -> API.Meal {
+        try await send("meals/\(id)/status", method: "POST", body: API.MealStatusUpdate(status: status))
+    }
+    func addMealEntry(_ id: Int, _ body: API.MealEntryInput) async throws -> API.Meal { try await send("meals/\(id)/entries", method: "POST", body: body) }
+    func deleteMealEntry(_ meal: Int, _ entry: Int) async throws { try await sendEmpty("meals/\(meal)/entries/\(entry)", method: "DELETE") }
+    func orderMealEntries(_ id: Int, _ entryIDs: [Int]) async throws -> API.Meal {
+        try await send("meals/\(id)/entries/order", method: "PUT", body: API.MealEntryOrder(entryIds: entryIDs))
+    }
+    /// 当前成员（登录的账号）对一道菜投票；value 为 nil = 撤回
+    func voteMealEntry(_ meal: Int, _ entry: Int, _ value: String?) async throws {
+        if let value {
+            let _: API.MealEntry = try await send("meals/\(meal)/entries/\(entry)/vote", method: "PUT", body: API.VoteInput(value: value))
+        } else {
+            try await sendEmpty("meals/\(meal)/entries/\(entry)/vote", method: "DELETE")
+        }
+    }
+    /// #208：复制到当前账号的另一个空间，返回目标空间里的新的一顿饭
+    func copyMeal(_ id: Int, to space: Int, status: String) async throws -> API.Meal {
+        try await send("meals/\(id)/copy", method: "POST", body: API.MealCopy(targetSpaceId: space, status: status))
+    }
+
     // MARK: 补货 / 购物
 
     func restock(status: String? = "pending") async throws -> [API.RestockItem] {
@@ -328,6 +369,12 @@ struct APIClient: Sendable {
         return try await raw(path, method: method, query: [], authenticated: true, body: try encoder.encode(body))
     }
 
+    /// 204 之类没有响应体的请求
+    /// 回 204、没有正文的请求。和别的请求一样走 raw，重试等处理只写一处
+    private func sendEmpty(_ path: String, method: String) async throws {
+        let _: API.NoContent = try await raw(path, method: method, query: [], authenticated: true, body: nil)
+    }
+
     private func raw<R: Decodable>(_ path: String, method: String, query: [URLQueryItem], authenticated: Bool, body: Data?) async throws -> R {
         let request = try makeRequest(path, method: method, query: query, authenticated: authenticated, body: body, accept: "application/json", timeout: 15)
         let (data, response) = try await perform(request)
@@ -335,11 +382,13 @@ struct APIClient: Sendable {
             try check(response, data: data, method: method, path: path)
         } catch APIError.server(404, let code, _) where retrying && method == "DELETE" && code?.hasSuffix("_not_found") == true && code != "space_not_found" {
             if let result = API.Message(message: "") as? R { return result }
+            if let result = API.NoContent() as? R { return result }   // 回 204 的删除（餐计划）
             throw APIError.server(status: 404, code: code, message: "")
         }
         do {
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
+            if data.isEmpty, let empty = API.NoContent() as? R { return empty }
             return try decoder.decode(R.self, from: data)
         } catch let DecodingError.keyNotFound(key, ctx) {
             throw APIError.decoding(L("\(path) 缺少字段 \(key.stringValue)（\(ctx.codingPath.map(\.stringValue).joined(separator: "."))）"))

@@ -369,9 +369,9 @@ extension AppStore {
 
     /// 开始做饭（扣库存）：每道菜一个 POST /recipes/{id}/cook。
     /// App 里一餐的扣减是合在一起算的，不知道每样归哪道菜：全部扣减挂在第一道，其余几道只记「做过」。
-    /// 「不扣库存，只看步骤」不算做过：没有扣减就什么都不发。
+    /// 「不扣库存，只看步骤」时这里什么都不发。餐计划里的菜等点了做好再记，见 recordPlannedCook。
     @MainActor
-    func pushCook(recipeIDs: [UUID], deductions: [Deduction]) {
+    func pushCook(recipeIDs: [UUID], deductions: [Deduction], mealID: UUID? = nil) {
         let note = cookNote
         cookNote = ""
         guard server != nil, !recipeIDs.isEmpty, !deductions.isEmpty else { return }
@@ -389,19 +389,41 @@ extension AppStore {
                     guard let item = store.backendID(l.local, .item) else { return nil }
                     return API.CookConsumeItem(itemId: item, quantity: l.amount, ingredientName: l.name)
                 }
+                // 从餐计划里做的：带上 meal_id，服务器才算这顿饭里的这道做过（餐计划里的「做好了」看这个）
+                var meal: Int?
+                if let mealID {
+                    guard let m = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, name) }
+                    meal = m
+                }
                 do {
-                    let result = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote))
+                    let result = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote, mealId: meal))
                     guard store.usesServer(client), !Task.isCancelled else { return }
                     store.reportCookShortfalls(name, result.lines ?? [])
                 } catch APIError.server(status: 409, code: "cook_nothing_consumed", _) {
                     // 选的食材一样都没扣成功（多半被别人先用掉了）：问一句要不要不扣库存、只记做过（#122）
                     guard store.usesServer(client), !Task.isCancelled else { return }
-                    store.offerCookWithoutDeducting(recipeID: bid, name: name, note: myNote)
+                    store.offerCookWithoutDeducting(recipeID: bid, name: name, note: myNote, mealID: meal)
                 }
             }
         }
         // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
         enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
+    }
+
+    /// 餐计划里的菜没扣库存就做好了：只记做过，不动库存
+    @MainActor
+    func recordPlannedCook(_ recipeID: UUID, mealID: UUID) {
+        let name = recipe(recipeID)?.name ?? ""
+        enqueue(L("记为做过「\(name)」")) { client, store in
+            guard let recipe = store.backendID(recipeID, .recipe) else { throw SyncError.notSynced(recipeID, name) }
+            guard let meal = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, name) }
+            do {
+                _ = try await client.cook(recipeID: recipe, API.CookRequest(consumeItems: [], mealId: meal))
+            } catch APIError.server(_, let code, _) where ["meal_not_found", "meal_not_planned", "meal_recipe_mismatch"].contains(code) {
+                // 这顿饭已经被别人做完、跳过或改掉，重试也不会成功，以服务器为准
+                await store.refreshFromServer()
+            }
+        }
     }
 
     /// 服务器按批次扣，有的没扣成（库存不够、已经用完）：告诉一声
@@ -414,7 +436,7 @@ extension AppStore {
     }
 
     @MainActor
-    func offerCookWithoutDeducting(recipeID: Int, name: String, note: String?) {
+    func offerCookWithoutDeducting(recipeID: Int, name: String, note: String?, mealID: Int? = nil) {
         guard let client = server else { return }
         writeFailureRevision += 1
         withAnimation(Motion.snappy) {
@@ -423,7 +445,7 @@ extension AppStore {
                                        guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
                                        self.banner = nil
                                        self.enqueue(L("记为做过「\(name)」")) { client, _ in
-                                           _ = try await client.cook(recipeID: recipeID, API.CookRequest(consumeItems: [], notes: note))
+                                           _ = try await client.cook(recipeID: recipeID, API.CookRequest(consumeItems: [], notes: note, mealId: mealID))
                                        }
                                    },
                                    actionTitle: L("记为做过"))

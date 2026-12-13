@@ -48,6 +48,7 @@ struct CapsuleSegment<T: Hashable>: View {
                 Button { withAnimation(Motion.snappy) { selection = o } } label: {
                     Text(title(o))
                         .font(.subheadline.weight(on ? .semibold : .medium))
+                        .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(on ? Tone.ink : Tone.inkSoft)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 9)

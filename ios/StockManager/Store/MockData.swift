@@ -16,7 +16,7 @@ enum MockData {
         var recipes: [Recipe]
         var cookware: [Cookware]
         var shopping: [ShoppingItem]
-        var menu: [MenuEntry]
+        var meals: [PlannedMeal]
         var activities: [Activity]
         var cookHistory: [UUID: Date]
         var shoppingCategories: [ShoppingCategory]
@@ -284,19 +284,42 @@ enum MockData {
                          doneBy: zhou, category: "粮油调味"),
         ]
 
-        let menu: [MenuEntry] = [
-            MenuEntry(recipeID: rid("周屿的燕麦早餐碗"), meal: .breakfast, proposedBy: zhou.id, proposedAt: .ago(minutes: 600), origin: .library,
-                      status: .cooked(by: zhou.id, at: .day(0, hour: 7))),
-            MenuEntry(recipeID: rid("番茄炒蛋"), meal: .lunch, proposedBy: zhou.id, proposedAt: .ago(minutes: 200), origin: .recommendation,
-                      reactions: [lin.id: .want, mom.id: .want, kid.id: .fine]),
-            MenuEntry(recipeID: rid("清炒菠菜"), meal: .lunch, proposedBy: mom.id, proposedAt: .ago(minutes: 140), origin: .recommendation,
-                      reactions: [mom.id: .want, kid.id: .pass, zhou.id: .fine]),
-            MenuEntry(recipeID: rid("西红柿鸡蛋汤"), meal: .lunch, proposedBy: kid.id, proposedAt: .ago(minutes: 130), origin: .library,
-                      status: .confirmed(by: lin.id), reactions: [kid.id: .want]),
-            MenuEntry(recipeID: rid("可乐鸡翅"), meal: .dinner, proposedBy: kid.id, proposedAt: .ago(minutes: 180), origin: .library,
-                      status: .rejected(by: lin.id, reason: content.name("最近吃过"), at: .ago(minutes: 120))),
-            MenuEntry(recipeID: rid("红烧肉"), meal: .dinner, proposedBy: lin.id, proposedAt: .ago(minutes: 60), origin: .library,
-                      reactions: [zhou.id: .want, kid.id: .want, mom.id: .pass]),
+        // 餐计划（#115）：今天三餐，再放几顿过去的和以后的，日历里看得到
+        let meals: [PlannedMeal] = [
+            PlannedMeal(day: .day(0), slot: .breakfast, status: .done, createdBy: zhou.id, dishes: [
+                MenuEntry(recipeID: rid("周屿的燕麦早餐碗"), meal: .breakfast, proposedBy: zhou.id, proposedAt: .ago(minutes: 600), origin: .library,
+                          status: .cooked(by: zhou.id, at: .day(0, hour: 7))),
+            ]),
+            PlannedMeal(day: .day(0), slot: .lunch, createdBy: zhou.id, dishes: [
+                MenuEntry(recipeID: rid("番茄炒蛋"), meal: .lunch, proposedBy: zhou.id, proposedAt: .ago(minutes: 200), origin: .recommendation,
+                          reactions: [lin.id: .want, mom.id: .want, kid.id: .fine]),
+                MenuEntry(recipeID: rid("清炒菠菜"), meal: .lunch, proposedBy: mom.id, proposedAt: .ago(minutes: 140), origin: .recommendation,
+                          reactions: [mom.id: .want, kid.id: .pass, zhou.id: .fine]),
+                MenuEntry(recipeID: rid("西红柿鸡蛋汤"), meal: .lunch, proposedBy: kid.id, proposedAt: .ago(minutes: 130), origin: .library,
+                          reactions: [kid.id: .want]),
+            ]),
+            PlannedMeal(day: .day(0), slot: .dinner, createdBy: lin.id, dishes: [
+                MenuEntry(recipeID: rid("红烧肉"), meal: .dinner, proposedBy: lin.id, proposedAt: .ago(minutes: 60), origin: .library,
+                          reactions: [zhou.id: .want, kid.id: .want, mom.id: .pass]),
+            ]),
+            PlannedMeal(day: .day(-1), slot: .dinner, status: .done, createdBy: zhou.id, dishes: [
+                MenuEntry(recipeID: rid("虾仁滑蛋"), meal: .dinner, proposedBy: zhou.id, proposedAt: .day(-1, hour: 15),
+                          status: .cooked(by: zhou.id, at: .day(-1, hour: 19)), reactions: [lin.id: .want, kid.id: .want]),
+                MenuEntry(recipeID: rid("蒜蓉西兰花"), meal: .dinner, proposedBy: mom.id, proposedAt: .day(-1, hour: 15),
+                          status: .cooked(by: zhou.id, at: .day(-1, hour: 19)), reactions: [mom.id: .want]),
+            ]),
+            PlannedMeal(day: .day(-1), slot: .lunch, createdBy: kid.id, dishes: [
+                MenuEntry(recipeID: nil, text: content.name("想出去吃"), meal: .lunch, proposedBy: kid.id, proposedAt: .day(-2, hour: 20),
+                          reactions: [kid.id: .want, lin.id: .fine]),
+            ]),
+            PlannedMeal(day: .day(-2), slot: .lunch, status: .done, createdBy: lin.id, dishes: [
+                MenuEntry(recipeID: rid("青椒肉丝"), meal: .lunch, proposedBy: lin.id, proposedAt: .day(-2, hour: 9),
+                          status: .cooked(by: lin.id, at: .day(-2, hour: 12))),
+            ]),
+            PlannedMeal(day: .day(1), slot: .dinner, createdBy: kid.id, dishes: [
+                MenuEntry(recipeID: rid("可乐鸡翅"), meal: .dinner, proposedBy: kid.id, proposedAt: .ago(minutes: 180), origin: .library,
+                          reactions: [kid.id: .want, lin.id: .fine]),
+            ]),
         ]
 
         let declined = recipeName("可乐鸡翅")
@@ -305,19 +328,19 @@ enum MockData {
         let activityText: [String]
         switch content.language {
         case .japanese:
-            activityText = ["「\(declined)」を見送り：\(content.name("最近吃过"))", "昼食に「\(lunch)」を提案",
+            activityText = ["「\(declined)」を明日の夕食に移動", "昼食に「\(lunch)」を提案",
                             "\(gapItems[0].name)と\(gapItems[1].name)を買い物リストに追加", "りんごを6個登録",
                             "「\(cooked)」を作り、共有の在庫を2件使用", "調理器具に土鍋を追加"]
         case .english:
-            activityText = ["Declined “\(declined)”: \(content.name("最近吃过"))", "Suggested \(lunch) for lunch",
+            activityText = ["Moved \(declined) to dinner tomorrow", "Suggested \(lunch) for lunch",
                             "Added \(gapItems[0].name) and \(gapItems[1].name) to the shopping list", "Added 6 apples",
                             "Made \(cooked) and used two shared stock items", "Added a Dutch oven"]
         default:
-            activityText = ["驳回了「可乐鸡翅」：最近吃过", "提议午餐吃「清炒菠菜」", "把 酸菜、草鱼 加入了购物清单",
+            activityText = ["把「可乐鸡翅」挪到了明天晚餐", "提议午餐吃「清炒菠菜」", "把 酸菜、草鱼 加入了购物清单",
                             "添加了 苹果 6个", "做了「虾仁滑蛋」，扣减 2 项家庭库存", "添加了厨具：砂锅"]
         }
         let activitySlots: [(Member, String, Int)] = [
-            (lin, "hand.raised", 120), (mom, "fork.knife", 140), (zhou, "cart.badge.plus", 300),
+            (lin, "calendar", 120), (mom, "fork.knife", 140), (zhou, "cart.badge.plus", 300),
             (lin, "plus.circle", 700), (zhou, "flame", 1500), (mom, "frying.pan", 5000),
         ]
         let activities = zip(activitySlots, activityText).map { slot, text in
@@ -328,7 +351,7 @@ enum MockData {
                             memberIDs: owner == nil ? members.map(\.id) : [lin.id], inviteCode: demoInviteCode)
 
         return Bundle(members: isDemo ? members : [lin], family: family, categories: cats, items: items, recipes: recipes,
-                      cookware: isDemo ? cookware : [], shopping: isDemo ? shopping : [], menu: isDemo ? menu : [],
+                      cookware: isDemo ? cookware : [], shopping: isDemo ? shopping : [], meals: isDemo ? meals : [],
                       activities: isDemo ? activities : [], cookHistory: isDemo ? [rid("虾仁滑蛋"): .day(-1, hour: 19)] : [:],
                       shoppingCategories: shoppingCats, locations: content.locations)
     }

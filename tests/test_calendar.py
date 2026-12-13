@@ -230,7 +230,10 @@ def test_meal_entry_dates_on_reads_and_mutations(client, cooked_recipes):
     assert dates(result[payload["id"]]) == expected
     assert [entry["last_cooked_on"] for entry in result[another["id"]]["entries"]] == [None, "2026-12-02"]
     history_queries = [query for query in queries if "from recipe_usage_history" in query]
-    assert len(history_queries) == 1 and "group by recipe_usage_history.recipe_id" in history_queries[0]
+    # One batched query for the recipes' last cooked dates, one for what was cooked in these meals (not one per meal)
+    assert len(history_queries) == 2
+    assert sum("group by recipe_usage_history.recipe_id" in query for query in history_queries) == 1
+    assert sum("recipe_usage_history.meal_id in" in query for query in history_queries) == 1
 
 
 def test_wish_dates_on_reads_and_mutations(client, cooked_recipes):

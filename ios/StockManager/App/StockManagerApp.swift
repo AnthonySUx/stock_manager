@@ -172,9 +172,8 @@ struct SheetHost: View {
         case .adjustBought(let id): AdjustBoughtSheet(shoppingID: id)
         case .recipeEditor(let mode): RecipeEditorView(mode: mode)
         case .cook(let id, let entry): CookFlowView(recipeID: id, menuEntryID: entry)
-        case .cookMeal(let meal): MealCookView(meal: meal)
+        case .cookMeal(let meal): MealCookView(mealID: meal)
         case .addToMenu(let id, let origin): AddToMenuSheet(recipeID: id, origin: origin)
-        case .reject(let id): RejectMenuSheet(entryID: id)
         case .menuPicker: MenuPickerSheet()
         case .memberPicker: NavigationStack { MemberOrAccountPicker() }
         case .enableAI: NavigationStack { AISettingsView(asSheet: true) }
@@ -209,7 +208,7 @@ struct RouteView: View {
         case .aiSettings: AISettingsView(asSheet: false)
         case .privacy: PrivacyView()
         case .export: ExportView()
-        case .rejectedMenu: RejectedMenuView()
+        case .mealPlan: MealPlanView()
         case .activity: ActivityView()
         case .trash: TrashView()
         case .server: ServerConnectionView()

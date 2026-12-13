@@ -96,6 +96,8 @@ class MealEntryResponse(VotedResponse):
     text: str | None
     title: str
     last_cooked_on: date | None = None
+    # Cooked as part of this meal (a cook with this meal_id). last_cooked_on is the recipe's, not the meal's.
+    cooked: bool = False
 
     model_config = {"from_attributes": True}
 

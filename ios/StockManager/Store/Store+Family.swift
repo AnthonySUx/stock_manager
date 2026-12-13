@@ -131,7 +131,7 @@ extension AppStore {
         recipes = withSamples ? sample.recipes : sample.recipes.filter { $0.source == .howToCook }
         managedLocations = sample.locations
         shoppingCategories = sample.shoppingCategories
-        shopping = []; menu = []; cookware = []
+        shopping = []; meals = []; cookware = []
         history = []
         cookHistory = [:]
         demoDataLanguage = nil
@@ -150,7 +150,7 @@ extension AppStore {
         cookware = d.cookware
         shopping = d.shopping
         shoppingCategories = d.shoppingCategories
-        menu = d.menu
+        meals = d.meals
         activities = d.activities
         cookHistory = d.cookHistory
         managedLocations = d.locations
@@ -198,118 +198,10 @@ extension AppStore {
         log(L("添加了厨具：\(names.joined(separator: listSep))"), symbol: "frying.pan")
     }
 
-    // MARK: Today's menu
-
-    var activeMenu: [MenuEntry] { menu.filter { !$0.isRejected } }
-    var rejectedMenu: [MenuEntry] { menu.filter(\.isRejected) }
-
-    func isOnMenu(_ recipeID: UUID) -> Bool { activeMenu.contains { $0.recipeID == recipeID } }
-
-    func meal(of recipeID: UUID) -> MealSlot? { activeMenu.first { $0.recipeID == recipeID }?.meal }
-
-    /// 有餐次的菜单分组（只返回有菜的餐次）
-    var menuByMeal: [(meal: MealSlot, entries: [MenuEntry])] {
-        MealSlot.allCases.compactMap { m in
-            let e = activeMenu.filter { $0.meal == m }
-            return e.isEmpty ? nil : (m, e)
-        }
-    }
-
-    /// 这一餐里还没做的菜：一进菜单就能做，不需要任何人确认；意见（reaction）也不影响
-    func cookableEntries(_ meal: MealSlot) -> [MenuEntry] { activeMenu.filter { $0.meal == meal && !$0.isCooked } }
-
-    /// 菜单上同一道菜的那一条（没驳回的）
-    func activeEntry(for recipeID: UUID) -> MenuEntry? { activeMenu.first { $0.recipeID == recipeID } }
-
-    /// 「今天做什么」那颗加号/勾：没加就加；加过了再点就取消（改主意，不是驳回：不问理由、不留驳回记录）
-    func toggleMenu(_ recipeID: UUID, origin: MenuOrigin) {
-        guard let e = activeEntry(for: recipeID) else { requestAddToMenu(recipeID, origin: origin); return }
-        let name = recipe(recipeID)?.name ?? ""
-        if e.isCooked { showToast(L("「\(name)」已经做好了"), symbol: "info.circle"); return }
-        guard e.proposedBy == meID else {
-            // 别人加的菜不能靠这颗勾拿下；要拿下是做饭的人在菜单里驳回
-            showToast(L("「\(name)」是\(memberName(e.proposedBy))加的，要拿下请在今日菜单里驳回"), symbol: "info.circle")
-            return
-        }
-        cancelMyMenuEntry(e.id)
-    }
-
-    /// 取消自己加的菜：直接从菜单里拿掉
-    func cancelMyMenuEntry(_ id: UUID) {
-        guard let i = menu.firstIndex(where: { $0.id == id }), menu[i].proposedBy == meID else { return }
-        let name = recipe(menu[i].recipeID)?.name ?? ""
-        commit("取消加入", toast: L("已取消加入「\(name)」")) {
-            self.menu.remove(at: i)
-        }
-    }
-
-    /// 点 reaction：没表态 → 挂上；点同一个 → 撤掉；点别的 → 改成那个
-    func react(_ entryID: UUID, _ r: MenuReaction) {
-        guard let i = menu.firstIndex(where: { $0.id == entryID }) else { return }
-        let me = meID
-        commit("表态", toast: nil) {
-            if self.menu[i].reactions[me] == r { self.menu[i].reactions[me] = nil } else { self.menu[i].reactions[me] = r }
-        }
-        UISelectionFeedbackGenerator().selectionChanged()
-    }
-
-    /// 加入今日菜单：先选餐次（统一走 AddToMenuSheet）
-    func requestAddToMenu(_ recipeID: UUID, origin: MenuOrigin) {
-        if isOnMenu(recipeID) { showToast(L("已经在今日菜单里了"), symbol: "info.circle"); return }
-        sheet = .addToMenu(recipeID, origin)
-    }
-
-    func propose(_ recipeID: UUID, origin: MenuOrigin, meal: MealSlot = .suggested()) {
-        guard !isOnMenu(recipeID), let r = recipe(recipeID) else {
-            showToast(L("已经在今日菜单里了"), symbol: "info.circle")
-            return
-        }
-        commit("加入今日菜单", toast: L("已加入\(meal.title)，全家可见")) {
-            self.menu.append(MenuEntry(recipeID: recipeID, meal: meal, proposedBy: self.meID, proposedAt: .now, origin: origin))
-            self.log(L("提议\(meal.title)吃「\(r.name)」"), symbol: "fork.knife")
-        }
-    }
-
-    func confirmMenu(_ id: UUID) {
-        guard let i = menu.firstIndex(where: { $0.id == id }) else { return }
-        let name = recipe(menu[i].recipeID)?.name ?? ""
-        commit("确认菜单", toast: L("已确认「\(name)」")) {
-            self.menu[i].status = .confirmed(by: self.meID)
-            self.log(L("确认了\(self.menu[i].meal.title)吃「\(name)」"), symbol: "checkmark.circle")
-        }
-    }
-
-    func rejectMenu(_ id: UUID, reason: String) -> Bool {
-        guard let i = menu.firstIndex(where: { $0.id == id }) else { return false }
-        let name = recipe(menu[i].recipeID)?.name ?? ""
-        return commit("驳回菜单", toast: L("已驳回「\(name)」，记录已保留")) {
-            self.menu[i].status = .rejected(by: self.meID, reason: reason, at: .now)
-            self.log(L("驳回了「\(name)」：\(reason)"), symbol: "hand.raised")
-        }
-    }
-
-    func withdrawMenu(_ id: UUID) {
-        guard let i = menu.firstIndex(where: { $0.id == id }) else { return }
-        let name = recipe(menu[i].recipeID)?.name ?? ""
-        commit("撤回提议", toast: L("已撤回「\(name)」")) {
-            self.menu.remove(at: i)
-            self.log(L("撤回了「\(name)」的提议"), symbol: "arrow.uturn.backward")
-        }
-    }
-
-    func restoreMenu(_ id: UUID) {
-        guard let i = menu.firstIndex(where: { $0.id == id }) else { return }
-        commit("重新提议", toast: L("已重新放回今日菜单")) {
-            self.menu[i].status = .proposed
-            self.menu[i].proposedBy = self.meID
-            self.menu[i].proposedAt = .now
-        }
-    }
-
     // MARK: Data
 
     func deleteAllData() {
-        items = []; shopping = []; menu = []; cookHistory = [:]
+        items = []; shopping = []; meals = []; cookHistory = [:]
         recipes.removeAll { $0.source == .user }
         cookware = []
         history = []

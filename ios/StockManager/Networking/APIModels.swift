@@ -12,6 +12,8 @@ enum API {
 
     struct Health: Decodable, Hashable { let status: String; let version: String }
     struct Message: Decodable, Hashable { let message: String }
+    /// 204 No Content
+    struct NoContent: Decodable, Hashable {}
 
     /// 错误统一格式：{"code": "...", "params": {...}, "detail": ...}
     struct ErrorBody: Decodable {
@@ -114,6 +116,69 @@ enum API {
         let deletedByMemberName: String?
 
         var key: String { "\(type)-\(id)" }
+    }
+
+    // MARK: - 餐计划 /api/meals（#111、#112、#115）
+
+    /// breakfast | lunch | afternoon_tea | dinner | late_night；planned | done | skipped
+    struct Meal: Decodable, Hashable, Identifiable {
+        let id: Int
+        let date: String
+        let slot: String
+        let status: String
+        let note: String?
+        let createdByMemberId: Int?
+        let entries: [MealEntry]
+    }
+
+    struct MealEntry: Decodable, Hashable, Identifiable {
+        let id: Int
+        let position: Int
+        let recipeId: Int?
+        let text: String?
+        /// 菜谱的当前名字；自由文本就是那句话
+        let title: String
+        let lastCookedOn: String?
+        /// 在这顿饭里做过（做饭时带了这顿的 meal_id）。旧服务器没有
+        let cooked: Bool?
+        let votes: [MealVote]
+    }
+
+    /// want | neutral | not_want
+    struct MealVote: Decodable, Hashable {
+        let memberId: Int
+        let value: String
+        let memberArchived: Bool
+    }
+
+    struct MealEntryInput: Encodable, Hashable {
+        var recipeId: Int?
+        var text: String?
+    }
+
+    struct MealCreate: Encodable {
+        let date: String
+        let slot: String
+        var status: String = "planned"
+        var note: String?
+        var entries: [MealEntryInput] = []
+    }
+
+    /// PATCH：不传的字段不变。备注传空字符串 = 清空
+    struct MealUpdate: Encodable {
+        var date: String?
+        var slot: String?
+        var note: String?
+    }
+
+    struct MealStatusUpdate: Encodable { let status: String }
+    struct MealEntryOrder: Encodable { let entryIds: [Int] }
+    struct VoteInput: Encodable { let value: String }
+
+    /// POST /api/meals/{id}/copy：复制到当前账号的另一个空间
+    struct MealCopy: Encodable {
+        let targetSpaceId: Int
+        let status: String
     }
 
     /// POST /api/recipes/{id}/copy
@@ -464,6 +529,8 @@ enum API {
         var consumeItems: [CookConsumeItem] = []
         var addDepletedToRestock = false
         var notes: String?
+        /// 从餐计划里的一顿饭开始做：服务器检查这道菜在这顿饭里，全部做过后把这顿饭记成 done（#111）
+        var mealId: Int?
     }
 
     struct CookLine: Decodable, Hashable {

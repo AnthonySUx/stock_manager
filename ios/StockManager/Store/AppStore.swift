@@ -51,7 +51,7 @@ enum Route: Hashable {
     case aiSettings
     case privacy
     case export
-    case rejectedMenu
+    case mealPlan
     case locations
     case activity
     case server
@@ -85,9 +85,9 @@ enum SheetRoute: Identifiable {
     case adjustBought(UUID)
     case recipeEditor(RecipeEditorMode)
     case cook(UUID, UUID?)
-    case cookMeal(MealSlot)
+    /// 从餐计划里的一顿饭开始做（按这顿饭的 id）
+    case cookMeal(UUID)
     case addToMenu(UUID, MenuOrigin)
-    case reject(UUID)
     case menuPicker
     case memberPicker
     case enableAI
@@ -108,9 +108,8 @@ enum SheetRoute: Identifiable {
         case .adjustBought(let id): return "adjustBought\(id)"
         case .recipeEditor(let m): return "editor\(m.hashValue)"
         case .cook(let id, _): return "cook\(id)"
-        case .cookMeal(let m): return "cookMeal\(m.rawValue)"
+        case .cookMeal(let m): return "cookMeal\(m)"
         case .addToMenu(let id, _): return "addToMenu\(id)"
-        case .reject(let id): return "reject\(id)"
         case .menuPicker: return "menuPicker"
         case .memberPicker: return "memberPicker"
         case .enableAI: return "enableAI"
@@ -186,6 +185,8 @@ final class AppStore {
     var recipeLocaleRevision = 0
     /// 这台设备新建、已经存到服务器上的记录：本机 id → 后端 id
     var createdIDs: [UUID: Int] = [:]
+    /// 这台设备上新建、「新建」请求还在排队的饭（#115）。刷新时只留这些没有后端 id 的饭
+    var mealsAwaitingCreate: Set<UUID> = []
     /// 写回服务器的请求排成一条队，按顺序发
     var syncChain: Task<Void, Never>?
     /// 还没发完的写入数
@@ -222,7 +223,10 @@ final class AppStore {
     var shopping: [ShoppingItem] = []
     /// 购物分类（预置几个常用的，可改可删）
     var shoppingCategories: [ShoppingCategory] = ShoppingCategory.presets()
-    var menu: [MenuEntry] = []
+    /// 餐计划（#115）：连服务器时来自 /api/meals，今日菜单是其中今天的那几顿
+    var meals: [PlannedMeal] = []
+    /// 餐计划页从服务器读过的日期段（每段 7 天，按第一天记）
+    var loadedMealWeeks: Set<Date> = []
     var activities: [Activity] = []
     var cookHistory: [UUID: Date] = [:] {
         didSet { invalidateRecommendations(.scores) }
@@ -392,16 +396,16 @@ final class AppStore {
         case "locations": selectedTab = .settings; settingsPath = [.locations]
         case "server": selectedTab = .settings; settingsPath = [.server]
         case "mealPrep":
-            if let m = menu.first(where: { !$0.isRejected && !$0.isCooked })?.meal { sheet = .cookMeal(m) }
+            if let m = demoCookMeal { sheet = .cookMeal(m) }
         case "mealCook":
-            if let m = menu.first(where: { !$0.isRejected && !$0.isCooked })?.meal { sheet = .cookMeal(m); demoMealStage = 2 }
+            if let m = demoCookMeal { sheet = .cookMeal(m); demoMealStage = 2 }
         case "menuPicker": selectedTab = .home; sheet = .menuPicker
         case "mealDeduct":
-            if let m = menu.first(where: { !$0.isRejected && !$0.isCooked })?.meal { sheet = .cookMeal(m); demoMealStage = 1 }
+            if let m = demoCookMeal { sheet = .cookMeal(m); demoMealStage = 1 }
         case "categories": selectedTab = .settings; settingsPath = [.categories]
         case "theme": selectedTab = .settings; settingsPath = [.theme]
         case "reminders": selectedTab = .settings; settingsPath = [.reminders]
-        case "rejected": selectedTab = .home; homePath = [.rejectedMenu]
+        case "mealPlan": selectedTab = .home; homePath = [.mealPlan]
         case "ai": sheet = .aiIntake
         case "addItem": sheet = .addItem(nil)
         case "editItem":
@@ -417,8 +421,6 @@ final class AppStore {
             if let r = recipes.first(where: { $0.name == "周屿的燕麦早餐碗" }) { sheet = .cook(r.id, nil) }
         case "cook":
             if let r = recipes.first(where: { $0.name == "青椒肉丝" }) { sheet = .cook(r.id, nil) }
-        case "reject":
-            if let m = menu.first(where: { !$0.isRejected && !$0.isCooked && $0.proposedBy != meID }) { sheet = .reject(m.id) }
         case "editor":
             if let r = recipes.first(where: { $0.name == "番茄炒蛋" }) { sheet = .recipeEditor(.edit(r.id)) }
         case "editorText":

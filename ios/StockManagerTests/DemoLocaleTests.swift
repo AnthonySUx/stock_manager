@@ -38,14 +38,17 @@ final class DemoLocaleTests: XCTestCase {
                 XCTAssertTrue(entry.categoryID.map(shoppingIDs.contains) ?? true, entry.name)
                 XCTAssertTrue(entry.linkedItemID.map { id in sample.items.contains { $0.id == id } } ?? true, entry.name)
             }
-            XCTAssertTrue(sample.menu.allSatisfy { recipeIDs.contains($0.recipeID) })
+            XCTAssertTrue(sample.meals.flatMap(\.dishes).allSatisfy { $0.recipeID.map(recipeIDs.contains) ?? ($0.text?.isEmpty == false) })
             XCTAssertTrue(sample.cookHistory.keys.allSatisfy(recipeIDs.contains))
             XCTAssertEqual(sample.recipes.filter { $0.source == .howToCook }.count, 18)
         }
-        XCTAssertTrue(chinese.menu.contains { if case .confirmed = $0.status { return true }; return false })
-        XCTAssertTrue(chinese.menu.contains { if case .proposed = $0.status { return true }; return false })
-        XCTAssertTrue(chinese.menu.contains(where: \.isRejected))
-        XCTAssertTrue(chinese.menu.contains(where: \.isCooked))
+        let dishes = chinese.meals.flatMap(\.dishes)
+        XCTAssertTrue(dishes.contains { if case .proposed = $0.status { return true }; return false })
+        XCTAssertTrue(dishes.contains(where: \.isCooked))
+        XCTAssertTrue(dishes.contains(where: \.isFreeText), "the calendar shows a free-text entry")
+        XCTAssertTrue(chinese.meals.contains { $0.isPlanned && $0.day < Calendar.current.startOfDay(for: .now) },
+                      "an earlier unfinished meal shows at the top of the meal plan")
+        XCTAssertEqual(Set(dishes.map(\.light)), [.red, .yellow, .green], "every traffic-light colour appears")
     }
 
     func testLocalizedRecipesUseExactStockNamesAndUnits() throws {
@@ -220,7 +223,7 @@ final class DemoLocaleTests: XCTestCase {
             "items": sample.items.count,
             "recipes": sample.recipes.count,
             "shopping": sample.shopping.count,
-            "menu": sample.menu.count,
+            "meals": sample.meals.count,
             "activities": sample.activities.count,
             "cook history": sample.cookHistory.count,
         ]
@@ -240,15 +243,8 @@ final class DemoLocaleTests: XCTestCase {
         counts["today shopping"] = sample.shopping.filter(\.forToday).count
         counts["bought shopping"] = sample.shopping.filter(\.isDone).count
         counts["partial shopping"] = sample.shopping.filter { $0.boughtQty > 0 && !$0.isDone }.count
-        for entry in sample.menu {
-            let status: String
-            switch entry.status {
-            case .proposed: status = "proposed"
-            case .confirmed: status = "confirmed"
-            case .rejected: status = "declined"
-            case .cooked: status = "cooked"
-            }
-            counts[status, default: 0] += 1
+        for entry in sample.meals.flatMap(\.dishes) {
+            counts[entry.isCooked ? "cooked" : "proposed", default: 0] += 1
         }
         print("Demo \(sample.family.name) scenarios: \(counts)")
         return counts

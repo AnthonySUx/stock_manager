@@ -3,7 +3,7 @@ import Foundation
 // Copy and move between spaces (#208, part 3).
 // The request goes to the current space (`X-Space-Id`) with `target_space_id` set to another space
 // of the same account. Queued writes go out first, so the server copies what the app shows.
-// Meals are not copied here yet: the app's menu is kept on the device and has no server meal to copy.
+// Meals are copied from the meal plan (`copyMeal` in Store+MealPlan.swift, #115).
 
 /// What the move sheet can offer in the target space.
 struct MoveTargetOptions: Equatable {

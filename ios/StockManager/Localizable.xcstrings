@@ -20,6 +20,1478 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "数量は999999999.999以下で入力してください" } }
       }
     },
+  "%@%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%2$@ %1$@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@の%@"
+        }
+      }
+    }
+  },
+  "%@已经安排了，菜会加到那一顿里。" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@ is already planned. The dishes will be added to it."
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@はもう予定があります。料理はそこに追加します。"
+        }
+      }
+    }
+  },
+  "%@已经有一顿了，挪过去会排成两顿。" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@ already has a meal. Moving this one there makes two."
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@にはもう予定があります。移すと2つになります。"
+        }
+      }
+    }
+  },
+  "%@恢复了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@ is back on"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@を元に戻しました"
+        }
+      }
+    }
+  },
+  "%@的更多操作" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "More for %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@のその他の操作"
+        }
+      }
+    }
+  },
+  "%@跳过了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Skipped %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@をスキップしました"
+        }
+      }
+    }
+  },
+  "%@（个人）" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@ (personal)"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@（個人）"
+        }
+      }
+    }
+  },
+  "%@，%lld 顿" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%1$@, %2$lld meals"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%1$@、%2$lld 食"
+        }
+      }
+    }
+  },
+  "%@：%@，%lld 人投了票" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%1$@: %2$@, %3$lld votes"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%1$@：%2$@、%3$lld 人が投票"
+        }
+      }
+    }
+  },
+  "「%@」已经在%@里了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "“%1$@” is already in %2$@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "「%@」はもう%@に入っています"
+        }
+      }
+    }
+  },
+  "之前没做完" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Earlier, not made yet"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "まだ作っていない過去の食事"
+        }
+      }
+    }
+  },
+  "从菜单拿掉" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Remove from menu"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "献立から外す"
+        }
+      }
+    }
+  },
+  "从菜谱里加" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Add from recipes"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "レシピから追加"
+        }
+      }
+    }
+  },
+  "保存备注" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Save note"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "メモを保存"
+        }
+      }
+    }
+  },
+  "再安排一顿" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Plan another meal"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "もう1食予定する"
+        }
+      }
+    }
+  },
+  "再点一下撤回" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Tap again to take it back"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "もう一度タップで取り消し"
+        }
+      }
+    }
+  },
+  "写一句，比如：想出去吃" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Write a line, e.g. Eat out"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "ひとこと。例：外で食べたい"
+        }
+      }
+    }
+  },
+  "写备注" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Add note"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "メモを書く"
+        }
+      }
+    }
+  },
+  "删除%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Delete %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@を削除"
+        }
+      }
+    }
+  },
+  "删除%@？" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Delete %@?"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@を削除しますか？"
+        }
+      }
+    }
+  },
+  "删除这顿饭" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Delete meal"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この食事を削除"
+        }
+      }
+    }
+  },
+  "前 7 天" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Previous 7 days"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "前の7日"
+        }
+      }
+    }
+  },
+  "加" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Add"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "追加"
+        }
+      }
+    }
+  },
+  "加入「%@」" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Add “%@”"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "「%@」を追加"
+        }
+      }
+    }
+  },
+  "加入餐计划" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Add to meal plan"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "食事計画に追加"
+        }
+      }
+    }
+  },
+  "加到%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Add to %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@に追加"
+        }
+      }
+    }
+  },
+  "后 7 天" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Next 7 days"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "次の7日"
+        }
+      }
+    }
+  },
+  "哪天" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Day"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "いつ"
+        }
+      }
+    }
+  },
+  "复制到…" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Copy to…"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "コピー先…"
+        }
+      }
+    }
+  },
+  "安排" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Plan"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "予定する"
+        }
+      }
+    }
+  },
+  "安排%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Plan %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@を予定"
+        }
+      }
+    }
+  },
+  "安排一顿饭" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Plan a meal"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "食事を予定する"
+        }
+      }
+    }
+  },
+  "安排了%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Planned %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@を予定しました"
+        }
+      }
+    }
+  },
+  "已从%@拿掉「%@」" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Removed “%2$@” from %1$@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%1$@から「%2$@」を外しました"
+        }
+      }
+    }
+  },
+  "已保存备注" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Note saved"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "メモを保存しました"
+        }
+      }
+    }
+  },
+  "已删掉备注" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Note removed"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "メモを消しました"
+        }
+      }
+    }
+  },
+  "已删除%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Deleted %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@を削除しました"
+        }
+      }
+    }
+  },
+  "已删除%@。%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Deleted %1$@. %2$@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%1$@を削除しました。%2$@"
+        }
+      }
+    }
+  },
+  "已复制到「%@」" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Copied to “%@”"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "「%@」にコピーしました"
+        }
+      }
+    }
+  },
+  "已安排%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Planned %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@を予定しました"
+        }
+      }
+    }
+  },
+  "已改到%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Moved to %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@に変更しました"
+        }
+      }
+    }
+  },
+  "库存、购物清单、菜谱、餐计划、分类、成员和设置来自服务器。做饭进度和购物分类暂时只存在这台设备上。" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Stock, the shopping list, recipes, meal plans, categories, members and settings come from the server. Cooking progress and shopping categories stay on this device for now."
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "在庫、買い物リスト、レシピ、食事計画、カテゴリ、メンバー、設定はサーバーから読み込みます。調理の進み具合と買い物カテゴリは今のところこの端末だけに保存されます。"
+        }
+      }
+    }
+  },
+  "开始做饭 · %lld 道" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Start cooking · %lld dishes"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "調理を始める · %lld 品"
+        }
+      }
+    }
+  },
+  "恢复%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Restore %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@を元に戻す"
+        }
+      }
+    }
+  },
+  "恢复这顿" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Restore meal"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この食事を元に戻す"
+        }
+      }
+    }
+  },
+  "我想不想吃" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Do I want it?"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "食べたい？"
+        }
+      }
+    }
+  },
+  "我：%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Me: %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "自分：%@"
+        }
+      }
+    }
+  },
+  "投票" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Vote"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "投票"
+        }
+      }
+    }
+  },
+  "拿掉「%@」" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Remove “%@”"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "「%@」を外す"
+        }
+      }
+    }
+  },
+  "推荐" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Suggested"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "おすすめ"
+        }
+      }
+    }
+  },
+  "改到%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Move to %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@に変更"
+        }
+      }
+    }
+  },
+  "改备注" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Edit note"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "メモを編集"
+        }
+      }
+    }
+  },
+  "改日子或餐次" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Change day or meal"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "日付や食事を変更"
+        }
+      }
+    }
+  },
+  "无所谓" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Either way"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "どちらでも"
+        }
+      }
+    }
+  },
+  "日子" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Day"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "日付"
+        }
+      }
+    }
+  },
+  "有人不想吃" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Someone doesn't want it"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "パスしたい人がいます"
+        }
+      }
+    }
+  },
+  "有人想吃，没人反对" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Someone wants it, nobody objects"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "食べたい人がいて、反対なし"
+        }
+      }
+    }
+  },
+  "比如：奶奶来吃饭" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "e.g. Grandma's coming"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "例：おばあちゃんが来る"
+        }
+      }
+    }
+  },
+  "比如：少放辣、奶奶来吃饭" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "e.g. Less spicy, Grandma's coming"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "例：辛さ控えめ、おばあちゃんが来る"
+        }
+      }
+    }
+  },
+  "没能复制：%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Couldn't copy: %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "コピーできませんでした：%@"
+        }
+      }
+    }
+  },
+  "看谁投了什么" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "See who voted what"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "誰が何に投票したか見る"
+        }
+      }
+    }
+  },
+  "看过去的菜单，安排以后几天" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "See past menus and plan the coming days"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "過去の献立を見て、この先の食事を予定する"
+        }
+      }
+    }
+  },
+  "给%@安排一顿饭" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Plan a meal for %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@の食事を予定する"
+        }
+      }
+    }
+  },
+  "继续做 · 做好 %lld/%lld 道" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Continue · %lld of %lld done"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "続きを作る · %lld/%lld 品完了"
+        }
+      }
+    }
+  },
+  "菜" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Dishes"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "料理"
+        }
+      }
+    }
+  },
+  "记下%@做完了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Mark %@ done"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@を完了として記録"
+        }
+      }
+    }
+  },
+  "调整顺序" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Reorder"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "並べ替え"
+        }
+      }
+    }
+  },
+  "跳过%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Skip %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "%@をスキップ"
+        }
+      }
+    }
+  },
+  "跳过了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Skipped"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "スキップ"
+        }
+      }
+    }
+  },
+  "还没人想吃" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Nobody wants it yet"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "まだ食べたい人なし"
+        }
+      }
+    }
+  },
+  "还没加菜，加一道" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "No dishes yet. Add one"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "まだ料理がありません。追加する"
+        }
+      }
+    }
+  },
+  "还没投票" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Not voted yet"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "未投票"
+        }
+      }
+    }
+  },
+  "这道菜已经不在了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This dish is gone"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この料理はもうありません"
+        }
+      }
+    }
+  },
+  "这顿不做了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Skip this meal"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この食事はスキップ"
+        }
+      }
+    }
+  },
+  "这顿饭做完了，不用再投票" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This meal is done. Voting is closed"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この食事はもう完了しました。投票はできません"
+        }
+      }
+    }
+  },
+  "这顿饭跳过了，不用再投票" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This meal was skipped. Voting is closed"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この食事はスキップしました。投票はできません"
+        }
+      }
+    }
+  },
+  "这顿饭还没存到服务器，稍后再试" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This meal isn't saved to the server yet. Try again shortly"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この食事はまだサーバーに保存されていません。少し待ってからもう一度お試しください"
+        }
+      }
+    }
+  },
+  "选日子" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Pick a day"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "日付を選ぶ"
+        }
+      }
+    }
+  },
+  "选日子…" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Pick a day…"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "日付を選ぶ…"
+        }
+      }
+    }
+  },
+  "餐计划" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Meal plan"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "食事計画"
+        }
+      }
+    }
+  },
+  "餐计划没读出来：%@" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Couldn't load the meal plan: %@"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "食事計画を読み込めませんでした：%@"
+        }
+      }
+    }
+  },
+  "这顿饭已经不在了，可能刚被家人删掉" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This meal is gone. Someone may have just deleted it"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この食事はもうありません。家族が削除したかもしれません"
+        }
+      }
+    }
+  },
+  "这道菜已经不在这顿饭里了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This dish is no longer in this meal"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この料理はもうこの食事に入っていません"
+        }
+      }
+    }
+  },
+  "这顿饭已经做完或跳过了，不能再投票" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This meal is done or skipped. Voting is closed"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この食事は完了かスキップ済みです。投票はできません"
+        }
+      }
+    }
+  },
+  "这道菜谱已经不在了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This recipe is gone"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "このレシピはもうありません"
+        }
+      }
+    }
+  },
+  "菜的顺序和服务器上的对不上，刷新后再排一次" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "The dish order doesn't match the server. Refresh and reorder again"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "料理の並びがサーバーと合いません。更新してからもう一度並べ替えてください"
+        }
+      }
+    }
+  },
+  "这道菜不在这顿饭里了" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "This dish isn't in this meal"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "この料理はこの食事に入っていません"
+        }
+      }
+    }
+  },
+  "一次最多看 62 天的餐计划" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "You can view up to 62 days of meal plans at a time"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "食事計画は一度に62日分まで表示できます"
+        }
+      }
+    }
+  },
+  "来自餐计划" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "From the meal plan"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "食事計画から"
+        }
+      }
+    }
+  },
+  "下午茶" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Afternoon tea"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "おやつ"
+        }
+      }
+    }
+  },
+  "夜宵" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Late-night snack"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "夜食"
+        }
+      }
+    }
+  },
+  "想出去吃" : {
+    "localizations" : {
+      "en" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "Eat out"
+        }
+      },
+      "ja" : {
+        "stringUnit" : {
+          "state" : "translated",
+          "value" : "外で食べたい"
+        }
+      }
+    }
+  },
   "识别完成，打开 App 确认入库。" : {
     "localizations" : {
       "en" : {
@@ -6279,18 +7751,18 @@
         }
       }
     },
-    "会记在这次做饭里，全家都能看到。不扣库存时不记做饭，也不存笔记。" : {
+    "会记在这次做饭里，全家都能看到。不扣库存时不存笔记。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saved with this cooking record and visible to the whole family. If stock isn't deducted, nothing is recorded and the note isn't saved."
+            "value" : "Saved with this cooking record and visible to the whole family. If stock isn't deducted, the note isn't saved."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今回の調理のメモとして保存し、家族グループの全員が閲覧できます。在庫を減らさず手順だけ見る場合は、調理履歴もメモも残りません。"
+            "value" : "今回の調理のメモとして保存し、家族グループの全員が閲覧できます。在庫を減らさず手順だけ見る場合、メモは保存されません。"
           }
         }
       }

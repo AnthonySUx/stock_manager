@@ -232,7 +232,7 @@ final class ServerModeTests: XCTestCase {
         XCTAssertFalse(store.commit("转让管理权") { changed = true }, "the server has no creator role")
         XCTAssertFalse(changed)
         XCTAssertNotNil(store.banner)
-        XCTAssertTrue(store.commit("表态", toast: nil) { changed = true }, "reactions only live on this device")
+        XCTAssertTrue(store.commit("这道做好了", toast: nil) { changed = true }, "cooking progress lives on this device")
         XCTAssertTrue(changed)
     }
 
@@ -256,19 +256,6 @@ final class ServerModeTests: XCTestCase {
         XCTAssertTrue(store.menu.isEmpty)
         XCTAssertTrue(store.activities.isEmpty)
         XCTAssertTrue(store.cookHistory.isEmpty)
-    }
-
-    /// 刷新时服务器上已经没有的菜谱，从本机菜单里拿掉
-    func testRefreshDropsMenuEntriesForMissingRecipes() async throws {
-        StubProtocol.handler = ServerModeTests.household
-        let store = AppStore()
-        try await store.connectServer(Self.client())
-        let me = store.members[0].id
-        let kept = MenuEntry(recipeID: store.recipes[0].id, meal: .lunch, proposedBy: me, proposedAt: .now, origin: .library)
-        let gone = MenuEntry(recipeID: UUID(), meal: .dinner, proposedBy: me, proposedAt: .now, origin: .library)
-        store.menu = [kept, gone]
-        await store.refreshFromServer()
-        XCTAssertEqual(store.menu.map(\.id), [kept.id])
     }
 
     func testCancelledRequestsAreCancellationNotErrors() async {

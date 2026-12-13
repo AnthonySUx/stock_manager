@@ -147,7 +147,7 @@ final class CookTimerTests: XCTestCase {
     func testTimersRunAcrossDishesAndEndWithTheSession() {
         let a = recipe("红烧肉"), b = recipe("炒青菜", steps: ["炒 2分钟"])
         let (store, fake) = localStore([a, b])
-        let key = CookSession.key(.dinner)
+        let key = CookSession.key(meal: UUID())
         store.startCookSession(key: key, title: "晚餐", meal: .dinner, recipeIDs: [a.id, b.id], entryIDs: [nil, nil], deducted: false)
         store.startCookTimer(sessionKey: key, recipe: a, step: 1, seconds: 1200, label: "20分钟")
         store.startCookTimer(sessionKey: key, recipe: b, step: 0, seconds: 120, label: "2分钟")

@@ -218,7 +218,7 @@ struct RecipeDetailView: View {
         // 收窄横排按钮的内容留白，保留原胶囊高度及两端对齐。
         let labelInset: CGFloat = singleLine ? -Space.s : 0
         Button { store.toggleMenu(recipe.id, origin: .library) } label: {
-            Label(store.meal(of: recipe.id).map { L("已在\($0.title)") } ?? L("加入今日菜单"), systemImage: store.isOnMenu(recipe.id) ? "checkmark" : "text.badge.plus")
+            Label(store.meal(of: recipe.id).map { L("已在\($0.title)") } ?? L("加入餐计划"), systemImage: store.isOnMenu(recipe.id) ? "checkmark" : "text.badge.plus")
                 .fixedSize(horizontal: singleLine, vertical: false)
                 .padding(.horizontal, labelInset)
                 .frame(maxWidth: .infinity)

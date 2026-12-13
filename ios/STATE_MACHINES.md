@@ -63,7 +63,7 @@
   - 和 GitHub #113 的口径不同（#113 是「每道菜做好时扣、离开就丢弃」）：决定保留现在的做法——备菜 → 一次扣完 → 逐道做，中途关掉是暂停。
   - 做着做着可以「加一道菜」（`addDishToCook`）：先核对这道菜的扣减，确认后排到最后。连服务器时这道菜单独记一次做饭。
   - 每道菜的食材清单勾到哪了记在 `checkedIngredients`。
-  - 连服务器时进度和计时存在 UserDefaults（`cookState.v1`），首次连上后 `restoreCookState` 接回来，菜谱已经不在的那几道丢掉。断开服务器时清掉。演示家庭不存。
+  - 连服务器时进度和计时存在 UserDefaults（`cookState.v1`），首次连上后 `restoreCookState` 接回来，菜谱已经不在的那几道丢掉。这台设备上新建的饭和菜，刷新时沿用本机 id（`keepingLocalIDs`），进度一直对得上；进度存下时带上它们的服务器 id，重开 App 后换成服务器的 id（`CookSession.remapped`）。断开服务器时清掉。演示家庭不存。
   - 做饭页打开时屏幕不灭（`isIdleTimerDisabled`）。
 - **做饭计时（`CookTimer`，`Store/CookTimers.swift`）：**
   - 属于一次做饭（`sessionKey`），不属于正开着的那道菜。可以同时跑好几个。

@@ -5,13 +5,14 @@ import SwiftUI
 // 这一步只读：成员、分类、库存、购物清单（补货）、菜谱、设置、厨具都从服务器加载，
 // 用 RemoteMapper 转成 App 模型放进 AppStore；页面不用改。
 // 写回服务器在下一步接入，在那之前 commit() 会拦下改服务器数据的操作（见 localOnlyWrites）。
-// 服务器上还没有的功能（今日菜单、表态、做饭进度、购物分类、存放位置管理）照常存在本机。
+// 服务器上还没有的功能（做饭进度、购物分类、存放位置管理）照常存在本机。餐计划和投票见 Store+MealPlan。
 
 extension AppStore {
 
     /// 连服务器时照常放行的写操作：只改本机数据，服务器上没有对应的东西
     static let localOnlyWrites: Set<String> = [
-        "加入今日菜单", "取消加入", "表态", "确认菜单", "驳回菜单", "撤回提议", "重新提议",
+        // 餐计划：先在本机改，再由 Store+MealPlan 里各自排队写回服务器（#115）
+        "加入餐计划", "拿掉一道菜", "投票", "安排一顿饭", "改餐计划", "写备注", "跳过这顿", "恢复这顿", "删除这顿饭", "调整顺序",
         "这道做好了", "完成这顿饭", "做完了",
         "新建分类", "移分类", "删除分类",
     ]
@@ -60,7 +61,7 @@ extension AppStore {
         RemotePhotos.client = nil
         lastSync = nil
         members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
-        menu = []; activities = []; cookHistory = [:]; cookSessions = []
+        meals = []; loadedMealWeeks = []; activities = []; cookHistory = [:]; cookSessions = []
         clearCookState()
         serverEquipmentConfigured = false
         signedInAccount = nil
@@ -80,6 +81,9 @@ extension AppStore {
         recipeListLocale = nil
         recipeLocaleRevision += 1
         createdIDs = [:]
+        mealsAwaitingCreate = []
+        meals = []
+        loadedMealWeeks = []
         banner = nil
         toast = nil
         sheet = nil
@@ -202,11 +206,14 @@ extension AppStore {
         async let settingsReq = client.settings()
         async let capabilitiesReq = client.capabilities()
         async let spacesReq = client.spaces()
+        async let mealsReq = client.meals()
         let (apiMembers, tree, apiItems, restock, summaries, settings) =
             try await (membersReq, treeReq, itemsReq, restockReq, recipesReq, settingsReq)
         // AI 开关不影响能不能用，取不到就当没开
         let ai = (try? await capabilitiesReq)?.ai
         let spaceList = try? await spacesReq
+        // 餐计划读不出来不挡别的数据：这次先保留本机已有的
+        let apiMeals = try? await mealsReq
         try Task.checkCancellation()
         guard usesServer(client) else { throw CancellationError() }
         guard revision == recipeLocaleRevision else { return false }
@@ -264,14 +271,19 @@ extension AppStore {
         recipeDetailVersions = recipeDetailVersions.filter { recipeDetailsLoaded.contains($0.key) }
         recipeListLocale = locale
 
-        // 今日菜单等只存在本机，菜谱 id 却来自服务器。
-        // 首次连接：之前看过演示家庭或用过本机家庭的菜单、动态、做饭记录都不属于这个家，清掉
-        //（不清的话菜单里的菜指向找不到的菜谱，首页「今日菜单」只剩数字、卡片是空的）
+        // 动态、做饭记录只存在本机。首次连接：之前看过演示家庭或用过本机家庭的这些都不属于这个家，清掉
         if firstLoad {
-            menu = []; activities = []; cookHistory = [:]; cookSessions = []
+            activities = []; cookHistory = [:]; cookSessions = []
         }
-        // 之后每次刷新：服务器上删掉的菜谱，菜单里也跟着拿掉
-        menu.removeAll { !knownRecipes.contains($0.recipeID) }
+        // 餐计划（#115）：默认读今天起 7 天和更早没做的；餐计划页翻到别的日子时再按 7 天读（loadMealWeek）。
+        // 这台设备刚建、写入还在排队的留着，免得刷新时闪一下没了
+        if let apiMeals {
+            let pendingMeals = firstLoad ? [] : meals.filter { backendID($0.id, .meal) == nil && mealsAwaitingCreate.contains($0.id) }
+            meals = keepingLocalIDs(apiMeals.compactMap(serverMeal)) + pendingMeals
+            loadedMealWeeks = []
+        } else if firstLoad {
+            meals = []
+        }
 
         serverHouseholdLocale = settings.defaultLocale
         expiringDays = Int(settings.expirationReminderDays) ?? expiringDays

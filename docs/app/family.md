@@ -3,10 +3,11 @@
 Members, meal plans, wishes, the activity log, copying between spaces and
 Recently deleted.
 
-The iOS app uses members and profile PINs today. Meal plans, wishes and
-votes, the activity log, spaces and Recently deleted are available on the
-server, but the app does not use them yet. Its today's menu and reactions
-stay on the device.
+The iOS app uses members, meal plans with votes (#115), meal copy, spaces
+and Recently deleted. Today's menu on the home screen is the part of the meal
+plan dated today; a calendar button opens the plan for earlier and later
+days. Wishes and the activity log are available on the server, but the app
+does not use them yet.
 
 ## Members
 
@@ -66,7 +67,11 @@ one date and slot.
 
 Meal entries include `last_cooked_on`, the linked recipe's most recent
 cook date in the household timezone. It is null for a recipe that has
-never been cooked and for free-text entries.
+never been cooked and for free-text entries. It belongs to the recipe, not
+to the meal: rice cooked at lunch also has today's date in a planned dinner.
+`cooked` says whether the entry was cooked as part of this meal (a cook
+recorded with this meal's `meal_id`). When a meal lists the same recipe more
+than once, its cooks mark those entries in order.
 
 Send `meal_id` when [recording a cook](recipes.md#consume-preview-and-cook)
 for a recipe in a planned meal. The meal becomes `done` once each recipe

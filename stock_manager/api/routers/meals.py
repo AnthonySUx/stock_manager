@@ -1,5 +1,6 @@
 """Household meal plans and their entries."""
 
+from collections import Counter
 from datetime import date
 from typing import Annotated
 
@@ -35,12 +36,36 @@ DBSession = Annotated[Session, Depends(get_session)]
 ActingMember = Annotated[HouseholdMember, Depends(require_member)]
 
 
+def _cooked_in_meals(db: Session, meal_ids: list[int]) -> Counter[tuple[int, int]]:
+    """How many times each (meal, recipe) was cooked with that meal_id."""
+    if not meal_ids:
+        return Counter()
+    rows = db.execute(
+        select(RecipeUsageHistory.meal_id, RecipeUsageHistory.recipe_id).where(
+            RecipeUsageHistory.meal_id.in_(meal_ids),
+            RecipeUsageHistory.event_type == "cooked",
+        )
+    ).all()
+    return Counter((meal_id, recipe_id) for meal_id, recipe_id in rows)
+
+
+def _mark_cooked(responses: list[MealResponse], cooked_in_meal: Counter[tuple[int, int]]) -> None:
+    for response in responses:
+        left = Counter({recipe: n for (meal, recipe), n in cooked_in_meal.items() if meal == response.id})
+        # A recipe listed twice in one meal: the first entries in order take the cooks.
+        for entry in sorted(response.entries, key=lambda e: e.position):
+            if entry.recipe_id is not None and left[entry.recipe_id] > 0:
+                entry.cooked = True
+                left[entry.recipe_id] -= 1
+
+
 def _meal_responses(db: Session, meals: list[Meal]) -> list[MealResponse]:
     cooked = last_cooked_dates(db, (entry.recipe_id for meal in meals for entry in meal.entries))
     responses = [MealResponse.model_validate(meal) for meal in meals]
     for response in responses:
         for entry in response.entries:
             entry.last_cooked_on = cooked.get(entry.recipe_id)
+    _mark_cooked(responses, _cooked_in_meals(db, [meal.id for meal in meals]))
     return responses
 
 
@@ -173,6 +198,8 @@ def put_entry_vote(actor: ActivityActor, meal_id: int, entry_id: int, data: Vote
     entry = service.get_meal_entry(db, meal, entry_id, for_update=False)
     response = MealEntryResponse.model_validate(entry)
     response.last_cooked_on = last_cooked_dates(db, [entry.recipe_id]).get(entry.recipe_id)
+    whole = _meal_response(db, meal_id)
+    response.cooked = next((e.cooked for e in whole.entries if e.id == entry_id), False)
     return response
 
 
