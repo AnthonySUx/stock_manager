@@ -7751,18 +7751,18 @@
         }
       }
     },
-    "会记在这次做饭里，全家都能看到。不扣库存时不记做饭，也不存笔记。" : {
+    "会记在这次做饭里，全家都能看到。不扣库存时不存笔记。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saved with this cooking record and visible to the whole family. If stock isn't deducted, nothing is recorded and the note isn't saved."
+            "value" : "Saved with this cooking record and visible to the whole family. If stock isn't deducted, the note isn't saved."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今回の調理のメモとして保存し、家族グループの全員が閲覧できます。在庫を減らさず手順だけ見る場合は、調理履歴もメモも残りません。"
+            "value" : "今回の調理のメモとして保存し、家族グループの全員が閲覧できます。在庫を減らさず手順だけ見る場合、メモは保存されません。"
           }
         }
       }

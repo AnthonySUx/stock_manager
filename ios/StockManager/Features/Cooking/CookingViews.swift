@@ -386,7 +386,7 @@ struct DeductionPage<Extra: View>: View {
                             .lineLimit(2...4)
                             .padding(12)
                             .background(Tone.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        Text("会记在这次做饭里，全家都能看到。不扣库存时不记做饭，也不存笔记。")
+                        Text("会记在这次做饭里，全家都能看到。不扣库存时不存笔记。")
                             .font(.caption).foregroundStyle(Tone.inkFaint)
                     }
                 }

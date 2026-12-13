@@ -17,6 +17,8 @@ struct CookSession: Identifiable, Hashable, Codable {
     var step = 0
     var done: Set<UUID> = []
     var deducted: Bool
+    /// 扣库存时已经给服务器发过做饭记录的菜，做好时不再重复记
+    var recorded: Set<UUID>
     var startedAt: Date = .now
     var updatedAt: Date = .now
     /// 每道菜的食材清单里勾掉了哪几样（按食材 id）
@@ -43,11 +45,12 @@ struct CookSession: Identifiable, Hashable, Codable {
     init(key: String, title: String, meal: MealSlot?, mealID: UUID? = nil, recipeIDs: [UUID], entryIDs: [UUID?], deducted: Bool) {
         self.key = key; self.title = title; self.meal = meal; self.mealID = mealID
         self.recipeIDs = recipeIDs; self.entryIDs = entryIDs; self.deducted = deducted
+        recorded = deducted ? Set(recipeIDs) : []
     }
 
     // 旧版本存下的进度没有 checkedIngredients：解码时给默认值
     private enum CodingKeys: String, CodingKey {
-        case key, title, meal, mealID, recipeIDs, entryIDs, dish, step, done, deducted, startedAt, updatedAt, checkedIngredients
+        case key, title, meal, mealID, recipeIDs, entryIDs, dish, step, done, deducted, recorded, startedAt, updatedAt, checkedIngredients
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -61,6 +64,7 @@ struct CookSession: Identifiable, Hashable, Codable {
         step = try c.decodeIfPresent(Int.self, forKey: .step) ?? 0
         done = try c.decodeIfPresent(Set<UUID>.self, forKey: .done) ?? []
         deducted = try c.decodeIfPresent(Bool.self, forKey: .deducted) ?? false
+        recorded = try c.decodeIfPresent(Set<UUID>.self, forKey: .recorded) ?? (deducted ? Set(recipeIDs) : [])
         startedAt = try c.decodeIfPresent(Date.self, forKey: .startedAt) ?? .now
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? .now
         checkedIngredients = try c.decodeIfPresent([UUID: Set<UUID>].self, forKey: .checkedIngredients) ?? [:]
@@ -118,7 +122,10 @@ extension AppStore {
         for s in addToShopping { shopping.insert(s, at: 0) }
         cookSessions[i].recipeIDs.append(recipeID)
         cookSessions[i].entryIDs.append(entry?.id)
-        if !deductions.isEmpty { cookSessions[i].deducted = true }
+        if !deductions.isEmpty {
+            cookSessions[i].deducted = true
+            cookSessions[i].recorded.insert(recipeID)
+        }
         cookSessions[i].updatedAt = .now
         saveCookState()
         log(L("在\(cookSessions[i].title)里加了「\(r.name)」，扣减 \(deductions.count) 项家庭库存"), symbol: "plus.circle")
@@ -131,7 +138,15 @@ extension AppStore {
         cookSessions[i].done.insert(recipeID)
         cookSessions[i].updatedAt = .now
         cookHistory[recipeID] = .now
-        if let eid = cookSessions[i].entryIDs[idx] { markMealDishCooked(eid) }
+        if let eid = cookSessions[i].entryIDs[idx] {
+            // 没扣库存时服务器还没有这次做饭，补记一次，收尾刷新后才不会变回没做
+            if isServerMode, !cookSessions[i].recorded.contains(recipeID), dish(eid)?.isCooked == false,
+               let meal = mealContaining(eid), meal.isPlanned {
+                cookSessions[i].recorded.insert(recipeID)
+                MainActor.assumeIsolated { recordPlannedCook(recipeID, mealID: meal.id) }
+            }
+            markMealDishCooked(eid)
+        }
         saveCookState()
         if let r = recipe(recipeID) { log(L("做好了「\(r.name)」"), symbol: "checkmark.circle") }
     }

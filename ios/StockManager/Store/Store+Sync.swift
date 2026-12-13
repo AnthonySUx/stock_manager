@@ -369,7 +369,7 @@ extension AppStore {
 
     /// 开始做饭（扣库存）：每道菜一个 POST /recipes/{id}/cook。
     /// App 里一餐的扣减是合在一起算的，不知道每样归哪道菜：全部扣减挂在第一道，其余几道只记「做过」。
-    /// 「不扣库存，只看步骤」不算做过：没有扣减就什么都不发。
+    /// 「不扣库存，只看步骤」时这里什么都不发。餐计划里的菜等点了做好再记，见 recordPlannedCook。
     @MainActor
     func pushCook(recipeIDs: [UUID], deductions: [Deduction], mealID: UUID? = nil) {
         let note = cookNote
@@ -408,6 +408,22 @@ extension AppStore {
         }
         // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
         enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
+    }
+
+    /// 餐计划里的菜没扣库存就做好了：只记做过，不动库存
+    @MainActor
+    func recordPlannedCook(_ recipeID: UUID, mealID: UUID) {
+        let name = recipe(recipeID)?.name ?? ""
+        enqueue(L("记为做过「\(name)」")) { client, store in
+            guard let recipe = store.backendID(recipeID, .recipe) else { throw SyncError.notSynced(recipeID, name) }
+            guard let meal = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, name) }
+            do {
+                _ = try await client.cook(recipeID: recipe, API.CookRequest(consumeItems: [], mealId: meal))
+            } catch APIError.server(_, let code, _) where ["meal_not_found", "meal_not_planned", "meal_recipe_mismatch"].contains(code) {
+                // 这顿饭已经被别人做完、跳过或改掉，重试也不会成功，以服务器为准
+                await store.refreshFromServer()
+            }
+        }
     }
 
     /// 服务器按批次扣，有的没扣成（库存不够、已经用完）：告诉一声
