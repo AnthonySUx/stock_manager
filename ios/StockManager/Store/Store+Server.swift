@@ -82,6 +82,7 @@ extension AppStore {
         recipeListLocale = nil
         recipeLocaleRevision += 1
         createdIDs = [:]
+        mealsAwaitingCreate = []
         meals = []
         loadedMealWeeks = []
         banner = nil
@@ -275,8 +276,8 @@ extension AppStore {
         // 餐计划（#115）：默认读今天起 7 天和更早没做的；餐计划页翻到别的日子时再按 7 天读（loadMealWeek）。
         // 这台设备刚建、写入还在排队的留着，免得刷新时闪一下没了
         if let apiMeals {
-            let pendingMeals = firstLoad ? [] : meals.filter { backendID($0.id, .meal) == nil }
-            meals = apiMeals.compactMap(serverMeal) + pendingMeals
+            let pendingMeals = firstLoad ? [] : meals.filter { backendID($0.id, .meal) == nil && mealsAwaitingCreate.contains($0.id) }
+            meals = keepingLocalIDs(apiMeals.compactMap(serverMeal)) + pendingMeals
             loadedMealWeeks = []
         } else if firstLoad {
             meals = []

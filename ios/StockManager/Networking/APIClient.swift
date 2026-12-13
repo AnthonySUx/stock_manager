@@ -260,6 +260,7 @@ struct APIClient: Sendable {
         if let to { q.append(.init(name: "to", value: to)) }
         return try await get("meals", query: q)
     }
+    func meal(_ id: Int) async throws -> API.Meal { try await get("meals/\(id)") }
     func createMeal(_ body: API.MealCreate) async throws -> API.Meal { try await send("meals", method: "POST", body: body) }
     func updateMeal(_ id: Int, _ body: API.MealUpdate) async throws -> API.Meal { try await send("meals/\(id)", method: "PATCH", body: body) }
     func deleteMeal(_ id: Int) async throws { try await sendEmpty("meals/\(id)", method: "DELETE") }
@@ -367,10 +368,9 @@ struct APIClient: Sendable {
     }
 
     /// 204 之类没有响应体的请求
+    /// 回 204、没有正文的请求。和别的请求一样走 raw，重试等处理只写一处
     private func sendEmpty(_ path: String, method: String) async throws {
-        let request = try makeRequest(path, method: method, query: [], authenticated: true, body: nil, accept: "application/json", timeout: 15)
-        let (data, response) = try await perform(request)
-        try check(response, data: data, method: method, path: path)
+        let _: API.NoContent = try await raw(path, method: method, query: [], authenticated: true, body: nil)
     }
 
     private func raw<R: Decodable>(_ path: String, method: String, query: [URLQueryItem], authenticated: Bool, body: Data?) async throws -> R {
@@ -385,6 +385,7 @@ struct APIClient: Sendable {
         do {
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
+            if data.isEmpty, let empty = API.NoContent() as? R { return empty }
             return try decoder.decode(R.self, from: data)
         } catch let DecodingError.keyNotFound(key, ctx) {
             throw APIError.decoding(L("\(path) 缺少字段 \(key.stringValue)（\(ctx.codingPath.map(\.stringValue).joined(separator: "."))）"))

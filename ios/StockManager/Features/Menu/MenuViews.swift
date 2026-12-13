@@ -204,8 +204,8 @@ private struct MealCard: View {
     let entries: [MenuEntry]
 
     var body: some View {
-        // 一进菜单就能做：不看投票。一句话（比如「想出去吃」）不用做
-        let ready = entries.filter { !$0.isCooked && !$0.isFreeText }
+        // 一进菜单就能做：不看投票。一句话（比如「想出去吃」）不用做。同一餐有几顿时，按钮只管要做的那一顿
+        let toCook = store.todayMealToCook(meal)
         Card(padding: 0) {
             VStack(spacing: 0) {
                 ForEach(Array(entries.enumerated()), id: \.element.id) { idx, entry in
@@ -215,7 +215,7 @@ private struct MealCard: View {
                     if idx < entries.count - 1 { RowDivider(inset: 92) }
                 }
                 // 这一餐唯一的主操作：放在菜的下面，看完菜再开工
-                if let planned = store.todayMeal(meal), let s = store.cookSession(forMeal: planned.id) {
+                if let planned = toCook, let s = store.cookSession(forMeal: planned.id) {
                     // 做到一半：同一个位置换成「继续」，并说清做到哪了
                     Button { store.resumeCook(s) } label: {
                         HStack(spacing: 6) {
@@ -227,12 +227,12 @@ private struct MealCard: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .padding(.horizontal, Space.m).padding(.top, Space.xs).padding(.bottom, Space.m)
                     .transition(.opacity)
-                } else if let planned = store.todayMeal(meal), !ready.isEmpty {
+                } else if let planned = toCook {
                     Button { store.sheet = .cookMeal(planned.id) } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "flame.fill")
                             Text("开始做这顿饭")
-                            Text("· \(ready.count) 道").foregroundStyle(.white.opacity(0.8))
+                            Text("· \(planned.cookableDishes.count) 道").foregroundStyle(.white.opacity(0.8))
                         }
                     }
                     .buttonStyle(PrimaryButtonStyle())

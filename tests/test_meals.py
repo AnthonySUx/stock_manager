@@ -124,6 +124,27 @@ def test_meal_cook_counts_entries_with_repeated_recipe_and_clears_deleted_link(c
     assert db_session.query(RecipeUsageHistory).filter_by(meal_id=None).count() == 4
 
 
+def test_entry_cooked_flag_belongs_to_its_meal(client):
+    rice = _recipe(client, "Rice")
+    lunch = _meal(client, [{"recipe_id": rice}, {"recipe_id": rice}], slot="lunch")
+    dinner = _meal(client, [{"recipe_id": rice}])
+    assert client.post(f"/api/recipes/{rice}/cook", json={"meal_id": lunch["id"]}).status_code == 200
+
+    lunch_entries = client.get(f"/api/meals/{lunch['id']}").json()["entries"]
+    assert [e["cooked"] for e in lunch_entries] == [True, False]
+    dinner_entry = client.get(f"/api/meals/{dinner['id']}").json()["entries"][0]
+    assert dinner_entry["cooked"] is False
+    # last_cooked_on belongs to the recipe, so it is set on both meals
+    assert dinner_entry["last_cooked_on"] == lunch_entries[0]["last_cooked_on"]
+    listed = {m["id"]: m for m in client.get("/api/meals", params={"from": "2026-11-29", "to": "2026-11-29"}).json()}
+    assert [e["cooked"] for e in listed[lunch["id"]]["entries"]] == [True, False]
+    member = client.post("/api/members", json={"name": "Alex", "color": "#123456"}).json()
+    vote = client.put(f"/api/meals/{lunch['id']}/entries/{lunch_entries[0]['id']}/vote", json={"value": "want"},
+                      headers={"X-Member-Id": str(member["id"])})
+    assert vote.status_code == 200, vote.text
+    assert vote.json()["cooked"] is True
+
+
 def test_invalid_meal_links_do_not_record_a_cook(client, db_session):
     recipe = _recipe(client)
     text_meal = _meal(client, [{"text": "Takeout"}])

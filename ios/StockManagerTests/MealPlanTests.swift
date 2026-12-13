@@ -9,6 +9,9 @@ final class MealPlanTests: XCTestCase {
     private var requests: [(method: String, path: String, body: [String: Any])] = []
     private var serverMeals: [String] = []
     private var nextMealID = 40
+    /// GET /api/meals/{id} 回的那顿（拿掉最后一道菜后重新读）
+    private var freshMeal: String?
+    private var failCreate = false
 
     override func tearDown() {
         StubProtocol.handler = nil
@@ -121,7 +124,7 @@ final class MealPlanTests: XCTestCase {
                 entry(101, text: "想出去吃", votes: []),
             ]),
             meal(11, date: today, slot: "breakfast", status: "done", entries: [entry(102, recipe: 359, title: "西红柿炒鸡蛋", votes: [])]),
-            meal(12, date: yesterday, slot: "dinner", entries: [entry(103, recipe: 359, title: "西红柿炒鸡蛋", lastCooked: yesterday, votes: [])]),
+            meal(12, date: yesterday, slot: "dinner", entries: [entry(103, recipe: 359, title: "西红柿炒鸡蛋", lastCooked: yesterday, cooked: true, votes: [])]),
             meal(13, date: today, slot: "late_night", entries: []),
         ]
         let store = try await connected()
@@ -135,7 +138,96 @@ final class MealPlanTests: XCTestCase {
         XCTAssertTrue(lunch.dishes[1].isFreeText)
         XCTAssertTrue(store.todayMeal(.breakfast)?.dishes.allSatisfy(\.isCooked) == true, "a done meal's dishes are cooked")
         let earlier = try XCTUnwrap(store.unfinishedEarlierMeals.first)
-        XCTAssertTrue(earlier.dishes[0].isCooked, "cooked on the meal's day, though the meal is still planned")
+        XCTAssertTrue(earlier.dishes[0].isCooked, "cooked in this meal, though the meal is still planned")
+    }
+
+    // MARK: 审查 #253 的回归测试
+
+    /// 1. 这台设备上新建的饭刷新后还用本机 id：做饭进度、投票表都还对得上
+    func testRefreshKeepsLocalIDsOfMealsCreatedHere() async throws {
+        let store = try await connected()
+        let recipe = RemoteID.uuid(.recipe, 359)
+        store.propose(recipe, origin: .library, meal: .dinner, day: .now)
+        await store.waitForPendingWrites()
+        let local = try XCTUnwrap(store.todayMeal(.dinner))
+        let dish = try XCTUnwrap(local.dishes.first)
+        XCTAssertEqual(store.backendID(local.id, .meal), 40)
+        let key = CookSession.key(meal: local.id)
+        store.startCookSession(key: key, title: "晚餐", meal: .dinner, mealID: local.id, recipeIDs: [recipe], entryIDs: [dish.id], deducted: false)
+        defer { store.abandonCook(key); store.clearCookState() }
+
+        serverMeals = [meal(40, date: APIDate.string(.now), slot: "dinner", entries: [entry(400, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+        await store.refreshFromServer()
+        XCTAssertEqual(store.todayMeal(.dinner)?.id, local.id, "the meal keeps the ID the cook session holds")
+        XCTAssertEqual(store.todayMeal(.dinner)?.dishes.first?.id, dish.id)
+        XCTAssertNotNil(store.cookSession(forMeal: local.id))
+        XCTAssertEqual(store.meals.count, 1, "no second copy of the meal")
+
+        // 重开 App：存下的进度换成服务器的 id
+        let restored = try XCTUnwrap(store.cookSession(key)).remapped([local.id: 40, dish.id: 400])
+        XCTAssertEqual(restored.mealID, RemoteID.uuid(.meal, 40))
+        XCTAssertEqual(restored.key, CookSession.key(meal: RemoteID.uuid(.meal, 40)))
+        XCTAssertEqual(restored.entryIDs, [RemoteID.uuid(.mealEntry, 400)])
+    }
+
+    /// 2. 拿掉最后一道菜只删这道；服务器上这顿还有别人刚加的菜时不删整顿，放回来
+    func testRemovingTheLastDishKeepsADishSomeoneElseJustAdded() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+        let store = try await connected()
+        freshMeal = meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(105, text: "饺子", votes: [])])
+        store.removeDish(RemoteID.uuid(.mealEntry, 100))
+        await store.waitForPendingWrites()
+
+        let writes = requests.filter { $0.method != "GET" }.map { "\($0.method) \($0.path)" }
+        XCTAssertEqual(writes, ["DELETE /api/meals/10/entries/100"])
+        XCTAssertEqual(store.plannedMeal(RemoteID.uuid(.meal, 10))?.dishes.map(\.id), [RemoteID.uuid(.mealEntry, 105)])
+    }
+
+    func testRemovingTheLastDishDeletesTheMealWhenTheServerSaysItIsEmpty() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+        let store = try await connected()
+        freshMeal = meal(10, date: APIDate.string(.now), slot: "lunch", entries: [])
+        store.removeDish(RemoteID.uuid(.mealEntry, 100))
+        await store.waitForPendingWrites()
+
+        let writes = requests.filter { $0.method != "GET" }.map { "\($0.method) \($0.path)" }
+        XCTAssertEqual(writes, ["DELETE /api/meals/10/entries/100", "DELETE /api/meals/10"])
+        XCTAssertNil(store.plannedMeal(RemoteID.uuid(.meal, 10)))
+    }
+
+    /// 3. 没建成的饭不留在本机；点重试放回来再建
+    func testAFailedCreateDoesNotLeaveALocalOnlyMeal() async throws {
+        let store = try await connected()
+        failCreate = true
+        store.propose(RemoteID.uuid(.recipe, 359), origin: .library, meal: .dinner, day: .day(1))
+        await store.waitForPendingWrites()
+        XCTAssertTrue(store.meals.isEmpty, "the failed meal is gone")
+        await store.refreshFromServer()
+        XCTAssertTrue(store.meals.isEmpty, "a refresh does not bring it back")
+        let retry = try XCTUnwrap(store.banner?.retry)
+
+        failCreate = false
+        retry()
+        await store.waitForPendingWrites()
+        XCTAssertEqual(store.meals.count, 1)
+        XCTAssertEqual(store.backendID(store.meals[0].id, .meal), 40)
+        XCTAssertTrue(store.mealsAwaitingCreate.isEmpty)
+    }
+
+    /// 4. 「做好了」看的是这顿饭，不是菜谱最近一次哪天做的；同一餐有几顿时打开还有菜要做的那顿
+    func testCookedStateBelongsToTheMealAndStartOpensAMealWithDishesLeft() async throws {
+        let today = APIDate.string(.now)
+        serverMeals = [
+            meal(10, date: today, slot: "lunch", entries: [entry(100, recipe: 359, title: "米饭", lastCooked: today, cooked: true, votes: [])]),
+            meal(11, date: today, slot: "dinner", status: "done", entries: [entry(110, recipe: 359, title: "米饭", lastCooked: today, votes: [])]),
+            meal(12, date: today, slot: "dinner", entries: [entry(120, recipe: 359, title: "米饭", lastCooked: today, votes: [])]),
+        ]
+        let store = try await connected()
+        XCTAssertTrue(store.plannedMeal(RemoteID.uuid(.meal, 10))?.dishes[0].isCooked == true)
+        XCTAssertFalse(store.plannedMeal(RemoteID.uuid(.meal, 12))?.dishes[0].isCooked == true,
+                       "rice cooked at lunch is not cooked in a planned dinner")
+        XCTAssertEqual(store.todayMeal(.dinner)?.id, RemoteID.uuid(.meal, 11))
+        XCTAssertEqual(store.todayMealToCook(.dinner)?.id, RemoteID.uuid(.meal, 12), "the done meal is skipped")
     }
 
     func testPlanningSendsCreateThenAddEntry() async throws {
@@ -248,6 +340,10 @@ final class MealPlanTests: XCTestCase {
         switch (method, path) {
         case ("GET", "/api/meals"):
             return (200, "[" + serverMeals.joined(separator: ",") + "]")
+        case ("GET", let p) where p.hasPrefix("/api/meals/"):
+            return freshMeal.map { (200, $0) } ?? (404, #"{"code":"meal_not_found"}"#)
+        case ("POST", "/api/meals") where failCreate:
+            return (500, #"{"code":"internal_error"}"#)
         case ("POST", "/api/meals"):
             let id = nextMealID
             nextMealID += 1
@@ -286,12 +382,12 @@ final class MealPlanTests: XCTestCase {
     }
 
     private func entry(_ id: Int, recipe: Int? = nil, text: String? = nil, title: String? = nil, lastCooked: String? = nil,
-                       votes: [(Int, String)]) -> String {
+                       cooked: Bool = false, votes: [(Int, String)]) -> String {
         let voteJSON = votes.map { #"{"member_id": \#($0.0), "value": "\#($0.1)", "updated_at": "2026-12-13T00:00:00", "member_archived": \#($0.0 == 2)}"# }
         return #"""
         {"id": \#(id), "position": \#(id % 10), "recipe_id": \#(recipe.map(String.init) ?? "null"),
          "text": \#(text.map { "\"\($0)\"" } ?? "null"), "title": "\#(title ?? text ?? "")",
-         "last_cooked_on": \#(lastCooked.map { "\"\($0)\"" } ?? "null"), "votes": [\#(voteJSON.joined(separator: ","))]}
+         "last_cooked_on": \#(lastCooked.map { "\"\($0)\"" } ?? "null"), "cooked": \#(cooked), "votes": [\#(voteJSON.joined(separator: ","))]}
         """#
     }
 }

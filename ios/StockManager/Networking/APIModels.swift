@@ -12,6 +12,8 @@ enum API {
 
     struct Health: Decodable, Hashable { let status: String; let version: String }
     struct Message: Decodable, Hashable { let message: String }
+    /// 204 No Content
+    struct NoContent: Decodable, Hashable {}
 
     /// 错误统一格式：{"code": "...", "params": {...}, "detail": ...}
     struct ErrorBody: Decodable {
@@ -137,6 +139,8 @@ enum API {
         /// 菜谱的当前名字；自由文本就是那句话
         let title: String
         let lastCookedOn: String?
+        /// 在这顿饭里做过（做饭时带了这顿的 meal_id）。旧服务器没有
+        let cooked: Bool?
         let votes: [MealVote]
     }
 

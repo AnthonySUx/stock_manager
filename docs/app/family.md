@@ -67,7 +67,11 @@ one date and slot.
 
 Meal entries include `last_cooked_on`, the linked recipe's most recent
 cook date in the household timezone. It is null for a recipe that has
-never been cooked and for free-text entries.
+never been cooked and for free-text entries. It belongs to the recipe, not
+to the meal: rice cooked at lunch also has today's date in a planned dinner.
+`cooked` says whether the entry was cooked as part of this meal (a cook
+recorded with this meal's `meal_id`). When a meal lists the same recipe more
+than once, its cooks mark those entries in order.
 
 Send `meal_id` when [recording a cook](recipes.md#consume-preview-and-cook)
 for a recipe in a planned meal. The meal becomes `done` once each recipe

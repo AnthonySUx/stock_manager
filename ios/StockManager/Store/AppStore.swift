@@ -185,6 +185,8 @@ final class AppStore {
     var recipeLocaleRevision = 0
     /// 这台设备新建、已经存到服务器上的记录：本机 id → 后端 id
     var createdIDs: [UUID: Int] = [:]
+    /// 这台设备上新建、「新建」请求还在排队的饭（#115）。刷新时只留这些没有后端 id 的饭
+    var mealsAwaitingCreate: Set<UUID> = []
     /// 写回服务器的请求排成一条队，按顺序发
     var syncChain: Task<Void, Never>?
     /// 还没发完的写入数

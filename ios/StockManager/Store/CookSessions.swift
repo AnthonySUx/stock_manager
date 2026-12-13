@@ -5,7 +5,7 @@ import SwiftUI
 /// 连服务器时进度和计时存在这台设备上（`CookStateStore`），App 被杀掉后重开还在。
 struct CookSession: Identifiable, Hashable, Codable {
     var id: String { key }
-    let key: String
+    private(set) var key: String
     let title: String
     let meal: MealSlot?
     /// 从餐计划里哪顿饭开始做的（#115）。旧版本存下的进度没有，按 meal 找今天那一餐
@@ -26,6 +26,18 @@ struct CookSession: Identifiable, Hashable, Codable {
     var allDone: Bool { recipeIDs.allSatisfy { done.contains($0) } }
 
     static func key(meal id: UUID) -> String { "meal:\(id.uuidString)" }
+
+    /// 这台设备上新建的饭和菜换成服务器的 id（重开 App 后餐计划里只有服务器的 id）
+    func remapped(_ created: [UUID: Int]) -> CookSession {
+        var s = self
+        if let old = mealID, let b = created[old] {
+            let new = RemoteID.uuid(.meal, b)
+            s.mealID = new
+            if key == Self.key(meal: old) { s.key = Self.key(meal: new) }
+        }
+        s.entryIDs = entryIDs.map { id in id.map { created[$0].map { RemoteID.uuid(.mealEntry, $0) } ?? $0 } }
+        return s
+    }
     static func key(_ recipeID: UUID) -> String { "dish:\(recipeID.uuidString)" }
 
     init(key: String, title: String, meal: MealSlot?, mealID: UUID? = nil, recipeIDs: [UUID], entryIDs: [UUID?], deducted: Bool) {
@@ -139,7 +151,7 @@ extension AppStore {
 
     /// 回到烹饪：打开原来的弹窗，停在原来的步骤
     func resumeCook(_ s: CookSession) {
-        if let id = s.mealID ?? s.meal.flatMap({ todayMeal($0)?.id }) { sheet = .cookMeal(id) }
+        if let id = s.mealID ?? s.meal.flatMap({ todayMealToCook($0)?.id }) { sheet = .cookMeal(id) }
         else if let rid = s.recipeIDs.first { sheet = .cook(rid, s.entryIDs.first ?? nil) }
     }
 }

@@ -35,6 +35,13 @@ extension AppStore {
     /// 今天这一餐（同一餐有几顿时取第一顿：App 自己总是往已有的那顿里加菜）
     func todayMeal(_ slot: MealSlot) -> PlannedMeal? { todayMeals.first { $0.slot == slot } }
 
+    /// 首页这一餐的「开始 / 继续做这顿饭」打开哪顿：做到一半的那顿；没有就第一顿还有菜要做的（同一餐有几顿、前一顿做完了时不会打开做完的那顿）
+    func todayMealToCook(_ slot: MealSlot) -> PlannedMeal? {
+        let inSlot = todayMeals.filter { $0.slot == slot }
+        return inSlot.first { cookSession(forMeal: $0.id) != nil }
+            ?? inSlot.first { $0.isPlanned && !$0.cookableDishes.isEmpty }
+    }
+
     func plannedMeal(_ id: UUID) -> PlannedMeal? { meals.first { $0.id == id } }
 
     /// 这道菜在哪顿饭里
@@ -159,29 +166,47 @@ extension AppStore {
                           logText: L("提议\(label)吃「\(name)」"))
     }
 
-    /// 新建一顿饭
+    /// 新建一顿饭。连服务器时，「新建」排队期间这顿饭先显示在本机；没建成就从本机拿掉（横幅上点重试再放回来、再建一次），
+    /// 不会留下一顿只在这台设备上、往里加菜都会失败的饭
     @discardableResult
     func createMeal(day: Date, slot: MealSlot, dishes: [MenuEntry], note: String, toast: String? = nil, logText: String? = nil) -> Bool {
         let meal = PlannedMeal(day: day, slot: slot, note: note.trimmingCharacters(in: .whitespacesAndNewlines),
                                createdBy: meID, dishes: dishes)
         let label = mealLabel(day, slot)
-        return changeMeals("安排一顿饭", toast: toast ?? L("已安排\(label)"), {
+        let ok = changeMeals("安排一顿饭", toast: toast ?? L("已安排\(label)"), {
             self.meals.append(meal)
             self.log(logText ?? L("安排了\(label)"), symbol: "calendar.badge.plus")
         }, label: L("安排\(label)")) { client, store in
-            let body = API.MealCreate(date: APIDate.string(meal.day), slot: meal.slot.serverValue,
-                                      note: meal.note.isEmpty ? nil : meal.note,
-                                      entries: try meal.dishes.map(store.entryInput))
-            let created = try await client.createMeal(body)
-            guard store.usesServer(client), !Task.isCancelled else { return }
-            store.createdIDs[meal.id] = created.id
-            for (dish, entry) in zip(meal.dishes, created.entries.sorted { $0.position < $1.position }) {
-                store.createdIDs[dish.id] = entry.id
+            guard store.backendID(meal.id, .meal) == nil else { return }
+            if !store.meals.contains(where: { $0.id == meal.id }) {
+                store.meals.append(meal)   // 点了重试：放回来
+                store.mealsAwaitingCreate.insert(meal.id)
+            }
+            do {
+                let body = API.MealCreate(date: APIDate.string(meal.day), slot: meal.slot.serverValue,
+                                          note: meal.note.isEmpty ? nil : meal.note,
+                                          entries: try meal.dishes.map(store.entryInput))
+                let created = try await client.createMeal(body)
+                store.mealsAwaitingCreate.remove(meal.id)
+                guard store.usesServer(client), !Task.isCancelled else { return }
+                store.createdIDs[meal.id] = created.id
+                for (dish, entry) in zip(meal.dishes, created.entries.sorted { $0.position < $1.position }) {
+                    store.createdIDs[dish.id] = entry.id
+                }
+            } catch {
+                store.mealsAwaitingCreate.remove(meal.id)
+                if store.usesServer(client), !(error is CancellationError) {
+                    store.meals.removeAll { $0.id == meal.id }
+                }
+                throw error
             }
         }
+        if ok && server != nil { mealsAwaitingCreate.insert(meal.id) }
+        return ok
     }
 
-    /// 从菜单拿掉一道菜（谁加的都能拿掉；不同意用投票表达）。拿掉最后一道、又没写备注的那顿一起删掉
+    /// 从菜单拿掉一道菜（谁加的都能拿掉；不同意用投票表达）。拿掉最后一道、又没写备注的那顿，本机先不显示；
+    /// 服务器上只删这道菜，再读一遍这顿饭：确实空了、也没备注才删整顿（别人刚加的菜或备注不会被一起删掉）
     func removeDish(_ entryID: UUID) {
         guard let meal = mealContaining(entryID), let dish = meal.dishes.first(where: { $0.id == entryID }) else { return }
         let name = dishTitle(dish)
@@ -192,10 +217,18 @@ extension AppStore {
             if dropsMeal { self.meals.remove(at: i) } else { self.meals[i].dishes.removeAll { $0.id == entryID } }
         }, label: L("拿掉「\(name)」")) { client, store in
             guard let m = store.backendID(mealID, .meal) else { return }   // 还没上传过：服务器上本来就没有
-            if dropsMeal {
-                try await client.deleteMeal(m)
-            } else if let e = store.backendID(entryID, .mealEntry) {
+            if let e = store.backendID(entryID, .mealEntry) {
                 try await client.deleteMealEntry(m, e)
+            }
+            guard dropsMeal else { return }
+            let fresh = try await client.meal(m)
+            guard store.usesServer(client), !Task.isCancelled else { return }
+            if fresh.entries.isEmpty && (fresh.note ?? "").isEmpty {
+                try await client.deleteMeal(m)
+            } else if !store.meals.contains(where: { store.backendID($0.id, .meal) == m }),
+                      let kept = store.serverMeal(fresh) {
+                // 别人刚往里加了菜或写了备注：这顿留着，按服务器的样子放回来
+                store.meals += store.keepingLocalIDs([kept])
             }
         }
         guard ok else { return }
@@ -325,7 +358,7 @@ extension AppStore {
     /// 用服务器上这段日子的饭替换本机的（这台设备刚建、还没传上去的留着）
     @MainActor
     func mergeServerMeals(_ list: [API.Meal], from first: Date, through last: Date) {
-        let incoming = list.compactMap(serverMeal)
+        let incoming = keepingLocalIDs(list.compactMap(serverMeal))
         let ids = Set(incoming.map(\.id))
         meals.removeAll { m in
             ids.contains(m.id) || (m.day >= first && m.day <= last && backendID(m.id, .meal) != nil)
@@ -333,7 +366,28 @@ extension AppStore {
         meals += incoming
     }
 
-    /// 服务器上的一顿饭 → App 里的。菜的「做好了」：这顿饭做完了，或者这道菜谱最近一次就是这一天做的
+    /// 这台设备上建的饭和菜，建好后服务器给了 id（记在 createdIDs）。刷新时沿用本机的 id，
+    /// 做饭进度、开着的投票表等拿着本机 id 的地方才对得上
+    func keepingLocalIDs(_ incoming: [PlannedMeal]) -> [PlannedMeal] {
+        var mealIDs: [Int: UUID] = [:], dishIDs: [Int: UUID] = [:]
+        for m in meals {
+            if RemoteID.backendID(m.id, as: .meal) == nil, let b = createdIDs[m.id] { mealIDs[b] = m.id }
+            for d in m.dishes where RemoteID.backendID(d.id, as: .mealEntry) == nil {
+                if let b = createdIDs[d.id] { dishIDs[b] = d.id }
+            }
+        }
+        guard !mealIDs.isEmpty || !dishIDs.isEmpty else { return incoming }
+        return incoming.map { m in
+            var m = m
+            if let b = RemoteID.backendID(m.id, as: .meal), let local = mealIDs[b] { m.id = local }
+            for i in m.dishes.indices {
+                if let b = RemoteID.backendID(m.dishes[i].id, as: .mealEntry), let local = dishIDs[b] { m.dishes[i].id = local }
+            }
+            return m
+        }
+    }
+
+    /// 服务器上的一顿饭 → App 里的。菜的「做好了」：这顿饭做完了，或者这道菜在这顿饭里做过（做饭时带了 meal_id）
     func serverMeal(_ m: API.Meal) -> PlannedMeal? {
         guard let slot = MealSlot(serverValue: m.slot), let day = APIDate.date(m.date) else { return nil }
         let status = PlannedMeal.Status(rawValue: m.status) ?? .planned
@@ -341,7 +395,8 @@ extension AppStore {
         let dishes = m.entries.sorted { $0.position < $1.position }.map { e -> MenuEntry in
             var reactions: [UUID: MenuReaction] = [:]
             for v in e.votes { reactions[RemoteID.uuid(.member, v.memberId)] = MenuReaction(serverValue: v.value) }
-            let cooked = status == .done || (e.recipeId != nil && e.lastCookedOn == m.date)
+            // last_cooked_on 是菜谱的，不是这顿饭的：中午做过的米饭，晚饭里的那份还没做
+            let cooked = status == .done || (e.recipeId != nil && e.cooked == true)
             return MenuEntry(id: RemoteID.uuid(.mealEntry, e.id), recipeID: e.recipeId.map { RemoteID.uuid(.recipe, $0) },
                              text: e.recipeId == nil ? (e.text ?? e.title) : e.title, meal: slot, proposedBy: creator,
                              proposedAt: day, origin: .plan, status: cooked ? .cooked(by: nil, at: day) : .proposed,

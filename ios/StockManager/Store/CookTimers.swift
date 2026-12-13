@@ -7,7 +7,7 @@ import AudioToolbox
 /// 存的是「几点到」而不是倒数的秒数，App 被挂起后回来仍然准；暂停时存剩下几秒。
 struct CookTimer: Identifiable, Hashable, Codable {
     let id: UUID
-    let sessionKey: String
+    var sessionKey: String
     let recipeID: UUID
     /// 第几步（从 0 数）；点计时条回到这一步
     let step: Int
@@ -238,11 +238,19 @@ extension AppStore {
     struct SavedCookState: Codable {
         var sessions: [CookSession]
         var timers: [CookTimer]
+        /// 这台设备上新建的饭和菜：本机 id → 服务器 id。重开 App 后饭菜换成服务器的 id，进度跟着换
+        var createdMealIDs: [UUID: Int]? = nil
     }
 
     func saveCookState() {
         guard isServerMode else { return }
-        let state = SavedCookState(sessions: cookSessions, timers: cookTimers)
+        var created: [UUID: Int] = [:]
+        for s in cookSessions {
+            for id in [s.mealID].compactMap({ $0 }) + s.entryIDs.compactMap({ $0 }) {
+                if let b = createdIDs[id] { created[id] = b }
+            }
+        }
+        let state = SavedCookState(sessions: cookSessions, timers: cookTimers, createdMealIDs: created.isEmpty ? nil : created)
         if state.sessions.isEmpty && state.timers.isEmpty {
             UserDefaults.standard.removeObject(forKey: Self.cookStateKey)
         } else if let data = try? JSONEncoder().encode(state) {
@@ -256,8 +264,15 @@ extension AppStore {
               let data = UserDefaults.standard.data(forKey: Self.cookStateKey),
               let state = try? JSONDecoder().decode(SavedCookState.self, from: data) else { return }
         let known = Set(recipes.map(\.id))
+        let created = state.createdMealIDs ?? [:]
+        var renamedKeys: [String: String] = [:]
         cookSessions = state.sessions.compactMap { s in
             var s = s
+            if !created.isEmpty {
+                let old = s.key
+                s = s.remapped(created)
+                if s.key != old { renamedKeys[old] = s.key }
+            }
             let keep = s.recipeIDs.indices.filter { known.contains(s.recipeIDs[$0]) }
             guard !keep.isEmpty else { return nil }
             s.recipeIDs = keep.map { s.recipeIDs[$0] }
@@ -266,7 +281,15 @@ extension AppStore {
             return s
         }
         let sessionKeys = Set(cookSessions.map(\.key))
-        cookTimers = state.timers.filter { sessionKeys.contains($0.sessionKey) && known.contains($0.recipeID) }
+        cookTimers = state.timers.map { t in
+            var t = t
+            if let key = renamedKeys[t.sessionKey] {
+                t.sessionKey = key
+                // 已排好的通知里带着旧的 key：换成新的，点通知才回得到这次做饭
+                if let end = t.endDate, !t.finished, end > .now { timerNotifier.schedule(t, after: end.timeIntervalSinceNow) }
+            }
+            return t
+        }.filter { sessionKeys.contains($0.sessionKey) && known.contains($0.recipeID) }
         checkCookTimers()
         saveCookState()
     }
