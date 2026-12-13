@@ -617,7 +617,16 @@ extension AppStore {
                                                      location: lastLocation.isEmpty ? "未指定" : lastLocation)
             do {
                 await waitForPendingWrites()
-                _ = try await client.confirmIntake(.init(defaults: defaults, items: items))
+                guard usesServer(client), intake === session else { return false }
+                let body = API.IntakeConfirmRequest(defaults: defaults, items: items)
+                let writer = try session.confirmWrite.client(for: body, form: session.confirmationID, using: client)
+                do {
+                    _ = try await writer.confirmIntake(body)
+                } catch APIError.server(409, "request_already_applied", _) {
+                    // 已写入但没有响应，下面刷新后按成功收尾。
+                }
+                session.confirmWrite = FormWriteIdentity()
+                guard usesServer(client), intake === session else { return false }
             } catch is CancellationError {
                 return false
             } catch {

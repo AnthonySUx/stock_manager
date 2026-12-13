@@ -190,6 +190,11 @@ final class AppStore {
     var syncChain: Task<Void, Never>?
     /// 还没发完的写入数
     var pendingWrites = 0
+    var queuedWrites = 0
+    @ObservationIgnored var creationIssues: [UUID: CreationIssue] = [:]
+    var writeRevision = 0
+    var refreshRequested = false
+    var moveWrite = FormWriteIdentity()
     var writeFailureRevision = 0
     var isChangingAccount = false
     var isChangingServerContext: Bool { isChangingAccount || switchingSpace || spaceRecovery != nil }

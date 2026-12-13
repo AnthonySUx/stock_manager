@@ -32,7 +32,13 @@ extension AppStore {
             return
         }
         do {
-            _ = try await client.copyRecipe(backend, to: space.id)
+            do {
+                _ = try await client.copyRecipe(backend, to: space.id)
+            } catch APIError.server(409, "request_already_applied", _) {
+                guard usesServer(client) else { return }
+                await refreshFromServer()
+            }
+            guard usesServer(client) else { return }
             showToast(L("已复制到「\(space.name)」"), symbol: "doc.on.doc")
         } catch APIError.sessionInvalid {
             // handleSessionInvalid went back to sign-in
@@ -70,17 +76,25 @@ extension AppStore {
     @MainActor
     @discardableResult
     func moveItem(_ id: UUID, to space: Int, quantity: Double?, location: String,
-                  categoryID: Int?, ownerID: Int?) async throws -> Double {
+                  categoryID: Int?, ownerID: Int?, formID: UUID? = nil) async throws -> Double {
         guard let client = server else { throw AppError.server }
         await waitForPendingWrites()
         guard usesServer(client), !isChangingServerContext else { throw CancellationError() }
         guard let backend = backendID(id, .item) else { throw AppError.server }
         let body = API.MoveItem(targetSpaceId: space, quantityValue: quantity, location: location,
                                 categoryId: categoryID, ownerMemberId: ownerID)
-        let moved = try await client.moveItem(backend, body)
+        let writer = try moveWrite.client(for: body, form: formID ?? id, using: client)
+        let movedQuantity: Double
+        let requested = quantity ?? item(id)?.quantity ?? 0
+        do {
+            movedQuantity = try await writer.moveItem(backend, body).quantityValue
+        } catch APIError.server(409, "request_already_applied", _) {
+            movedQuantity = requested
+        }
         guard usesServer(client) else { throw CancellationError() }
+        moveWrite = FormWriteIdentity()
         await refreshFromServer()
         guard usesServer(client) else { throw CancellationError() }
-        return moved.quantityValue
+        return movedQuantity
     }
 }

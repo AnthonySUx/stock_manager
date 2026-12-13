@@ -188,6 +188,8 @@ final class StubProtocol: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
+    nonisolated(unsafe) static var deferResponse: ((URLRequest, @escaping () -> Void) -> Bool)?
+
     override func startLoading() {
         if let failure = Self.failure {
             client?.urlProtocol(self, didFailWithError: failure)
@@ -203,6 +205,11 @@ final class StubProtocol: URLProtocol {
         }
         guard let handler = Self.handler else { return }
         let (status, body) = handler(request)
+        if Self.deferResponse?(request, { self.finish(status, body) }) == true { return }
+        finish(status, body)
+    }
+
+    private func finish(_ status: Int, _ body: String) {
         var headers = Self.responseHeaders
         headers["Content-Type"] = "application/json"
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: headers)!

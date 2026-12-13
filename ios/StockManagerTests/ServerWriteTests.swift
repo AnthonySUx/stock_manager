@@ -5,9 +5,14 @@ import XCTest
 @MainActor
 final class ServerWriteTests: XCTestCase {
 
-    struct Sent: Equatable { let method: String; let path: String; let body: String }
+    struct Sent: Equatable { let method: String; let path: String; let body: String; var key: String? }
     nonisolated(unsafe) static var sent: [Sent] = []
     nonisolated(unsafe) static var failPaths: Set<String> = []
+
+    nonisolated(unsafe) static var forced: [String: (Int, String)] = [:]
+    nonisolated(unsafe) static var stockReads = 0
+    nonisolated(unsafe) static var held: (() -> Void)?
+    nonisolated(unsafe) static var serverQty = 6
 
     private static let category = #"{"id": 9, "name": "蔬菜", "slug": "veg", "parent_id": 1, "recipe_usage": "always", "is_system": true, "sort_order": 0}"#
 
@@ -29,9 +34,14 @@ final class ServerWriteTests: XCTestCase {
     static func handler(_ req: URLRequest) -> (Int, String) {
         let method = req.httpMethod ?? "GET"
         let path = req.url!.path
+        if method == "GET", path == "/api/items" {
+            stockReads += 1
+            if serverQty != 6 { return (200, "[" + itemJSON(id: 7, name: "鸡蛋", qty: Double(serverQty)) + "]") }
+        }
         if method == "GET" { return ServerModeTests.household(req) }
         let body = String(data: Self.body(of: req), encoding: .utf8) ?? ""
-        sent.append(Sent(method: method, path: path, body: body))
+        sent.append(Sent(method: method, path: path, body: body, key: req.value(forHTTPHeaderField: "Idempotency-Key")))
+        if let value = forced[path] { return value }
         if failPaths.contains(path) { return (500, #"{"code": "internal_error", "params": {}, "detail": "boom"}"#) }
         switch (method, path) {
         case ("POST", "/api/items"): return (201, itemJSON(id: 50, name: "新买的", qty: 1))
@@ -80,6 +90,8 @@ final class ServerWriteTests: XCTestCase {
         savedMember = UserDefaults.standard.object(forKey: "server.memberID")
         Self.sent = []
         Self.failPaths = []
+        Self.serverQty = 6
+        Self.forced = [:]
         StubProtocol.handler = Self.handler
         UserDefaults.standard.set(1, forKey: "server.memberID")
         store = AppStore()
@@ -87,6 +99,9 @@ final class ServerWriteTests: XCTestCase {
     }
 
     override func tearDown() {
+        StubProtocol.deferResponse = nil
+        Self.held?()
+        Self.held = nil
         StubProtocol.handler = nil
         UserDefaults.standard.set(savedCookState, forKey: AppStore.cookStateKey)
         UserDefaults.standard.set(savedMember, forKey: "server.memberID")
@@ -318,7 +333,10 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(try payload(requests[0]) as? [String: String], ["notes": "A"])
         for (i, key) in ["notes", "quantity_value"].enumerated() {
             let json = try payload(requests[i + 1])
-            XCTAssertEqual(Array(json.keys), [key])
+            if key == "quantity_value" {
+                XCTAssertEqual(json["expected_quantity_value"] as? Int, 2)
+                XCTAssertEqual(json.count, 2)
+            } else { XCTAssertEqual(Array(json.keys), [key]) }
             XCTAssertTrue(json[key] is NSNull)
         }
     }
@@ -590,6 +608,295 @@ final class ServerWriteTests: XCTestCase {
     }
 
     // MARK: 失败
+
+    func testLostConsumptionRetryAndNewIntent() async throws {
+        let id = egg.id
+        let path = "/api/items/7/consume"
+        Self.forced[path] = (200, "")
+        Self.serverQty = 4
+        store.commit("消耗") { self.store.consume(id, amount: 2) }
+        await store.waitForPendingWrites()
+        let before = Self.stockReads
+        Self.forced = [:]
+        try XCTUnwrap(store.banner?.retry)()
+        await store.waitForPendingWrites()
+        XCTAssertEqual(Self.stockReads, before + 1)
+        store.commit("消耗") { self.store.consume(id, amount: 2) }
+        let requests = await writes()
+        XCTAssertEqual(requests.map(\.path), [path, path, path])
+        guard requests.count == 3 else { return }
+        XCTAssertNotNil(requests[0].key.flatMap(UUID.init(uuidString:)))
+        XCTAssertEqual(requests[0].key, requests[1].key)
+        XCTAssertNotEqual(requests[1].key, requests[2].key)
+    }
+
+    func testRetryCreateAndPartialPurchaseWithUnit() async throws {
+        Self.failPaths = ["/api/items"]
+        var value = egg
+        value.id = UUID()
+        store.commit("添加库存") { self.store.addItem(value) }
+        await store.waitForPendingWrites()
+        Self.failPaths = []
+        try XCTUnwrap(store.banner?.retry)()
+        let creates = await writes()
+        XCTAssertEqual(creates.count, 2)
+        XCTAssertNotNil(creates.first?.key)
+        XCTAssertEqual(creates.first?.key, creates.last?.key)
+
+        let id = await boughtTomato()
+        store.shopping[0].setUnit("")
+        Self.failPaths = ["/api/restock/3/done"]
+        store.commit("入库") {
+            _ = self.store.stockIn([.init(shoppingID: id, name: "番茄", qty: 1, unit: "kg",
+                                           location: "A", expiry: nil)], reviewed: true)
+            self.store.settleShortfall(id, keepRest: true, shortfall: 1)
+        }
+        await store.waitForPendingWrites()
+        Self.failPaths = []
+        try XCTUnwrap(store.banner?.retry)()
+        let requests = await writes()
+        let done = requests.filter { $0.path.hasSuffix("/done") }
+        XCTAssertEqual(done.count, 2)
+        XCTAssertNotNil(done.first?.key)
+        XCTAssertEqual(done.first?.key, done.last?.key)
+        XCTAssertEqual(done.first?.body, done.last?.body)
+        XCTAssertNotEqual(requests.first?.key, done.first?.key)
+    }
+
+    func testAlreadyAppliedAndRepeatedDeletion() async throws {
+        let id = egg.id
+        Self.forced["/api/items/7/consume"] = (409, #"{"code":"request_already_applied"}"#)
+        Self.serverQty = 3
+        store.commit("消耗") { self.store.consume(id, amount: 1) }
+        await store.waitForPendingWrites()
+        XCTAssertNil(store.banner)
+        XCTAssertEqual(egg.quantity, 3)
+        Self.forced["/api/items/7"] = (404, #"{"code":"item_not_found"}"#)
+        store.commit("删除") { self.store.deleteItem(id) }
+        await store.waitForPendingWrites()
+        try XCTUnwrap(store.banner?.retry)()
+        await store.waitForPendingWrites()
+        XCTAssertNil(store.banner)
+        XCTAssertNil(Self.sent.last?.key)
+    }
+
+    func testAbsoluteQuantitiesAndConflictFeedback() async throws {
+        var edited = egg
+        edited.quantity = 8
+        Self.forced["/api/items/7"] = (409, #"{"code":"item_quantity_changed","params":{"quantity":3,"unit":"盒"}}"#)
+        Self.serverQty = 3
+        store.commit("修改库存") { self.store.updateItem(edited) }
+        await store.waitForPendingWrites()
+        let stock = try payload(XCTUnwrap(Self.sent.last))
+        XCTAssertEqual(stock["expected_quantity_value"] as? Int, 6)
+        XCTAssertEqual(egg.quantity, 3)
+        XCTAssertNil(store.banner?.retry)
+        XCTAssertTrue(store.banner?.message.contains("「鸡蛋」的数量已被改成 3 盒，你填的 8 个没有保存") == true, store.banner?.message ?? "")
+        Self.forced["/api/restock/3"] = (409, #"{"code":"restock_quantity_changed","params":{"quantity":null,"unit":null}}"#)
+        store.shopping[0].quantity = nil
+        store.commit("购物项") { self.store.shopping[0].quantity = 5 }
+        await store.waitForPendingWrites()
+        let restock = try payload(XCTUnwrap(Self.sent.last))
+        XCTAssertTrue(restock["expected_quantity_value"] is NSNull)
+        XCTAssertNil(store.banner?.retry)
+        XCTAssertTrue(store.banner?.message.contains("未填写") == true)
+    }
+
+    func testDirectFormRetries() async throws {
+        let id = egg.id
+        let client = try XCTUnwrap(store.server)
+        Self.failPaths = ["/api/items/7/move", "/api/intake/confirm"]
+        for qty in [1.0, 1.0, 2.0, 1.0] {
+            _ = try? await store.moveItem(id, to: 2, quantity: qty, location: "A", categoryID: 9, ownerID: nil)
+        }
+        var candidate = AICandidate(name: "番茄", qty: "2", unit: "个", subcategoryID: RemoteID.uuid(.category, 9),
+                                    expiryDays: nil, needsReview: nil)
+        candidate.merge = false
+        for qty in ["1", "1", "2", "1"] {
+            candidate.qty = qty
+            _ = await store.confirmServerIntake([candidate], client: client)
+        }
+        for path in Self.failPaths {
+            let keys = Self.sent.filter { $0.path == path }.compactMap(\.key)
+            XCTAssertEqual(keys.count, 4, path)
+            guard keys.count == 4 else { continue }
+            XCTAssertEqual(keys[0], keys[1])
+            XCTAssertNotEqual(keys[0], keys[2])
+            XCTAssertNotEqual(keys[0], keys[3])
+        }
+    }
+
+    private func holdRead() async throws -> Task<Void, Never> {
+        StubProtocol.deferResponse = { request, finish in
+            guard request.httpMethod == "GET", request.url?.path == "/api/items" else { return false }
+            Self.held = finish
+            StubProtocol.deferResponse = nil
+            return true
+        }
+        let read = Task { await store.refreshFromServer() }
+        for _ in 0..<200 where Self.held == nil { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertNotNil(Self.held)
+        return read
+    }
+
+    func testDelayedReadAndQueuedEditsCoalesce() async throws {
+        let id = egg.id
+        let before = Self.stockReads
+        let read = try await holdRead()
+        for _ in 0..<3 { store.commit("消耗") { self.store.consume(id, amount: 1) } }
+        await store.waitForPendingWrites()
+        Self.serverQty = 3
+        await store.refreshFromServer()
+        await store.refreshFromServer()
+        Self.held?()
+        Self.held = nil
+        await read.value
+        XCTAssertEqual(egg.quantity, 3)
+        XCTAssertEqual(Self.stockReads, before + 2)
+        XCTAssertFalse(store.syncing)
+    }
+
+    func testOldSpaceReadCannotTriggerAnotherLoad() async throws {
+        let read = try await holdRead()
+        await store.refreshFromServer()
+        let new = try XCTUnwrap(store.server).inSpace(99)
+        store.clearServerSession()
+        Self.serverQty = 2
+        try await store.connectServer(new)
+        let before = Self.stockReads
+        Self.held?()
+        Self.held = nil
+        await read.value
+        XCTAssertEqual(egg.quantity, 2)
+        XCTAssertEqual(Self.stockReads, before)
+    }
+
+    private func checkFailedCreate(_ path: String, label: String, id: UUID, remote: Int) async throws {
+        let first = await writes()
+        XCTAssertEqual(first.map(\.path), [path])
+        XCTAssertTrue(store.banner?.message.contains(label) == true, store.banner?.message ?? "")
+        XCTAssertTrue(store.banner?.message.contains("后续改动也没有执行") == true)
+        XCTAssertFalse(store.banner?.message.contains("无法确定新记录") == true)
+        let key = try XCTUnwrap(first.first?.key)
+        Self.failPaths = []
+        try XCTUnwrap(store.banner?.retry)()
+        let retried = await writes()
+        XCTAssertEqual(retried.map(\.path), [path, path])
+        XCTAssertEqual(retried.last?.key, key)
+        XCTAssertEqual(store.createdIDs[id], remote)
+        XCTAssertNil(store.banner)
+    }
+
+    func testFailedItemCreatePreservesRetryAfterDependentConsume() async throws {
+        Self.failPaths = ["/api/items"]
+        var value = egg
+        value.id = UUID()
+        value.name = "新鸡蛋"
+        store.commit("添加库存") { self.store.addItem(value) }
+        store.commit("消耗") { self.store.consume(value.id, amount: 1) }
+        try await checkFailedCreate("/api/items", label: "添加 新鸡蛋", id: value.id, remote: 50)
+    }
+
+    func testFailedShoppingCreatePreservesRetryAfterEditsAndPhotos() async throws {
+        Self.failPaths = ["/api/restock"]
+        store.addToShopping(name: "小葱", qty: 1, unit: "把", source: .manual)
+        let i = try XCTUnwrap(store.shopping.firstIndex { $0.name == "小葱" })
+        let id = store.shopping[i].id
+        store.commit("购物项") { self.store.shopping[i].note = "备注" }
+        var edits = NotePhotoEdits()
+        edits.added = [UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in }]
+        store.pushNotePhotoEdits(edits, shoppingID: id, name: "小葱")
+        try await checkFailedCreate("/api/restock", label: "加入 小葱", id: id, remote: 60)
+    }
+
+    func testAppliedCreateWithoutIDStopsDependentConsumption() async {
+        Self.forced["/api/items"] = (409, #"{"code":"request_already_applied"}"#)
+        var value = egg
+        value.id = UUID()
+        store.commit("添加库存") { self.store.addItem(value) }
+        store.commit("消耗") { self.store.consume(value.id, amount: 1) }
+        let sent = await writes()
+        XCTAssertEqual(sent.map(\.path), ["/api/items"])
+        XCTAssertTrue(store.banner?.message.contains("无法确定新记录") == true)
+        XCTAssertNil(store.banner?.retry)
+    }
+
+    func testUnrelatedFailureKeepsItsOwnRetry() async throws {
+        Self.failPaths = ["/api/items", "/api/items/7/consume"]
+        let existing = egg.id
+        var value = egg
+        value.id = UUID()
+        store.commit("添加库存") { self.store.addItem(value) }
+        store.commit("消耗") { self.store.consume(existing, amount: 1) }
+        await store.waitForPendingWrites()
+        XCTAssertTrue(store.banner?.message.contains("消耗") == true)
+        Self.failPaths = []
+        try XCTUnwrap(store.banner?.retry)()
+        let sent = await writes()
+        XCTAssertEqual(sent.map(\.path), ["/api/items", "/api/items/7/consume", "/api/items/7/consume"])
+    }
+
+    func testAppliedCategoryWithoutIDStopsChildren() async throws {
+        let original = store.categories
+        let before = Self.stockReads
+        Self.forced["/api/categories"] = (409, #"{"code":"request_already_applied"}"#)
+        store.categories.append(.init(name: "饮料", emoji: "", subs: [.init(name: "汽水", emoji: "", entersRecipes: false)]))
+        XCTAssertNil(store.pushCategoryChanges(from: original))
+        let requests = await writes()
+        XCTAssertEqual(requests.map(\.path), ["/api/categories"])
+        XCTAssertTrue(store.banner?.message.contains("核对") == true)
+        XCTAssertNil(store.banner?.retry)
+        XCTAssertEqual(Self.stockReads, before + 1)
+    }
+
+    func testRequestKeysAreScopedToSupportedRoutesAndStableAcrossSkippedSteps() async throws {
+        let client = try XCTUnwrap(store.server).forWrite(UUID())
+        func key(_ method: String, _ path: String, body: Data? = nil) throws -> String? {
+            try client.makeRequest(path, method: method, query: [], authenticated: true, body: body,
+                                   accept: "application/json", timeout: 1).value(forHTTPHeaderField: "Idempotency-Key")
+        }
+        for path in ["items", "items/7/consume", "items/7/move", "restock", "restock/3/done", "recipes",
+                     "recipes/1/fork", "recipes/1/cook", "recipes/1/copy", "categories", "members", "intake/confirm"] {
+            XCTAssertNotNil(try key("POST", path).flatMap(UUID.init(uuidString:)), path)
+        }
+        for path in ["meals", "meals/3/entries", "meals/3/copy"] {
+            let body = Data(#"{"value":1}"#.utf8)
+            let first = try XCTUnwrap(key("POST", path, body: body))
+            XCTAssertNotNil(UUID(uuidString: first), path)
+            XCTAssertEqual(try key("POST", path, body: body), first, path)
+            XCTAssertNotEqual(try key("POST", path, body: Data(#"{"value":2}"#.utf8)), first, path)
+        }
+        XCTAssertNil(try key("POST", "meals/3/status"))
+        XCTAssertNil(try key("PATCH", "meals/3"))
+        XCTAssertNil(try key("DELETE", "meals/3"))
+        XCTAssertNil(try key("DELETE", "meals/3/entries/5"))
+        for path in ["items/7", "restock/3"] {
+            XCTAssertNotNil(try key("PATCH", path))
+            XCTAssertNil(try key("DELETE", path))
+            XCTAssertNil(try key("GET", path))
+        }
+        for path in ["photos", "restock/3/shopping-check", "items/7", "members/2/archive", "settings"] {
+            XCTAssertNil(try key("POST", path))
+        }
+        let path = "/api/restock/3/done"
+        Self.failPaths = [path]
+        var patchDone = false
+        store.enqueue("入库") { client, _ in
+            if !patchDone {
+                _ = try await client.updateRestock(3, .init(quantityUnit: .value("kg")))
+                patchDone = true
+            }
+            _ = try await client.completeRestock(3, .init(purchasedQuantity: 1, remainingAction: "keep"))
+        }
+        await store.waitForPendingWrites()
+        Self.failPaths = []
+        try XCTUnwrap(store.banner?.retry)()
+        let requests = await writes()
+        XCTAssertEqual(requests.map(\.path), ["/api/restock/3", path, path])
+        guard requests.count == 3 else { return }
+        XCTAssertEqual(requests[1].key, requests[2].key)
+        XCTAssertNotEqual(requests[0].key, requests[1].key)
+    }
 
     func testAFailedWriteShowsABannerWithRetry() async {
         Self.failPaths = ["/api/items/7/consume"]
