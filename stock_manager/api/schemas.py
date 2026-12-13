@@ -151,7 +151,13 @@ class ItemCreate(BaseModel):
     notes: Optional[str] = None
 
 
+ExpectedQuantity = Annotated[
+    Decimal, Field(ge=0, allow_inf_nan=False), AfterValidator(quantize_stock_quantity),
+]
+
+
 class ItemUpdate(BaseModel):
+    expected_quantity_value: ExpectedQuantity | None = None
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
     label: ProductLabel = None
     category_id: Optional[int] = Field(None, gt=0)
@@ -177,7 +183,7 @@ class ItemUpdate(BaseModel):
     # Omitting a field leaves it unchanged; sending null for a NOT NULL
     # column is rejected with 422 instead of failing in the database.
     @field_validator(
-        "name", "category_id", "owner", "purchase_date", "quantity_value",
+        "name", "category_id", "owner", "purchase_date", "quantity_value", "expected_quantity_value",
         "quantity_unit", "location", "unopened_expiration_date",
         "current_expiration_date",
         mode="before",
@@ -253,6 +259,7 @@ class RestockItemCreate(BaseModel):
 
 
 class RestockItemUpdate(BaseModel):
+    expected_quantity_value: ExpectedQuantity | None = None
     needed_now: bool = False
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
     label: ProductLabel = None

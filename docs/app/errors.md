@@ -52,6 +52,11 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 404 | `item_not_found` | Stock item is missing | |
 | 404 | `restock_not_found` | Restock item is missing | |
 | 404 | `category_not_found` | Category is missing | |
+| 409 | `request_already_applied` | Write committed but response unavailable, refresh instead of retrying | |
+| 409 | `item_quantity_changed` | Item quantity differs from the expected amount | `quantity`, `unit` |
+| 409 | `restock_quantity_changed` | Restock quantity differs from the expected amount | `quantity`, `unit` (nullable) |
+| 422 | `idempotency_key_invalid` | Idempotency key is not a hyphenated UUID | |
+| 422 | `idempotency_key_reused` | Request differs from the one recorded for this key | |
 | 409 | `category_delete_conflict` | Category cannot be deleted | |
 | 409 | `restock_already_done` | Restock was completed or changed concurrently | |
 | 409 | `item_already_consumed` | Stock has been used up or moved | |

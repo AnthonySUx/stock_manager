@@ -6,6 +6,37 @@ reminders, settings and cleanup. HTTP errors are listed in
 
 ---
 
+## Retrying writes
+
+An optional `Idempotency-Key` header accepts a hyphenated UUID. Generate a new
+key per logical write and keep the original body bytes when retrying. The key
+is scoped to the source space for seven days. These routes support it:
+
+- `POST /api/items`, `PATCH /api/items/{id}`, `POST /api/items/{id}/consume`, `POST /api/items/{id}/move`
+- `POST /api/restock`, `PATCH /api/restock/{id}`, `POST /api/restock/{id}/done`
+- `POST /api/recipes`, `POST /api/recipes/{id}/fork`, `POST /api/recipes/{id}/copy`, `POST /api/recipes/{id}/cook`
+- `POST /api/categories`, `POST /api/members`, `POST /api/intake/confirm`
+
+Other routes ignore the header. Without a key, writes run normally. After
+authentication, authorization and validation, the same method, path, account
+and body replay the original successful status and JSON with
+`Idempotency-Replayed: true`. A different request with the same key returns
+`422 idempotency_key_reused`. A failed transaction leaves the key available.
+If the write committed but its response is unavailable, treat
+`409 request_already_applied` as success and refresh before any dependent step.
+Do not repeat the write under a new key.
+
+### Conditional quantity changes
+
+When patching an item or restock quantity, optionally send the previous
+quantity in `expected_quantity_value`. A restock expectation of `null` means
+there was no quantity. Items reject `null`. The expectation alone changes
+nothing and does not count as an editable field. Omission disables comparison.
+After checking for a replay, the server compares the locked quantity at
+three decimal places. A mismatch rejects the whole patch with
+`409 item_quantity_changed` or `409 restock_quantity_changed`. Check the
+current `params.quantity` and `params.unit` before editing again.
+
 ## Stock
 
 ### Adding stock

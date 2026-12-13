@@ -17,6 +17,7 @@ from stock_manager.api.ai_job_services import ACTIVE_STATUSES, clean_uploads, fi
 from stock_manager.api.auth import SESSION_LIFETIME
 from stock_manager.api.dining_guess import run_recipe_guess
 from stock_manager.api.errors import APIError
+from stock_manager.api.idempotency import prune_receipts
 from stock_manager.api.intake_schemas import ParseDraftRequest, ParseRequest, ParseResponse
 from stock_manager.api.intake_services import PreparedParse, parse_images, parse_intake, prepare_parse
 from stock_manager.api.models import AccountSession, AIJob, EmailCode, utcnow
@@ -164,6 +165,7 @@ class AIJobRunner:
             db.execute(delete(EmailCode).where(EmailCode.expires_at <= now))
         with self.sessions.begin() as db:
             db.execute(delete(AccountSession).where(AccountSession.last_used_at <= now - SESSION_LIFETIME))
+            prune_receipts(db, now)
             expired = list(db.scalars(select(AIJob).where(AIJob.expires_at <= now)))
             for job in expired:
                 db.delete(job)

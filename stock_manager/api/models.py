@@ -96,6 +96,22 @@ class Space(Base):
     updated_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now(), onupdate=utcnow)
 
 
+class WriteReceipt(Base):
+    __tablename__ = "write_receipts"
+    __table_args__ = (
+        UniqueConstraint("space_id", "request_key", name="uq_write_receipts_space_key"),
+    )
+
+    id = Column(String(36), primary_key=True)
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
+    account_id = Column(Integer, ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
+    request_key = Column(String(36), nullable=False)
+    fingerprint = Column(String(64), nullable=False)
+    status_code = Column(Integer)
+    response_json = Column(JSON(none_as_null=True))
+    created_at = Column(DateTime, nullable=False, default=utcnow, index=True)
+
+
 class SpaceInvite(Base):
     __tablename__ = "space_invites"
 

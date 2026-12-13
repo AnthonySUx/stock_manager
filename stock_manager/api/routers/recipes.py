@@ -22,6 +22,7 @@ from stock_manager.api.space_scope import use_space
 
 from stock_manager.api.rate_limit import require_ai_quota
 from stock_manager.api.members import ActivityActor
+from stock_manager.api.idempotency import WriteRoute, retryable
 from stock_manager.api.db import get_session
 from stock_manager.api.equipment_services import (
     get_household_equipment,
@@ -85,7 +86,7 @@ from stock_manager.api.step_timers import parse_step_timers
 from stock_manager.api.space_scope import missing_id_status, require_visible_ids
 from stock_manager.api.uploads import read_recipe_archive
 
-router = APIRouter(tags=["Recipes"])
+router = APIRouter(route_class=WriteRoute, tags=["Recipes"])
 logger = logging.getLogger(__name__)
 
 
@@ -487,6 +488,7 @@ def missing_to_restock_endpoint(
 @router.post(
     "/{recipe_id}/cook", response_model=CookRecipeResponse, response_model_exclude_unset=True,
 )
+@retryable
 def cook_recipe_endpoint(
     recipe_id: int,
     data: CookRecipeRequest,
@@ -576,6 +578,7 @@ def get_recipe_endpoint(recipe_id: int, requested_language: RequestedLanguage, d
 
 
 @router.post("", response_model=RecipeResponse, status_code=201)
+@retryable
 def create_recipe_endpoint(data: RecipeCreate, actor: ActivityActor, db: Session = Depends(get_session)):
     source_type = "user"
     if data.ai_draft_hash is not None and data.ai_draft_hash == recipe_draft_hash(data):
@@ -599,6 +602,7 @@ def delete_recipe_endpoint(recipe_id: int, actor: ActivityActor, db: Session = D
 
 
 @router.post("/{recipe_id}/fork", response_model=RecipeResponse)
+@retryable
 def fork_recipe_endpoint(recipe_id: int, actor: ActivityActor, requested_language: RequestedLanguage, db: Session = Depends(get_session)):
     recipe = fork_recipe(
         db, recipe_id, member=actor.member, operation_id=actor.operation_id,
@@ -610,6 +614,7 @@ def fork_recipe_endpoint(recipe_id: int, actor: ActivityActor, requested_languag
 
 
 @router.post("/{recipe_id}/copy", response_model=RecipeResponse, status_code=201)
+@retryable
 def copy_recipe_endpoint(
     recipe_id: int, data: CrossSpaceRequest, auth: CrossSpaceAuth, actor: ActivityActor,
     requested_language: RequestedLanguage,
