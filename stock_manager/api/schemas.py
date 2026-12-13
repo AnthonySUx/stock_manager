@@ -131,7 +131,21 @@ class CategoryTreeResponse(CategoryResponse):
 # ─── Stock Items ─────────────────────────────────────────────────
 
 
-class ItemCreate(BaseModel):
+class ItemPreferences(BaseModel):
+    daily_usage: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=3)
+    low_stock_days: int | None = Field(default=None, strict=True, ge=0, le=2**31 - 1)
+    restock_quantity: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=3)
+    plan_priority: bool = Field(default=False, strict=True)
+
+    @field_validator("daily_usage", "restock_quantity", mode="before")
+    @classmethod
+    def require_number(cls, value):
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float, Decimal))):
+            raise ValueError("Expected a number")
+        return value
+
+
+class ItemCreate(ItemPreferences):
     name: StrippedNonEmpty = Field(..., max_length=255)
     label: ProductLabel = None
     category_id: int = Field(..., gt=0)
@@ -156,7 +170,7 @@ ExpectedQuantity = Annotated[
 ]
 
 
-class ItemUpdate(BaseModel):
+class ItemUpdate(ItemPreferences):
     expected_quantity_value: ExpectedQuantity | None = None
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
     label: ProductLabel = None
@@ -229,6 +243,10 @@ class ItemResponse(BaseModel):
     owner_member: ItemOwnerMember | None = None
     purchase_date: str
     quantity_value: float
+    daily_usage: float | None
+    low_stock_days: int | None
+    restock_quantity: float | None
+    plan_priority: bool
     quantity_unit: str
     location: str
     unopened_expiration_date: str

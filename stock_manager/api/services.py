@@ -29,6 +29,7 @@ from stock_manager.api.schemas import MoveRequest
 
 
 DEPLETED_ITEM_STATUSES = ("consumed", "moved")
+PREFERENCE_FIELDS = ("daily_usage", "low_stock_days", "restock_quantity", "plan_priority")
 
 
 def _calculate_status(
@@ -144,6 +145,7 @@ def get_items(
     owner_member_id: int | None = None,
     location: Optional[str] = None,
     status: Optional[str] = None,
+    in_stock: bool = False,
     limit: Optional[int] = None,
     offset: int = 0,
 ) -> list[Item]:
@@ -161,6 +163,8 @@ def get_items(
     else:
         query = query.filter(Item.status != "moved")
 
+    if in_stock:
+        query = query.filter(Item.status.not_in(DEPLETED_ITEM_STATUSES))
     query = query.order_by(Item.id)
     if limit is not None:
         query = query.limit(limit)
@@ -345,7 +349,7 @@ def move_item(db: Session, item_id: int, data: MoveRequest, auth: AuthContext, o
                 raise APIError(422, "move_quantity_invalid", "Move quantity must be positive and available")
             slug = source.category.slug
             fields = {name: getattr(source, name) for name in (
-                "name", "label", "quantity_unit", "purchase_date", "opened_date",
+                *PREFERENCE_FIELDS, "name", "label", "quantity_unit", "purchase_date", "opened_date",
                 "current_expiration_date", "unopened_expiration_date", "opened_expiration_date",
             )}
             source.quantity_value -= quantity
@@ -747,6 +751,13 @@ def apply_restock_purchase(
             after={**previous, **{column.key: value for column, value in values.items()}},
             action="restock.done",
         )
+    if restock_item.source_item_id is not None:
+        source = get_item(db, restock_item.source_item_id)
+        if source is not None:
+            preferences = {name: getattr(source, name) for name in PREFERENCE_FIELDS}
+            if source.quantity_unit != stock_data["quantity_unit"]:
+                preferences.update(daily_usage=None, restock_quantity=None)
+            stock_data = {**stock_data, **preferences}
     stock_item = create_item(db, stock_data, commit=False)
     db.expire(restock_item)
     return stock_item

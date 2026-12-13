@@ -717,3 +717,21 @@ def test_copy_builtin_uses_viewer_translation(worlds):
     result = client.get(f"/api/recipes/{data['id']}", headers=target_headers).json()
     assert result["raw_markdown"] == "# 番茄炒蛋"
     assert result["ingredients"][0]["concept_id"] == data["ingredients"][0]["concept_id"]
+
+
+@pytest.mark.parametrize("quantity", [None, 0.5])
+def test_move_keeps_preferences(worlds, quantity):
+    client, _, _, alpha, seeded, _, beta = worlds
+    target, guest = _shared_space(client, alpha, beta)
+    path = f"/api/items/{seeded['item_id']}"
+    prefs = dict(daily_usage=999999999.999, low_stock_days=3, restock_quantity=0.125, plan_priority=True)
+    assert client.patch(path, headers=alpha, json=prefs).is_success
+    data = {"target_space_id": target, "location": "Pantry", "quantity_value": quantity}
+    moved = _post(client, alpha, f"{path}/move", data)
+    assert {key: moved[key] for key in prefs} == prefs
+    destination = f"/api/items/{moved['id']}"
+    assert client.get(destination, headers=alpha).status_code == 404
+    assert client.get(destination, headers=guest).json()["daily_usage"] == prefs["daily_usage"]
+    if quantity is None:
+        assert client.get(path, headers=alpha).json()["status"] == "moved"
+        assert client.get("/api/items?status=moved&in_stock=true", headers=alpha).json() == []

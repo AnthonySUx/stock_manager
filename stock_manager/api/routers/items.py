@@ -17,6 +17,7 @@ from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
 from stock_manager.api.restock_responses import restock_response
 from stock_manager.api.services import (
     DEPLETED_ITEM_STATUSES,
+    calculate_item_status,
     consume_item,
     create_item,
     delete_item,
@@ -46,6 +47,7 @@ def list_items(
     owner_member_id: int | None = Query(None, gt=0, le=2**63 - 1),
     location: Optional[str] = Query(None),
     status: Optional[str] = Query(None),
+    in_stock: bool = Query(False),
     limit: Optional[int] = Query(None, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_session),
@@ -58,6 +60,7 @@ def list_items(
         owner_member_id=owner_member_id,
         location=location,
         status=status,
+        in_stock=in_stock,
         limit=limit,
         offset=offset,
     )
@@ -102,7 +105,10 @@ def get_item_endpoint(
     item = get_item(db, item_id)
     if item is None:
         raise APIError(404, "item_not_found", "Item not found")
-    return item
+    result = schemas.ItemResponse.model_validate(item)
+    if item.status != "moved":
+        result.status = calculate_item_status(item.quantity_value, item.current_expiration_date, db)
+    return result
 
 
 @router.post("", response_model=schemas.ItemResponse, status_code=201)

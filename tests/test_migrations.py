@@ -131,6 +131,11 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
         return _compare_server_default(context, inspected, metadata, inspected_default, metadata_default, rendered)
 
     def include_object(obj, name, type_, reflected, compare_to):
+        if revision is not None and revision < "0034" and not reflected and (
+            type_ == "column" and obj.table.name == "items"
+            and name in {"daily_usage", "low_stock_days", "restock_quantity", "plan_priority"}
+        ):
+            return False
         if revision is not None and revision < "0033" and not reflected and type_ == "table" and name == "write_receipts":
             return False
         if revision is not None and revision < "0031" and not reflected and (
@@ -1191,7 +1196,8 @@ def test_0026_accepts_moved_stock_and_keeps_purchase_on_downgrade(fresh_db):
     url, engine = fresh_db
     config = _alembic(url)
     command.upgrade(config, "0025")
-    items, spaces, categories = (Base.metadata.tables[name] for name in ("items", "spaces", "categories"))
+    spaces, categories = (Base.metadata.tables[name] for name in ("spaces", "categories"))
+    items = sa.Table("items", sa.MetaData(), autoload_with=engine)
     with engine.begin() as connection:
         space = connection.scalar(sa.select(spaces.c.id).where(spaces.c.legacy.is_(True)))
         category, = connection.execute(categories.insert().values(
@@ -1222,8 +1228,8 @@ def test_0027_adds_trash_metadata_and_round_trips_existing_rows(fresh_db):
     url, engine = fresh_db
     config = _alembic(url)
     command.upgrade(config, "0026")
-    tables = Base.metadata.tables
-    spaces, categories, items = (tables[name] for name in ("spaces", "categories", "items"))
+    spaces, categories = (Base.metadata.tables[name] for name in ("spaces", "categories"))
+    items = sa.Table("items", sa.MetaData(), autoload_with=engine)
     with engine.begin() as connection:
         space_id = connection.scalar(sa.select(spaces.c.id).where(spaces.c.legacy.is_(True)))
         category_id, = connection.execute(categories.insert().values(
@@ -1236,6 +1242,7 @@ def test_0027_adds_trash_metadata_and_round_trips_existing_rows(fresh_db):
         )).inserted_primary_key
 
     command.upgrade(config, "0027")
+    items = sa.Table("items", sa.MetaData(), autoload_with=engine)
     assert _schema_diff(engine) == []
     inspector = inspect(engine)
     kinds = ("items", "restock_items", "recipes", "meals", "dining_notes")
@@ -1400,7 +1407,8 @@ def test_0032_corrects_only_earlier_package_dates(fresh_db):
     url, engine = fresh_db
     config = _alembic(url)
     command.upgrade(config, "0031")
-    spaces, categories, items = (Base.metadata.tables[name] for name in ("spaces", "categories", "items"))
+    spaces, categories = (Base.metadata.tables[name] for name in ("spaces", "categories"))
+    items = sa.Table("items", sa.MetaData(), autoload_with=engine)
     opened, early, late = "2026-12-19", "2026-12-20", "2026-12-22"
     stamp = datetime(2026, 12, 19, 12, 34, 56)
     cases = [
@@ -1449,3 +1457,32 @@ def test_0033_write_receipts(fresh_db):
     assert sa.inspect(engine).has_table("write_receipts")
     command.downgrade(config, "0032")
     assert not sa.inspect(engine).has_table("write_receipts")
+
+
+def test_0034_stock_preferences(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0033")
+    spaces, categories = (Base.metadata.tables[name] for name in ("spaces", "categories"))
+    items = sa.Table("items", sa.MetaData(), autoload_with=engine)
+    with engine.begin() as connection:
+        space_id = connection.scalar(sa.select(spaces.c.id).where(spaces.c.legacy.is_(True)))
+        category_id, = connection.execute(categories.insert().values(
+            space_id=space_id, slug="pref", name="Pref", recipe_usage="never",
+        )).inserted_primary_key
+        connection.execute(items.insert().values(
+            space_id=space_id, category_id=category_id, name="A", owner="", location="Pantry",
+            quantity_value=2, quantity_unit="pcs", purchase_date="2026-12-20",
+            unopened_expiration_date="infinite", current_expiration_date="infinite", status="active",
+        ))
+        original = connection.execute(sa.select(items)).one()
+    command.upgrade(config, "0034")
+    with engine.connect() as connection:
+        assert connection.execute(text(
+            "SELECT daily_usage, low_stock_days, restock_quantity, plan_priority FROM items"
+        )).one() == (None, None, None, False)
+        assert connection.execute(sa.select(items)).one() == original
+    command.downgrade(config, "0033")
+    assert {col["name"] for col in sa.inspect(engine).get_columns("items")} == set(items.c.keys())
+    with engine.connect() as connection:
+        assert connection.execute(sa.select(items)).one() == original
