@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import UIKit
 
@@ -126,6 +127,27 @@ enum APIErrorText {
     }
 }
 
+struct QuantityConflict: Error {
+    let quantity: Double?
+    let unit: String?
+}
+
+struct FormWriteIdentity {
+    private var fingerprint: SHA256.Digest?
+    private var operation = UUID()
+
+    mutating func client(for body: some Encodable, form: UUID, using client: APIClient) throws -> APIClient {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let digest = SHA256.hash(data: Data(form.uuidString.utf8) + (try encoder.encode(body)))
+        if digest != fingerprint {
+            fingerprint = digest
+            operation = UUID()
+        }
+        return client.forWrite(operation)
+    }
+}
+
 struct APIClient: Sendable {
     let baseURL: URL
     let token: String
@@ -145,6 +167,35 @@ struct APIClient: Sendable {
         c.spaceID = id
         c.contextID = UUID()
         return c
+    }
+
+    private(set) var writeID: UUID?
+    private(set) var retrying = false
+
+    func forWrite(_ operation: UUID, retrying: Bool = false) -> APIClient {
+        var copy = self
+        copy.writeID = operation
+        copy.retrying = retrying
+        return copy
+    }
+
+    private func requestKey(_ method: String, _ path: String, _ body: Data?) -> String? {
+        let route = path.split(separator: "/", omittingEmptySubsequences: false)
+            .map { Int($0) == nil ? String($0) : ":id" }.joined(separator: "/")
+        switch "\(method) \(route)" {
+        case "POST items", "PATCH items/:id", "POST items/:id/consume", "POST items/:id/move",
+             "POST restock", "PATCH restock/:id", "POST restock/:id/done",
+             "POST recipes", "POST recipes/:id/fork", "POST recipes/:id/copy", "POST recipes/:id/cook",
+             "POST categories", "POST members", "POST intake/confirm":
+            break
+        default: return nil
+        }
+        // 重试可能跳过已完成的步骤，不能把序号作为键的一部分。
+        let prefix = "\((writeID ?? UUID()).uuidString)\n\(method)\n\(path)\n"
+        var bytes = Array(SHA256.hash(data: Data(prefix.utf8) + (body ?? Data())).prefix(16))
+        bytes[6] = (bytes[6] & 0x0f) | 0x80
+        bytes[8] = (bytes[8] & 0x3f) | 0x80
+        return bytes.withUnsafeBytes { UUID(uuid: $0.loadUnaligned(as: uuid_t.self)).uuidString }
     }
 
     // MARK: 连接
@@ -269,6 +320,7 @@ struct APIClient: Sendable {
 
     private func send<R: Decodable, B: Encodable>(_ path: String, method: String, body: B) async throws -> R {
         let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
         encoder.keyEncodingStrategy = .convertToSnakeCase
         return try await raw(path, method: method, query: [], authenticated: true, body: try encoder.encode(body))
     }
@@ -276,7 +328,12 @@ struct APIClient: Sendable {
     private func raw<R: Decodable>(_ path: String, method: String, query: [URLQueryItem], authenticated: Bool, body: Data?) async throws -> R {
         let request = try makeRequest(path, method: method, query: query, authenticated: authenticated, body: body, accept: "application/json", timeout: 15)
         let (data, response) = try await perform(request)
-        try check(response, data: data, method: method, path: path)
+        do {
+            try check(response, data: data, method: method, path: path)
+        } catch APIError.server(404, let code, _) where retrying && method == "DELETE" && code?.hasSuffix("_not_found") == true && code != "space_not_found" {
+            if let result = API.Message(message: "") as? R { return result }
+            throw APIError.server(status: 404, code: code, message: "")
+        }
         do {
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
@@ -305,6 +362,9 @@ struct APIClient: Sendable {
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
             let body = try? decoder.decode(API.ErrorBody.self, from: data)
+            if http.statusCode == 409, body?.code == "item_quantity_changed" || body?.code == "restock_quantity_changed" {
+                throw QuantityConflict(quantity: body?.params?["quantity"]?.number, unit: body?.params?["unit"]?.string)
+            }
             if http.statusCode == 401 {
                 // 登录时密码不对也是 401（login_invalid），不能当成会话失效
                 if body?.code == "login_invalid" {
@@ -354,6 +414,9 @@ struct APIClient: Sendable {
         if authenticated && !token.isEmpty { r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         if authenticated, let spaceID, !AccountAPI.isAccountPath(path) {
             r.setValue(String(spaceID), forHTTPHeaderField: "X-Space-Id")
+        }
+        if let key = requestKey(method, path, body) {
+            r.setValue(key, forHTTPHeaderField: "Idempotency-Key")
         }
         r.httpBody = body
         return r

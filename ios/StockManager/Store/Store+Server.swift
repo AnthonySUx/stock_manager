@@ -85,6 +85,11 @@ extension AppStore {
         toast = nil
         sheet = nil
         syncChain = nil
+        queuedWrites = 0
+        pendingWrites = 0
+        syncing = false
+        refreshRequested = false
+        moveWrite = FormWriteIdentity()
     }
 
     /// 旧服务器没有返回成员 ID 时，才用本机记录或名字匹配。
@@ -129,7 +134,12 @@ extension AppStore {
     /// 刷新：重新拉一遍服务器数据（已拉过详情的菜谱保留详情）
     @MainActor
     func refreshFromServer() async {
-        guard let client = server, !syncing else { return }
+        guard let client = server else { return }
+        // 队列中的刷新不能等待自己的 Task，最后一个写入负责补拉。
+        if syncing || queuedWrites > 0 {
+            refreshRequested = true
+            return
+        }
         do {
             try await reloadFromServer(client)
         } catch is CancellationError {
@@ -146,26 +156,43 @@ extension AppStore {
     @MainActor
     private func reloadFromServer(_ client: APIClient, firstLoad: Bool = false) async throws {
         syncing = true
-        defer { syncing = false }
-
-        // If the language changes during an active refresh, repeat in the new language.
-        while true {
+        defer {
+            if usesServer(client) { syncing = false }
+        }
+        var initial = firstLoad
+        while usesServer(client) {
+            if queuedWrites > 0 && !initial {
+                refreshRequested = true
+                return
+            }
+            refreshRequested = false
             let revision = recipeLocaleRevision
+            let writes = writeRevision
             do {
-                if try await loadServerData(client, firstLoad: firstLoad, revision: revision) { return }
+                let applied = try await loadServerData(client, firstLoad: initial, revision: revision, writes: writes)
+                guard usesServer(client) else { throw CancellationError() }
+                if applied {
+                    initial = false
+                    if !refreshRequested { return }
+                }
             } catch {
-                guard revision != recipeLocaleRevision, usesServer(client) else { throw error }
+                guard usesServer(client), !initial else { throw error }
+                if case APIError.sessionInvalid = error { throw error }
+                if case APIError.server(_, "space_not_found", _) = error { throw error }
+                guard revision != recipeLocaleRevision || writes != writeRevision || refreshRequested else { throw error }
                 if Task.isCancelled {
-                    // A pull-to-refresh task can be cancelled when the language rebuilds the view.
-                    Task { await refreshFromServer() }
+                    Task {
+                        if usesServer(client) { await refreshFromServer() }
+                    }
                     throw error
                 }
             }
         }
+        throw CancellationError()
     }
 
     @MainActor
-    private func loadServerData(_ client: APIClient, firstLoad: Bool, revision: Int) async throws -> Bool {
+    private func loadServerData(_ client: APIClient, firstLoad: Bool, revision: Int, writes: Int) async throws -> Bool {
         let locale = language.serverLocale
         async let membersReq = client.members()
         async let treeReq = client.categoryTree()
@@ -183,6 +210,7 @@ extension AppStore {
         try Task.checkCancellation()
         guard usesServer(client) else { throw CancellationError() }
         guard revision == recipeLocaleRevision else { return false }
+        guard firstLoad || (writes == writeRevision && queuedWrites == 0) else { return false }
         serverAI = ai
         if let spaceList { spaces = spaceList }
 

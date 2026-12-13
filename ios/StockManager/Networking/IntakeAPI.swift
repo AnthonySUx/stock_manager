@@ -219,8 +219,10 @@ extension APIClient {
     }
 
     func confirmIntake(_ body: API.IntakeConfirmRequest) async throws -> API.IntakeConfirmResponse {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
         let r = try makeRequest("intake/confirm", method: "POST", query: [], authenticated: true,
-                                body: try JSONEncoder().encode(body), accept: "application/json", timeout: 30)
+                                body: try encoder.encode(body), accept: "application/json", timeout: 30)
         return try await plainJSON(r, path: "intake/confirm")
     }
 

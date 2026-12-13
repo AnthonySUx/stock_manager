@@ -1,6 +1,11 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "无法确定新记录，请刷新后核对，后续操作未执行。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The new record could not be identified. Check after refreshing. The remaining steps were not performed."}}, "ja": {"stringUnit": {"state": "translated", "value": "新しいデータを特定できませんでした。更新後に確認してください。後続の操作は行われていません。"}}}},
+    "「%@」的数量已被改成 %@，未能清空，请核对后重新修改" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The quantity of “%@” changed to %@ and could not be cleared. Check the quantity and edit it again."}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」の数量が%@に変更されたため、空欄にできませんでした。確認してから再編集してください。"}}}},
+    "「%@」的数量现在未填写，你填的 %@没有保存，请核对后重新修改" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The quantity of “%@” is now blank. Your entry of %@ was not saved. Check the quantity and edit it again."}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」の数量は現在未入力です。入力した%@は保存されていません。確認してから再編集してください。"}}}},
+    "「%@」的数量已被改成 %@，你填的 %@没有保存，请核对后重新修改" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The quantity of “%@” changed to %@. Your entry of %@ was not saved. Check the quantity and edit it again."}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」の数量が%@に変更されました。入力した%@は保存されていません。確認してから再編集してください。"}}}},
+    "未填写" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "not specified"}}, "ja": {"stringUnit": {"state": "translated", "value": "未入力"}}}},
     "已记下购买数量。请到核对入库选择分类后再入库。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Purchase quantity saved. Choose a category in the stock review before adding it to inventory."}}, "ja": {"stringUnit": {"state": "translated", "value": "購入数量を記録しました。入庫の確認画面で分類を選んでから入庫してください。"}}}},
     "无法确定库存分类，请先选择分类。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Choose a stock category before adding this item."}}, "ja": {"stringUnit": {"state": "translated", "value": "在庫の分類を特定できません。先に分類を選んでください。"}}}},
     "数量不能超过 999999999.999" : {

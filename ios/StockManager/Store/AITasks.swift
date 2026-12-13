@@ -79,6 +79,8 @@ final class IntakeSession {
     @ObservationIgnored var pollTask: Task<API.JobDetail, Error>?
     @ObservationIgnored var needsRecoveryProbe = false
     @ObservationIgnored var didConfirm = false
+    @ObservationIgnored var confirmWrite = FormWriteIdentity()
+    @ObservationIgnored let confirmationID = UUID()
     var interruptedRound: IntakeParseRound?
     var isCancelling = false
 

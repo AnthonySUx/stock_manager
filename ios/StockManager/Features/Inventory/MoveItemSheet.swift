@@ -18,6 +18,7 @@ struct MoveItemSheet: View {
     @State private var loadError: String?
     @State private var error: String?
     @State private var moving = false
+    @State private var formID = UUID()
     /// Kept so the sheet does not flash "gone" while it closes after a full move.
     @State private var snapshot: InventoryItem?
 
@@ -186,7 +187,7 @@ struct MoveItemSheet: View {
             let movedQuantity = try await store.moveItem(
                 item.id, to: spaceID, quantity: quantity,
                 location: location.trimmingCharacters(in: .whitespaces),
-                categoryID: categoryID, ownerID: ownerID
+                categoryID: categoryID, ownerID: ownerID, formID: formID
             )
             let moved = moveQuantityText(movedQuantity, item.unit)
             store.showToast(L("已把 \(moved)「\(item.name)」移到「\(space.name)」"), symbol: "arrow.right.circle")

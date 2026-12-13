@@ -119,7 +119,11 @@ extension AppStore {
                 enqueue(L("入库 \(s.name)")) { client, store in
                     guard let id = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }
                     if old.unit.isEmpty, !s.unit.isEmpty {
-                        _ = try await client.updateRestock(id, .init(quantityUnit: .value(s.unit)))
+                        do {
+                            _ = try await client.updateRestock(id, .init(quantityUnit: .value(s.unit)))
+                        } catch APIError.server(409, "request_already_applied", _) {
+                            // 单位已写入，继续完成同一次入库。
+                        }
                     }
                     _ = try await client.completeRestock(id, body)
                 }
@@ -150,9 +154,15 @@ extension AppStore {
                     let body = mapper.itemUpdate(it, from: old, categoryID: category)
                     let clear = it.quantity == 0 && old.quantity > 0
                     guard body != nil || clear else { continue }
-                    enqueue(L("修改 \(it.name)")) { client, store in
+                    enqueue(L("修改 \(it.name)"), edit: (it.name, it.quantity, it.unit)) { client, store in
                         guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(it.name) }
-                        if let body { _ = try await client.updateItem(bid, body) }
+                        if let body {
+                            do {
+                                _ = try await client.updateItem(bid, body)
+                            } catch APIError.server(409, "request_already_applied", _) where clear {
+                                // 其他字段已保存，清零仍需继续扣减。
+                            }
+                        }
                         if clear { _ = try await client.consumeItem(bid, .init(quantity: old.quantity)) }
                     }
                 }
@@ -195,7 +205,7 @@ extension AppStore {
             if s.name != old.name || s.quantity != old.quantity || s.unit != old.unit ||
                 s.unitSource != old.unitSource || s.note != old.note {
                 let body = mapper.restockUpdate(s, from: old)
-                enqueue(L("修改 \(s.name)")) { client, store in
+                enqueue(L("修改 \(s.name)"), edit: (s.name, s.quantity, s.unit)) { client, store in
                     guard let bid = store.backendID(localID, .restock) else { throw SyncError.notSynced(s.name) }
                     _ = try await client.updateRestock(bid, body)
                 }
@@ -240,7 +250,12 @@ extension AppStore {
                     let created: API.Recipe
                     if let src = forkOf, let srcID = store.backendID(src, .recipe) {
                         // 复刻：先让服务器复刻（记下 base_recipe_id），再把编辑过的内容写上去
-                        let forked = try await client.forkRecipe(srcID)
+                        let forked: API.Recipe
+                        do {
+                            forked = try await client.forkRecipe(srcID)
+                        } catch APIError.server(409, "request_already_applied", _) {
+                            throw SyncError.notSynced(r.name)
+                        }
                         guard store.usesServer(client), !Task.isCancelled else { return }
                         created = try await client.updateRecipe(forked.id, body)
                     } else {
@@ -434,40 +449,85 @@ extension AppStore {
         }
     }
 
-    /// 一个接一个地发：后一个请求可能要用前一个请求建出来的 id
+    typealias QuantityEdit = (name: String, quantity: Double?, unit: String)
+
+    private func conflictText(_ conflict: QuantityConflict, edit: QuantityEdit) -> String {
+        func amount(_ value: Double?, _ unit: String?) -> String {
+            guard let value else { return L("未填写") }
+            return [editableQuantity(value), unit ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        let current = amount(conflict.quantity, conflict.unit)
+        let requested = amount(edit.quantity, edit.unit)
+        if conflict.quantity == nil {
+            return L("「\(edit.name)」的数量现在未填写，你填的 \(requested)没有保存，请核对后重新修改")
+        }
+        if edit.quantity == nil {
+            return L("「\(edit.name)」的数量已被改成 \(current)，未能清空，请核对后重新修改")
+        }
+        return L("「\(edit.name)」的数量已被改成 \(current)，你填的 \(requested)没有保存，请核对后重新修改")
+    }
+
     @MainActor
-    func enqueue(_ label: String, _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) {
-        guard let client = server, !isChangingServerContext else { return }
+    func enqueue(_ label: String, edit: QuantityEdit? = nil, retryID: UUID? = nil,
+                 _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) {
+        guard let server, !isChangingServerContext else { return }
+        let operation = retryID ?? UUID()
+        let client = server.forWrite(operation, retrying: retryID != nil)
         let previous = syncChain
+        writeRevision += 1
+        queuedWrites += 1
         syncChain = Task { @MainActor [weak self] in
             await previous?.value
-            guard let self, self.usesServer(client), self.spaceRecovery == nil, !Task.isCancelled else { return }
-            self.pendingWrites += 1
-            defer { self.pendingWrites -= 1 }
-            do {
-                try await op(client, self)
-                guard self.usesServer(client), !Task.isCancelled else { return }
-            } catch is CancellationError {
-            } catch APIError.sessionInvalid {
+            guard let self, self.usesServer(client) else { return }
+            if self.spaceRecovery == nil && !Task.isCancelled {
+                self.pendingWrites += 1
+                await self.runWrite(client, label: label, edit: edit, operation: operation, op)
                 guard self.usesServer(client) else { return }
-                self.handleSessionInvalid(token: client.token)
-            } catch APIError.server(_, let code?, _) where code == "space_not_found" {
-                await self.spaceWentAway(from: client)
-            } catch {
-                guard self.usesServer(client), self.spaceRecovery == nil, !Task.isCancelled else { return }
-                self.writeFailureRevision += 1
-                let message = L("「\(label)」没写进服务器：\(error.localizedDescription)")
-                withAnimation(Motion.snappy) {
-                    self.banner = NetworkBanner(message: message, retry: { [weak self] in
-                        guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
-                        self.banner = nil
-                        self.enqueue(label, op)
-                    })
-                }
-                UINotificationFeedbackGenerator().notificationOccurred(.error)
-                // 以服务器为准重新拉一遍，免得本机和服务器分叉
+                self.pendingWrites -= 1
+            }
+            self.queuedWrites -= 1
+            if self.queuedWrites == 0 && self.refreshRequested && self.spaceRecovery == nil {
                 await self.refreshFromServer()
             }
+        }
+    }
+
+    @MainActor
+    private func runWrite(_ client: APIClient, label: String, edit: QuantityEdit?, operation: UUID,
+                          _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) async {
+        do {
+            try await op(client, self)
+            if usesServer(client), client.retrying { refreshRequested = true }
+        } catch is CancellationError {
+            if usesServer(client) { refreshRequested = true }
+        } catch APIError.sessionInvalid {
+            guard usesServer(client) else { return }
+            handleSessionInvalid(token: client.token)
+        } catch APIError.server(_, "space_not_found", _) {
+            await spaceWentAway(from: client)
+        } catch APIError.server(409, "request_already_applied", _) {
+            guard usesServer(client) else { return }
+            refreshRequested = true
+        } catch {
+            guard usesServer(client), spaceRecovery == nil, !Task.isCancelled else { return }
+            writeFailureRevision += 1
+            refreshRequested = true
+            if let conflict = error as? QuantityConflict, let edit {
+                banner = NetworkBanner(message: conflictText(conflict, edit: edit), retry: nil)
+            } else if case SyncError.notSynced = error {
+                // 刷新无法用名称唯一识别这次新建的记录，不能猜测关联的 ID。
+                banner = NetworkBanner(message: L("无法确定新记录，请刷新后核对，后续操作未执行。"), retry: nil)
+            } else {
+                let message = L("「\(label)」没写进服务器：\(error.localizedDescription)")
+                withAnimation(Motion.snappy) {
+                    banner = NetworkBanner(message: message, retry: { [weak self] in
+                        guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
+                        self.banner = nil
+                        self.enqueue(label, edit: edit, retryID: operation, op)
+                    })
+                }
+            }
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
         }
     }
 
@@ -505,7 +565,12 @@ extension AppStore {
                 // 新大类：先建大类，再建它下面的小类（App 新建大类时会带一个同名小类，那个就当「未细分」不再单独建）
                 let subs = g.subs.filter { $0.name != g.name }
                 enqueue(L("新建分类「\(g.name)」")) { client, store in
-                    let top = try await client.createCategory(API.CategoryCreate(name: g.name, recipeUsage: g.entersRecipes ? "always" : "never"))
+                    let top: API.Category
+                    do {
+                        top = try await client.createCategory(API.CategoryCreate(name: g.name, recipeUsage: g.entersRecipes ? "always" : "never"))
+                    } catch APIError.server(409, "request_already_applied", _) where !subs.isEmpty {
+                        throw SyncError.notSynced(g.name)
+                    }
                     guard store.usesServer(client), !Task.isCancelled else { return }
                     store.createdIDs[groupID] = top.id
                     for s in subs {

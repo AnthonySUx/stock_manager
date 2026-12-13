@@ -393,7 +393,11 @@ extension RemoteMapper {
         var changed = false
         if i.name != old.name { patch.name = i.name; changed = true }
         if i.subcategoryID != old.subcategoryID, let categoryID { patch.categoryId = categoryID; changed = true }
-        if i.quantity != old.quantity, i.quantity > 0 { patch.quantityValue = i.quantity; changed = true }
+        if i.quantity != old.quantity, i.quantity > 0 {
+            patch.expectedQuantityValue = old.quantity
+            patch.quantityValue = i.quantity
+            changed = true
+        }
         if i.unit != old.unit { patch.quantityUnit = i.unit; changed = true }
         if i.location != old.location, !i.location.isEmpty { patch.location = i.location; changed = true }
         if APIDate.string(i.expiry) != APIDate.string(old.expiry) {
@@ -423,7 +427,10 @@ extension RemoteMapper {
     func restockUpdate(_ s: ShoppingItem, from old: ShoppingItem) -> API.RestockUpdate {
         var patch = API.RestockUpdate()
         if s.name != old.name { patch.name = s.name }
-        if s.quantity != old.quantity { patch.quantityValue = s.quantity.map { .value($0) } ?? .null }
+        if s.quantity != old.quantity {
+            patch.expectedQuantityValue = old.quantity.map { .value($0) } ?? .null
+            patch.quantityValue = s.quantity.map { .value($0) } ?? .null
+        }
         if s.unit != old.unit { patch.quantityUnit = s.unit.isEmpty ? .null : .value(s.unit) }
         if s.unitSource != old.unitSource { patch.unitSource = s.unitSource }
         if s.note != old.note { patch.notes = s.note.isEmpty ? .null : .value(s.note) }
