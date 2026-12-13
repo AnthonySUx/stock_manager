@@ -15,6 +15,7 @@ is scoped to the source space for seven days. These routes support it:
 - `POST /api/items`, `PATCH /api/items/{id}`, `POST /api/items/{id}/consume`, `POST /api/items/{id}/move`
 - `POST /api/restock`, `PATCH /api/restock/{id}`, `POST /api/restock/{id}/done`
 - `POST /api/recipes`, `POST /api/recipes/{id}/fork`, `POST /api/recipes/{id}/copy`, `POST /api/recipes/{id}/cook`
+- `POST /api/meals`, `POST /api/meals/{id}/entries`, `POST /api/meals/{id}/copy`
 - `POST /api/categories`, `POST /api/members`, `POST /api/intake/confirm`
 
 Other routes ignore the header. Without a key, writes run normally. After

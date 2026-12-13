@@ -12,6 +12,7 @@ from stock_manager.api import meal_services as service
 from stock_manager.api.calendar_services import last_cooked_dates
 from stock_manager.api.cross_space import CrossSpaceAuth
 from stock_manager.api.db import get_session
+from stock_manager.api.idempotency import WriteRoute, retryable
 from stock_manager.api.space_scope import current_space, use_space
 from stock_manager.api.meal_schemas import (
     MealCopy,
@@ -29,7 +30,7 @@ from stock_manager.api.models import HouseholdMember, Meal, MealEntry, MealEntry
 from stock_manager.api.schemas import DateStr
 from stock_manager.api.wish_services import change_vote
 
-router = APIRouter()
+router = APIRouter(route_class=WriteRoute)
 DBSession = Annotated[Session, Depends(get_session)]
 ActingMember = Annotated[HouseholdMember, Depends(require_member)]
 
@@ -65,6 +66,7 @@ def get_meal(meal_id: int, db: DBSession):
 
 
 @router.post("", response_model=MealResponse, status_code=201)
+@retryable
 @activity.audited()
 def create_meal(
     data: MealCreate, db: DBSession,
@@ -77,6 +79,7 @@ def create_meal(
 
 
 @router.post("/{meal_id}/copy", response_model=MealResponse, status_code=201)
+@retryable
 def copy_meal(meal_id: int, data: MealCopy, db: DBSession, auth: CrossSpaceAuth, actor: ActivityActor):
     copied_id = service.copy_meal(db, meal_id, data, auth, actor.operation_id)
     with use_space(db, data.target_space_id):
@@ -115,6 +118,7 @@ def delete_meal(actor: ActivityActor, meal_id: int, db: DBSession) -> Response:
 
 
 @router.post("/{meal_id}/entries", response_model=MealResponse, status_code=201)
+@retryable
 @activity.audited()
 def add_entry(actor: ActivityActor, meal_id: int, data: MealEntryInput, db: DBSession):
     meal = service.get_meal(db, meal_id, for_update=True)

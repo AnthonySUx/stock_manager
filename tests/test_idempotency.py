@@ -11,10 +11,11 @@ from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import Session
 
 from stock_manager.api.db import get_session
-from stock_manager.api.models import ActivityLog, Item, Recipe, utcnow
+from stock_manager.api.models import ActivityLog, Item, Meal, MealEntry, Recipe, utcnow
 from tests.helpers import make_item_create_payload
 from tests.test_accounts import bearer, credentials, register
 from tests.test_intake import _category, _confirmed
+from tests.test_meals import _meal
 from tests.test_space_isolation import _shared_space
 
 
@@ -23,7 +24,10 @@ def key():
 
 
 def repeat(client, path, body=None, *, method="POST", headers=None):
-    options = {"headers": {**(headers or {}), **key()}, "json": body}
+    headers = dict(headers or {})
+    if "Idempotency-Key" not in headers:
+        headers.update(key())
+    options = {"headers": headers, "json": body}
     first = client.request(method, path, **options)
     assert first.is_success, first.text
     second = client.request(method, path, **options)
@@ -261,3 +265,50 @@ def test_account_space_and_cross_space_permissions(client, db_session):
     assert create(other).is_success
     assert client.post(f"/api/spaces/{target}/leave", headers=owner).is_success
     assert db_session.execute(select(WriteReceipt.__table__)).all() == []
+
+
+def test_meal_creation_and_entries(client, db_session):
+    before = db_session.query(ActivityLog).count()
+    meal = repeat(client, "/api/meals", {"date": "2026-11-29", "slot": "dinner"})
+    assert db_session.query(Meal).count() == 1
+    assert db_session.query(ActivityLog).count() == before + 1
+
+    path = f"/api/meals/{meal['id']}/entries"
+    for count in (1, 2):
+        repeat(client, path, {"text": "Soup"})
+        assert db_session.query(MealEntry).filter_by(meal_id=meal["id"]).count() == count
+        assert db_session.query(ActivityLog).count() == before + 1 + count
+
+
+def test_failed_meal_entry_releases_key(client):
+    path = f"/api/meals/{_meal(client)['id']}/entries"
+    headers = key()
+    failed = client.post(path, headers=headers, json={"recipe_id": 999})
+    assert (failed.status_code, failed.json()["code"]) == (422, "meal_entry_invalid")
+    meal = repeat(client, path, {"text": "Soup"}, headers=headers)
+    assert [entry["title"] for entry in meal["entries"]] == ["Soup"]
+
+
+def test_meal_copy_rechecks_destination_membership(client):
+    guest = bearer(register(client, "guest@example.test", **credentials()).json()["token"])
+    owner = bearer(register(client, "owner@example.test", **credentials()).json()["token"])
+    personal = client.get("/api/spaces", headers=guest).json()[0]["id"]
+    source = {**guest, "X-Space-Id": str(personal)}
+    target, shared = _shared_space(client, guest, owner)
+    meal = _meal(client, [{"text": "Soup"}], headers=source)
+    path = f"/api/meals/{meal['id']}/copy"
+    headers = {**source, **key()}
+    body = {"target_space_id": target}
+    copied = repeat(client, path, body, headers=headers)
+    dates = {"from": copied["date"], "to": copied["date"]}
+    meals = client.get("/api/meals", headers=shared, params=dates).json()
+    assert [row["id"] for row in meals] == [copied["id"]]
+    assert client.post(f"/api/spaces/{target}/leave", headers=guest).is_success
+    assert client.post(path, headers=headers, json=body).status_code == 404
+
+
+def test_meal_status_ignores_invalid_key(client):
+    path = f"/api/meals/{_meal(client)['id']}/status"
+    result = client.post(path, headers={"Idempotency-Key": "invalid"}, json={"status": "done"})
+    assert result.status_code == 200
+    assert result.json()["status"] == "done"
