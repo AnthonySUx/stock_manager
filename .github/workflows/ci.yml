@@ -22,8 +22,8 @@ jobs:
 
       - name: Install backend dependencies
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install -e ".[dev]"
+          python3 -m pip install -r tests/requirements.lock -c stock_manager/requirements.lock
+          python3 -m pip check
 
       - name: Lint (ruff)
         run: python3 -m ruff check stock_manager scripts tests
@@ -37,6 +37,52 @@ jobs:
 
       - name: Build API Docker image
         run: docker build --tag stock-manager-api:ci .
+
+  mysql:
+    name: MySQL 8.4
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: stock_manager_test
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: disposable
+        ports:
+          - 3306/tcp
+        options: >-
+          --tmpfs /var/lib/mysql
+          --health-cmd="mysqladmin ping --protocol=tcp"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install locked dependencies
+        run: |
+          python3 -m pip install -r tests/requirements.lock -c stock_manager/requirements.lock
+          python3 -m pip check
+
+      - name: Test migrations, space isolation, accounts, stock and concurrent jobs
+        env:
+          TEST_DATABASE_URL: mysql+pymysql://ci:disposable@127.0.0.1:${{ job.services.mysql.ports[3306] }}/stock_manager_test
+        run: |
+          # 幂等写入的测试在独立分支，合入后也用 MySQL 验证并发。
+          extra_tests=()
+          if [[ -f tests/test_idempotency.py ]]
+          then
+            extra_tests+=(tests/test_idempotency.py)
+          fi
+          python3 -m pytest -q --durations=10 \
+            tests/test_migrations.py tests/test_space*.py tests/test_account*.py \
+            tests/test_item*.py tests/test_restock*.py tests/test_consume_and_cook.py \
+            tests/test_ai_jobs.py tests/test_dining_notes.py "${extra_tests[@]}"
 
   ios:
     # The Expo frontend was replaced by the native app in ios/ (42714d3).
