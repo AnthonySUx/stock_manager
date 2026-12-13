@@ -380,6 +380,7 @@ struct APIClient: Sendable {
             try check(response, data: data, method: method, path: path)
         } catch APIError.server(404, let code, _) where retrying && method == "DELETE" && code?.hasSuffix("_not_found") == true && code != "space_not_found" {
             if let result = API.Message(message: "") as? R { return result }
+            if let result = API.NoContent() as? R { return result }   // 回 204 的删除（餐计划）
             throw APIError.server(status: 404, code: code, message: "")
         }
         do {

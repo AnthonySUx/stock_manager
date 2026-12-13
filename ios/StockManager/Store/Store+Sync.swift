@@ -389,15 +389,20 @@ extension AppStore {
                     guard let item = store.backendID(l.local, .item) else { return nil }
                     return API.CookConsumeItem(itemId: item, quantity: l.amount, ingredientName: l.name)
                 }
+                // 从餐计划里做的：带上 meal_id，服务器才算这顿饭里的这道做过（餐计划里的「做好了」看这个）
+                var meal: Int?
+                if let mealID {
+                    guard let m = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, name) }
+                    meal = m
+                }
                 do {
-                    let meal = mealID.flatMap { store.backendID($0, .meal) }
                     let result = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote, mealId: meal))
                     guard store.usesServer(client), !Task.isCancelled else { return }
                     store.reportCookShortfalls(name, result.lines ?? [])
                 } catch APIError.server(status: 409, code: "cook_nothing_consumed", _) {
                     // 选的食材一样都没扣成功（多半被别人先用掉了）：问一句要不要不扣库存、只记做过（#122）
                     guard store.usesServer(client), !Task.isCancelled else { return }
-                    store.offerCookWithoutDeducting(recipeID: bid, name: name, note: myNote)
+                    store.offerCookWithoutDeducting(recipeID: bid, name: name, note: myNote, mealID: meal)
                 }
             }
         }
@@ -415,7 +420,7 @@ extension AppStore {
     }
 
     @MainActor
-    func offerCookWithoutDeducting(recipeID: Int, name: String, note: String?) {
+    func offerCookWithoutDeducting(recipeID: Int, name: String, note: String?, mealID: Int? = nil) {
         guard let client = server else { return }
         writeFailureRevision += 1
         withAnimation(Motion.snappy) {
@@ -424,7 +429,7 @@ extension AppStore {
                                        guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
                                        self.banner = nil
                                        self.enqueue(L("记为做过「\(name)」")) { client, _ in
-                                           _ = try await client.cook(recipeID: recipeID, API.CookRequest(consumeItems: [], notes: note))
+                                           _ = try await client.cook(recipeID: recipeID, API.CookRequest(consumeItems: [], notes: note, mealId: mealID))
                                        }
                                    },
                                    actionTitle: L("记为做过"))

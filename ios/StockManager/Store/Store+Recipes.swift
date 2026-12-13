@@ -408,7 +408,11 @@ extension AppStore {
     /// 单做一道：扣库存 + 开烹饪进度；做完由用户点「完成」收尾
     func cook(_ recipeID: UUID, deductions: [Deduction], addToShopping: [ShoppingItem], menuEntryID: UUID?) {
         guard let r = recipe(recipeID) else { return }
-        if isServerMode { MainActor.assumeIsolated { pushCook(recipeIDs: [recipeID], deductions: deductions) } }
+        if isServerMode {
+            // 从今日菜单或餐计划里单做一道：这道菜在一顿打算做的饭里，就带上那顿的 meal_id
+            let meal = menuEntryID.flatMap(mealContaining).flatMap { $0.isPlanned ? $0.id : nil }
+            MainActor.assumeIsolated { pushCook(recipeIDs: [recipeID], deductions: deductions, mealID: meal) }
+        }
         applyDeductions(deductions)
         for s in addToShopping { shopping.insert(s, at: 0) }
         startCookSession(key: CookSession.key(recipeID), title: r.name, meal: nil, recipeIDs: [recipeID], entryIDs: [menuEntryID], deducted: !deductions.isEmpty)

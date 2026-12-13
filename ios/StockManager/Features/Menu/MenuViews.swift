@@ -481,9 +481,13 @@ struct MenuPickerSheet: View {
         NavigationStack {
             List {
                 ForEach(store.recommendations.filter { $0.recipe.matchesTitle(search) }) { e in
+                    // 看的是上面选的这一餐：同一道菜在别的餐次里，不算已经在这一餐
+                    let inMeal = store.todayDish(e.recipe.id, in: meal)
                     Button {
-                        if store.todayMeal(meal)?.dishes.contains(where: { $0.recipeID == e.recipe.id }) == true {
-                            store.toggleMenu(e.recipe.id, origin: .library); return
+                        if let inMeal {
+                            if inMeal.isCooked { store.showToast(L("「\(e.recipe.name)」已经做好了"), symbol: "info.circle") }
+                            else { store.removeDish(inMeal.id) }
+                            return
                         }
                         store.propose(e.recipe.id, origin: .library, meal: meal)
                         store.viewingMeal = meal
@@ -499,9 +503,9 @@ struct MenuPickerSheet: View {
                                 }
                             }
                             Spacer()
-                            Image(systemName: store.isOnMenu(e.recipe.id) ? "checkmark" : "plus")
+                            Image(systemName: inMeal != nil ? "checkmark" : "plus")
                                 .font(.subheadline.weight(.bold))
-                                .foregroundStyle(store.isOnMenu(e.recipe.id) ? AnyShapeStyle(Tone.inkFaint) : AnyShapeStyle(.tint))
+                                .foregroundStyle(inMeal != nil ? AnyShapeStyle(Tone.inkFaint) : AnyShapeStyle(.tint))
                         }
                     }
                     .listRowBackground(Tone.card)

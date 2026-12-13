@@ -44,6 +44,11 @@ extension AppStore {
 
     func plannedMeal(_ id: UUID) -> PlannedMeal? { meals.first { $0.id == id } }
 
+    /// 今天这一餐里的这道菜谱（同一餐有几顿时都看）
+    func todayDish(_ recipeID: UUID, in slot: MealSlot) -> MenuEntry? {
+        todayMeals.filter { $0.slot == slot }.flatMap(\.dishes).first { $0.recipeID == recipeID }
+    }
+
     /// 这道菜在哪顿饭里
     func mealContaining(_ entryID: UUID) -> PlannedMeal? {
         meals.first { $0.dishes.contains { $0.id == entryID } }
@@ -121,9 +126,9 @@ extension AppStore {
         changeMeals("投票", toast: nil, {
             self.meals[mi].dishes[di].reactions[me] = value
         }, label: L("投票")) { client, store in
-            guard let m = store.backendID(mealID, .meal), let e = store.backendID(entryID, .mealEntry) else {
-                throw SyncError.notSynced(store.dish(entryID).map(store.dishTitle) ?? "")
-            }
+            let name = store.dish(entryID).map(store.dishTitle) ?? ""
+            guard let m = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, name) }
+            guard let e = store.backendID(entryID, .mealEntry) else { throw SyncError.notSynced(entryID, name) }
             try await client.voteMealEntry(m, e, value?.serverValue)
         }
         UISelectionFeedbackGenerator().selectionChanged()
@@ -151,8 +156,8 @@ extension AppStore {
                 self.meals[i].dishes.append(dish)
                 if self.meals[i].status == .done { self.meals[i].status = .planned }
                 self.log(L("提议\(label)吃「\(name)」"), symbol: "fork.knife")
-            }, label: L("加入「\(name)」")) { client, store in
-                guard let m = store.backendID(mealID, .meal) else { throw SyncError.notSynced(label) }
+            }, label: L("加入「\(name)」"), creating: dish.id) { client, store in
+                guard let m = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, label) }
                 let input = try store.entryInput(dish)
                 let updated = try await client.addMealEntry(m, input)
                 guard store.usesServer(client), !Task.isCancelled else { return }
@@ -176,7 +181,7 @@ extension AppStore {
         let ok = changeMeals("安排一顿饭", toast: toast ?? L("已安排\(label)"), {
             self.meals.append(meal)
             self.log(logText ?? L("安排了\(label)"), symbol: "calendar.badge.plus")
-        }, label: L("安排\(label)")) { client, store in
+        }, label: L("安排\(label)"), creating: meal.id) { client, store in
             guard store.backendID(meal.id, .meal) == nil else { return }
             if !store.meals.contains(where: { $0.id == meal.id }) {
                 store.meals.append(meal)   // 点了重试：放回来
@@ -217,14 +222,21 @@ extension AppStore {
             if dropsMeal { self.meals.remove(at: i) } else { self.meals[i].dishes.removeAll { $0.id == entryID } }
         }, label: L("拿掉「\(name)」")) { client, store in
             guard let m = store.backendID(mealID, .meal) else { return }   // 还没上传过：服务器上本来就没有
-            if let e = store.backendID(entryID, .mealEntry) {
-                try await client.deleteMealEntry(m, e)
+            // 这道菜或这顿饭已经被别人删了：要的结果已经有了，不算失败
+            do {
+                if let e = store.backendID(entryID, .mealEntry) {
+                    try await client.deleteMealEntry(m, e)
+                }
+            } catch APIError.server(404, "meal_entry_not_found", _) {
+            } catch APIError.server(404, "meal_not_found", _) {
+                return
             }
             guard dropsMeal else { return }
-            let fresh = try await client.meal(m)
+            let fresh: API.Meal
+            do { fresh = try await client.meal(m) } catch APIError.server(404, "meal_not_found", _) { return }
             guard store.usesServer(client), !Task.isCancelled else { return }
             if fresh.entries.isEmpty && (fresh.note ?? "").isEmpty {
-                try await client.deleteMeal(m)
+                do { try await client.deleteMeal(m) } catch APIError.server(404, "meal_not_found", _) {}
             } else if !store.meals.contains(where: { store.backendID($0.id, .meal) == m }),
                       let kept = store.serverMeal(fresh) {
                 // 别人刚往里加了菜或写了备注：这顿留着，按服务器的样子放回来
@@ -250,7 +262,7 @@ extension AppStore {
             self.meals[i].slot = slot
             for d in self.meals[i].dishes.indices { self.meals[i].dishes[d].meal = slot }
         }, label: L("改到\(label)")) { client, store in
-            guard let m = store.backendID(id, .meal) else { throw SyncError.notSynced(label) }
+            guard let m = store.backendID(id, .meal) else { throw SyncError.notSynced(id, label) }
             _ = try await client.updateMeal(m, API.MealUpdate(date: APIDate.string(newDay), slot: slot.serverValue))
         }
     }
@@ -262,7 +274,7 @@ extension AppStore {
             guard let i = self.meals.firstIndex(where: { $0.id == id }) else { return }
             self.meals[i].note = clean
         }, label: L("保存备注")) { client, store in
-            guard let m = store.backendID(id, .meal) else { throw SyncError.notSynced(meal.slot.title) }
+            guard let m = store.backendID(id, .meal) else { throw SyncError.notSynced(id, meal.slot.title) }
             _ = try await client.updateMeal(m, API.MealUpdate(note: clean))
         }
     }
@@ -277,7 +289,7 @@ extension AppStore {
             guard let i = self.meals.firstIndex(where: { $0.id == id }) else { return }
             self.meals[i].status = status
         }, label: skipped ? L("跳过\(label)") : L("恢复\(label)")) { client, store in
-            guard let m = store.backendID(id, .meal) else { throw SyncError.notSynced(label) }
+            guard let m = store.backendID(id, .meal) else { throw SyncError.notSynced(id, label) }
             _ = try await client.setMealStatus(m, status.rawValue)
         }
     }
@@ -301,9 +313,9 @@ extension AppStore {
             let byID = Dictionary(uniqueKeysWithValues: self.meals[i].dishes.map { ($0.id, $0) })
             self.meals[i].dishes = ids.compactMap { byID[$0] }
         }, label: L("调整顺序")) { client, store in
-            guard let m = store.backendID(id, .meal) else { throw SyncError.notSynced(meal.slot.title) }
+            guard let m = store.backendID(id, .meal) else { throw SyncError.notSynced(id, meal.slot.title) }
             let entries = try ids.map { dishID -> Int in
-                guard let e = store.backendID(dishID, .mealEntry) else { throw SyncError.notSynced(meal.slot.title) }
+                guard let e = store.backendID(dishID, .mealEntry) else { throw SyncError.notSynced(dishID, meal.slot.title) }
                 return e
             }
             _ = try await client.orderMealEntries(m, entries)
@@ -366,8 +378,10 @@ extension AppStore {
         meals += incoming
     }
 
-    /// 这台设备上建的饭和菜，建好后服务器给了 id（记在 createdIDs）。刷新时沿用本机的 id，
-    /// 做饭进度、开着的投票表等拿着本机 id 的地方才对得上
+    /// 服务器上读来的饭，接上这台设备上的状态：
+    /// - 这台设备上建的饭和菜，建好后服务器给了 id（记在 createdIDs）。刷新时沿用本机的 id，
+    ///   做饭进度、开着的投票表等拿着本机 id 的地方才对得上
+    /// - 正在做的那顿里已经点了「做好了」的菜，保持做好了
     func keepingLocalIDs(_ incoming: [PlannedMeal]) -> [PlannedMeal] {
         var mealIDs: [Int: UUID] = [:], dishIDs: [Int: UUID] = [:]
         for m in meals {
@@ -376,12 +390,17 @@ extension AppStore {
                 if let b = createdIDs[d.id] { dishIDs[b] = d.id }
             }
         }
-        guard !mealIDs.isEmpty || !dishIDs.isEmpty else { return incoming }
+        // 做饭进度里已经做好的菜：没扣库存时服务器上没有做饭记录，刷新后照样显示做好了
+        var doneDishes: Set<UUID> = []
+        for s in cookSessions {
+            for (rid, eid) in zip(s.recipeIDs, s.entryIDs) where s.done.contains(rid) { if let eid { doneDishes.insert(eid) } }
+        }
         return incoming.map { m in
             var m = m
             if let b = RemoteID.backendID(m.id, as: .meal), let local = mealIDs[b] { m.id = local }
             for i in m.dishes.indices {
                 if let b = RemoteID.backendID(m.dishes[i].id, as: .mealEntry), let local = dishIDs[b] { m.dishes[i].id = local }
+                if doneDishes.contains(m.dishes[i].id), !m.dishes[i].isCooked { m.dishes[i].status = .cooked(by: nil, at: m.day) }
             }
             return m
         }
@@ -446,7 +465,7 @@ extension AppStore {
 
     func entryInput(_ dish: MenuEntry) throws -> API.MealEntryInput {
         if let rid = dish.recipeID {
-            guard let backend = backendID(rid, .recipe) else { throw SyncError.notSynced(dishTitle(dish)) }
+            guard let backend = backendID(rid, .recipe) else { throw SyncError.notSynced(rid, dishTitle(dish)) }
             return API.MealEntryInput(recipeId: backend)
         }
         return API.MealEntryInput(text: String((dish.text ?? "").prefix(100)))
@@ -454,10 +473,11 @@ extension AppStore {
 
     /// 先在本机改（走 commit：断网演示、切换空间时照样拦下），连服务器时再把这一步排进写入队列
     @discardableResult
-    func changeMeals(_ what: String, toast: String?, _ change: @escaping () -> Void, label: String,
+    func changeMeals(_ what: String, toast: String?, _ change: @escaping () -> Void, label: String, creating: UUID? = nil,
                      remote: @escaping @MainActor (APIClient, AppStore) async throws -> Void) -> Bool {
         guard commit(what, toast: toast, change) else { return false }
-        if server != nil { MainActor.assumeIsolated { enqueue(label, remote) } }
+        // creating：新建的饭或菜。它没建成时，依赖它的后续改动保留它原来的「重试」
+        if server != nil { MainActor.assumeIsolated { enqueue(label, creating: creating, remote) } }
         return true
     }
 }

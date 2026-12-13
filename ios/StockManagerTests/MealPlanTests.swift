@@ -12,6 +12,9 @@ final class MealPlanTests: XCTestCase {
     /// GET /api/meals/{id} 回的那顿（拿掉最后一道菜后重新读）
     private var freshMeal: String?
     private var failCreate = false
+    /// 依次回给 POST …/cook、DELETE /api/meals… 的响应；用完了回正常的
+    private var cookResponses: [(Int, String)] = []
+    private var deleteResponses: [(Int, String)] = []
 
     override func tearDown() {
         StubProtocol.handler = nil
@@ -112,6 +115,15 @@ final class MealPlanTests: XCTestCase {
         XCTAssertNil(store.cookSession(forMeal: meal.id))
         XCTAssertEqual(store.plannedMeal(meal.id)?.status, .done)
         XCTAssertTrue(store.menu.first { !$0.isFreeText }?.isCooked == true)
+    }
+
+    /// 加入今日菜单的选菜页：看的是选中的这一餐，不是今天任何一餐
+    func testTodayDishLooksOnlyAtTheChosenMeal() {
+        let store = localStore()
+        let recipe = store.recipes[0].id
+        store.propose(recipe, origin: .library, meal: .dinner)
+        XCTAssertNotNil(store.todayDish(recipe, in: .dinner))
+        XCTAssertNil(store.todayDish(recipe, in: .breakfast), "on dinner only, so breakfast can still add it")
     }
 
     // MARK: 连服务器
@@ -315,6 +327,115 @@ final class MealPlanTests: XCTestCase {
         XCTAssertEqual(store.toast?.text, "已复制到「我自己」")
     }
 
+    // MARK: 第二次审查 #253 的回归测试
+
+    /// 从今日菜单单做一道（扣库存）：带上这顿饭的 meal_id，刷新后还是做好了
+    func testCookingOneDishFromThePlanSendsItsMealID() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "dinner", entries: [
+            entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: []), entry(101, text: "汤", votes: []),
+        ])]
+        let store = try await connected()
+        let recipe = RemoteID.uuid(.recipe, 359)
+        let egg = try XCTUnwrap(store.items.first { $0.name == "鸡蛋" })
+        defer { store.abandonCook(CookSession.key(recipe)); store.clearCookState() }
+        store.commit("扣库存", toast: nil) {
+            store.cook(recipe, deductions: [AppStore.Deduction(itemID: egg.id, amount: 1)], addToShopping: [],
+                       menuEntryID: RemoteID.uuid(.mealEntry, 100))
+        }
+        await store.waitForPendingWrites()
+        let cook = try XCTUnwrap(requests.first { $0.path == "/api/recipes/359/cook" })
+        XCTAssertEqual(cook.body["meal_id"] as? Int, 10)
+    }
+
+    /// 「记为做过」（选的食材都没扣成）也带上 meal_id
+    func testRecordingWithoutDeductingKeepsTheMealID() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "dinner", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+        let store = try await connected()
+        let recipe = RemoteID.uuid(.recipe, 359)
+        let egg = try XCTUnwrap(store.items.first { $0.name == "鸡蛋" })
+        defer { store.abandonCook(CookSession.key(recipe)); store.clearCookState() }
+        cookResponses = [(409, #"{"code":"cook_nothing_consumed"}"#)]
+        store.commit("扣库存", toast: nil) {
+            store.cook(recipe, deductions: [AppStore.Deduction(itemID: egg.id, amount: 1)], addToShopping: [],
+                       menuEntryID: RemoteID.uuid(.mealEntry, 100))
+        }
+        await store.waitForPendingWrites()
+        let record = try XCTUnwrap(store.banner?.retry, "asks whether to record it without deducting")
+        record()
+        await store.waitForPendingWrites()
+        let cooks = requests.filter { $0.path == "/api/recipes/359/cook" }
+        XCTAssertEqual(cooks.count, 2)
+        XCTAssertEqual(cooks.last?.body["meal_id"] as? Int, 10)
+        XCTAssertEqual((cooks.last?.body["consume_items"] as? [Any])?.count, 0)
+    }
+
+    /// 做着做着加的一道本来就在这顿饭里：算这顿饭的
+    func testAddingAPlannedDishWhileCookingSendsTheMealID() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "dinner", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+        let store = try await connected()
+        let mealID = RemoteID.uuid(.meal, 10)
+        let key = CookSession.key(meal: mealID)
+        let egg = try XCTUnwrap(store.items.first { $0.name == "鸡蛋" })
+        defer { store.abandonCook(key); store.clearCookState() }
+        store.startCookSession(key: key, title: "dinner", meal: .dinner, mealID: mealID, recipeIDs: [], entryIDs: [], deducted: false)
+        store.commit("扣库存", toast: nil) {
+            store.addDishToCook(key, recipeID: RemoteID.uuid(.recipe, 359),
+                                deductions: [AppStore.Deduction(itemID: egg.id, amount: 1)], addToShopping: [])
+        }
+        await store.waitForPendingWrites()
+        XCTAssertEqual(requests.first { $0.path == "/api/recipes/359/cook" }?.body["meal_id"] as? Int, 10)
+        XCTAssertEqual(store.cookSession(key)?.entryIDs, [RemoteID.uuid(.mealEntry, 100)])
+    }
+
+    /// 没扣库存时服务器上没有做饭记录：做到一半刷新，点过「做好了」的菜还是做好了
+    func testDishesDoneInACookSessionStayCookedAfterRefresh() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "dinner", entries: [
+            entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: []), entry(101, recipe: 359, title: "西红柿炒鸡蛋", votes: []),
+        ])]
+        let store = try await connected()
+        let mealID = RemoteID.uuid(.meal, 10)
+        let key = CookSession.key(meal: mealID)
+        defer { store.abandonCook(key); store.clearCookState() }
+        store.cookMeal(mealID, entryIDs: [RemoteID.uuid(.mealEntry, 100)], deductions: [], addToShopping: [])
+        store.markDishDone(key, recipeID: RemoteID.uuid(.recipe, 359))
+        await store.refreshFromServer()
+        XCTAssertEqual(store.plannedMeal(mealID)?.dishes.map(\.isCooked), [true, false])
+    }
+
+    /// 拿掉最后一道菜时这顿饭已经被别人删了：不算失败
+    func testRemovingTheLastDishOfAMealSomeoneDeletedIsNotAnError() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+        let store = try await connected()
+        freshMeal = nil   // GET /api/meals/10 → 404 meal_not_found
+        store.removeDish(RemoteID.uuid(.mealEntry, 100))
+        await store.waitForPendingWrites()
+        XCTAssertNil(store.banner)
+        XCTAssertFalse(requests.contains { $0.method == "DELETE" && $0.path == "/api/meals/10" })
+
+        // 删这道菜时整顿已经没了
+        serverMeals = [meal(11, date: APIDate.string(.now), slot: "dinner", entries: [entry(110, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+        await store.refreshFromServer()
+        deleteResponses = [(404, #"{"code":"meal_not_found"}"#)]
+        store.removeDish(RemoteID.uuid(.mealEntry, 110))
+        await store.waitForPendingWrites()
+        XCTAssertNil(store.banner)
+    }
+
+    /// 删一顿饭第一次没回来，重试时服务器说已经没有了：当作删成了（重试的 DELETE 回 404，204 的请求也认）
+    func testARetriedMealDeleteThatFindsNothingSucceeds() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+        let store = try await connected()
+        deleteResponses = [(500, #"{"code":"internal_error"}"#), (404, #"{"code":"meal_not_found"}"#)]
+        store.deleteMeal(RemoteID.uuid(.meal, 10))
+        await store.waitForPendingWrites()
+        let retry = try XCTUnwrap(store.banner?.retry)
+        serverMeals = []
+        retry()
+        await store.waitForPendingWrites()
+        XCTAssertNil(store.banner, "the retry counts as done")
+        XCTAssertEqual(requests.filter { $0.method == "DELETE" }.count, 2)
+    }
+
     // MARK: 工具
 
     private func localStore() -> AppStore {
@@ -350,7 +471,9 @@ final class MealPlanTests: XCTestCase {
             let entries = (body["entries"] as? [[String: Any]] ?? []).enumerated().map { i, e in
                 entry(id * 10 + i, recipe: e["recipe_id"] as? Int, text: e["text"] as? String, title: (e["text"] as? String) ?? "菜", votes: [])
             }
-            return (201, meal(id, date: body["date"] as! String, slot: body["slot"] as! String, entries: entries))
+            let created = meal(id, date: body["date"] as! String, slot: body["slot"] as! String, entries: entries)
+            serverMeals.append(created)   // 和真的服务器一样，之后的刷新读得到这顿
+            return (201, created)
         case ("POST", let p) where p.hasSuffix("/entries"):
             let id = Int(p.split(separator: "/")[2])!
             return (201, meal(id, date: APIDate.string(.day(1)), slot: "dinner", entries: [
@@ -360,13 +483,15 @@ final class MealPlanTests: XCTestCase {
         case ("PUT", let p) where p.hasSuffix("/vote"):
             return (200, entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [(1, body["value"] as? String ?? "want")]))
         case ("DELETE", let p) where p.hasPrefix("/api/meals"):
-            return (204, "")
+            return deleteResponses.isEmpty ? (204, "") : deleteResponses.removeFirst()
         case ("PATCH", let p) where p.hasPrefix("/api/meals"),
              ("PUT", let p) where p.hasSuffix("/order"),
              ("POST", let p) where p.hasSuffix("/status"),
              ("POST", let p) where p.hasSuffix("/copy"):
             let id = Int(p.split(separator: "/")[2])!
             return (200, meal(id, date: APIDate.string(.now), slot: "dinner", entries: []))
+        case ("POST", let p) where p.hasSuffix("/cook") && !cookResponses.isEmpty:
+            return cookResponses.removeFirst()
         case ("POST", let p) where p.hasSuffix("/cook"):
             return (200, #"{"usage_history_id": 1, "message": "ok", "recipe_id": 359, "title": "西红柿炒鸡蛋的做法", "lines": []}"#)
         default:

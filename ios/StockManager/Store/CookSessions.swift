@@ -106,11 +106,18 @@ extension AppStore {
     func addDishToCook(_ key: String, recipeID: UUID, deductions: [Deduction], addToShopping: [ShoppingItem]) {
         guard let i = cookSessions.firstIndex(where: { $0.key == key }),
               !cookSessions[i].recipeIDs.contains(recipeID), let r = recipe(recipeID) else { return }
-        if isServerMode, !deductions.isEmpty { MainActor.assumeIsolated { pushCook(recipeIDs: [recipeID], deductions: deductions) } }
+        // 这道菜本来就在这顿饭里（开始时没选上）：算这顿饭的，带上 meal_id，做好时也在餐计划里标上
+        let meal = cookSessions[i].mealID.flatMap { plannedMeal($0) }.flatMap { $0.isPlanned ? $0 : nil }
+        let entry = meal?.dishes.first { d in
+            d.recipeID == recipeID && !d.isCooked && !cookSessions[i].entryIDs.contains(d.id)
+        }
+        if isServerMode, !deductions.isEmpty {
+            MainActor.assumeIsolated { pushCook(recipeIDs: [recipeID], deductions: deductions, mealID: entry == nil ? nil : meal?.id) }
+        }
         applyDeductions(deductions)
         for s in addToShopping { shopping.insert(s, at: 0) }
         cookSessions[i].recipeIDs.append(recipeID)
-        cookSessions[i].entryIDs.append(nil)
+        cookSessions[i].entryIDs.append(entry?.id)
         if !deductions.isEmpty { cookSessions[i].deducted = true }
         cookSessions[i].updatedAt = .now
         saveCookState()
