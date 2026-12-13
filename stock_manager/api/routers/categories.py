@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from stock_manager.api import schemas
 from stock_manager.api.members import ActivityActor
+from stock_manager.api.idempotency import WriteRoute, retryable
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.category_services import (
@@ -16,7 +17,7 @@ from stock_manager.api.category_services import (
     update_category,
 )
 
-router = APIRouter()
+router = APIRouter(route_class=WriteRoute)
 
 
 @router.get('', response_model=list[schemas.CategoryTreeResponse])
@@ -38,6 +39,7 @@ def get_category_endpoint(category_id: int, db: Session = Depends(get_session)):
 
 
 @router.post('', response_model=schemas.CategoryResponse, status_code=201)
+@retryable
 def create_category_endpoint(
     payload: schemas.CategoryCreate,
     actor: ActivityActor,

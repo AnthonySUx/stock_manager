@@ -16,6 +16,7 @@ from stock_manager.api.ai_job_services import submit_job
 from stock_manager.api.auth import AuthContext, require_auth
 from stock_manager.api.rate_limit import require_ai_quota
 from stock_manager.api.members import ActivityActor
+from stock_manager.api.idempotency import WriteRoute, retryable
 from stock_manager.api.db import get_session
 from stock_manager.api.intake_schemas import (
     MAX_IMAGES,
@@ -31,7 +32,7 @@ from stock_manager.api.intake_services import confirm_intake, parse_images, pars
 from stock_manager.api.routers.ai_jobs import JobRunner
 from stock_manager.api.uploads import read_image_upload
 
-router = APIRouter()
+router = APIRouter(route_class=WriteRoute)
 
 _DRAFT_PROPERTIES = {
     "draft": {
@@ -175,5 +176,6 @@ async def submit_parse_job(
 
 
 @router.post("/confirm", response_model=ConfirmResponse, status_code=201)
+@retryable
 async def confirm(payload: ConfirmRequest, actor: ActivityActor, db: Session = Depends(get_session)):
     return await run_in_threadpool(confirm_intake, db, payload, member=actor.member, operation_id=actor.operation_id)

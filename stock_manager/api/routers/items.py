@@ -6,9 +6,11 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from stock_manager.api import schemas
+from stock_manager.api.models import Item
 from stock_manager.api.cross_space import CrossSpaceAuth
 from stock_manager.api.space_scope import use_space
 from stock_manager.api.members import ActivityActor
+from stock_manager.api.idempotency import WriteRoute, retryable
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
@@ -27,9 +29,11 @@ from stock_manager.api.services import (
     prepare_item_data,
     search_items as search_items_service,
     update_item,
+    check_expected_quantity,
+    lock_quantity_row,
 )
 
-router = APIRouter()
+router = APIRouter(route_class=WriteRoute)
 
 # Statuses that POST /clean may delete in bulk (issue #40).
 CLEANABLE_ITEM_STATUSES = {*DEPLETED_ITEM_STATUSES, "expired"}
@@ -102,6 +106,7 @@ def get_item_endpoint(
 
 
 @router.post("", response_model=schemas.ItemResponse, status_code=201)
+@retryable
 def create_item_endpoint(
     payload: schemas.ItemCreate,
     actor: ActivityActor,
@@ -122,6 +127,7 @@ def create_item_endpoint(
 
 
 @router.patch("/{item_id}", response_model=schemas.ItemResponse)
+@retryable
 def update_item_endpoint(
     item_id: int,
     payload: schemas.ItemUpdate,
@@ -129,7 +135,8 @@ def update_item_endpoint(
     db: Session = Depends(get_session),
 ):
     """Update one or more fields of a stock item."""
-    item_data = payload.model_dump(exclude_unset=True)
+    item_data = payload.model_dump(exclude_unset=True, exclude={"expected_quantity_value"})
+    check_quantity = "quantity_value" in item_data and "expected_quantity_value" in payload.model_fields_set
 
     if not item_data:
         raise APIError(400, "no_fields_to_update", "No fields to update")
@@ -141,6 +148,8 @@ def update_item_endpoint(
         except ValueError as e:
             raise APIError(400, "invalid_category", str(e))
 
+    if check_quantity:
+        lock_quantity_row(db, Item, item_id)
     existing = get_item(db, item_id, for_update=True)
     if existing is None:
         raise APIError(404, "item_not_found", "Item not found")
@@ -168,6 +177,8 @@ def update_item_endpoint(
             raise APIError(409, "item_not_movable", "Stock has already moved")
         item_data["status"] = "moved"
 
+    if check_quantity:
+        check_expected_quantity(existing, payload.expected_quantity_value)
     result = update_item(db, item_id, item_data, member=actor.member, operation_id=actor.operation_id)
     if result is None:
         raise APIError(404, "item_not_found", "Item not found")
@@ -175,6 +186,7 @@ def update_item_endpoint(
 
 
 @router.post("/{item_id}/move", response_model=schemas.ItemResponse, status_code=201)
+@retryable
 def move_item_endpoint(
     item_id: int, data: schemas.MoveRequest, auth: CrossSpaceAuth, actor: ActivityActor,
     db: Session = Depends(get_session),
@@ -185,6 +197,7 @@ def move_item_endpoint(
 
 
 @router.post("/{item_id}/consume", response_model=schemas.ConsumeResponse)
+@retryable
 def consume_item_endpoint(
     item_id: int,
     payload: schemas.ConsumeRequest,

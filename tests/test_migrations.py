@@ -131,6 +131,8 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
         return _compare_server_default(context, inspected, metadata, inspected_default, metadata_default, rendered)
 
     def include_object(obj, name, type_, reflected, compare_to):
+        if revision is not None and revision < "0033" and not reflected and type_ == "table" and name == "write_receipts":
+            return False
         if revision is not None and revision < "0031" and not reflected and (
             type_ == "column" and (obj.table.name, name) == ("restock_items", "unit_source")
         ):
@@ -1437,3 +1439,13 @@ def test_0032_corrects_only_earlier_package_dates(fresh_db):
     assert rows() == [dict(row, current_expiration_date=expected[row["name"]]) for row in original]
     command.downgrade(config, "0031")
     assert rows() == original
+
+
+def test_0033_write_receipts(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0032")
+    command.upgrade(config, "0033")
+    assert sa.inspect(engine).has_table("write_receipts")
+    command.downgrade(config, "0032")
+    assert not sa.inspect(engine).has_table("write_receipts")

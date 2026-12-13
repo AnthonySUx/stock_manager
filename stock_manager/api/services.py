@@ -607,16 +607,41 @@ def create_restock_item(db: Session, item_data: dict, *, member=None, operation_
     return item
 
 
+def lock_quantity_row(db: Session, model, item_id: int) -> None:
+    # SQLite 忽略 FOR UPDATE，先在本事务获取写锁，再读取用于比较的数量。
+    if db.get_bind().dialect.name == "sqlite" and 0 < item_id <= 2**63 - 1:
+        db.query(model).filter(model.id == item_id, model.space_id == current_space(db),
+                               model.deleted_at.is_(None)).update(
+            {model.updated_at: model.updated_at}, synchronize_session=False,
+        )
+
+
+def check_expected_quantity(item: Item | RestockItem, expected: Decimal | None) -> None:
+    if item.quantity_value != expected:
+        code = "item_quantity_changed" if isinstance(item, Item) else "restock_quantity_changed"
+        raise APIError(
+            409, code, "Quantity changed since the last read",
+            quantity=float(item.quantity_value) if item.quantity_value is not None else None,
+            unit=item.quantity_unit,
+        )
+
+
 @activity.audited()
 def update_restock_item(
     db: Session, item_id: int, item_data: dict
 , *, member=None, operation_id=None) -> Optional[RestockItem]:
     """Update a restock item."""
+    if "expected_quantity_value" in item_data:
+        lock_quantity_row(db, RestockItem, item_id)
     item = db.query(RestockItem).filter(RestockItem.id == item_id).with_for_update().first()
     if item is None:
         return None
 
     fields = _with_stock_quantity(item_data).copy()
+    if "expected_quantity_value" in fields:
+        if item.status == "done":
+            raise RestockAlreadyDoneError(item_id)
+        check_expected_quantity(item, fields.pop("expected_quantity_value"))
     if fields.get("unit_source") == "stored" or (
         "unit_source" not in fields
         and "quantity_unit" in fields

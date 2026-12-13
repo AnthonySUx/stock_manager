@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from stock_manager.api import activity, media, schemas
 from stock_manager.api.members import ActivityActor
+from stock_manager.api.idempotency import WriteRoute, retryable
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.item_owners import OWNER_FIELDS, resolve_item_owner
@@ -29,7 +30,7 @@ from stock_manager.api.services import (
     update_restock_item,
 )
 
-router = APIRouter()
+router = APIRouter(route_class=WriteRoute)
 
 RESTOCK_ALREADY_DONE_DETAIL = "Restock item is already done"
 
@@ -105,6 +106,7 @@ def get_restock_endpoint(
 
 
 @router.post("", response_model=schemas.RestockItemResponse, status_code=201)
+@retryable
 def add_restock(
     payload: schemas.RestockItemCreate,
     actor: ActivityActor,
@@ -120,6 +122,7 @@ def add_restock(
 
 
 @router.patch("/{item_id}", response_model=schemas.RestockItemResponse)
+@retryable
 def edit_restock(
     item_id: int,
     payload: schemas.RestockItemUpdate,
@@ -128,6 +131,8 @@ def edit_restock(
 ):
     """Update one or more fields of a restock item."""
     item_data = payload.model_dump(exclude_unset=True)
+    if "quantity_value" not in item_data:
+        item_data.pop("expected_quantity_value", None)
 
     if not item_data:
         raise APIError(400, "no_fields_to_update", "No fields to update")
@@ -172,6 +177,7 @@ def stock_draft(item_id: int, db: Session = Depends(get_session)):
 
 
 @router.post("/{item_id}/done", response_model=schemas.RestockDoneResponse)
+@retryable
 def done_restock(
     item_id: int,
     payload: schemas.RestockDoneRequest,

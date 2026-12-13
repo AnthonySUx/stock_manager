@@ -10,6 +10,7 @@ from pydantic import BaseModel, StringConstraints, field_validator, model_valida
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
+from stock_manager.api.idempotency import WriteRoute, retryable
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import (
@@ -17,7 +18,7 @@ from stock_manager.api.members import (
 )
 from stock_manager.api.models import HouseholdMember, utcnow
 
-router = APIRouter()
+router = APIRouter(route_class=WriteRoute)
 _profile_lock = Lock()
 
 MemberName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MEMBER_NAME_MAX_LENGTH)]
@@ -90,6 +91,7 @@ def list_members(db: DBSession, include_archived: bool = False):
 
 
 @router.post("", response_model=MemberResponse, status_code=201)
+@retryable
 @activity.audited()
 def create_member(actor: ActivityActor, data: MemberCreate, db: DBSession):
     if db.info.get("session_account_id") is not None:

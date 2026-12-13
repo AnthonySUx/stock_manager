@@ -11,13 +11,13 @@ from stock_manager.api.models import (
     ActivityLog, AIJob, Category, DiningNote, DiningNotePhoto, HouseholdEquipment, HouseholdMember, Item, Meal,
     MealEntry, MealEntryVote, MealWish, MealWishVote, ProductNotePhoto, ReceiptAliasName, ReceiptItemAlias, Recipe,
     RecipeCoverChoice, RecipeEquipment, RecipeFavorite, RecipeIngredient, RecipePhoto, RecipePhotoHidden, RecipeStep,
-    RecipeUsageHistory, RestockItem, Setting, Space, Trashable,
+    RecipeUsageHistory, RestockItem, Setting, Space, Trashable, WriteReceipt,
 )
 
 LOCAL_MODELS = (
     ActivityLog, AIJob, Category, DiningNote, HouseholdEquipment, HouseholdMember, Item, Meal, MealWish,
     ProductNotePhoto, ReceiptItemAlias, RecipeCoverChoice, RecipeFavorite, RecipePhotoHidden, RecipeUsageHistory,
-    RestockItem, Setting,
+    RestockItem, Setting, WriteReceipt,
 )
 GLOBAL_MODELS = (Recipe, RecipePhoto)
 CHILDREN = (
