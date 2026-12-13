@@ -114,6 +114,8 @@ COPY: dict[str, dict] = {
             },
         ],
         "video_label": "Screen recording: {}",
+        "playing": "Playing. Pause {}",
+        "paused": "Paused. Play {}",
         "ai_badge": "Requires the AI assistant",
         "more_h2": "Everything a family kitchen needs",
         "cards": [
@@ -271,6 +273,8 @@ COPY: dict[str, dict] = {
             },
         ],
         "video_label": "操作画面の録画：{}",
+        "playing": "再生中。{}を一時停止",
+        "paused": "一時停止中。{}を再生",
         "ai_badge": "AIアシスタントをオンにして利用",
         "more_h2": "家族の台所に必要なものを、ひとつに",
         "cards": [
@@ -424,6 +428,8 @@ COPY: dict[str, dict] = {
             },
         ],
         "video_label": "操作录屏：{}",
+        "playing": "正在播放。暂停{}",
+        "paused": "已暂停。播放{}",
         "ai_badge": "需要开启 AI 助手",
         "more_h2": "一家人的厨房，需要的都在这里",
         "cards": [
@@ -545,12 +551,15 @@ def demo_rows(c: dict, lang: str, base: str) -> str:
           <ol class="steps">{steps}</ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-{name}" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="{base}{v(f'media/{name}.jpg')}" width="540" height="1174"
             aria-label="{e(c["video_label"].format(d["h3"]))}">
             <source src="{base}{v(f'media/{name}.mp4')}" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-{name}"
+            aria-label="{e(c["paused"].format(d["h3"]))}"
+            data-paused="{e(c["paused"].format(d["h3"]))}"
+            data-playing="{e(c["playing"].format(d["h3"]))}"></button>
         </div>
       </div>""")
     return "".join(rows)

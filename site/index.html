@@ -13,7 +13,7 @@
   <link rel="alternate" hreflang="ja" href="ja/">
   <link rel="alternate" hreflang="zh-CN" href="zh/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23c0502e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3ES%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=8f4b0a3021">
+  <link rel="stylesheet" href="style.css?v=bb70f58a2a">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -59,12 +59,15 @@
           <ol class="steps"><li>Missing ingredients and items running low land on the list by themselves.</li><li>At the shop, tick what you bought.</li><li>Back home, check quantities and expiry dates once, then put everything into stock.</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-en-shopping" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="media/en-shopping.jpg?v=54e2d5a291" width="540" height="1174"
             aria-label="Screen recording: Tick it off. It&#x27;s in stock.">
             <source src="media/en-shopping.mp4?v=e96846acf4" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-en-shopping"
+            aria-label="Paused. Play Tick it off. It&#x27;s in stock."
+            data-paused="Paused. Play Tick it off. It&#x27;s in stock."
+            data-playing="Playing. Pause Tick it off. It&#x27;s in stock."></button>
         </div>
       </div>
       <div class="demo flip reveal">
@@ -74,12 +77,15 @@
           <ol class="steps"><li>Home lists dishes you can cook right now with what&#x27;s in stock.</li><li>Dishes that use up food expiring soon come first.</li><li>Add one to breakfast, lunch or dinner, or browse every suggestion by meal.</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-en-recs" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="media/en-recs.jpg?v=d0ca246f0c" width="540" height="1174"
             aria-label="Screen recording: What can we cook? It already knows.">
             <source src="media/en-recs.mp4?v=4ad7d1a9f0" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-en-recs"
+            aria-label="Paused. Play What can we cook? It already knows."
+            data-paused="Paused. Play What can we cook? It already knows."
+            data-playing="Playing. Pause What can we cook? It already knows."></button>
         </div>
       </div>
       <div class="demo reveal">
@@ -89,12 +95,15 @@
           <ol class="steps"><li>Open a recipe to see what you have and what&#x27;s missing.</li><li>Add it to breakfast, lunch or dinner.</li><li>Everyone can say “Want”, “Either way” or “Don&#x27;t want”.</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-en-menu" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="media/en-menu.jpg?v=dfbfbd00c2" width="540" height="1174"
             aria-label="Screen recording: Decide dinner together.">
             <source src="media/en-menu.mp4?v=8fb35be15b" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-en-menu"
+            aria-label="Paused. Play Decide dinner together."
+            data-paused="Paused. Play Decide dinner together."
+            data-playing="Playing. Pause Decide dinner together."></button>
         </div>
       </div>
       <div class="demo flip reveal">
@@ -104,12 +113,15 @@
           <ol class="steps"><li>Get a prep list sorted by where things are kept: fridge, freezer, cupboard.</li><li>Confirm how much you used, and it comes off your stock.</li><li>Follow one big, clear step at a time. When a step needs a timer, start it with a tap.</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-en-cook" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="media/en-cook.jpg?v=8faf616ed1" width="540" height="1174"
             aria-label="Screen recording: Cook step by step. Stock updates itself.">
             <source src="media/en-cook.mp4?v=c4fc9051ba" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-en-cook"
+            aria-label="Paused. Play Cook step by step. Stock updates itself."
+            data-paused="Paused. Play Cook step by step. Stock updates itself."
+            data-playing="Playing. Pause Cook step by step. Stock updates itself."></button>
         </div>
       </div>
       <div class="demo reveal">
@@ -119,12 +131,15 @@
           <ol class="steps"><li>Type a sentence, say what you bought, and add photos of receipts or groceries. Mix them as you like.</li><li>AI turns it all into one list with quantities, categories and expiry dates.</li><li>Check the batch, merge repeats into what you already have, and stock it all in at once.</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-en-ai" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="media/en-ai.jpg?v=2f029d87f2" width="540" height="1174"
             aria-label="Screen recording: Say it or snap it. AI fills it in.">
             <source src="media/en-ai.mp4?v=ff6a88aac6" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-en-ai"
+            aria-label="Paused. Play Say it or snap it. AI fills it in."
+            data-paused="Paused. Play Say it or snap it. AI fills it in."
+            data-playing="Playing. Pause Say it or snap it. AI fills it in."></button>
         </div>
       </div>
       <div class="demo flip reveal">
@@ -134,12 +149,15 @@
           <ol class="steps"><li>Add everything that&#x27;s expiring with one tap, or describe what you feel like.</li><li>Get three ideas that fit your ingredients and the equipment you have.</li><li>Expand one into a full recipe draft, then save it or add it to today&#x27;s menu.</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-en-explore" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="media/en-explore.jpg?v=2ad0c3f7fe" width="540" height="1174"
             aria-label="Screen recording: Not sure what to cook? Ask for ideas.">
             <source src="media/en-explore.mp4?v=84de3a2b4a" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-en-explore"
+            aria-label="Paused. Play Not sure what to cook? Ask for ideas."
+            data-paused="Paused. Play Not sure what to cook? Ask for ideas."
+            data-playing="Playing. Pause Not sure what to cook? Ask for ideas."></button>
         </div>
       </div>
     </section>
@@ -196,6 +214,6 @@
     <p><a href="https://github.com/AnthonySUx/stock_manager">github.com/AnthonySUx/stock_manager</a></p>
   </footer>
   <div class="toast" role="status" aria-live="polite" data-text="Coming soon to the App Store.| Stay tuned!"></div>
-  <script src="site.js?v=a9569b22b5" defer></script>
+  <script src="site.js?v=838519c66f" defer></script>
 </body>
 </html>

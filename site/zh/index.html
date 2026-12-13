@@ -13,7 +13,7 @@
   <link rel="alternate" hreflang="ja" href="../ja/">
   <link rel="alternate" hreflang="zh-CN" href="../zh/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23c0502e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3ES%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../style.css?v=8f4b0a3021">
+  <link rel="stylesheet" href="../style.css?v=bb70f58a2a">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -59,12 +59,15 @@
           <ol class="steps"><li>做菜缺的、快用完的，自动加进购物清单。</li><li>在超市，买到一样勾一样。</li><li>回到家，核对数量和保⁠质⁠期，一次全部入库。</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-zh-shopping" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="../media/zh-shopping.jpg?v=9bf07be01e" width="540" height="1174"
             aria-label="操作录屏：勾一下，就入库。">
             <source src="../media/zh-shopping.mp4?v=0805d88c96" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-zh-shopping"
+            aria-label="已暂停。播放勾一下，就入库。"
+            data-paused="已暂停。播放勾一下，就入库。"
+            data-playing="正在播放。暂停勾一下，就入库。"></button>
         </div>
       </div>
       <div class="demo flip reveal">
@@ -74,12 +77,15 @@
           <ol class="steps"><li>首页直接列出用现有库存就能做的菜。</li><li>能用掉快过期食材的菜，排在前面。</li><li>一键加到早餐、午餐或晚餐，也能按餐别看全部推荐。</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-zh-recs" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="../media/zh-recs.jpg?v=73d5ac946a" width="540" height="1174"
             aria-label="操作录屏：今天能做什么，打开就知道。">
             <source src="../media/zh-recs.mp4?v=55163844b1" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-zh-recs"
+            aria-label="已暂停。播放今天能做什么，打开就知道。"
+            data-paused="已暂停。播放今天能做什么，打开就知道。"
+            data-playing="正在播放。暂停今天能做什么，打开就知道。"></button>
         </div>
       </div>
       <div class="demo reveal">
@@ -89,12 +95,15 @@
           <ol class="steps"><li>打开菜谱，家里有什么、还缺什么一目了然。缺的一键加进清单。</li><li>加到早餐、午餐或晚餐。</li><li>每个人都能表态：想⁠吃、都行、不想⁠吃。</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-zh-menu" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="../media/zh-menu.jpg?v=55882224ff" width="540" height="1174"
             aria-label="操作录屏：今晚吃什么，全家一起定。">
             <source src="../media/zh-menu.mp4?v=766dc04e78" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-zh-menu"
+            aria-label="已暂停。播放今晚吃什么，全家一起定。"
+            data-paused="已暂停。播放今晚吃什么，全家一起定。"
+            data-playing="正在播放。暂停今晚吃什么，全家一起定。"></button>
         </div>
       </div>
       <div class="demo flip reveal">
@@ -104,12 +113,15 @@
           <ol class="steps"><li>备菜清单按冰箱、冷冻、橱柜分好，照着拿就行。</li><li>确认用量后，自动从库存里扣掉。</li><li>大字号，一次一步。需要计时的步骤，点一下就开始倒计时。</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-zh-cook" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="../media/zh-cook.jpg?v=f98135f59f" width="540" height="1174"
             aria-label="操作录屏：跟着步骤做，库存自动扣。">
             <source src="../media/zh-cook.mp4?v=2bd9ae03bf" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-zh-cook"
+            aria-label="已暂停。播放跟着步骤做，库存自动扣。"
+            data-paused="已暂停。播放跟着步骤做，库存自动扣。"
+            data-playing="正在播放。暂停跟着步骤做，库存自动扣。"></button>
         </div>
       </div>
       <div class="demo reveal">
@@ -119,12 +131,15 @@
           <ol class="steps"><li>打一句话、说出买了什么，再拍下小票和商品，可以混着用。</li><li>AI 合成一张清单，整理出数量、分类和保质期。</li><li>整批核对，已有的库存会合并，一次入库。</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-zh-ai" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="../media/zh-ai.jpg?v=49d2de300b" width="540" height="1174"
             aria-label="操作录屏：说一句、拍一张，剩下的交给 AI。">
             <source src="../media/zh-ai.mp4?v=392efbe42b" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-zh-ai"
+            aria-label="已暂停。播放说一句、拍一张，剩下的交给 AI。"
+            data-paused="已暂停。播放说一句、拍一张，剩下的交给 AI。"
+            data-playing="正在播放。暂停说一句、拍一张，剩下的交给 AI。"></button>
         </div>
       </div>
       <div class="demo flip reveal">
@@ -134,12 +149,15 @@
           <ol class="steps"><li>一键带上快过期的食材，或者写下想吃什么。</li><li>按手头的食材和厨具，给出三道菜的灵感。</li><li>展开一道，就是完整的菜谱草稿。可以直接保存，也能加入今日菜单。</li></ol>
         </div>
         <div class="device">
-          <video class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
+          <video id="clip-zh-explore" class="js-clip" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"
             poster="../media/zh-explore.jpg?v=df1f2ff214" width="540" height="1174"
             aria-label="操作录屏：不知道做什么，就让 AI 出主意。">
             <source src="../media/zh-explore.mp4?v=f7b551a0a6" type="video/mp4">
           </video>
-          <span class="clip-held" aria-hidden="true"></span>
+          <button class="clip-toggle" type="button" aria-controls="clip-zh-explore"
+            aria-label="已暂停。播放不知道做什么，就让 AI 出主意。"
+            data-paused="已暂停。播放不知道做什么，就让 AI 出主意。"
+            data-playing="正在播放。暂停不知道做什么，就让 AI 出主意。"></button>
         </div>
       </div>
     </section>
@@ -196,6 +214,6 @@
     <p><a href="https://github.com/AnthonySUx/stock_manager">github.com/AnthonySUx/stock_manager</a></p>
   </footer>
   <div class="toast" role="status" aria-live="polite" data-text="即将上线 App Store，敬请期待！"></div>
-  <script src="../site.js?v=a9569b22b5" defer></script>
+  <script src="../site.js?v=838519c66f" defer></script>
 </body>
 </html>
