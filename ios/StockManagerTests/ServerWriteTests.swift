@@ -850,15 +850,26 @@ final class ServerWriteTests: XCTestCase {
     }
 
     func testRequestKeysAreScopedToSupportedRoutesAndStableAcrossSkippedSteps() async throws {
-        let client = try XCTUnwrap(store.server)
-        func key(_ method: String, _ path: String) throws -> String? {
-            try client.makeRequest(path, method: method, query: [], authenticated: true, body: nil,
+        let client = try XCTUnwrap(store.server).forWrite(UUID())
+        func key(_ method: String, _ path: String, body: Data? = nil) throws -> String? {
+            try client.makeRequest(path, method: method, query: [], authenticated: true, body: body,
                                    accept: "application/json", timeout: 1).value(forHTTPHeaderField: "Idempotency-Key")
         }
         for path in ["items", "items/7/consume", "items/7/move", "restock", "restock/3/done", "recipes",
                      "recipes/1/fork", "recipes/1/cook", "recipes/1/copy", "categories", "members", "intake/confirm"] {
             XCTAssertNotNil(try key("POST", path).flatMap(UUID.init(uuidString:)), path)
         }
+        for path in ["meals", "meals/3/entries", "meals/3/copy"] {
+            let body = Data(#"{"value":1}"#.utf8)
+            let first = try XCTUnwrap(key("POST", path, body: body))
+            XCTAssertNotNil(UUID(uuidString: first), path)
+            XCTAssertEqual(try key("POST", path, body: body), first, path)
+            XCTAssertNotEqual(try key("POST", path, body: Data(#"{"value":2}"#.utf8)), first, path)
+        }
+        XCTAssertNil(try key("POST", "meals/3/status"))
+        XCTAssertNil(try key("PATCH", "meals/3"))
+        XCTAssertNil(try key("DELETE", "meals/3"))
+        XCTAssertNil(try key("DELETE", "meals/3/entries/5"))
         for path in ["items/7", "restock/3"] {
             XCTAssertNotNil(try key("PATCH", path))
             XCTAssertNil(try key("DELETE", path))

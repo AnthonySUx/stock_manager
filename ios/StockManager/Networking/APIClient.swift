@@ -186,6 +186,7 @@ struct APIClient: Sendable {
         case "POST items", "PATCH items/:id", "POST items/:id/consume", "POST items/:id/move",
              "POST restock", "PATCH restock/:id", "POST restock/:id/done",
              "POST recipes", "POST recipes/:id/fork", "POST recipes/:id/copy", "POST recipes/:id/cook",
+             "POST meals", "POST meals/:id/entries", "POST meals/:id/copy",
              "POST categories", "POST members", "POST intake/confirm":
             break
         default: return nil
