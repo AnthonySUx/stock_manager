@@ -103,13 +103,11 @@ final class TrashTests: XCTestCase {
         return store
     }
 
-    /// 撤销 starts its own task: wait until a request with this path has gone out and the store is idle.
-    private func waitFor(_ path: String, in store: AppStore) async throws {
-        for _ in 0..<100 where !requests.contains(where: { $0.url?.path == path }) {
+    /// 撤销 starts its own task and shows the restored message last, after the reload.
+    private func waitForRestore(in store: AppStore) async throws {
+        for _ in 0..<1000 where store.toast?.text.hasPrefix("已恢复") != true {
             try await Task.sleep(nanoseconds: 10_000_000)
         }
-        await store.waitForPendingWrites()
-        try await Task.sleep(nanoseconds: 50_000_000)
     }
 
     private var eggsID: UUID { RemoteID.uuid(.item, 7) }
@@ -182,7 +180,7 @@ final class TrashTests: XCTestCase {
         XCTAssertTrue(store.commit("删除", toast: nil) { store.deleteItem(id) })
         let undo = try XCTUnwrap(store.toast?.action)
         undo.run()
-        try await waitFor("/api/trash/item/7/restore", in: store)
+        try await waitForRestore(in: store)
 
         let paths = requests.map { "\($0.httpMethod ?? "") \($0.url!.path)" }
         let delete = try XCTUnwrap(paths.firstIndex(of: "DELETE /api/items/7"))
@@ -199,7 +197,7 @@ final class TrashTests: XCTestCase {
         XCTAssertTrue(store.commit("扔掉 鸡蛋", toast: nil) { store.discardExpired(id) })
         let undo = try XCTUnwrap(store.toast?.action)
         undo.run()
-        try await waitFor("/api/trash/item/7/restore", in: store)
+        try await waitForRestore(in: store)
 
         let paths = requests.map { "\($0.httpMethod ?? "") \($0.url!.path)" }
         let delete = try XCTUnwrap(paths.firstIndex(of: "DELETE /api/items/7"))
@@ -215,7 +213,7 @@ final class TrashTests: XCTestCase {
         let recipe = RemoteID.uuid(.recipe, 500)
         XCTAssertTrue(store.commit("删除菜谱", toast: nil) { store.deleteRecipe(recipe) })
         try XCTUnwrap(store.toast?.action).run()
-        try await waitFor("/api/trash/recipe/500/restore", in: store)
+        try await waitForRestore(in: store)
 
         let paths = requests.map { "\($0.httpMethod ?? "") \($0.url!.path)" }
         XCTAssertTrue(paths.contains("DELETE /api/recipes/500"))
