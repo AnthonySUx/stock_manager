@@ -1,6 +1,7 @@
 """Command-line interface for Stock Manager."""
 
 from datetime import date
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Optional
 
@@ -219,14 +220,22 @@ def _prompt_optional_date(label: str) -> Optional[str]:
         return value
 
 
+def _parse_quantity(value: str) -> float:
+    # 先比较十进制输入，避免略超上限的值被浮点舍入到上限。
+    number = Decimal(value)
+    if not number.is_finite() or number > Decimal("999999999.999"):
+        raise ValueError
+    return float(number)
+
+
 def _prompt_quantity_value() -> float:
     """Prompt until the user enters a positive quantity number."""
     while True:
         value = _prompt_required("Quantity value")
         try:
-            quantity = float(value)
-        except ValueError:
-            console.print("[red]Quantity value must be a number.[/red]")
+            quantity = _parse_quantity(value)
+        except (ValueError, InvalidOperation):
+            console.print("[red]Enter a finite quantity no greater than 999999999.999.[/red]")
             continue
 
         if quantity <= 0:
@@ -238,7 +247,7 @@ def _prompt_quantity_value() -> float:
 
 def _prompt_nonnegative_quantity(label: str, default: float) -> float:
     """Prompt until the user enters a non-negative quantity number."""
-    default_text = f"{default:g}"
+    default_text = str(default)
     while True:
         value = Prompt.ask(
             f"[bold red][Required][/bold red] [bold {PURPLE}]{label}[/bold {PURPLE}] "
@@ -247,9 +256,9 @@ def _prompt_nonnegative_quantity(label: str, default: float) -> float:
             show_default=False,
         ).strip()
         try:
-            quantity = float(value)
-        except ValueError:
-            console.print("[red]Quantity value must be a number.[/red]")
+            quantity = _parse_quantity(value)
+        except (ValueError, InvalidOperation):
+            console.print("[red]Enter a finite quantity no greater than 999999999.999.[/red]")
             continue
 
         if quantity < 0:
