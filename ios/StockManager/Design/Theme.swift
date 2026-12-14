@@ -31,6 +31,10 @@ struct ColorCard {
     let accent: Pair, accent2: Pair
     let expired: Pair, urgent: Pair, soon: Pair, fresh: Pair, restock: Pair
     let shadow: Pair
+
+    // 小字还会出现在纸色背景上，图标颜色在这里达不到正文对比度。
+    var secondaryText: Pair { (0x5C554E, inkSoft.dark) }
+    var warningText: Pair { (0x855A12, soon.dark) }
 }
 
 /// 当前生效的色卡。Tone 里的每个颜色在渲染时才去读它，所以切换配色 = 整套一起换。
@@ -56,6 +60,8 @@ enum Tone {
     static let wash = Color(uiColor: live(\.wash))
     static let ink = Color(uiColor: inkUI)
     static let inkSoft = Color(uiColor: live(\.inkSoft))
+    static let secondaryText = Color(uiColor: live(\.secondaryText))
+    static let warningText = Color(uiColor: live(\.warningText))
     static let inkFaint = Color(uiColor: live(\.inkFaint))
     static let hairline = Color(uiColor: live(\.hairline))
     static let shadow = Color(uiColor: live(\.shadow))

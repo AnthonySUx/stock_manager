@@ -3,6 +3,32 @@ import XCTest
 @testable import StockManager
 
 final class QuantityDisplayTests: XCTestCase {
+    func testShoppingAndUnitWarningContrast() {
+        func brightness(_ value: UInt32) -> Double {
+            func component(_ shift: Int) -> Double {
+                let c = Double((value >> shift) & 255) / 255
+                return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * component(16) + 0.7152 * component(8) + 0.0722 * component(0)
+        }
+        for theme in Palette.allCases {
+            let colors = theme.colors
+            for dark in [false, true] {
+                func luminance(_ pair: ColorCard.Pair) -> Double { brightness(dark ? pair.dark : pair.light) }
+                func ratio(_ text: ColorCard.Pair, _ background: ColorCard.Pair) -> Double {
+                    let a = luminance(text)
+                    let b = luminance(background)
+                    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+                }
+                let values = [ratio(colors.secondaryText, colors.paper), ratio(colors.secondaryText, colors.card),
+                              ratio(colors.secondaryText, colors.wash), ratio(colors.warningText, colors.card)]
+                print("Contrast", theme, dark ? "dark" : "light", values.map { String(format: "%.2f", $0) })
+                for value in values { XCTAssertGreaterThanOrEqual(value, 4.5) }
+            }
+        }
+    }
+
+
     @MainActor
     func testStepperFitsLongUnitsAndLargeText() {
         let regular = UIHostingController(rootView: QtyStepper(value: .constant(1), unit: ""))

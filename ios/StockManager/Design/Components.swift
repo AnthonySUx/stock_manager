@@ -60,7 +60,7 @@ struct SectionHeader: View {
         HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
             Text(title).font(.title(.title2)).foregroundStyle(Tone.ink)
             if let count {
-                Text("\(count)").font(.data(.title3, weight: .semibold)).foregroundStyle(Tone.inkFaint)
+                Text("\(count)").font(.data(.title3, weight: .semibold)).foregroundStyle(Tone.secondaryText)
                     .contentTransition(.numericText(value: Double(count)))
             }
             Spacer(minLength: Space.xs)

@@ -25,6 +25,7 @@ struct HomeView: View {
                     RestockPreview().reveal(5).id("restock")
                     FamilyPulse().reveal(6).id("family")
                 }
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
                 .padding(.horizontal, Space.page)
                 .padding(.top, Space.xs)
                 .padding(.bottom, 48)
@@ -68,6 +69,7 @@ struct HomeView: View {
 // MARK: - Header：日期眉题 + 粗大问候
 
 private struct HomeHeader: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppStore.self) private var store
     var greeting: String {
         switch Calendar.current.component(.hour, from: .now) {
@@ -84,7 +86,8 @@ private struct HomeHeader: View {
                 .font(.display(.largeTitle))
                 .tracking(-0.6)
                 .foregroundStyle(Tone.ink)
-                .lineLimit(2)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                .fixedSize(horizontal: false, vertical: true)
                 .minimumScaleFactor(0.8)
         }
         .accessibilityElement(children: .combine)
@@ -196,7 +199,9 @@ private struct PantryPulse: View {
     private func attentionHeadline(_ count: Int) -> some View {
         let suffix = count == 1 ? L("样已过期或即将到期（单件）") : L("样已过期或即将到期")
         return NavigationLink(value: Route.attentionStock) {
-            HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Space.xs))
+            layout {
                 CountUp(value: count)
                     .bigNumber(52)
                     .foregroundStyle(count > 0 ? Tone.expired : Tone.ink)
@@ -435,7 +440,7 @@ struct UsesRow: View {
             Text(store.expiryLabel(item) ?? "")
                 .font(.caption.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(store.expiryTone(item))
-                .fixedSize()
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -580,9 +585,9 @@ struct SuggestionRow: View {
                 Button { store.acceptSuggestion(s) } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "plus").font(.caption.weight(.bold))
-                        Text(qtyText(s.qty, s.item.unit)).lineLimit(1)
+                        Text(qtyText(s.qty, s.item.unit))
                     }
-                    .fixedSize()
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 .buttonStyle(SmallPillButtonStyle())
                 .accessibilityLabel("把 \(s.item.name) \(qtyText(s.qty, s.item.unit)) 加入购物清单")
