@@ -502,6 +502,8 @@ enum API {
 
     struct ConsumePreviewItem: Decodable, Hashable {
         let ingredientName: String
+        /// 菜谱是别的语言时的原名（显示名是译名）
+        var sourceName: String?
         let itemId: Int
         let itemName: String
         let availableQuantity: Double
@@ -521,6 +523,25 @@ enum API {
         let title: String
         let suggestions: [ConsumePreviewItem]
         let unmatchedIngredients: [String]
+    }
+
+    /// 几道菜合起来核对（#113）：同一份库存依次分给每道菜
+    struct CookPreviewRequest: Encodable { let recipeIds: [Int] }
+
+    struct CookPreviewShortage: Decodable, Hashable {
+        let name: String
+        var sourceName: String?
+        let unit: String?
+        let totalNeeded: Double?
+        let totalAvailable: Double
+        /// nil = 用量没写数（「适量」），家里也没有
+        let totalMissing: Double?
+        let recipeIds: [Int]
+    }
+
+    struct CookPreview: Decodable {
+        let recipes: [ConsumePreview]
+        let shortages: [CookPreviewShortage]
     }
 
     struct CookConsumeItem: Encodable { let itemId: Int; let quantity: Double; var ingredientName = "" }
