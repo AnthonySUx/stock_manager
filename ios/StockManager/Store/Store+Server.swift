@@ -92,7 +92,7 @@ extension AppStore {
         finishSaving()
         creationIssues.removeAll()
         pendingWrites = 0
-        syncing = false
+        finishServerReload()
         refreshRequested = false
         moveWrite = FormWriteIdentity()
     }
@@ -158,17 +158,47 @@ extension AppStore {
         }
     }
 
+    /// 备菜核对先等写入和已有的刷新，再实际刷新一次。失败由备菜页显示。
     @MainActor
-    private func reloadFromServer(_ client: APIClient, firstLoad: Bool = false) async throws {
+    func refreshForCookPreview(_ client: APIClient) async throws {
+        while usesServer(client) {
+            await waitForPendingWrites()
+            guard usesServer(client) else { throw CancellationError() }
+            try Task.checkCancellation()
+            if syncing {
+                await withCheckedContinuation { serverReloadWaiters.append($0) }
+                guard usesServer(client) else { throw CancellationError() }
+                try Task.checkCancellation()
+                continue
+            }
+            if queuedWrites > 0 { continue }
+            let refreshed = try await reloadFromServer(client)
+            guard usesServer(client) else { throw CancellationError() }
+            if refreshed && queuedWrites == 0 { return }
+        }
+        throw CancellationError()
+    }
+
+    @MainActor
+    private func finishServerReload() {
+        syncing = false
+        let waiters = serverReloadWaiters
+        serverReloadWaiters.removeAll()
+        for waiter in waiters { waiter.resume() }
+    }
+
+    @MainActor
+    @discardableResult
+    private func reloadFromServer(_ client: APIClient, firstLoad: Bool = false) async throws -> Bool {
         syncing = true
         defer {
-            if usesServer(client) { syncing = false }
+            if usesServer(client) { finishServerReload() }
         }
         var initial = firstLoad
         while usesServer(client) {
             if queuedWrites > 0 && !initial {
                 refreshRequested = true
-                return
+                return false
             }
             refreshRequested = false
             let revision = recipeLocaleRevision
@@ -178,7 +208,7 @@ extension AppStore {
                 guard usesServer(client) else { throw CancellationError() }
                 if applied {
                     initial = false
-                    if !refreshRequested { return }
+                    if !refreshRequested { return true }
                 }
             } catch {
                 guard usesServer(client), !initial else { throw error }

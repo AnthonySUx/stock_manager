@@ -126,16 +126,22 @@ enum CookPlanner {
         var unchecked: [String]
     }
 
-    static func prep(_ recipes: [Recipe], preview: API.CookPreview, store: AppStore) -> Checked {
+    enum PreviewError: LocalizedError {
+        case missingInventory
+
+        var errorDescription: String? { APIError.invalidResponse.localizedDescription }
+    }
+
+    static func prep(_ recipes: [Recipe], preview: API.CookPreview, store: AppStore) throws -> Checked {
         var lines: [PrepLine] = []
         var unchecked: [String] = []
         let matcher = store.ingredientMatcher
         func same(_ ing: RecipeIngredient, _ name: String, _ source: String?) -> Bool {
             ing.name == name || (source != nil && ing.sourceName == source) || ing.sourceName == name
         }
-        var seen = Set<Int>()
+        // 同一道菜每出现一次就加一份用量。缺口仍只采用服务器的结果。
         for r in recipes {
-            guard let rid = store.backendID(r.id, .recipe), seen.insert(rid).inserted,
+            guard let rid = store.backendID(r.id, .recipe),
                   let p = preview.recipes.first(where: { $0.recipeId == rid }) else { continue }
             var covered = Set<UUID>()
             func ingredient(_ name: String, _ source: String?) -> RecipeIngredient {
@@ -146,12 +152,14 @@ enum CookPlanner {
             }
             for s in p.suggestions {
                 let use = PrepUse(recipeName: r.name, ingredient: ingredient(s.ingredientName, s.sourceName), recipeID: r.id)
-                let item = store.items.first { store.backendID($0.id, .item) == s.itemId }
-                let key = item.map { $0.id.uuidString } ?? "missing:" + matcher.canonical(s.sourceName ?? s.ingredientName).base
+                guard let item = store.items.first(where: { store.backendID($0.id, .item) == s.itemId }) else {
+                    throw PreviewError.missingInventory
+                }
+                let key = item.id.uuidString
                 if let i = lines.firstIndex(where: { $0.id == key }) { lines[i].uses.append(use); continue }
-                // 换一份库存用的候选（两盒鸡蛋选另一盒）；服务器分的那份排第一
-                let usable = item == nil ? [] : store.ingredientMatches(use.ingredient).filter { !store.isExpired($0.item) && $0.fit >= .ok }
-                let opts = usable.filter { $0.item.id == item?.id } + usable.filter { $0.item.id != item?.id }
+                // 换一份库存用的候选（两盒鸡蛋选另一盒），服务器分的那份排第一
+                let usable = store.ingredientMatches(use.ingredient).filter { !store.isExpired($0.item) && $0.fit >= .ok }
+                let opts = usable.filter { $0.item.id == item.id } + usable.filter { $0.item.id != item.id }
                 lines.append(PrepLine(id: key, name: s.ingredientName, item: item, options: opts, uses: [use], checked: true))
             }
             for name in p.unmatchedIngredients {
@@ -324,8 +332,30 @@ extension AppStore {
             if !ids.contains(id) { ids.append(id) }
         }
         guard !ids.isEmpty else { return CookPlanner.Checked(lines: [], unchecked: []) }
-        let preview = try await client.cookPreview(recipeIDs: ids)
-        return CookPlanner.prep(recipes, preview: preview, store: self)
+        var retried = false
+        do {
+            while true {
+                try await refreshForCookPreview(client)
+                guard usesServer(client) else { throw CancellationError() }
+                try Task.checkCancellation()
+                let preview = try await client.cookPreview(recipeIDs: ids)
+                guard usesServer(client) else { throw CancellationError() }
+                try Task.checkCancellation()
+                do {
+                    return try CookPlanner.prep(recipes, preview: preview, store: self)
+                } catch CookPlanner.PreviewError.missingInventory where !retried {
+                    // 库存在刷新和核对之间变了，重新刷新并核对一次。
+                    retried = true
+                }
+            }
+        } catch {
+            guard usesServer(client), !Task.isCancelled else { throw CancellationError() }
+            if case APIError.server(_, "space_not_found", _) = error {
+                await spaceWentAway(from: client)
+                guard usesServer(client) else { throw CancellationError() }
+            }
+            throw error
+        }
     }
 
     /// 一顿饭做完：一次扣完全部库存，所有菜标成“做好了”

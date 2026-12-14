@@ -121,6 +121,8 @@ struct MealCookView: View {
             prep = result.lines
             unchecked = result.unchecked
             lines = CookPlanner.deductions(prep, store: store)
+        } catch is CancellationError {
+            // 空间或账号已切换，丢弃这次核对。
         } catch {
             checkError = error.localizedDescription
         }
