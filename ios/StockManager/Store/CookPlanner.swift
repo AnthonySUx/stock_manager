@@ -9,6 +9,7 @@ struct PrepUse: Identifiable, Hashable {
     let id = UUID()
     let recipeName: String
     let ingredient: RecipeIngredient
+    var recipeID: UUID? = nil
 
     var amount: Double? { ingredient.amount }
     var unit: String { ingredient.unit }
@@ -27,6 +28,9 @@ struct PrepLine: Identifiable {
     let item: InventoryItem?
     let options: [IngredientMatch]
     var uses: [PrepUse]
+    /// 服务器合起来核对过（#113）：缺口只看 checkedShortage，不再在本机算
+    var checked = false
+    var checkedShortage: Double?
 
     var matchName: String { uses.first?.ingredient.matchName ?? name }
     var sourceName: String? { uses.first?.ingredient.sourceName }
@@ -53,6 +57,7 @@ struct PrepLine: Identifiable {
 
     /// 同单位能算出来的缺口（库存单位）
     var shortage: Double? {
+        if checked { return item == nil ? nil : checkedShortage }
         guard let item else { return nil }
         let need = uses.filter { !$0.isVague && !$0.optional }.compactMap { u in Matcher.convert(u.amount ?? 0, from: u.unit, to: item.unit) }.reduce(0, +)
         return need > item.quantity + 0.0001 ? need - item.quantity : nil
@@ -100,7 +105,7 @@ enum CookPlanner {
         for r in recipes {
             for ing in r.ingredients {
                 let opts = store.ingredientMatches(ing).filter { !store.isExpired($0.item) && $0.fit >= .ok }
-                let use = PrepUse(recipeName: r.name, ingredient: ing)
+                let use = PrepUse(recipeName: r.name, ingredient: ing, recipeID: r.id)
                 let key = opts.first.map { $0.item.id.uuidString } ?? "missing:" + store.ingredientMatcher.canonical(ing).base
                 if let i = lines.firstIndex(where: { $0.id == key }) {
                     lines[i].uses.append(use)
@@ -112,6 +117,78 @@ enum CookPlanner {
             }
         }
         return lines
+    }
+
+    /// 服务器核对的结果（#113）。家里有没有、够不够、差多少都照服务器说的，本机不再判断。
+    /// 服务器不核对调料、可选和常备的食材（盐、水），这些放进 unchecked，只列名字。
+    struct Checked {
+        var lines: [PrepLine]
+        var unchecked: [String]
+    }
+
+    enum PreviewError: LocalizedError {
+        case missingInventory
+
+        var errorDescription: String? { APIError.invalidResponse.localizedDescription }
+    }
+
+    static func prep(_ recipes: [Recipe], preview: API.CookPreview, store: AppStore) throws -> Checked {
+        var lines: [PrepLine] = []
+        var unchecked: [String] = []
+        let matcher = store.ingredientMatcher
+        func same(_ ing: RecipeIngredient, _ name: String, _ source: String?) -> Bool {
+            ing.name == name || (source != nil && ing.sourceName == source) || ing.sourceName == name
+        }
+        // 同一道菜每出现一次就加一份用量。缺口仍只采用服务器的结果。
+        for r in recipes {
+            guard let rid = store.backendID(r.id, .recipe),
+                  let p = preview.recipes.first(where: { $0.recipeId == rid }) else { continue }
+            var covered = Set<UUID>()
+            func ingredient(_ name: String, _ source: String?) -> RecipeIngredient {
+                let ing = r.ingredients.first { !covered.contains($0.id) && same($0, name, source) }
+                    ?? RecipeIngredient(name: name, amount: nil, unit: "", sourceName: source)
+                covered.insert(ing.id)
+                return ing
+            }
+            for s in p.suggestions {
+                let use = PrepUse(recipeName: r.name, ingredient: ingredient(s.ingredientName, s.sourceName), recipeID: r.id)
+                guard let item = store.items.first(where: { store.backendID($0.id, .item) == s.itemId }) else {
+                    throw PreviewError.missingInventory
+                }
+                let key = item.id.uuidString
+                if let i = lines.firstIndex(where: { $0.id == key }) { lines[i].uses.append(use); continue }
+                // 换一份库存用的候选（两盒鸡蛋选另一盒），服务器分的那份排第一
+                let usable = store.ingredientMatches(use.ingredient).filter { !store.isExpired($0.item) && $0.fit >= .ok }
+                let opts = usable.filter { $0.item.id == item.id } + usable.filter { $0.item.id != item.id }
+                lines.append(PrepLine(id: key, name: s.ingredientName, item: item, options: opts, uses: [use], checked: true))
+            }
+            for name in p.unmatchedIngredients {
+                let use = PrepUse(recipeName: r.name, ingredient: ingredient(name, nil), recipeID: r.id)
+                // 前面一道菜把这样用完了：服务器对这道说「没有」，缺口在 shortages 里合起来算。归到那样库存下
+                if let i = lines.firstIndex(where: { $0.item != nil && $0.uses.contains { matcher.sameIngredient($0.ingredient.matchName, use.ingredient.matchName) } }) {
+                    lines[i].uses.append(use)
+                    continue
+                }
+                let key = "missing:" + matcher.canonical(use.ingredient.matchName).base
+                if let i = lines.firstIndex(where: { $0.id == key }) { lines[i].uses.append(use); continue }
+                lines.append(PrepLine(id: key, name: name, item: nil, options: [], uses: [use], checked: true))
+            }
+            for ing in r.ingredients where !covered.contains(ing.id) && !unchecked.contains(ing.name) {
+                unchecked.append(ing.name)
+            }
+        }
+        for short in preview.shortages {
+            guard let missing = short.totalMissing else { continue }
+            let rids = Set(short.recipeIds)
+            let i = lines.firstIndex { line in
+                line.item != nil && line.uses.contains { u in
+                    u.recipeID.flatMap { store.backendID($0, .recipe) }.map(rids.contains) == true
+                        && (same(u.ingredient, short.name, short.sourceName) || matcher.sameIngredient(u.ingredient.matchName, short.sourceName ?? short.name))
+                }
+            }
+            if let i { lines[i].checkedShortage = (lines[i].checkedShortage ?? 0) + missing }
+        }
+        return Checked(lines: lines, unchecked: unchecked)
     }
 
     static func deductions(_ prep: [PrepLine], store: AppStore) -> [DeductLine] {
@@ -244,6 +321,43 @@ extension Matcher {
 }
 
 extension AppStore {
+    /// 连服务器时，一顿饭要用的食材由服务器合起来核对（POST /recipes/cook-preview，#113）。
+    /// 读不到就抛错，由页面显示错误页——不退回本机核对。
+    @MainActor
+    func checkMeal(_ recipes: [Recipe]) async throws -> CookPlanner.Checked {
+        guard let client = server else { throw SyncError.notSynced(UUID(), L("家里的服务器")) }
+        var ids: [Int] = []
+        for r in recipes {
+            guard let id = backendID(r.id, .recipe) else { throw SyncError.notSynced(r.id, r.name) }
+            if !ids.contains(id) { ids.append(id) }
+        }
+        guard !ids.isEmpty else { return CookPlanner.Checked(lines: [], unchecked: []) }
+        var retried = false
+        do {
+            while true {
+                try await refreshForCookPreview(client)
+                guard usesServer(client) else { throw CancellationError() }
+                try Task.checkCancellation()
+                let preview = try await client.cookPreview(recipeIDs: ids)
+                guard usesServer(client) else { throw CancellationError() }
+                try Task.checkCancellation()
+                do {
+                    return try CookPlanner.prep(recipes, preview: preview, store: self)
+                } catch CookPlanner.PreviewError.missingInventory where !retried {
+                    // 库存在刷新和核对之间变了，重新刷新并核对一次。
+                    retried = true
+                }
+            }
+        } catch {
+            guard usesServer(client), !Task.isCancelled else { throw CancellationError() }
+            if case APIError.server(_, "space_not_found", _) = error {
+                await spaceWentAway(from: client)
+                guard usesServer(client) else { throw CancellationError() }
+            }
+            throw error
+        }
+    }
+
     /// 一顿饭做完：一次扣完全部库存，所有菜标成“做好了”
     /// 一顿饭扣完库存、开始做：只扣库存、开一个烹饪进度。菜不在这里标「做好了」——
     /// 每道菜做好时单独标，或者最后点「完成这顿饭」一起收尾。中途退出 = 暂停，不算完成。

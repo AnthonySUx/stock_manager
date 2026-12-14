@@ -182,6 +182,7 @@ final class AppStore {
     var cookNote = ""
     /// 正在从服务器加载（首次连接、启动恢复、刷新）
     var syncing = false
+    @ObservationIgnored var serverReloadWaiters: [CheckedContinuation<Void, Never>] = []
     /// 上次从服务器拉完数据的时间
     var lastSync: Date?
     /// 已经拉过步骤等详情的菜谱与其服务器版本

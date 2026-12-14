@@ -16164,6 +16164,23 @@
         }
       }
     },
+    "把「%@」缺的 %lld 样加入购物清单" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add what’s missing for “%@” to the shopping list (total: %lld)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」の足りない食材を買い物リストに追加（%lld件）"
+          }
+        }
+      }
+    },
     "把「%@」加进库存" : {
       "localizations" : {
         "en" : {
@@ -19310,6 +19327,23 @@
         }
       }
     },
+    "正在核对家里的食材" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking ingredients against stock at home"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食材を在庫と照合中"
+          }
+        }
+      }
+    },
     "正在理解你写的内容" : {
       "localizations" : {
         "en" : {
@@ -20058,6 +20092,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ネットワークに接続できず、ファイルを作成できませんでした。接続が戻ったらお試しください。"
+          }
+        }
+      }
+    },
+    "没能核对食材" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t check ingredients"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食材を照合できませんでした"
           }
         }
       }
@@ -22874,6 +22925,23 @@
         }
       }
     },
+    "缺 %lld 样" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不足%lld件"
+          }
+        }
+      }
+    },
     "缺 %@" : {
       "localizations" : {
         "en" : {
@@ -24301,6 +24369,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "调整数量，现在是 %@"
+          }
+        }
+      }
+    },
+    "调料、可选和常备的不核对：%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seasonings, optional ingredients, and pantry staples are skipped: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調味料、任意の食材、常備品は照合の対象外：%@"
           }
         }
       }

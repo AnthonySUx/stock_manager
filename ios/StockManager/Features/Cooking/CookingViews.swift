@@ -16,6 +16,10 @@ struct MealCookView: View {
     @State private var taken: Set<String> = []
     @State private var carted: Set<String> = []
     @State private var built = false
+    /// 连服务器时的核对：进行中 / 失败原因 / 服务器不核对的那几样
+    @State private var checking = false
+    @State private var checkError: String?
+    @State private var unchecked: [String] = []
     @State private var confirmFinish = false
 
     private var recipes: [Recipe] { entries.compactMap { $0.recipeID.flatMap { store.recipe($0) } } }
@@ -94,6 +98,10 @@ struct MealCookView: View {
             return
         }
         entries = planned?.cookableDishes ?? []
+        if store.isServerMode {
+            Task { await check() }
+            return
+        }
         prep = CookPlanner.prep(recipes, store: store)
         lines = CookPlanner.deductions(prep, store: store)
         if store.demoMealStage == 1 { stage = .deduct; store.demoMealStage = 0 }
@@ -103,9 +111,56 @@ struct MealCookView: View {
         }
     }
 
+    /// 服务器合起来核对（#113）。失败就停在错误页，不用本机算的结果
+    private func check() async {
+        checking = true
+        checkError = nil
+        defer { checking = false }
+        do {
+            let result = try await store.checkMeal(recipes)
+            prep = result.lines
+            unchecked = result.unchecked
+            lines = CookPlanner.deductions(prep, store: store)
+        } catch is CancellationError {
+            // 空间或账号已切换，丢弃这次核对。
+        } catch {
+            checkError = error.localizedDescription
+        }
+    }
+
     // MARK: 备菜清单
 
-    private var prepStage: some View {
+    @ViewBuilder private var prepStage: some View {
+        if let checkError {
+            EmptyStateView(art: .offline, title: L("没能核对食材"), message: checkError, actionTitle: L("重试")) {
+                Task { await check() }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Tone.paper)
+            .navigationTitle("")
+        } else if checking {
+            VStack(spacing: Space.s) {
+                ProgressView()
+                Text("正在核对家里的食材").font(.subheadline).foregroundStyle(Tone.inkSoft)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Tone.paper)
+            .navigationTitle("")
+        } else {
+            prepList
+        }
+    }
+
+    /// 这道菜缺的（家里没有的、不够的），还没进购物清单
+    private func missingLines(for r: Recipe) -> [PrepLine] {
+        prep.filter { p in
+            p.uses.contains { $0.recipeID == r.id && !$0.optional }
+                && ((p.isMissing && !p.optionalOnly) || p.shortage != nil)
+                && !carted.contains(p.id) && store.pendingShopping(named: p.matchName) == nil
+        }
+    }
+
+    private var prepList: some View {
         let have = prep.filter { !$0.isMissing }
         let missing = prep.filter { $0.isMissing && !$0.optionalOnly }
         let optionalMissing = prep.filter { $0.isMissing && $0.optionalOnly }
@@ -117,7 +172,8 @@ struct MealCookView: View {
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                MealHeader(mealTitle: mealTitle, recipes: recipes, title: L("备菜清单"))
+                MealHeader(mealTitle: mealTitle, recipes: recipes, title: L("备菜清单"),
+                           missing: { missingLines(for: $0).count }, addMissing: { addAll(missingLines(for: $0)) })
 
                 VStack(alignment: .leading, spacing: Space.xs) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -174,6 +230,12 @@ struct MealCookView: View {
                             }
                         }
                     }
+                }
+
+                if !unchecked.isEmpty {
+                    Text("调料、可选和常备的不核对：\(unchecked.joined(separator: listSep))")
+                        .font(.caption).foregroundStyle(Tone.inkFaint)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(Space.page)
@@ -239,6 +301,9 @@ struct MealHeader: View {
     let mealTitle: String
     let recipes: [Recipe]
     let title: String
+    /// 每道菜缺几样还没进清单；点一下把这道菜缺的加入购物清单（#113）
+    var missing: ((Recipe) -> Int)? = nil
+    var addMissing: ((Recipe) -> Void)? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             VStack(alignment: .leading, spacing: 4) {
@@ -246,11 +311,18 @@ struct MealHeader: View {
                 Text(title).font(.display(.largeTitle)).foregroundStyle(Tone.ink)
             }
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Space.s) {
+                HStack(alignment: .top, spacing: Space.s) {
                     ForEach(recipes) { r in
                         VStack(alignment: .leading, spacing: 6) {
                             DishThumb(recipe: r, width: 92)
                             Text(r.name).font(.caption.weight(.semibold)).foregroundStyle(Tone.ink).lineLimit(1).frame(width: 92, alignment: .leading)
+                            if let n = missing?(r), n > 0, let addMissing {
+                                Button { addMissing(r) } label: {
+                                    HStack(spacing: 3) { Image(systemName: "cart.badge.plus"); Text("缺 \(n) 样") }.fixedSize()
+                                }
+                                .buttonStyle(SmallPillButtonStyle(tone: Tone.restock))
+                                .accessibilityLabel(L("把「\(r.name)」缺的 \(n) 样加入购物清单"))
+                            }
                         }
                     }
                 }

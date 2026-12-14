@@ -340,6 +340,10 @@ struct APIClient: Sendable {
         try await get("recipes/recommendations", query: [.init(name: "scene", value: scene), .init(name: "limit", value: String(limit))])
     }
     func consumePreview(recipeID: Int) async throws -> API.ConsumePreview { try await get("recipes/\(recipeID)/consume-preview") }
+    /// 只读，不改数据：POST 只是因为要带一串菜谱 id
+    func cookPreview(recipeIDs: [Int]) async throws -> API.CookPreview {
+        try await send("recipes/cook-preview", method: "POST", body: API.CookPreviewRequest(recipeIds: recipeIDs))
+    }
     func cook(recipeID: Int, _ body: API.CookRequest) async throws -> API.CookResponse { try await send("recipes/\(recipeID)/cook", method: "POST", body: body) }
     func missingToRestock(recipeID: Int) async throws -> API.MissingToRestock { try await send("recipes/\(recipeID)/missing-to-restock", method: "POST") }
 
