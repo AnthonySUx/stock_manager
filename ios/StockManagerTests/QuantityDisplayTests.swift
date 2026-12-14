@@ -1,7 +1,22 @@
+import SwiftUI
 import XCTest
 @testable import StockManager
 
 final class QuantityDisplayTests: XCTestCase {
+    @MainActor
+    func testStepperFitsLongUnitsAndLargeText() {
+        let regular = UIHostingController(rootView: QtyStepper(value: .constant(1), unit: ""))
+        let size = regular.sizeThatFits(in: CGSize(width: 320, height: 1000))
+        XCTAssertGreaterThanOrEqual(size.height, 44)
+        XCTAssertGreaterThanOrEqual(size.width, 44 * 2 + 52)
+        let large = UIHostingController(rootView:
+            QtyStepper(value: .constant(999999999.999), unit: "individual packets of baking powder")
+                .dynamicTypeSize(.accessibility5))
+        let wrapped = large.sizeThatFits(in: CGSize(width: 190, height: 2000))
+        XCTAssertLessThanOrEqual(wrapped.width, 190)
+        XCTAssertGreaterThan(wrapped.height, 88)
+    }
+
     func testRoundingHalfwayValuesForDisplay() {
         XCTAssertEqual(fmt(0.25), "0.3")
         XCTAssertEqual(fmt(0.15), "0.2")
