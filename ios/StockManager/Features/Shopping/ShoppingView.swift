@@ -798,6 +798,11 @@ struct StockInSheet: View {
         var needsCategory = false
         var stockCategoryID: UUID?
 
+        var validQuantity: Double? {
+            guard let value = parseNumber(qty), value > 0, value <= maxStockQuantity else { return nil }
+            return value
+        }
+
         var missingCategory: Bool { needsCategory && stockCategoryID == nil }
 
         func entry(qty: Double) -> AppStore.StockInEntry {
@@ -807,7 +812,7 @@ struct StockInSheet: View {
         }
 
         func shortfall() -> Double {
-            guard let p = planned, let q = parseNumber(qty) else { return 0 }
+            guard let p = planned, let q = validQuantity else { return 0 }
             return max(0, p - q)
         }
     }
@@ -833,6 +838,9 @@ struct StockInSheet: View {
                                             TextField("单位", text: $l.unit).frame(width: 52).multilineTextAlignment(.center).padding(.vertical, 4).background(Tone.wash, in: Capsule())
                                         }
                                     }
+                                }
+                                if showErrors && l.validQuantity == nil {
+                                    FieldError(text: L("入库数量必须大于 0 且不超过 999999999.999"))
                                 }
                                 if l.needsCategory {
                                     Picker(L("分类"), selection: $l.stockCategoryID) {
@@ -927,7 +935,7 @@ struct StockInSheet: View {
 
     private func confirm() {
         let active = lines.filter { $0.include && !$0.alreadyStocked }
-        if active.contains(where: { $0.shortfall() > 0 && $0.rest == nil }) {
+        if active.contains(where: { $0.validQuantity == nil || ($0.shortfall() > 0 && $0.rest == nil) }) {
             withAnimation(Motion.snappy) { showErrors = true }
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             return
@@ -936,10 +944,11 @@ struct StockInSheet: View {
     }
 
     static func submit(_ active: [Line], store: AppStore) -> Bool {
-        guard !active.contains(where: { $0.missingCategory }) else { return false }
-        let entries = active.compactMap { l -> AppStore.StockInEntry? in
-            guard let q = parseNumber(l.qty), q > 0 else { return nil }
-            return l.entry(qty: q)
+        var entries: [AppStore.StockInEntry] = []
+        for line in active {
+            guard !line.missingCategory, let qty = line.validQuantity,
+                  line.shortfall() == 0 || line.rest != nil else { return false }
+            entries.append(line.entry(qty: qty))
         }
         var n = 0
         let ok = store.commit("入库", toast: nil) {

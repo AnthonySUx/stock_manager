@@ -206,6 +206,27 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertNil(store.toast)
     }
 
+    func testReviewRejectsAllChangesWhenOneSelectedQuantityIsInvalid() async {
+        let row = petFood(withStock: true)
+        store.markDone(row.id)
+        let previous = store.items
+        let planned = store.shopping
+        let good = StockInSheet.reviewLine(store.shopping[0], store: store)
+        var other = row
+        other.id = UUID()
+        var invalid = StockInSheet.reviewLine(other, store: store)
+        invalid.planned = 5
+        invalid.rest = .keep
+        for text in ["", "错误", "0", "-1", "inf", "nan", "1000000000"] {
+            invalid.qty = text
+            XCTAssertFalse(StockInSheet.submit([good, invalid], store: store), text)
+            XCTAssertEqual(store.items, previous)
+            XCTAssertEqual(store.shopping, planned)
+        }
+        let sent = await writes()
+        XCTAssertTrue(sent.isEmpty)
+    }
+
     // MARK: 库存
 
     private func configuredEgg() -> InventoryItem {

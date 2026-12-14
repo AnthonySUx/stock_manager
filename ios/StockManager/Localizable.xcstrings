@@ -1,6 +1,7 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "入库数量必须大于 0 且不超过 999999999.999" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Enter a quantity above 0 and no more than 999999999.999."}}, "ja": {"stringUnit": {"state": "translated", "value": "入庫数は 0 より大きく、999999999.999 以下で入力してください。"}}}},
     "正在保存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Saving"}}, "ja": {"stringUnit": {"state": "translated", "value": "保存中"}}}},
     "重新编辑" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Edit again"}}, "ja": {"stringUnit": {"state": "translated", "value": "再編集"}}}},
     "%@。后续改动也没有执行。" : {
