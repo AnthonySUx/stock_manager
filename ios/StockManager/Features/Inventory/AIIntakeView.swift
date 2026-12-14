@@ -506,7 +506,7 @@ private struct CandidateEditor: View {
         }
         if candidate.include {
             if let r = candidate.needsReview {
-                Label(r, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Tone.soon)
+                Label(r, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Tone.warningText)
             }
             LabeledContent("名称") { TextField("名称", text: $candidate.name).multilineTextAlignment(.trailing) }
             LabeledContent("数量") {

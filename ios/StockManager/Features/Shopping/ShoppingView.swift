@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ShoppingView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppStore.self) private var store
     @State private var showCategories = false
     @State private var addingOffList = false
@@ -50,7 +51,7 @@ struct ShoppingView: View {
                     Section {
                         HStack(spacing: Space.s) {
                             Illustration(kind: .basket).frame(width: 60, height: 48)
-                            Text(store.pendingShopping.isEmpty ? L("都买齐了") : L("日常的都买齐了")).font(.headline).foregroundStyle(Tone.inkSoft)
+                            Text(store.pendingShopping.isEmpty ? L("都买齐了") : L("日常的都买齐了")).font(.headline).foregroundStyle(Tone.secondaryText)
                         }
                         .padding(.vertical, 6)
                         .listRowBackground(Tone.card)
@@ -180,20 +181,25 @@ struct ShoppingView: View {
     }
 
     private func header(_ title: String, count: Int, tone: Color?, note: String? = nil, folder: Bool = false) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-            if let tone { Circle().fill(tone).frame(width: 7, height: 7) }
-            if folder { Image(systemName: "folder").font(.caption.weight(.semibold)).foregroundStyle(Tone.inkFaint) }
-            Text(title)
-                .font(.title(.title3))
-                .foregroundStyle(tone == Tone.urgent ? Tone.urgent : Tone.ink)
-                .lineLimit(1)
-                .layoutPriority(1)
-            Text("\(count)").font(.data(.subheadline, weight: .semibold)).foregroundStyle(Tone.inkFaint)
-                .contentTransition(.numericText(value: Double(count)))
-                .fixedSize()
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xxs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.xs))
+        return layout {
+            HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+                if let tone { Circle().fill(tone).frame(width: 7, height: 7) }
+                if folder { Image(systemName: "folder").font(.caption.weight(.semibold)).foregroundStyle(Tone.inkFaint) }
+                Text(title)
+                    .font(.title(.title3))
+                    .foregroundStyle(tone == Tone.urgent ? Tone.urgent : Tone.ink)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                    .layoutPriority(1)
+                Text("\(count)").font(.data(.subheadline, weight: .semibold)).foregroundStyle(Tone.secondaryText)
+                    .contentTransition(.numericText(value: Double(count)))
+                    .fixedSize()
+            }
             if let note {
-                Spacer(minLength: 0)
-                Text(note).font(.caption).foregroundStyle(Tone.inkFaint).lineLimit(1)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Text(note).font(.caption).foregroundStyle(Tone.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .textCase(nil)
@@ -203,26 +209,30 @@ struct ShoppingView: View {
 
 /// 顶部：进度环（已买/全部）+ 下次购物日 + 购物间隔
 private struct NextShoppingCard: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppStore.self) private var store
     var body: some View {
         let done = store.doneShopping.count
         let total = store.shopping.count
         Card(flat: true) {
             VStack(alignment: .leading, spacing: Space.l) {
-                HStack(spacing: Space.l) {
+                let summary = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+                    : AnyLayout(HStackLayout(spacing: Space.l))
+                summary {
                     ZStack {
                         Ring(progress: total == 0 ? 0 : Double(done) / Double(total), tone: Tone.accent2, lineWidth: 7)
                         VStack(spacing: -2) {
                             CountUp(value: done).font(.data(.title2)).foregroundStyle(Tone.ink)
-                            Text("/\(total)").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                            Text("/\(total)").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Tone.secondaryText)
                         }
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 76, height: 76)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("已买 \(done) 项，共 \(total) 项")
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("下次购物").eyebrow()
+                        Text("下次购物").eyebrow(Tone.secondaryText).fixedSize(horizontal: false, vertical: true)
                         Text(store.nextShoppingLabel)
                             .font(.display(.title))
                             .foregroundStyle(Tone.ink)
@@ -261,8 +271,10 @@ private struct NextShoppingCard: View {
             let days = store.shoppingIntervalDays
             let daysText = Text("\(days)").font(.data(.headline)).foregroundColor(Tone.ink)
             Text("每 \(daysText) 天")
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
                 .font(.subheadline)
-                .foregroundStyle(Tone.inkSoft)
+                .foregroundStyle(Tone.secondaryText)
                 .contentTransition(.numericText(value: Double(days)))
         }
         .accessibilityLabel("购物间隔 \(store.shoppingIntervalDays) 天")
@@ -293,18 +305,18 @@ struct ShoppingRow: View {
                             Text(item.name)
                                 .font(.body.weight(.semibold))
                                 .strikethrough(item.isDone, color: Tone.inkFaint)
-                                .foregroundStyle(item.isDone ? Tone.inkFaint : Tone.ink)
+                                .foregroundStyle(item.isDone ? Tone.secondaryText : Tone.ink)
                             // 已入库的显示实际入库数量；其余显示清单数量
                             if let q = item.isDone && item.stockedQty > 0 ? item.stockedQty : item.quantity,
                                !(item.boughtQty > 0 && !item.isDone), !(item.isDone && item.unstockedQty > 0) {
-                                Text(item.quantityText(q)).font(.subheadline).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                                Text(item.quantityText(q)).font(.subheadline).monospacedDigit().foregroundStyle(Tone.secondaryText)
                             }
                         }
                         if let q = item.quantity, item.boughtQty > 0, !item.isDone {
                             HStack(spacing: Space.xs) {
                                 SegmentBar(total: min(Int(q.rounded(.up)), 12), filled: min(Int(item.boughtQty), 12), tone: Tone.accent2, height: 5, spacing: 2)
                                     .frame(maxWidth: 110)
-                                Text("\(fmt(item.boughtQty))/\(item.quantityText(q))").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                                Text("\(fmt(item.boughtQty))/\(item.quantityText(q))").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Tone.secondaryText)
                             }
                         }
                         meta
@@ -368,7 +380,7 @@ struct ShoppingRow: View {
                 }
                 Text(parts.joined(separator: " · ")).lineLimit(1)
             }
-            .font(.caption).foregroundStyle(Tone.inkSoft)
+            .font(.caption).foregroundStyle(Tone.secondaryText)
         }
     }
 }
@@ -380,7 +392,11 @@ struct ShoppingFormView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let mode: Mode
+    /// 保存失败后重新编辑：草稿、照片改动、打开表单时的样子（新加的没有）
+    var recovered: (draft: ShoppingDraft, photos: NotePhotoEdits, original: ShoppingDraft?)?
     @State private var draft = ShoppingDraft()
+    /// 编辑时打开表单的样子：保存时没改过的字段用最新值
+    @State private var original: ShoppingDraft?
     @State private var nameError: String?
     @State private var qtyError: String?
     @State private var loaded = false
@@ -475,11 +491,22 @@ struct ShoppingFormView: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
+            if let recovered {
+                draft = recovered.draft
+                serverPhotos = recovered.photos
+                if let current = editingID.flatMap(store.shoppingItem).map(ShoppingDraft.init(item:)), let base = recovered.original {
+                    // 没改过的字段显示最新值，改过的保留原来的基准（刷新可能还没完成）
+                    draft = recovered.draft.rebased(from: base, onto: current)
+                    original = base.rebased(from: recovered.draft, onto: current)
+                }
+                return
+            }
             switch mode {
             case .add(let d): draft = d ?? ShoppingDraft(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nameFocused = true }
             case .edit(let id):
                 if let s = store.shoppingItem(id) {
-                    draft = ShoppingDraft(name: s.name, quantity: s.quantity.map(editableQuantity) ?? "", unit: s.unit, note: s.note, source: s.source, linkedItemID: s.linkedItemID, forToday: s.forToday, categoryID: s.categoryID)
+                    draft = ShoppingDraft(item: s)
+                    original = draft
                     photos = s.notePhotos.compactMap(PhotoStore.load)
                     if store.isServerMode && s.notePhotoCount > 0 {
                         serverPhotosLoading = true
@@ -501,7 +528,7 @@ struct ShoppingFormView: View {
                 HStack {
                     Text("备注图").foregroundStyle(Tone.ink)
                     Spacer()
-                    Label("附图", systemImage: "camera").font(.subheadline).foregroundStyle(Tone.inkSoft)
+                    Label("附图", systemImage: "camera").font(.subheadline).foregroundStyle(Tone.secondaryText)
                 }
             }
             .accessibilityHint("可选：拍一张要买的那一款")
@@ -510,7 +537,7 @@ struct ShoppingFormView: View {
                 HStack {
                     Text("备注图").foregroundStyle(Tone.ink)
                     Spacer()
-                    Text("\(photos.count)/\(PhotoStore.notePhotoLimit)").font(.subheadline).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                    Text("\(photos.count)/\(PhotoStore.notePhotoLimit)").font(.subheadline).monospacedDigit().foregroundStyle(Tone.secondaryText)
                 }
                 Button { showCapture = true } label: {
                     HStack(spacing: Space.xs) {
@@ -523,7 +550,7 @@ struct ShoppingFormView: View {
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 .strokeBorder(style: StrokeStyle(lineWidth: 1.2, dash: [4, 3])).foregroundStyle(Tone.inkFaint)
                                 .frame(width: 72, height: 72)
-                                .overlay(Image(systemName: "plus").foregroundStyle(Tone.inkSoft))
+                                .overlay(Image(systemName: "plus").foregroundStyle(Tone.secondaryText))
                         }
                     }
                 }
@@ -542,7 +569,7 @@ struct ShoppingFormView: View {
                 HStack(spacing: Space.xs) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(d.name).font(.body.weight(.medium)).foregroundStyle(Tone.ink)
-                        Text(duplicateDetail(d)).font(.caption).foregroundStyle(Tone.inkSoft)
+                        Text(duplicateDetail(d)).font(.caption).foregroundStyle(Tone.secondaryText)
                     }
                     Spacer(minLength: 4)
                     if store.shoppingItem(d.id) != nil {
@@ -581,7 +608,7 @@ struct ShoppingFormView: View {
         let low = store.items.filter { $0.quantity <= 0 || store.isLowStock($0) }.prefix(6)
         if !low.isEmpty && draft.name.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("快用完的").font(.caption).foregroundStyle(Tone.inkSoft)
+                Text("快用完的").font(.caption).foregroundStyle(Tone.secondaryText)
                 FlowLayout(spacing: 6) {
                     ForEach(Array(low)) { i in
                         Button { draft.name = i.name; draft.unit = i.unit; draft.linkedItemID = i.id; if let r = i.restockQty { draft.quantity = editableQuantity(r) } } label: {
@@ -601,39 +628,59 @@ struct ShoppingFormView: View {
             guard let q = parseNumber(draft.quantity), q > 0 else { qtyError = L("数量要填大于 0 的数字，或者留空"); return }
             qty = q
         }
-        if let id = editingID {
-            let ok = store.commit("购物项") {
-                if let i = store.shopping.firstIndex(where: { $0.id == id }) {
-                    if store.shopping[i].name != name { store.shopping[i].sourceName = nil }
-                    store.shopping[i].name = name
-                    store.shopping[i].quantity = qty
-                    store.shopping[i].setUnit(draft.unit)
-                    store.shopping[i].note = draft.note
-                    store.shopping[i].categoryID = draft.categoryID
-                    store.shopping[i].notePhotos = persistPhotos(for: id, old: store.shopping[i].notePhotos)
-                }
-            }
-            if ok { store.pushNotePhotoEdits(serverPhotos, shoppingID: id, name: name); dismiss() }
-        } else {
+        if editingID == nil {
             // 查重还没回来时，至少按本机的规则拦一下
             if duplicates.isEmpty { duplicates = store.pendingShoppingMatches(name) }
             if !duplicates.isEmpty && !allowDuplicate {
                 nameError = L("清单里已经有了：改那一条，还是新加一条？")
                 return
             }
+        }
+        if Self.saveValidated(draft, name: name, qty: qty, editingID: editingID, original: original, serverPhotos: serverPhotos,
+                              store: store, persist: persistPhotos(for:old:)) { dismiss() }
+    }
+
+    @MainActor
+    static func saveValidated(_ draft: ShoppingDraft, name: String, qty: Double?, editingID: UUID?, original: ShoppingDraft? = nil,
+                              serverPhotos: NotePhotoEdits, store: AppStore,
+                              persist: @escaping (UUID, [String]) -> [String]) -> Bool {
+        if let id = editingID {
+            let ok = store.commit("购物项", toast: nil, reedit: .recoverShopping(id, draft, serverPhotos, original: original)) {
+                if let i = store.shopping.firstIndex(where: { $0.id == id }) {
+                    // 只写改过的字段，表单打开期间别人的改动留着
+                    if original?.name != draft.name, store.shopping[i].name != name {
+                        store.shopping[i].sourceName = nil
+                        store.shopping[i].name = name
+                    }
+                    if original?.quantity != draft.quantity || original?.unit != draft.unit {
+                        store.shopping[i].quantity = qty
+                        store.shopping[i].setUnit(draft.unit)
+                    }
+                    if original?.note != draft.note { store.shopping[i].note = draft.note }
+                    if original == nil || original?.categoryID != draft.categoryID { store.shopping[i].categoryID = draft.categoryID }
+                    store.shopping[i].notePhotos = persist(id, store.shopping[i].notePhotos)
+                }
+            }
+            guard ok else { return false }
+            store.pushNotePhotoEdits(serverPhotos, shoppingID: id, name: name, draft: draft, openedAs: original)
+            store.showSaveToast(L("已保存"))
+        } else {
             var item = ShoppingItem(name: name, quantity: qty, unit: draft.unit, source: draft.source, addedBy: store.meID, note: draft.note, linkedItemID: draft.linkedItemID)
             if case .recipeGap = draft.source { item.forToday = true }
             if draft.forToday { item.forToday = true }
             // 没选分类就按名字猜一个（猜不到留在未分类）
             item.categoryID = draft.categoryID ?? store.guessShoppingCategory(for: name)
-            item.notePhotos = persistPhotos(for: item.id, old: [])
-            let ok = store.commit("加购物项", toast: L("已加入购物清单")) {
+            item.notePhotos = persist(item.id, [])
+            let ok = store.commit("加购物项", toast: nil, reedit: .recoverShopping(nil, draft, serverPhotos, original: nil)) {
                 store.shopping.insert(item, at: 0)
                 store.log(L("把 \(name) 加入了购物清单"), symbol: "cart.badge.plus")
             }
             // 新加的：建好以后再传照片（同一条队，排在新建后面）
-            if ok { store.pushNotePhotoEdits(serverPhotos, shoppingID: item.id, name: name); dismiss() }
+            guard ok else { return false }
+            store.pushNotePhotoEdits(serverPhotos, shoppingID: item.id, name: name, draft: draft, openedAs: draft)
+            store.showSaveToast(L("已加入购物清单"))
         }
+        return true
     }
 }
 
@@ -752,6 +799,7 @@ struct AdjustBoughtSheet: View {
 // MARK: - 入库审核（必须人工过一遍；防重复；数量对账在这一步）
 
 struct StockInSheet: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let shoppingIDs: [UUID]
@@ -777,6 +825,11 @@ struct StockInSheet: View {
         var needsCategory = false
         var stockCategoryID: UUID?
 
+        var validQuantity: Double? {
+            guard let value = parseNumber(qty), value > 0, value <= maxStockQuantity else { return nil }
+            return value
+        }
+
         var missingCategory: Bool { needsCategory && stockCategoryID == nil }
 
         func entry(qty: Double) -> AppStore.StockInEntry {
@@ -786,7 +839,7 @@ struct StockInSheet: View {
         }
 
         func shortfall() -> Double {
-            guard let p = planned, let q = parseNumber(qty) else { return 0 }
+            guard let p = planned, let q = validQuantity else { return 0 }
             return max(0, p - q)
         }
     }
@@ -804,14 +857,23 @@ struct StockInSheet: View {
                             Toggle(l.name, isOn: $l.include).font(.headline)
                             if l.include {
                                 LabeledContent("数量") {
-                                    HStack {
+                                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading))
+                                        : AnyLayout(HStackLayout())
+                                    layout {
                                         QtyStepper(text: $l.qty, unit: "", context: .stock, title: L("入库数量"))
                                         if store.isServerMode, let unit = store.shoppingItem(l.id)?.unit, !unit.isEmpty {
                                             Text(unit)
                                         } else {
-                                            TextField("单位", text: $l.unit).frame(width: 52).multilineTextAlignment(.center).padding(.vertical, 4).background(Tone.wash, in: Capsule())
+                                            TextField("单位", text: $l.unit, axis: .vertical)
+                                                .frame(width: typeSize.isAccessibilitySize ? nil : 52)
+                                                .multilineTextAlignment(.center)
+                                                .padding(.vertical, 4)
+                                                .background(Tone.wash, in: RoundedRectangle(cornerRadius: 18))
                                         }
                                     }
+                                }
+                                if showErrors && l.validQuantity == nil {
+                                    FieldError(text: L("入库数量必须大于 0 且不超过 999999999.999"))
                                 }
                                 if l.needsCategory {
                                     Picker(L("分类"), selection: $l.stockCategoryID) {
@@ -833,13 +895,13 @@ struct StockInSheet: View {
                                 Toggle("有过期日", isOn: $l.hasExpiry)
                                 if l.hasExpiry {
                                     DatePicker("过期日", selection: $l.expiry, displayedComponents: .date)
-                                    if let h = l.expiryHint { Text(h).font(.caption).foregroundStyle(Tone.inkSoft) }
+                                    if let h = l.expiryHint { Text(h).font(.caption).foregroundStyle(Tone.secondaryText) }
                                 }
                                 if !store.isServerMode, let t = l.targetID, let existing = store.item(t) {
                                     Toggle(isOn: $l.merge) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text("合并到已有库存")
-                                            Text("已有 \(existing.name) \(qtyText(existing.quantity, existing.unit))").font(.caption).foregroundStyle(Tone.inkSoft)
+                                            Text("已有 \(existing.name) \(qtyText(existing.quantity, existing.unit))").font(.caption).foregroundStyle(Tone.secondaryText)
                                         }
                                     }
                                 }
@@ -906,7 +968,7 @@ struct StockInSheet: View {
 
     private func confirm() {
         let active = lines.filter { $0.include && !$0.alreadyStocked }
-        if active.contains(where: { $0.shortfall() > 0 && $0.rest == nil }) {
+        if active.contains(where: { $0.validQuantity == nil || ($0.shortfall() > 0 && $0.rest == nil) }) {
             withAnimation(Motion.snappy) { showErrors = true }
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             return
@@ -915,10 +977,11 @@ struct StockInSheet: View {
     }
 
     static func submit(_ active: [Line], store: AppStore) -> Bool {
-        guard !active.contains(where: { $0.missingCategory }) else { return false }
-        let entries = active.compactMap { l -> AppStore.StockInEntry? in
-            guard let q = parseNumber(l.qty), q > 0 else { return nil }
-            return l.entry(qty: q)
+        var entries: [AppStore.StockInEntry] = []
+        for line in active {
+            guard !line.missingCategory, let qty = line.validQuantity,
+                  line.shortfall() == 0 || line.rest != nil else { return false }
+            entries.append(line.entry(qty: qty))
         }
         var n = 0
         let ok = store.commit("入库", toast: nil) {
@@ -930,7 +993,7 @@ struct StockInSheet: View {
         }
         if ok {
             let back = active.filter { $0.shortfall() > 0 && $0.rest == .keep }.count
-            store.showToast(n > 0 ? L("已入库 \(n) 项") + (back > 0 ? L("，差额已放回待买") : "") : L("没有需要入库的"))
+            store.showSaveToast(n > 0 ? L("已入库 \(n) 项") + (back > 0 ? L("，差额已放回待买") : "") : L("没有需要入库的"))
         }
         return ok
     }

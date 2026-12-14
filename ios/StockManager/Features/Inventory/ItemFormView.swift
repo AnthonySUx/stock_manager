@@ -22,9 +22,12 @@ struct ItemDraft {
     init() {}
 
     @MainActor
-    func save(editingID: UUID?, store: AppStore, errors: inout [ItemFormView.Field: String]) -> Bool {
-        let draft = self
+    func save(editingID: UUID?, original: ItemDraft? = nil, store: AppStore, errors: inout [ItemFormView.Field: String]) -> Bool {
         let isEdit = editingID != nil
+        let base = editingID.flatMap { store.item($0) }
+        // 表单打开期间库存可能刷新过：没改过的字段用最新值，不把旧值写回去
+        var draft = self
+        if let original, let base { draft = rebased(from: original, onto: ItemDraft(item: base)) }
         var e: [ItemFormView.Field: String] = [:]
         let name = draft.name.trimmingCharacters(in: .whitespaces)
         if name.isEmpty { e[.name] = L("名称不能空着") }
@@ -44,7 +47,6 @@ struct ItemDraft {
         if !draft.restockQty.isEmpty { if let v = parseNumber(draft.restockQty), v > 0 { restock = v } else { e[.restock] = L("补货量要填大于 0 的数字") } }
         errors = e
         guard e.isEmpty, let qty else { return false }
-        let base = editingID.flatMap { store.item($0) }
         let item = InventoryItem(
             id: base?.id ?? UUID(), name: name, spec: draft.spec, quantity: qty, unit: draft.unit,
             subcategoryID: draft.subcategoryID, expiry: draft.hasExpiry ? draft.expiry : nil,
@@ -52,9 +54,32 @@ struct ItemDraft {
             location: draft.location, ownerID: draft.ownerID, createdAt: base?.createdAt ?? .now,
             createdBy: base?.createdBy ?? store.meID, updatedBy: base?.updatedBy, updatedAt: base?.updatedAt,
             note: draft.note, dailyUsage: daily, thresholdDays: threshold, restockQty: restock, planPriority: draft.planPriority)
-        return store.commit(isEdit ? "修改库存" : "添加库存", toast: isEdit ? L("已保存修改") : L("已加入库存：\(item.name)")) {
+        return store.commit(isEdit ? "修改库存" : "添加库存", toast: isEdit ? L("已保存修改") : L("已加入库存：\(item.name)"), reedit: .recoverItem(editingID, self, original: original)) {
             if isEdit { store.updateItem(item) } else { store.addItem(item) }
         }
+    }
+
+    /// 和 original 相同（没改过）的字段换成 current 的值。数量和单位、过期日、开封信息各算一组，不拆开混用
+    func rebased(from original: ItemDraft, onto current: ItemDraft) -> ItemDraft {
+        var d = self
+        if name == original.name { d.name = current.name }
+        if spec == original.spec { d.spec = current.spec }
+        if quantity == original.quantity, unit == original.unit { d.quantity = current.quantity; d.unit = current.unit }
+        if subcategoryID == original.subcategoryID { d.subcategoryID = current.subcategoryID }
+        if location == original.location { d.location = current.location }
+        if ownerID == original.ownerID { d.ownerID = current.ownerID }
+        if hasExpiry == original.hasExpiry, !hasExpiry || expiry == original.expiry {
+            d.hasExpiry = current.hasExpiry; d.expiry = current.expiry
+        }
+        if isOpened == original.isOpened, !isOpened || (openedAt == original.openedAt && daysAfterOpen == original.daysAfterOpen) {
+            d.isOpened = current.isOpened; d.openedAt = current.openedAt; d.daysAfterOpen = current.daysAfterOpen
+        }
+        if note == original.note { d.note = current.note }
+        if dailyUsage == original.dailyUsage { d.dailyUsage = current.dailyUsage }
+        if thresholdDays == original.thresholdDays { d.thresholdDays = current.thresholdDays }
+        if restockQty == original.restockQty { d.restockQty = current.restockQty }
+        if planPriority == original.planPriority { d.planPriority = current.planPriority }
+        return d
     }
 
     init(item: InventoryItem) {
@@ -76,6 +101,9 @@ struct ItemFormView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let mode: Mode
+    var recoveredDraft: ItemDraft?
+    /// 保存失败的那次编辑，打开表单时的样子，用来分辨哪些字段改过
+    var recoveredOriginal: ItemDraft?
 
     @State private var draft = ItemDraft()
     @State private var original = ItemDraft()
@@ -333,6 +361,19 @@ struct ItemFormView: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
+        if let recoveredDraft {
+            draft = recoveredDraft
+            if let current = editingID.flatMap(store.item).map(ItemDraft.init(item:)) {
+                original = current
+                if let recoveredOriginal {
+                    // 没改过的字段显示最新值，改过的保留原来的基准（刷新可能还没完成）
+                    draft = recoveredDraft.rebased(from: recoveredOriginal, onto: current)
+                    original = recoveredOriginal.rebased(from: recoveredDraft, onto: current)
+                }
+            }
+            showMore = true
+            return
+        }
         switch mode {
         case .add(let prefill):
             var d = prefill ?? ItemDraft()
@@ -388,7 +429,7 @@ struct ItemFormView: View {
     }
 
     private func save() {
-        guard draft.save(editingID: editingID, store: store, errors: &errors) else {
+        guard draft.save(editingID: editingID, original: isEdit ? original : nil, store: store, errors: &errors) else {
             guard !errors.isEmpty else { return }
             if errors[.dailyUsage] != nil || errors[.threshold] != nil || errors[.restock] != nil {
                 showMore = true

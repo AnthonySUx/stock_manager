@@ -384,7 +384,7 @@ struct RecipeDetailView: View {
                 skipped += 1
             }
         }
-        if added > 0 { store.showToast(L("已加入 \(added) 样") + (skipped > 0 ? L("，\(skipped) 样已在清单") : ""), symbol: "cart.badge.plus") }
+        if added > 0 { store.showSaveToast(L("已加入 \(added) 样") + (skipped > 0 ? L("，\(skipped) 样已在清单") : ""), symbol: "cart.badge.plus") }
         else if skipped > 0 { store.showToast(L("缺的食材都已经在清单里了"), symbol: "info.circle") }
     }
 }

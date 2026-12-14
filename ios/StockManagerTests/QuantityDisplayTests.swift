@@ -1,7 +1,48 @@
+import SwiftUI
 import XCTest
 @testable import StockManager
 
 final class QuantityDisplayTests: XCTestCase {
+    func testShoppingAndUnitWarningContrast() {
+        func brightness(_ value: UInt32) -> Double {
+            func component(_ shift: Int) -> Double {
+                let c = Double((value >> shift) & 255) / 255
+                return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * component(16) + 0.7152 * component(8) + 0.0722 * component(0)
+        }
+        for theme in Palette.allCases {
+            let colors = theme.colors
+            for dark in [false, true] {
+                func luminance(_ pair: ColorCard.Pair) -> Double { brightness(dark ? pair.dark : pair.light) }
+                func ratio(_ text: ColorCard.Pair, _ background: ColorCard.Pair) -> Double {
+                    let a = luminance(text)
+                    let b = luminance(background)
+                    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+                }
+                let values = [ratio(colors.secondaryText, colors.paper), ratio(colors.secondaryText, colors.card),
+                              ratio(colors.secondaryText, colors.wash), ratio(colors.warningText, colors.card)]
+                print("Contrast", theme, dark ? "dark" : "light", values.map { String(format: "%.2f", $0) })
+                for value in values { XCTAssertGreaterThanOrEqual(value, 4.5) }
+            }
+        }
+    }
+
+
+    @MainActor
+    func testStepperFitsLongUnitsAndLargeText() {
+        let regular = UIHostingController(rootView: QtyStepper(value: .constant(1), unit: ""))
+        let size = regular.sizeThatFits(in: CGSize(width: 320, height: 1000))
+        XCTAssertGreaterThanOrEqual(size.height, 44)
+        XCTAssertGreaterThanOrEqual(size.width, 44 * 2 + 52)
+        let large = UIHostingController(rootView:
+            QtyStepper(value: .constant(999999999.999), unit: "individual packets of baking powder")
+                .dynamicTypeSize(.accessibility5))
+        let wrapped = large.sizeThatFits(in: CGSize(width: 190, height: 2000))
+        XCTAssertLessThanOrEqual(wrapped.width, 190)
+        XCTAssertGreaterThan(wrapped.height, 88)
+    }
+
     func testRoundingHalfwayValuesForDisplay() {
         XCTAssertEqual(fmt(0.25), "0.3")
         XCTAssertEqual(fmt(0.15), "0.2")

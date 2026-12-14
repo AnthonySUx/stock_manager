@@ -25,6 +25,7 @@ struct HomeView: View {
                     RestockPreview().reveal(5).id("restock")
                     FamilyPulse().reveal(6).id("family")
                 }
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .topLeading)
                 .padding(.horizontal, Space.page)
                 .padding(.top, Space.xs)
                 .padding(.bottom, 48)
@@ -68,6 +69,7 @@ struct HomeView: View {
 // MARK: - Header：日期眉题 + 粗大问候
 
 private struct HomeHeader: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppStore.self) private var store
     var greeting: String {
         switch Calendar.current.component(.hour, from: .now) {
@@ -84,7 +86,8 @@ private struct HomeHeader: View {
                 .font(.display(.largeTitle))
                 .tracking(-0.6)
                 .foregroundStyle(Tone.ink)
-                .lineLimit(2)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                .fixedSize(horizontal: false, vertical: true)
                 .minimumScaleFactor(0.8)
         }
         .accessibilityElement(children: .combine)
@@ -95,6 +98,37 @@ private struct HomeHeader: View {
 // 口径：已过期 / 即将过期 / 待补货 / 正常 四类互斥（store.status），分段条和分项用同一套；
 // 每格数字 = 点进去那个列表的条数，格子标签 = 列表标题。整卡点开库存页，不展示库存总数。
 
+extension AppStore {
+    var attentionStock: [InventoryItem] {
+        items.filter {
+            let state = status($0)
+            return state == .expired || state == .expiringSoon
+        }.sorted { urgencyRank($0) < urgencyRank($1) }
+    }
+}
+
+struct AttentionStockView: View {
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        List(store.attentionStock) { item in
+            NavigationLink(value: Route.item(item.id)) { InventoryRow(item: item) }
+        }
+        .navigationTitle(L("已过期或即将到期"))
+        .navigationBarTitleDisplayMode(.inline)
+        .refreshable { await store.refreshFromServer() }
+    }
+}
+
+func pulseWidths(_ counts: [Int], available: CGFloat) -> [CGFloat] {
+    let visible = CGFloat(counts.filter { $0 > 0 }.count)
+    guard visible > 0 else { return counts.map { _ in 0 } }
+    let minimum = min(6, max(0, available) / visible)
+    let remaining = max(0, available - minimum * visible)
+    let total = counts.reduce(CGFloat.zero) { $0 + CGFloat(max(0, $1)) }
+    return counts.map { $0 > 0 ? minimum + remaining * CGFloat($0) / total : 0 }
+}
+
 private struct PantryPulse: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -103,8 +137,8 @@ private struct PantryPulse: View {
     private let cells = StatusFilter.allCases
 
     var body: some View {
-        let attention = store.count(.expired) + store.count(.expiringSoon)
-        Card {
+        let attention = store.attentionStock.count
+        Card(padding: 0) {
             // 收紧一档：主数字 52、行距 16，首屏能多露出今日菜单
             VStack(alignment: .leading, spacing: Space.m) {
                 ViewThatFits(in: .horizontal) {
@@ -124,11 +158,6 @@ private struct PantryPulse: View {
                         inventoryLink(showTitle: true)
                     }
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(L("\(attention) 样要先处理，库存"))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityHint(L("打开库存"))
-                .accessibilityAction { store.selectedTab = .inventory }
 
                 distribution
 
@@ -154,25 +183,38 @@ private struct PantryPulse: View {
                     }
                 }
             }
+            .padding(Space.l)
+            // 背景只接收未被数字或分项链接处理的点击。
+            .background {
+                Button { store.selectedTab = .inventory } label: {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("打开库存"))
+            }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { store.selectedTab = .inventory }
         .onAppear { withAnimation(Motion.grow.delay(0.15)) { grown = true } }
     }
 
     private func attentionHeadline(_ count: Int) -> some View {
-        HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
-            CountUp(value: count)
-                .bigNumber(52)
-                .foregroundStyle(count > 0 ? Tone.expired : Tone.ink)
-                .fixedSize(horizontal: true, vertical: false)
-            Text(count == 1 ? L("样要先处理（单件）") : L("样要先处理"))
-                .font(.headline)
-                .foregroundStyle(Tone.inkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .layoutPriority(1)
+        let suffix = count == 1 ? L("样已过期或即将到期（单件）") : L("样已过期或即将到期")
+        return NavigationLink(value: Route.attentionStock) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Space.xs))
+            layout {
+                CountUp(value: count)
+                    .bigNumber(52)
+                    .foregroundStyle(count > 0 ? Tone.expired : Tone.ink)
+                    .fixedSize(horizontal: true, vertical: false)
+                Text(suffix)
+                    .font(.headline)
+                    .foregroundStyle(Tone.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("\(count) \(suffix)"))
     }
 
     private func inventoryLink(showTitle: Bool) -> some View {
@@ -187,14 +229,15 @@ private struct PantryPulse: View {
     /// 四段互斥，段长按件数占比
     private var distribution: some View {
         let parts = cells.map { ($0, store.count($0)) }
-        let total = max(1, parts.reduce(0) { $0 + $1.1 })
         let shown = parts.filter { $0.1 > 0 }
         return GeometryReader { geo in
-            let w = geo.size.width - CGFloat(max(0, shown.count - 1)) * 2
-            HStack(spacing: 2) {
-                ForEach(shown, id: \.0) { p in
-                    Capsule().fill(p.0.tone)
-                        .frame(width: grown ? max(6, w * CGFloat(p.1) / CGFloat(total)) : (p.0 == shown.last?.0 ? nil : 6))
+            let gap = min(2, geo.size.width / CGFloat(max(1, shown.count)))
+            let w = geo.size.width - CGFloat(max(0, shown.count - 1)) * gap
+            let widths = pulseWidths(shown.map { $0.1 }, available: w)
+            HStack(spacing: gap) {
+                ForEach(shown.indices, id: \.self) { i in
+                    Capsule().fill(shown[i].0.tone)
+                        .frame(width: grown ? widths[i] : min(6, widths[i]))
                 }
             }
             .frame(width: geo.size.width, alignment: .leading)
@@ -397,7 +440,7 @@ struct UsesRow: View {
             Text(store.expiryLabel(item) ?? "")
                 .font(.caption.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(store.expiryTone(item))
-                .fixedSize()
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -542,9 +585,9 @@ struct SuggestionRow: View {
                 Button { store.acceptSuggestion(s) } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "plus").font(.caption.weight(.bold))
-                        Text(qtyText(s.qty, s.item.unit)).lineLimit(1)
+                        Text(qtyText(s.qty, s.item.unit))
                     }
-                    .fixedSize()
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 .buttonStyle(SmallPillButtonStyle())
                 .accessibilityLabel("把 \(s.item.name) \(qtyText(s.qty, s.item.unit)) 加入购物清单")

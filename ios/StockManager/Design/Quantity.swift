@@ -198,41 +198,71 @@ struct QtyStepper: View {
         return unit.isEmpty ? L("/天") : L("\(unit)/天")
     }
 
-    var body: some View {
+    private var decrease: some View {
+        button("minus", enabled: value.map { $0 > min + 0.0001 || emptyLabel != nil } ?? false) {
+            guard let v = value else { return }
+            if v <= min + 0.0001, emptyLabel != nil { value = nil; return }
+            set(v - step)
+        }
+        .accessibilityLabel("减少")
+    }
+
+    private var increase: some View {
+        button("plus", enabled: max.map { (value ?? 0) < $0 - 0.0001 } ?? true) {
+            set((value ?? (min > 0 ? min - step : 0)) + step)
+        }
+        .accessibilityLabel("增加")
+    }
+
+    private func amount(stacked: Bool) -> some View {
         let display = QuantityDisplay(unit, value: value, source: unitSource)
         let displayUnit = formattedUnit(display.unit)
-        HStack(spacing: 0) {
-            button("minus", enabled: value.map { $0 > min + 0.0001 || emptyLabel != nil } ?? false) {
-                guard let v = value else { return }
-                if v <= min + 0.0001, emptyLabel != nil { value = nil; return }
-                set(v - step)
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: display.spacing))
+        return Button { input = value.map(formattedNumber) ?? ""; typing = true } label: {
+            layout {
+                if let v = value, !(v == 0 && zeroLabel != nil) {
+                    Text(formattedNumber(v)).font(.data(.headline)).foregroundStyle(Tone.ink)
+                        .contentTransition(.numericText(value: v))
+                    if !displayUnit.isEmpty { Text(displayUnit).font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft) }
+                } else {
+                    Text(value == nil ? (emptyLabel ?? "—") : (zeroLabel ?? "0"))
+                        .font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkFaint)
+                }
             }
-            .accessibilityLabel("减少")
-            Button { input = value.map(formattedNumber) ?? ""; typing = true } label: {
-                HStack(alignment: .firstTextBaseline, spacing: display.spacing) {
-                    if let v = value, !(v == 0 && zeroLabel != nil) {
-                        Text(formattedNumber(v)).font(.data(.headline)).foregroundStyle(Tone.ink)
-                            .contentTransition(.numericText(value: v))
-                        if !displayUnit.isEmpty { Text(displayUnit).font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft) }
-                    } else {
-                        Text(value == nil ? (emptyLabel ?? "—") : (zeroLabel ?? "0"))
-                            .font(.subheadline.weight(.medium)).foregroundStyle(Tone.inkFaint)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minWidth: stacked ? 0 : 52, minHeight: 32)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title)：\(value.map { perDay ? L("\(quantityText($0))/天") : quantityText($0) } ?? (emptyLabel ?? L("未填")))，点按输入")
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                decrease
+                amount(stacked: false)
+                increase
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            .background(Tone.wash, in: Capsule())
+            VStack(spacing: 0) {
+                amount(stacked: true).padding(.horizontal, 4)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 4) {
+                        decrease
+                        increase
+                    }
+                    VStack(spacing: 0) {
+                        decrease
+                        increase
                     }
                 }
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: 52)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(title)：\(value.map { perDay ? L("\(quantityText($0))/天") : quantityText($0) } ?? (emptyLabel ?? L("未填")))，点按输入")
-            button("plus", enabled: max.map { (value ?? 0) < $0 - 0.0001 } ?? true) {
-                set((value ?? (min > 0 ? min - step : 0)) + step)
-            }
-            .accessibilityLabel("增加")
+            .background(Tone.wash, in: RoundedRectangle(cornerRadius: 18))
         }
-        .background(Tone.wash, in: Capsule())
         .animation(Motion.snappy, value: value)
         .alert(L("数量不能超过 999999999.999"), isPresented: $tooLarge) {}
         .alert(title, isPresented: $typing) {
@@ -262,7 +292,7 @@ struct QtyStepper: View {
             Image(systemName: symbol)
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(enabled ? AnyShapeStyle(.tint) : AnyShapeStyle(Tone.inkFaint))
-                .frame(width: 38, height: 34)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

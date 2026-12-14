@@ -245,7 +245,7 @@ extension AppStore {
         }
         guard ok else { return }
         // 撤销 = 按原来的哪天哪一餐再加回去（服务器上是一道新的菜，投票不会跟回来）
-        showToast(L("已从\(meal.slot.title)拿掉「\(name)」"), symbol: "minus.circle", action: ToastAction(label: L("撤销")) { [weak self] in
+        showSaveToast(L("已从\(meal.slot.title)拿掉「\(name)」"), symbol: "minus.circle", action: ToastAction(label: L("撤销")) { [weak self] in
             self?.addDish(recipeID: dish.recipeID, text: dish.text, day: meal.day, slot: meal.slot, origin: dish.origin)
         })
     }
@@ -475,9 +475,12 @@ extension AppStore {
     @discardableResult
     func changeMeals(_ what: String, toast: String?, _ change: @escaping () -> Void, label: String, creating: UUID? = nil,
                      remote: @escaping @MainActor (APIClient, AppStore) async throws -> Void) -> Bool {
-        guard commit(what, toast: toast, change) else { return false }
+        guard commit(what, toast: isServerMode ? nil : toast, change) else { return false }
         // creating：新建的饭或菜。它没建成时，依赖它的后续改动保留它原来的「重试」
-        if server != nil { MainActor.assumeIsolated { enqueue(label, creating: creating, remote) } }
+        if server != nil {
+            MainActor.assumeIsolated { enqueue(label, creating: creating, remote) }
+            if let toast { showSaveToast(toast) }
+        }
         return true
     }
 }

@@ -125,6 +125,218 @@ final class ServerWriteTests: XCTestCase {
         return Self.sent
     }
 
+    func testServerSaveFeedbackWaitsForQueueAndUsesLastSuccess() async {
+        let id = egg.id
+        store.commit("消耗", toast: "第一次完成") { self.store.consume(id, amount: 1) }
+        XCTAssertEqual(store.toast?.text, "正在保存")
+        let saving = store.toast?.id
+        store.commit("消耗", toast: "第二次完成") { self.store.consume(id, amount: 1) }
+        XCTAssertEqual(store.toast?.id, saving)
+        await store.waitForPendingWrites()
+        XCTAssertEqual(store.toast?.text, "第二次完成")
+    }
+
+    func testFailedSaveSuppressesSuccessIncludingLaterQueuedSuccess() async {
+        Self.failPaths = ["/api/items/7/consume"]
+        let id = egg.id
+        store.commit("消耗") { self.store.consume(id, amount: 1) }
+        store.commit("购物项") { self.store.shopping[0].note = "已写" }
+        await store.waitForPendingWrites()
+        XCTAssertNil(store.toast)
+        XCTAssertNotNil(store.banner?.retry)
+    }
+
+    func testPendingUndoCanCancelSuccess() async throws {
+        let id = egg.id
+        store.commit("删除", toast: nil) { self.store.deleteItem(id) }
+        XCTAssertEqual(store.toast?.text, "正在保存")
+        try XCTUnwrap(store.toast?.action).run()
+        await store.waitForPendingWrites()
+        XCTAssertFalse(store.toast?.text.contains("已删除") == true)
+        XCTAssertEqual(Self.sent.map(\.method), ["DELETE", "POST"])
+    }
+
+    func testRecoveredInventoryDraftKeepsCreateAndEditInput() async throws {
+        Self.failPaths = ["/api/items", "/api/items/7"]
+        for id in [nil, egg.id] {
+            var draft = ItemDraft(item: egg)
+            draft.note = "新备注"
+            draft.quantity = "12.333"
+            var errors: [ItemFormView.Field: String] = [:]
+            XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
+            await store.waitForPendingWrites()
+            guard case let .recoverItem(target, recovered, _) = store.banner?.reedit else { return XCTFail() }
+            XCTAssertEqual(target, id)
+            XCTAssertEqual(recovered.note, draft.note)
+            XCTAssertEqual(recovered.quantity, draft.quantity)
+            XCTAssertNil(store.toast)
+            XCTAssertNotNil(store.banner?.retry)
+        }
+    }
+
+    func testRecoveredShoppingDraftKeepsCreateAndEditInput() async throws {
+        Self.failPaths = ["/api/restock", "/api/restock/3"]
+        for id in [nil, tomato.id] {
+            let draft = ShoppingDraft(name: "贝贝南瓜", quantity: "3", unit: "个", note: "小的")
+            XCTAssertTrue(ShoppingFormView.saveValidated(draft, name: draft.name, qty: 3, editingID: id,
+                                                          serverPhotos: NotePhotoEdits(), store: store, persist: { _, old in old }))
+            await store.waitForPendingWrites()
+            guard case let .recoverShopping(target, restored, _, _) = store.banner?.reedit else { return XCTFail() }
+            XCTAssertEqual(target, id)
+            XCTAssertEqual(restored.name, draft.name)
+            XCTAssertEqual(restored.note, draft.note)
+            XCTAssertEqual(restored.unit, draft.unit)
+            XCTAssertEqual(restored.quantity, draft.quantity)
+            XCTAssertNil(store.toast)
+        }
+    }
+
+    func testPhotoFailureAfterShoppingCreateReopensSavedRow() async {
+        Self.failPaths = ["/api/restock/60/photos"]
+        let draft = ShoppingDraft(name: "小葱", quantity: "1", unit: "把", note: "嫩的")
+        var edits = NotePhotoEdits()
+        edits.added = [UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { _ in }]
+        XCTAssertTrue(ShoppingFormView.saveValidated(draft, name: draft.name, qty: 1, editingID: nil,
+                                                      serverPhotos: edits, store: store, persist: { _, old in old }))
+        await store.waitForPendingWrites()
+        guard case let .recoverShopping(id, restored, photos, _) = store.banner?.reedit else { return XCTFail() }
+        XCTAssertEqual(id, RemoteID.uuid(.restock, 60))
+        XCTAssertEqual(restored.note, draft.note)
+        XCTAssertEqual(photos.added.count, 1)
+        XCTAssertNil(store.toast)
+    }
+
+    func testReviewRejectsAllChangesWhenOneSelectedQuantityIsInvalid() async {
+        let row = petFood(withStock: true)
+        store.markDone(row.id)
+        let previous = store.items
+        let planned = store.shopping
+        let good = StockInSheet.reviewLine(store.shopping[0], store: store)
+        var other = row
+        other.id = UUID()
+        var invalid = StockInSheet.reviewLine(other, store: store)
+        invalid.planned = 5
+        invalid.rest = .keep
+        for text in ["", "错误", "0", "-1", "inf", "nan", "1000000000"] {
+            invalid.qty = text
+            XCTAssertFalse(StockInSheet.submit([good, invalid], store: store), text)
+            XCTAssertEqual(store.items, previous)
+            XCTAssertEqual(store.shopping, planned)
+        }
+        let sent = await writes()
+        XCTAssertTrue(sent.isEmpty)
+    }
+
+    func testPulseListMatchesExpiredAndExpiringCounts() {
+        let sample = egg
+        store.items = [-2, 0, 40, 80].map { days in
+            var value = sample
+            value.id = UUID()
+            value.expiry = .day(days)
+            value.quantity = days == 40 ? 0 : 3
+            return value
+        }
+        XCTAssertEqual(store.attentionStock.map(\.id), store.items.prefix(2).map(\.id))
+        XCTAssertEqual(store.attentionStock.count, store.count(.expired) + store.count(.expiringSoon))
+        store.items = []
+        XCTAssertTrue(store.attentionStock.isEmpty)
+    }
+
+    func testPulseWidthsFitTinyAndSkewedDistributions() {
+        for width: CGFloat in [0, 2, 16, 29, 303] {
+            for counts in [[0, 0], [0, 1], [1, 2, 3, 4], [1, 1, 1, 999999]] {
+                let sizes = pulseWidths(counts, available: width)
+                XCTAssertEqual(sizes.count, counts.count)
+                XCTAssertTrue(sizes.allSatisfy { $0 >= 0 })
+                XCTAssertEqual(sizes.reduce(0, +), counts.max() == 0 ? 0 : width, accuracy: 0.0001)
+                if width == 303 {
+                    for (n, size) in zip(counts, sizes) where n > 0 { XCTAssertGreaterThanOrEqual(size, 6) }
+                }
+            }
+        }
+    }
+
+    /// 只改了备注、保存失败，期间家人用掉 2 个：重新编辑再保存不能把数量写回 6
+    func testReeditingFailedItemKeepsChangesMadeByOthers() async throws {
+        Self.failPaths = ["/api/items/7"]
+        let id = egg.id
+        let opened = ItemDraft(item: egg)
+        var draft = opened
+        draft.note = "只改备注"
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: id, original: opened, store: store, errors: &errors))
+        Self.serverQty = 4
+        await store.waitForPendingWrites()
+        XCTAssertEqual(egg.quantity, 4)
+        guard case let .recoverItem(target, recovered, original?) = store.banner?.reedit else { return XCTFail("no recovery") }
+        let shown = recovered.rebased(from: original, onto: ItemDraft(item: egg))
+        XCTAssertEqual(shown.quantity, "4")
+        XCTAssertEqual(shown.note, "只改备注")
+
+        Self.failPaths = []
+        Self.sent = []
+        XCTAssertTrue(recovered.save(editingID: target, original: original, store: store, errors: &errors))
+        let sent = await writes()
+        XCTAssertEqual(sent.map(\.body), [#"{"notes":"只改备注"}"#])
+    }
+
+    /// 自己改过的数量仍然写出去，按最新数量核对；数量和单位不拆开混用
+    func testRebasedItemDraftKeepsEditedFieldsTogether() async throws {
+        let opened = ItemDraft(item: egg)
+        var draft = opened
+        draft.quantity = "12"
+        var current = opened
+        current.quantity = "4"
+        current.unit = "盒"
+        current.location = "门口"
+        current.hasExpiry = true
+        current.expiry = .day(3)
+        let merged = draft.rebased(from: opened, onto: current)
+        XCTAssertEqual(merged.quantity, "12")
+        XCTAssertEqual(merged.unit, opened.unit)
+        XCTAssertEqual(merged.location, "门口")
+        XCTAssertTrue(merged.hasExpiry)
+        XCTAssertEqual(merged.expiry, .day(3))
+
+        Self.serverQty = 4
+        await store.refreshFromServer()
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: egg.id, original: opened, store: store, errors: &errors))
+        let sent = await writes()
+        XCTAssertEqual(sent.count, 1)
+        XCTAssertTrue(sent[0].body.contains(#""expected_quantity_value":4"#))
+        XCTAssertTrue(sent[0].body.contains(#""quantity_value":12"#))
+    }
+
+    func testReeditingFailedShoppingRowKeepsChangesMadeByOthers() async throws {
+        Self.failPaths = ["/api/restock/3"]
+        let opened = ShoppingDraft(item: tomato)
+        var draft = opened
+        draft.note = "要熟的"
+        func save(_ draft: ShoppingDraft, _ id: UUID?, _ original: ShoppingDraft?) -> Bool {
+            ShoppingFormView.saveValidated(draft, name: draft.name, qty: parseNumber(draft.quantity), editingID: id, original: original,
+                                           serverPhotos: NotePhotoEdits(), store: store, persist: { _, old in old })
+        }
+        XCTAssertTrue(save(draft, tomato.id, opened))
+        await store.waitForPendingWrites()
+        guard case let .recoverShopping(target, recovered, _, original?) = store.banner?.reedit else { return XCTFail("no recovery") }
+        // 家人把数量改成 5（相当于刷新后的样子）
+        let i = try XCTUnwrap(store.shopping.firstIndex { $0.id == target })
+        store.shopping[i].quantity = 5
+        let shown = recovered.rebased(from: original, onto: ShoppingDraft(item: store.shopping[i]))
+        XCTAssertEqual(shown.quantity, "5")
+        XCTAssertEqual(shown.note, "要熟的")
+
+        Self.failPaths = []
+        Self.sent = []
+        XCTAssertTrue(save(recovered, target, original))
+        let sent = await writes()
+        XCTAssertEqual(sent.count, 1)
+        XCTAssertTrue(sent[0].body.contains("要熟的"))
+        XCTAssertFalse(sent[0].body.contains("quantity"))
+        XCTAssertEqual(store.shoppingItem(try XCTUnwrap(target))?.quantity, 5)
+    }
+
     // MARK: 库存
 
     private func configuredEgg() -> InventoryItem {
