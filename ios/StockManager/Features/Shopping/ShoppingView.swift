@@ -392,8 +392,11 @@ struct ShoppingFormView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let mode: Mode
-    var recovered: (ShoppingDraft, NotePhotoEdits)?
+    /// 保存失败后重新编辑：草稿、照片改动、打开表单时的样子（新加的没有）
+    var recovered: (draft: ShoppingDraft, photos: NotePhotoEdits, original: ShoppingDraft?)?
     @State private var draft = ShoppingDraft()
+    /// 编辑时打开表单的样子：保存时没改过的字段用最新值
+    @State private var original: ShoppingDraft?
     @State private var nameError: String?
     @State private var qtyError: String?
     @State private var loaded = false
@@ -489,15 +492,21 @@ struct ShoppingFormView: View {
             guard !loaded else { return }
             loaded = true
             if let recovered {
-                draft = recovered.0
-                serverPhotos = recovered.1
+                draft = recovered.draft
+                serverPhotos = recovered.photos
+                if let current = editingID.flatMap(store.shoppingItem).map(ShoppingDraft.init(item:)), let base = recovered.original {
+                    // 没改过的字段显示最新值，改过的保留原来的基准（刷新可能还没完成）
+                    draft = recovered.draft.rebased(from: base, onto: current)
+                    original = base.rebased(from: recovered.draft, onto: current)
+                }
                 return
             }
             switch mode {
             case .add(let d): draft = d ?? ShoppingDraft(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nameFocused = true }
             case .edit(let id):
                 if let s = store.shoppingItem(id) {
-                    draft = ShoppingDraft(name: s.name, quantity: s.quantity.map(editableQuantity) ?? "", unit: s.unit, note: s.note, source: s.source, linkedItemID: s.linkedItemID, forToday: s.forToday, categoryID: s.categoryID)
+                    draft = ShoppingDraft(item: s)
+                    original = draft
                     photos = s.notePhotos.compactMap(PhotoStore.load)
                     if store.isServerMode && s.notePhotoCount > 0 {
                         serverPhotosLoading = true
@@ -627,28 +636,33 @@ struct ShoppingFormView: View {
                 return
             }
         }
-        if Self.saveValidated(draft, name: name, qty: qty, editingID: editingID, serverPhotos: serverPhotos,
+        if Self.saveValidated(draft, name: name, qty: qty, editingID: editingID, original: original, serverPhotos: serverPhotos,
                               store: store, persist: persistPhotos(for:old:)) { dismiss() }
     }
 
     @MainActor
-    static func saveValidated(_ draft: ShoppingDraft, name: String, qty: Double?, editingID: UUID?,
+    static func saveValidated(_ draft: ShoppingDraft, name: String, qty: Double?, editingID: UUID?, original: ShoppingDraft? = nil,
                               serverPhotos: NotePhotoEdits, store: AppStore,
                               persist: @escaping (UUID, [String]) -> [String]) -> Bool {
         if let id = editingID {
-            let ok = store.commit("购物项", toast: nil, reedit: .recoverShopping(id, draft, serverPhotos)) {
+            let ok = store.commit("购物项", toast: nil, reedit: .recoverShopping(id, draft, serverPhotos, original: original)) {
                 if let i = store.shopping.firstIndex(where: { $0.id == id }) {
-                    if store.shopping[i].name != name { store.shopping[i].sourceName = nil }
-                    store.shopping[i].name = name
-                    store.shopping[i].quantity = qty
-                    store.shopping[i].setUnit(draft.unit)
-                    store.shopping[i].note = draft.note
-                    store.shopping[i].categoryID = draft.categoryID
+                    // 只写改过的字段，表单打开期间别人的改动留着
+                    if original?.name != draft.name, store.shopping[i].name != name {
+                        store.shopping[i].sourceName = nil
+                        store.shopping[i].name = name
+                    }
+                    if original?.quantity != draft.quantity || original?.unit != draft.unit {
+                        store.shopping[i].quantity = qty
+                        store.shopping[i].setUnit(draft.unit)
+                    }
+                    if original?.note != draft.note { store.shopping[i].note = draft.note }
+                    if original == nil || original?.categoryID != draft.categoryID { store.shopping[i].categoryID = draft.categoryID }
                     store.shopping[i].notePhotos = persist(id, store.shopping[i].notePhotos)
                 }
             }
             guard ok else { return false }
-            store.pushNotePhotoEdits(serverPhotos, shoppingID: id, name: name, draft: draft)
+            store.pushNotePhotoEdits(serverPhotos, shoppingID: id, name: name, draft: draft, openedAs: original)
             store.showSaveToast(L("已保存"))
         } else {
             var item = ShoppingItem(name: name, quantity: qty, unit: draft.unit, source: draft.source, addedBy: store.meID, note: draft.note, linkedItemID: draft.linkedItemID)
@@ -657,13 +671,13 @@ struct ShoppingFormView: View {
             // 没选分类就按名字猜一个（猜不到留在未分类）
             item.categoryID = draft.categoryID ?? store.guessShoppingCategory(for: name)
             item.notePhotos = persist(item.id, [])
-            let ok = store.commit("加购物项", toast: nil, reedit: .recoverShopping(nil, draft, serverPhotos)) {
+            let ok = store.commit("加购物项", toast: nil, reedit: .recoverShopping(nil, draft, serverPhotos, original: nil)) {
                 store.shopping.insert(item, at: 0)
                 store.log(L("把 \(name) 加入了购物清单"), symbol: "cart.badge.plus")
             }
             // 新加的：建好以后再传照片（同一条队，排在新建后面）
             guard ok else { return false }
-            store.pushNotePhotoEdits(serverPhotos, shoppingID: item.id, name: name, draft: draft)
+            store.pushNotePhotoEdits(serverPhotos, shoppingID: item.id, name: name, draft: draft, openedAs: draft)
             store.showSaveToast(L("已加入购物清单"))
         }
         return true

@@ -165,7 +165,7 @@ final class ServerWriteTests: XCTestCase {
             var errors: [ItemFormView.Field: String] = [:]
             XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
             await store.waitForPendingWrites()
-            guard case let .recoverItem(target, recovered) = store.banner?.reedit else { return XCTFail() }
+            guard case let .recoverItem(target, recovered, _) = store.banner?.reedit else { return XCTFail() }
             XCTAssertEqual(target, id)
             XCTAssertEqual(recovered.note, draft.note)
             XCTAssertEqual(recovered.quantity, draft.quantity)
@@ -181,7 +181,7 @@ final class ServerWriteTests: XCTestCase {
             XCTAssertTrue(ShoppingFormView.saveValidated(draft, name: draft.name, qty: 3, editingID: id,
                                                           serverPhotos: NotePhotoEdits(), store: store, persist: { _, old in old }))
             await store.waitForPendingWrites()
-            guard case let .recoverShopping(target, restored, _) = store.banner?.reedit else { return XCTFail() }
+            guard case let .recoverShopping(target, restored, _, _) = store.banner?.reedit else { return XCTFail() }
             XCTAssertEqual(target, id)
             XCTAssertEqual(restored.name, draft.name)
             XCTAssertEqual(restored.note, draft.note)
@@ -199,7 +199,7 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertTrue(ShoppingFormView.saveValidated(draft, name: draft.name, qty: 1, editingID: nil,
                                                       serverPhotos: edits, store: store, persist: { _, old in old }))
         await store.waitForPendingWrites()
-        guard case let .recoverShopping(id, restored, photos) = store.banner?.reedit else { return XCTFail() }
+        guard case let .recoverShopping(id, restored, photos, _) = store.banner?.reedit else { return XCTFail() }
         XCTAssertEqual(id, RemoteID.uuid(.restock, 60))
         XCTAssertEqual(restored.note, draft.note)
         XCTAssertEqual(photos.added.count, 1)
@@ -254,6 +254,87 @@ final class ServerWriteTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// 只改了备注、保存失败，期间家人用掉 2 个：重新编辑再保存不能把数量写回 6
+    func testReeditingFailedItemKeepsChangesMadeByOthers() async throws {
+        Self.failPaths = ["/api/items/7"]
+        let id = egg.id
+        let opened = ItemDraft(item: egg)
+        var draft = opened
+        draft.note = "只改备注"
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: id, original: opened, store: store, errors: &errors))
+        Self.serverQty = 4
+        await store.waitForPendingWrites()
+        XCTAssertEqual(egg.quantity, 4)
+        guard case let .recoverItem(target, recovered, original?) = store.banner?.reedit else { return XCTFail("no recovery") }
+        let shown = recovered.rebased(from: original, onto: ItemDraft(item: egg))
+        XCTAssertEqual(shown.quantity, "4")
+        XCTAssertEqual(shown.note, "只改备注")
+
+        Self.failPaths = []
+        Self.sent = []
+        XCTAssertTrue(recovered.save(editingID: target, original: original, store: store, errors: &errors))
+        let sent = await writes()
+        XCTAssertEqual(sent.map(\.body), [#"{"notes":"只改备注"}"#])
+    }
+
+    /// 自己改过的数量仍然写出去，按最新数量核对；数量和单位不拆开混用
+    func testRebasedItemDraftKeepsEditedFieldsTogether() async throws {
+        let opened = ItemDraft(item: egg)
+        var draft = opened
+        draft.quantity = "12"
+        var current = opened
+        current.quantity = "4"
+        current.unit = "盒"
+        current.location = "门口"
+        current.hasExpiry = true
+        current.expiry = .day(3)
+        let merged = draft.rebased(from: opened, onto: current)
+        XCTAssertEqual(merged.quantity, "12")
+        XCTAssertEqual(merged.unit, opened.unit)
+        XCTAssertEqual(merged.location, "门口")
+        XCTAssertTrue(merged.hasExpiry)
+        XCTAssertEqual(merged.expiry, .day(3))
+
+        Self.serverQty = 4
+        await store.refreshFromServer()
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: egg.id, original: opened, store: store, errors: &errors))
+        let sent = await writes()
+        XCTAssertEqual(sent.count, 1)
+        XCTAssertTrue(sent[0].body.contains(#""expected_quantity_value":4"#))
+        XCTAssertTrue(sent[0].body.contains(#""quantity_value":12"#))
+    }
+
+    func testReeditingFailedShoppingRowKeepsChangesMadeByOthers() async throws {
+        Self.failPaths = ["/api/restock/3"]
+        let opened = ShoppingDraft(item: tomato)
+        var draft = opened
+        draft.note = "要熟的"
+        func save(_ draft: ShoppingDraft, _ id: UUID?, _ original: ShoppingDraft?) -> Bool {
+            ShoppingFormView.saveValidated(draft, name: draft.name, qty: parseNumber(draft.quantity), editingID: id, original: original,
+                                           serverPhotos: NotePhotoEdits(), store: store, persist: { _, old in old })
+        }
+        XCTAssertTrue(save(draft, tomato.id, opened))
+        await store.waitForPendingWrites()
+        guard case let .recoverShopping(target, recovered, _, original?) = store.banner?.reedit else { return XCTFail("no recovery") }
+        // 家人把数量改成 5（相当于刷新后的样子）
+        let i = try XCTUnwrap(store.shopping.firstIndex { $0.id == target })
+        store.shopping[i].quantity = 5
+        let shown = recovered.rebased(from: original, onto: ShoppingDraft(item: store.shopping[i]))
+        XCTAssertEqual(shown.quantity, "5")
+        XCTAssertEqual(shown.note, "要熟的")
+
+        Self.failPaths = []
+        Self.sent = []
+        XCTAssertTrue(save(recovered, target, original))
+        let sent = await writes()
+        XCTAssertEqual(sent.count, 1)
+        XCTAssertTrue(sent[0].body.contains("要熟的"))
+        XCTAssertFalse(sent[0].body.contains("quantity"))
+        XCTAssertEqual(store.shoppingItem(try XCTUnwrap(target))?.quantity, 5)
     }
 
     // MARK: 库存

@@ -551,12 +551,12 @@ extension AppStore {
             // 新建后若备注图失败，刷新会用服务器 ID 替换临时 ID。
             let recoveryRoute: SheetRoute?
             switch recovery {
-            case .recoverShopping(let id?, let draft, let photos):
+            case .recoverShopping(let id?, let draft, let photos, let original):
                 let target = backendID(id, .restock).map { RemoteID.uuid(.restock, $0) } ?? id
-                recoveryRoute = .recoverShopping(target, draft, photos)
-            case .recoverItem(let id?, let draft):
+                recoveryRoute = .recoverShopping(target, draft, photos, original: original)
+            case .recoverItem(let id?, let draft, let original):
                 let target = backendID(id, .item).map { RemoteID.uuid(.item, $0) } ?? id
-                recoveryRoute = .recoverItem(target, draft)
+                recoveryRoute = .recoverItem(target, draft, original: original)
             default: recoveryRoute = recovery
             }
             saveFailed = true

@@ -75,8 +75,8 @@ enum RecipeEditorMode: Hashable {
 }
 
 enum SheetRoute: Identifiable {
-    case recoverItem(UUID?, ItemDraft)
-    case recoverShopping(UUID?, ShoppingDraft, NotePhotoEdits)
+    case recoverItem(UUID?, ItemDraft, original: ItemDraft?)
+    case recoverShopping(UUID?, ShoppingDraft, NotePhotoEdits, original: ShoppingDraft?)
     case addItem(ItemDraft?)
     case editItem(UUID)
     case consume(UUID)

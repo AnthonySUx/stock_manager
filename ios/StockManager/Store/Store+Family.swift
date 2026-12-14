@@ -243,6 +243,23 @@ struct ShoppingDraft {
     var categoryID: UUID?
 }
 
+extension ShoppingDraft {
+    init(item s: ShoppingItem) {
+        self.init(name: s.name, quantity: s.quantity.map(editableQuantity) ?? "", unit: s.unit, note: s.note, source: s.source,
+                  linkedItemID: s.linkedItemID, forToday: s.forToday, categoryID: s.categoryID)
+    }
+
+    /// 和 original 相同（没改过）的字段换成 current 的值。数量和单位算一组；来源等不能在表单里改，一律用最新的
+    func rebased(from original: ShoppingDraft, onto current: ShoppingDraft) -> ShoppingDraft {
+        var d = current
+        if name != original.name { d.name = name }
+        if quantity != original.quantity || unit != original.unit { d.quantity = quantity; d.unit = unit }
+        if note != original.note { d.note = note }
+        if categoryID != original.categoryID { d.categoryID = categoryID }
+        return d
+    }
+}
+
 extension AppStore {
 
     var pendingShopping: [ShoppingItem] { shopping.filter { !$0.isDone } }
