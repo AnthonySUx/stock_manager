@@ -40,6 +40,7 @@ enum AppError: LocalizedError {
 enum Route: Hashable {
     case item(UUID)
     case inventoryList(StatusFilter)
+    case attentionStock
     case recipe(UUID)
     case recommendations
     case cookware

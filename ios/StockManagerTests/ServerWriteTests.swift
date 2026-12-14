@@ -227,6 +227,35 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertTrue(sent.isEmpty)
     }
 
+    func testPulseListMatchesExpiredAndExpiringCounts() {
+        let sample = egg
+        store.items = [-2, 0, 40, 80].map { days in
+            var value = sample
+            value.id = UUID()
+            value.expiry = .day(days)
+            value.quantity = days == 40 ? 0 : 3
+            return value
+        }
+        XCTAssertEqual(store.attentionStock.map(\.id), store.items.prefix(2).map(\.id))
+        XCTAssertEqual(store.attentionStock.count, store.count(.expired) + store.count(.expiringSoon))
+        store.items = []
+        XCTAssertTrue(store.attentionStock.isEmpty)
+    }
+
+    func testPulseWidthsFitTinyAndSkewedDistributions() {
+        for width: CGFloat in [0, 2, 16, 29, 303] {
+            for counts in [[0, 0], [0, 1], [1, 2, 3, 4], [1, 1, 1, 999999]] {
+                let sizes = pulseWidths(counts, available: width)
+                XCTAssertEqual(sizes.count, counts.count)
+                XCTAssertTrue(sizes.allSatisfy { $0 >= 0 })
+                XCTAssertEqual(sizes.reduce(0, +), counts.max() == 0 ? 0 : width, accuracy: 0.0001)
+                if width == 303 {
+                    for (n, size) in zip(counts, sizes) where n > 0 { XCTAssertGreaterThanOrEqual(size, 6) }
+                }
+            }
+        }
+    }
+
     // MARK: 库存
 
     private func configuredEgg() -> InventoryItem {

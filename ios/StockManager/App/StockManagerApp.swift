@@ -199,6 +199,7 @@ struct RouteView: View {
         switch route {
         case .item(let id): ItemDetailView(itemID: id)
         case .inventoryList(let s): InventoryView(preset: s)
+        case .attentionStock: AttentionStockView()
         case .recipe(let id): RecipeDetailView(recipeID: id)
         case .recommendations: RecommendationsView()
         case .cookware: CookwareListView()
