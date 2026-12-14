@@ -87,7 +87,7 @@ final class IntakeBackgroundDownloads: NSObject, URLSessionDownloadDelegate {
         pendingOperations += 1
         let app = UIApplication.shared
         var handoff = UIBackgroundTaskIdentifier.invalid
-        let endHandoff = {
+        let endHandoff: @MainActor @Sendable () -> Void = {
             guard handoff != .invalid else { return }
             app.endBackgroundTask(handoff)
             handoff = .invalid

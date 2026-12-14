@@ -313,7 +313,7 @@ struct CategoriesView: View {
                             store.banner = NetworkBanner(message: problem, retry: nil)
                             store.categories = original
                         } else {
-                            store.showToast(L("已保存"))
+                            store.showSaveToast(L("已保存"))
                             original = store.categories
                         }
                     } else {

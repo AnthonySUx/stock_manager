@@ -11,6 +11,7 @@ case "$ACTION" in
     xcodebuild -project "$ROOT_DIR/StockManager.xcodeproj" -scheme StockManager -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$DERIVED_DATA" CODE_SIGNING_ALLOWED=NO build
     ;;
   test)
+    python3 "$ROOT_DIR/scripts/check-localizations.py"
     xcodebuild -project "$ROOT_DIR/StockManager.xcodeproj" -scheme StockManager -configuration Debug -destination "$TEST_DESTINATION" -derivedDataPath "$DERIVED_DATA" test
     ;;
   *)

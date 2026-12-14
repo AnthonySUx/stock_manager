@@ -206,9 +206,19 @@ time, such as `20261202-040000`. It contains `database.sql.gz`,
 `media.tar.gz`, and `manifest.json` with the size in bytes and SHA-256 of
 each archive. After a successful backup, the script keeps the latest 14
 timestamped directories by default. Use a directory dedicated to this stack's
-backups. The SQL dump uses a transaction snapshot. Photos are archived
-separately, so run during a period without writes if the database and photos
-need to match at a single point in time.
+backups. The API container takes the same exclusive media directory lock as
+photo writers before the MySQL transaction snapshot and holds it through
+completion of the media archive. Photo writes and deletions wait during this
+window. Reads can continue. Keep other tools that modify the volume directly
+stopped until the snapshot is complete.
+
+`BACKUP_LOCK_WAIT` controls lock acquisition (default 30 seconds).
+`BACKUP_LOCK_HOLD` bounds the dump and archive together (default 300 seconds).
+Both accept whole seconds from 1 to 86400. For large volumes, schedule during
+quiet hours and adjust the hold limit based on measured duration. The guard
+inside the API container also enforces the timeout if the host disconnects.
+On failure, interruption or lock loss, no new backup is published and older
+backups are retained. Investigate before retrying.
 
 Add a daily job to the Docker user's crontab with `crontab -e`, replacing
 `$HOME/stock_manager` if the release is elsewhere. This runs daily at 04:00 in
@@ -280,9 +290,21 @@ leave tables or photos from outside the backup.
    `/var/lib/stock-manager/media` instead. For an uncompressed SQL dump, pass
    it to the same MySQL command with input redirection.
 
-4. Apply migrations and start the API after the migration succeeds.
+4. Apply migrations, then check the restored media while the API is still stopped.
 
    ```sh
    docker compose -f docker-compose.prod.yml run --rm --no-deps -T api alembic upgrade head &&
-     docker compose -f docker-compose.prod.yml up -d --wait --no-deps api
+     docker compose -f docker-compose.prod.yml run --rm --no-deps -T api python -m scripts.check_media
+   ```
+
+   The read-only check compares full and thumbnail files against recipe,
+   product note and dining note references in all spaces, including trash.
+   Missing files cause a nonzero exit. Recheck the archive and recover missing
+   files before starting the API. Unreferenced files are listed for review and
+   left untouched.
+
+5. Start the API after the check succeeds.
+
+   ```sh
+   docker compose -f docker-compose.prod.yml up -d --wait --no-deps api
    ```

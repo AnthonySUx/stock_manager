@@ -24,6 +24,7 @@ struct NetworkBanner: Identifiable {
     var retry: (() -> Void)?
     /// 按钮上的字，默认「重试」
     var actionTitle = L("重试")
+    var reedit: SheetRoute?
 }
 
 enum AppError: LocalizedError {
@@ -39,6 +40,7 @@ enum AppError: LocalizedError {
 enum Route: Hashable {
     case item(UUID)
     case inventoryList(StatusFilter)
+    case attentionStock
     case recipe(UUID)
     case recommendations
     case cookware
@@ -73,6 +75,8 @@ enum RecipeEditorMode: Hashable {
 }
 
 enum SheetRoute: Identifiable {
+    case recoverItem(UUID?, ItemDraft, original: ItemDraft?)
+    case recoverShopping(UUID?, ShoppingDraft, NotePhotoEdits, original: ShoppingDraft?)
     case addItem(ItemDraft?)
     case editItem(UUID)
     case consume(UUID)
@@ -96,6 +100,8 @@ enum SheetRoute: Identifiable {
 
     var id: String {
         switch self {
+        case .recoverItem: return "recoverItem"
+        case .recoverShopping: return "recoverShopping"
         case .addItem: return "addItem"
         case .editItem(let id): return "editItem\(id)"
         case .consume(let id): return "consume\(id)"
@@ -345,6 +351,12 @@ final class AppStore {
 
     // MARK: Feedback
     var toast: Toast?
+    var savingID: UUID?
+    var queuedSuccess: Toast?
+    var saveFailed = false
+    var formToRecover: SheetRoute?
+    private var collectingFeedback = false
+    private var stagedToast: Toast?
     var banner: NetworkBanner?
     var loadedKeys: Set<String> = []
 
@@ -435,6 +447,16 @@ final class AppStore {
 
     func showToast(_ text: String, symbol: String = "checkmark.circle.fill", error: Bool = false, action: ToastAction? = nil) {
         let t = Toast(text: text, symbol: symbol, isError: error, action: action)
+        if collectingFeedback && !error {
+            stagedToast = t
+            return
+        }
+        presentToast(t)
+    }
+
+    private func presentToast(_ t: Toast) {
+        let error = t.isError
+        let action = t.action
         withAnimation(Motion.snappy) { toast = t }
         UINotificationFeedbackGenerator().notificationOccurred(error ? .error : .success)
         DispatchQueue.main.asyncAfter(deadline: .now() + (action == nil ? 2 : 4)) { [weak self] in
@@ -442,14 +464,60 @@ final class AppStore {
         }
     }
 
-    /// 所有写操作都走这里：断网时不丢输入，给人话 + 重试。返回 true 表示已保存。
+    func showSaveToast(_ text: String, symbol: String = "checkmark.circle.fill", action: ToastAction? = nil) {
+        queueFeedback(Toast(text: text, symbol: symbol, action: action))
+    }
+
+    // 一批写入共用一个提示，失败后不能被后续成功覆盖。
+    func queueFeedback(_ success: Toast?) {
+        guard isServerMode && queuedWrites > 0 else {
+            if let success { presentToast(success) }
+            return
+        }
+        guard !saveFailed else { return }
+        if savingID == nil {
+            let saving = Toast(text: L("正在保存"), symbol: "arrow.triangle.2.circlepath")
+            savingID = saving.id
+            toast = saving
+        }
+        if let success, success.action != nil || queuedSuccess?.action == nil {
+            queuedSuccess = success
+        }
+        if let action = success?.action {
+            toast?.action = ToastAction(label: action.label) { [weak self] in
+                self?.queuedSuccess = nil
+                self?.toast?.action = nil
+                action.run()
+            }
+        }
+    }
+
+    func finishSaving() {
+        if let savingID, toast?.id == savingID {
+            if let queuedSuccess, !saveFailed { presentToast(queuedSuccess) }
+            else { toast = nil }
+        }
+        queuedSuccess = nil
+        savingID = nil
+        saveFailed = false
+    }
+
+    /// 联网时返回 true 只表示已接受操作，最终结果由写入队列通知。
     @discardableResult
-    func commit(_ what: String, toast success: String? = L("已保存"), _ change: @escaping () -> Void) -> Bool {
+    func commit(_ what: String, toast success: String? = L("已保存"), reedit: SheetRoute? = nil, _ change: @escaping () -> Void) -> Bool {
         guard !isChangingServerContext else { return false }
         // 连服务器时：库存和购物清单的改动先在本机生效，再按差异写回服务器（Store+Sync.swift）
         if server != nil && Self.isSyncedWrite(what) {
             let before = syncSnapshot()
+            formToRecover = reedit
+            collectingFeedback = true
+            defer {
+                formToRecover = nil
+                stagedToast = nil
+                collectingFeedback = false
+            }
             withAnimation(Motion.snappy) { change() }
+            collectingFeedback = false
             // commit 总在主线程调用：当场检查并排进写入队列，紧接着的下一个改动一定排在它后面
             if let problem = MainActor.assumeIsolated({ pushChanges(since: before, what: what) }) {
                 // 写不了：撤回本机改动，表单保持打开，说明原因
@@ -460,7 +528,7 @@ final class AppStore {
                 UINotificationFeedbackGenerator().notificationOccurred(.warning)
                 return false
             }
-            if let success { showToast(success) }
+            queueFeedback(stagedToast ?? success.map { Toast(text: $0, symbol: "checkmark.circle.fill") })
             return true
         }
         // 还没接上的（做饭扣库存、改菜谱、改设置等）先拦下；只存在本机的（菜单、做饭进度等）照常

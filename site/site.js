@@ -93,13 +93,14 @@
     if (waiting) return;
     waiting = true;
     inView.forEach(function (video) { markHeld(video, true); });
-    var resume = function () {
+    var resume = function (event) {
+      if (event.target.closest(".clip-toggle")) return;
       waiting = false;
       resumedAt = Date.now();
       document.removeEventListener("touchend", resume, true);
       document.removeEventListener("click", resume, true);
       inView.forEach(function (video) {
-        if (!pausedByVisitor.has(video)) start(video);
+        if (!reduceMotion && !pausedByVisitor.has(video)) start(video);
       });
     };
     document.addEventListener("touchend", resume, true);
@@ -126,9 +127,15 @@
     video.controls = false;
     follow(video);
     if (reduceMotion) { pausedByVisitor.add(video); markHeld(video, true); }
-    video.addEventListener("click", function () {
-      // The tap that just unblocked playback should not also pause the clip.
-      if (Date.now() - resumedAt < 800) return;
+    var button = frame(video).querySelector(".clip-toggle");
+    function updateLabel() {
+      button.setAttribute("aria-label", video.paused ? button.dataset.paused : button.dataset.playing);
+      button.classList.toggle("playing", !video.paused);
+    }
+    video.addEventListener("play", updateLabel);
+    video.addEventListener("pause", updateLabel);
+    function toggle() {
+      cancel(video);
       if (video.paused) {
         pausedByVisitor.delete(video);
         start(video);
@@ -137,6 +144,10 @@
         video.pause();
         markHeld(video, true);
       }
+    }
+    button.addEventListener("click", toggle);
+    video.addEventListener("click", function () {
+      if (Date.now() - resumedAt >= 800) toggle();
     });
   });
 
@@ -155,7 +166,7 @@
       var video = entry.target;
       if (entry.isIntersecting && visibleEnough(entry)) {
         inView.add(video);
-        if (!pausedByVisitor.has(video)) startSoon(video);
+        if (!reduceMotion && !pausedByVisitor.has(video)) startSoon(video);
         return;
       }
       inView.delete(video);
@@ -164,7 +175,10 @@
       if (!entry.isIntersecting) {
         // Fully off screen: rewind so the next visit starts from the top.
         if (video.currentTime > 0) video.currentTime = 0;
-        if (!reduceMotion) {
+        if (reduceMotion) {
+          pausedByVisitor.add(video);
+          markHeld(video, true);
+        } else {
           pausedByVisitor.delete(video);
           markHeld(video, false);
         }

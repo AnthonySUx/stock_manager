@@ -497,7 +497,7 @@ extension AppStore {
     }
 
     @MainActor
-    func enqueue(_ label: String, edit: QuantityEdit? = nil, creating: UUID? = nil, retryID: UUID? = nil,
+    func enqueue(_ label: String, edit: QuantityEdit? = nil, creating: UUID? = nil, retryID: UUID? = nil, reedit: SheetRoute? = nil,
                  _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) {
         guard let server, !isChangingServerContext else { return }
         let operation = retryID ?? UUID()
@@ -505,17 +505,20 @@ extension AppStore {
         let previous = syncChain
         writeRevision += 1
         queuedWrites += 1
+        let recovery = reedit ?? formToRecover
+        queueFeedback(retryID == nil ? nil : Toast(text: L("已保存"), symbol: "checkmark.circle.fill"))
         syncChain = Task { @MainActor [weak self] in
             await previous?.value
             guard let self, self.usesServer(client) else { return }
             if self.spaceRecovery == nil && !Task.isCancelled {
                 self.pendingWrites += 1
-                await self.runWrite(client, label: label, edit: edit, creating: creating, operation: operation, op)
+                await self.runWrite(client, label: label, edit: edit, creating: creating, operation: operation, recovery: recovery, op)
                 guard self.usesServer(client) else { return }
                 self.pendingWrites -= 1
             }
             self.queuedWrites -= 1
             if self.queuedWrites == 0 {
+                self.finishSaving()
                 self.creationIssues.removeAll()
                 if self.refreshRequested && self.spaceRecovery == nil { await self.refreshFromServer() }
             }
@@ -523,14 +526,17 @@ extension AppStore {
     }
 
     @MainActor
-    private func runWrite(_ client: APIClient, label: String, edit: QuantityEdit?, creating: UUID?, operation: UUID,
+    private func runWrite(_ client: APIClient, label: String, edit: QuantityEdit?, creating: UUID?, operation: UUID, recovery: SheetRoute?,
                           _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) async {
         do {
             try await op(client, self)
             if usesServer(client), let creating { creationIssues[creating] = nil }
             if usesServer(client), client.retrying { refreshRequested = true }
         } catch is CancellationError {
-            if usesServer(client) { refreshRequested = true }
+            if usesServer(client) {
+                saveFailed = true
+                refreshRequested = true
+            }
         } catch APIError.sessionInvalid {
             guard usesServer(client) else { return }
             handleSessionInvalid(token: client.token)
@@ -542,15 +548,28 @@ extension AppStore {
             refreshRequested = true
         } catch {
             guard usesServer(client), spaceRecovery == nil, !Task.isCancelled else { return }
+            // 新建后若备注图失败，刷新会用服务器 ID 替换临时 ID。
+            let recoveryRoute: SheetRoute?
+            switch recovery {
+            case .recoverShopping(let id?, let draft, let photos, let original):
+                let target = backendID(id, .restock).map { RemoteID.uuid(.restock, $0) } ?? id
+                recoveryRoute = .recoverShopping(target, draft, photos, original: original)
+            case .recoverItem(let id?, let draft, let original):
+                let target = backendID(id, .item).map { RemoteID.uuid(.item, $0) } ?? id
+                recoveryRoute = .recoverItem(target, draft, original: original)
+            default: recoveryRoute = recovery
+            }
+            saveFailed = true
+            if toast?.id == savingID { toast = nil }
             writeFailureRevision += 1
             refreshRequested = true
             if let conflict = error as? QuantityConflict, let edit {
-                banner = NetworkBanner(message: conflictText(conflict, edit: edit), retry: nil)
+                banner = NetworkBanner(message: conflictText(conflict, edit: edit), retry: nil, reedit: recoveryRoute)
             } else if case SyncError.notSynced(let id, _) = error {
                 // 同名记录可能同时新建，只能按依赖的本地 ID 保留原请求的重试。
                 switch creationIssues[id] {
                 case .failed(let original):
-                    banner = NetworkBanner(message: L("\(original.message)。后续改动也没有执行。"), retry: original.retry)
+                    banner = NetworkBanner(message: L("\(original.message)。后续改动也没有执行。"), retry: original.retry, reedit: original.reedit)
                 case .appliedWithoutID:
                     banner = NetworkBanner(message: SyncError.appliedWithoutID.localizedDescription, retry: nil)
                 case nil:
@@ -565,8 +584,8 @@ extension AppStore {
                     banner = NetworkBanner(message: message, retry: { [weak self] in
                         guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
                         self.banner = nil
-                        self.enqueue(label, edit: edit, creating: creating, retryID: operation, op)
-                    })
+                        self.enqueue(label, edit: edit, creating: creating, retryID: operation, reedit: recovery, op)
+                    }, reedit: recoveryRoute)
                     if let creating, let banner { creationIssues[creating] = .failed(banner) }
                 }
             }

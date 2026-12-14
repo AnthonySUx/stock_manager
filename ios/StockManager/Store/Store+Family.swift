@@ -243,6 +243,23 @@ struct ShoppingDraft {
     var categoryID: UUID?
 }
 
+extension ShoppingDraft {
+    init(item s: ShoppingItem) {
+        self.init(name: s.name, quantity: s.quantity.map(editableQuantity) ?? "", unit: s.unit, note: s.note, source: s.source,
+                  linkedItemID: s.linkedItemID, forToday: s.forToday, categoryID: s.categoryID)
+    }
+
+    /// 和 original 相同（没改过）的字段换成 current 的值。数量和单位算一组；来源等不能在表单里改，一律用最新的
+    func rebased(from original: ShoppingDraft, onto current: ShoppingDraft) -> ShoppingDraft {
+        var d = current
+        if name != original.name { d.name = name }
+        if quantity != original.quantity || unit != original.unit { d.quantity = quantity; d.unit = unit }
+        if note != original.note { d.note = note }
+        if categoryID != original.categoryID { d.categoryID = categoryID }
+        return d
+    }
+}
+
 extension AppStore {
 
     var pendingShopping: [ShoppingItem] { shopping.filter { !$0.isDone } }
@@ -392,7 +409,7 @@ extension AppStore {
     func markBought(_ id: UUID) {
         guard let before = shoppingItem(id) else { return }
         guard commit("勾选", toast: nil, { self.markDone(id) }) else { return }
-        showToast(L("\(before.name) 已放进「已买」"), symbol: "checkmark.circle", action: ToastAction(label: L("撤销")) { [weak self] in
+        showSaveToast(L("\(before.name) 已放进「已买」"), symbol: "checkmark.circle", action: ToastAction(label: L("撤销")) { [weak self] in
             guard let self, let i = self.shopping.firstIndex(where: { $0.id == id }) else { return }
             self.commit("撤销", toast: nil) { self.shopping[i] = before }
         })
