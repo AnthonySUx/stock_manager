@@ -109,7 +109,8 @@ struct StepTimerButtons: View {
     }
 
     private func start(seconds: TimeInterval, label: String) {
-        withAnimation(Motion.snappy) {
+        // 计时器由 Store 持有，动画闭包只负责更新界面，不向外返回计时器。
+        withAnimation(Motion.snappy) { () -> Void in
             store.startCookTimer(sessionKey: sessionKey, recipe: recipe, step: stepIndex, seconds: seconds, label: label)
         }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()

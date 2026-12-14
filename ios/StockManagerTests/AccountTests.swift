@@ -225,8 +225,9 @@ final class AccountTests: XCTestCase {
         try await store.openAccount(mom)
 
         StubProtocol.handler = { _ in (401, #"{"code": "session_invalid", "params": {}, "detail": "Session expired"}"#) }
+        let expectedToken = Self.token
         let posted = expectation(forNotification: APIClient.sessionInvalidNotification, object: nil) { note in
-            note.userInfo?["token"] as? String == Self.token
+            note.userInfo?["token"] as? String == expectedToken
         }
         do { _ = try await store.server!.settings(); XCTFail("expected session_invalid") }
         catch { XCTAssertEqual(error as? APIError, .sessionInvalid) }
