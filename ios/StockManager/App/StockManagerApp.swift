@@ -160,6 +160,10 @@ struct SheetHost: View {
     let route: SheetRoute
     var body: some View {
         switch route {
+        case .recoverItem(let id, let draft):
+            ItemFormView(mode: id.map(ItemFormView.Mode.edit) ?? .add(nil), recoveredDraft: draft)
+        case .recoverShopping(let id, let draft, let photos):
+            ShoppingFormView(mode: id.map(ShoppingFormView.Mode.edit) ?? .add(nil), recovered: (draft, photos))
         case .addItem(let draft): ItemFormView(mode: .add(draft))
         case .editItem(let id): ItemFormView(mode: .edit(id))
         case .consume(let id): ConsumeSheet(itemID: id)

@@ -380,6 +380,7 @@ struct ShoppingFormView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let mode: Mode
+    var recovered: (ShoppingDraft, NotePhotoEdits)?
     @State private var draft = ShoppingDraft()
     @State private var nameError: String?
     @State private var qtyError: String?
@@ -475,6 +476,11 @@ struct ShoppingFormView: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
+            if let recovered {
+                draft = recovered.0
+                serverPhotos = recovered.1
+                return
+            }
             switch mode {
             case .add(let d): draft = d ?? ShoppingDraft(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { nameFocused = true }
             case .edit(let id):
@@ -601,8 +607,24 @@ struct ShoppingFormView: View {
             guard let q = parseNumber(draft.quantity), q > 0 else { qtyError = L("数量要填大于 0 的数字，或者留空"); return }
             qty = q
         }
+        if editingID == nil {
+            // 查重还没回来时，至少按本机的规则拦一下
+            if duplicates.isEmpty { duplicates = store.pendingShoppingMatches(name) }
+            if !duplicates.isEmpty && !allowDuplicate {
+                nameError = L("清单里已经有了：改那一条，还是新加一条？")
+                return
+            }
+        }
+        if Self.saveValidated(draft, name: name, qty: qty, editingID: editingID, serverPhotos: serverPhotos,
+                              store: store, persist: persistPhotos(for:old:)) { dismiss() }
+    }
+
+    @MainActor
+    static func saveValidated(_ draft: ShoppingDraft, name: String, qty: Double?, editingID: UUID?,
+                              serverPhotos: NotePhotoEdits, store: AppStore,
+                              persist: @escaping (UUID, [String]) -> [String]) -> Bool {
         if let id = editingID {
-            let ok = store.commit("购物项") {
+            let ok = store.commit("购物项", toast: nil, reedit: .recoverShopping(id, draft, serverPhotos)) {
                 if let i = store.shopping.firstIndex(where: { $0.id == id }) {
                     if store.shopping[i].name != name { store.shopping[i].sourceName = nil }
                     store.shopping[i].name = name
@@ -610,30 +632,29 @@ struct ShoppingFormView: View {
                     store.shopping[i].setUnit(draft.unit)
                     store.shopping[i].note = draft.note
                     store.shopping[i].categoryID = draft.categoryID
-                    store.shopping[i].notePhotos = persistPhotos(for: id, old: store.shopping[i].notePhotos)
+                    store.shopping[i].notePhotos = persist(id, store.shopping[i].notePhotos)
                 }
             }
-            if ok { store.pushNotePhotoEdits(serverPhotos, shoppingID: id, name: name); dismiss() }
+            guard ok else { return false }
+            store.pushNotePhotoEdits(serverPhotos, shoppingID: id, name: name, draft: draft)
+            store.showSaveToast(L("已保存"))
         } else {
-            // 查重还没回来时，至少按本机的规则拦一下
-            if duplicates.isEmpty { duplicates = store.pendingShoppingMatches(name) }
-            if !duplicates.isEmpty && !allowDuplicate {
-                nameError = L("清单里已经有了：改那一条，还是新加一条？")
-                return
-            }
             var item = ShoppingItem(name: name, quantity: qty, unit: draft.unit, source: draft.source, addedBy: store.meID, note: draft.note, linkedItemID: draft.linkedItemID)
             if case .recipeGap = draft.source { item.forToday = true }
             if draft.forToday { item.forToday = true }
             // 没选分类就按名字猜一个（猜不到留在未分类）
             item.categoryID = draft.categoryID ?? store.guessShoppingCategory(for: name)
-            item.notePhotos = persistPhotos(for: item.id, old: [])
-            let ok = store.commit("加购物项", toast: L("已加入购物清单")) {
+            item.notePhotos = persist(item.id, [])
+            let ok = store.commit("加购物项", toast: nil, reedit: .recoverShopping(nil, draft, serverPhotos)) {
                 store.shopping.insert(item, at: 0)
                 store.log(L("把 \(name) 加入了购物清单"), symbol: "cart.badge.plus")
             }
             // 新加的：建好以后再传照片（同一条队，排在新建后面）
-            if ok { store.pushNotePhotoEdits(serverPhotos, shoppingID: item.id, name: name); dismiss() }
+            guard ok else { return false }
+            store.pushNotePhotoEdits(serverPhotos, shoppingID: item.id, name: name, draft: draft)
+            store.showSaveToast(L("已加入购物清单"))
         }
+        return true
     }
 }
 
@@ -930,7 +951,7 @@ struct StockInSheet: View {
         }
         if ok {
             let back = active.filter { $0.shortfall() > 0 && $0.rest == .keep }.count
-            store.showToast(n > 0 ? L("已入库 \(n) 项") + (back > 0 ? L("，差额已放回待买") : "") : L("没有需要入库的"))
+            store.showSaveToast(n > 0 ? L("已入库 \(n) 项") + (back > 0 ? L("，差额已放回待买") : "") : L("没有需要入库的"))
         }
         return ok
     }

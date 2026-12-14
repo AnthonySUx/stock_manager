@@ -441,7 +441,10 @@ struct ToastOverlay: View {
                     .padding(.trailing, toast.action == nil ? 20 : 0)
                 if let action = toast.action {
                     // 点按区域撑满胶囊右侧整段高度（至少 44pt），不只是「撤销」两个字的字形
-                    Button { action.run(); store.toast = nil } label: {
+                    Button {
+                        if toast.id != store.savingID { store.toast = nil }
+                        action.run()
+                    } label: {
                         Text(action.label)
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(.tint)
@@ -479,6 +482,12 @@ struct BannerOverlay: View {
                     HStack {
                         if let retry = banner.retry {
                             Button(banner.actionTitle) { retry() }.buttonStyle(SmallPillButtonStyle())
+                        }
+                        if let route = banner.reedit {
+                            Button(L("重新编辑")) {
+                                store.banner = nil
+                                store.sheet = route
+                            }.buttonStyle(SmallPillButtonStyle())
                         }
                         Button("知道了") { store.banner = nil }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
                     }

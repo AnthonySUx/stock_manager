@@ -1,6 +1,8 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "正在保存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Saving"}}, "ja": {"stringUnit": {"state": "translated", "value": "保存中"}}}},
+    "重新编辑" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Edit again"}}, "ja": {"stringUnit": {"state": "translated", "value": "再編集"}}}},
     "%@。后续改动也没有执行。" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "%@. The changes that depended on it were not applied either." } },

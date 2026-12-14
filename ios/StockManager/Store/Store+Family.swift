@@ -392,7 +392,7 @@ extension AppStore {
     func markBought(_ id: UUID) {
         guard let before = shoppingItem(id) else { return }
         guard commit("勾选", toast: nil, { self.markDone(id) }) else { return }
-        showToast(L("\(before.name) 已放进「已买」"), symbol: "checkmark.circle", action: ToastAction(label: L("撤销")) { [weak self] in
+        showSaveToast(L("\(before.name) 已放进「已买」"), symbol: "checkmark.circle", action: ToastAction(label: L("撤销")) { [weak self] in
             guard let self, let i = self.shopping.firstIndex(where: { $0.id == id }) else { return }
             self.commit("撤销", toast: nil) { self.shopping[i] = before }
         })

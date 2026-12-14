@@ -89,6 +89,7 @@ extension AppStore {
         sheet = nil
         syncChain = nil
         queuedWrites = 0
+        finishSaving()
         creationIssues.removeAll()
         pendingWrites = 0
         syncing = false

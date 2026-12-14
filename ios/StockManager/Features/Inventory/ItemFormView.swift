@@ -52,7 +52,7 @@ struct ItemDraft {
             location: draft.location, ownerID: draft.ownerID, createdAt: base?.createdAt ?? .now,
             createdBy: base?.createdBy ?? store.meID, updatedBy: base?.updatedBy, updatedAt: base?.updatedAt,
             note: draft.note, dailyUsage: daily, thresholdDays: threshold, restockQty: restock, planPriority: draft.planPriority)
-        return store.commit(isEdit ? "修改库存" : "添加库存", toast: isEdit ? L("已保存修改") : L("已加入库存：\(item.name)")) {
+        return store.commit(isEdit ? "修改库存" : "添加库存", toast: isEdit ? L("已保存修改") : L("已加入库存：\(item.name)"), reedit: .recoverItem(editingID, draft)) {
             if isEdit { store.updateItem(item) } else { store.addItem(item) }
         }
     }
@@ -76,6 +76,7 @@ struct ItemFormView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let mode: Mode
+    var recoveredDraft: ItemDraft?
 
     @State private var draft = ItemDraft()
     @State private var original = ItemDraft()
@@ -333,6 +334,12 @@ struct ItemFormView: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
+        if let recoveredDraft {
+            draft = recoveredDraft
+            original = editingID.flatMap(store.item).map(ItemDraft.init(item:)) ?? ItemDraft()
+            showMore = true
+            return
+        }
         switch mode {
         case .add(let prefill):
             var d = prefill ?? ItemDraft()

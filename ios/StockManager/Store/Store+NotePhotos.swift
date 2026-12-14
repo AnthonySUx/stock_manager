@@ -56,14 +56,14 @@ extension AppStore {
     /// 保存购物项后发照片的改动：先删、再排顺序、再一张一张传。排在这件的新建 / 修改后面，
     /// 新加的购物项建好了才有服务器 id。失败重试时跳过已经做完的步骤
     @MainActor
-    func pushNotePhotoEdits(_ edits: NotePhotoEdits, shoppingID: UUID, name: String) {
+    func pushNotePhotoEdits(_ edits: NotePhotoEdits, shoppingID: UUID, name: String, draft: ShoppingDraft? = nil) {
         guard isServerMode, edits.changed else { return }
         final class Done { var deleted: Set<Int> = []; var moved = false; var uploaded = 0 }
         let done = Done()
         let order = edits.own.map(\.id)
         let original = edits.originalOrder.filter { !edits.deleted.contains($0) }
         let jpegs = edits.added.compactMap { try? ImagePreparation.prepare($0).jpeg }
-        enqueue(L("「\(name)」的备注图")) { client, store in
+        enqueue(L("「\(name)」的备注图"), reedit: draft.map { .recoverShopping(shoppingID, $0, edits) }) { client, store in
             guard let bid = store.backendID(shoppingID, .restock) else { throw SyncError.notSynced(shoppingID, name) }
             for id in edits.deleted where !done.deleted.contains(id) {
                 guard store.usesServer(client), !Task.isCancelled else { return }
