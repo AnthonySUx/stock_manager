@@ -97,6 +97,34 @@ only when it first creates `mysql_data`.
 
 ## Routine upgrades
 
+Run `./scripts/upgrade_prod.sh` from the production project root for a
+routine upgrade. It checks for tracked changes, pulls with `--ff-only`,
+builds and backs up while the API is running, then asks before stopping
+the API. It records the Alembic revision before and after migration,
+starts the API, checks public health and applies changed Caddy and Compose
+configuration. A Compose update can briefly interrupt changed services.
+Review the summary for new migrations, backup location, timings and links
+to manual steps. The script never runs feature-specific backfills.
+
+| Option | Effect |
+|---|---|
+| `--dry-run` | Print the plan, including conditional commands, without running checks, updates or backups. |
+| `--no-pull` | Use files already on the server. Required after an archive upload. Check step 5 below yourself because revision comparisons are unavailable. |
+| `--yes` | Skip both the unchanged-revision prompt and the confirmation before downtime. |
+| `--dest DIRECTORY`, `--keep COUNT` | Forward the destination and retention count to [Backups](#backups). |
+| `--domain HOST` | Override the public health check hostname. By default the script extracts only `CADDY_DOMAIN` from `.env`. |
+| `-h`, `--help` | Print usage. |
+
+If the backup fails, the script stops before touching the running API.
+If migration fails, the API stays stopped. Investigate before restarting
+and see [Restore](#restore) if recovery is necessary. A failed public
+check leaves the started API in place. On failure or interruption, check
+the reported step and API state. Use the manual steps below to resume.
+If the pull already succeeded, compare the original and new revisions
+yourself for step 5, since another pull may show no changes.
+
+### Manual upgrade and recovery reference
+
 1. Update the release and build the API image while the current service is
    still running. In a Git clone, pull the update.
 
