@@ -1,0 +1,360 @@
+#!/usr/bin/env bash
+set +x
+set -euo pipefail
+export LC_ALL=C
+SECONDS=0
+
+usage() {
+    cat <<'HELP'
+Usage: ./scripts/upgrade_prod.sh [options]
+  --dry-run       Print the plan without running commands
+  --no-pull       Use already deployed files (including git archive uploads)
+  --yes           Skip confirmations
+  --dest DIR      Pass the backup destination to backup_prod.sh
+  --keep COUNT    Pass the positive retention count to backup_prod.sh
+  --log-dir DIR   Set a dedicated private directory for the latest 20 logs
+  --domain HOST   Override CADDY_DOMAIN for the HTTPS check
+  -h, --help      Show this help
+HELP
+}
+
+fail() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+dry=0
+pull=1
+yes=0
+domain=
+log_dir=$HOME/stock-manager-upgrade-logs
+dest=${BACKUP_DIR:-"$HOME/backups"}
+backup=(./scripts/backup_prod.sh)
+compose=(docker compose -f docker-compose.prod.yml)
+while (( $# )); do
+    case "$1" in
+        -h|--help) usage; exit 0 ;;
+        --dry-run) dry=1 ;;
+        --no-pull) pull=0 ;;
+        --yes) yes=1 ;;
+        --dest|--keep|--domain|--log-dir)
+            (( $# >= 2 )) && [[ -n $2 && $2 != --* ]] || fail 'Missing option value. See --help.'
+            case "$1" in
+                --log-dir) log_dir=$2 ;;
+                --domain)
+                    [[ $2 =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || fail '--domain requires a hostname.'
+                    domain=$2 ;;
+                --dest) dest=$2; backup+=("$1" "$2") ;;
+                --keep)
+                    [[ $2 =~ ^[1-9][0-9]*$ ]] || fail '--keep requires a positive integer.'
+                    backup+=("$1" "$2") ;;
+            esac
+            shift ;;
+        *) usage >&2; exit 2 ;;
+    esac
+    shift
+done
+
+log=
+heartbeat=
+open_log() {
+    local candidate index retained=0
+    local -a logs
+    local old_mask
+    old_mask=$(umask)
+    umask 077
+    mkdir -p -- "$log_dir"
+    [[ ! -L $log_dir && -O $log_dir && ! $log_dir -ef / && ! $log_dir -ef . && ! $log_dir -ef $HOME ]] ||
+        fail '请使用专用日志目录。'
+    log_dir=$(CDPATH='' cd -- "$log_dir" && pwd -P)
+    [[ $log_dir != /tmp && $log_dir != /var/tmp && ! -k $log_dir ]] || fail '请使用专用日志目录。'
+    chmod 700 "$log_dir"
+
+    # 同一秒内重复执行时等到下一秒，绝不覆盖已有日志。
+    while :; do
+        candidate="$log_dir/upgrade-$(date +%Y%m%d-%H%M%S).log"
+        if [[ ! -e $candidate && ! -L $candidate ]]; then
+            (set -C; : > "$candidate")
+            log=$candidate
+            break
+        fi
+        sleep 1
+    done
+
+    umask "$old_mask"
+
+    # LC_ALL=C 下时间戳按字典序排列，只清理严格匹配的普通文件。
+    logs=("$log_dir"/upgrade-*.log)
+    for (( index=${#logs[@]}-1; index>=0; index-- )); do
+        candidate=${logs[index]}
+        [[ -f $candidate && ! -L $candidate ]] || continue
+        [[ ${candidate##*/} =~ ^upgrade-[0-9]{8}-[0-9]{6}\.log$ ]] || continue
+        [[ $candidate != "$log" ]] || continue
+        if (( retained >= 19 )); then
+            rm -- "$candidate"
+        else
+            retained=$((retained + 1))
+        fi
+    done
+}
+
+stop_progress() {
+    if [[ -n $heartbeat ]]; then
+        kill "$heartbeat" 2>>"$log" || true
+        wait "$heartbeat" || true
+        heartbeat=
+    fi
+}
+
+progress() {
+    if (( dry )); then return; fi
+    # 独立计时，不依赖子命令是否持续输出，结束时只需停止一个进程。
+    python3 - "$stage" >&3 2>>"$log" <<'PY' &
+import os
+import sys
+import time
+
+parent = os.getppid()
+start = time.monotonic()
+while True:
+    time.sleep(15)
+    if os.getppid() != parent:
+        break
+    print(f"{sys.argv[1]} 仍在进行，已用 {int(time.monotonic() - start)} 秒", flush=True)
+PY
+    heartbeat=$!
+}
+
+step() {
+    stop_progress
+    stage=$1
+    section=${2:-Routine upgrades}
+    printf '\n[%s]\n' "$stage"
+    if (( !dry )); then
+        printf '\n%s [%s]\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$stage" >>"$log"
+    fi
+}
+
+state='API 状态未知'
+can_query=0
+migrating=0
+report() {
+    local code=$? running
+    stop_progress
+    (( code != 0 )) || return 0
+    if (( can_query )) && running=$(capture "${compose[@]}" ps --status running -q api); then
+        if [[ -n $running ]]; then state='API 运行中'; else state='API 已停止'; fi
+    fi
+    printf '停在 %s，%s。请查看 docs/app/deploy.md → %s。\n' "$stage" "$state" "$section" >&2
+    if (( migrating )); then
+        printf '%s\n' 'API 已停止，迁移失败，请先排查，必要时按文档 Restore 一节恢复' >&2
+    fi
+    if [[ -n $log ]]; then
+        printf '日志末尾（最多 40 行）\n' >&2
+        tail -n 40 "$log" >&2 || true
+        printf '\n日志路径 %s\n' "$log" >&2
+    fi
+}
+stage='1/8 初始化日志'
+section='Routine upgrades'
+trap report EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
+# 文件描述符 3 保留终端，命令替换不会捕获预演计划和进度。
+exec 3>&1
+redact() {
+    # 只过滤可能包含远端地址、数据库凭据或配置解析错误的命令。
+    case "$1 ${2:-}" in
+        'docker compose'|'git pull'|'./scripts/backup_prod.sh '*) ;;
+        *) cat; return ;;
+    esac
+    # Git 远端和数据库异常可能回显含凭据的 URL，Compose 可能回显配置行。
+    sed -E 's#(://)[^/[:space:]@]+@#\1[redacted]@#g
+        s/((PASSWORD|TOKEN|SECRET|API_KEY|DATABASE_URL)[[:space:]]*[:=]).*/\1[redacted]/
+        s/(\.env(: line |:)[0-9]+:).*/\1 [redacted]/'
+}
+
+run() {
+    if (( dry )); then
+        printf '%q ' "$@" >&3
+        printf '\n' >&3
+    else
+        "$@" 2>&1 | redact "$@" >>"$log"
+    fi
+}
+
+capture() {
+    if (( dry )); then
+        run "$@"
+    else
+        # 标准输出送给解析器并写日志，诊断走单独的管道，避免污染解析结果。
+        # 两条管道都在返回前结束，失败报告可立即读取完整日志。
+        { "$@" 2>&1 >&4 | redact "$@" >>"$log"; } 4>&1 |
+            # 容器伪终端可能将 Alembic 的异常合入标准输出。文件比对等仍须保留原始字节。
+            if [[ $1 == docker && ${!#} == current ]]; then redact "$@"; else cat; fi |
+            tee -a "$log"
+    fi
+}
+
+confirm() {
+    local answer
+    if (( !yes && !dry )); then
+        printf '%s [y/N] ' "$1"
+        read -r answer && [[ $answer =~ ^[Yy]([Ee][Ss])?$ ]] || fail '已取消。'
+    fi
+}
+
+current() {
+    local versions
+    versions=$(capture "${compose[@]}" run --rm api alembic current) || return 1
+    if (( dry )); then return; fi
+    # 小结只显示版本号，原始输出保留在日志中。
+    printf '%s\n' "$versions" | awk '{sub(/\r$/, "")} /^[0-9a-fA-F]+( \(head\))?$/ {print $1}'
+}
+
+preflight() {
+    step '1/8 预检' 'Prepare the server'
+    if (( dry )); then
+        echo 'test -f docker-compose.prod.yml && test -x scripts/backup_prod.sh && test -f .env'
+    else
+        [[ -f docker-compose.prod.yml && -x scripts/backup_prod.sh && ./scripts/upgrade_prod.sh -ef $0 ]] ||
+            fail '请在项目根目录运行。'
+        [[ -f .env ]] || fail '缺少 .env。'
+    fi
+    run docker compose version
+    can_query=$((1 - dry))
+    section='Routine upgrades'
+    if [[ -e .git ]] || (( dry && pull )); then
+        run git rev-parse --is-inside-work-tree
+        dirty=$(capture git status --porcelain --untracked-files=no)
+        [[ -z $dirty ]] || fail "已跟踪文件存在未提交改动："$'\n'"$dirty"
+    elif (( pull )); then
+        echo '当前目录不是 Git clone。请在工作站使用 git archive 上传后加 --no-pull 运行：' >&2
+        fail "git archive <commit> | ssh deploy-user@stock.example.com 'tar -x -C ~/stock_manager'"
+    fi
+}
+
+update_code() {
+    step '2/8 更新代码'
+    old=unknown
+    new=unknown
+    if (( pull )); then
+        old=$(capture git rev-parse HEAD)
+        run git pull --ff-only
+        new=$(capture git rev-parse HEAD)
+        if (( !dry )); then printf 'Git %s → %s\n' "$old" "$new"; fi
+        if (( !dry )) && [[ $old == "$new" ]]; then
+            echo '已是最新'
+            confirm '是否继续补跑升级？'
+        fi
+    else
+        echo '--no-pull 跳过拉取。'
+    fi
+}
+
+build_api() {
+    step '3/8 构建 API'
+    progress
+    run "${compose[@]}" build api
+}
+
+backup_data() {
+    step '4/8 备份' Backups
+    progress
+    local started=$SECONDS elapsed result name
+    result=$(capture "${backup[@]}")
+    elapsed=$((SECONDS - started))
+    if (( !dry )); then
+        # backup_prod.sh publishes the timestamp on its first line, then sizes.
+        name=${result%%$'\n'*}
+        [[ $name =~ ^[0-9]{8}-[0-9]{6}$ ]] || fail '无法确认备份目录。'
+        summary="备份目录 ${dest%/}/$name，耗时 $elapsed 秒"
+        echo "$summary"
+    fi
+}
+
+migrate() {
+    step '5/8 记录版本、停止 API 并迁移'
+    before=$(current)
+    confirm '确认停止 API 并迁移？'
+    progress
+    state='API 停止状态待确认'
+    run "${compose[@]}" stop api
+    state='API 已停止'
+    migrating=1
+    run "${compose[@]}" run --rm api alembic upgrade head
+    migrating=0
+    after=$(current)
+}
+
+start_api() {
+    step '6/8 启动 API 并检查健康状态'
+    progress
+    state='API 启动状态待确认'
+    run "${compose[@]}" up -d --wait --no-deps api
+    state='API 运行中'
+    if (( dry )) && [[ -z $domain ]]; then
+        echo 'curl --fail --show-error "https://$CADDY_DOMAIN/api/health"'
+    else
+        if [[ -z $domain ]]; then
+            # Match a literal hostname assignment without sourcing the file.
+            domain=$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?CADDY_DOMAIN[[:space:]]*=[[:space:]]*['\"]?([a-zA-Z0-9.-]+)['\"]?[[:space:]]*(#.*)?$/\\2/p" .env 2>>"$log")
+        fi
+        [[ $domain =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] ||
+            fail 'API 已启动但检查未通过，请用 --domain 指定主机名。'
+        run curl --fail --show-error "https://$domain/api/health" ||
+            fail 'API 已启动但检查未通过，请检查域名和 Caddy。'
+    fi
+}
+
+apply_config() {
+    step '7/8 检查 Caddy 和 Compose 配置'
+    local changes
+    if (( pull )); then
+        changes=$(capture git diff --name-only "${old:-OLD}" "${new:-NEW}" -- Caddyfile docker-compose.prod.yml)
+        if (( dry )) || grep -qxF Caddyfile <<< "$changes"; then
+            echo 'Caddyfile 变化时重启 Caddy 并比较挂载文件。'
+            run "${compose[@]}" restart caddy
+            if (( dry )); then
+                echo 'docker compose -f docker-compose.prod.yml exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile'
+            else
+                capture "${compose[@]}" exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile ||
+                    fail '无法确认容器中的 Caddyfile 与本地一致。'
+            fi
+        fi
+        if (( dry )) || grep -qxF docker-compose.prod.yml <<< "$changes"; then
+            echo 'Compose 配置变化时会短暂重启有变化的服务。'
+            run "${compose[@]}" up -d --wait
+        fi
+    else
+        echo '无法对比配置，请自行判断是否重启 Caddy 和应用 Compose 变化。'
+    fi
+}
+
+summarize() {
+    step '8/8 升级小结'
+    if (( !dry )); then
+        printf 'Git %s → %s\nAlembic %s → %s\n%s\n' "$old" "$new" "${before:-unknown}" "${after:-unknown}" "$summary"
+    fi
+    if (( pull )); then
+        added=$(capture git diff --name-only --diff-filter=A "${old:-OLD}" "${new:-NEW}" -- 'migrations/versions/*.py')
+        if [[ -n $added ]]; then printf '新增迁移文件\n%s\n' "$added"; fi
+    fi
+    echo '请核对一次性步骤：docs/app/ingredients.md#migration-and-backfill 和 docs/app/deploy.md#routine-upgrades。'
+    if (( !dry )); then printf '总耗时 %s 秒\n日志路径 %s\n' "$SECONDS" "$log"; fi
+}
+
+# Parse the entire sequence before git pull can replace this script.
+{
+    if (( !dry )); then open_log; fi
+    preflight
+    update_code
+    build_api
+    backup_data
+    migrate
+    start_api
+    apply_config
+    summarize
+}
