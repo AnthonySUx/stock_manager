@@ -1,3 +1,4 @@
+import os
 import XCTest
 @testable import StockManager
 
@@ -12,21 +13,31 @@ final class APIClientTests: XCTestCase {
         XCTAssertNil(APIClient.normalizedURL("ftp://host"))
     }
 
-    private func client(host: String = "stub.local") -> APIClient {
+    private var host = ""
+
+    override func setUp() {
+        super.setUp()
+        host = "\(UUID().uuidString.lowercased()).stub.local"
+    }
+
+    private func client() -> APIClient {
         let config = URLSessionConfiguration.ephemeral
-        config.protocolClasses = [StubProtocol.self]
+        config.protocolClasses = [ClientStubProtocol.self]
         return APIClient(baseURL: URL(string: "http://\(host)/api")!, token: "t0ken", session: URLSession(configuration: config))
     }
 
     override func tearDown() {
-        StubProtocol.handler = nil
-        StubProtocol.responseHeaders = [:]
+        ClientStubProtocol.stubs.withLock { $0[host] = nil }
         super.tearDown()
+    }
+
+    private func stub(headers: [String: String] = [:], handler: @escaping (URLRequest) -> (Int, String)) {
+        ClientStubProtocol.stubs.withLock { $0[host] = (headers, handler) }
     }
 
     func testHealthIsSentWithoutTokenAndSettingsWithToken() async throws {
         var seen: [String: String?] = [:]
-        StubProtocol.handler = { req in
+        stub { req in
             seen[req.url!.path] = req.value(forHTTPHeaderField: "Authorization")
             let body = req.url!.path.hasSuffix("health")
                 ? #"{"status":"ok","version":"0.9.0"}"#
@@ -42,18 +53,18 @@ final class APIClientTests: XCTestCase {
     }
 
     func testUnauthorizedAndServerErrors() async {
-        StubProtocol.handler = { _ in (401, #"{"code":"unauthorized","params":{},"detail":"Missing or invalid API token"}"#) }
+        stub { _ in (401, #"{"code":"unauthorized","params":{},"detail":"Missing or invalid API token"}"#) }
         do { _ = try await client().settings(); XCTFail("expected 401") }
         catch { XCTAssertEqual(error as? APIError, .sessionInvalid, "a 401 on a request with a session token") }
 
-        StubProtocol.handler = { _ in (404, #"{"code":"recipe_not_found","params":{},"detail":"Recipe not found"}"#) }
+        stub { _ in (404, #"{"code":"recipe_not_found","params":{},"detail":"Recipe not found"}"#) }
         do { _ = try await client().recipe(1); XCTFail("expected 404") }
         catch { XCTAssertEqual(error as? APIError, .server(status: 404, code: "recipe_not_found", message: "Recipe not found")) }
     }
 
     @MainActor
     func testIngredientLexiconRevalidatesAndSelectsTheNewerVersion() async throws {
-        let network = client(host: "\(UUID()).stub.local")
+        let network = client()
         let cache = network.ingredientLexiconCacheURL()
         defer { try? FileManager.default.removeItem(at: cache) }
         let bundled = IngredientLexicon.bundled.version
@@ -63,7 +74,7 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(refreshed.version, bundled + 1)
         XCTAssertTrue(FileManager.default.fileExists(atPath: cache.path))
 
-        StubProtocol.handler = { request in
+        stub { request in
             XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "W/\"new\"")
             return (304, "")
         }
@@ -77,13 +88,13 @@ final class APIClientTests: XCTestCase {
 
     @MainActor
     func testConnectUsesNewerCachedLexiconWhenLexiconRequestFails() async throws {
-        let network = client(host: "\(UUID()).stub.local")
+        let network = client()
         defer { try? FileManager.default.removeItem(at: network.ingredientLexiconCacheURL()) }
         let version = IngredientLexicon.bundled.version + 1
         stubIngredientLexicon(version: version)
         _ = try await network.refreshedIngredientLexicon()
 
-        StubProtocol.handler = { request in
+        stub { request in
             if request.url?.path == "/api/ingredients/lexicon" {
                 XCTAssertEqual(request.value(forHTTPHeaderField: "If-None-Match"), "W/\"new\"")
                 return (503, "")
@@ -96,7 +107,7 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(store.ingredientMatcher.lexicon.version, version)
 
         // A failed household connection still clears the server session.
-        StubProtocol.handler = { _ in (503, "") }
+        stub { _ in (503, "") }
         do {
             try await store.connectServer(network)
             XCTFail("Expected household connection to fail")
@@ -107,13 +118,13 @@ final class APIClientTests: XCTestCase {
     }
 
     func testCachedIngredientLexiconIgnoresOlderAndEqualVersions() async throws {
-        let network = client(host: "\(UUID()).stub.local")
+        let network = client()
         defer { try? FileManager.default.removeItem(at: network.ingredientLexiconCacheURL()) }
         let bundled = IngredientLexicon.bundled.version
         for version in [bundled - 1, bundled] {
             stubIngredientLexicon(version: version)
             _ = try await network.refreshedIngredientLexicon()
-            StubProtocol.handler = { _ in
+            stub { _ in
                 XCTFail("Reading the lexicon cache must be local")
                 return (503, "")
             }
@@ -122,7 +133,7 @@ final class APIClientTests: XCTestCase {
     }
 
     func testCachedIngredientLexiconIgnoresCorruptData() throws {
-        let network = client(host: "\(UUID()).stub.local")
+        let network = client()
         let cache = network.ingredientLexiconCacheURL()
         defer { try? FileManager.default.removeItem(at: cache) }
         try FileManager.default.createDirectory(at: cache.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -135,7 +146,7 @@ final class APIClientTests: XCTestCase {
 
     @MainActor
     func testFailedIngredientLexiconRefreshPreservesRecommendations() async throws {
-        let network = client(host: "\(UUID()).stub.local")
+        let network = client()
         defer { try? FileManager.default.removeItem(at: network.ingredientLexiconCacheURL()) }
         stubIngredientLexicon(version: IngredientLexicon.bundled.version + 1)
         let refreshed = try await network.refreshedIngredientLexicon()
@@ -144,15 +155,14 @@ final class APIClientTests: XCTestCase {
         store.serverIngredientLexicon = refreshed
         let revision = store.recommendationRevision
 
-        StubProtocol.handler = { _ in (503, "") }
+        stub { _ in (503, "") }
         await store.refreshIngredientLexicon()
         XCTAssertTrue(store.serverIngredientLexicon === refreshed)
         XCTAssertEqual(store.recommendationRevision, revision)
     }
 
     private func stubIngredientLexicon(version: Int) {
-        StubProtocol.responseHeaders = ["ETag": "W/\"new\""]
-        StubProtocol.handler = { request in
+        stub(headers: ["ETag": "W/\"new\""]) { request in
             XCTAssertEqual(request.url?.path, "/api/ingredients/lexicon")
             XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer t0ken")
             let document = """
@@ -165,7 +175,7 @@ final class APIClientTests: XCTestCase {
     func testPhotoPathsResolveAgainstTheHost() async throws {
         var path = ""
         var query: String?
-        StubProtocol.handler = { req in
+        stub { req in
             path = req.url!.path
             query = req.url!.query
             return (500, "")
@@ -176,14 +186,29 @@ final class APIClientTests: XCTestCase {
     }
 }
 
+/// 每次测试独占一个主机。晚到的请求只查自己的桩，不能进入其他测试的断言。
+private final class ClientStubProtocol: StubProtocol {
+    typealias Stub = (headers: [String: String], handler: (URLRequest) -> (Int, String))
+    static let stubs = OSAllocatedUnfairLock(initialState: [String: Stub]())
+
+    override func startLoading() {
+        guard let host = request.url?.host?.lowercased(),
+              let stub = Self.stubs.withLock({ $0[host] }) else {
+            finish(503, "")
+            return
+        }
+        let (status, body) = stub.handler(request)
+        finish(status, body, headers: stub.headers)
+    }
+}
+
 /// 最小的请求打桩：handler 返回 (状态码, 响应体)
-final class StubProtocol: URLProtocol {
+class StubProtocol: URLProtocol {
     nonisolated(unsafe) static var handler: ((URLRequest) -> (Int, String))?
     /// 设了就直接以这个错误失败（模拟取消、断网）
     nonisolated(unsafe) static var failure: URLError?
     /// 设了就用它回二进制内容（图片）
     nonisolated(unsafe) static var dataHandler: ((URLRequest) -> (Int, Data))?
-    nonisolated(unsafe) static var responseHeaders: [String: String] = [:]
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -209,8 +234,8 @@ final class StubProtocol: URLProtocol {
         finish(status, body)
     }
 
-    private func finish(_ status: Int, _ body: String) {
-        var headers = Self.responseHeaders
+    fileprivate func finish(_ status: Int, _ body: String, headers: [String: String] = [:]) {
+        var headers = headers
         headers["Content-Type"] = "application/json"
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: headers)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
