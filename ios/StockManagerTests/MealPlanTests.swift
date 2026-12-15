@@ -316,6 +316,23 @@ final class MealPlanTests: XCTestCase {
         XCTAssertEqual(cook.body["meal_id"] as? Int, 10)
     }
 
+    func testAnItemSplitBetweenDishesCountsAsOneInTheLog() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "dinner", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+        let store = try await connected()
+        let mealID = RemoteID.uuid(.meal, 10)
+        let egg = try XCTUnwrap(store.items.first { $0.name == "鸡蛋" })
+        let recipe = RemoteID.uuid(.recipe, 359)
+        let split = [AppStore.Deduction(itemID: egg.id, amount: 2, recipeID: recipe),
+                     AppStore.Deduction(itemID: egg.id, amount: 1, recipeID: recipe, occurrence: 1)]
+        XCTAssertEqual(AppStore.itemCount(split), 1)
+        store.commit("扣库存", toast: nil) {
+            store.cookMeal(mealID, entryIDs: [RemoteID.uuid(.mealEntry, 100)], deductions: split, addToShopping: [])
+        }
+        await store.waitForPendingWrites()
+        defer { store.abandonCook(CookSession.key(meal: mealID)); store.clearCookState() }
+        XCTAssertTrue(store.activities.contains { $0.text.contains("一次扣减 1 项") }, store.activities.map(\.text).joined(separator: "\n"))
+    }
+
     func testCopyingAMealToAnotherSpace() async throws {
         serverMeals = [meal(10, date: APIDate.string(.now), slot: "dinner", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
         let store = try await connected()

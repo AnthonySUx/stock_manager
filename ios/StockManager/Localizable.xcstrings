@@ -26707,6 +26707,22 @@
           }
         }
       }
+    },
+    "；%@ 没算进去，要用就加上" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "; %@ not included, add it if you use it"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "。%@ は含まれていません。使う場合は追加してください"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

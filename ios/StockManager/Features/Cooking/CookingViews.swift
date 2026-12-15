@@ -120,7 +120,8 @@ struct MealCookView: View {
             let result = try await store.checkMeal(recipes)
             prep = result.lines
             unchecked = result.unchecked
-            lines = CookPlanner.deductions(prep, store: store)
+            // 扣多少照服务器给每道菜分好的量（allocations），提交时按道菜分开发
+            lines = CookPlanner.deductions(result, store: store)
         } catch is CancellationError {
             // 空间或账号已切换，丢弃这次核对。
         } catch {
@@ -283,7 +284,7 @@ struct MealCookView: View {
     private var deductStage: some View {
         DeductionPage(eyebrow: L("\(mealTitle) · \(recipes.count) 道菜"), lines: $lines,
                       confirmTitle: L("确认扣库存，开始做")) { deductions in
-            let ok = store.commit("扣库存", toast: L("已扣减 \(deductions.count) 项家庭库存")) {
+            let ok = store.commit("扣库存", toast: L("已扣减 \(AppStore.itemCount(deductions)) 项家庭库存")) {
                 store.cookMeal(mealID, entryIDs: entries.map(\.id), deductions: deductions, addToShopping: [])
             }
             if ok { withAnimation(Motion.smooth) { stage = .cooking } }
@@ -473,10 +474,7 @@ struct DeductionPage<Extra: View>: View {
             BottomBar {
                 VStack(spacing: Space.xs) {
                     Button {
-                        let ds = lines.compactMap { l -> AppStore.Deduction? in
-                            guard l.include, let a = l.amount, a > 0 else { return nil }
-                            return .init(itemID: l.itemID, amount: a)
-                        }
+                        let ds = lines.flatMap(\.deductions)
                         store.cookNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
                         confirm(ds)
                     } label: { Text(pending > 0 ? L("还有 \(pending) 样要选量") : confirmTitle) }
@@ -571,10 +569,7 @@ struct DeductRow: View {
         FlowLayout(spacing: Space.xs) {
             ForEach(line.options, id: \.item.id) { m in
                 SelectChip(text: "\(m.item.name) \(qtyText(m.item.quantity, m.item.unit))", selected: m.item.id == line.itemID) {
-                    let prep = PrepLine(id: line.id, name: m.item.name, item: m.item, options: line.options, uses: line.uses)
-                    var l = CookPlanner.line(for: m.item, prep: prep, store: store)
-                    l.include = line.include || l.auto != nil
-                    line = l
+                    line = CookPlanner.switched(line, to: m.item, store: store)
                 }
             }
         }

@@ -403,7 +403,16 @@ extension AppStore {
 
     // MARK: Cooking → deduct
 
-    struct Deduction { let itemID: UUID; let amount: Double }
+    struct Deduction {
+        let itemID: UUID
+        let amount: Double
+        /// 这份归哪道菜（服务器核对过的一顿饭才知道，#113）；同一道菜出现两次时 occurrence 区分。nil = 不知道
+        var recipeID: UUID? = nil
+        var occurrence = 0
+    }
+
+    /// 扣了几样库存：同一样按道菜拆成几条时只算一样
+    static func itemCount(_ deductions: [Deduction]) -> Int { Set(deductions.map(\.itemID)).count }
 
     /// 单做一道：扣库存 + 开烹饪进度；做完由用户点「完成」收尾
     func cook(_ recipeID: UUID, deductions: [Deduction], addToShopping: [ShoppingItem], menuEntryID: UUID?) {
