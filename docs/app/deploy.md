@@ -112,8 +112,18 @@ to manual steps. The script never runs feature-specific backfills.
 | `--no-pull` | Use files already on the server. Required after an archive upload. Check step 5 below yourself because revision comparisons are unavailable. |
 | `--yes` | Skip both the unchanged-revision prompt and the confirmation before downtime. |
 | `--dest DIRECTORY`, `--keep COUNT` | Forward the destination and retention count to [Backups](#backups). |
+| `--log-dir DIRECTORY` | Use a dedicated directory for private upgrade logs. The script sets its permissions to `700`. |
 | `--domain HOST` | Override the public health check hostname. By default the script extracts only `CADDY_DOMAIN` from `.env`. |
 | `-h`, `--help` | Print usage. |
+
+Each run except `--dry-run` writes a private log such as
+`$HOME/stock-manager-upgrade-logs/upgrade-20261215-040000.log` (directory
+mode `700`, file mode `600`). The script keeps the latest 20 matching log
+files. Logs include step start times and command output. Treat them as
+sensitive even with credential filtering. During the build, backup,
+migration and API startup, the terminal reports elapsed time every 15
+seconds. The summary prints the absolute log path. On failure or
+interruption, the terminal shows the last 40 log lines and the path.
 
 If the backup fails, the script stops before touching the running API.
 If migration fails, the API stays stopped. Investigate before restarting
