@@ -285,6 +285,31 @@ final class CookPreviewTests: XCTestCase {
         XCTAssertEqual(consumed(359), [[7: 2, 8: 1]])
     }
 
+    func testThePrepListShowsEveryBatchAnIngredientIsTakenFrom() async throws {
+        // 要 3 个：第一盒（7）2 个不够，服务器从第二盒（8）补 1 个。清单那行要说家里两盒，不只说 2 个
+        previewResponse = (200, #"""
+        {"recipes": [\#(Self.recipe(359, suggestions: [Self.egg(2, also: (8, 1))]))], "shortages": []}
+        """#)
+        let store = try await connected()
+        itemResponses = [(200, "[" + Self.inventoryEgg(quantity: 2) + "," + Self.inventoryEgg(id: 8, quantity: 6) + "]")]
+        let result = try await store.checkMeal(try recipes(store, [359]))
+
+        XCTAssertEqual(result.lines.count, 1, "one prep line per ingredient, not per batch")
+        let eggs = try XCTUnwrap(result.lines.first)
+        XCTAssertEqual(eggs.otherBatches.map { store.backendID($0.id, .item) }, [8])
+        XCTAssertEqual(eggs.homeText, L("家里 \(qtyText(2, "个") + " + " + qtyText(6, "个"))"))
+        XCTAssertNil(eggs.shortage)
+    }
+
+    func testABatchUsedAloneSaysOnlyWhatIsInIt() async throws {
+        previewResponse = (200, Self.eggPreview())
+        let store = try await connected()
+        let result = try await store.checkMeal(try recipes(store, [361]))
+        let eggs = try XCTUnwrap(result.lines.first)
+        XCTAssertTrue(eggs.otherBatches.isEmpty)
+        XCTAssertEqual(eggs.homeText, L("家里 \(qtyText(6, "个"))"))
+    }
+
     func testTheSameDishTwiceIsCookedTwiceWithAShareEach() async throws {
         previewResponse = (200, Self.eggPreview())
         let store = try await connected()

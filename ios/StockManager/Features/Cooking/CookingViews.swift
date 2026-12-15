@@ -361,8 +361,8 @@ private struct PrepRow: View {
                         Text(u.recipeName).font(.caption).foregroundStyle(Tone.inkSoft)
                     }
                     HStack(spacing: 6) {
-                        if let item = line.item {
-                            Text("家里 \(qtyText(item.quantity, item.unit))").font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
+                        if let home = line.homeText {
+                            Text(home).font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
                         }
                         if let s = line.shortage, let item = line.item {
                             StatusBadge(text: L("差 \(qtyText(Matcher.roundFor(unit: item.unit, s), item.unit))"), tone: Tone.restock)

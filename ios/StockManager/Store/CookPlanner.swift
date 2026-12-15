@@ -31,6 +31,15 @@ struct PrepLine: Identifiable {
     /// 服务器合起来核对过（#113）：缺口只看 checkedShortage，不再在本机算
     var checked = false
     var checkedShortage: Double?
+    /// 服务器也从别的几份同样的库存里分了量（第一份不够，从第二份补）。只用来显示家里一共有的
+    var otherBatches: [InventoryItem] = []
+
+    /// 「家里 2个」；分在几份库存上时每份都列出来：「家里 2个 + 6个」
+    var homeText: String? {
+        guard let item else { return nil }
+        let all = ([item] + otherBatches).map { qtyText($0.quantity, $0.unit) }.joined(separator: " + ")
+        return L("家里 \(all)")
+    }
 
     var matchName: String { uses.first?.ingredient.matchName ?? name }
     var sourceName: String? { uses.first?.ingredient.sourceName }
@@ -205,11 +214,20 @@ enum CookPlanner {
                     allocations.append(Allocation(recipeID: r.id, occurrence: occurrence, recipeName: r.name,
                                                   lineID: key, itemID: batch.id, quantity: a.quantity))
                 }
-                if let i = lines.firstIndex(where: { $0.id == key }) { lines[i].uses.append(use); continue }
+                let others = s.allocations.filter { $0.quantity > 0 }.compactMap { a in
+                    store.items.first { store.backendID($0.id, .item) == a.itemId }
+                }.filter { $0.id != item.id }
+                if let i = lines.firstIndex(where: { $0.id == key }) {
+                    lines[i].uses.append(use)
+                    for b in others where !lines[i].otherBatches.contains(where: { $0.id == b.id }) { lines[i].otherBatches.append(b) }
+                    continue
+                }
                 // 换一份库存用的候选（两盒鸡蛋选另一盒），服务器分的那份排第一
                 let usable = store.ingredientMatches(use.ingredient).filter { !store.isExpired($0.item) && $0.fit >= .ok }
                 let opts = usable.filter { $0.item.id == item.id } + usable.filter { $0.item.id != item.id }
-                lines.append(PrepLine(id: key, name: s.ingredientName, item: item, options: opts, uses: [use], checked: true))
+                var line = PrepLine(id: key, name: s.ingredientName, item: item, options: opts, uses: [use], checked: true)
+                for b in others where !line.otherBatches.contains(where: { $0.id == b.id }) { line.otherBatches.append(b) }
+                lines.append(line)
             }
             for name in p.unmatchedIngredients {
                 let use = PrepUse(recipeName: r.name, ingredient: ingredient(name, nil), recipeID: r.id)
