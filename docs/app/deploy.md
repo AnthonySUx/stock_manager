@@ -101,8 +101,10 @@ Run `./scripts/upgrade_prod.sh` from the production project root for a
 routine upgrade. It checks for tracked changes, pulls with `--ff-only`,
 builds and backs up while the API is running, then asks before stopping
 the API. It records the Alembic revision before and after migration,
-starts the API, checks public health and applies changed Caddy and Compose
-configuration. A Compose update can briefly interrupt changed services.
+starts the API and waits for its container health check to pass (step 6).
+It then applies pending Caddy and Compose configuration (step 7) and checks
+the public HTTPS health endpoint (step 8). A Compose update can briefly
+interrupt changed services.
 Review the summary for new migrations, backup location, timings and links
 to manual steps. The script never runs feature-specific backfills.
 
@@ -125,13 +127,24 @@ migration and API startup, the terminal reports elapsed time every 15
 seconds. The summary prints the absolute log path. On failure or
 interruption, the terminal shows the last 40 log lines and the path.
 
-If the backup fails, the script stops before touching the running API.
-If migration fails, the API stays stopped. Investigate before restarting
-and see [Restore](#restore) if recovery is necessary. A failed public
-check leaves the started API in place. On failure or interruption, check
-the reported step and API state. After resolving the failure, rerun the script
-with the same log directory to apply any pending configuration, even if
-the next pull brings in no new commits.
+On failure or interruption, check the reported step and API state.
+
+- **Failure in steps 1–6.** Configuration changes may still be pending. If the backup
+  fails, the script stops before touching the running API. If migration
+  fails, the API stays stopped. Investigate before restarting and see
+  [Restore](#restore) if necessary. After fixing the failure, rerun with the
+  same log directory to apply pending configuration, even if the next pull
+  brings in no new commits.
+- **Failure in step 7.** The new API passed its container health check.
+  Applying configuration failed. Rerun with the same log directory to retry the
+  unsuccessful configuration action. Completed actions stay recorded.
+- **Failure in step 8.** The API passed its container health check and configuration
+  was applied. The public HTTPS check failed. Check the domain, DNS,
+  certificate and Caddy logs.
+
+  ```sh
+  docker compose -f docker-compose.prod.yml logs --tail 50 caddy
+  ```
 
 Step 7 compares the SHA-256 of each local file with its last successfully
 applied hash in `$HOME/stock-manager-upgrade-logs/applied-config.sha256`
@@ -180,11 +193,11 @@ atomically. The summary lists what was applied. This also works with
    docker compose -f docker-compose.prod.yml run --rm api alembic upgrade head
    ```
 
-4. Start the API from the new image and verify it through Caddy.
+4. Start the API from the new image and wait for its container health
+   check to pass.
 
    ```sh
    docker compose -f docker-compose.prod.yml up -d --wait --no-deps api
-   curl --fail --show-error https://stock.example.com/api/health
    ```
 
 5. If the release changed the `Caddyfile`, restart Caddy. A running
@@ -202,12 +215,18 @@ atomically. The summary lists what was applied. This also works with
    MySQL image recreates its container and briefly stops the database. The
    data stays in the `mysql_data` volume.
 
-6. Run any one-off step that the changed feature's page asks for, such as
+6. Verify the public HTTPS health endpoint through Caddy.
+
+   ```sh
+   curl --fail --show-error https://stock.example.com/api/health
+   ```
+
+7. Run any one-off step that the changed feature's page asks for, such as
    the ingredient backfill in [Ingredients](ingredients.md#migration-and-backfill).
    Run it in a container from the new image, for example
    `docker compose -f docker-compose.prod.yml run --rm api python -m scripts.backfill_ingredient_concepts --dry-run`.
 
-7. To refresh the recipe library, pull `~/HowToCook` and repeat step 4 of
+8. To refresh the recipe library, pull `~/HowToCook` and repeat step 4 of
    [First deployment](#first-deployment).
 
 ## Intro site

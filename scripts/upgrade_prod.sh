@@ -146,9 +146,13 @@ report() {
         if [[ -n $running ]]; then state='API 运行中'; else state='API 已停止'; fi
     fi
     printf '停在 %s，%s。请查看 docs/app/deploy.md → %s。\n' "$stage" "$state" "$section" >&2
-    if [[ $stage == [1-6]/8* ]]; then
-        echo '配置可能尚未应用，修好后重跑脚本会自动补上。' >&2
-    fi
+    case $stage in
+        [1-6]/9*) echo '配置可能尚未应用，修好后重跑脚本会自动补上。' >&2 ;;
+        7/9*) echo 'API 已在新版本运行且容器健康，配置应用失败，重跑会重试未成功的配置项。' >&2 ;;
+        8/9*)
+            echo 'API 容器健康，配置已应用，公网 HTTPS 检查未通过。请检查域名、DNS、证书和 Caddy 日志。' >&2
+            echo 'docker compose -f docker-compose.prod.yml logs --tail 50 caddy' >&2 ;;
+    esac
     if (( migrating )); then
         printf '%s\n' 'API 已停止，迁移失败，请先排查，必要时按文档 Restore 一节恢复' >&2
     fi
@@ -158,7 +162,7 @@ report() {
         printf '\n日志路径 %s\n' "$log" >&2
     fi
 }
-stage='1/8 初始化日志'
+stage='1/9 初始化日志'
 section='Routine upgrades'
 trap report EXIT
 trap 'exit 130' INT
@@ -218,7 +222,7 @@ current() {
 }
 
 preflight() {
-    step '1/8 预检' 'Prepare the server'
+    step '1/9 预检' 'Prepare the server'
     if (( dry )); then
         echo 'test -f docker-compose.prod.yml && test -x scripts/backup_prod.sh && test -f .env'
     else
@@ -240,7 +244,7 @@ preflight() {
 }
 
 update_code() {
-    step '2/8 更新代码'
+    step '2/9 更新代码'
     old=unknown
     new=unknown
     if (( pull )); then
@@ -258,13 +262,13 @@ update_code() {
 }
 
 build_api() {
-    step '3/8 构建 API'
+    step '3/9 构建 API'
     progress
     run "${compose[@]}" build api
 }
 
 backup_data() {
-    step '4/8 备份' Backups
+    step '4/9 备份' Backups
     progress
     local started=$SECONDS elapsed result name
     result=$(capture "${backup[@]}")
@@ -279,7 +283,7 @@ backup_data() {
 }
 
 migrate() {
-    step '5/8 记录版本、停止 API 并迁移'
+    step '5/9 记录版本、停止 API 并迁移'
     before=$(current)
     confirm '确认停止 API 并迁移？'
     progress
@@ -293,23 +297,11 @@ migrate() {
 }
 
 start_api() {
-    step '6/8 启动 API 并检查健康状态'
+    step '6/9 启动 API 并等待容器内健康检查通过'
     progress
     state='API 启动状态待确认'
     run "${compose[@]}" up -d --wait --no-deps api
     state='API 运行中'
-    if (( dry )) && [[ -z $domain ]]; then
-        echo 'curl --fail --show-error "https://$CADDY_DOMAIN/api/health"'
-    else
-        if [[ -z $domain ]]; then
-            # Match a literal hostname assignment without sourcing the file.
-            domain=$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?CADDY_DOMAIN[[:space:]]*=[[:space:]]*['\"]?([a-zA-Z0-9.-]+)['\"]?[[:space:]]*(#.*)?$/\\2/p" .env 2>>"$log")
-        fi
-        [[ $domain =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] ||
-            fail 'API 已启动但检查未通过，请用 --domain 指定主机名。'
-        run curl --fail --show-error "https://$domain/api/health" ||
-            fail 'API 已启动但检查未通过，请检查域名和 Caddy。'
-    fi
 }
 
 config_hash() {
@@ -336,7 +328,7 @@ save_config() {
 }
 
 apply_config() {
-    step '7/8 检查 Caddy 和 Compose 配置'
+    step '7/9 检查 Caddy 和 Compose 配置'
     local config_file="$log_dir/applied-config.sha256"
     local applied_caddy= applied_compose= digest name caddy_hash compose_hash
     config_summary=
@@ -385,8 +377,24 @@ apply_config() {
     fi
 }
 
+check_public_health() {
+    step '8/9 检查公网 HTTPS 健康状态'
+    if (( dry )) && [[ -z $domain ]]; then
+        echo 'curl --fail --show-error "https://$CADDY_DOMAIN/api/health"'
+    else
+        if [[ -z $domain ]]; then
+            # 只提取字面量域名赋值，不执行 .env。
+            domain=$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?CADDY_DOMAIN[[:space:]]*=[[:space:]]*['\"]?([a-zA-Z0-9.-]+)['\"]?[[:space:]]*(#.*)?$/\\2/p" .env 2>>"$log")
+        fi
+        [[ $domain =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] ||
+            fail '无法读取有效的 CADDY_DOMAIN，请用 --domain 指定主机名。'
+        run curl --fail --show-error "https://$domain/api/health" ||
+            fail '公网 HTTPS 健康检查失败。'
+    fi
+}
+
 summarize() {
-    step '8/8 升级小结'
+    step '9/9 升级小结'
     if (( !dry )); then
         printf 'Git %s → %s\nAlembic %s → %s\n%s\n' "$old" "$new" "${before:-unknown}" "${after:-unknown}" "$summary"
         if [[ -n $config_summary ]]; then
@@ -413,5 +421,6 @@ summarize() {
     migrate
     start_api
     apply_config
+    check_public_health
     summarize
 }
