@@ -77,6 +77,7 @@ case "$cmd" in
         if [[ $MODE == interrupt ]]; then kill -INT "$PPID"; fi
         touch migrated ;;
     "up -d --wait --no-deps api") touch started ;;
+    "restart caddy") touch caddy_restarted ;;
     "ps --status running -q api")
         if [[ ! -f stopped || -f started ]]; then echo container; fi ;;
     "exec -T caddy cat /etc/caddy/Caddyfile")
@@ -84,7 +85,9 @@ case "$cmd" in
     "build api")
         echo 'MYSQL_PASSWORD=fake-password' >&2
         echo "built image" ;;
-    curl*) echo '{"status":"ok"}' ;;
+    curl*)
+        if [[ $MODE == stale_route && ! -f caddy_restarted ]]; then exit 22; fi
+        echo '{"status":"ok"}' ;;
 esac
 """)
         path.chmod(0o700)
@@ -137,10 +140,10 @@ def test_order_and_summary(upgrade):
         MIGRATE,
         CURRENT,
         START,
-        HEALTH,
         "restart caddy",
         "exec -T caddy cat /etc/caddy/Caddyfile",
         "up -d --wait",
+        HEALTH,
         "git diff --name-only --diff-filter=A def456 abc123 -- migrations/versions/*.py",
     ]
     for value in (
@@ -175,24 +178,67 @@ def test_migration_failure(upgrade, mode, tmp_path):
         assert "Table already exists" in log.read_text()
 
 
-def test_health_failure(upgrade):
+@pytest.mark.parametrize(
+    "number,command",
+    [
+        (1, "docker compose version"),
+        (2, "git pull --ff-only"),
+        (3, "build api"),
+        (4, "backup_prod.sh"),
+        (5, MIGRATE),
+        (6, START),
+    ],
+)
+def test_failure_before_config(upgrade, number, command):
+    result, calls = upgrade(fail=command)
+    assert result.returncode == 17
+    assert f"停在 {number}/9 " in result.stdout
+    assert "配置可能尚未应用" in result.stdout
+    assert "restart caddy" not in calls
+    assert HEALTH not in calls
+
+
+def test_health_failure(upgrade, tmp_path, recorded):
+    previous = recorded.read_text()
+    (tmp_path / CADDY).write_text("changed\n")
     result, calls = upgrade(fail=HEALTH)
-    assert result.returncode != 0 and "API 已启动但检查未通过" in result.stdout
-    assert START in calls and not any(c.startswith("git diff") for c in calls)
+    assert result.returncode != 0
+    assert "停在 8/9 " in result.stdout
+    assert "API 容器健康，配置已应用" in result.stdout
+    assert "域名、DNS、证书和 Caddy 日志" in result.stdout
+    assert (
+        "docker compose -f docker-compose.prod.yml logs --tail 50 caddy"
+        in result.stdout
+    )
+    assert "配置可能尚未应用" not in result.stdout
+    assert calls.index("restart caddy") < calls.index(HEALTH)
+    assert not any(c.startswith("git diff") for c in calls)
+    assert recorded.read_text() == config_records(tmp_path) != previous
 
 
 def test_dry_run(upgrade, tmp_path):
     result, calls = upgrade("--dry-run")
     assert result.returncode == 0 and calls == []
     assert not (tmp_path / "stock-manager-upgrade-logs").exists()
-    for command in (
-        "git pull --ff-only",
-        "backup_prod.sh",
-        MIGRATE,
-        START,
-        "curl --fail",
-    ):
-        assert command in result.stdout
+    assert re.findall(r"^\[(\d+/\d+) ", result.stdout, re.MULTILINE) == [
+        f"{number}/9" for number in range(1, 10)
+    ]
+    lines = [line.rstrip() for line in result.stdout.splitlines()]
+    compose = "docker compose -f docker-compose.prod.yml"
+    positions = [
+        lines.index(command)
+        for command in (
+            "git pull --ff-only",
+            "./scripts/backup_prod.sh",
+            f"{compose} {MIGRATE}",
+            f"{compose} {START}",
+            f"{compose} restart caddy",
+            f"{compose} up -d --wait",
+            'curl --fail --show-error "https://$CADDY_DOMAIN/api/health"',
+            "[9/9 升级小结]",
+        )
+    ]
+    assert positions == sorted(positions)
 
 
 @pytest.mark.parametrize("clone", [True, False])
@@ -218,7 +264,7 @@ def test_archive_requires_no_pull(upgrade, tmp_path):
 def test_config_changes(upgrade, tmp_path):
     result, calls = upgrade(mode="changed")
     assert result.returncode == 0
-    assert calls[calls.index(HEALTH) + 1 : -1] == [
+    assert calls[calls.index(START) + 1 : calls.index(HEALTH)] == [
         "restart caddy",
         "exec -T caddy cat /etc/caddy/Caddyfile",
         "up -d --wait",
@@ -258,7 +304,7 @@ def test_decline(upgrade, mode):
 def test_missing_env(upgrade, tmp_path):
     (tmp_path / ".env").unlink()
     result, calls = upgrade()
-    assert result.returncode != 0 and "1/8" in result.stdout
+    assert result.returncode != 0 and "1/9" in result.stdout
     assert calls == []
 
 
@@ -308,8 +354,10 @@ def test_private_run_log(upgrade, tmp_path):
     assert stat.S_IMODE(log.parent.stat().st_mode) == 0o700
     assert re.fullmatch(r"upgrade-\d{8}-\d{6}\.log", log.name)
     text = log.read_text()
-    for number in range(1, 9):
-        assert re.search(rf"\d{{2}}:\d{{2}}:\d{{2}} .*{number}/8 ", text)
+    for number in range(1, 10):
+        assert re.search(rf"\d{{2}}:\d{{2}}:\d{{2}} .*{number}/9 ", text)
+    assert "等待容器内健康检查通过" in result.stdout
+    assert "等待容器内健康检查通过" in text
     for cmd in calls:
         assert f"diagnostic: {cmd}" in text
     for raw in (
@@ -409,21 +457,32 @@ def test_matching_config(upgrade, recorded):
     assert "restart caddy" not in calls and "up -d --wait" not in calls
 
 
-def test_no_pull_restarts_changed_caddy(upgrade, tmp_path, recorded):
+def test_no_pull_restores_public_health_with_changed_caddy(upgrade, tmp_path, recorded):
     (tmp_path / CADDY).write_text("changed\n")
-    result, calls = upgrade("--no-pull")
-    assert result.returncode == 0
-    assert "restart caddy" in calls and "up -d --wait" not in calls
+    result, calls = upgrade("--no-pull", mode="stale_route")
+    assert result.returncode == 0, result.stdout
+    assert calls.index("restart caddy") < calls.index(HEALTH)
+    assert "up -d --wait" not in calls
     assert recorded.read_text() == config_records(tmp_path)
 
 
 def test_restart_failure_retries(upgrade, tmp_path, recorded):
     previous = recorded.read_text()
     (tmp_path / CADDY).write_text("changed\n")
-    first, _ = upgrade(fail="restart caddy")
+    first, initial_calls = upgrade(mode="stale_route", fail="restart caddy")
     assert first.returncode == 17 and recorded.read_text() == previous
-    second, calls = upgrade()
-    assert second.returncode == 0 and calls.count("restart caddy") == 2
+    assert not any(call.startswith("curl ") for call in initial_calls)
+    assert "停在 7/9 " in first.stdout
+    assert "API 已在新版本运行且容器健康，配置应用失败" in first.stdout
+    assert "重跑会重试未成功的配置项" in first.stdout
+    assert "配置可能尚未应用" not in first.stdout
+
+    second, calls = upgrade(mode="stale_route")
+    assert second.returncode == 0, second.stdout
+    assert calls.count("restart caddy") == 2
+    retry = calls[len(initial_calls) :]
+    assert retry.index("restart caddy") < retry.index(HEALTH)
+    assert "up -d --wait" not in retry
     assert recorded.read_text() == config_records(tmp_path)
 
 
