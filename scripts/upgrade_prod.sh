@@ -146,6 +146,9 @@ report() {
         if [[ -n $running ]]; then state='API 运行中'; else state='API 已停止'; fi
     fi
     printf '停在 %s，%s。请查看 docs/app/deploy.md → %s。\n' "$stage" "$state" "$section" >&2
+    if [[ $stage == [1-6]/8* ]]; then
+        echo '配置可能尚未应用，修好后重跑脚本会自动补上。' >&2
+    fi
     if (( migrating )); then
         printf '%s\n' 'API 已停止，迁移失败，请先排查，必要时按文档 Restore 一节恢复' >&2
     fi
@@ -309,27 +312,76 @@ start_api() {
     fi
 }
 
+config_hash() {
+    local digest
+    if command -v sha256sum >/dev/null; then
+        digest=$(sha256sum "$1" 2>>"$log") || return 1
+    else
+        digest=$(shasum -a 256 "$1" 2>>"$log") || return 1
+    fi
+    printf '%s\n' "${digest%% *}"
+}
+
+save_config() {
+    # 同目录原子替换，只写已成功应用的项，保留另一项原有的记录。
+    local tmp
+    local -a records=()
+    if [[ -n $applied_caddy ]]; then records+=("$applied_caddy  Caddyfile"); fi
+    if [[ -n $applied_compose ]]; then records+=("$applied_compose  docker-compose.prod.yml"); fi
+    tmp=$(mktemp "$log_dir/.applied-config.XXXXXXXX")
+    if ! chmod 600 "$tmp" || ! printf '%s\n' "${records[@]}" > "$tmp" || ! mv -f "$tmp" "$config_file"; then
+        rm -f -- "$tmp"
+        fail '无法保存已应用的配置。'
+    fi
+}
+
 apply_config() {
     step '7/8 检查 Caddy 和 Compose 配置'
-    local changes
-    if (( pull )); then
-        changes=$(capture git diff --name-only "${old:-OLD}" "${new:-NEW}" -- Caddyfile docker-compose.prod.yml)
-        if (( dry )) || grep -qxF Caddyfile <<< "$changes"; then
-            echo 'Caddyfile 变化时重启 Caddy 并比较挂载文件。'
-            run "${compose[@]}" restart caddy
-            if (( dry )); then
-                echo 'docker compose -f docker-compose.prod.yml exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile'
-            else
-                capture "${compose[@]}" exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile ||
-                    fail '无法确认容器中的 Caddyfile 与本地一致。'
-            fi
-        fi
-        if (( dry )) || grep -qxF docker-compose.prod.yml <<< "$changes"; then
-            echo 'Compose 配置变化时会短暂重启有变化的服务。'
-            run "${compose[@]}" up -d --wait
-        fi
+    local config_file="$log_dir/applied-config.sha256"
+    local applied_caddy= applied_compose= digest name caddy_hash compose_hash
+    config_summary=
+    if (( dry )); then
+        printf '分别比较 Caddyfile 和 docker-compose.prod.yml 的 SHA-256 与 %s 中的记录，变化或缺少记录时执行对应命令，成功后逐项保存。\n' "$config_file"
     else
-        echo '无法对比配置，请自行判断是否重启 Caddy 和应用 Compose 变化。'
+        [[ ! -L $config_file ]] || fail '配置状态文件不能是符号链接。'
+        if [[ -e $config_file ]]; then
+            [[ -f $config_file && -O $config_file ]] || fail '配置状态文件无效。'
+            while read -r digest name; do
+                [[ $digest =~ ^[0-9a-f]{64}$ ]] || continue
+                case "$name" in
+                    Caddyfile) applied_caddy=$digest ;;
+                    docker-compose.prod.yml) applied_compose=$digest ;;
+                esac
+            done < "$config_file"
+        else
+            echo '未找到上次应用的配置记录，将应用 Caddy 和 Compose 两项配置。'
+        fi
+        caddy_hash=$(config_hash Caddyfile)
+        compose_hash=$(config_hash docker-compose.prod.yml)
+    fi
+    if (( dry )) || [[ $caddy_hash != "$applied_caddy" ]]; then
+        echo 'Caddyfile 变化或无记录时重启 Caddy 并比较挂载文件。'
+        run "${compose[@]}" restart caddy
+        if (( dry )); then
+            echo 'docker compose -f docker-compose.prod.yml exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile'
+        else
+            capture "${compose[@]}" exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile ||
+                fail '无法确认容器中的 Caddyfile 与本地一致。'
+            applied_caddy=$caddy_hash
+            save_config
+            config_summary=Caddyfile
+            echo Caddyfile >>"$log"
+        fi
+    fi
+    if (( dry )) || [[ $compose_hash != "$applied_compose" ]]; then
+        echo 'Compose 配置变化或无记录时会短暂重启有变化的服务。'
+        run "${compose[@]}" up -d --wait
+        if (( !dry )); then
+            applied_compose=$compose_hash
+            save_config
+            config_summary="${config_summary:+$config_summary、}docker-compose.prod.yml"
+            echo docker-compose.prod.yml >>"$log"
+        fi
     fi
 }
 
@@ -337,6 +389,11 @@ summarize() {
     step '8/8 升级小结'
     if (( !dry )); then
         printf 'Git %s → %s\nAlembic %s → %s\n%s\n' "$old" "$new" "${before:-unknown}" "${after:-unknown}" "$summary"
+        if [[ -n $config_summary ]]; then
+            printf '已应用配置：%s\n' "$config_summary"
+        else
+            echo '配置与上次应用一致，无需重启'
+        fi
     fi
     if (( pull )); then
         added=$(capture git diff --name-only --diff-filter=A "${old:-OLD}" "${new:-NEW}" -- 'migrations/versions/*.py')
