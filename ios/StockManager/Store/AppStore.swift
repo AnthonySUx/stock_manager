@@ -18,6 +18,14 @@ struct Toast: Identifiable {
     var action: ToastAction?
 }
 
+/// 一道菜的扣库存一样都没扣成，等用户确认后只记做过
+struct CookOffer {
+    let recipeID: Int
+    let name: String
+    let note: String?
+    let mealID: Int?
+}
+
 struct NetworkBanner: Identifiable {
     let id = UUID()
     var message: String
@@ -359,6 +367,9 @@ final class AppStore {
     private var collectingFeedback = false
     private var stagedToast: Toast?
     var banner: NetworkBanner?
+    /// 「仍然记为做过」横幅里等着的菜：一顿饭里几道菜都没扣成功时合在一条横幅里，点一次全记上（#113）
+    var cookOffers: [CookOffer] = []
+    var cookOfferBanner: UUID?
     var loadedKeys: Set<String> = []
 
     var aiReady: Bool { aiEnabled && aiConsent }

@@ -10,6 +10,10 @@ final class CookPreviewTests: XCTestCase {
     private var requests: [(method: String, path: String, body: [String: Any])] = []
     private var previewResponse: (Int, String) = (200, CookPreviewTests.preview)
     private var itemResponses: [(Int, String)] = []
+    /// 这几道菜第一次 POST /cook 回 409 cook_nothing_consumed
+    private var nothingConsumed: Set<Int> = []
+    /// 这几道菜的鸡蛋回「不够」
+    private var shortOnEggs: Set<Int> = []
     private var checkPaths: [String] {
         requests.map(\.path).filter {
             ["/api/items", "/api/items/7/consume", "/api/recipes/cook-preview"].contains($0)
@@ -163,7 +167,215 @@ final class CookPreviewTests: XCTestCase {
         XCTAssertEqual(CookPlanner.deductions(result.lines, store: store).first?.amount, 2)
     }
 
+    // MARK: 扣多少照服务器分的，按道菜分开发
+
+    func testTheDeductionPageUsesTheServersAllocationsPerDish() async throws {
+        // 359 本机菜谱写 3 个蛋，服务器只分了 2 个：以服务器为准
+        previewResponse = (200, #"""
+        {"recipes": [\#(Self.recipe(359, suggestions: [Self.egg(2)], unmatched: ["番茄"])), \#(Self.recipe(360, suggestions: [Self.egg(4)]))],
+         "shortages": []}
+        """#)
+        let store = try await connected()
+        let result = try await store.checkMeal(try recipes(store, [359, 360]))
+
+        let lines = CookPlanner.deductions(result, store: store)
+        XCTAssertEqual(lines.count, 1)
+        let eggs = try XCTUnwrap(lines.first)
+        XCTAssertEqual(eggs.amount, 6, "2 + 4 from the server, not the recipe's 3 + 4 = 7")
+        XCTAssertTrue(eggs.include)
+        XCTAssertFalse(eggs.needsChoice)
+        XCTAssertEqual(eggs.shares.map(\.amount), [2, 4])
+        XCTAssertEqual(eggs.deductions.map(\.amount), [2, 4])
+        XCTAssertEqual(eggs.deductions.map(\.recipeID), [dishes(store)[359], dishes(store)[360]])
+    }
+
+    func testADishTheServerCouldNotMeasureIsNamedOnTheRow() async throws {
+        // 360 的鸡蛋服务器分不了量（needs_user_input，没有 allocations）
+        previewResponse = (200, #"""
+        {"recipes": [\#(Self.recipe(359, suggestions: [Self.egg(3)], unmatched: ["番茄"])),
+                     \#(Self.recipe(360, suggestions: [Self.egg(0)]))], "shortages": []}
+        """#)
+        let store = try await connected()
+        let result = try await store.checkMeal(try recipes(store, [359, 360]))
+        let eggs = try XCTUnwrap(CookPlanner.deductions(result, store: store).first)
+        XCTAssertEqual(eggs.amount, 3)
+        XCTAssertTrue(eggs.basis.contains("蒸蛋"), eggs.basis)
+    }
+
+    func testEachDishSendsOnlyItsOwnShareWhenCooked() async throws {
+        let store = try await connected()
+        let meal = try recipes(store, [359, 360, 361])
+        let result = try await store.checkMeal(meal)
+        let lines = CookPlanner.deductions(result, store: store)
+        XCTAssertEqual(lines.first?.amount, 6)
+
+        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        await store.waitForPendingWrites()
+
+        XCTAssertEqual(consumed(359), [[7: 3]])
+        XCTAssertEqual(consumed(360), [[7: 3]])
+        XCTAssertEqual(consumed(361), [[:]], "蛋花汤 got no eggs: it is recorded as cooked without deducting")
+    }
+
+    func testTwoDishesThatDeductedNothingShareOneBannerAndAreBothRecorded() async throws {
+        let store = try await connected()
+        let meal = try recipes(store, [359, 360])
+        let lines = CookPlanner.deductions(try await store.checkMeal(meal), store: store)
+        nothingConsumed = [359, 360]
+
+        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        await store.waitForPendingWrites()
+
+        let banner = try XCTUnwrap(store.banner)
+        XCTAssertTrue(banner.message.contains("西红柿炒鸡蛋") && banner.message.contains("蒸蛋"), banner.message)
+        try XCTUnwrap(banner.retry)()
+        await store.waitForPendingWrites()
+        XCTAssertEqual(consumed(359), [[7: 3], [:]], "recorded as cooked without deducting")
+        XCTAssertEqual(consumed(360), [[7: 3], [:]])
+        XCTAssertNil(store.banner)
+    }
+
+    func testShortfallsOfSeveralDishesAreReportedTogether() async throws {
+        let store = try await connected()
+        let meal = try recipes(store, [359, 360])
+        let lines = CookPlanner.deductions(try await store.checkMeal(meal), store: store)
+        shortOnEggs = [359, 360]
+
+        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        await store.waitForPendingWrites()
+
+        let text = try XCTUnwrap(store.toast?.text)
+        XCTAssertTrue(text.contains("西红柿炒鸡蛋") && text.contains("蒸蛋"), text)
+    }
+
+    func testChangingTheAmountKeepsEarlierDishesWholeAndPutsTheRestOnTheLast() async throws {
+        let store = try await connected()
+        let result = try await store.checkMeal(try recipes(store, [359, 360]))
+        var eggs = try XCTUnwrap(CookPlanner.deductions(result, store: store).first)
+
+        eggs.amount = 4
+        XCTAssertEqual(eggs.deductions.map(\.amount), [3, 1])
+        eggs.amount = 2
+        XCTAssertEqual(eggs.deductions.map(\.amount), [2], "the second dish gets nothing")
+        eggs.amount = 6.5
+        XCTAssertEqual(eggs.deductions.map(\.amount), [3, 3.5], "extra goes on the last dish")
+        eggs.include = false
+        XCTAssertTrue(eggs.deductions.isEmpty)
+    }
+
+    func testAnIngredientSplitOverTwoBatchesGetsALinePerBatch() async throws {
+        // 第一盒（7）只剩 2 个，服务器从第二盒（8）补 1 个
+        previewResponse = (200, #"""
+        {"recipes": [\#(Self.recipe(359, suggestions: [Self.egg(2, also: (8, 1))]))], "shortages": []}
+        """#)
+        let store = try await connected()
+        itemResponses = [(200, "[" + Self.inventoryEgg(quantity: 2) + "," + Self.inventoryEgg(id: 8, quantity: 6) + "]")]
+        let meal = try recipes(store, [359])
+        let result = try await store.checkMeal(meal)
+
+        let lines = CookPlanner.deductions(result, store: store)
+        XCTAssertEqual(lines.map { store.backendID($0.itemID, .item) }, [7, 8])
+        XCTAssertEqual(lines.map(\.amount), [2, 1])
+        XCTAssertFalse(lines[0].basis.contains("菜谱"), "2 is only part of the recipe's 3: \(lines[0].basis)")
+        XCTAssertTrue(lines[0].basis.contains("西红柿炒鸡蛋"), lines[0].basis)
+        XCTAssertEqual(Set(lines.map(\.id)).count, 2)
+
+        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        await store.waitForPendingWrites()
+        XCTAssertEqual(consumed(359), [[7: 2, 8: 1]])
+    }
+
+    func testThePrepListShowsEveryBatchAnIngredientIsTakenFrom() async throws {
+        // 要 3 个：第一盒（7）2 个不够，服务器从第二盒（8）补 1 个。清单那行要说家里两盒，不只说 2 个
+        previewResponse = (200, #"""
+        {"recipes": [\#(Self.recipe(359, suggestions: [Self.egg(2, also: (8, 1))]))], "shortages": []}
+        """#)
+        let store = try await connected()
+        itemResponses = [(200, "[" + Self.inventoryEgg(quantity: 2) + "," + Self.inventoryEgg(id: 8, quantity: 6) + "]")]
+        let result = try await store.checkMeal(try recipes(store, [359]))
+
+        XCTAssertEqual(result.lines.count, 1, "one prep line per ingredient, not per batch")
+        let eggs = try XCTUnwrap(result.lines.first)
+        XCTAssertEqual(eggs.otherBatches.map { store.backendID($0.id, .item) }, [8])
+        XCTAssertEqual(eggs.homeText, L("家里 \(qtyText(2, "个") + " + " + qtyText(6, "个"))"))
+        XCTAssertNil(eggs.shortage)
+    }
+
+    func testABatchUsedAloneSaysOnlyWhatIsInIt() async throws {
+        previewResponse = (200, Self.eggPreview())
+        let store = try await connected()
+        let result = try await store.checkMeal(try recipes(store, [361]))
+        let eggs = try XCTUnwrap(result.lines.first)
+        XCTAssertTrue(eggs.otherBatches.isEmpty)
+        XCTAssertEqual(eggs.homeText, L("家里 \(qtyText(6, "个"))"))
+    }
+
+    func testTheSameDishTwiceIsCookedTwiceWithAShareEach() async throws {
+        previewResponse = (200, Self.eggPreview())
+        let store = try await connected()
+        let meal = try recipes(store, [361, 361])
+        let result = try await store.checkMeal(meal)
+        let lines = CookPlanner.deductions(result, store: store)
+        XCTAssertEqual(lines.first?.amount, 2)
+        XCTAssertEqual(lines.first?.deductions.map(\.occurrence), [0, 1])
+
+        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        await store.waitForPendingWrites()
+        XCTAssertEqual(consumed(361), [[7: 1], [7: 1]])
+    }
+
+    func testTwiceTheSameDishNeverDeductsMoreThanThereIs() async throws {
+        // 服务器给 361 分了 4 个（只算一份）；做两份就是 8，家里只有 6
+        previewResponse = (200, #"{"recipes": [\#(Self.recipe(361, suggestions: [Self.egg(4)]))], "shortages": []}"#)
+        let store = try await connected()
+        let result = try await store.checkMeal(try recipes(store, [361, 361]))
+        let eggs = try XCTUnwrap(CookPlanner.deductions(result, store: store).first)
+        XCTAssertEqual(eggs.amount, 6)
+        XCTAssertEqual(eggs.deductions.map(\.amount), [4, 2])
+        XCTAssertEqual(eggs.shares.map(\.amount), [4, 2], "the row says 4 + 2, not 4 + 4 when only 6 are taken")
+    }
+
+    func testSwitchingToAnotherBatchKeepsTheSplitOnlyInTheSameUnit() async throws {
+        let store = try await connected()
+        let result = try await store.checkMeal(try recipes(store, [359, 360]))
+        let eggs = try XCTUnwrap(CookPlanner.deductions(result, store: store).first)
+        var box = store.items[0]
+        box.id = UUID(); box.quantity = 10
+        var tray = box
+        tray.id = UUID(); tray.unit = "盒"; tray.quantity = 1
+        store.items += [box, tray]
+
+        XCTAssertEqual(CookPlanner.switched(eggs, to: box, store: store).deductions.map(\.recipeID), eggs.deductions.map(\.recipeID))
+        let other = CookPlanner.switched(eggs, to: tray, store: store)
+        XCTAssertTrue(other.shares.isEmpty)
+        XCTAssertTrue(other.deductions.allSatisfy { $0.recipeID == nil })
+    }
+
+    func testWithoutAServerCheckEverythingStillGoesOnTheFirstDish() async throws {
+        let store = try await connected()
+        let meal = try recipes(store, [359, 360])
+        let lines = CookPlanner.deductions(CookPlanner.prep(meal, store: store), store: store)
+        XCTAssertTrue(lines.allSatisfy(\.shares.isEmpty))
+
+        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        await store.waitForPendingWrites()
+        XCTAssertEqual(consumed(359), [[7: 6]])
+        XCTAssertEqual(consumed(360), [[:]])
+    }
+
     // MARK: 工具
+
+    /// 每个 POST /recipes/{id}/cook 扣了什么：[库存 id: 量]
+    private func consumed(_ recipe: Int) -> [[Int: Double]] {
+        requests.filter { $0.method == "POST" && $0.path == "/api/recipes/\(recipe)/cook" }.map { r in
+            let items = r.body["consume_items"] as? [[String: Any]] ?? []
+            return Dictionary(items.map { ($0["item_id"] as! Int, ($0["quantity"] as! NSNumber).doubleValue) }, uniquingKeysWith: +)
+        }
+    }
+
+    private func dishes(_ store: AppStore) -> [Int: UUID] {
+        Dictionary(store.recipes.compactMap { r in store.backendID(r.id, .recipe).map { ($0, r.id) } }, uniquingKeysWith: { a, _ in a })
+    }
 
     private func connected() async throws -> AppStore {
         StubProtocol.handler = { [unowned self] request in self.handle(request) }
@@ -197,6 +409,13 @@ final class CookPreviewTests: XCTestCase {
             return (200, "[]")
         case ("POST", "/api/recipes/cook-preview"):
             return previewResponse
+        case ("POST", _) where path.hasPrefix("/api/recipes/") && path.hasSuffix("/cook"):
+            let id = Int(path.split(separator: "/")[2]) ?? 0
+            if nothingConsumed.remove(id) != nil { return (409, #"{"code": "cook_nothing_consumed", "params": {}, "detail": "nothing"}"#) }
+            if shortOnEggs.contains(id) {
+                return (200, #"{"usage_history_id": 1, "message": "ok", "recipe_id": \#(id), "title": "菜", "lines": [{"item_id": 7, "ingredient_name": "鸡蛋", "result": "insufficient", "consumed_quantity": 1, "requested": 3, "available": 1}]}"#)
+            }
+            return (200, #"{"usage_history_id": 1, "message": "ok", "recipe_id": \#(id), "title": "菜", "lines": []}"#)
         default:
             return ServerModeTests.household(request)
         }
@@ -228,11 +447,12 @@ final class CookPreviewTests: XCTestCase {
         #"{"recipes": [\#(recipe(361, suggestions: [egg(1, itemID: itemID)]))], "shortages": []}"#
     }
 
-    private static func egg(_ allocated: Double, itemID: Int = 7) -> String {
-        #"""
+    private static func egg(_ allocated: Double, itemID: Int = 7, also: (Int, Double)? = nil) -> String {
+        let more = also.map { #", {"item_id": \#($0.0), "quantity": \#($0.1)}"# } ?? ""
+        return #"""
         {"ingredient_name": "鸡蛋", "item_id": \#(itemID), "item_name": "鸡蛋", "available_quantity": 6, "available_unit": "个",
          "recipe_quantity": "\#(Int(allocated))个", "suggested_quantity": \#(allocated), "unit": "个",
-         "allocations": [{"item_id": \#(itemID), "quantity": \#(allocated)}], "needs_user_input": false,
+         "allocations": [{"item_id": \#(itemID), "quantity": \#(allocated)}\#(more)], "needs_user_input": false,
          "status": "active", "current_expiration_date": null, "confidence": "high"}
         """#
     }
