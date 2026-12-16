@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 import re
 import shutil
@@ -8,6 +9,9 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+STATE = Path("stock-manager-upgrade-logs/applied-config.sha256")
+CADDY = "Caddyfile"
+COMPOSE = "docker-compose.prod.yml"
 CURRENT = "run --rm api alembic current"
 MIGRATE = "run --rm api alembic upgrade head"
 START = "up -d --wait --no-deps api"
@@ -58,14 +62,13 @@ case "$cmd" in
         if [[ -f pulled && $MODE != same ]]; then echo abc123; else echo def456; fi ;;
     "git pull --ff-only")
         echo 'From https://user:fake-password@example.com/repo' >&2
+        if [[ ! -f pulled && -f incoming ]]; then
+            mv incoming "$MODE"
+        fi
         touch pulled ;;
     "git status --porcelain --untracked-files=no")
         if [[ $MODE == dirty ]]; then echo ' M tracked.py'; fi ;;
     "git diff --name-only --diff-filter=A "*) echo migrations/versions/0034_new.py ;;
-    "git diff --name-only "*)
-        if [[ $MODE == changed || $MODE == stale ]]; then
-            printf 'Caddyfile\ndocker-compose.prod.yml\n'
-        fi ;;
     backup_prod.sh*) printf '20261215-041200\nmedia.tar.gz 123\n' ;;
     "run --rm api alembic current")
         if [[ -f migrated ]]; then echo '0034 (head)'; else echo 0033; fi ;;
@@ -77,7 +80,7 @@ case "$cmd" in
     "ps --status running -q api")
         if [[ ! -f stopped || -f started ]]; then echo container; fi ;;
     "exec -T caddy cat /etc/caddy/Caddyfile")
-        if [[ $MODE == stale ]]; then echo old; else echo new; fi ;;
+        if [[ $MODE == stale ]]; then echo old; else cat Caddyfile; fi ;;
     "build api")
         echo 'MYSQL_PASSWORD=fake-password' >&2
         echo "built image" ;;
@@ -135,7 +138,9 @@ def test_order_and_summary(upgrade):
         CURRENT,
         START,
         HEALTH,
-        "git diff --name-only def456 abc123 -- Caddyfile docker-compose.prod.yml",
+        "restart caddy",
+        "exec -T caddy cat /etc/caddy/Caddyfile",
+        "up -d --wait",
         "git diff --name-only --diff-filter=A def456 abc123 -- migrations/versions/*.py",
     ]
     for value in (
@@ -197,7 +202,8 @@ def test_no_pull(upgrade, tmp_path, clone):
     (tmp_path / ".env").write_text("MYSQL_PASSWORD=fake-password\n")
     result, calls = upgrade("--no-pull", "--domain", "override.example")
     assert result.returncode == 0, result.stdout
-    assert "自行判断" in result.stdout
+    assert "自行判断" not in result.stdout
+    assert "restart caddy" in calls and "up -d --wait" in calls
     assert not any(c.startswith(("git pull", "git diff")) for c in calls)
     assert HEALTH.replace("stock.example", "override.example") in calls
 
@@ -209,20 +215,27 @@ def test_archive_requires_no_pull(upgrade, tmp_path):
     assert "--no-pull" in result.stdout and "git archive <commit>" in result.stdout
 
 
-def test_config_changes(upgrade):
+def test_config_changes(upgrade, tmp_path):
     result, calls = upgrade(mode="changed")
     assert result.returncode == 0
-    assert calls[calls.index(HEALTH) + 2 : -1] == [
+    assert calls[calls.index(HEALTH) + 1 : -1] == [
         "restart caddy",
         "exec -T caddy cat /etc/caddy/Caddyfile",
         "up -d --wait",
     ]
 
+    assert "未找到上次应用的配置记录" in result.stdout
+    assert "已应用配置：Caddyfile、docker-compose.prod.yml" in result.stdout
+    state = tmp_path / STATE
+    assert state.read_text() == config_records(tmp_path)
+    assert stat.S_IMODE(state.stat().st_mode) == 0o600
 
-def test_stale_mount(upgrade):
+
+def test_stale_mount(upgrade, tmp_path):
     result, calls = upgrade(mode="stale")
     assert result.returncode != 0 and "Caddyfile" in result.stdout
     assert "up -d --wait" not in calls
+    assert not (tmp_path / STATE).exists()
 
 
 @pytest.mark.parametrize("args", [[], ["--no-pull"]])
@@ -345,3 +358,91 @@ def test_custom_log_retention(upgrade, tmp_path):
     )
     assert stat.S_IMODE(folder.stat().st_mode) == 0o700
     assert str(folder.resolve()) in result.stdout
+    assert (folder / STATE.name).read_text() == config_records(tmp_path)
+
+
+def config_records(root):
+    return "".join(
+        f"{hashlib.sha256((root / name).read_bytes()).hexdigest()}  {name}\n"
+        for name in (CADDY, COMPOSE)
+    )
+
+
+@pytest.fixture
+def recorded(tmp_path):
+    state = tmp_path / STATE
+    state.parent.mkdir()
+    state.write_text(config_records(tmp_path))
+    state.chmod(0o600)
+    return state
+
+
+@pytest.mark.parametrize(
+    "name,action,other",
+    [
+        (CADDY, "restart caddy", "up -d --wait"),
+        (COMPOSE, "up -d --wait", "restart caddy"),
+    ],
+)
+def test_retry_after_pull_and_build_failure(
+    upgrade, tmp_path, recorded, name, action, other
+):
+    previous = recorded.read_text()
+    (tmp_path / "incoming").write_text("changed\n")
+    first, calls = upgrade(mode=name, fail="build api")
+    assert first.returncode == 17 and "git pull --ff-only" in calls
+    assert "配置可能尚未应用" in first.stdout
+    assert recorded.read_text() == previous and action not in calls
+
+    second, all_calls = upgrade()
+    assert second.returncode == 0 and "已是最新" in second.stdout
+    retry = all_calls[len(calls) :]
+    assert "git pull --ff-only" in retry and action in retry and other not in retry
+    assert f"已应用配置：{name}" in second.stdout
+    assert recorded.read_text() == config_records(tmp_path) != previous
+
+
+def test_matching_config(upgrade, recorded):
+    result, calls = upgrade()
+    assert result.returncode == 0
+    assert "配置与上次应用一致，无需重启" in result.stdout
+    assert "restart caddy" not in calls and "up -d --wait" not in calls
+
+
+def test_no_pull_restarts_changed_caddy(upgrade, tmp_path, recorded):
+    (tmp_path / CADDY).write_text("changed\n")
+    result, calls = upgrade("--no-pull")
+    assert result.returncode == 0
+    assert "restart caddy" in calls and "up -d --wait" not in calls
+    assert recorded.read_text() == config_records(tmp_path)
+
+
+def test_restart_failure_retries(upgrade, tmp_path, recorded):
+    previous = recorded.read_text()
+    (tmp_path / CADDY).write_text("changed\n")
+    first, _ = upgrade(fail="restart caddy")
+    assert first.returncode == 17 and recorded.read_text() == previous
+    second, calls = upgrade()
+    assert second.returncode == 0 and calls.count("restart caddy") == 2
+    assert recorded.read_text() == config_records(tmp_path)
+
+
+def test_compose_failure_preserves_caddy_success(upgrade, tmp_path):
+    first, _ = upgrade(fail="up -d --wait")
+    assert first.returncode == 17
+    state = tmp_path / STATE
+    assert state.read_text().splitlines() == config_records(tmp_path).splitlines()[:1]
+    second, calls = upgrade()
+    assert second.returncode == 0 and calls.count("up -d --wait") == 2
+    assert calls.count("restart caddy") == 1
+    assert state.read_text() == config_records(tmp_path)
+
+
+def test_dry_run_preserves_state(upgrade, recorded):
+    recorded.write_text("untouched")
+    before = recorded.stat()
+    result, calls = upgrade("--dry-run", "--no-pull")
+    assert result.returncode == 0 and calls == []
+    assert "SHA-256" in result.stdout and STATE.name in result.stdout
+    assert recorded.stat().st_mtime_ns == before.st_mtime_ns
+    assert recorded.read_text() == "untouched"
