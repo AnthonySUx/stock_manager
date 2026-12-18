@@ -72,6 +72,8 @@ struct ReactionBar: View {
     @Environment(AppStore.self) private var store
     let entry: MenuEntry
     @Binding var expanded: Bool
+    /// 点了哪个态度。默认是菜单里的菜；想吃清单（#116）传自己的
+    var react: ((MenuReaction) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
@@ -103,7 +105,9 @@ struct ReactionBar: View {
     private func pill(_ r: MenuReaction) -> some View {
         let who = entry.members(r)
         let mine = entry.reactions[store.meID] == r
-        return Button { store.react(entry.id, r) } label: {
+        return Button {
+            if let react { react(r) } else { store.react(entry.id, r) }
+        } label: {
             HStack(spacing: 4) {
                 ReactionFace(kind: r, size: 19)
                 if !who.isEmpty {

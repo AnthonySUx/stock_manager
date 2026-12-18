@@ -54,6 +54,7 @@ enum Route: Hashable {
     case privacy
     case export
     case mealPlan
+    case wishes
     case locations
     case activity
     case server
@@ -232,6 +233,10 @@ final class AppStore {
     var shoppingCategories: [ShoppingCategory] = ShoppingCategory.presets()
     /// 餐计划（#115）：连服务器时来自 /api/meals，今日菜单是其中今天的那几顿
     var meals: [PlannedMeal] = []
+    /// 想吃清单（#116）：还没排进餐计划、也没不采纳的。连服务器时来自 /api/wishes
+    var wishes: [MealWish] = []
+    /// 这台设备刚提的、还在排队上传的想吃：刷新时留着
+    var wishesAwaitingCreate: Set<UUID> = []
     /// 餐计划页从服务器读过的日期段（每段 7 天，按第一天记）
     var loadedMealWeeks: Set<Date> = []
     var activities: [Activity] = []
