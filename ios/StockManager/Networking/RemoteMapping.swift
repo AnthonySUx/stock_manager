@@ -12,7 +12,7 @@ import Foundation
 // MARK: - ID
 
 enum RemoteID {
-    enum Kind: UInt16 { case item = 1, restock, recipe, category, ingredient, step, tool, member, meal, mealEntry }
+    enum Kind: UInt16 { case item = 1, restock, recipe, category, ingredient, step, tool, member, meal, mealEntry, wish }
 
     /// 5A0B1E00-KKKK-SSSS-0000-IIIIIIIIIIII：K=类型，S=子序号（食材/步骤的下标），I=后端 id
     static func uuid(_ kind: Kind, _ id: Int, sub: Int = 0) -> UUID {

@@ -562,6 +562,41 @@ struct PlannedMeal: Identifiable, Hashable {
     var cookableDishes: [MenuEntry] { dishes.filter { !$0.isFreeText && !$0.isCooked } }
 }
 
+/// 想吃清单里的一条（#116）：一道菜谱或一句话（「想出去吃」），可以写想哪天哪顿吃。
+/// 家人投票；做饭的人排进餐计划（投票跟着过去）或不采纳。清单里只有还没处理的
+struct MealWish: Identifiable, Hashable {
+    var id = UUID()
+    var recipeID: UUID?
+    /// 自由文本的内容；菜谱的这里放服务器给的名字，菜谱找不到时拿来显示
+    var text: String?
+    /// 想在哪天、哪一顿吃：都可以不写
+    var day: Date?
+    var slot: MealSlot?
+    var proposedBy: UUID?
+    var createdAt: Date = .now
+    var reactions: [UUID: MenuReaction] = [:]
+    /// 菜谱上次做是哪天（服务器给的）
+    var lastCookedOn: Date?
+
+    init(id: UUID = UUID(), recipeID: UUID?, text: String? = nil, day: Date? = nil, slot: MealSlot? = nil,
+         proposedBy: UUID?, createdAt: Date = .now, reactions: [UUID: MenuReaction] = [:], lastCookedOn: Date? = nil) {
+        self.id = id; self.recipeID = recipeID; self.text = text
+        self.day = day.map { Calendar.current.startOfDay(for: $0) }
+        self.slot = slot; self.proposedBy = proposedBy; self.createdAt = createdAt
+        self.reactions = reactions; self.lastCookedOn = lastCookedOn
+    }
+
+    var isFreeText: Bool { recipeID == nil }
+    var light: VoteLight { VoteLight(reactions) }
+    /// 写了想哪天吃，那天已经过了
+    func isPastTarget(today: Date = Calendar.current.startOfDay(for: .now)) -> Bool { day.map { $0 < today } ?? false }
+    /// 投票明细、投票条按一道菜来画
+    var asEntry: MenuEntry {
+        MenuEntry(id: id, recipeID: recipeID, text: text, meal: slot ?? .dinner, proposedBy: proposedBy,
+                  proposedAt: createdAt, origin: .plan, reactions: reactions)
+    }
+}
+
 // MARK: - Activity (who did what)
 
 struct Activity: Identifiable, Hashable {

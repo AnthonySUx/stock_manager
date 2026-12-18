@@ -131,7 +131,7 @@ extension AppStore {
         recipes = withSamples ? sample.recipes : sample.recipes.filter { $0.source == .howToCook }
         managedLocations = sample.locations
         shoppingCategories = sample.shoppingCategories
-        shopping = []; meals = []; cookware = []
+        shopping = []; meals = []; wishes = []; cookware = []
         history = []
         cookHistory = [:]
         demoDataLanguage = nil
@@ -151,6 +151,7 @@ extension AppStore {
         shopping = d.shopping
         shoppingCategories = d.shoppingCategories
         meals = d.meals
+        wishes = []
         activities = d.activities
         cookHistory = d.cookHistory
         managedLocations = d.locations
@@ -201,7 +202,7 @@ extension AppStore {
     // MARK: Data
 
     func deleteAllData() {
-        items = []; shopping = []; meals = []; cookHistory = [:]
+        items = []; shopping = []; meals = []; wishes = []; cookHistory = [:]
         recipes.removeAll { $0.source == .user }
         cookware = []
         history = []
