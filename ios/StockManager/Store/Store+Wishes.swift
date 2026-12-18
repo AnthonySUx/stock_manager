@@ -15,7 +15,8 @@ extension AppStore {
             case (nil, _?): return false
             default:
                 if a.slot != b.slot { return (a.slot.flatMap { MealSlot.allCases.firstIndex(of: $0) } ?? 99) < (b.slot.flatMap { MealSlot.allCases.firstIndex(of: $0) } ?? 99) }
-                return a.createdAt < b.createdAt
+                if a.createdAt != b.createdAt { return a.createdAt < b.createdAt }
+                return a.id.uuidString < b.id.uuidString   // 同一秒提的：顺序也固定，不会刷新一次换一次
             }
         }
     }
@@ -39,13 +40,15 @@ extension AppStore {
 
     // MARK: 提、投票、不采纳
 
-    /// 提一条想吃。同一道菜谱已经在清单里就不再加
+    /// 提一条想吃。同一道菜谱、同一句话已经在清单里就不再加（也防连点两下）
     @discardableResult
     func addWish(recipeID: UUID?, text: String?, day: Date? = nil, slot: MealSlot? = nil) -> Bool {
         let cleanText = text?.trimmingCharacters(in: .whitespacesAndNewlines)
         guard recipeID != nil || cleanText?.isEmpty == false else { return false }
         let name = recipeID.flatMap { recipe($0)?.name } ?? cleanText ?? ""
-        if let recipeID, wishes.contains(where: { $0.recipeID == recipeID }) {
+        let duplicate = recipeID.map { rid in wishes.contains { $0.recipeID == rid } }
+            ?? wishes.contains { $0.recipeID == nil && $0.text == cleanText.map { String($0.prefix(100)) } }
+        if duplicate {
             showToast(L("「\(name)」已经在想吃清单里了"), symbol: "info.circle")
             return false
         }
@@ -145,28 +148,22 @@ extension AppStore {
         let ok = changeMeals("排进餐计划", toast: L("已排进\(label)"), {
             self.applyWishPlan(w, dish: dish, into: mealID, newMeal: newMeal)
             self.log(L("把想吃的「\(name)」排进了\(label)"), symbol: "calendar.badge.plus")
-        }, label: L("把「\(name)」排进\(label)"), creating: dish.id) { client, store in
+        // 新的一顿：没排成时，后面往这顿里加菜、排别的想吃都依赖它，失败记在这顿上，横幅保留这次的「重试」
+        }, label: L("把「\(name)」排进\(label)"), creating: newMeal != nil ? mealID : dish.id) { client, store in
             // 上次没排成、已经放回清单：点了重试，先在本机再排一次
             if store.wishes.contains(where: { $0.id == w.id }) { store.applyWishPlan(w, dish: dish, into: mealID, newMeal: newMeal) }
+            let planned: API.Wish
             do {
                 guard let wb = store.backendID(w.id, .wish) else { throw SyncError.notSynced(w.id, name) }
                 if newMeal == nil {
                     guard let m = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, label) }
                     // 做完的饭又加一道：服务器只往打算做的饭里加，先改回「打算做」
                     if reopens { _ = try await client.setMealStatus(m, "planned") }
-                    _ = try await client.planWish(wb, API.WishPlan(mealId: m))
-                    let fresh = try await client.meal(m)
-                    guard store.usesServer(client), !Task.isCancelled else { return }
-                    if let created = fresh.entries.max(by: { $0.position < $1.position }) { store.createdIDs[dish.id] = created.id }
+                    planned = try await client.planWish(wb, API.WishPlan(mealId: m))
                 } else {
-                    let planned = try await client.planWish(wb, API.WishPlan(date: APIDate.string(day), slot: slot.serverValue))
-                    store.mealsAwaitingCreate.remove(mealID)
-                    guard store.usesServer(client), !Task.isCancelled, let m = planned.mealId else { return }
-                    store.createdIDs[mealID] = m
-                    let fresh = try await client.meal(m)
-                    guard store.usesServer(client), !Task.isCancelled else { return }
-                    if let created = fresh.entries.first { store.createdIDs[dish.id] = created.id }
+                    planned = try await client.planWish(wb, API.WishPlan(date: APIDate.string(day), slot: slot.serverValue))
                 }
+                store.mealsAwaitingCreate.remove(mealID)
             } catch {
                 store.mealsAwaitingCreate.remove(mealID)
                 guard store.usesServer(client), !(error is CancellationError) else { throw error }
@@ -177,6 +174,17 @@ extension AppStore {
                     return
                 }
                 throw error
+            }
+            // 服务器上已经排好了。下面只是读回这顿饭、对上那道菜的 id；读不到不算失败，等刷新
+            guard store.usesServer(client), !Task.isCancelled else { return }
+            guard let m = planned.mealId else { store.refreshRequested = true; return }
+            if newMeal != nil { store.createdIDs[mealID] = m }
+            let known = Set(store.plannedMeal(mealID)?.dishes.compactMap { store.backendID($0.id, .mealEntry) } ?? [])
+            guard let fresh = try? await client.meal(m) else { store.refreshRequested = true; return }
+            guard store.usesServer(client), !Task.isCancelled else { return }
+            // 新加的那道：这顿里本机还不认识的、排在最后的（家人同时加的菜不会被认错）
+            if let created = fresh.entries.filter({ !known.contains($0.id) }).max(by: { $0.position < $1.position }) {
+                store.createdIDs[dish.id] = created.id
             }
         }
         if ok && server != nil && newMeal != nil { mealsAwaitingCreate.insert(mealID) }
@@ -202,7 +210,8 @@ extension AppStore {
             meals[i].dishes.removeAll { $0.id == dish.id }
             if newMeal && meals[i].dishes.isEmpty { meals.remove(at: i) }
         }
-        if !wishes.contains(where: { $0.id == w.id }) { wishes.append(w) }
+        // 想吃本身没建成（排在它后面的这次排餐也就没发）：不放回来，否则留下一条只在本机的想吃
+        if backendID(w.id, .wish) != nil, !wishes.contains(where: { $0.id == w.id }) { wishes.append(w) }
     }
 
     /// 家人已经处理了这条（排进餐计划或不采纳）：本机拿掉，刷新一次看它现在在哪

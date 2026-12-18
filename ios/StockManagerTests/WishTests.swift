@@ -285,6 +285,64 @@ final class WishTests: XCTestCase {
     }
     private var offline = false
 
+    /// 两条想吃排进同一顿新的饭，第一条没排成：第二条依赖那顿饭，不能用自己的错误盖掉第一条的「重试」
+    func testASecondWishForTheSameNewMealKeepsTheFirstOnesRetry() async throws {
+        serverWishes = [wish(5, text: "饺子", votes: []), wish(6, text: "火锅", votes: [])]
+        let store = try await connected()
+        planResponses = [(500, #"{"code":"internal_error"}"#)]
+        store.planWish(RemoteID.uuid(.wish, 5), day: .day(1), slot: .dinner)
+        store.planWish(RemoteID.uuid(.wish, 6), day: .day(1), slot: .dinner)
+        await store.waitForPendingWrites()
+        XCTAssertEqual(Set(store.wishes.map(\.id)), [RemoteID.uuid(.wish, 5), RemoteID.uuid(.wish, 6)], "both are back on the list")
+        XCTAssertTrue(store.meals(on: .day(1)).isEmpty)
+        let banner = try XCTUnwrap(store.banner)
+        XCTAssertNotNil(banner.retry, "the first plan's retry survives: \(banner.message)")
+
+        banner.retry?()
+        await store.waitForPendingWrites()
+        XCTAssertEqual(store.wishes.map(\.id), [RemoteID.uuid(.wish, 6)])
+        XCTAssertEqual(store.meals(on: .day(1)).count, 1)
+    }
+
+    /// 想吃没建成，排在后面的排餐也就发不出去：不能把它当成「排失败」放回清单，留下一条只在本机的想吃
+    func testAPlanQueuedBehindAFailedCreateLeavesNoLocalOnlyWish() async throws {
+        let store = try await connected()
+        createResponses = [(500, #"{"code":"internal_error"}"#)]
+        offlineAfterCreateFails = true   // 刷新也读不到：只能靠本机不留下它
+        store.addWish(recipeID: nil, text: "饺子")
+        let id = try XCTUnwrap(store.wishes.first?.id)
+        store.planWish(id, day: .day(1), slot: .dinner)
+        await store.waitForPendingWrites()
+        XCTAssertTrue(store.wishes.isEmpty)
+        XCTAssertTrue(store.meals.isEmpty)
+        XCTAssertNotNil(store.banner?.retry, "the create's retry is kept")
+        XCTAssertFalse(requests.contains { $0.path.hasSuffix("/plan") })
+    }
+
+    /// 服务器已经排好了，只是之后读这顿饭没读到：不算失败，不退回，等刷新
+    func testAPlanThatWentThroughIsKeptEvenIfReadingTheMealFails() async throws {
+        serverWishes = [wish(5, text: "饺子", votes: [])]
+        let store = try await connected()
+        mealReadFails = true
+        store.planWish(RemoteID.uuid(.wish, 5), day: .day(1), slot: .dinner)
+        await store.waitForPendingWrites()
+        XCTAssertNil(store.banner)
+        XCTAssertTrue(store.wishes.isEmpty, "the wish stays planned")
+        XCTAssertEqual(store.meals(on: .day(1)).count, 1)
+        XCTAssertEqual(store.meals(on: .day(1)).first.flatMap { store.backendID($0.id, .meal) }, 40)
+        XCTAssertTrue(store.refreshRequested || requests.contains { $0.path == "/api/wishes" && $0.method == "GET" },
+                      "a refresh picks up the dish's ID")
+    }
+    private var mealReadFails = false
+    private var offlineAfterCreateFails = false
+
+    func testTheSameLineIsWishedOnlyOnce() {
+        let store = localStore()
+        XCTAssertTrue(store.addWish(recipeID: nil, text: "想出去吃"))
+        XCTAssertFalse(store.addWish(recipeID: nil, text: " 想出去吃 "), "a double tap does not add it twice")
+        XCTAssertEqual(store.wishes.count, 1)
+    }
+
     func testPlanningAWishSomeoneElseHandledUndoesTheLocalMeal() async throws {
         serverWishes = [wish(5, text: "饺子", votes: [])]
         let store = try await connected()
@@ -326,7 +384,10 @@ final class WishTests: XCTestCase {
         case ("GET", "/api/wishes"):
             return (200, "[" + serverWishes.joined(separator: ",") + "]")
         case ("POST", "/api/wishes"):
-            if !createResponses.isEmpty { return createResponses.removeFirst() }
+            if !createResponses.isEmpty {
+                if offlineAfterCreateFails { offline = true }
+                return createResponses.removeFirst()
+            }
             let id = nextWishID
             nextWishID += 1
             let w = wish(id, recipe: body["recipe_id"] as? Int, text: body["text"] as? String,
@@ -357,6 +418,8 @@ final class WishTests: XCTestCase {
             return (200, wish(wid, text: "x", status: "planned", mealID: m, votes: []))
         case ("GET", "/api/meals"):
             return (200, "[" + serverMeals.keys.sorted().compactMap { serverMeals[$0] }.joined(separator: ",") + "]")
+        case ("GET", let p) where p.hasPrefix("/api/meals/") && mealReadFails:
+            return (503, #"{"code":"unavailable"}"#)
         case ("GET", let p) where p.hasPrefix("/api/meals/"):
             return serverMeals[Int(parts[2])!].map { (200, $0) } ?? (404, #"{"code":"meal_not_found"}"#)
         case ("POST", let p) where p.hasSuffix("/status"):
