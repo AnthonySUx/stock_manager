@@ -89,10 +89,14 @@ Historical entries keep the recipe title as text, truncated to 100 characters.
   remain visible with `past_target: true`.
 - `POST /api/wishes` requires `X-Member-Id` and accepts either `recipe_id` or
   free `text` (1–100 characters). Both `target_date` and `target_slot` are optional.
-- `POST /api/wishes/{id}/plan` accepts either `meal_id` for an existing planned
-  meal or `date` and `slot` for a new one. It adds an entry and copies the
-  wish's votes to it.
+- `POST /api/wishes/{id}/plan` accepts either `meal_id` for an existing meal or
+  `date` and `slot` for a new one. It requires an open wish, adds an entry and
+  copies the wish's votes. If the meal is done, the same transaction changes it
+  back to planned and records the status change in the activity log. Skipped
+  meals return `409 meal_not_planned`.
 - `POST /api/wishes/{id}/dismiss` dismisses an open wish.
+
+Creating and planning wishes support [retries with `Idempotency-Key`](features.md#retrying-writes).
 
 Each wish response includes a `title` with the linked recipe's current title
 or the wish's own text.

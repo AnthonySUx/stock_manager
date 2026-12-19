@@ -2,6 +2,8 @@
 
 from datetime import date
 
+import pytest
+
 from stock_manager.api.models import MealEntryVote
 
 
@@ -119,14 +121,14 @@ def test_plan_recipe_wish_copies_votes_and_checks_target(client):
     for body in ({}, {"meal_id": meal_id, "date": "2026-11-30"}, {"date": "2026-11-30"}):
         assert client.post(f"{path}/plan", json=body).status_code == 422
     client.post(f"/api/meals/{meal_id}/status", json={"status": "done"})
-    rejected = client.post(f"{path}/plan", json={"meal_id": meal_id})
-    assert (rejected.status_code, rejected.json()["code"]) == (409, "meal_not_planned")
-    client.post(f"/api/meals/{meal_id}/status", json={"status": "planned"})
 
     response = client.post(f"{path}/plan", json={"meal_id": meal_id})
     assert response.status_code == 200, response.text
     assert (response.json()["status"], response.json()["meal_id"]) == ("planned", meal_id)
-    entry = client.get(f"/api/meals/{meal_id}").json()["entries"][-1]
+    reopened = client.get(f"/api/meals/{meal_id}").json()
+    assert reopened["status"] == "planned"
+    existing, entry = reopened["entries"]
+    assert existing == meal["entries"][0]
     assert entry["recipe_id"] == recipe
     assert entry["vote_counts"] == {"want": 1, "neutral": 0, "not_want": 1}
     assert entry["votes"] == [{**vote, "member_archived": vote["member_id"] == bob}
@@ -207,3 +209,47 @@ def test_deleting_recipe_converts_wish_to_text_and_keeps_votes(client):
     listed, = client.get("/api/wishes").json()
     assert (listed["recipe_id"], listed["text"]) == (None, title[:100])
     assert listed["vote_counts"]["want"] == 1
+
+
+@pytest.mark.parametrize("status", ["planned", "dismissed"])
+def test_closed_wish_does_not_reopen_done_meal(client, status):
+    _, headers = _member(client, "Alice")
+    wish = _wish(client, headers, text="Soup")
+    path = f"/api/wishes/{wish['id']}"
+    if status == "planned":
+        assert client.post(f"{path}/plan", json={"date": "2026-12-01", "slot": "lunch"}).status_code == 200
+    else:
+        assert client.post(f"{path}/dismiss").status_code == 200
+    meal = _meal(client, {"text": "Side"})
+    meal_path = f"/api/meals/{meal['id']}"
+    done = client.post(f"{meal_path}/status", json={"status": "done"})
+    assert done.status_code == 200, done.text
+
+    rejected = client.post(f"{path}/plan", json={"meal_id": meal["id"]})
+
+    assert (rejected.status_code, rejected.json()["code"]) == (409, "wish_not_open")
+    assert client.get(meal_path).json() == done.json()
+
+
+def test_failed_entry_rolls_back_reopening_done_meal(client, monkeypatch):
+    from stock_manager.api import meal_services
+
+    _, headers = _member(client, "Alice")
+    wish = _wish(client, headers, text="Soup")
+    meal = _meal(client, {"text": "Side"})
+    meal_path = f"/api/meals/{meal['id']}"
+    done = client.post(f"{meal_path}/status", json={"status": "done"})
+    assert done.status_code == 200, done.text
+    append_entry = meal_services.append_entry
+
+    def append_then_fail(db, meal, data):
+        assert meal.status == "planned"
+        append_entry(db, meal, data)
+        raise RuntimeError("fail after adding the entry")
+
+    monkeypatch.setattr(meal_services, "append_entry", append_then_fail)
+    with pytest.raises(RuntimeError, match="fail after adding the entry"):
+        client.post(f"/api/wishes/{wish['id']}/plan", json={"meal_id": meal["id"]})
+
+    assert client.get(meal_path).json() == done.json()
+    assert client.get("/api/wishes").json() == [wish]
