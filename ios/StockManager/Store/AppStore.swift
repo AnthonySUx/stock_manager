@@ -54,6 +54,9 @@ enum Route: Hashable {
     case privacy
     case export
     case mealPlan
+    /// 餐计划从某一天开始的 7 天（日历里点一顿饭）
+    case mealPlanFrom(Date)
+    case calendar
     case locations
     case activity
     case server
@@ -164,6 +167,8 @@ final class AppStore {
             if oldValue !== serverIngredientLexicon { invalidateRecommendations(.inventory) }
         }
     }
+    /// 家里的时区（服务器设置里的 IANA 名）。「N 天前吃过」按家里的今天算
+    var serverHouseholdZone: String?
     var serverHouseholdLocale: String? {
         didSet {
             if oldValue != serverHouseholdLocale { invalidateRecommendations(.inventory) }

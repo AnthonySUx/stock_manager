@@ -15,6 +15,10 @@ struct MealPlanView: View {
     @State private var noteText = ""
     @State private var deleting: PlannedMeal?
 
+    init(start: Date = .now) {
+        _start = State(initialValue: Calendar.current.startOfDay(for: start))
+    }
+
     private var cal: Calendar { .current }
     private var isCurrentWeek: Bool { cal.isDate(start, inSameDayAs: .now) }
 
@@ -56,6 +60,13 @@ struct MealPlanView: View {
             if !isCurrentWeek {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("今天") { withAnimation(Motion.smooth) { start = cal.startOfDay(for: .now) } }
+                }
+            }
+            // 家庭日历（#189）：数据来自服务器，没连服务器时不放入口
+            if store.isServerMode {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: Route.calendar) { Image(systemName: "calendar") }
+                        .accessibilityLabel("日历")
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -403,6 +414,12 @@ private struct PlanDishRow: View {
             Text(store.dishTitle(dish)).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink).lineLimit(1)
             if dish.isCooked, meal.status != .done {
                 Text("做好了").font(.caption).foregroundStyle(Tone.restock)
+            } else if meal.isPlanned {
+                // 我的票，和上次是哪天吃的（#189）
+                let parts = [dish.reactions[store.meID].map { L("我：\($0.label)") }, store.lastCookedText(dish)].compactMap { $0 }
+                if !parts.isEmpty {
+                    Text(parts.joined(separator: " · ")).font(.caption).foregroundStyle(Tone.inkSoft).lineLimit(1)
+                }
             } else if let mine = dish.reactions[store.meID] {
                 Text(L("我：\(mine.label)")).font(.caption).foregroundStyle(Tone.inkSoft)
             }
@@ -456,6 +473,9 @@ struct DishVotesSheet: View {
                                 Text(store.dishTitle(dish)).font(.title(.title3)).foregroundStyle(Tone.ink)
                                 Text("\(store.mealLabel(meal.day, meal.slot)) · \(dish.light.label)")
                                     .font(.subheadline).foregroundStyle(Tone.inkSoft)
+                                if let last = store.lastCookedText(dish) {
+                                    Text(last).font(.caption).foregroundStyle(Tone.inkFaint)
+                                }
                             }
                         }
                         if meal.isPlanned {

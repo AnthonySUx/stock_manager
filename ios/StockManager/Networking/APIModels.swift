@@ -175,6 +175,94 @@ enum API {
     struct MealEntryOrder: Encodable { let entryIds: [Int] }
     struct VoteInput: Encodable { let value: String }
 
+    // MARK: - 家庭日历 /api/calendar（#152、#189）
+
+    struct CalendarResponse: Decodable {
+        let days: [CalendarDay]
+        let totals: CalendarSummary
+        let topRecipes: [CalendarTopRecipe]
+    }
+
+    /// date 是家里的日子（服务器已按家里的时区算好），原样显示，不在手机上换时区
+    struct CalendarDay: Decodable, Hashable {
+        let date: String
+        let events: [CalendarEvent]
+        let summary: CalendarSummary
+    }
+
+    struct CalendarSummary: Decodable, Hashable {
+        var cooked = 0, purchased = 0, expiring = 0, mealsPlanned = 0, dining = 0
+
+        init(cooked: Int = 0, purchased: Int = 0, expiring: Int = 0, mealsPlanned: Int = 0, dining: Int = 0) {
+            self.cooked = cooked; self.purchased = purchased; self.expiring = expiring
+            self.mealsPlanned = mealsPlanned; self.dining = dining
+        }
+
+        private enum CodingKeys: String, CodingKey { case cooked, purchased, expiring, mealsPlanned, dining }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            cooked = try c.decodeIfPresent(Int.self, forKey: .cooked) ?? 0
+            purchased = try c.decodeIfPresent(Int.self, forKey: .purchased) ?? 0
+            expiring = try c.decodeIfPresent(Int.self, forKey: .expiring) ?? 0
+            mealsPlanned = try c.decodeIfPresent(Int.self, forKey: .mealsPlanned) ?? 0
+            dining = try c.decodeIfPresent(Int.self, forKey: .dining) ?? 0
+        }
+    }
+
+    struct CalendarTopRecipe: Decodable, Hashable {
+        let recipeId: Int
+        let title: String
+        let count: Int
+    }
+
+    struct CalendarItem: Decodable, Hashable {
+        let id: Int
+        let name: String
+        let label: String?
+    }
+
+    struct CalendarMealEntry: Decodable, Hashable {
+        let recipeId: Int?
+        let title: String
+    }
+
+    /// 一天里的一件事，按 kind 区分。顺序照服务器给的，不在手机上重排
+    enum CalendarEvent: Decodable, Hashable {
+        case meal(mealId: Int, slot: String, status: String, entries: [CalendarMealEntry])
+        case cooked(recipeId: Int, title: String, mealId: Int?)
+        case dining(noteId: Int, title: String, place: String?, rating: Int?)
+        /// purchased | needed_now | expiring
+        case inventory(kind: String, count: Int, items: [CalendarItem])
+        /// 以后的服务器多出来的种类：不显示，也不让整个日历读不出来
+        case unknown
+
+        private enum CodingKeys: String, CodingKey {
+            case kind, mealId, slot, status, entries, recipeId, title, noteId, place, rating, count, items
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            switch try c.decode(String.self, forKey: .kind) {
+            case "meal":
+                self = .meal(mealId: try c.decode(Int.self, forKey: .mealId), slot: try c.decode(String.self, forKey: .slot),
+                             status: try c.decode(String.self, forKey: .status),
+                             entries: try c.decodeIfPresent([CalendarMealEntry].self, forKey: .entries) ?? [])
+            case "cooked":
+                self = .cooked(recipeId: try c.decode(Int.self, forKey: .recipeId), title: try c.decode(String.self, forKey: .title),
+                               mealId: try c.decodeIfPresent(Int.self, forKey: .mealId))
+            case "dining":
+                self = .dining(noteId: try c.decode(Int.self, forKey: .noteId), title: try c.decode(String.self, forKey: .title),
+                               place: try c.decodeIfPresent(String.self, forKey: .place),
+                               rating: try c.decodeIfPresent(Int.self, forKey: .rating))
+            case let kind where ["purchased", "needed_now", "expiring"].contains(kind):
+                self = .inventory(kind: kind, count: try c.decodeIfPresent(Int.self, forKey: .count) ?? 0,
+                                  items: try c.decodeIfPresent([CalendarItem].self, forKey: .items) ?? [])
+            default:
+                self = .unknown
+            }
+        }
+    }
+
     /// POST /api/meals/{id}/copy：复制到当前账号的另一个空间
     struct MealCopy: Encodable {
         let targetSpaceId: Int

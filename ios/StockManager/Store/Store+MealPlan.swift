@@ -419,7 +419,7 @@ extension AppStore {
             return MenuEntry(id: RemoteID.uuid(.mealEntry, e.id), recipeID: e.recipeId.map { RemoteID.uuid(.recipe, $0) },
                              text: e.recipeId == nil ? (e.text ?? e.title) : e.title, meal: slot, proposedBy: creator,
                              proposedAt: day, origin: .plan, status: cooked ? .cooked(by: nil, at: day) : .proposed,
-                             reactions: reactions)
+                             reactions: reactions, lastCookedOn: e.recipeId == nil ? nil : e.lastCookedOn)
         }
         return PlannedMeal(id: RemoteID.uuid(.meal, m.id), day: day, slot: slot, status: status, note: m.note ?? "",
                            createdBy: creator, dishes: dishes)
