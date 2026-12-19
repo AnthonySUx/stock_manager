@@ -29,14 +29,18 @@ Do not repeat the write under a new key.
 
 ### Conditional quantity changes
 
-When patching an item or restock quantity, optionally send the previous
-quantity in `expected_quantity_value`. A restock expectation of `null` means
-there was no quantity. Items reject `null`. The expectation alone changes
-nothing and does not count as an editable field. Omission disables comparison.
-After checking for a replay, the server compares the locked quantity at
-three decimal places. A mismatch rejects the whole patch with
-`409 item_quantity_changed` or `409 restock_quantity_changed`. Check the
-current `params.quantity` and `params.unit` before editing again.
+When patching an item or restock quantity, send the previous quantity in
+`expected_quantity_value` to detect concurrent changes. Restock requests can
+also send `expected_quantity_unit` with the original unlocalized unit. Omit
+either expectation to skip its comparison. Explicit `null` matches an unset
+restock quantity or unit. Items reject a null quantity expectation. An
+expectation alone does not count as an editable field.
+
+After checking for an idempotency replay, the server compares the locked
+quantity at three decimal places and compares the unit exactly. A mismatch
+rejects the whole patch with `409 item_quantity_changed` or
+`409 restock_quantity_changed`. Check the current `params.quantity` and
+`params.unit` before editing again.
 
 A consumed item can be stocked again by patching its quantity to a positive
 value. Set `expected_quantity_value` to `0` to ensure it is still empty. The
@@ -252,6 +256,16 @@ On `PATCH /api/restock/{id}`, send `null` to clear `notes`, `category_id`,
 `name` returns `422`. An empty object returns `400`.
 Responses use `pending` and `done`. Use `/done` to complete a purchase.
 Any `status` key in a PATCH request returns `422 restock_status_readonly`.
+
+On `POST /api/restock/{id}/done`, optional `expected_quantity_value` and
+`expected_quantity_unit` describe the remaining quantity and raw unit shown
+during purchase review. The same omission and null rules apply. If either
+expectation differs from the locked row, the server returns
+`409 restock_quantity_changed` with the current quantity and unit, leaving
+both stock and the list unchanged. Shopping-cart and needed-now changes do
+not affect this comparison. After a conflict, refresh the list and review the
+purchase again. A replay of a successful idempotent request returns its
+original result.
 
 On `POST /api/restock/{id}/done`, the location comes from the request or the
 source stock item. If neither provides it, the request returns

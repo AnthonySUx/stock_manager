@@ -210,6 +210,7 @@ struct RemoteMapper {
             note: r.notes ?? "",
             unitSource: r.unitSource ?? .stored
         )
+        s.hasExplicitEmptyUnit = r.quantityUnit == ""
         s.linkedItemID = r.sourceItemId.map { RemoteID.uuid(.item, $0) }
         s.stockCategoryID = r.categoryId.map { RemoteID.uuid(.category, $0) }
         s.notePhotoCount = r.notePhotoCount ?? 0
@@ -455,10 +456,13 @@ extension RemoteMapper {
         var patch = API.RestockUpdate()
         if s.name != old.name { patch.name = s.name }
         if s.quantity != old.quantity {
-            patch.expectedQuantityValue = old.quantity.map { .value($0) } ?? .null
-            patch.quantityValue = s.quantity.map { .value($0) } ?? .null
+            patch.expectedQuantityValue = old.restockExpectation.quantityField
+            patch.quantityValue = s.restockExpectation.quantityField
         }
-        if s.unit != old.unit { patch.quantityUnit = s.unit.isEmpty ? .null : .value(s.unit) }
+        if s.unit != old.unit {
+            patch.expectedQuantityUnit = old.restockExpectation.unitField
+            patch.quantityUnit = s.unit.isEmpty ? .null : .value(s.unit)
+        }
         if s.unitSource != old.unitSource { patch.unitSource = s.unitSource }
         if s.note != old.note { patch.notes = s.note.isEmpty ? .null : .value(s.note) }
         return patch

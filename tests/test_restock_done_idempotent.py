@@ -1,10 +1,20 @@
 """Issue #42: POST /api/restock/{id}/done is idempotent and atomic."""
 
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from datetime import date, timedelta
+from inspect import unwrap
+from threading import Event
+from uuid import uuid4
 
 import pytest
 
-from stock_manager.api.models import Item, RestockItem
+from sqlalchemy import event
+from sqlalchemy.orm import Session
+
+from stock_manager.api import activity, schemas
+from stock_manager.api.errors import APIError
+from stock_manager.api.models import ActivityLog, Item, RestockItem
+from stock_manager.api.routers import restock as router
 from tests.helpers import (
     make_item_model_data,
     make_restock_create_payload,
@@ -160,3 +170,164 @@ class TestDoneIsAtomic:
                  "current_expiration_date": "infinite", "status": "active"},
             )
         assert _stock_count(db_session) == 0
+
+
+@pytest.mark.parametrize("changed", [
+    {"quantity_unit": "g"},
+    {"quantity_unit": "KG"},
+    {"quantity_value": 3},
+])
+def test_mismatch_leaves_stock_list_and_activity_untouched(client, db_session, changed):
+    row = client.post("/api/restock", json={"name": "Flour", "quantity_value": 2, "quantity_unit": "kg"}).json()
+    url = f"/api/restock/{row['id']}"
+    updated = client.patch(url, json=changed).json()
+    log_count = db_session.query(ActivityLog).count()
+    response = client.post(f"{url}/done", json={
+        **_done_payload(db_session, 1), "remaining_action": "keep",
+        "expected_quantity_value": 2, "expected_quantity_unit": "kg",
+    })
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "restock_quantity_changed"
+    assert response.json()["params"] == {"quantity": updated["quantity_value"], "unit": updated["quantity_unit"]}
+    assert client.get(url).json() == updated
+    assert db_session.query(ActivityLog).count() == log_count
+    assert _stock_count(db_session, "Flour") == 0
+
+
+@pytest.mark.parametrize("with_expectations", [True, False])
+def test_matching_purchase_with_unrelated_changes(client, db_session, with_expectations):
+    row = client.post("/api/restock", json={"name": "Flour", "quantity_value": 2, "quantity_unit": "kg"}).json()
+    url = f"/api/restock/{row['id']}"
+    assert client.post(f"{url}/shopping-check").status_code == 200
+    assert client.post(f"{url}/needed-now").status_code == 200
+    purchase = {**_done_payload(db_session, 1), "remaining_action": "keep"}
+    if with_expectations:
+        purchase.update(expected_quantity_value=2, expected_quantity_unit="kg")
+    response = client.post(f"{url}/done", json=purchase)
+    assert response.status_code == 200
+    assert response.json()["remaining_quantity"] == 1
+    stock = client.get(f"/api/items/{response.json()['stock_item_id']}").json()
+    assert (stock["quantity_value"], stock["quantity_unit"]) == (1, "kg")
+    restock = client.get(url).json()
+    assert (restock["quantity_value"], restock["quantity_unit"]) == (1, "kg")
+
+
+def test_null_expectations_and_conditional_patch(client, db_session):
+    url = f"/api/restock/{client.post('/api/restock', json={'name': 'Flour'}).json()['id']}"
+    assert client.patch(url, json={"expected_quantity_unit": None}).status_code == 400
+    assert client.patch(url, json={"expected_quantity_unit": None, "quantity_unit": "kg"}).status_code == 200
+    response = client.patch(url, json={"expected_quantity_unit": None, "quantity_unit": "g"})
+    assert response.status_code == 409
+    assert response.json()["params"] == {"quantity": None, "unit": "kg"}
+
+    purchase = {**_done_payload(db_session, 1), "expected_quantity_value": None, "expected_quantity_unit": None}
+    assert client.post(f"{url}/done", json=purchase).status_code == 409
+    assert client.patch(url, json={"quantity_unit": None, "quantity_value": 2}).status_code == 200
+    assert client.post(f"{url}/done", json=purchase).status_code == 409
+    assert client.patch(url, json={"quantity_value": None}).status_code == 200
+    response = client.post(f"{url}/done", json=purchase)
+    assert response.status_code == 200
+    stock = client.get(f"/api/items/{response.json()['stock_item_id']}").json()
+    assert (stock["quantity_value"], stock["quantity_unit"]) == (1, "pcs")
+
+
+def test_idempotency_conflict_releases_key_and_replay_ignores_new_quantity(client, db_session):
+    row = client.post("/api/restock", json={"name": "Flour", "quantity_value": 2, "quantity_unit": "kg"}).json()
+    url = f"/api/restock/{row['id']}"
+    headers = {"Idempotency-Key": str(uuid4())}
+    purchase = {
+        **_done_payload(db_session, 1), "remaining_action": "keep",
+        "expected_quantity_value": 2, "expected_quantity_unit": "g",
+    }
+    rejected = client.post(f"{url}/done", headers=headers, json=purchase)
+    assert rejected.status_code == 409
+    assert rejected.json()["code"] == "restock_quantity_changed"
+
+    purchase["expected_quantity_unit"] = "kg"
+    first = client.post(f"{url}/done", headers=headers, json=purchase)
+    assert first.status_code == 200
+    assert first.json()["remaining_quantity"] == 1
+    assert client.patch(url, json={"quantity_value": 4, "quantity_unit": "g"}).status_code == 200
+    replay = client.post(f"{url}/done", headers=headers, json=purchase)
+    assert replay.status_code == 200
+    assert replay.json() == first.json()
+    assert _stock_count(db_session, "Flour") == 1
+
+
+@pytest.mark.parametrize("db_engine", ["file"], indirect=True)
+@pytest.mark.parametrize("winner", ["patch", "done"])
+def test_unit_edit_and_purchase_serialize_at_row_lock(db_engine, db_session, client, winner):
+    row = client.post("/api/restock", json={"name": "Flour", "quantity_value": 2, "quantity_unit": "kg"}).json()
+    item_id = row["id"]
+    space_id = db_session.info["space_id"]
+    purchase = schemas.RestockDoneRequest(
+        **_done_payload(db_session, 1), remaining_action="keep",
+        expected_quantity_value=2, expected_quantity_unit="kg",
+    )
+    db_session.rollback()
+    held_lock, loser_at_lock, release = Event(), Event(), Event()
+
+    def locking_statement(context, statement):
+        return "restock_items" in statement.lower() and (
+            statement.rstrip().endswith("FOR UPDATE")
+            or (context.dialect.name == "sqlite" and statement.startswith("UPDATE restock_items"))
+        )
+
+    def before_lock(connection, cursor, statement, parameters, context, executemany):
+        operation = context.execution_options.get("test_restock_operation")
+        if operation and operation != winner and locking_statement(context, statement):
+            loser_at_lock.set()
+
+    def after_lock(connection, cursor, statement, parameters, context, executemany):
+        if context.execution_options.get("test_restock_operation") == winner and locking_statement(context, statement):
+            # 真实数据库已经执行取锁语句，赢家在提交前等待另一会话。
+            held_lock.set()
+            assert release.wait(10)
+
+    def run(operation):
+        with Session(db_engine, autoflush=False, info={"space_id": space_id}) as session:
+            session.connection(execution_options={"test_restock_operation": operation})
+            actor = activity.Actor(None, str(uuid4()))
+            try:
+                if operation == "patch":
+                    return unwrap(router.edit_restock)(
+                        item_id, schemas.RestockItemUpdate(quantity_unit="g"), actor, session,
+                    )
+                return unwrap(router.done_restock)(item_id, purchase, actor, session)
+            except APIError as error:
+                return error
+            finally:
+                session.rollback()
+
+    event.listen(db_engine, "before_cursor_execute", before_lock)
+    event.listen(db_engine, "after_cursor_execute", after_lock)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = {winner: pool.submit(run, winner)}
+            loser = "done" if winner == "patch" else "patch"
+            try:
+                assert held_lock.wait(10)
+                futures[loser] = pool.submit(run, loser)
+                assert loser_at_lock.wait(10)
+                with pytest.raises(TimeoutError):
+                    futures[loser].result(timeout=0.2)
+            finally:
+                release.set()
+            results = {operation: future.result(timeout=10) for operation, future in futures.items()}
+    finally:
+        event.remove(db_engine, "before_cursor_execute", before_lock)
+        event.remove(db_engine, "after_cursor_execute", after_lock)
+
+    assert not isinstance(results["patch"], APIError)
+    current = client.get(f"/api/restock/{item_id}").json()
+    stock = db_session.query(Item).filter(Item.name == "Flour").all()
+    if winner == "patch":
+        assert results["done"].code == "restock_quantity_changed"
+        assert results["done"].params == {"quantity": 2, "unit": "g"}
+        assert (current["quantity_value"], current["quantity_unit"]) == (2, "g")
+        assert stock == []
+    else:
+        assert results["done"].remaining_quantity == 1
+        assert (current["quantity_value"], current["quantity_unit"]) == (1, "g")
+        assert [(item.quantity_value, item.quantity_unit) for item in stock] == [(1, "kg")]
