@@ -15,8 +15,9 @@ from stock_manager.api.models import ActivityLog, Item, Meal, MealEntry, Recipe,
 from tests.helpers import make_item_create_payload
 from tests.test_accounts import bearer, credentials, register
 from tests.test_intake import _category, _confirmed
-from tests.test_meals import _meal
+from tests.test_meals import _meal, _recipe, _set_status
 from tests.test_space_isolation import _shared_space
+from tests.test_wishes import _member, _vote, _wish
 
 
 def key():
@@ -312,3 +313,166 @@ def test_meal_status_ignores_invalid_key(client):
     result = client.post(path, headers={"Idempotency-Key": "invalid"}, json={"status": "done"})
     assert result.status_code == 200
     assert result.json()["status"] == "done"
+
+
+def test_create_text_wish_replay(client, db_session):
+    _, headers = _member(client, "Alice")
+    before = db_session.query(ActivityLog).count()
+
+    wish = repeat(client, "/api/wishes", {"text": "Soup"}, headers=headers)
+
+    assert wish["text"] == "Soup"
+    assert client.get("/api/wishes").json() == [wish]
+    assert db_session.query(ActivityLog).count() == before + 1
+
+
+def test_create_recipe_wish_replay(client):
+    _, headers = _member(client, "Alice")
+    recipe_id = _recipe(client)
+
+    wish = repeat(client, "/api/wishes", {"recipe_id": recipe_id}, headers=headers)
+
+    assert wish["recipe_id"] == recipe_id
+    assert client.get("/api/wishes").json() == [wish]
+
+
+def test_plan_wish_into_new_meal_replay(client):
+    _, headers = _member(client, "Alice")
+    _, other_headers = _member(client, "Bob")
+    wish = _wish(client, headers, text="Soup")
+    path = f"/api/wishes/{wish['id']}"
+    assert _vote(client, f"{path}/vote", headers, "want").status_code == 200
+    voted = _vote(client, f"{path}/vote", other_headers, "not_want")
+    assert voted.status_code == 200, voted.text
+
+    planned = repeat(client, f"{path}/plan", {"date": "2026-12-01", "slot": "lunch"}, headers=headers)
+
+    meal, = client.get("/api/meals").json()
+    assert (meal["id"], meal["date"], meal["slot"]) == (planned["meal_id"], "2026-12-01", "lunch")
+    entry, = meal["entries"]
+    assert entry["text"] == "Soup"
+    assert entry["votes"] == voted.json()["votes"]
+    assert entry["vote_counts"] == {"want": 1, "neutral": 0, "not_want": 1}
+
+
+def test_plan_wish_into_existing_meal_replay(client):
+    _, headers = _member(client, "Alice")
+    recipe_id = _recipe(client)
+    wish = _wish(client, headers, recipe_id=recipe_id)
+    meal = _meal(client, [{"text": "Side"}])
+
+    planned = repeat(client, f"/api/wishes/{wish['id']}/plan", {"meal_id": meal["id"]}, headers=headers)
+
+    assert planned["meal_id"] == meal["id"]
+    existing, added = client.get(f"/api/meals/{meal['id']}").json()["entries"]
+    assert existing["id"] == meal["entries"][0]["id"]
+    assert added["recipe_id"] == recipe_id
+
+
+def test_wish_key_rejects_different_body(client):
+    _, member_headers = _member(client, "Alice")
+    headers = {**member_headers, **key()}
+    first = _wish(client, headers, text="Soup")
+
+    changed = client.post("/api/wishes", headers=headers, json={"text": "Salad"})
+
+    assert (changed.status_code, changed.json()["code"]) == (422, "idempotency_key_reused")
+    assert client.get("/api/wishes").json() == [first]
+
+
+def test_failed_wish_plan_releases_key(client):
+    _, member_headers = _member(client, "Alice")
+    wish = _wish(client, member_headers, text="Soup")
+    meal_id = _meal(client)["id"]
+    skipped = _set_status(client, meal_id, "skipped")
+    path = f"/api/wishes/{wish['id']}/plan"
+    headers = {**member_headers, **key()}
+    body = {"meal_id": meal_id}
+
+    failed = client.post(path, headers=headers, json=body)
+    assert (failed.status_code, failed.json()["code"]) == (409, "meal_not_planned")
+    assert client.get(f"/api/meals/{meal_id}").json() == skipped
+
+    _set_status(client, meal_id, "planned")
+    assert repeat(client, path, body, headers=headers)["meal_id"] == meal_id
+    entry, = client.get(f"/api/meals/{meal_id}").json()["entries"]
+    assert entry["text"] == "Soup"
+
+
+@pytest.mark.parametrize("keyed", [True, False], ids=["distinct-keys", "unkeyed"])
+def test_wish_creation_remains_independent(client, keyed):
+    _, member_headers = _member(client, "Alice")
+    first_headers = {**member_headers, **key()} if keyed else member_headers
+    second_headers = {**member_headers, **key()} if keyed else member_headers
+    first = _wish(client, first_headers, text="Soup")
+    second = _wish(client, second_headers, text="Soup")
+
+    assert first["id"] != second["id"]
+    assert client.get("/api/wishes").json() == [first, second]
+
+
+@pytest.mark.parametrize("keyed", [True, False], ids=["distinct-keys", "unkeyed"])
+def test_planned_wish_still_rejects_an_independent_plan(client, keyed):
+    _, member_headers = _member(client, "Alice")
+    wish = _wish(client, member_headers, text="Soup")
+    path = f"/api/wishes/{wish['id']}/plan"
+    body = {"date": "2026-12-01", "slot": "lunch"}
+    first_headers = {**member_headers, **key()} if keyed else member_headers
+    second_headers = {**member_headers, **key()} if keyed else member_headers
+
+    first = client.post(path, headers=first_headers, json=body)
+    assert first.status_code == 200, first.text
+    second = client.post(path, headers=second_headers, json=body)
+
+    assert (second.status_code, second.json()["code"]) == (409, "wish_not_open")
+    assert "Idempotency-Replayed" not in second.headers
+    meal, = client.get("/api/meals").json()
+    assert len(meal["entries"]) == 1
+
+
+def test_other_wish_routes_ignore_invalid_key(client):
+    _, member_headers = _member(client, "Alice")
+    wish = _wish(client, member_headers, text="Soup")
+    path = f"/api/wishes/{wish['id']}"
+    headers = {**member_headers, "Idempotency-Key": "invalid"}
+
+    voted = _vote(client, f"{path}/vote", headers, "want")
+    assert voted.status_code == 200, voted.text
+    assert voted.json()["vote_counts"]["want"] == 1
+    assert client.delete(f"{path}/vote", headers=headers).status_code == 204
+
+    listed = client.get("/api/wishes", headers=headers)
+    assert listed.status_code == 200
+    assert listed.json() == [wish]
+
+    dismissed = client.post(f"{path}/dismiss", headers=headers)
+    assert dismissed.status_code == 200, dismissed.text
+    assert dismissed.json()["status"] == "dismissed"
+    assert "Idempotency-Replayed" not in dismissed.headers
+
+
+def test_plan_wish_into_done_meal_replay_records_status_change_once(client, db_session):
+    _, headers = _member(client, "Alice")
+    wish = _wish(client, headers, text="Soup")
+    meal = _meal(client, [{"text": "Side"}])
+    meal_id = meal["id"]
+    _set_status(client, meal_id, "done")
+
+    planned = repeat(client, f"/api/wishes/{wish['id']}/plan", {"meal_id": meal_id}, headers=headers)
+
+    assert planned["meal_id"] == meal_id
+    reopened = client.get(f"/api/meals/{meal_id}").json()
+    assert reopened["status"] == "planned"
+    assert [entry["text"] for entry in reopened["entries"]] == ["Side", "Soup"]
+    logs = db_session.scalars(select(ActivityLog).where(
+        ActivityLog.action == "meal.update",
+        ActivityLog.entity_id == str(meal_id),
+    )).all()
+    reopened_log, = [log for log in logs if log.changes.get("status") == ["done", "planned"]]
+    wish_log = db_session.scalar(select(ActivityLog).where(
+        ActivityLog.operation_id == reopened_log.operation_id,
+        ActivityLog.action == "wish.update",
+        ActivityLog.entity_id == str(wish["id"]),
+    ))
+    assert wish_log is not None
+    assert wish_log.changes["status"] == ["open", "planned"]
