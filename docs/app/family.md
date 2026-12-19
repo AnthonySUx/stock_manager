@@ -60,7 +60,14 @@ one date and slot.
 - `PATCH /api/meals/{id}` moves the meal or edits its note (up to 200 characters).
   `DELETE /api/meals/{id}` deletes it.
 - `POST /api/meals/{id}/entries` appends either a `recipe_id` or free `text`
-  (1–100 characters). `DELETE /api/meals/{id}/entries/{entry_id}` removes it.
+  (1–100 characters). `DELETE /api/meals/{id}/entries/{entry_id}` removes it
+  and returns 204. The optional query parameter `delete_empty_meal=true`
+  also moves the meal to Recently Deleted if it has no remaining entries
+  and its note is missing or blank. This check and the deletion happen in
+  the same transaction, so a dish or note someone else already saved keeps
+  the meal. The default is `false` and leaves the meal in place. The iOS app
+  requests cleanup when removing its last dish and refreshes the meal. Older
+  servers ignore the flag and can leave an empty meal.
   `PUT /api/meals/{id}/entries/order` accepts all `entry_ids` in the new order,
   once each.
 - `POST /api/meals/{id}/status` accepts `planned`, `done`, or `skipped`.
