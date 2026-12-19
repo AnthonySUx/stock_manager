@@ -26707,7 +26707,38 @@
           }
         }
       }
-    }
+    },
+    "一次最多看 62 天的日历" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "You can view up to 62 days of the calendar at a time"}}, "ja": {"stringUnit": {"state": "translated", "value": "カレンダーは一度に62日分まで表示できます"}}}},
+    "为餐计划里的一顿做的" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "For a planned meal"}}, "ja": {"stringUnit": {"state": "translated", "value": "食事計画の1食のため"}}}},
+    "买了东西" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Bought"}}, "ja": {"stringUnit": {"state": "translated", "value": "買い物"}}}},
+    "今天吃过" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Had it today"}}, "ja": {"stringUnit": {"state": "translated", "value": "今日食べた"}}}},
+    "做了饭" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Cooked"}}, "ja": {"stringUnit": {"state": "translated", "value": "料理した"}}}},
+    "在外吃" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Ate out"}}, "ja": {"stringUnit": {"state": "translated", "value": "外食"}}}},
+    "安排了饭" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Meal planned"}}, "ja": {"stringUnit": {"state": "translated", "value": "食事の予定"}}}},
+    "打算做" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Planned"}}, "ja": {"stringUnit": {"state": "translated", "value": "予定"}}}},
+    "日历没读出来" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Couldn't load the calendar"}}, "ja": {"stringUnit": {"state": "translated", "value": "カレンダーを読み込めませんでした"}}}},
+    "有东西到期" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Something expires"}}, "ja": {"stringUnit": {"state": "translated", "value": "期限切れあり"}}}},
+    "样买的" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "items bought"}}, "ja": {"stringUnit": {"state": "translated", "value": "品を購入"}}}},
+    "样到期" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "items expire"}}, "ja": {"stringUnit": {"state": "translated", "value": "品が期限"}}}},
+    "次做饭" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "times cooked"}}, "ja": {"stringUnit": {"state": "translated", "value": "回料理"}}}},
+    "次在外吃" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "times eating out"}}, "ja": {"stringUnit": {"state": "translated", "value": "回外食"}}}},
+    "等" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "and more"}}, "ja": {"stringUnit": {"state": "translated", "value": "など"}}}},
+    "还没做过" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Not made yet"}}, "ja": {"stringUnit": {"state": "translated", "value": "まだ作ったことがない"}}}},
+    "连上家里的服务器后才能看日历" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Connect to your home server to see the calendar"}}, "ja": {"stringUnit": {"state": "translated", "value": "カレンダーは家のサーバーに接続すると見られます"}}}},
+    "顿安排" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "meals planned"}}, "ja": {"stringUnit": {"state": "translated", "value": "食の予定"}}}},
+    "上个月" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Previous month"}}, "ja": {"stringUnit": {"state": "translated", "value": "前の月"}}}},
+    "下个月" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Next month"}}, "ja": {"stringUnit": {"state": "translated", "value": "次の月"}}}},
+    "日历" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Calendar"}}, "ja": {"stringUnit": {"state": "translated", "value": "カレンダー"}}}},
+    "本月最常做" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Made most this month"}}, "ja": {"stringUnit": {"state": "translated", "value": "今月よく作ったもの"}}}},
+    "这个月" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "This month"}}, "ja": {"stringUnit": {"state": "translated", "value": "今月"}}}},
+    "这天没有记录" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Nothing recorded this day"}}, "ja": {"stringUnit": {"state": "translated", "value": "この日の記録はありません"}}}},
+    "%lld 天前吃过" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Had it %lld days ago"}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld日前に食べた"}}}},
+    "%lld 次" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%lld times"}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld回"}}}},
+    "做了「%@」" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Made “%@”"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」を作った"}}}},
+    "买了 %lld 样" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Bought %lld items"}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld品を購入"}}}},
+    "%lld 样要补" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%lld items to restock"}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld品の補充が必要"}}}},
+    "%lld 样到期" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%lld items expire"}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld品が期限"}}}},
+    "为%@做的" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "For %@"}}, "ja": {"stringUnit": {"state": "translated", "value": "%@のため"}}}}
   },
   "version" : "1.0"
 }

@@ -519,12 +519,15 @@ struct MenuEntry: Identifiable, Hashable {
     var status: MenuStatus = .proposed
     /// 成员 → 投票。每人最多一个，可改可撤
     var reactions: [UUID: MenuReaction] = [:]
+    /// 菜谱上次做是家里的哪一天（"yyyy-MM-dd"，服务器给的 last_cooked_on）
+    var lastCookedOn: String?
 
     init(id: UUID = UUID(), recipeID: UUID?, text: String? = nil, meal: MealSlot = .dinner, proposedBy: UUID?,
          proposedAt: Date = .now, origin: MenuOrigin = .plan, status: MenuStatus = .proposed,
-         reactions: [UUID: MenuReaction] = [:]) {
+         reactions: [UUID: MenuReaction] = [:], lastCookedOn: String? = nil) {
         self.id = id; self.recipeID = recipeID; self.text = text; self.meal = meal; self.proposedBy = proposedBy
         self.proposedAt = proposedAt; self.origin = origin; self.status = status; self.reactions = reactions
+        self.lastCookedOn = lastCookedOn
     }
 
     func members(_ r: MenuReaction) -> [UUID] { reactions.filter { $0.value == r }.map(\.key) }
