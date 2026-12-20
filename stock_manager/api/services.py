@@ -757,7 +757,7 @@ def apply_restock_purchase(
         guard = guard.filter(unit.is_(None))
     elif db.get_bind().dialect.name in ("mysql", "mariadb"):
         # 单位匹配需区分大小写和尾部空格。
-        guard = guard.filter(cast(unit, BINARY) == observed_unit)
+        guard = guard.filter(cast(unit, BINARY) == observed_unit.encode("utf-8"))
     else:
         guard = guard.filter(unit == observed_unit)
 

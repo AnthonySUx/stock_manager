@@ -86,6 +86,26 @@ class TestDoneIsIdempotent:
         assert client.post(url, json=_done_payload(db_session, 1)).status_code == 409
         assert _stock_count(db_session) == 2
 
+    def test_done_preserves_non_ascii_unit(self, client, db_session):
+        response = client.post(
+            "/api/restock",
+            json=make_restock_create_payload(quantity_value=2, quantity_unit="瓶"),
+        )
+        assert response.status_code == 201
+        row = response.json()
+        url = f"/api/restock/{row['id']}"
+
+        response = client.post(f"{url}/done", json={
+            **_done_payload(db_session, 1), "remaining_action": "keep",
+            "expected_quantity_value": 2, "expected_quantity_unit": "瓶",
+        })
+
+        assert response.status_code == 200, response.text
+        stock = client.get(f"/api/items/{response.json()['stock_item_id']}").json()
+        assert (stock["quantity_value"], stock["quantity_unit"]) == (1, "瓶")
+        remaining = client.get(url).json()
+        assert (remaining["quantity_value"], remaining["quantity_unit"]) == (1, "瓶")
+
 
 class TestDoneIsAtomic:
     @pytest.mark.parametrize("original_quantity", [12, None])
@@ -170,6 +190,35 @@ class TestDoneIsAtomic:
                  "current_expiration_date": "infinite", "status": "active"},
             )
         assert _stock_count(db_session) == 0
+
+    @pytest.mark.parametrize("current_unit", ["KG", "kg "])
+    def test_guarded_update_rejects_stale_unit(self, db_session, current_unit):
+        from stock_manager.api.services import (
+            RestockAlreadyDoneError,
+            apply_restock_purchase,
+            create_restock_item,
+        )
+
+        restock = create_restock_item(
+            db_session, make_restock_model_data(quantity_value=2, quantity_unit="kg"),
+        )
+        stock_data = make_item_model_data(
+            name=restock.name, category_id=_cat_id(db_session, "dairy"),
+            quantity_value=1, quantity_unit="kg",
+        )
+        # 只更新数据库中的单位，让已读取的对象继续持有旧值。
+        db_session.query(RestockItem).filter(RestockItem.id == restock.id).update(
+            {RestockItem.quantity_unit: current_unit}, synchronize_session=False,
+        )
+        assert restock.quantity_unit == "kg"
+
+        with pytest.raises(RestockAlreadyDoneError):
+            apply_restock_purchase(db_session, restock, 1, stock_data)
+
+        assert _stock_count(db_session, restock.name) == 0
+        assert (restock.status, restock.quantity_value, restock.quantity_unit) == (
+            "pending", 2, current_unit,
+        )
 
 
 @pytest.mark.parametrize("changed", [
