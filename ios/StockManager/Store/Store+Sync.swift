@@ -144,6 +144,7 @@ extension AppStore {
         }
 
         // 2. 库存
+        var dependentRestockID: UUID?
         for (id, old) in oldItems where newItems[id] == nil && !itemsHandledByCook {
             enqueue(L("删除 \(old.name)")) { client, store in
                 guard let bid = store.backendID(id, .item) else { return }   // 还没上传过：服务器上本来就没有
@@ -157,9 +158,37 @@ extension AppStore {
                 if what != "修改库存", it.quantity < old.quantity - 0.0001, sameExceptQuantity(old, it) {
                     // 只少了数量 = 用掉了：走 consume，后端会记消耗、用完会标成已消耗
                     let request = API.ConsumeRequest(quantity: old.quantity - it.quantity, expectedQuantityUnit: old.unit)
-                    enqueue(L("消耗 \(it.name)"), consuming: it.name) { client, store in
-                        guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(localID, it.name) }
-                        _ = try await client.consumeItem(bid, request)
+                    let restock = what == "消耗" ? shopping.first {
+                        oldShop[$0.id] == nil && $0.linkedItemID == localID && $0.source == .restock
+                    } : nil
+                    if let restock { dependentRestockID = restock.id }
+                    let restockBody = restock.map(mapper.restockCreate)
+                    enqueue(L("消耗 \(it.name)"), consuming: it.name, creating: restock?.id) { client, store in
+                        do {
+                            guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(localID, it.name) }
+                            do {
+                                _ = try await client.consumeItem(bid, request)
+                            } catch APIError.server(409, "request_already_applied", _) where restock != nil {
+                                store.refreshRequested = true
+                            }
+                            guard let restock, var restockBody, store.usesServer(client) else { return }
+                            try Task.checkCancellation()
+                            restockBody.sourceItemId = bid
+                            let created = try await client.createRestock(restockBody)
+                            guard store.usesServer(client) else { return }
+                            try Task.checkCancellation()
+                            if client.retrying, store.shoppingItem(restock.id) == nil,
+                               !store.shopping.contains(where: { store.backendID($0.id, .restock) == created.id }) {
+                                store.shopping.insert(restock, at: 0)
+                            }
+                            store.rememberCreatedRestock(created, localID: restock.id)
+                            store.log(L("把 \(restock.name) 加入了购物清单"), symbol: "cart.badge.plus")
+                        } catch {
+                            if let restock, store.usesServer(client) {
+                                store.shopping.removeAll { $0.id == restock.id }
+                            }
+                            throw error
+                        }
                     }
                 } else {
                     let category = it.subcategoryID.flatMap { backendID($0, .category) }
@@ -203,16 +232,12 @@ extension AppStore {
             let localID = s.id
             guard let old = oldShop[s.id] else {
                 // 新加的：清单外补登的只在本机；入库时「放回待买」的差额由后端自己留在原来那条上
-                if s.offList || remainders.contains(s.id) { continue }
+                if s.offList || remainders.contains(s.id) || s.id == dependentRestockID { continue }
                 let body = mapper.restockCreate(s)
                 enqueue(L("加入 \(s.name)"), creating: localID) { client, store in
                     let created = try await client.createRestock(body)
                     guard store.usesServer(client), !Task.isCancelled else { return }
-                    store.createdIDs[localID] = created.id
-                    // 同一样东西以前附过图：服务器在新建时就带上张数（#146）
-                    if let n = created.notePhotoCount, let i = store.shopping.firstIndex(where: { $0.id == localID }) {
-                        store.shopping[i].notePhotoCount = n
-                    }
+                    store.rememberCreatedRestock(created, localID: localID)
                 }
                 continue
             }
@@ -467,6 +492,14 @@ extension AppStore {
         }
     }
 
+    private func rememberCreatedRestock(_ created: API.RestockItem, localID: UUID) {
+        createdIDs[localID] = created.id
+        // 同一样东西以前附过图：服务器在新建时就带上张数（#146）
+        if let count = created.notePhotoCount, let i = shopping.firstIndex(where: { $0.id == localID }) {
+            shopping[i].notePhotoCount = count
+        }
+    }
+
     private func sameExceptQuantity(_ a: InventoryItem, _ b: InventoryItem) -> Bool {
         var x = a, y = b
         x.quantity = 0; y.quantity = 0
@@ -600,6 +633,7 @@ extension AppStore {
                 let current = [conflict.quantity.map(editableQuantity) ?? L("未填写"), conflict.unit ?? ""]
                     .filter { !$0.isEmpty }.joined(separator: " ")
                 banner = NetworkBanner(message: L("「\(consuming)」已被家人改成 \(current)，这次消耗没有保存，请重新核对"), retry: nil)
+                if let creating, let banner { creationIssues[creating] = .failed(banner) }
             } else if case SyncError.notSynced(let id, _) = error {
                 // 同名记录可能同时新建，只能按依赖的本地 ID 保留原请求的重试。
                 switch creationIssues[id] {

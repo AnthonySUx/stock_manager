@@ -279,13 +279,7 @@ struct ConsumeSheet: View {
                             guard let item = store.item(itemID), !observeUnit(item.unit) else { return }
                             guard let v = parseNumber(draft.amount), v > 0 else { error = L("填一个大于 0 的数字"); return }
                             guard v <= item.quantity + 0.0001 else { error = L("最多只有 \(qtyText(item.quantity, item.unit))"); return }
-                            let ok = store.commit("消耗", toast: L("已记下：用掉 \(qtyText(v, item.unit))")) {
-                                store.consume(item.id, amount: v)
-                            }
-                            if ok, v >= item.quantity, addToList {
-                                store.addToShopping(name: item.name, qty: item.restockQty, unit: item.unit, source: .restock, linkedItemID: item.id, silent: true)
-                            }
-                            if ok { dismiss() }
+                            if store.saveConsumption(item, amount: v, addToList: addToList) { dismiss() }
                         }
                         .fontWeight(.semibold)
                         .disabled(draft.amount.isEmpty)

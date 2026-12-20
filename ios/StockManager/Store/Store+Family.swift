@@ -364,20 +364,27 @@ extension AppStore {
     @discardableResult
     func addToShopping(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID? = nil,
                        silent: Bool = false, sourceName: String? = nil, unitSource: UnitSource = .stored) -> Bool {
+        guard let row = pendingShoppingAddition(name: name, qty: qty, unit: unit, source: source, linkedItemID: linkedItemID,
+                                                silent: silent, sourceName: sourceName, unitSource: unitSource) else { return false }
+        return commit("加入购物清单", toast: silent ? nil : L("已加入购物清单")) {
+            self.shopping.insert(row, at: 0)
+            self.log(L("把 \(name) 加入了购物清单"), symbol: "cart.badge.plus")
+        }
+    }
+
+    func pendingShoppingAddition(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID?,
+                                 silent: Bool, sourceName: String? = nil, unitSource: UnitSource = .stored) -> ShoppingItem? {
         let matchName = sourceName ?? name
         if let existing = pendingShopping(named: matchName) {
             if !silent { showToast(L("清单里已有「\(existing.name)」"), symbol: "info.circle") }
-            return false
+            return nil
         }
         var s = ShoppingItem(name: name, quantity: qty, unit: unit, source: source, addedBy: meID, linkedItemID: linkedItemID,
                              sourceName: sourceName, unitSource: unitSource)
         s.categoryID = guessShoppingCategory(for: matchName)
         // 菜谱缺料、备菜缺口加进来的，就是为今天这顿饭买的：加入时打上「现在就要买」
         if case .recipeGap = source { s.forToday = true }
-        return commit("加入购物清单", toast: silent ? nil : L("已加入购物清单")) {
-            self.shopping.insert(s, at: 0)
-            self.log(L("把 \(name) 加入了购物清单"), symbol: "cart.badge.plus")
-        }
+        return s
     }
 
     func acceptSuggestion(_ s: RestockSuggestion) {

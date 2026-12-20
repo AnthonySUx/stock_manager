@@ -81,6 +81,24 @@ def test_consume_unit_conflict_releases_key_and_success_replays_after_unit_chang
     assert db_session.query(ActivityLog).count() == before_replay
 
 
+def test_companion_restock_and_consumption_replay_independently(client, stock):
+    consume_headers, restock_headers = key(), key()
+    path = f"/api/items/{stock['id']}/consume"
+    consume = {"quantity": 5, "expected_quantity_unit": stock["quantity_unit"]}
+    purchase = {
+        "name": stock["name"], "quantity_value": 2,
+        "quantity_unit": stock["quantity_unit"], "source_item_id": stock["id"],
+    }
+    assert repeat(client, path, consume, headers=consume_headers)["quantity_value"] == 0
+
+    reused = client.post("/api/restock", json=purchase, headers=consume_headers)
+    assert reused.status_code == 422
+    assert reused.json()["code"] == "idempotency_key_reused"
+    created = repeat(client, "/api/restock", purchase, headers=restock_headers)
+    assert created["quantity_value"] == 2
+    assert client.get("/api/restock").json() == [created]
+
+
 @pytest.fixture
 def consumed_path(client, stock):
     path = f"/api/items/{stock['id']}"
