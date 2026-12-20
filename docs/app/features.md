@@ -43,6 +43,11 @@ rejects the whole patch with `409 item_quantity_changed` or
 `409 restock_quantity_changed`. Check the current `params.quantity` and
 `params.unit` before editing again.
 
+Stock consumption accepts `expected_quantity_unit` for the original,
+unlocalized unit seen by the user. The unit is compared exactly under the
+same lock as the deduction. Changes to the amount alone do not conflict.
+Omit the field to skip the comparison. Explicit `null` returns 422.
+
 A consumed item can be stocked again by patching its quantity to a positive
 value. Set `expected_quantity_value` to `0` to ensure it is still empty. The
 server recalculates the status using the new quantity and effective expiry.
@@ -186,10 +191,15 @@ Validation (returns `422`):
 ### Consume and delete
 
 - **Consume** with `POST /api/items/{id}/consume`. Each request deducts the full
-  requested quantity or returns an error. A request above the available stock
+  requested quantity or returns an error. Send `expected_quantity_unit` to
+  reject the deduction with `409 item_quantity_changed` if the original
+  unit has changed. The response includes the current `params.quantity` and
+  `params.unit`. Omit the field for the legacy behavior. Unit mismatches are
+  checked before quantity and stock status, and a successful idempotent
+  replay returns the original response. A request above the available stock
   returns `422 consume_exceeds_stock` with `params.available`. An already
   consumed item returns `409 item_already_consumed`. Stock and restock quantities
-  stay unchanged on either error.
+  stay unchanged on all of these errors.
 - Set `add_to_restock: true` in the consume body to queue the amount deducted
   for either a partial or full consume. The operation saves the stock change
   and restock entry together. The response retains the stock fields at the top

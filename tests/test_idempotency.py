@@ -54,6 +54,33 @@ def test_consume(client, db_session, stock):
     assert client.get(f"/api/items/{stock['id']}").json()["quantity_value"] == 1
 
 
+def test_consume_unit_conflict_releases_key_and_success_replays_after_unit_change(client, db_session, stock):
+    path = f"/api/items/{stock['id']}"
+    headers = key()
+    assert client.patch(path, json={"quantity_unit": "g"}).is_success
+    rejected = client.post(path + "/consume", headers=headers, json={
+        "quantity": 1, "expected_quantity_unit": stock["quantity_unit"],
+    })
+    assert rejected.status_code == 409
+    assert rejected.json()["code"] == "item_quantity_changed"
+
+    body = {"quantity": 1, "expected_quantity_unit": "g", "add_to_restock": True}
+    first = client.post(path + "/consume", headers=headers, json=body)
+    assert first.status_code == 200, first.text
+    assert first.json()["quantity_value"] == 4
+    assert client.patch(path, json={"quantity_unit": "kg"}).is_success
+    before_replay = db_session.query(ActivityLog).count()
+
+    replay = client.post(path + "/consume", headers=headers, json=body)
+    assert replay.status_code == 200
+    assert replay.headers["Idempotency-Replayed"] == "true"
+    assert replay.json() == first.json()
+    final = client.get(path).json()
+    assert (final["quantity_value"], final["quantity_unit"]) == (4, "kg")
+    assert client.get("/api/restock").json() == [first.json()["restock_item"]]
+    assert db_session.query(ActivityLog).count() == before_replay
+
+
 @pytest.fixture
 def consumed_path(client, stock):
     path = f"/api/items/{stock['id']}"

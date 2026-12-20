@@ -156,17 +156,18 @@ extension AppStore {
                 let localID = it.id
                 if it.quantity < old.quantity - 0.0001, sameExceptQuantity(old, it) {
                     // 只少了数量 = 用掉了：走 consume，后端会记消耗、用完会标成已消耗
-                    let amount = old.quantity - it.quantity
-                    enqueue(L("消耗 \(it.name)")) { client, store in
+                    let request = API.ConsumeRequest(quantity: old.quantity - it.quantity, expectedQuantityUnit: old.unit)
+                    enqueue(L("消耗 \(it.name)"), consuming: it.name) { client, store in
                         guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(localID, it.name) }
-                        _ = try await client.consumeItem(bid, API.ConsumeRequest(quantity: amount))
+                        _ = try await client.consumeItem(bid, request)
                     }
                 } else {
                     let category = it.subcategoryID.flatMap { backendID($0, .category) }
                     let body = mapper.itemUpdate(it, from: old, categoryID: category)
                     let clear = it.quantity == 0 && old.quantity > 0
                     guard body != nil || clear else { continue }
-                    enqueue(L("修改 \(it.name)"), edit: (it.name, it.quantity, it.unit)) { client, store in
+                    let consumption = API.ConsumeRequest(quantity: old.quantity, expectedQuantityUnit: it.unit)
+                    enqueue(L("修改 \(it.name)"), edit: (it.name, clear ? nil : it.quantity, it.unit)) { client, store in
                         guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(localID, it.name) }
                         if let body {
                             do {
@@ -175,7 +176,7 @@ extension AppStore {
                                 // 其他字段已保存，清零仍需继续扣减。
                             }
                         }
-                        if clear { _ = try await client.consumeItem(bid, .init(quantity: old.quantity)) }
+                        if clear { _ = try await client.consumeItem(bid, consumption) }
                     }
                 }
             } else if !stockedItems.contains(it.id) {
@@ -509,7 +510,7 @@ extension AppStore {
     }
 
     @MainActor
-    func enqueue(_ label: String, edit: QuantityEdit? = nil, restockReview: Bool = false,
+    func enqueue(_ label: String, edit: QuantityEdit? = nil, restockReview: Bool = false, consuming: String? = nil,
                  creating: UUID? = nil, retryID: UUID? = nil, reedit: SheetRoute? = nil,
                  _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) {
         guard let server, !isChangingServerContext else { return }
@@ -525,7 +526,8 @@ extension AppStore {
             guard let self, self.usesServer(client) else { return }
             if self.spaceRecovery == nil && !Task.isCancelled {
                 self.pendingWrites += 1
-                await self.runWrite(client, label: label, edit: edit, restockReview: restockReview, creating: creating, operation: operation, recovery: recovery, op)
+                await self.runWrite(client, label: label, edit: edit, restockReview: restockReview, consuming: consuming,
+                                    creating: creating, operation: operation, recovery: recovery, op)
                 guard self.usesServer(client) else { return }
                 self.pendingWrites -= 1
             }
@@ -539,7 +541,8 @@ extension AppStore {
     }
 
     @MainActor
-    private func runWrite(_ client: APIClient, label: String, edit: QuantityEdit?, restockReview: Bool, creating: UUID?, operation: UUID, recovery: SheetRoute?,
+    private func runWrite(_ client: APIClient, label: String, edit: QuantityEdit?, restockReview: Bool, consuming: String?,
+                          creating: UUID?, operation: UUID, recovery: SheetRoute?,
                           _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) async {
         do {
             try await op(client, self)
@@ -583,6 +586,10 @@ extension AppStore {
                 if let creating, let banner { creationIssues[creating] = .failed(banner) }
             } else if let conflict = error as? QuantityConflict, let edit {
                 banner = NetworkBanner(message: conflictText(conflict, edit: edit), retry: nil, reedit: recoveryRoute)
+            } else if let conflict = error as? QuantityConflict, let consuming {
+                let current = [conflict.quantity.map(editableQuantity) ?? L("未填写"), conflict.unit ?? ""]
+                    .filter { !$0.isEmpty }.joined(separator: " ")
+                banner = NetworkBanner(message: L("「\(consuming)」已被家人改成 \(current)，这次消耗没有保存，请重新核对"), retry: nil)
             } else if case SyncError.notSynced(let id, _) = error {
                 // 同名记录可能同时新建，只能按依赖的本地 ID 保留原请求的重试。
                 switch creationIssues[id] {
@@ -602,7 +609,8 @@ extension AppStore {
                     banner = NetworkBanner(message: message, retry: { [weak self] in
                         guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
                         self.banner = nil
-                        self.enqueue(label, edit: edit, restockReview: restockReview, creating: creating, retryID: operation, reedit: recovery, op)
+                        self.enqueue(label, edit: edit, restockReview: restockReview, consuming: consuming,
+                                     creating: creating, retryID: operation, reedit: recovery, op)
                     }, reedit: recoveryRoute)
                     if let creating, let banner { creationIssues[creating] = .failed(banner) }
                 }

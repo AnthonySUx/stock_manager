@@ -207,6 +207,7 @@ class StubProtocol: URLProtocol {
     nonisolated(unsafe) static var handler: ((URLRequest) -> (Int, String))?
     /// 设了就直接以这个错误失败（模拟取消、断网）
     nonisolated(unsafe) static var failure: URLError?
+    nonisolated(unsafe) static var requestFailure: ((URLRequest) -> URLError?)?
     /// 设了就用它回二进制内容（图片）
     nonisolated(unsafe) static var dataHandler: ((URLRequest) -> (Int, Data))?
 
@@ -216,7 +217,7 @@ class StubProtocol: URLProtocol {
     nonisolated(unsafe) static var deferResponse: ((URLRequest, @escaping () -> Void) -> Bool)?
 
     override func startLoading() {
-        if let failure = Self.failure {
+        if let failure = Self.failure ?? Self.requestFailure?(request) {
             client?.urlProtocol(self, didFailWithError: failure)
             return
         }

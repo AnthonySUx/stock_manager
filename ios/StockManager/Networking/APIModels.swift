@@ -266,7 +266,11 @@ enum API {
         var planPriority: Bool?
     }
 
-    struct ConsumeRequest: Encodable { let quantity: Double; var addToRestock = false }
+    struct ConsumeRequest: Encodable {
+        let quantity: Double
+        var addToRestock = false
+        var expectedQuantityUnit: String?
+    }
     struct ConsumeResponse: Decodable { let id: Int; let quantityValue: Double; let status: ItemStatus; let restockItem: RestockItem? }
 
     // MARK: - 补货 / 购物 /api/restock

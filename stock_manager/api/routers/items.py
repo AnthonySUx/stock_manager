@@ -215,6 +215,7 @@ def consume_item_endpoint(
         db,
         item_id,
         quantity=payload.quantity,
+        expected_quantity_unit=payload.expected_quantity_unit,
         add_to_restock=payload.add_to_restock, member=actor.member, operation_id=actor.operation_id,
     )
     if result is None:
