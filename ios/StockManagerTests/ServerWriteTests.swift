@@ -324,6 +324,73 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertTrue(sent[0].body.contains(#""quantity_value":12"#))
     }
 
+    func testItemEditorSendsUnitExpectationsForQuantityAndUnitChanges() async throws {
+        let stock = egg
+        let original = ItemDraft(item: stock)
+        let cases: [(quantity: String?, unit: String?, note: String?)] = [
+            ("2", nil, nil), (nil, "kg", nil), ("2", "kg", nil), (nil, nil, "note"),
+        ]
+        for change in cases {
+            Self.sent = []
+            store.items = [stock]
+            var draft = original
+            if let quantity = change.quantity { draft.quantity = quantity }
+            if let unit = change.unit { draft.unit = unit }
+            if let note = change.note { draft.note = note }
+            var errors: [ItemFormView.Field: String] = [:]
+            XCTAssertTrue(draft.save(editingID: stock.id, original: original, store: store, errors: &errors))
+
+            let sent = await writes()
+            XCTAssertEqual(sent.map { "\($0.method) \($0.path)" }, ["PATCH /api/items/7"])
+            let body = try payload(XCTUnwrap(sent.first))
+            XCTAssertEqual(body["quantity_value"] as? Double, change.quantity.flatMap(Double.init))
+            XCTAssertEqual(body["expected_quantity_value"] as? Double, change.quantity == nil ? nil : stock.quantity)
+            XCTAssertEqual(body["quantity_unit"] as? String, change.unit)
+            XCTAssertEqual(body["expected_quantity_unit"] as? String,
+                           change.quantity == nil && change.unit == nil ? nil : "个")
+            XCTAssertEqual(body["notes"] as? String, change.note)
+        }
+    }
+
+    func testItemDraftClearsEditedAmountAfterAUnitRefresh() {
+        var original = ItemDraft(item: egg)
+        var draft = original
+        draft.quantity = "2"
+        draft.note = "keep this"
+        var current = original
+        current.quantity = "4"
+        XCTAssertFalse(draft.clearAmountIfUnitChanged(from: current, original: &original))
+        XCTAssertEqual(draft.quantity, "2")
+
+        current.unit = "g"
+        XCTAssertTrue(draft.clearAmountIfUnitChanged(from: current, original: &original))
+        XCTAssertEqual(draft.quantity, "")
+        XCTAssertEqual(draft.unit, "g")
+        XCTAssertEqual(draft.note, "keep this")
+        XCTAssertEqual(original.unit, "g")
+    }
+
+    func testUnitOnlyEditConflictRefreshesAndOffersReedit() async throws {
+        let id = egg.id
+        let original = ItemDraft(item: egg)
+        var draft = original
+        draft.unit = "kg"
+        Self.serverUnit = "g"
+        Self.forced["/api/items/7"] =
+            (409, #"{"code":"item_quantity_changed","params":{"quantity":6,"unit":"g"}}"#)
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: id, original: original, store: store, errors: &errors))
+        let sent = await writes()
+        XCTAssertEqual(sent.count, 1)
+        XCTAssertEqual(egg.quantity, 6)
+        XCTAssertEqual(egg.unit, "g")
+        let banner = try XCTUnwrap(store.banner)
+        XCTAssertTrue(banner.message.contains("「鸡蛋」现在是 6 g，这次修改未完成"))
+        XCTAssertNil(banner.retry)
+        guard case .recoverItem(let target, _, _) = banner.reedit else { return XCTFail("no reedit") }
+        XCTAssertEqual(target, id)
+    }
+
     func testReeditingFailedShoppingRowKeepsChangesMadeByOthers() async throws {
         Self.failPaths = ["/api/restock/3"]
         let opened = ShoppingDraft(item: tomato)
@@ -732,6 +799,7 @@ final class ServerWriteTests: XCTestCase {
         let requests = await writes()
         XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["PATCH /api/items/7", "POST /api/items/7/consume"])
         XCTAssertEqual(try payload(XCTUnwrap(requests.first))["quantity_unit"] as? String, "kg")
+        XCTAssertEqual(try payload(XCTUnwrap(requests.first))["expected_quantity_unit"] as? String, "个")
         let deduction = try payload(XCTUnwrap(requests.last))
         XCTAssertEqual(deduction["expected_quantity_unit"] as? String, "kg")
         XCTAssertEqual(deduction["quantity"] as? Double, 6)
@@ -1250,7 +1318,7 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(stock["expected_quantity_value"] as? Int, 6)
         XCTAssertEqual(egg.quantity, 3)
         XCTAssertNil(store.banner?.retry)
-        XCTAssertTrue(store.banner?.message.contains("「鸡蛋」的数量已被改成 3 盒，你填的 8 个没有保存") == true, store.banner?.message ?? "")
+        XCTAssertTrue(store.banner?.message.contains("「鸡蛋」现在是 3 盒，这次修改未完成") == true, store.banner?.message ?? "")
         Self.forced["/api/restock/3"] = (409, #"{"code":"restock_quantity_changed","params":{"quantity":null,"unit":null}}"#)
         store.shopping[0].quantity = nil
         store.commit("购物项") { self.store.shopping[0].quantity = 5 }

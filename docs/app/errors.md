@@ -53,7 +53,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 404 | `restock_not_found` | Restock item is missing | |
 | 404 | `category_not_found` | Category is missing | |
 | 409 | `request_already_applied` | Write committed but response unavailable, refresh instead of retrying | |
-| 409 | `item_quantity_changed` | The item quantity differs from the expected amount on edit, or the unit differs from the expected unit on consume. The response includes the current amount, including zero for consumed items, and unit. | `quantity`, `unit` |
+| 409 | `item_quantity_changed` | The item quantity differs from the expected amount on edit, or the unit differs from the expected unit on edit or consume. The response includes the current amount, including zero for consumed items, and unit. | `quantity`, `unit` |
 | 409 | `restock_quantity_changed` | Restock quantity differs from the expected amount | `quantity`, `unit` (nullable) |
 | 422 | `idempotency_key_invalid` | Idempotency key is not a hyphenated UUID | |
 | 422 | `idempotency_key_reused` | Request differs from the one recorded for this key | |

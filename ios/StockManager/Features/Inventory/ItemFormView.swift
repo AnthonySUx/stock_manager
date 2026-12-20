@@ -82,6 +82,16 @@ struct ItemDraft {
         return d
     }
 
+    mutating func clearAmountIfUnitChanged(from current: ItemDraft, original: inout ItemDraft) -> Bool {
+        guard quantity != original.quantity || unit != original.unit,
+              !original.unit.utf8.elementsEqual(current.unit.utf8) else { return false }
+        original.quantity = current.quantity
+        original.unit = current.unit
+        quantity = ""
+        unit = current.unit
+        return true
+    }
+
     init(item: InventoryItem) {
         name = item.name; spec = item.spec; quantity = editableQuantity(item.quantity); unit = item.unit
         subcategoryID = item.subcategoryID; location = item.location; ownerID = item.ownerID
@@ -370,6 +380,7 @@ struct ItemFormView: View {
                     draft = recoveredDraft.rebased(from: recoveredOriginal, onto: current)
                     original = recoveredOriginal.rebased(from: recoveredDraft, onto: current)
                 }
+                reviewRefreshedUnit(current)
             }
             showMore = true
             return
@@ -429,6 +440,7 @@ struct ItemFormView: View {
     }
 
     private func save() {
+        if let current = editingID.flatMap(store.item).map(ItemDraft.init(item:)), reviewRefreshedUnit(current) { return }
         guard draft.save(editingID: editingID, original: isEdit ? original : nil, store: store, errors: &errors) else {
             guard !errors.isEmpty else { return }
             if errors[.dailyUsage] != nil || errors[.threshold] != nil || errors[.restock] != nil {
@@ -440,6 +452,14 @@ struct ItemFormView: View {
         }
         finished = true
         dismiss()
+    }
+
+    @discardableResult
+    private func reviewRefreshedUnit(_ current: ItemDraft) -> Bool {
+        guard store.isServerMode, draft.clearAmountIfUnitChanged(from: current, original: &original) else { return false }
+        errors[.quantity] = L("单位已改为 \(current.unit)，请重新填写用量")
+        focus = .quantity
+        return true
     }
 
     private func mergeIntoExisting(_ existing: InventoryItem) {

@@ -239,7 +239,7 @@ def get_item(db: Session, item_id: int, *, for_update: bool = False) -> Optional
     if not 0 < item_id <= 2**63 - 1:
         return None
     query = db.query(Item).filter(Item.id == item_id)
-    return (query.with_for_update() if for_update else query).first()
+    return (query.with_for_update().populate_existing() if for_update else query).first()
 
 
 def calculate_current_expiration_date(item_data: dict) -> str:
@@ -463,8 +463,7 @@ def consume_item(
             if current is None:
                 db.rollback()
                 return None
-            if current.quantity_unit != expected_quantity_unit:
-                raise _quantity_changed(current)
+            check_expected_quantity_unit(current, expected_quantity_unit)
 
         item, deducted = deduct_item_quantity(db, item_id, quantity)
         if item is None:
@@ -645,11 +644,16 @@ def check_expected_quantity(item: Item | RestockItem, expected: Decimal | None) 
         raise _quantity_changed(item)
 
 
+def check_expected_quantity_unit(item: Item | RestockItem, expected: str | None) -> None:
+    if item.quantity_unit != expected:
+        raise _quantity_changed(item)
+
+
 def check_restock_expectations(item: RestockItem, fields: dict) -> None:
     if "expected_quantity_value" in fields:
         check_expected_quantity(item, fields["expected_quantity_value"])
-    if "expected_quantity_unit" in fields and item.quantity_unit != fields["expected_quantity_unit"]:
-        raise _quantity_changed(item)
+    if "expected_quantity_unit" in fields:
+        check_expected_quantity_unit(item, fields["expected_quantity_unit"])
 
 
 def lock_restock_item(db: Session, item_id: int) -> RestockItem | None:

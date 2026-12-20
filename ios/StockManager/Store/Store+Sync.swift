@@ -154,7 +154,7 @@ extension AppStore {
             if let old = oldItems[it.id] {
                 guard old != it else { continue }
                 let localID = it.id
-                if it.quantity < old.quantity - 0.0001, sameExceptQuantity(old, it) {
+                if what != "修改库存", it.quantity < old.quantity - 0.0001, sameExceptQuantity(old, it) {
                     // 只少了数量 = 用掉了：走 consume，后端会记消耗、用完会标成已消耗
                     let request = API.ConsumeRequest(quantity: old.quantity - it.quantity, expectedQuantityUnit: old.unit)
                     enqueue(L("消耗 \(it.name)"), consuming: it.name) { client, store in
@@ -167,7 +167,9 @@ extension AppStore {
                     let clear = it.quantity == 0 && old.quantity > 0
                     guard body != nil || clear else { continue }
                     let consumption = API.ConsumeRequest(quantity: old.quantity, expectedQuantityUnit: it.unit)
-                    enqueue(L("修改 \(it.name)"), edit: (it.name, clear ? nil : it.quantity, it.unit)) { client, store in
+                    let edit = QuantityEdit(name: it.name, quantity: clear ? nil : it.quantity, unit: it.unit,
+                                            checkingUnit: body?.expectedQuantityUnit != nil || clear)
+                    enqueue(L("修改 \(it.name)"), edit: edit) { client, store in
                         guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(localID, it.name) }
                         if let body {
                             do {
@@ -218,7 +220,7 @@ extension AppStore {
             if s.name != old.name || s.quantity != old.quantity || s.unit != old.unit ||
                 s.unitSource != old.unitSource || s.note != old.note {
                 let body = mapper.restockUpdate(s, from: old)
-                enqueue(L("修改 \(s.name)"), edit: (s.name, s.quantity, s.unit)) { client, store in
+                enqueue(L("修改 \(s.name)"), edit: .init(name: s.name, quantity: s.quantity, unit: s.unit)) { client, store in
                     guard let bid = store.backendID(localID, .restock) else { throw SyncError.notSynced(localID, s.name) }
                     _ = try await client.updateRestock(bid, body)
                 }
@@ -491,7 +493,12 @@ extension AppStore {
         }
     }
 
-    typealias QuantityEdit = (name: String, quantity: Double?, unit: String)
+    struct QuantityEdit {
+        let name: String
+        let quantity: Double?
+        let unit: String
+        var checkingUnit = false
+    }
 
     private func conflictText(_ conflict: QuantityConflict, edit: QuantityEdit) -> String {
         func amount(_ value: Double?, _ unit: String?) -> String {
@@ -499,6 +506,9 @@ extension AppStore {
             return [editableQuantity(value), unit ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
         }
         let current = amount(conflict.quantity, conflict.unit)
+        if edit.checkingUnit {
+            return L("「\(edit.name)」现在是 \(current)，这次修改未完成，请核对后重新修改")
+        }
         let requested = amount(edit.quantity, edit.unit)
         if conflict.quantity == nil {
             return L("「\(edit.name)」的数量现在未填写，你填的 \(requested)没有保存，请核对后重新修改")
