@@ -20,13 +20,14 @@ final class ServerWriteTests: XCTestCase {
     nonisolated(unsafe) static var restockRows: String?
     nonisolated(unsafe) static var held: (() -> Void)?
     nonisolated(unsafe) static var serverQty = 6
+    nonisolated(unsafe) static var serverUnit = "个"
     nonisolated(unsafe) static var inventoryQuery: String?
     nonisolated(unsafe) static var preferenceFields: String?
 
     private static let category = #"{"id": 9, "name": "蔬菜", "slug": "veg", "parent_id": 1, "recipe_usage": "always", "is_system": true, "sort_order": 0}"#
 
-    private static func itemJSON(id: Int, name: String, qty: Double) -> String {
-        #"{"id": \#(id), "name": "\#(name)", "category_id": 9, "category": \#(category), "owner": "", "owner_member_id": null, "purchase_date": "2026-11-29", "quantity_value": \#(qty), "quantity_unit": "个", "location": "冰箱", "unopened_expiration_date": "infinite", "opened_expiration_date": null, "opened_date": null, "current_expiration_date": "infinite", "status": "active", "notes": null, "created_at": null, "updated_at": null}"#
+    private static func itemJSON(id: Int, name: String, qty: Double, unit: String = "个") -> String {
+        #"{"id": \#(id), "name": "\#(name)", "category_id": 9, "category": \#(category), "owner": "", "owner_member_id": null, "purchase_date": "2026-11-29", "quantity_value": \#(qty), "quantity_unit": "\#(unit)", "location": "冰箱", "unopened_expiration_date": "infinite", "opened_expiration_date": null, "opened_date": null, "current_expiration_date": "infinite", "status": "active", "notes": null, "created_at": null, "updated_at": null}"#
     }
 
     private static func restockJSON(id: Int, name: String) -> String {
@@ -50,7 +51,9 @@ final class ServerWriteTests: XCTestCase {
                 let row = itemJSON(id: 7, name: "鸡蛋", qty: Double(serverQty))
                 return (200, "[\(row.dropLast()),\(fields)}]")
             }
-            if serverQty != 6 { return (200, "[" + itemJSON(id: 7, name: "鸡蛋", qty: Double(serverQty)) + "]") }
+            if serverQty != 6 || serverUnit != "个" {
+                return (200, "[" + itemJSON(id: 7, name: "鸡蛋", qty: Double(serverQty), unit: serverUnit) + "]")
+            }
         }
         if method == "GET", path == "/api/restock", let restockRows { return (200, restockRows) }
         if method == "GET" { return ServerModeTests.household(req) }
@@ -108,6 +111,7 @@ final class ServerWriteTests: XCTestCase {
         Self.sent = []
         Self.failPaths = []
         Self.serverQty = 6
+        Self.serverUnit = "个"
         Self.restockRows = nil
         Self.preferenceFields = nil
         Self.inventoryQuery = nil
@@ -120,6 +124,7 @@ final class ServerWriteTests: XCTestCase {
 
     override func tearDown() {
         StubProtocol.deferResponse = nil
+        StubProtocol.requestFailure = nil
         Self.held?()
         Self.held = nil
         StubProtocol.handler = nil
@@ -473,12 +478,50 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(patch["quantity_value"] as? Double, 2)
     }
 
-    func testConsumingSendsConsume() async {
+    func testConsumingSendsConsumeWithOriginalUnit() async throws {
         let id = egg.id
         XCTAssertTrue(store.commit("消耗") { self.store.consume(id, amount: 2) })
         let w = await writes()
         XCTAssertEqual(w.map(\.path), ["/api/items/7/consume"])
-        XCTAssertTrue(w[0].body.contains("\"quantity\":2"), w[0].body)
+        let body = try payload(XCTUnwrap(w.first))
+        XCTAssertEqual(body["quantity"] as? Double, 2)
+        XCTAssertEqual(body["expected_quantity_unit"] as? String, "个")
+        XCTAssertNil(body["expected_quantity_value"])
+    }
+
+    func testConsumeUnitConflictRefreshesStockWithoutRetry() async throws {
+        let id = egg.id
+        let reads = Self.stockReads
+        Self.serverQty = 2
+        Self.serverUnit = "g"
+        Self.forced["/api/items/7/consume"] =
+            (409, #"{"code":"item_quantity_changed","params":{"quantity":2,"unit":"g"}}"#)
+        XCTAssertTrue(store.commit("消耗") { self.store.consume(id, amount: 1) })
+
+        let requests = await writes()
+        XCTAssertEqual(requests.map(\.path), ["/api/items/7/consume"])
+        XCTAssertEqual(Self.stockReads, reads + 1)
+        XCTAssertEqual(egg.quantity, 2)
+        XCTAssertEqual(egg.unit, "g")
+        let banner = try XCTUnwrap(store.banner)
+        XCTAssertTrue(banner.message.contains("鸡蛋"))
+        XCTAssertTrue(banner.message.contains("2 g"))
+        XCTAssertTrue(banner.message.contains("这次消耗没有保存"))
+        XCTAssertNil(banner.retry)
+    }
+
+    func testConsumeDraftClearsOnlyWhenTheUnitChanges() {
+        var draft = ConsumeDraft()
+        XCTAssertFalse(draft.observeUnit("kg"))
+        draft.amount = "0.5"
+        XCTAssertFalse(draft.observeUnit("kg"))
+        XCTAssertEqual(draft.amount, "0.5")
+
+        XCTAssertTrue(draft.observeUnit("g"))
+        XCTAssertNil(parseNumber(draft.amount))
+        draft.amount = "2"
+        XCTAssertFalse(draft.observeUnit("g"))
+        XCTAssertEqual(parseNumber(draft.amount), 2)
     }
 
     func testEditingLocationOmitsUnchangedOwner() async {
@@ -675,6 +718,23 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(Array(clear.keys), ["notes"])
         XCTAssertTrue(clear["notes"] is NSNull)
         XCTAssertEqual(try payload(requests[2])["quantity"] as? Double, old)
+        XCTAssertEqual(try payload(requests[2])["expected_quantity_unit"] as? String, "个")
+    }
+
+    func testClearingStockAfterEditingUnitUsesTheEditedUnit() async throws {
+        let id = egg.id
+        var draft = ItemDraft(item: egg)
+        draft.unit = "kg"
+        draft.quantity = "0"
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: id, store: store, errors: &errors))
+
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["PATCH /api/items/7", "POST /api/items/7/consume"])
+        XCTAssertEqual(try payload(XCTUnwrap(requests.first))["quantity_unit"] as? String, "kg")
+        let deduction = try payload(XCTUnwrap(requests.last))
+        XCTAssertEqual(deduction["expected_quantity_unit"] as? String, "kg")
+        XCTAssertEqual(deduction["quantity"] as? Double, 6)
     }
 
     func testShoppingClearsAreExplicit() async throws {
@@ -1100,7 +1160,33 @@ final class ServerWriteTests: XCTestCase {
         guard requests.count == 3 else { return }
         XCTAssertNotNil(requests[0].key.flatMap(UUID.init(uuidString:)))
         XCTAssertEqual(requests[0].key, requests[1].key)
+        XCTAssertEqual(requests[0].body, requests[1].body)
         XCTAssertNotEqual(requests[1].key, requests[2].key)
+    }
+
+    func testOfflineConsumptionRetryKeepsRequestAndOriginalUnit() async throws {
+        let id = egg.id
+        let path = "/api/items/7/consume"
+        Self.serverUnit = "g"
+        StubProtocol.requestFailure = { request in
+            guard request.url?.path == path else { return nil }
+            _ = Self.handler(request)
+            return URLError(.notConnectedToInternet)
+        }
+        XCTAssertTrue(store.commit("消耗") { self.store.consume(id, amount: 1) })
+        await store.waitForPendingWrites()
+        XCTAssertEqual(egg.unit, "g")
+        StubProtocol.requestFailure = nil
+        Self.forced[path] = (409, #"{"code":"item_quantity_changed","params":{"quantity":6,"unit":"g"}}"#)
+        try XCTUnwrap(store.banner?.retry)()
+
+        let requests = await writes()
+        XCTAssertEqual(requests.map(\.path), [path, path])
+        let first = try XCTUnwrap(requests.first)
+        XCTAssertNotNil(first.key)
+        XCTAssertEqual(first, requests.last)
+        XCTAssertEqual(try payload(first)["expected_quantity_unit"] as? String, "个")
+        XCTAssertNil(store.banner?.retry)
     }
 
     func testRetryCreateAndPartialPurchaseWithUnit() async throws {
@@ -1218,6 +1304,15 @@ final class ServerWriteTests: XCTestCase {
         let read = try await holdRead()
         for _ in 0..<3 { store.commit("消耗") { self.store.consume(id, amount: 1) } }
         await store.waitForPendingWrites()
+        let requests = Self.sent
+        XCTAssertEqual(requests.map(\.path), Array(repeating: "/api/items/7/consume", count: 3))
+        for request in requests {
+            let body = try payload(request)
+            XCTAssertEqual(body["expected_quantity_unit"] as? String, "个")
+            XCTAssertEqual(body["quantity"] as? Double, 1)
+        }
+        XCTAssertEqual(Set(requests.compactMap(\.key)).count, 3)
+        XCTAssertNil(store.banner)
         Self.serverQty = 3
         await store.refreshFromServer()
         await store.refreshFromServer()

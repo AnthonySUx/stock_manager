@@ -215,18 +215,30 @@ struct ItemDetailView: View {
 
 // MARK: - Consume
 
+struct ConsumeDraft {
+    var amount = "1"
+    private var observedUnit: String?
+
+    mutating func observeUnit(_ unit: String) -> Bool {
+        defer { observedUnit = unit }
+        guard let observedUnit, !observedUnit.utf8.elementsEqual(unit.utf8) else { return false }
+        amount = ""
+        return true
+    }
+}
+
 struct ConsumeSheet: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let itemID: UUID
-    @State private var amount = "1"
+    @State private var draft = ConsumeDraft()
     @State private var addToList = true
     @State private var error: String?
 
     var body: some View {
         NavigationStack {
             if let item = store.item(itemID) {
-                let value = parseNumber(amount) ?? 0
+                let value = parseNumber(draft.amount) ?? 0
                 let after = max(0, item.quantity - value)
                 Form {
                     Section {
@@ -240,12 +252,12 @@ struct ConsumeSheet: View {
                     }
                     Section {
                         LabeledContent("用掉") {
-                            QtyStepper(text: $amount, unit: item.unit, context: .use, max: item.quantity, title: L("用掉多少"))
+                            QtyStepper(text: $draft.amount, unit: item.unit, context: .use, max: item.quantity, title: L("用掉多少"))
                         }
                         FieldError(text: error)
                         HStack {
-                            Button("用掉一半") { amount = fmt((item.quantity / 2 * 10).rounded() / 10) }.buttonStyle(SmallPillButtonStyle())
-                            Button("全部用完") { amount = fmt(item.quantity) }.buttonStyle(SmallPillButtonStyle())
+                            Button("用掉一半") { draft.amount = fmt((item.quantity / 2 * 10).rounded() / 10) }.buttonStyle(SmallPillButtonStyle())
+                            Button("全部用完") { draft.amount = fmt(item.quantity) }.buttonStyle(SmallPillButtonStyle())
                         }
                     } footer: {
                         Text("用完后剩 \(qtyText(after, item.unit))")
@@ -259,25 +271,35 @@ struct ConsumeSheet: View {
                 .paperBackground()
                 .navigationTitle("消耗")
                 .navigationBarTitleDisplayMode(.inline)
+                .onChange(of: Array(item.unit.utf8), initial: true) { _, _ in observeUnit(item.unit) }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("保存") {
-                            guard let v = parseNumber(amount), v > 0 else { error = L("填一个大于 0 的数字"); return }
+                            guard let item = store.item(itemID), !observeUnit(item.unit) else { return }
+                            guard let v = parseNumber(draft.amount), v > 0 else { error = L("填一个大于 0 的数字"); return }
                             guard v <= item.quantity + 0.0001 else { error = L("最多只有 \(qtyText(item.quantity, item.unit))"); return }
                             let ok = store.commit("消耗", toast: L("已记下：用掉 \(qtyText(v, item.unit))")) {
                                 store.consume(item.id, amount: v)
                             }
-                            if ok, after <= 0, addToList {
+                            if ok, v >= item.quantity, addToList {
                                 store.addToShopping(name: item.name, qty: item.restockQty, unit: item.unit, source: .restock, linkedItemID: item.id, silent: true)
                             }
                             if ok { dismiss() }
                         }
                         .fontWeight(.semibold)
+                        .disabled(draft.amount.isEmpty)
                     }
                 }
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    @discardableResult
+    private func observeUnit(_ unit: String) -> Bool {
+        guard draft.observeUnit(unit) else { return false }
+        error = L("单位已改为 \(unit)，请重新填写用量")
+        return true
     }
 }
