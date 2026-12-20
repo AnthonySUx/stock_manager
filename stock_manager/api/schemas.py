@@ -278,6 +278,7 @@ class RestockItemCreate(BaseModel):
 
 class RestockItemUpdate(BaseModel):
     expected_quantity_value: ExpectedQuantity | None = None
+    expected_quantity_unit: str | None = Field(None, max_length=50)
     needed_now: bool = False
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
     label: ProductLabel = None
@@ -304,6 +305,8 @@ class RestockItemUpdate(BaseModel):
 
 class RestockDoneRequest(BaseModel):
     purchased_quantity: PositiveStockQuantity
+    expected_quantity_value: ExpectedQuantity | None = None
+    expected_quantity_unit: str | None = Field(None, max_length=50)
     remaining_action: Literal["keep", "drop"] | None = None
     # Fields for adding to stock
     category_id: Optional[int] = Field(None, gt=0)

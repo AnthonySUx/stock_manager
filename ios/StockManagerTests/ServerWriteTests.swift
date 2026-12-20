@@ -5,12 +5,19 @@ import XCTest
 @MainActor
 final class ServerWriteTests: XCTestCase {
 
-    struct Sent: Equatable { let method: String; let path: String; let body: String; var key: String? }
+    struct Sent: Equatable {
+        let method: String
+        let path: String
+        let body: String
+        var key: String?
+        var language: String?
+    }
     nonisolated(unsafe) static var sent: [Sent] = []
     nonisolated(unsafe) static var failPaths: Set<String> = []
 
     nonisolated(unsafe) static var forced: [String: (Int, String)] = [:]
     nonisolated(unsafe) static var stockReads = 0
+    nonisolated(unsafe) static var restockRows: String?
     nonisolated(unsafe) static var held: (() -> Void)?
     nonisolated(unsafe) static var serverQty = 6
     nonisolated(unsafe) static var inventoryQuery: String?
@@ -45,9 +52,12 @@ final class ServerWriteTests: XCTestCase {
             }
             if serverQty != 6 { return (200, "[" + itemJSON(id: 7, name: "鸡蛋", qty: Double(serverQty)) + "]") }
         }
+        if method == "GET", path == "/api/restock", let restockRows { return (200, restockRows) }
         if method == "GET" { return ServerModeTests.household(req) }
         let body = String(data: Self.body(of: req), encoding: .utf8) ?? ""
-        sent.append(Sent(method: method, path: path, body: body, key: req.value(forHTTPHeaderField: "Idempotency-Key")))
+        sent.append(Sent(method: method, path: path, body: body,
+                         key: req.value(forHTTPHeaderField: "Idempotency-Key"),
+                         language: req.value(forHTTPHeaderField: "Accept-Language")))
         if let value = forced[path] { return value }
         if failPaths.contains(path) { return (500, #"{"code": "internal_error", "params": {}, "detail": "boom"}"#) }
         switch (method, path) {
@@ -98,6 +108,7 @@ final class ServerWriteTests: XCTestCase {
         Self.sent = []
         Self.failPaths = []
         Self.serverQty = 6
+        Self.restockRows = nil
         Self.preferenceFields = nil
         Self.inventoryQuery = nil
         Self.forced = [:]
@@ -695,8 +706,126 @@ final class ServerWriteTests: XCTestCase {
         }
         let requests = await writes()
         XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["PATCH /api/restock/3", "POST /api/restock/3/done"])
-        XCTAssertEqual(try payload(XCTUnwrap(requests.first))["quantity_unit"] as? String, "kg")
-        XCTAssertEqual(try payload(XCTUnwrap(requests.last))["purchased_quantity"] as? Int, 2)
+        let patch = try payload(XCTUnwrap(requests.first))
+        XCTAssertEqual(patch["quantity_unit"] as? String, "kg")
+        XCTAssertTrue(patch["expected_quantity_unit"] is NSNull)
+        let done = try payload(XCTUnwrap(requests.last))
+        XCTAssertEqual(done["purchased_quantity"] as? Int, 2)
+        XCTAssertEqual(done["expected_quantity_unit"] as? String, "kg")
+    }
+
+    func testRestockReviewKeepsOriginalUnitInEnglishAndJapanese() async throws {
+        let previous = AppLanguage.current
+        let override = AppLanguage.testOverride
+        defer {
+            AppLanguage.testOverride = override
+            AppLanguage.apply(previous)
+        }
+        for (language, serverLocale) in [(AppLanguage.english, "en"), (.japanese, "ja")] {
+            AppLanguage.testOverride = language
+            AppLanguage.apply(language)
+            XCTAssertEqual(AppLanguage.current, language)
+            _ = await boughtTomato()
+            let line = StockInSheet.reviewLine(tomato, store: store)
+            let id = try XCTUnwrap(store.shopping.firstIndex { $0.id == line.id })
+            store.shopping[id].setUnit("g")
+            XCTAssertTrue(StockInSheet.submit([line], store: store))
+            let requests = await writes()
+            let request = try XCTUnwrap(requests.last)
+            let done = try payload(request)
+            XCTAssertEqual(request.path, "/api/restock/3/done")
+            XCTAssertEqual(request.language, serverLocale)
+            XCTAssertEqual(done["expected_quantity_value"] as? Int, 2)
+            XCTAssertEqual(done["expected_quantity_unit"] as? String, "个")
+        }
+    }
+
+    func testRestockConflictRefreshesWithoutRetrying() async throws {
+        _ = await boughtTomato()
+        let line = StockInSheet.reviewLine(tomato, store: store)
+        let before = store.items
+        Self.restockRows = "[" + Self.restockJSON(id: 3, name: "番茄")
+            .replacingOccurrences(of: #""quantity_unit": "个""#, with: #""quantity_unit": "g""#) + "]"
+        Self.forced["/api/restock/3/done"] =
+            (409, #"{"code":"restock_quantity_changed","params":{"quantity":2,"unit":"g"}}"#)
+        XCTAssertTrue(StockInSheet.submit([line], store: store))
+        let requests = await writes()
+        XCTAssertEqual(requests.map(\.path), ["/api/restock/3/done"])
+        XCTAssertEqual(tomato.unit, "g")
+        XCTAssertEqual(store.items, before)
+        XCTAssertTrue(store.banner?.message.contains("2 g") == true)
+        XCTAssertNil(store.banner?.retry)
+        XCTAssertNil(store.banner?.reedit)
+    }
+
+    func testPartialRestockPurchasesShareOriginalServerIDAndUpdatedQuantity() async throws {
+        let id = await boughtTomato()
+        var first = StockInSheet.reviewLine(tomato, store: store)
+        first.qty = "0.5"
+        first.rest = .keep
+        XCTAssertTrue(StockInSheet.submit([first], store: store))
+        let remainder = try XCTUnwrap(store.shopping.first { $0.id != id && $0.name == tomato.name })
+        XCTAssertEqual(remainder.quantity, 1.5)
+        var second = StockInSheet.reviewLine(remainder, store: store)
+        second.qty = "0.5"
+        XCTAssertTrue(StockInSheet.submit([second], store: store))
+        let requests = await writes()
+        XCTAssertEqual(requests.map(\.path), Array(repeating: "/api/restock/3/done", count: 2))
+        let payloads = try requests.map(payload)
+        XCTAssertEqual(payloads.compactMap { $0["expected_quantity_value"] as? Double }, [2, 1.5])
+        XCTAssertEqual(payloads.compactMap { $0["purchased_quantity"] as? Double }, [0.5, 0.5])
+        XCTAssertNil(store.banner)
+    }
+
+    func testRestockReviewUsesValuesFromQueuedEdit() async throws {
+        let id = await boughtTomato()
+        let i = try XCTUnwrap(store.shopping.firstIndex { $0.id == id })
+        StubProtocol.deferResponse = { request, finish in
+            guard request.httpMethod == "PATCH", request.url?.path == "/api/restock/3" else { return false }
+            Self.held = finish
+            StubProtocol.deferResponse = nil
+            return true
+        }
+        XCTAssertTrue(store.commit("购物项") {
+            self.store.shopping[i].quantity = 4
+            self.store.shopping[i].setUnit("kg")
+        })
+        for _ in 0..<200 where Self.held == nil { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertNotNil(Self.held)
+        var line = StockInSheet.reviewLine(tomato, store: store)
+        line.qty = "1"
+        line.rest = .keep
+        XCTAssertTrue(StockInSheet.submit([line], store: store))
+        XCTAssertEqual(Self.sent.map(\.method), ["PATCH"])
+        Self.held?()
+        Self.held = nil
+        let requests = await writes()
+        XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, ["PATCH /api/restock/3", "POST /api/restock/3/done"])
+        let done = try payload(XCTUnwrap(requests.last))
+        XCTAssertEqual(done["expected_quantity_value"] as? Int, 4)
+        XCTAssertEqual(done["expected_quantity_unit"] as? String, "kg")
+        XCTAssertNil(store.banner)
+    }
+
+    func testRestockMissingUnitConflictSendsNoDoneRequest() async throws {
+        let id = await boughtTomato()
+        let i = try XCTUnwrap(store.shopping.firstIndex { $0.id == id })
+        store.shopping[i].setUnit("")
+        var line = StockInSheet.reviewLine(tomato, store: store)
+        line.unit = "kg"
+        Self.restockRows = "[" + Self.restockJSON(id: 3, name: "番茄")
+            .replacingOccurrences(of: #""quantity_unit": "个""#, with: #""quantity_unit": "g""#) + "]"
+        Self.forced["/api/restock/3"] =
+            (409, #"{"code":"restock_quantity_changed","params":{"quantity":2,"unit":"g"}}"#)
+        XCTAssertTrue(StockInSheet.submit([line], store: store))
+        let requests = await writes()
+        XCTAssertEqual(requests.map(\.method), ["PATCH"])
+        let patch = try payload(XCTUnwrap(requests.first))
+        XCTAssertTrue(patch["expected_quantity_unit"] is NSNull)
+        XCTAssertEqual(patch["quantity_unit"] as? String, "kg")
+        XCTAssertEqual(tomato.unit, "g")
+        XCTAssertTrue(store.banner?.message.contains("2 g") == true)
+        XCTAssertNil(store.banner?.retry)
     }
 
     func testAddDishOnlyUsesCookForDeductions() async throws {

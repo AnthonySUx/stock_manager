@@ -92,7 +92,8 @@ extension AppStore {
             let qty = s.stockedQty - old.stockedQty
             stockedRows.insert(s.id)
             // 差额：清单原计划还没入库的部分比这次少
-            let planned = old.quantity.map { max(0, $0 - old.stockedQty) }
+            let expected = s.stockInExpectation ?? old.restockExpectation
+            let planned = expected.quantity
             let short = planned.map { qty + 0.0001 < $0 } ?? false
             let keep = s.remainderID != nil || !s.isDone
             if let remainder = s.remainderID { remainders.insert(remainder) }
@@ -111,21 +112,32 @@ extension AppStore {
             } else {
                 let categoryID = stockItem?.subcategoryID.flatMap { backendID($0, .category) }
                     ?? s.linkedItemID.flatMap { id in item(id)?.subcategoryID }.flatMap { backendID($0, .category) }
+                let unitToSet = expected.unit?.isEmpty != false && !s.unit.isEmpty ? s.unit : nil
                 let body = API.RestockDone(
-                    purchasedQuantity: qty, categoryId: categoryID,
+                    purchasedQuantity: qty,
+                    expectedQuantityValue: expected.quantityField,
+                    expectedQuantityUnit: unitToSet.map { .value($0) } ?? expected.unitField,
+                    categoryId: categoryID,
                     location: stockItem?.location.isEmpty == false ? stockItem?.location : nil,
                     unopenedExpirationDate: APIDate.string(stockItem?.expiry),
-                    remainingAction: short ? (keep ? "keep" : "drop") : nil)
-                enqueue(L("入库 \(s.name)")) { client, store in
+                    remainingAction: short ? (s.stockInRemainingAction ?? (keep ? "keep" : "drop")) : nil)
+                let remainderID = s.remainderID
+                enqueue(L("入库 \(s.name)"), restockReview: true, creating: remainderID) { client, store in
                     guard let id = store.backendID(localID, .restock) else { throw SyncError.notSynced(localID, s.name) }
-                    if old.unit.isEmpty, !s.unit.isEmpty {
+                    if let unitToSet {
                         do {
-                            _ = try await client.updateRestock(id, .init(quantityUnit: .value(s.unit)))
+                            _ = try await client.updateRestock(id, .init(
+                                expectedQuantityValue: expected.quantityField,
+                                expectedQuantityUnit: expected.unitField, quantityUnit: .value(unitToSet)))
                         } catch APIError.server(409, "request_already_applied", _) {
                             // 单位已写入，继续完成同一次入库。
                         }
                     }
                     _ = try await client.completeRestock(id, body)
+                    // 差额沿用同一后端行，队列里的下一次入库仍可用本机差额 ID。
+                    if let remainderID, store.usesServer(client), !Task.isCancelled {
+                        store.createdIDs[remainderID] = id
+                    }
                 }
             }
             needsRefresh = true
@@ -497,7 +509,8 @@ extension AppStore {
     }
 
     @MainActor
-    func enqueue(_ label: String, edit: QuantityEdit? = nil, creating: UUID? = nil, retryID: UUID? = nil, reedit: SheetRoute? = nil,
+    func enqueue(_ label: String, edit: QuantityEdit? = nil, restockReview: Bool = false,
+                 creating: UUID? = nil, retryID: UUID? = nil, reedit: SheetRoute? = nil,
                  _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) {
         guard let server, !isChangingServerContext else { return }
         let operation = retryID ?? UUID()
@@ -512,7 +525,7 @@ extension AppStore {
             guard let self, self.usesServer(client) else { return }
             if self.spaceRecovery == nil && !Task.isCancelled {
                 self.pendingWrites += 1
-                await self.runWrite(client, label: label, edit: edit, creating: creating, operation: operation, recovery: recovery, op)
+                await self.runWrite(client, label: label, edit: edit, restockReview: restockReview, creating: creating, operation: operation, recovery: recovery, op)
                 guard self.usesServer(client) else { return }
                 self.pendingWrites -= 1
             }
@@ -526,7 +539,7 @@ extension AppStore {
     }
 
     @MainActor
-    private func runWrite(_ client: APIClient, label: String, edit: QuantityEdit?, creating: UUID?, operation: UUID, recovery: SheetRoute?,
+    private func runWrite(_ client: APIClient, label: String, edit: QuantityEdit?, restockReview: Bool, creating: UUID?, operation: UUID, recovery: SheetRoute?,
                           _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) async {
         do {
             try await op(client, self)
@@ -563,7 +576,12 @@ extension AppStore {
             if toast?.id == savingID { toast = nil }
             writeFailureRevision += 1
             refreshRequested = true
-            if let conflict = error as? QuantityConflict, let edit {
+            if let conflict = error as? QuantityConflict, restockReview {
+                let current = [conflict.quantity.map(editableQuantity) ?? L("未填写"), conflict.unit ?? ""]
+                    .filter { !$0.isEmpty }.joined(separator: " ")
+                banner = NetworkBanner(message: L("清单已被家人改成 \(current)，请重新核对后入库"), retry: nil)
+                if let creating, let banner { creationIssues[creating] = .failed(banner) }
+            } else if let conflict = error as? QuantityConflict, let edit {
                 banner = NetworkBanner(message: conflictText(conflict, edit: edit), retry: nil, reedit: recoveryRoute)
             } else if case SyncError.notSynced(let id, _) = error {
                 // 同名记录可能同时新建，只能按依赖的本地 ID 保留原请求的重试。
@@ -584,7 +602,7 @@ extension AppStore {
                     banner = NetworkBanner(message: message, retry: { [weak self] in
                         guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
                         self.banner = nil
-                        self.enqueue(label, edit: edit, creating: creating, retryID: operation, reedit: recovery, op)
+                        self.enqueue(label, edit: edit, restockReview: restockReview, creating: creating, retryID: operation, reedit: recovery, op)
                     }, reedit: recoveryRoute)
                     if let creating, let banner { creationIssues[creating] = .failed(banner) }
                 }

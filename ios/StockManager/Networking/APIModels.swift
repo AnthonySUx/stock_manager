@@ -303,6 +303,7 @@ enum API {
 
     struct RestockUpdate: Encodable {
         var expectedQuantityValue: Clearable<Double>?
+        var expectedQuantityUnit: Clearable<String>?
         var name: String?
         var categoryId: Int?
         var quantityValue: Clearable<Double>?
@@ -314,6 +315,8 @@ enum API {
     /// 买到了 → 入库：后端在一个事务里把补货项标完成并建库存
     struct RestockDone: Encodable {
         let purchasedQuantity: Double
+        var expectedQuantityValue: Clearable<Double>?
+        var expectedQuantityUnit: Clearable<String>?
         var categoryId: Int?
         var owner: String?
         var purchaseDate: String?

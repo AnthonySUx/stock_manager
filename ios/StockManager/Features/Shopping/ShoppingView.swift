@@ -693,10 +693,11 @@ struct PartialBuySheet: View {
     @State private var qty = ""
     @State private var stockNow = true
     @State private var error: String?
+    @State private var reviewedItem: ShoppingItem?
 
     var body: some View {
         NavigationStack {
-            if let item = store.shoppingItem(shoppingID) {
+            if let item = reviewedItem {
                 Form {
                     Section {
                         LabeledContent(L("清单上"), value: item.quantity.map { item.quantityText($0) } ?? L("没写数量"))
@@ -732,7 +733,8 @@ struct PartialBuySheet: View {
         .presentationDetents([.medium])
         .onAppear {
             // 默认值：剩下的一半（至少 1），再用加减号调
-            if qty.isEmpty, let it = store.shoppingItem(shoppingID) {
+            if reviewedItem == nil, let it = store.shoppingItem(shoppingID) {
+                reviewedItem = it
                 qty = editableQuantity(max(1, ((it.remaining ?? 2) / 2).rounded(.down)))
             }
         }
@@ -824,6 +826,7 @@ struct StockInSheet: View {
         var rest: Rest?
         var needsCategory = false
         var stockCategoryID: UUID?
+        var expectedRestock: RestockQuantityExpectation?
 
         var validQuantity: Double? {
             guard let value = parseNumber(qty), value > 0, value <= maxStockQuantity else { return nil }
@@ -835,7 +838,8 @@ struct StockInSheet: View {
         func entry(qty: Double) -> AppStore.StockInEntry {
             .init(shoppingID: id, name: name, qty: qty, unit: unit, location: location,
                   expiry: hasExpiry ? expiry : nil, mergeTargetID: merge ? targetID : nil,
-                  stockCategoryID: stockCategoryID)
+                  stockCategoryID: stockCategoryID, expectedRestock: expectedRestock,
+                  remainingAction: rest.map { $0 == .keep ? "keep" : "drop" })
         }
 
         func shortfall() -> Double {
@@ -861,7 +865,7 @@ struct StockInSheet: View {
                                         : AnyLayout(HStackLayout())
                                     layout {
                                         QtyStepper(text: $l.qty, unit: "", context: .stock, title: L("入库数量"))
-                                        if store.isServerMode, let unit = store.shoppingItem(l.id)?.unit, !unit.isEmpty {
+                                        if store.isServerMode, let unit = l.expectedRestock?.unit, !unit.isEmpty {
                                             Text(unit)
                                         } else {
                                             TextField("单位", text: $l.unit, axis: .vertical)
@@ -963,7 +967,8 @@ struct StockInSheet: View {
                     location: target?.location ?? store.lastLocation, hasExpiry: est != nil, expiry: est?.date ?? .day(7),
                     expiryHint: est?.hint, merge: !store.isServerMode && target != nil, targetID: store.isServerMode ? nil : target?.id,
                     alreadyStocked: s.unstockedQty <= 0 && s.stockedQty > 0, planned: planned,
-                    needsCategory: store.isServerMode && category == nil, stockCategoryID: category)
+                    needsCategory: store.isServerMode && category == nil, stockCategoryID: category,
+                    expectedRestock: s.restockExpectation)
     }
 
     private func confirm() {
