@@ -246,6 +246,7 @@ enum API {
     /// PATCH：不传 = 不改。opened_* 与 notes 需要能显式传 null 来清空
     struct ItemUpdate: Encodable {
         var expectedQuantityValue: Double?
+        var expectedQuantityUnit: String?
         var name: String?
         var categoryId: Int?
         var owner: String?

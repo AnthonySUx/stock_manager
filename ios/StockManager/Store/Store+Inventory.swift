@@ -285,6 +285,21 @@ extension AppStore {
         log(L("用掉了 \(items[i].name) \(qtyText(amount, items[i].unit))"), symbol: "minus.circle")
     }
 
+    func saveConsumption(_ item: InventoryItem, amount: Double, addToList: Bool) -> Bool {
+        let shouldRestock = addToList && amount >= item.quantity
+        let companion = isServerMode && shouldRestock ? pendingShoppingAddition(
+            name: item.name, qty: item.restockQty, unit: item.unit, source: .restock, linkedItemID: item.id, silent: true
+        ) : nil
+        let saved = commit("消耗", toast: L("已记下：用掉 \(qtyText(amount, item.unit))")) {
+            self.consume(item.id, amount: amount)
+            if let companion { self.shopping.insert(companion, at: 0) }
+        }
+        if saved, !isServerMode, shouldRestock {
+            addToShopping(name: item.name, qty: item.restockQty, unit: item.unit, source: .restock, linkedItemID: item.id, silent: true)
+        }
+        return saved
+    }
+
     /// 同名（宽容匹配）的现有库存，用于防重复和合并
     func existingItem(named name: String, unit: String? = nil, newest: Bool = false) -> InventoryItem? {
         let c = ingredientMatcher.canonical(name)

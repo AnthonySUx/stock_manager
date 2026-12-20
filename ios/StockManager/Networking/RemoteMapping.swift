@@ -407,6 +407,7 @@ extension RemoteMapper {
             changed = true
         }
         if i.unit != old.unit { patch.quantityUnit = i.unit; changed = true }
+        if patch.quantityValue != nil || patch.quantityUnit != nil { patch.expectedQuantityUnit = old.unit }
         if i.location != old.location, !i.location.isEmpty { patch.location = i.location; changed = true }
         if APIDate.string(i.expiry) != APIDate.string(old.expiry) {
             patch.unopenedExpirationDate = APIDate.string(i.expiry)

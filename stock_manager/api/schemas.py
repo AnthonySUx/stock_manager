@@ -172,6 +172,7 @@ ExpectedQuantity = Annotated[
 
 class ItemUpdate(ItemPreferences):
     expected_quantity_value: ExpectedQuantity | None = None
+    expected_quantity_unit: str | None = Field(default=None, max_length=50)
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
     label: ProductLabel = None
     category_id: Optional[int] = Field(None, gt=0)
@@ -198,7 +199,7 @@ class ItemUpdate(ItemPreferences):
     # column is rejected with 422 instead of failing in the database.
     @field_validator(
         "name", "category_id", "owner", "purchase_date", "quantity_value", "expected_quantity_value",
-        "quantity_unit", "location", "unopened_expiration_date",
+        "quantity_unit", "expected_quantity_unit", "location", "unopened_expiration_date",
         "current_expiration_date",
         mode="before",
     )

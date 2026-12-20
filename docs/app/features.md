@@ -31,11 +31,12 @@ Do not repeat the write under a new key.
 ### Conditional quantity changes
 
 When patching an item or restock quantity, send the previous quantity in
-`expected_quantity_value` to detect concurrent changes. Restock requests can
-also send `expected_quantity_unit` with the original unlocalized unit. Omit
-either expectation to skip its comparison. Explicit `null` matches an unset
-restock quantity or unit. Items reject a null quantity expectation. An
-expectation alone does not count as an editable field.
+`expected_quantity_value` to detect concurrent changes. Item and restock
+requests can also send `expected_quantity_unit` with the original unlocalized
+unit. Item patches check the unit only when changing the amount or unit.
+Omit either expectation to skip its comparison. Explicit `null` matches an
+unset restock quantity or unit. Items reject null expectations. An expectation
+alone does not count as an editable field.
 
 After checking for an idempotency replay, the server compares the locked
 quantity at three decimal places and compares the unit exactly. A mismatch
