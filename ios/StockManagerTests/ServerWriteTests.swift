@@ -956,6 +956,7 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(Array(clear.keys), ["notes"])
         XCTAssertTrue(clear["notes"] is NSNull)
         XCTAssertEqual(try payload(requests[2])["quantity"] as? Double, old)
+        XCTAssertEqual(try payload(requests[2])["expected_quantity_value"] as? Double, old)
         XCTAssertEqual(try payload(requests[2])["expected_quantity_unit"] as? String, "个")
     }
 
@@ -973,7 +974,31 @@ final class ServerWriteTests: XCTestCase {
         XCTAssertEqual(try payload(XCTUnwrap(requests.first))["expected_quantity_unit"] as? String, "个")
         let deduction = try payload(XCTUnwrap(requests.last))
         XCTAssertEqual(deduction["expected_quantity_unit"] as? String, "kg")
+        XCTAssertEqual(deduction["expected_quantity_value"] as? Double, 6)
         XCTAssertEqual(deduction["quantity"] as? Double, 6)
+    }
+
+    func testClearingStockAmountConflictRefreshesAndOffersReeditWithoutRetry() async throws {
+        let id = egg.id
+        let original = ItemDraft(item: egg)
+        var draft = original
+        draft.quantity = "0"
+        let reads = Self.stockReads
+        Self.serverQty = 8
+        Self.forced["/api/items/7/consume"] =
+            (409, #"{"code":"item_quantity_changed","params":{"quantity":8,"unit":"个"}}"#)
+
+        var errors: [ItemFormView.Field: String] = [:]
+        XCTAssertTrue(draft.save(editingID: id, original: original, store: store, errors: &errors))
+        let requests = await writes()
+        XCTAssertEqual(requests.map(\.path), ["/api/items/7/consume"])
+        XCTAssertEqual(Self.stockReads, reads + 1)
+        XCTAssertEqual(egg.quantity, 8)
+        let banner = try XCTUnwrap(store.banner)
+        XCTAssertTrue(banner.message.contains("「鸡蛋」的数量已被改成 8 个，未能清空"))
+        XCTAssertNil(banner.retry)
+        guard case .recoverItem(let target, _, _) = banner.reedit else { return XCTFail("no reedit") }
+        XCTAssertEqual(target, id)
     }
 
     func testShoppingClearsAreExplicit() async throws {

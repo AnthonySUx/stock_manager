@@ -452,18 +452,22 @@ def consume_item(
     quantity: Decimal | float,
     add_to_restock: bool = False,
     *,
+    expected_quantity_value: Decimal | None = None,
     expected_quantity_unit: str | None = None,
     member=None, operation_id=None,
 ) -> Optional[dict]:
     """Deduct stock and optionally queue the consumed amount for restock."""
     try:
-        if expected_quantity_unit is not None:
+        if expected_quantity_value is not None or expected_quantity_unit is not None:
             lock_quantity_row(db, Item, item_id)
             current = db.query(Item).filter(Item.id == item_id).populate_existing().with_for_update().first()
             if current is None:
                 db.rollback()
                 return None
-            check_expected_quantity_unit(current, expected_quantity_unit)
+            if expected_quantity_value is not None:
+                check_expected_quantity(current, expected_quantity_value)
+            if expected_quantity_unit is not None:
+                check_expected_quantity_unit(current, expected_quantity_unit)
 
         item, deducted = deduct_item_quantity(db, item_id, quantity)
         if item is None:

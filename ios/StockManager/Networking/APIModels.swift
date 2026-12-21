@@ -270,6 +270,7 @@ enum API {
     struct ConsumeRequest: Encodable {
         let quantity: Double
         var addToRestock = false
+        var expectedQuantityValue: Double?
         var expectedQuantityUnit: String?
     }
     struct ConsumeResponse: Decodable { let id: Int; let quantityValue: Double; let status: ItemStatus; let restockItem: RestockItem? }
