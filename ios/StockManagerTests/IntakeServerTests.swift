@@ -15,6 +15,7 @@ final class IntakeServerTests: XCTestCase {
     }
     nonisolated(unsafe) static var sent: [Sent] = []
     nonisolated(unsafe) static var parseReply = ""
+    nonisolated(unsafe) static var confirmError: String?
     nonisolated(unsafe) static var imageReply: (Int, String)?
     nonisolated(unsafe) static var results: [String: String] = [:]
     nonisolated(unsafe) static var history: [String: String] = [:]
@@ -85,6 +86,7 @@ final class IntakeServerTests: XCTestCase {
             }
             return (202, #"{"job_id":"\#(id)","status":"queued"}"#)
         case "/api/intake/confirm":
+            if let error = confirmError { return (422, error) }
             return (201, #"{"created": [{"temporary_id": "cand_0000000a", "item_id": 80}, {"temporary_id": "cand_0000000b", "item_id": 81}], "restock_done": [3], "restock_partial": [], "warnings": []}"#)
         case "/api/speech/transcribe": return (200, #"{"transcript": "买了两盒牛奶", "duration_ms": 1800}"#)
         default: return (404, #"{"code": "not_found", "params": {}, "detail": "x"}"#)
@@ -121,6 +123,7 @@ final class IntakeServerTests: XCTestCase {
         savedMember = UserDefaults.standard.object(forKey: "server.memberID")
         Self.sent = []
         Self.parseReply = Self.textParseReply
+        Self.confirmError = nil
         Self.imageReply = nil
         Self.results = [:]
         Self.history = [:]
@@ -255,6 +258,33 @@ final class IntakeServerTests: XCTestCase {
         XCTAssertEqual(items[1]["notes"] as? String, "原木")
         XCTAssertEqual(items[1]["quantity_value"] as? Double, 3)
         XCTAssertNil(Self.sent.first { $0.path == "/api/items" }, "new stock goes through intake/confirm, not one POST per item")
+    }
+
+    func testConfirmUnitMismatchMarksTheMatchingReviewRow() async throws {
+        let store = try await connected()
+        let category = RemoteID.uuid(.category, 9)
+        var excluded = AICandidate(name: "抽纸", qty: "1", unit: "包", subcategoryID: category, expiryDays: nil, needsReview: nil)
+        excluded.include = false
+        var rice = AICandidate(name: "米", qty: "2", unit: "kg", subcategoryID: category, expiryDays: nil, needsReview: nil)
+        rice.temporaryID = "cand_0000000a"
+        rice.matchedRestockID = 3
+        rice.restockAction = "partial"
+        let tea = AICandidate(name: "茶", qty: "1", unit: "包", subcategoryID: category, expiryDays: nil, needsReview: nil)
+        store.intake.candidates = [excluded, rice, tea]
+        Self.confirmError = #"""
+        {"code":"restock_unit_mismatch","params":{"index":0,"temporary_id":"cand_0000000a","field":"restock_action",
+         "restock_quantity":500,"restock_unit":"g","purchased_quantity":2,"purchased_unit":"kg"}}
+        """#
+
+        let ok = await store.confirmServerIntake(store.intake.candidates.filter(\.include), client: store.server!)
+        XCTAssertFalse(ok)
+        XCTAssertNil(store.intake.candidates[0].restockUnitMismatch)
+        XCTAssertEqual(store.intake.candidates[1].restockUnitMismatch,
+                       "清单上是 500g，这次是 2kg，单位不同。请改成和清单相同的单位。")
+        XCTAssertNil(store.intake.candidates[2].restockUnitMismatch)
+        XCTAssertNil(store.banner)
+        store.intake.candidates[1].unit = "g"
+        XCTAssertNil(store.intake.candidates[1].restockUnitMismatch)
     }
 
     func testEmptyResultIsAFailureWithTheUnparsedText() async throws {

@@ -13,11 +13,26 @@ struct AICandidate: Identifiable, Codable {
     private(set) var id = UUID()
     var include = true
     var name: String { didSet { if name != oldValue { edited.insert(.name) } } }
-    var qty: String { didSet { if qty != oldValue { edited.insert(.quantity) } } }
-    var unit: String { didSet { if unit != oldValue { edited.insert(.unit) } } }
+    var qty: String {
+        didSet {
+            if qty != oldValue {
+                edited.insert(.quantity)
+                restockUnitMismatch = nil
+            }
+        }
+    }
+    var unit: String {
+        didSet {
+            if unit != oldValue {
+                edited.insert(.unit)
+                restockUnitMismatch = nil
+            }
+        }
+    }
     var subcategoryID: UUID? { didSet { if subcategoryID != oldValue { edited.insert(.category) } } }
     var expiryDays: Int? { didSet { if expiryDays != oldValue { edited.insert(.expiration) } } }
     var needsReview: String?
+    var restockUnitMismatch: String?
     var merge = true
     var temporaryID: String?
     var matchedRestockID: Int?
@@ -515,6 +530,11 @@ private struct CandidateEditor: View {
                     TextField("单位", text: $candidate.unit).frame(width: 52).multilineTextAlignment(.center)
                         .padding(.vertical, 4).background(Tone.wash, in: Capsule())
                 }
+            }
+            if let mismatch = candidate.restockUnitMismatch {
+                Label(mismatch, systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote).foregroundStyle(Tone.warningText)
+                    .accessibilityIdentifier("intake-restock-unit-mismatch")
             }
             Picker("分类", selection: $candidate.subcategoryID) {
                 Text("未分类").tag(UUID?.none)

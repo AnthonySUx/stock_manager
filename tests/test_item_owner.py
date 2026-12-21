@@ -21,7 +21,7 @@ def _create_stock(client, db, **owner):
 
 def _restock(client, db, source=None):
     result = client.post("/api/restock", json=make_restock_create_payload(
-        category_id=get_category_by_slug(db, "dairy").id, source_item_id=source,
+        category_id=get_category_by_slug(db, "dairy").id, source_item_id=source, quantity_unit="bottle",
     ))
     assert result.status_code == 201, result.text
     return result.json()["id"]

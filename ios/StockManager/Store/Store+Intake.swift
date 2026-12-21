@@ -630,7 +630,18 @@ extension AppStore {
             } catch is CancellationError {
                 return false
             } catch {
-                banner = NetworkBanner(message: L("入库没成功：\(error.localizedDescription)"), retry: nil)
+                guard usesServer(client), intake === session else { return false }
+                if let mismatch = error as? API.IntakeRestockUnitMismatch {
+                    if creates.indices.contains(mismatch.index),
+                       items[mismatch.index].temporary_id == mismatch.temporary_id,
+                       let row = session.candidates.firstIndex(where: { $0.id == creates[mismatch.index].id }) {
+                        session.candidates[row].restockUnitMismatch = mismatch.reviewMessage
+                    } else {
+                        banner = NetworkBanner(message: mismatch.reviewMessage, retry: nil)
+                    }
+                } else {
+                    banner = NetworkBanner(message: L("入库没成功：\(error.localizedDescription)"), retry: nil)
+                }
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
                 return false
             }
