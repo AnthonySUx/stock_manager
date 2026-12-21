@@ -37,7 +37,7 @@ def _confirmed(db_session, number=1, **fields):
         "name": "牛奶",
         "category_id": _category(db_session),
         "quantity_value": 2,
-        "quantity_unit": "瓶",
+        "quantity_unit": "个",
         "unopened_expiration_date": "infinite",
         **fields,
     }
@@ -133,6 +133,69 @@ class TestConfirm:
         assert [row.status for row in restock] == ["done", "pending", "pending"]
         assert [row.quantity_value for row in restock[1:]] == [10, 12]
         assert [row.quantity_value for row in db_session.query(Item).order_by(Item.id).all()] == [2] * 3
+
+    @pytest.mark.parametrize(("listed", "listed_unit", "purchased", "purchased_unit", "action"), [
+        (500, "g", 2, "kg", "partial"),
+        (1, "kg", 600, "g", "done"),
+        (1, "kg", 600, "g", "partial"),
+    ])
+    def test_restock_unit_mismatch_rejects_entire_batch(
+        self, client, db_session, listed, listed_unit, purchased, purchased_unit, action,
+    ):
+        first_id = _restock(client)
+        mismatch_id = _restock(client, name="Rice", quantity_value=listed, quantity_unit=listed_unit)
+        before = client.get("/api/restock").json()
+
+        response = _confirm(
+            client,
+            _confirmed(db_session, matched_restock_id=first_id, restock_action="done"),
+            _confirmed(db_session, 2, matched_restock_id=mismatch_id, restock_action=action,
+                       name="Rice", quantity_value=purchased, quantity_unit=purchased_unit),
+        )
+        assert (response.status_code, response.json()["code"]) == (422, "restock_unit_mismatch")
+        assert response.json()["params"] == {
+            "index": 1, "temporary_id": _id(2), "field": "restock_action",
+            "restock_quantity": listed, "restock_unit": listed_unit,
+            "purchased_quantity": purchased, "purchased_unit": purchased_unit,
+        }
+        assert db_session.query(Item).count() == 0
+        assert client.get("/api/restock").json() == before
+
+    @pytest.mark.parametrize(("listed_unit", "purchased_unit"), [("g", "g"), ("g", "克"), (None, "kg")])
+    def test_restock_partial_accepts_matching_or_unknown_unit(self, client, db_session, listed_unit, purchased_unit):
+        restock_id = _restock(client, quantity_value=500, quantity_unit=listed_unit)
+        response = _confirm(client, _confirmed(
+            db_session, matched_restock_id=restock_id, restock_action="partial",
+            quantity_value=200, quantity_unit=purchased_unit,
+        ))
+        assert response.status_code == 201, response.text
+        assert response.json()["restock_partial"] == [restock_id]
+        restock = db_session.get(RestockItem, restock_id)
+        assert (restock.status, restock.quantity_value, restock.quantity_unit) == ("pending", 300, listed_unit)
+        stock = db_session.query(Item).one()
+        assert (stock.quantity_value, stock.quantity_unit) == (200, purchased_unit)
+
+    @pytest.mark.parametrize("action_fields", [{}, {"restock_action": None}, {"restock_action": "none"}])
+    def test_restock_unit_mismatch_without_purchase_action_saves_only_stock(self, client, db_session, action_fields):
+        restock_id = _restock(client, quantity_value=500, quantity_unit="g")
+        before = client.get("/api/restock").json()
+        response = _confirm(client, _confirmed(
+            db_session, matched_restock_id=restock_id, quantity_value=2, quantity_unit="kg", **action_fields,
+        ))
+        assert response.status_code == 201, response.text
+        assert response.json()["restock_done"] == response.json()["restock_partial"] == []
+        assert db_session.query(Item).count() == 1
+        assert client.get("/api/restock").json() == before
+
+    @pytest.mark.parametrize("action", ["done", "partial"])
+    def test_unknown_restock_quantity_accepts_different_unit(self, client, db_session, action):
+        restock_id = _restock(client, quantity_value=None, quantity_unit="g")
+        response = _confirm(client, _confirmed(
+            db_session, matched_restock_id=restock_id, restock_action=action, quantity_unit="kg",
+        ))
+        assert response.status_code == 201, response.text
+        assert response.json()["restock_done"] == [restock_id]
+        assert db_session.query(Item).count() == 1
 
     @pytest.mark.parametrize("action_fields", [{}, {"restock_action": None}])
     def test_shortfall_without_action_rejects_entire_batch(self, client, db_session, action_fields):

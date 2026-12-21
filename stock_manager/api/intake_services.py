@@ -29,6 +29,7 @@ from stock_manager.api.intake_schemas import (
 )
 from stock_manager.api.space_scope import missing_id_status, require_visible_ids
 from stock_manager.api.models import Category, Item, RestockItem
+from stock_manager.api.quantity import normalize_unit, same_unit
 from stock_manager.api.receipt_aliases import AliasHistory, alias_key, learn_receipt_alias, lookup_receipt_aliases
 from stock_manager.api.receipt_output import ReceiptLine
 from stock_manager.api.schemas import ItemCreate
@@ -371,16 +372,27 @@ def confirm_intake(db: Session, request: ConfirmRequest, *, member=None, operati
                     if missing_id_status(db) == 404:
                         raise APIError(404, "restock_not_found", "Restock item not found")
                     raise _item_invalid(index, item, "matched_restock_id")
-                if (
-                    restock.status == "pending" and item.restock_action is None
-                    and restock.quantity_value is not None and data["quantity_value"] < restock.quantity_value
-                ):
-                    raise APIError(
-                        422, "restock_action_required", "Choose how to handle the remaining quantity",
-                        index=index, temporary_id=item.temporary_id, field="restock_action",
-                        restock_quantity=float(restock.quantity_value),
-                        purchased_quantity=float(data["quantity_value"]),
-                    )
+                if restock.quantity_value is not None:
+                    restock_unit = restock.quantity_unit
+                    purchased_unit = data["quantity_unit"]
+                    units_mismatch = bool(normalize_unit(restock_unit)) and not same_unit(restock_unit, purchased_unit)
+                    if units_mismatch and item.restock_action in ("done", "partial"):
+                        raise APIError(
+                            422, "restock_unit_mismatch", "The purchased unit differs from the shopping list unit",
+                            index=index, temporary_id=item.temporary_id, field="restock_action",
+                            restock_quantity=float(restock.quantity_value), restock_unit=restock_unit,
+                            purchased_quantity=float(data["quantity_value"]), purchased_unit=purchased_unit,
+                        )
+                    if (
+                        not units_mismatch and restock.status == "pending" and item.restock_action is None
+                        and data["quantity_value"] < restock.quantity_value
+                    ):
+                        raise APIError(
+                            422, "restock_action_required", "Choose how to handle the remaining quantity",
+                            index=index, temporary_id=item.temporary_id, field="restock_action",
+                            restock_quantity=float(restock.quantity_value),
+                            purchased_quantity=float(data["quantity_value"]),
+                        )
             source = None
             if not owner_fields and restock is not None and restock.source_item_id is not None:
                 source = get_item(db, restock.source_item_id)

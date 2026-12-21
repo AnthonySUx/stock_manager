@@ -33,6 +33,7 @@
     "其他设备已退出" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Signed out on other devices"}}, "ja": {"stringUnit": {"state": "translated", "value": "他の端末からログアウトしました"}}}},
     "再输一遍新密码" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Repeat new password"}}, "ja": {"stringUnit": {"state": "translated", "value": "新しいパスワードを再入力"}}}},
     "分享" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Share"}}, "ja": {"stringUnit": {"state": "translated", "value": "共有"}}}},
+    "清单上是 %@，这次是 %@，单位不同。请改成和清单相同的单位。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The shopping list shows %1$@, but this purchase is %2$@. Enter the purchase in the same unit as the shopping list."}}, "ja": {"stringUnit": {"state": "translated", "value": "買い物リストでは%1$@、今回の購入は%2$@で、単位が異なります。買い物リストと同じ単位で入力してください。"}}}},
     "切换没成功：%@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Couldn’t switch: %@"}}, "ja": {"stringUnit": {"state": "translated", "value": "切り替えられませんでした：%@"}}}},
     "切换空间或账号" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Switch space or account"}}, "ja": {"stringUnit": {"state": "translated", "value": "スペースまたはアカウントを切り替える"}}}},
     "切换账号，当前：%@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Switch account. Current account: %@"}}, "ja": {"stringUnit": {"state": "translated", "value": "アカウントを切り替える。現在は%@"}}}},

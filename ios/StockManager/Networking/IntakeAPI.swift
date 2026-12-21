@@ -133,6 +133,26 @@ extension API {
         let items: [IntakeConfirmItem]
     }
 
+    struct IntakeRestockUnitMismatch: Error, Decodable {
+        let index: Int
+        let temporary_id: String
+        let restock_quantity: Double
+        let restock_unit: String
+        let purchased_quantity: Double
+        let purchased_unit: String
+
+        var reviewMessage: String {
+            func amount(_ quantity: Double, _ unit: String) -> String {
+                let number = quantity.formatted(.number.locale(AppLanguage.current.resolved.locale)
+                    .grouping(.never).precision(.fractionLength(0...3)))
+                return qtyText(number, unit, value: quantity)
+            }
+            let listed = amount(restock_quantity, restock_unit)
+            let purchased = amount(purchased_quantity, purchased_unit)
+            return L("清单上是 \(listed)，这次是 \(purchased)，单位不同。请改成和清单相同的单位。")
+        }
+    }
+
     struct IntakeConfirmResponse: Decodable {
         struct Created: Decodable { let temporary_id: String; let item_id: Int }
         let created: [Created]
@@ -221,9 +241,17 @@ extension APIClient {
     func confirmIntake(_ body: API.IntakeConfirmRequest) async throws -> API.IntakeConfirmResponse {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        let r = try makeRequest("intake/confirm", method: "POST", query: [], authenticated: true,
-                                body: try encoder.encode(body), accept: "application/json", timeout: 30)
-        return try await plainJSON(r, path: "intake/confirm")
+        let path = "intake/confirm"
+        let request = try makeRequest(path, method: "POST", query: [], authenticated: true,
+                                      body: try encoder.encode(body), accept: "application/json", timeout: 30)
+        let (data, response) = try await perform(request)
+        do {
+            return try decodeIntakeJSON(data, response: response, method: "POST", path: path)
+        } catch let error as APIError {
+            guard case .server(422, "restock_unit_mismatch", _) = error,
+                  let failure = try? JSONDecoder().decode(IntakeRestockFailure.self, from: data) else { throw error }
+            throw failure.params
+        }
     }
 
     /// 16 kHz 单声道 WAV（VoiceRecorder），feature 让后端选对提示词
@@ -242,6 +270,10 @@ extension APIClient {
         r.setValue("multipart/form-data; boundary=\(form.boundary)", forHTTPHeaderField: "Content-Type")
         r.httpBody = form.finish()
         return r
+    }
+
+    private struct IntakeRestockFailure: Decodable {
+        let params: API.IntakeRestockUnitMismatch
     }
 
     private func plainJSON<R: Decodable>(_ request: URLRequest, path: String) async throws -> R {

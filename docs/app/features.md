@@ -256,7 +256,9 @@ Entries are `pending` until bought, then `done`.
 - Mark an entry as bought with `POST /api/restock/{id}/done`, fully or in
   part. This creates the stock item and updates the entry together, or does
   neither. An entry that is already done returns `409 Conflict` and adds
-  nothing to stock.
+  nothing to stock. The purchase uses the shopping entry's unit.
+- When [AI intake](intake.md) completes or partially fills a shopping entry
+  with a quantity and unit, enter the purchased amount in the same unit.
 
 `POST /api/restock` and `PATCH /api/restock/{id}` trim `name` and reject blank
 names with `422`. When supplied, numeric `quantity_value` and
