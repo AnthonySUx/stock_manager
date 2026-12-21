@@ -219,6 +219,17 @@ struct ConsumeDraft {
     var amount = "1"
     private var observedUnit: String?
 
+    mutating func useHalf(of quantity: Double, locale: Locale = .current) {
+        let half = quantity / 2
+        let rounded = roundToTenth(half)
+        let value = rounded > 0 && rounded <= quantity ? rounded : min(quantity, max(0.001, half))
+        amount = editableQuantity(value, locale: locale)
+    }
+
+    mutating func useAll(of quantity: Double, locale: Locale = .current) {
+        amount = editableQuantity(quantity, locale: locale)
+    }
+
     mutating func observeUnit(_ unit: String) -> Bool {
         defer { observedUnit = unit }
         guard let observedUnit, !observedUnit.utf8.elementsEqual(unit.utf8) else { return false }
@@ -256,8 +267,8 @@ struct ConsumeSheet: View {
                         }
                         FieldError(text: error)
                         HStack {
-                            Button("用掉一半") { draft.amount = fmt((item.quantity / 2 * 10).rounded() / 10) }.buttonStyle(SmallPillButtonStyle())
-                            Button("全部用完") { draft.amount = fmt(item.quantity) }.buttonStyle(SmallPillButtonStyle())
+                            Button("用掉一半") { draft.useHalf(of: item.quantity) }.buttonStyle(SmallPillButtonStyle())
+                            Button("全部用完") { draft.useAll(of: item.quantity) }.buttonStyle(SmallPillButtonStyle())
                         }
                     } footer: {
                         Text("用完后剩 \(qtyText(after, item.unit))")

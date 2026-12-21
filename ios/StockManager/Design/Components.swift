@@ -544,8 +544,12 @@ func roundToTenth(_ value: Double) -> Double { (value * 10).rounded() / 10 }
 let maxStockQuantity = 999_999_999.999
 
 func editableQuantity(_ value: Double) -> String {
+    editableQuantity(value, locale: .current)
+}
+
+func editableQuantity(_ value: Double, locale: Locale) -> String {
     value.formatted(.number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(.fractionLength(0...3)))
-        .replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".")
+        .replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
 }
 
 func fmt(_ d: Double) -> String {
