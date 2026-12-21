@@ -89,7 +89,7 @@ extension AICandidate {
             else if sub == nil { review = L("选一个分类") }
             else if let conf = c["confidence"]?.number, conf < 0.6 { review = L("AI 不太确定，核对一下") }
         }
-        self.init(name: name, qty: qty.map(fmt) ?? "", unit: unit, subcategoryID: sub, expiryDays: days, needsReview: review)
+        self.init(name: name, qty: qty.map(editableQuantity) ?? "", unit: unit, subcategoryID: sub, expiryDays: days, needsReview: review)
         temporaryID = c["temporary_id"]?.string
         matchedRestockID = c["matched_restock_id"]?.int
         if let action = c["restock_action"]?.string, action != "none" { restockAction = action } else { restockAction = nil }

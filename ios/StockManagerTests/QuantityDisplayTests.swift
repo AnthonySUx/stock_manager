@@ -3,6 +3,37 @@ import XCTest
 @testable import StockManager
 
 final class QuantityDisplayTests: XCTestCase {
+    func testGroupedNumbersUseTheLocalesDecimalMark() {
+        for identifier in ["en_US", "ja_JP", "zh_CN"] {
+            let locale = Locale(identifier: identifier)
+            XCTAssertEqual(parseNumber("1.5", locale: locale), 1.5)
+            XCTAssertEqual(parseNumber("1,000", locale: locale), 1000)
+            XCTAssertEqual(parseNumber("1,000.5", locale: locale), 1000.5)
+            XCTAssertEqual(parseNumber(" +12，000，003.5 ", locale: locale), 12_000_003.5)
+            XCTAssertNil(parseNumber("1,5", locale: locale))
+            XCTAssertNil(parseNumber("12,34,567.5", locale: locale))
+            XCTAssertNil(parseNumber("1.23,000", locale: locale))
+        }
+
+        let german = Locale(identifier: "de_DE")
+        XCTAssertEqual(parseNumber("1,5", locale: german), 1.5)
+        XCTAssertEqual(parseNumber("1，5", locale: german), 1.5)
+        XCTAssertEqual(parseNumber("1.000", locale: german), 1000)
+        XCTAssertEqual(parseNumber("1.000,5", locale: german), 1000.5)
+        XCTAssertEqual(parseNumber("-12.000.003,5", locale: german), -12_000_003.5)
+        XCTAssertNil(parseNumber("1.5", locale: german))
+        XCTAssertNil(parseNumber("1,2.000", locale: german))
+    }
+
+    func testNumberParserRejectsEmptyAndNonNumericText() {
+        for identifier in ["en_US", "ja_JP", "zh_CN", "de_DE"] {
+            let locale = Locale(identifier: identifier)
+            for raw in ["", "   ", "abc"] {
+                XCTAssertNil(parseNumber(raw, locale: locale))
+            }
+        }
+    }
+
     func testShoppingAndUnitWarningContrast() {
         func brightness(_ value: UInt32) -> Double {
             func component(_ shift: Int) -> Double {

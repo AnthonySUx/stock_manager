@@ -40,7 +40,7 @@ struct AICandidate: Identifiable, Codable {
 
     mutating func addRecognizedQuantity(_ total: Double) {
         let reviewEdits = edited
-        qty = fmt(total)
+        qty = editableQuantity(total)
         edited = reviewEdits
     }
 }

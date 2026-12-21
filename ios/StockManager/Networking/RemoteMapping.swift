@@ -481,7 +481,8 @@ extension RemoteMapper {
             title: r.name, category: code, description: r.note.isEmpty ? nil : r.note,
             difficulty: r.difficulty, servings: "\(r.servings)", cookTimeMinutes: r.minutes,
             ingredients: r.ingredients.enumerated().map { idx, g in
-                API.Ingredient(ingredientName: g.name, quantity: g.rawQuantity ?? g.amount.map { $0.formatted() } ?? g.unit,
+                let quantity = g.amount.map { $0.formatted(.number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never)) }
+                return API.Ingredient(ingredientName: g.name, quantity: g.rawQuantity ?? quantity ?? g.unit,
                                unit: g.rawQuantity == nil && g.amount == nil ? nil : g.unit, isOptional: g.optional, sortOrder: idx)
             },
             steps: r.steps.enumerated().map { API.Step(stepNumber: $0.offset + 1, instruction: $0.element.text) },
