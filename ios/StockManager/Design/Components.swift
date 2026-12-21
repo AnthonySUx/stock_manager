@@ -544,7 +544,12 @@ func roundToTenth(_ value: Double) -> Double { (value * 10).rounded() / 10 }
 let maxStockQuantity = 999_999_999.999
 
 func editableQuantity(_ value: Double) -> String {
+    editableQuantity(value, locale: .current)
+}
+
+func editableQuantity(_ value: Double, locale: Locale) -> String {
     value.formatted(.number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never).precision(.fractionLength(0...3)))
+        .replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
 }
 
 func fmt(_ d: Double) -> String {
@@ -553,10 +558,27 @@ func fmt(_ d: Double) -> String {
     return s.hasSuffix(".0") ? String(s.dropLast(2)) : s
 }
 
-func parseNumber(_ s: String) -> Double? {
-    let t = s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "，", with: ".").replacingOccurrences(of: ",", with: ".")
-    if t.isEmpty { return nil }
-    return Double(t)
+func parseNumber(_ s: String, locale: Locale = .current) -> Double? {
+    let text = s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "，", with: ",")
+    guard !text.isEmpty else { return nil }
+    let decimal = locale.decimalSeparator ?? "."
+    let groupingMarks = [".", ","].filter { $0 != decimal && text.contains($0) }
+    guard groupingMarks.count <= 1 else { return nil }
+    var parts = text.components(separatedBy: decimal)
+    guard parts.count <= 2 else { return nil }
+
+    if let grouping = groupingMarks.first {
+        // 分组符只能出现在整数部分，首组后每组都要恰好三位。
+        let whole = parts[0]
+        let sign = whole.hasPrefix("-") || whole.hasPrefix("+") ? String(whole.prefix(1)) : ""
+        let groups = whole.dropFirst(sign.count).components(separatedBy: grouping)
+        guard groups.count > 1, (1...3).contains(groups[0].count),
+              groups.dropFirst().allSatisfy({ $0.count == 3 }),
+              groups.allSatisfy({ $0.utf8.allSatisfy { (48...57).contains($0) } }),
+              parts.dropFirst().allSatisfy({ !$0.contains(grouping) }) else { return nil }
+        parts[0] = sign + groups.joined()
+    }
+    return Double(parts.joined(separator: "."))
 }
 
 struct ReadableListWidth: ViewModifier {

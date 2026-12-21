@@ -45,9 +45,12 @@ rejects the whole patch with `409 item_quantity_changed` or
 `params.unit` before editing again.
 
 Stock consumption accepts `expected_quantity_unit` for the original,
-unlocalized unit seen by the user. The unit is compared exactly under the
-same lock as the deduction. Changes to the amount alone do not conflict.
-Omit the field to skip the comparison. Explicit `null` returns 422.
+unlocalized unit and `expected_quantity_value` for the original amount.
+The server compares the unit exactly and the amount at three decimal places
+under the same lock as the deduction. Clearing stock from the iOS item editor
+sends both expectations. Ordinary iOS consumption omits the amount expectation
+so it can deduct the requested quantity after another deduction. Omit either
+field to skip its comparison. Explicit `null` returns 422.
 
 A consumed item can be stocked again by patching its quantity to a positive
 value. Set `expected_quantity_value` to `0` to ensure it is still empty. The

@@ -236,9 +236,10 @@ class MoveRequest(CrossSpaceRequest):
 class ConsumeRequest(BaseModel):
     quantity: PositiveStockQuantity
     add_to_restock: bool = False
+    expected_quantity_value: ExpectedQuantity | None = None
     expected_quantity_unit: str | None = Field(default=None, max_length=50)
 
-    @field_validator("expected_quantity_unit", mode="before")
+    @field_validator("expected_quantity_value", "expected_quantity_unit", mode="before")
     @classmethod
     def reject_null_for_required(cls, value, info):
         if value is None:

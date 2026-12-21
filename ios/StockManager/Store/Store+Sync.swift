@@ -195,9 +195,10 @@ extension AppStore {
                     let body = mapper.itemUpdate(it, from: old, categoryID: category)
                     let clear = it.quantity == 0 && old.quantity > 0
                     guard body != nil || clear else { continue }
-                    let consumption = API.ConsumeRequest(quantity: old.quantity, expectedQuantityUnit: it.unit)
+                    let consumption = API.ConsumeRequest(quantity: old.quantity, expectedQuantityValue: old.quantity,
+                                                         expectedQuantityUnit: it.unit)
                     let edit = QuantityEdit(name: it.name, quantity: clear ? nil : it.quantity, unit: it.unit,
-                                            checkingUnit: body?.expectedQuantityUnit != nil || clear)
+                                            checkingUnit: body?.expectedQuantityUnit != nil)
                     enqueue(L("修改 \(it.name)"), edit: edit) { client, store in
                         guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(localID, it.name) }
                         if let body {
