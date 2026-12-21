@@ -979,10 +979,11 @@ def _restock_recipe_ingredient(db: Session, ingredient: RecipeIngredient) -> Res
             stock_quantity = quantize_stock_quantity(quantity) or None
         except ValueError:
             pass  # Keep the gap and let the user choose a quantity that fits in stock.
+    unit = ingredient.unit or parsed_unit
     entry = RestockItem(
-        name=ingredient.ingredient_name,
+        name=ingredient.ingredient_name.strip(),
         quantity_value=stock_quantity,
-        quantity_unit=ingredient.unit or parsed_unit,
+        quantity_unit=unit if unit is None or len(unit) <= 50 else None,
         category_id=None,
         source_item_id=None,
         status="pending",
@@ -1022,13 +1023,18 @@ def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool 
             pending_by_name[key].append(row)
         marked_at = utcnow() if needed_now else None
         for ingredient in missing:
+            original_name = ingredient.ingredient_name.strip()
+            if not original_name:
+                continue
             name = _recipe_ingredient_key(ingredient, recipe.source_path)
             localized = translated.get(ingredient.id)
+            localized_name = localized.name.strip() if localized else ""
+            display_name = localized_name if 1 <= len(localized_name) <= 255 else original_name
             existing = pending_by_name.get(name)
-            if not existing and localized:
-                existing = pending_by_name.get(_stock_key(localized.name, language))
+            if not existing and localized_name and display_name == localized_name:
+                existing = pending_by_name.get(_stock_key(localized_name, language))
             if existing:
-                skipped_entry = {"name": localized.name if localized else ingredient.ingredient_name, "reason": "already_pending"}
+                skipped_entry = {"name": display_name, "reason": "already_pending"}
                 if needed_now:
                     for row in existing:
                         if row.needed_now_at is None:
@@ -1038,8 +1044,7 @@ def add_recipe_gaps_to_restock(db: Session, recipe_id: int, *, needed_now: bool 
                 continue
             match = ingredient_match(ingredient, recipe_path=recipe.source_path)
             entry = _restock_recipe_ingredient(db, ingredient)
-            if localized:
-                entry.name = localized.name
+            entry.name = display_name
             entry.concept_id = match.concept_id if match else None
             entry.needed_now_at = marked_at
             created.append(entry)

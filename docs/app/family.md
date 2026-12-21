@@ -23,7 +23,8 @@ archived ID.
   characters, and are unique among active profiles after Unicode NFKC
   normalization and case folding. Colors use `#RRGGBB`.
 - `PATCH /api/members/{id}` updates the name, color, or position of an active
-  profile.
+  profile. Position accepts signed 32-bit integers, including negative values
+  for sorting a profile ahead of zero.
 - `POST /api/members/{id}/archive` archives a profile and preserves its
   historical references. Repeating the request returns the archived profile.
 

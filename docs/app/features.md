@@ -219,7 +219,8 @@ Inventory categories are stored in a `categories` table. Stock items reference o
 a category is required when a restock item is marked done and moved into stock.
 A restock item that points to a category or source item that does not exist is rejected with `400`.
 
-- Two levels at most: top-level category → subcategory.
+- Two levels at most: top-level category → subcategory. The `sort_order` field
+  accepts signed 32-bit integers on create and edit. Lower values sort first.
 - Default system categories are seeded on backend startup. Examples: 食品, 药品/健康, 家居清洁,
   个人护理, 宠物, 母婴, 电子/工具, 其他, plus subcategories such as 蔬菜, 肉类, 饮品.
 - Users can add their own top-level categories or subcategories. System categories cannot be deleted.
@@ -279,7 +280,8 @@ not affect this comparison. After a conflict, refresh the list and review the
 purchase again. A replay of a successful idempotent request returns its
 original result.
 
-On `POST /api/restock/{id}/done`, the location comes from the request or the
+On `POST /api/restock/{id}/done`, the request location is trimmed and limited
+to 100 characters. The location comes from the request or the
 source stock item. If neither provides it, the request returns
 `422 restock_item_invalid` with `params.field: "location"`. Ownership is
 optional. Omit both owner fields to inherit the source item's active member
@@ -335,7 +337,8 @@ same result. Photos stay available across purchases and list cleanup.
 
 Use `GET /api/note-photos/products` to list saved products and counts, or
 `GET /api/note-photos/products/{product_key}` to list one product's photos.
-`PATCH /api/note-photos/{id}` sets `position`, and `DELETE` removes the photo.
+`PATCH /api/note-photos/{id}` sets `position` (0 through 2,147,483,647), and
+`DELETE` removes the photo.
 Uploads, reorders, and deletions can return `409 photo_upload_busy` when
 a write for the same product holds the lock for more than 10 seconds.
 `GET /api/note-photos/{id}/image` serves the JPEG, with `?size=thumb` for the
