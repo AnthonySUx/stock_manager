@@ -74,7 +74,7 @@ jobs:
           TEST_DATABASE_URL: mysql+pymysql://ci:disposable@127.0.0.1:${{ job.services.mysql.ports[3306] }}/stock_manager_test
         run: |
           # 幂等写入的测试在独立分支，合入后也用 MySQL 验证并发。
-          extra_tests=()
+          extra_tests=(tests/test_api_column_bounds.py)
           if [[ -f tests/test_idempotency.py ]]
           then
             extra_tests+=(tests/test_idempotency.py)

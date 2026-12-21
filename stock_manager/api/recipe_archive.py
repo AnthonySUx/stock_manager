@@ -24,6 +24,7 @@ from stock_manager.api.models import Recipe, RecipePhoto
 from stock_manager.api.photo_services import choose_cover
 from stock_manager.api.photo_services import GROUP_LIMITS, photo_group
 from stock_manager.api.recipe_schemas import IngredientSchema, RecipeCreate, StepSchema
+from stock_manager.api.schemas import NonnegativeSQLInteger, SQLInteger
 from stock_manager.api.recipe_services import add_recipe
 
 MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
@@ -44,15 +45,13 @@ class ArchivePhoto(BaseModel):
     is_cover: bool = False
 
 
-class ArchiveIngredient(IngredientSchema):
-    ingredient_name: str = Field(min_length=1, max_length=255)
-    quantity: str | None = Field(None, max_length=100)
-    unit: str | None = Field(None, max_length=50)
+class ArchivePhotoInput(ArchivePhoto):
+    step_number: SQLInteger | None = None
+    position: NonnegativeSQLInteger
 
 
 class ArchiveRecipe(RecipeCreate):
-    ingredients: list[ArchiveIngredient] = []
-    photos: list[ArchivePhoto] = []
+    photos: list[ArchivePhotoInput] = []
 
 
 class CreatedRecipe(BaseModel):

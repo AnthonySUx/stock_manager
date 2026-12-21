@@ -26,6 +26,16 @@ Recipe and recipe photo responses include `created_by_member_id` and
 `created_by`. The cook response and cook history include `cooked_by_member_id`
 and `cooked_by`. See [household activity](family.md#activity-log).
 
+### Create and edit limits
+
+Cook time and ingredient sort order accept integers from 0 through 2,147,483,647.
+Step numbering starts at 1 and has the same upper limit. The ingredient name
+is trimmed and must contain 1–255 characters. Quantity and unit text can contain
+up to 100 and 50 characters, respectively. Description, raw Markdown, and
+step instructions each have a 65,535 UTF-8 byte limit. Invalid requests return
+`422 validation_error`. Old recipes can still be read, and adding recipe gaps
+to the shopping list skips any ingredient whose stored name is blank.
+
 ### List responses and detail caching
 
 `GET /api/recipes` includes each recipe's `ingredients`, ordered by
@@ -679,7 +689,7 @@ With no eligible photo, `cover` is null and `cover_mode` is `none`.
 | --- | --- |
 | `GET /api/recipes/{id}/photos` | Returns `cover`, `cover_mode` and all photo records, including hidden originals, sorted by group, step number, position and ID. |
 | `POST /api/recipes/{id}/photos` | Sends one multipart `file` and optionally one of `step_number` or `usage_history_id`. Returns the new photo with status 201. |
-| `PATCH /api/recipes/{id}/photos/{photo_id}` | Updates `position`, `caption`, or `step_number` for user photos. Set a user step photo's `step_number` to null to move it to the gallery. An imported photo accepts only `hidden`. Any other field causes the entire update to return 409. |
+| `PATCH /api/recipes/{id}/photos/{photo_id}` | Updates `position` (0 through 2,147,483,647), `caption`, or `step_number` for user photos. Set a user step photo's `step_number` to null to move it to the gallery. An imported photo accepts only `hidden`. Any other field causes the entire update to return 409. |
 | `DELETE /api/recipes/{id}/photos/{photo_id}` | Deletes a user photo. |
 | `PUT /api/recipes/{id}/cover` | Selects a visible photo with `{"photo_id": 12}`. |
 | `DELETE /api/recipes/{id}/cover` | Restores automatic cover selection. |

@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from stock_manager.api.schemas import ItemOwnerMember
+from stock_manager.api.schemas import ItemOwnerMember, NonnegativeSQLInteger, SQLInteger
 
 
 CoverMode = Literal["chosen", "auto", "none"]
@@ -43,8 +43,8 @@ class RecipePhotosResponse(RecipeCover):
 
 
 class PhotoUpdate(BaseModel):
-    position: int | None = Field(None, ge=0)
-    step_number: int | None = None
+    position: NonnegativeSQLInteger | None = None
+    step_number: SQLInteger | None = None
     hidden: bool | None = None
     caption: str | None = Field(None, max_length=255)
 

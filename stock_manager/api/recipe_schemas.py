@@ -8,7 +8,10 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, field_va
 from stock_manager.api.equipment import EquipmentCode, catalog_order, validate_equipment_codes
 
 from stock_manager.api.photo_schemas import RecipeCover
-from stock_manager.api.schemas import ItemOwnerMember, ItemStatus, PositiveStockQuantity, RestockItemResponse
+from stock_manager.api.schemas import (
+    SQL_INTEGER_MAX, ItemOwnerMember, ItemStatus, NonnegativeSQLInteger, PositiveStockQuantity,
+    RestockItemResponse, SQLText, StrippedNonEmpty,
+)
 
 # Dish categories = HowToCook `dishes/<dir>` names (template excluded), so user
 # recipes and imported ones share one vocabulary (#46).
@@ -51,6 +54,14 @@ class IngredientSchema(BaseModel):
     sort_order: int = 0
 
     model_config = {"from_attributes": True}
+
+
+class IngredientInput(IngredientSchema):
+    ingredient_name: StrippedNonEmpty = Field(max_length=255)
+    normalized_name: str | None = Field(None, max_length=255)
+    quantity: str | None = Field(None, max_length=100)
+    unit: str | None = Field(None, max_length=50)
+    sort_order: NonnegativeSQLInteger = 0
 
 
 class TranslationMetadata(BaseModel):
@@ -104,6 +115,11 @@ class StepSchema(BaseModel):
     instruction: str
 
 
+class StepInput(StepSchema):
+    step_number: int = Field(ge=1, le=SQL_INTEGER_MAX)
+    instruction: SQLText
+
+
 class StepTimer(BaseModel):
     seconds: int
     min_seconds: int | None = None
@@ -150,14 +166,14 @@ class RecipeCreate(BaseModel):
     title: str = Field(..., min_length=1, max_length=255)
     # Required for new recipes so Today Recommendations can place them in a scene.
     category: RecipeCategory
-    description: Optional[str] = None
+    description: SQLText | None = None
     difficulty: Optional[str] = Field(None, max_length=50)
     servings: Optional[str] = Field(None, max_length=50)
-    cook_time_minutes: Optional[int] = None
-    raw_markdown: Optional[str] = None
+    cook_time_minutes: NonnegativeSQLInteger | None = None
+    raw_markdown: SQLText | None = None
     source_url: SourceURL | None = None
-    ingredients: list[IngredientSchema] = []
-    steps: list[StepSchema] = []
+    ingredients: list[IngredientInput] = []
+    steps: list[StepInput] = []
 
     equipment: RecipeEquipmentInput = []
 
@@ -167,14 +183,14 @@ class RecipeCreate(BaseModel):
 class RecipeUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=255)
     category: Optional[RecipeCategory] = None
-    description: Optional[str] = None
+    description: SQLText | None = None
     difficulty: Optional[str] = Field(None, max_length=50)
     servings: Optional[str] = Field(None, max_length=50)
-    cook_time_minutes: Optional[int] = None
-    raw_markdown: Optional[str] = None
+    cook_time_minutes: NonnegativeSQLInteger | None = None
+    raw_markdown: SQLText | None = None
     source_url: SourceURL | None = None
-    ingredients: Optional[list[IngredientSchema]] = None
-    steps: Optional[list[StepSchema]] = None
+    ingredients: list[IngredientInput] | None = None
+    steps: list[StepInput] | None = None
 
     equipment: RecipeEquipmentInput | None = None
 

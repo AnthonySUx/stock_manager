@@ -14,15 +14,16 @@ from stock_manager.api.idempotency import WriteRoute, retryable
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import (
-    MEMBER_NAME_MAX_LENGTH, ActivityActor, check_member_name, get_active_member, hash_pin,
+    MEMBER_NAME_MAX_LENGTH, ActivityActor, check_member_name, get_active_member, hash_pin, next_member_position,
 )
 from stock_manager.api.models import HouseholdMember, utcnow
+from stock_manager.api.schemas import SQLInteger
 
 router = APIRouter(route_class=WriteRoute)
 _profile_lock = Lock()
 
 MemberName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MEMBER_NAME_MAX_LENGTH)]
-MemberColor = Annotated[str, StringConstraints(pattern=r"^#[0-9A-Fa-f]{6}$")]
+MemberColor = Annotated[str, StringConstraints(max_length=7, pattern=r"^#[0-9A-Fa-f]{6}$")]
 Pin = Annotated[str, StringConstraints(pattern=r"^[0-9]{4}$")]
 DBSession = Annotated[Session, Depends(get_session)]
 
@@ -35,7 +36,7 @@ class MemberCreate(BaseModel):
 class MemberUpdate(BaseModel):
     name: MemberName | None = None
     color: MemberColor | None = None
-    position: int | None = None
+    position: SQLInteger | None = None
 
     @field_validator("name", "color", "position")
     @classmethod
@@ -99,7 +100,7 @@ def create_member(actor: ActivityActor, data: MemberCreate, db: DBSession):
     with _profile_lock:
         members = list(db.scalars(select(HouseholdMember).with_for_update()))
         check_member_name(members, data.name)
-        position = max((member.position for member in members), default=-1) + 1
+        position = next_member_position(members)
         member = HouseholdMember(
             name=data.name, color=data.color.upper(), position=position,
         )
