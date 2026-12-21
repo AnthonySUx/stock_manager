@@ -89,3 +89,26 @@ def test_blank_ingredient_name_is_rejected(client):
     # 现状：空白食材名能存进菜谱，「缺料加入清单」后清单里出现一条空白的待买项。
     response = client.post("/api/recipes", json=_recipe(ingredients=[{"ingredient_name": "  ", "quantity": "2"}]))
     assert response.status_code == 422
+
+
+@BUG
+def test_zeroing_stock_detects_concurrent_change(client):
+    """iOS 把数量改成 0 时发的请求（Store+Sync.swift:196-210）：
+    数量 0 不进 PATCH，只发 consume(quantity=旧数量, expected_quantity_unit=单位)。
+    """
+    from tests.helpers import make_item_create_payload
+
+    item = client.post("/api/items", json=make_item_create_payload(
+        category_id=_category_id(client), quantity_value=2,
+    )).json()
+    # 家人在另一台设备上把 2 改成 3（这台手机还没刷新，仍以为是 2）。
+    client.patch(f"/api/items/{item['id']}", json={
+        "quantity_value": 3, "expected_quantity_value": 2, "expected_quantity_unit": item["quantity_unit"],
+    })
+    # 这台手机：用户把 2 改成 0。
+    response = client.post(f"/api/items/{item['id']}/consume", json={
+        "quantity": 2, "expected_quantity_unit": item["quantity_unit"],
+    })
+    after = client.get(f"/api/items/{item['id']}").json()
+    # 现状：200，服务器剩 1，手机显示 0，没有冲突提示。改其他数量时同样情况会得到 409。
+    assert response.status_code == 409 or after["quantity_value"] == 0
