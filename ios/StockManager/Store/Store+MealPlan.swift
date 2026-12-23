@@ -161,7 +161,10 @@ extension AppStore {
                 let input = try store.entryInput(dish)
                 let updated = try await client.addMealEntry(m, input)
                 guard store.usesServer(client), !Task.isCancelled else { return }
-                if let created = updated.entries.max(by: { $0.position < $1.position }) { store.createdIDs[dish.id] = created.id }
+                if let created = updated.entries.max(by: { $0.position < $1.position }) {
+                    store.createdIDs[dish.id] = created.id
+                    store.learnLastCooked(dish.id, from: created)
+                }
                 // 做完的饭又加了一道：服务器不会自己改回去，这里一起改回「打算做」
                 if updated.status == "done" { _ = try await client.setMealStatus(m, "planned") }
             }
@@ -197,6 +200,7 @@ extension AppStore {
                 store.createdIDs[meal.id] = created.id
                 for (dish, entry) in zip(meal.dishes, created.entries.sorted { $0.position < $1.position }) {
                     store.createdIDs[dish.id] = entry.id
+                    store.learnLastCooked(dish.id, from: entry)
                 }
             } catch {
                 store.mealsAwaitingCreate.remove(meal.id)
@@ -432,7 +436,7 @@ extension AppStore {
             return MenuEntry(id: RemoteID.uuid(.mealEntry, e.id), recipeID: e.recipeId.map { RemoteID.uuid(.recipe, $0) },
                              text: e.recipeId == nil ? (e.text ?? e.title) : e.title, meal: slot, proposedBy: creator,
                              proposedAt: day, origin: .plan, status: cooked ? .cooked(by: nil, at: day) : .proposed,
-                             reactions: reactions, lastCookedOn: e.recipeId == nil ? nil : e.lastCookedOn)
+                             reactions: reactions, lastCookedOn: e.recipeId == nil ? nil : e.lastCookedOn, lastCookedKnown: true)
         }
         return PlannedMeal(id: RemoteID.uuid(.meal, m.id), day: day, slot: slot, status: status, note: m.note ?? "",
                            createdBy: creator, dishes: dishes)

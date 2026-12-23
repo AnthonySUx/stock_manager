@@ -105,8 +105,8 @@ struct WishCard: View {
                         .font(.caption).foregroundStyle(Tone.inkSoft)
                         HStack(spacing: 6) {
                             if wish.isPastTarget() { StatusBadge(text: L("日子过了"), tone: Tone.restock) }
-                            if let last = wish.lastCookedOn {
-                                Text(L("上次做：\(store.dayLabel(last))")).font(.caption2).foregroundStyle(Tone.inkFaint)
+                            if let last = store.lastCookedText(wish.asEntry) {
+                                Text(last).font(.caption2).foregroundStyle(Tone.inkFaint)
                             }
                         }
                     }

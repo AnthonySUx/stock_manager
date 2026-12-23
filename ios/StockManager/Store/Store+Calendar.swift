@@ -37,26 +37,38 @@ extension AppStore {
         return Int((b.timeIntervalSince(a) / 86_400).rounded())
     }
 
-    /// 「今天吃过」「3 天前吃过」「还没做过」。一句话的菜（没有菜谱）不显示
-    static func lastCookedText(_ day: String?, isRecipe: Bool, today: String) -> String? {
+    /// 「今天吃过」「3 天前吃过」「还没做过」。一句话的菜（没有菜谱）不显示；known = false：还不知道做没做过，也不显示
+    static func lastCookedText(_ day: String?, isRecipe: Bool, known: Bool = true, today: String) -> String? {
         guard isRecipe else { return nil }
-        guard let day, let n = days(from: day, to: today) else { return L("还没做过") }
+        guard let day, let n = days(from: day, to: today) else { return known ? L("还没做过") : nil }
         // 手机时间不准时可能算出负数：当作今天
         return n <= 0 ? L("今天吃过") : L("\(n) 天前吃过")
     }
 
-    /// 一道菜上次做是哪天：服务器给的，和这台设备上刚做过的（还没刷新）取更晚的那个
+    /// 一道菜上次做是哪天，取知道的里面最晚的：服务器给这道的、这台设备上刚做过的（还没刷新）、
+    /// 同一个菜谱在别的几顿和想吃清单里带着的（刚加的菜，服务器还没回话时先用这个）
     func lastCooked(_ entry: MenuEntry) -> String? {
         guard let rid = entry.recipeID else { return nil }
-        let here = cookHistory[rid].map { Self.dayString($0, in: householdTimeZone) }
-        switch (entry.lastCookedOn, here) {
-        case let (a?, b?): return max(a, b)
-        case let (a, b): return a ?? b
-        }
+        var days = [entry.lastCookedOn, cookHistory[rid].map { Self.dayString($0, in: householdTimeZone) }]
+        for m in meals { for d in m.dishes where d.recipeID == rid { days.append(d.lastCookedOn) } }
+        for w in wishes where w.recipeID == rid { days.append(w.lastCookedOn) }
+        return days.compactMap { $0 }.max()
     }
 
     func lastCookedText(_ entry: MenuEntry) -> String? {
-        Self.lastCookedText(lastCooked(entry), isRecipe: entry.recipeID != nil, today: householdToday())
+        // 没连服务器时，做饭记录都在这台设备上：没有就是没做过
+        Self.lastCookedText(lastCooked(entry), isRecipe: entry.recipeID != nil,
+                            known: entry.lastCookedKnown || !isServerMode, today: householdToday())
+    }
+
+    /// 刚加的菜，服务器回话里带着上次做的日期：填上，不用等刷新
+    func learnLastCooked(_ dishID: UUID, from e: API.MealEntry) {
+        for m in meals.indices {
+            guard let d = meals[m].dishes.firstIndex(where: { $0.id == dishID }) else { continue }
+            meals[m].dishes[d].lastCookedOn = e.recipeId == nil ? nil : e.lastCookedOn
+            meals[m].dishes[d].lastCookedKnown = true
+            return
+        }
     }
 
     // MARK: 日历

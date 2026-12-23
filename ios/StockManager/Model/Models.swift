@@ -539,13 +539,15 @@ struct MenuEntry: Identifiable, Hashable {
     var reactions: [UUID: MenuReaction] = [:]
     /// 菜谱上次做是家里的哪一天（"yyyy-MM-dd"，服务器给的 last_cooked_on）
     var lastCookedOn: String?
+    /// 上次做的日期是服务器说的：这时 lastCookedOn 为空才是「还没做过」。刚在这台设备上加的还不知道
+    var lastCookedKnown = false
 
     init(id: UUID = UUID(), recipeID: UUID?, text: String? = nil, meal: MealSlot = .dinner, proposedBy: UUID?,
          proposedAt: Date = .now, origin: MenuOrigin = .plan, status: MenuStatus = .proposed,
-         reactions: [UUID: MenuReaction] = [:], lastCookedOn: String? = nil) {
+         reactions: [UUID: MenuReaction] = [:], lastCookedOn: String? = nil, lastCookedKnown: Bool = false) {
         self.id = id; self.recipeID = recipeID; self.text = text; self.meal = meal; self.proposedBy = proposedBy
         self.proposedAt = proposedAt; self.origin = origin; self.status = status; self.reactions = reactions
-        self.lastCookedOn = lastCookedOn
+        self.lastCookedOn = lastCookedOn; self.lastCookedKnown = lastCookedKnown
     }
 
     func members(_ r: MenuReaction) -> [UUID] { reactions.filter { $0.value == r }.map(\.key) }
@@ -597,14 +599,17 @@ struct MealWish: Identifiable, Hashable {
     var createdAt: Date = .now
     var reactions: [UUID: MenuReaction] = [:]
     /// 菜谱上次做是哪天（服务器给的）
-    var lastCookedOn: Date?
+    var lastCookedOn: String?
+    /// 见 MenuEntry.lastCookedKnown
+    var lastCookedKnown = false
 
     init(id: UUID = UUID(), recipeID: UUID?, text: String? = nil, day: Date? = nil, slot: MealSlot? = nil,
-         proposedBy: UUID?, createdAt: Date = .now, reactions: [UUID: MenuReaction] = [:], lastCookedOn: Date? = nil) {
+         proposedBy: UUID?, createdAt: Date = .now, reactions: [UUID: MenuReaction] = [:],
+         lastCookedOn: String? = nil, lastCookedKnown: Bool = false) {
         self.id = id; self.recipeID = recipeID; self.text = text
         self.day = day.map { Calendar.current.startOfDay(for: $0) }
         self.slot = slot; self.proposedBy = proposedBy; self.createdAt = createdAt
-        self.reactions = reactions; self.lastCookedOn = lastCookedOn
+        self.reactions = reactions; self.lastCookedOn = lastCookedOn; self.lastCookedKnown = lastCookedKnown
     }
 
     var isFreeText: Bool { recipeID == nil }
@@ -614,7 +619,8 @@ struct MealWish: Identifiable, Hashable {
     /// 投票明细、投票条按一道菜来画
     var asEntry: MenuEntry {
         MenuEntry(id: id, recipeID: recipeID, text: text, meal: slot ?? .dinner, proposedBy: proposedBy,
-                  proposedAt: createdAt, origin: .plan, reactions: reactions)
+                  proposedAt: createdAt, origin: .plan, reactions: reactions,
+                  lastCookedOn: lastCookedOn, lastCookedKnown: lastCookedKnown)
     }
 }
 

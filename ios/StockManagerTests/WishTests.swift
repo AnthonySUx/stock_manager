@@ -133,7 +133,7 @@ final class WishTests: XCTestCase {
         XCTAssertEqual(eggs.day, Calendar.current.startOfDay(for: .day(1)))
         XCTAssertEqual(eggs.proposedBy, RemoteID.uuid(.member, 1))
         XCTAssertEqual(eggs.light, .red)
-        XCTAssertEqual(eggs.lastCookedOn, APIDate.date("2026-12-01"))
+        XCTAssertEqual(eggs.lastCookedOn, "2026-12-01")
         XCTAssertEqual(store.wish(RemoteID.uuid(.wish, 2))?.text, "想出去吃")
         XCTAssertEqual(store.wishTarget(eggs), store.mealLabel(.day(1), .dinner))
     }
@@ -286,6 +286,42 @@ final class WishTests: XCTestCase {
         XCTAssertEqual(store.wishes.count, 1)
     }
 
+    /// 排进餐计划的菜接着用想吃清单上的日期，服务器回话后换成最新的；不用等刷新（#189）
+    func testAPlannedWishKeepsItsLastCookedDateAndTakesTheServersNewerOne() async throws {
+        serverWishes = [wish(5, recipe: 359, title: "西红柿炒鸡蛋", lastCooked: "2026-12-01", votes: [])]
+        let store = try await connected()
+        XCTAssertEqual(store.lastCookedText(try XCTUnwrap(store.wishes.first).asEntry),
+                       AppStore.lastCookedText("2026-12-01", isRecipe: true, today: store.householdToday()), "same text as on a dish")
+        plannedCookedOn = store.householdToday()
+        store.planWish(RemoteID.uuid(.wish, 5), day: .day(1), slot: .dinner)
+        XCTAssertEqual(store.lastCooked(store.meals[0].dishes[0]), "2026-12-01", "carried over right away")
+        await store.waitForPendingWrites()
+        XCTAssertFalse(requests.contains { $0.method == "GET" && $0.path == "/api/meals" }, "no refresh was needed")
+        XCTAssertEqual(store.lastCookedText(store.meals[0].dishes[0]), L("今天吃过"))
+    }
+
+    func testAWishAddedHereSaysNothingUntilTheServerAnswers() async throws {
+        let store = try await connected()
+        store.addWish(recipeID: RemoteID.uuid(.recipe, 359), text: nil)
+        store.planWish(store.wishes[0].id, day: .day(1), slot: .dinner)
+        XCTAssertNil(store.lastCookedText(store.meals[0].dishes[0]), "not known yet: not 还没做过")
+        await store.waitForPendingWrites()
+        XCTAssertEqual(store.lastCookedText(store.meals[0].dishes[0]), L("还没做过"), "now the server has said so")
+    }
+
+    func testANewWishTakesItsLastCookedDateFromTheServersAnswer() async throws {
+        let store = try await connected()
+        plannedCookedOn = store.householdToday()
+        store.addWish(recipeID: RemoteID.uuid(.recipe, 359), text: nil)
+        XCTAssertNil(store.lastCookedText(store.wishes[0].asEntry))
+        await store.waitForPendingWrites()
+        XCTAssertEqual(store.lastCookedText(store.wishes[0].asEntry), L("今天吃过"))
+        store.addWish(recipeID: nil, text: "想出去吃")
+        await store.waitForPendingWrites()
+        XCTAssertNil(store.lastCookedText(store.wishes[1].asEntry), "free text shows nothing")
+    }
+    private var plannedCookedOn: String?
+
     func testAFailedPlanPutsTheWishBackAndRetryPlansIt() async throws {
         serverWishes = [wish(5, text: "饺子", votes: [(1, "want")])]
         let store = try await connected()
@@ -425,7 +461,8 @@ final class WishTests: XCTestCase {
             nextWishID += 1
             let w = wish(id, recipe: body["recipe_id"] as? Int, text: body["text"] as? String,
                          title: (body["text"] as? String) ?? "西红柿炒鸡蛋",
-                         date: body["target_date"] as? String, slot: body["target_slot"] as? String, votes: [])
+                         date: body["target_date"] as? String, slot: body["target_slot"] as? String,
+                         lastCooked: body["recipe_id"] == nil ? nil : plannedCookedOn, votes: [])
             serverWishes.append(w)
             return (201, w)
         case (_, let p) where p.hasPrefix("/api/wishes/") && p.hasSuffix("/vote"):
@@ -438,6 +475,7 @@ final class WishTests: XCTestCase {
         case ("POST", let p) where p.hasSuffix("/plan"):
             if !planResponses.isEmpty { return planResponses.removeFirst() }
             let wid = Int(parts[2])!
+            let planned = serverWishes.first { $0.contains(#""id": \#(wid),"#) }
             serverWishes.removeAll { $0.contains(#""id": \#(wid),"#) }
             if let m = body["meal_id"] as? Int {
                 // 已有的那顿：加在最后
@@ -447,7 +485,9 @@ final class WishTests: XCTestCase {
             }
             let m = nextMealID
             nextMealID += 1
-            serverMeals[m] = meal(m, date: body["date"] as! String, slot: body["slot"] as! String, entries: [entry(m * 10, text: "饺子")])
+            serverMeals[m] = meal(m, date: body["date"] as! String, slot: body["slot"] as! String, entries: [
+                planned?.contains(#""recipe_id": 359"#) == true ? entry(m * 10, recipe: 359, title: "西红柿炒鸡蛋", lastCooked: plannedCookedOn)
+                    : entry(m * 10, text: "饺子")])
             return (200, wish(wid, text: "x", status: "planned", mealID: m, votes: []))
         case ("GET", "/api/meals"):
             return (200, "[" + serverMeals.keys.sorted().compactMap { serverMeals[$0] }.joined(separator: ",") + "]")
@@ -483,11 +523,11 @@ final class WishTests: XCTestCase {
         """#
     }
 
-    private func entry(_ id: Int, recipe: Int? = nil, text: String? = nil, title: String? = nil) -> String {
+    private func entry(_ id: Int, recipe: Int? = nil, text: String? = nil, title: String? = nil, lastCooked: String? = nil) -> String {
         #"""
         {"id": \#(id), "position": \#(id % 10), "recipe_id": \#(recipe.map(String.init) ?? "null"),
          "text": \#(text.map { "\"\($0)\"" } ?? "null"), "title": "\#(title ?? text ?? "")",
-         "last_cooked_on": null, "cooked": false, "votes": []}
+         "last_cooked_on": \#(lastCooked.map { "\"\($0)\"" } ?? "null"), "cooked": false, "votes": []}
         """#
     }
 }
