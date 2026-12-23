@@ -322,6 +322,40 @@ final class WishTests: XCTestCase {
     }
     private var plannedCookedOn: String?
 
+    /// 连着排两条都没排成（断网，刷新也读不到）：这顿退回做完；只要有一条排成了，就还是打算做
+    func testTwoFailedPlansIntoAFinishedMealLeaveItDone() async throws {
+        let today = APIDate.string(.now)
+        serverMeals = [10: meal(10, date: today, slot: "lunch", status: "done", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋")])]
+        serverWishes = [wish(5, recipe: 360, title: "蒸蛋", votes: []), wish(6, recipe: 361, title: "蛋花汤", votes: [])]
+        let store = try await connected()
+        let lunch = RemoteID.uuid(.meal, 10)
+        offline = true
+        store.planWish(RemoteID.uuid(.wish, 5), day: .now, slot: .lunch)
+        store.planWish(RemoteID.uuid(.wish, 6), day: .now, slot: .lunch)
+        XCTAssertEqual(store.plannedMeal(lunch)?.status, .planned)
+        await store.waitForPendingWrites()
+        XCTAssertEqual(store.plannedMeal(lunch)?.status, .done)
+        XCTAssertEqual(store.plannedMeal(lunch)?.dishes.count, 1)
+        XCTAssertEqual(store.wishes.count, 2)
+        XCTAssertTrue(store.pendingReopens.isEmpty)
+    }
+
+    func testOneOfTwoPlansGoingThroughKeepsTheMealReopened() async throws {
+        let today = APIDate.string(.now)
+        serverMeals = [10: meal(10, date: today, slot: "lunch", status: "done", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋")])]
+        serverWishes = [wish(5, text: "饺子", votes: []), wish(6, text: "火锅", votes: [])]
+        let store = try await connected()
+        offlineAfterFirstPlan = true
+        store.planWish(RemoteID.uuid(.wish, 5), day: .now, slot: .lunch)
+        store.planWish(RemoteID.uuid(.wish, 6), day: .now, slot: .lunch)
+        await store.waitForPendingWrites()
+        let lunch = try XCTUnwrap(store.plannedMeal(RemoteID.uuid(.meal, 10)))
+        XCTAssertEqual(lunch.status, .planned, "the server reopened it with the first wish")
+        XCTAssertEqual(lunch.dishes.map(store.dishTitle).last, "饺子")
+        XCTAssertEqual(store.wishes.map(\.text), ["火锅"])
+    }
+    private var offlineAfterFirstPlan = false
+
     func testAFailedPlanPutsTheWishBackAndRetryPlansIt() async throws {
         serverWishes = [wish(5, text: "饺子", votes: [(1, "want")])]
         let store = try await connected()
@@ -474,6 +508,7 @@ final class WishTests: XCTestCase {
             return (200, wish(Int(parts[2])!, text: "x", status: "dismissed", votes: []))
         case ("POST", let p) where p.hasSuffix("/plan"):
             if !planResponses.isEmpty { return planResponses.removeFirst() }
+            if offlineAfterFirstPlan { offline = true }
             let wid = Int(parts[2])!
             let planned = serverWishes.first { $0.contains(#""id": \#(wid),"#) }
             serverWishes.removeAll { $0.contains(#""id": \#(wid),"#) }

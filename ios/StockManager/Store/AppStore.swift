@@ -250,6 +250,15 @@ final class AppStore {
     var wishes: [MealWish] = []
     /// 这台设备刚提的、还在排队上传的想吃：刷新时留着
     var wishesAwaitingCreate: Set<UUID> = []
+    /// 往做完的饭里排想吃：本机先改回「打算做」，等服务器回话。都没排成才退回做完
+    var pendingReopens: [UUID: PendingReopen] = [:]
+
+    struct PendingReopen {
+        /// 改回「打算做」之前这顿就有的菜
+        let original: Set<UUID>
+        /// 还在等服务器回话的菜
+        var waiting: Set<UUID>
+    }
     /// 餐计划页从服务器读过的日期段（每段 7 天，按第一天记）
     var loadedMealWeeks: Set<Date> = []
     var activities: [Activity] = []

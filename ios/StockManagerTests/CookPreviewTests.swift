@@ -345,6 +345,11 @@ final class CookPreviewTests: XCTestCase {
         var (store, meal, lines, _) = try await splitEggs()
         XCTAssertEqual(CookPlanner.choices(for: lines[0], in: lines).compactMap { store.backendID($0.item.id, .item) }.sorted(), [7, 9])
 
+        // 设成不扣的那行不占着它那盒：别的行可以换过去
+        var off = lines
+        off[1].include = false
+        XCTAssertEqual(CookPlanner.choices(for: off[0], in: off).compactMap { store.backendID($0.item.id, .item) }.sorted(), [7, 8, 9])
+
         // 就算两行落到同一盒，发出去也只有一条
         lines[0] = CookPlanner.switched(lines[0], to: try XCTUnwrap(store.item(lines[1].itemID)), store: store)
         let merged = CookPlanner.deductions(from: lines, store: store)

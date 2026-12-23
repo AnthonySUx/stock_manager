@@ -149,7 +149,6 @@ extension AppStore {
                              lastCookedOn: w.lastCookedOn, lastCookedKnown: w.lastCookedKnown)
         let newMeal = existing == nil ? PlannedMeal(day: day, slot: slot, createdBy: meID, dishes: [dish]) : nil
         let mealID = existing?.id ?? newMeal!.id
-        let reopens = existing?.status == .done
         let ok = changeMeals("排进餐计划", toast: L("已排进\(label)"), {
             self.applyWishPlan(w, dish: dish, into: mealID, newMeal: newMeal)
             self.log(L("把想吃的「\(name)」排进了\(label)"), symbol: "calendar.badge.plus")
@@ -172,13 +171,14 @@ extension AppStore {
                 store.mealsAwaitingCreate.remove(mealID)
                 guard store.usesServer(client), !(error is CancellationError) else { throw error }
                 // 没排成：本机退回去（想吃放回清单，菜从那顿拿掉），横幅上点重试再排
-                store.undoWishPlan(w, dish: dish, from: mealID, newMeal: newMeal != nil, reopened: reopens)
+                store.undoWishPlan(w, dish: dish, from: mealID, newMeal: newMeal != nil)
                 if case APIError.server(_, let code, _) = error, ["wish_not_open", "wish_not_found"].contains(code) {
                     store.wishHandledElsewhere(w.id, name: name)
                     return
                 }
                 throw error
             }
+            store.pendingReopens[mealID] = nil   // 服务器已经把这顿改回「打算做」
             // 服务器上已经排好了。下面只是读回这顿饭、对上那道菜的 id；读不到不算失败，等刷新
             guard store.usesServer(client), !Task.isCancelled else { return }
             guard let m = planned.mealId else { store.refreshRequested = true; return }
@@ -201,8 +201,12 @@ extension AppStore {
         wishes.removeAll { $0.id == w.id }
         if let i = meals.firstIndex(where: { $0.id == mealID }) {
             guard !meals[i].dishes.contains(where: { $0.id == dish.id }) else { return }
+            if meals[i].status == .done {
+                pendingReopens[mealID] = PendingReopen(original: Set(meals[i].dishes.map(\.id)), waiting: [])
+                meals[i].status = .planned
+            }
+            pendingReopens[mealID]?.waiting.insert(dish.id)
             meals[i].dishes.append(dish)
-            if meals[i].status == .done { meals[i].status = .planned }
         } else if let newMeal {
             meals.append(newMeal)
             if server != nil { mealsAwaitingCreate.insert(mealID) }
@@ -210,11 +214,15 @@ extension AppStore {
     }
 
     /// 服务器没排成：退回排之前的样子
-    func undoWishPlan(_ w: MealWish, dish: MenuEntry, from mealID: UUID, newMeal: Bool, reopened: Bool) {
+    func undoWishPlan(_ w: MealWish, dish: MenuEntry, from mealID: UUID, newMeal: Bool) {
         if let i = meals.firstIndex(where: { $0.id == mealID }) {
             meals[i].dishes.removeAll { $0.id == dish.id }
-            // 本来是做完的：退回做完。这期间又往里加了别的菜，就还是打算做
-            if reopened, meals[i].dishes.allSatisfy({ $0.isCooked || $0.isFreeText }) { meals[i].status = .done }
+            // 本来是做完的：连着排的几条都没排成才退回做完。这期间又往里加了别的菜，就还是打算做
+            pendingReopens[mealID]?.waiting.remove(dish.id)
+            if let p = pendingReopens[mealID], p.waiting.isEmpty {
+                if Set(meals[i].dishes.map(\.id)).isSubset(of: p.original) { meals[i].status = .done }
+                pendingReopens[mealID] = nil
+            }
             if newMeal && meals[i].dishes.isEmpty { meals.remove(at: i) }
         }
         // 想吃本身没建成（排在它后面的这次排餐也就没发）：不放回来，否则留下一条只在本机的想吃
