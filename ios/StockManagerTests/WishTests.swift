@@ -246,11 +246,44 @@ final class WishTests: XCTestCase {
         await store.waitForPendingWrites()
 
         let writes = requests.filter { $0.method != "GET" }.map { "\($0.method) \($0.path)" }
-        XCTAssertEqual(writes, ["POST /api/meals/10/status", "POST /api/wishes/5/plan"], "reopened first: the server adds only to planned meals")
+        XCTAssertEqual(writes, ["POST /api/wishes/5/plan"], "one request: the server reopens the meal together with the plan")
         XCTAssertEqual(requests.first { $0.path == "/api/wishes/5/plan" }?.body["meal_id"] as? Int, 10)
         let lunch = try XCTUnwrap(store.plannedMeal(RemoteID.uuid(.meal, 10)))
         XCTAssertEqual(lunch.dishes.count, 2)
+        XCTAssertEqual(lunch.status, .planned)
         XCTAssertEqual(store.backendID(lunch.dishes[1].id, .mealEntry), 101)
+    }
+
+    /// 家人先处理了这条想吃：那顿做完的饭不能被改动（服务器上和本机都是）
+    func testARejectedPlanLeavesAFinishedMealDone() async throws {
+        serverMeals = [10: meal(10, date: APIDate.string(.now), slot: "lunch", status: "done", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋")])]
+        serverWishes = [wish(5, text: "饺子", votes: [])]
+        let store = try await connected()
+        planResponses = [(409, #"{"code":"wish_not_open"}"#)]
+        serverWishes = []
+        store.planWish(RemoteID.uuid(.wish, 5), day: .now, slot: .lunch)
+        await store.waitForPendingWrites()
+
+        let writes = requests.filter { $0.method != "GET" }.map { "\($0.method) \($0.path)" }
+        XCTAssertEqual(writes, ["POST /api/wishes/5/plan"], "no status change is sent")
+        let lunch = try XCTUnwrap(store.plannedMeal(RemoteID.uuid(.meal, 10)))
+        XCTAssertEqual(lunch.status, .done)
+        XCTAssertEqual(lunch.dishes.count, 1)
+        XCTAssertTrue(store.wishes.isEmpty)
+        XCTAssertNil(store.banner)
+    }
+
+    /// 断网时刷新读不到服务器：本机自己退回「做完了」
+    func testAPlanThatFailsOfflineLeavesAFinishedMealDone() async throws {
+        serverMeals = [10: meal(10, date: APIDate.string(.now), slot: "lunch", status: "done", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋")])]
+        serverWishes = [wish(5, text: "饺子", votes: [])]
+        let store = try await connected()
+        offline = true
+        store.planWish(RemoteID.uuid(.wish, 5), day: .now, slot: .lunch)
+        XCTAssertEqual(store.plannedMeal(RemoteID.uuid(.meal, 10))?.status, .planned, "reopened while the request is on its way")
+        await store.waitForPendingWrites()
+        XCTAssertEqual(store.plannedMeal(RemoteID.uuid(.meal, 10))?.status, .done)
+        XCTAssertEqual(store.wishes.count, 1)
     }
 
     func testAFailedPlanPutsTheWishBackAndRetryPlansIt() async throws {

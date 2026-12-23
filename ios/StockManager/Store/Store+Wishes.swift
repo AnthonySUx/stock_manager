@@ -157,8 +157,7 @@ extension AppStore {
                 guard let wb = store.backendID(w.id, .wish) else { throw SyncError.notSynced(w.id, name) }
                 if newMeal == nil {
                     guard let m = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, label) }
-                    // 做完的饭又加一道：服务器只往打算做的饭里加，先改回「打算做」
-                    if reopens { _ = try await client.setMealStatus(m, "planned") }
+                    // 做完的饭又加一道：服务器在排进去的同时改回「打算做」（#284），没排成就还是做完，这里不单独改状态
                     planned = try await client.planWish(wb, API.WishPlan(mealId: m))
                 } else {
                     planned = try await client.planWish(wb, API.WishPlan(date: APIDate.string(day), slot: slot.serverValue))
@@ -168,7 +167,7 @@ extension AppStore {
                 store.mealsAwaitingCreate.remove(mealID)
                 guard store.usesServer(client), !(error is CancellationError) else { throw error }
                 // 没排成：本机退回去（想吃放回清单，菜从那顿拿掉），横幅上点重试再排
-                store.undoWishPlan(w, dish: dish, from: mealID, newMeal: newMeal != nil)
+                store.undoWishPlan(w, dish: dish, from: mealID, newMeal: newMeal != nil, reopened: reopens)
                 if case APIError.server(_, let code, _) = error, ["wish_not_open", "wish_not_found"].contains(code) {
                     store.wishHandledElsewhere(w.id, name: name)
                     return
@@ -205,9 +204,11 @@ extension AppStore {
     }
 
     /// 服务器没排成：退回排之前的样子
-    func undoWishPlan(_ w: MealWish, dish: MenuEntry, from mealID: UUID, newMeal: Bool) {
+    func undoWishPlan(_ w: MealWish, dish: MenuEntry, from mealID: UUID, newMeal: Bool, reopened: Bool) {
         if let i = meals.firstIndex(where: { $0.id == mealID }) {
             meals[i].dishes.removeAll { $0.id == dish.id }
+            // 本来是做完的：退回做完。这期间又往里加了别的菜，就还是打算做
+            if reopened, meals[i].dishes.allSatisfy({ $0.isCooked || $0.isFreeText }) { meals[i].status = .done }
             if newMeal && meals[i].dishes.isEmpty { meals.remove(at: i) }
         }
         // 想吃本身没建成（排在它后面的这次排餐也就没发）：不放回来，否则留下一条只在本机的想吃
