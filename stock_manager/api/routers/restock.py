@@ -17,6 +17,7 @@ from stock_manager.api.restock_responses import restock_response, restock_respon
 from stock_manager.api.space_scope import missing_id_status
 from stock_manager.api.services import (
     RestockAlreadyDoneError,
+    check_restock_expectations,
     complete_restock_purchase,
     create_restock_item,
     delete_restock_item,
@@ -25,6 +26,7 @@ from stock_manager.api.services import (
     get_item,
     get_restock_item,
     get_restock_items,
+    lock_restock_item,
     prepare_item_data,
     set_restock_shopping_checked,
     update_restock_item,
@@ -131,10 +133,10 @@ def edit_restock(
 ):
     """Update one or more fields of a restock item."""
     item_data = payload.model_dump(exclude_unset=True)
-    if "quantity_value" not in item_data:
+    if "quantity_value" not in item_data and "quantity_unit" not in item_data:
         item_data.pop("expected_quantity_value", None)
 
-    if not item_data:
+    if not item_data.keys() - {"expected_quantity_value", "expected_quantity_unit"}:
         raise APIError(400, "no_fields_to_update", "No fields to update")
 
     _validate_references(db, item_data.get("category_id"))
@@ -161,8 +163,8 @@ def clear_needed_now(item_id: int, actor: ActivityActor, db: Session = Depends(g
     return _update_restock(db, item_id, {"needed_now": False}, actor)
 
 
-def _pending_restock(db: Session, item_id: int):
-    item = get_restock_item(db, item_id)
+def _pending_restock(db: Session, item_id: int, *, for_update: bool = False):
+    item = lock_restock_item(db, item_id) if for_update else get_restock_item(db, item_id)
     if item is None:
         raise APIError(404, "restock_not_found", "Restock item not found")
     if item.status == "done":
@@ -185,7 +187,11 @@ def done_restock(
     db: Session = Depends(get_session),
 ):
     """Stock the reviewed quantity and keep or drop any shortfall."""
-    item = _pending_restock(db, item_id)
+    item = _pending_restock(db, item_id, for_update=True)
+    check_restock_expectations(item, {
+        field: getattr(payload, field)
+        for field in payload.model_fields_set & {"expected_quantity_value", "expected_quantity_unit"}
+    })
     purchased_qty = payload.purchased_quantity
     remaining = max((item.quantity_value or purchased_qty) - purchased_qty, 0)
     if remaining and payload.remaining_action is None:

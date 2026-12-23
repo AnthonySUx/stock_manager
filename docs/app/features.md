@@ -16,6 +16,7 @@ is scoped to the source space for seven days. These routes support it:
 - `POST /api/restock`, `PATCH /api/restock/{id}`, `POST /api/restock/{id}/done`
 - `POST /api/recipes`, `POST /api/recipes/{id}/fork`, `POST /api/recipes/{id}/copy`, `POST /api/recipes/{id}/cook`
 - `POST /api/meals`, `POST /api/meals/{id}/entries`, `POST /api/meals/{id}/copy`
+- `POST /api/wishes`, `POST /api/wishes/{id}/plan`
 - `POST /api/categories`, `POST /api/members`, `POST /api/intake/confirm`
 
 Other routes ignore the header. Without a key, writes run normally. After
@@ -29,14 +30,27 @@ Do not repeat the write under a new key.
 
 ### Conditional quantity changes
 
-When patching an item or restock quantity, optionally send the previous
-quantity in `expected_quantity_value`. A restock expectation of `null` means
-there was no quantity. Items reject `null`. The expectation alone changes
-nothing and does not count as an editable field. Omission disables comparison.
-After checking for a replay, the server compares the locked quantity at
-three decimal places. A mismatch rejects the whole patch with
-`409 item_quantity_changed` or `409 restock_quantity_changed`. Check the
-current `params.quantity` and `params.unit` before editing again.
+When patching an item or restock quantity, send the previous quantity in
+`expected_quantity_value` to detect concurrent changes. Item and restock
+requests can also send `expected_quantity_unit` with the original unlocalized
+unit. Item patches check the unit only when changing the amount or unit.
+Omit either expectation to skip its comparison. Explicit `null` matches an
+unset restock quantity or unit. Items reject null expectations. An expectation
+alone does not count as an editable field.
+
+After checking for an idempotency replay, the server compares the locked
+quantity at three decimal places and compares the unit exactly. A mismatch
+rejects the whole patch with `409 item_quantity_changed` or
+`409 restock_quantity_changed`. Check the current `params.quantity` and
+`params.unit` before editing again.
+
+Stock consumption accepts `expected_quantity_unit` for the original,
+unlocalized unit and `expected_quantity_value` for the original amount.
+The server compares the unit exactly and the amount at three decimal places
+under the same lock as the deduction. Clearing stock from the iOS item editor
+sends both expectations. Ordinary iOS consumption omits the amount expectation
+so it can deduct the requested quantity after another deduction. Omit either
+field to skip its comparison. Explicit `null` returns 422.
 
 A consumed item can be stocked again by patching its quantity to a positive
 value. Set `expected_quantity_value` to `0` to ensure it is still empty. The
@@ -181,10 +195,15 @@ Validation (returns `422`):
 ### Consume and delete
 
 - **Consume** with `POST /api/items/{id}/consume`. Each request deducts the full
-  requested quantity or returns an error. A request above the available stock
+  requested quantity or returns an error. Send `expected_quantity_unit` to
+  reject the deduction with `409 item_quantity_changed` if the original
+  unit has changed. The response includes the current `params.quantity` and
+  `params.unit`. Omit the field for the legacy behavior. Unit mismatches are
+  checked before quantity and stock status, and a successful idempotent
+  replay returns the original response. A request above the available stock
   returns `422 consume_exceeds_stock` with `params.available`. An already
   consumed item returns `409 item_already_consumed`. Stock and restock quantities
-  stay unchanged on either error.
+  stay unchanged on all of these errors.
 - Set `add_to_restock: true` in the consume body to queue the amount deducted
   for either a partial or full consume. The operation saves the stock change
   and restock entry together. The response retains the stock fields at the top
@@ -203,7 +222,8 @@ Inventory categories are stored in a `categories` table. Stock items reference o
 a category is required when a restock item is marked done and moved into stock.
 A restock item that points to a category or source item that does not exist is rejected with `400`.
 
-- Two levels at most: top-level category → subcategory.
+- Two levels at most: top-level category → subcategory. The `sort_order` field
+  accepts signed 32-bit integers on create and edit. Lower values sort first.
 - Default system categories are seeded on backend startup. Examples: 食品, 药品/健康, 家居清洁,
   个人护理, 宠物, 母婴, 电子/工具, 其他, plus subcategories such as 蔬菜, 肉类, 饮品.
 - Users can add their own top-level categories or subcategories. System categories cannot be deleted.
@@ -240,7 +260,9 @@ Entries are `pending` until bought, then `done`.
 - Mark an entry as bought with `POST /api/restock/{id}/done`, fully or in
   part. This creates the stock item and updates the entry together, or does
   neither. An entry that is already done returns `409 Conflict` and adds
-  nothing to stock.
+  nothing to stock. The purchase uses the shopping entry's unit.
+- When [AI intake](intake.md) completes or partially fills a shopping entry
+  with a quantity and unit, enter the purchased amount in the same unit.
 
 `POST /api/restock` and `PATCH /api/restock/{id}` trim `name` and reject blank
 names with `422`. When supplied, numeric `quantity_value` and
@@ -253,7 +275,18 @@ On `PATCH /api/restock/{id}`, send `null` to clear `notes`, `category_id`,
 Responses use `pending` and `done`. Use `/done` to complete a purchase.
 Any `status` key in a PATCH request returns `422 restock_status_readonly`.
 
-On `POST /api/restock/{id}/done`, the location comes from the request or the
+On `POST /api/restock/{id}/done`, optional `expected_quantity_value` and
+`expected_quantity_unit` describe the remaining quantity and raw unit shown
+during purchase review. The same omission and null rules apply. If either
+expectation differs from the locked row, the server returns
+`409 restock_quantity_changed` with the current quantity and unit, leaving
+both stock and the list unchanged. Shopping-cart and needed-now changes do
+not affect this comparison. After a conflict, refresh the list and review the
+purchase again. A replay of a successful idempotent request returns its
+original result.
+
+On `POST /api/restock/{id}/done`, the request location is trimmed and limited
+to 100 characters. The location comes from the request or the
 source stock item. If neither provides it, the request returns
 `422 restock_item_invalid` with `params.field: "location"`. Ownership is
 optional. Omit both owner fields to inherit the source item's active member
@@ -309,7 +342,8 @@ same result. Photos stay available across purchases and list cleanup.
 
 Use `GET /api/note-photos/products` to list saved products and counts, or
 `GET /api/note-photos/products/{product_key}` to list one product's photos.
-`PATCH /api/note-photos/{id}` sets `position`, and `DELETE` removes the photo.
+`PATCH /api/note-photos/{id}` sets `position` (0 through 2,147,483,647), and
+`DELETE` removes the photo.
 Uploads, reorders, and deletions can return `409 photo_upload_busy` when
 a write for the same product holds the lock for more than 10 seconds.
 `GET /api/note-photos/{id}/image` serves the JPEG, with `?size=thumb` for the

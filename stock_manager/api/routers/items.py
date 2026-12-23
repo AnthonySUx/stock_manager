@@ -31,6 +31,7 @@ from stock_manager.api.services import (
     search_items as search_items_service,
     update_item,
     check_expected_quantity,
+    check_expected_quantity_unit,
     lock_quantity_row,
 )
 
@@ -141,8 +142,11 @@ def update_item_endpoint(
     db: Session = Depends(get_session),
 ):
     """Update one or more fields of a stock item."""
-    item_data = payload.model_dump(exclude_unset=True, exclude={"expected_quantity_value"})
+    item_data = payload.model_dump(exclude_unset=True, exclude={"expected_quantity_value", "expected_quantity_unit"})
     check_quantity = "quantity_value" in item_data and "expected_quantity_value" in payload.model_fields_set
+    check_unit = bool({"quantity_value", "quantity_unit"} & item_data.keys()) and (
+        "expected_quantity_unit" in payload.model_fields_set
+    )
 
     if not item_data:
         raise APIError(400, "no_fields_to_update", "No fields to update")
@@ -154,7 +158,7 @@ def update_item_endpoint(
         except ValueError as e:
             raise APIError(400, "invalid_category", str(e))
 
-    if check_quantity:
+    if check_quantity or check_unit:
         lock_quantity_row(db, Item, item_id)
     existing = get_item(db, item_id, for_update=True)
     if existing is None:
@@ -179,12 +183,14 @@ def update_item_endpoint(
     ))
 
     if existing.status == "moved":
-        if "quantity_value" in item_data:
+        if "quantity_value" in item_data or check_unit:
             raise APIError(409, "item_not_movable", "Stock has already moved")
         item_data["status"] = "moved"
 
     if check_quantity:
         check_expected_quantity(existing, payload.expected_quantity_value)
+    if check_unit:
+        check_expected_quantity_unit(existing, payload.expected_quantity_unit)
     result = update_item(db, item_id, item_data, member=actor.member, operation_id=actor.operation_id)
     if result is None:
         raise APIError(404, "item_not_found", "Item not found")
@@ -215,6 +221,8 @@ def consume_item_endpoint(
         db,
         item_id,
         quantity=payload.quantity,
+        expected_quantity_value=payload.expected_quantity_value,
+        expected_quantity_unit=payload.expected_quantity_unit,
         add_to_restock=payload.add_to_restock, member=actor.member, operation_id=actor.operation_id,
     )
     if result is None:

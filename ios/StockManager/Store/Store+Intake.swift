@@ -89,7 +89,7 @@ extension AICandidate {
             else if sub == nil { review = L("选一个分类") }
             else if let conf = c["confidence"]?.number, conf < 0.6 { review = L("AI 不太确定，核对一下") }
         }
-        self.init(name: name, qty: qty.map(fmt) ?? "", unit: unit, subcategoryID: sub, expiryDays: days, needsReview: review)
+        self.init(name: name, qty: qty.map(editableQuantity) ?? "", unit: unit, subcategoryID: sub, expiryDays: days, needsReview: review)
         temporaryID = c["temporary_id"]?.string
         matchedRestockID = c["matched_restock_id"]?.int
         if let action = c["restock_action"]?.string, action != "none" { restockAction = action } else { restockAction = nil }
@@ -630,7 +630,18 @@ extension AppStore {
             } catch is CancellationError {
                 return false
             } catch {
-                banner = NetworkBanner(message: L("入库没成功：\(error.localizedDescription)"), retry: nil)
+                guard usesServer(client), intake === session else { return false }
+                if let mismatch = error as? API.IntakeRestockUnitMismatch {
+                    if creates.indices.contains(mismatch.index),
+                       items[mismatch.index].temporary_id == mismatch.temporary_id,
+                       let row = session.candidates.firstIndex(where: { $0.id == creates[mismatch.index].id }) {
+                        session.candidates[row].restockUnitMismatch = mismatch.reviewMessage
+                    } else {
+                        banner = NetworkBanner(message: mismatch.reviewMessage, retry: nil)
+                    }
+                } else {
+                    banner = NetworkBanner(message: L("入库没成功：\(error.localizedDescription)"), retry: nil)
+                }
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
                 return false
             }

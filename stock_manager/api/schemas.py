@@ -26,6 +26,11 @@ RestockUnitSource = Literal["stored", "localized"]
 PositiveQuantity = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 
 
+SQL_INTEGER_MAX = 2**31 - 1
+SQLInteger = Annotated[int, Field(ge=-(2**31), le=SQL_INTEGER_MAX)]
+NonnegativeSQLInteger = Annotated[int, Field(ge=0, le=SQL_INTEGER_MAX)]
+
+
 def _validate_stock_quantity(value: Decimal) -> Decimal:
     quantity = quantize_stock_quantity(value)
     if quantity <= 0:
@@ -36,6 +41,15 @@ def _validate_stock_quantity(value: Decimal) -> Decimal:
 PositiveStockQuantity = Annotated[
     Decimal, Field(gt=0, allow_inf_nan=False), AfterValidator(_validate_stock_quantity)
 ]
+
+
+def _check_text_bytes(value: str) -> str:
+    if len(value.encode("utf-8")) > 65535:
+        raise ValueError("Text must fit in 65535 UTF-8 bytes")
+    return value
+
+
+SQLText = Annotated[str, Field(max_length=65535), AfterValidator(_check_text_bytes)]
 
 
 def _strip_text(value):
@@ -83,6 +97,8 @@ def _check_date_or_infinite(value: str) -> str:
 
 DateStr = Annotated[str, AfterValidator(_check_date)]
 ExpirationStr = Annotated[str, AfterValidator(_check_date_or_infinite)]
+StoredDateStr = Annotated[str, Field(max_length=10), AfterValidator(_check_date)]
+StoredExpirationStr = Annotated[str, Field(max_length=10), AfterValidator(_check_date_or_infinite)]
 
 
 # ─── Categories ───────────────────────────────────────────────────
@@ -98,7 +114,7 @@ class CategoryCreate(BaseModel):
     parent_id: Optional[int] = None
     recipe_usage: Optional[RecipeUsage] = None
     default_shelf_life_days: Optional[ShelfLifeDays] = None
-    sort_order: int = 0
+    sort_order: SQLInteger = 0
 
 
 class CategoryUpdate(BaseModel):
@@ -106,7 +122,7 @@ class CategoryUpdate(BaseModel):
     parent_id: Optional[int] = None
     recipe_usage: Optional[RecipeUsage] = None
     default_shelf_life_days: Optional[ShelfLifeDays] = None
-    sort_order: Optional[int] = None
+    sort_order: SQLInteger | None = None
 
 
 class CategoryResponse(BaseModel):
@@ -153,16 +169,16 @@ class ItemCreate(ItemPreferences):
     owner_member_id: int | None = None
     # Defaults to today in the household timezone; filled in by the router
     # because a schema default cannot read settings (#65).
-    purchase_date: Optional[DateStr] = None
+    purchase_date: Optional[StoredDateStr] = None
     quantity_value: PositiveStockQuantity
     quantity_unit: str = Field(..., min_length=1, max_length=50)
     location: StrippedNonEmpty = Field(..., max_length=100)
-    unopened_expiration_date: ExpirationStr = Field(..., min_length=1)
-    opened_expiration_date: Optional[ExpirationStr] = None
-    opened_date: Optional[DateStr] = None
-    current_expiration_date: Optional[ExpirationStr] = None
+    unopened_expiration_date: StoredExpirationStr = Field(..., min_length=1)
+    opened_expiration_date: Optional[StoredExpirationStr] = None
+    opened_date: Optional[StoredDateStr] = None
+    current_expiration_date: Optional[StoredExpirationStr] = None
     status: Optional[str] = None
-    notes: Optional[str] = None
+    notes: SQLText | None = None
 
 
 ExpectedQuantity = Annotated[
@@ -172,20 +188,21 @@ ExpectedQuantity = Annotated[
 
 class ItemUpdate(ItemPreferences):
     expected_quantity_value: ExpectedQuantity | None = None
+    expected_quantity_unit: str | None = Field(default=None, max_length=50)
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
     label: ProductLabel = None
     category_id: Optional[int] = Field(None, gt=0)
     owner: OwnerText | None = None
     owner_member_id: int | None = None
-    purchase_date: Optional[DateStr] = None
+    purchase_date: Optional[StoredDateStr] = None
     quantity_value: Optional[PositiveStockQuantity] = None
     quantity_unit: Optional[str] = Field(None, min_length=1, max_length=50)
     location: Optional[StrippedNonEmpty] = Field(None, max_length=100)
-    unopened_expiration_date: Optional[ExpirationStr] = None
-    opened_expiration_date: Optional[ExpirationStr] = None
-    opened_date: Optional[DateStr] = None
-    current_expiration_date: Optional[ExpirationStr] = None
-    notes: Optional[str] = None
+    unopened_expiration_date: Optional[StoredExpirationStr] = None
+    opened_expiration_date: Optional[StoredExpirationStr] = None
+    opened_date: Optional[StoredDateStr] = None
+    current_expiration_date: Optional[StoredExpirationStr] = None
+    notes: SQLText | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -198,7 +215,7 @@ class ItemUpdate(ItemPreferences):
     # column is rejected with 422 instead of failing in the database.
     @field_validator(
         "name", "category_id", "owner", "purchase_date", "quantity_value", "expected_quantity_value",
-        "quantity_unit", "location", "unopened_expiration_date",
+        "quantity_unit", "expected_quantity_unit", "location", "unopened_expiration_date",
         "current_expiration_date",
         mode="before",
     )
@@ -219,6 +236,15 @@ class MoveRequest(CrossSpaceRequest):
 class ConsumeRequest(BaseModel):
     quantity: PositiveStockQuantity
     add_to_restock: bool = False
+    expected_quantity_value: ExpectedQuantity | None = None
+    expected_quantity_unit: str | None = Field(default=None, max_length=50)
+
+    @field_validator("expected_quantity_value", "expected_quantity_unit", mode="before")
+    @classmethod
+    def reject_null_for_required(cls, value, info):
+        if value is None:
+            raise ValueError(f"{info.field_name} cannot be null")
+        return value
 
 
 class ItemOwnerMember(BaseModel):
@@ -272,12 +298,13 @@ class RestockItemCreate(BaseModel):
     quantity_unit: Optional[str] = Field(None, max_length=50)
     unit_source: RestockUnitSource | None = None
     source_item_id: Optional[int] = Field(None, gt=0)
-    notes: Optional[str] = None
+    notes: SQLText | None = None
     needed_now: bool = False
 
 
 class RestockItemUpdate(BaseModel):
     expected_quantity_value: ExpectedQuantity | None = None
+    expected_quantity_unit: str | None = Field(None, max_length=50)
     needed_now: bool = False
     name: Optional[StrippedNonEmpty] = Field(None, max_length=255)
     label: ProductLabel = None
@@ -285,7 +312,7 @@ class RestockItemUpdate(BaseModel):
     quantity_value: Optional[PositiveStockQuantity] = None
     quantity_unit: Optional[str] = Field(None, max_length=50)
     unit_source: RestockUnitSource | None = None
-    notes: Optional[str] = None
+    notes: SQLText | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -304,16 +331,18 @@ class RestockItemUpdate(BaseModel):
 
 class RestockDoneRequest(BaseModel):
     purchased_quantity: PositiveStockQuantity
+    expected_quantity_value: ExpectedQuantity | None = None
+    expected_quantity_unit: str | None = Field(None, max_length=50)
     remaining_action: Literal["keep", "drop"] | None = None
     # Fields for adding to stock
     category_id: Optional[int] = Field(None, gt=0)
     owner: OwnerText | None = None
     owner_member_id: int | None = None
-    purchase_date: Optional[DateStr] = None
-    location: Optional[str] = None
-    unopened_expiration_date: Optional[ExpirationStr] = None
-    opened_expiration_date: Optional[ExpirationStr] = None
-    opened_date: Optional[DateStr] = None
+    purchase_date: Optional[StoredDateStr] = None
+    location: Annotated[str, BeforeValidator(_strip_text), Field(max_length=100)] | None = None
+    unopened_expiration_date: Optional[StoredExpirationStr] = None
+    opened_expiration_date: Optional[StoredExpirationStr] = None
+    opened_date: Optional[StoredDateStr] = None
 
 
 class RestockDoneResponse(BaseModel):

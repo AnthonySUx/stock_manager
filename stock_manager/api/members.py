@@ -20,11 +20,17 @@ from stock_manager.api.auth import AuthContext, require_auth
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.models import HouseholdMember
+from stock_manager.api.schemas import SQL_INTEGER_MAX
+
 
 MEMBER_NAME_MAX_LENGTH = 30
 _PIN_ITERATIONS = 200_000
 _PIN_WINDOW_SECONDS = 300
 _PIN_ATTEMPTS = 5
+
+
+def next_member_position(members: list[HouseholdMember]) -> int:
+    return min(max((member.position for member in members), default=-1) + 1, SQL_INTEGER_MAX)
 
 
 def member_name_key(name: str) -> str:

@@ -3,7 +3,7 @@
 from collections import Counter
 from datetime import date, timedelta
 
-from sqlalchemy import case, or_, select
+from sqlalchemy import case, or_, select, update
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from stock_manager.api import activity
@@ -13,7 +13,7 @@ from stock_manager.api.errors import APIError
 from stock_manager.api.localization import today
 from stock_manager.api.meal_schemas import MEAL_SLOTS, MealCopy, MealCreate, MealEntryInput
 from stock_manager.api.space_scope import current_space, missing_id_status, use_space
-from stock_manager.api.models import Meal, MealEntry, MealEntryVote, Recipe, RecipeUsageHistory
+from stock_manager.api.models import Meal, MealEntry, MealEntryVote, MealWish, Recipe, RecipeUsageHistory, utcnow
 
 _MAX_DATE_SPAN = 61
 
@@ -56,13 +56,40 @@ def get_meal(db: Session, meal_id: int, *, for_update: bool = False) -> Meal:
     if 0 < meal_id <= 2**63 - 1:
         statement = select(Meal).where(Meal.id == meal_id)
         if for_update:
-            statement = statement.with_for_update()
+            if db.get_bind().dialect.name == "sqlite":
+                # SQLite 忽略 FOR UPDATE，先取得写锁，再读取仍存在的这顿饭。
+                db.execute(
+                    update(Meal).where(
+                        Meal.id == meal_id, Meal.space_id == current_space(db), Meal.deleted_at.is_(None),
+                    ).values(updated_at=Meal.updated_at).execution_options(synchronize_session=False),
+                )
+            statement = statement.with_for_update().execution_options(populate_existing=True)
         else:
             statement = statement.options(_with_entries())
         meal = db.scalar(statement)
     if meal is None:
         raise APIError(404, "meal_not_found", "Meal not found")
     return meal
+
+
+def soft_delete_meal(db: Session, meal: Meal, member_id: int | None) -> None:
+    entries = select(MealEntry).where(MealEntry.meal_id == meal.id)
+    entry_ids = select(MealEntry.id).where(MealEntry.meal_id == meal.id)
+    activity.note_deleted(db, db.scalars(select(MealEntryVote).where(MealEntryVote.entry_id.in_(entry_ids))))
+    activity.note_deleted(db, db.scalars(entries))
+    for model in (MealWish, RecipeUsageHistory):
+        match = (model.space_id == current_space(db), model.meal_id == meal.id)
+        activity.note_bulk_change(db, db.scalars(select(model).where(*match)), {"meal_id": None})
+        db.execute(update(model).where(*match).values(meal_id=None))
+    meal.deleted_at = utcnow()
+    meal.deleted_by_member_id = member_id
+
+
+def meal_has_entries(db: Session, meal_id: int) -> bool:
+    # 锁定读读取最新已提交的菜，避免 MySQL 在可重复读下使用旧快照。
+    return db.scalar(
+        select(MealEntry.id).where(MealEntry.meal_id == meal_id).limit(1).with_for_update(),
+    ) is not None
 
 
 def require_planned(meal: Meal) -> None:

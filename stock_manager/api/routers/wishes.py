@@ -9,12 +9,13 @@ from stock_manager.api import activity
 from stock_manager.api import localization, wish_services as service
 from stock_manager.api.calendar_services import last_cooked_dates
 from stock_manager.api.db import get_session
+from stock_manager.api.idempotency import WriteRoute, retryable
 from stock_manager.api.meal_schemas import VoteInput
 from stock_manager.api.members import ActivityActor, require_member
 from stock_manager.api.models import HouseholdMember, MealWish, MealWishVote
 from stock_manager.api.wish_schemas import WishCreate, WishPlan, WishResponse, WishStatus
 
-router = APIRouter()
+router = APIRouter(route_class=WriteRoute)
 DBSession = Annotated[Session, Depends(get_session)]
 ActingMember = Annotated[HouseholdMember, Depends(require_member)]
 
@@ -41,6 +42,7 @@ def list_wishes(db: DBSession, status: WishStatus = "open"):
 
 
 @router.post("", response_model=WishResponse, status_code=201)
+@retryable
 @activity.audited()
 def create_wish(actor: ActivityActor, data: WishCreate, db: DBSession, member: ActingMember):
     wish = service.create_wish(db, data, member.id)
@@ -50,6 +52,7 @@ def create_wish(actor: ActivityActor, data: WishCreate, db: DBSession, member: A
 
 
 @router.post("/{wish_id}/plan", response_model=WishResponse)
+@retryable
 @activity.audited()
 def plan_wish(
     wish_id: int, data: WishPlan, db: DBSession,

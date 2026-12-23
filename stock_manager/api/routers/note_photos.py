@@ -6,7 +6,7 @@ from hashlib import sha256
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, Response
-from pydantic import BaseModel, Field, computed_field
+from pydantic import BaseModel, computed_field
 from sqlalchemy import Connection, func, select, text
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,7 @@ from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import ActivityActor
 from stock_manager.api.models import ProductNotePhoto, RestockItem
+from stock_manager.api.schemas import SQL_INTEGER_MAX, NonnegativeSQLInteger
 from stock_manager.api.uploads import read_note_photo_file
 
 router = APIRouter(tags=["Note Photos"], dependencies=[Depends(media.require_media)])
@@ -56,7 +57,7 @@ class NotePhotoProduct(BaseModel):
 
 
 class NotePhotoUpdate(BaseModel):
-    position: int = Field(ge=0)
+    position: NonnegativeSQLInteger
 
 
 def _restock(db: Session, item_id: int, *, lock: bool = False) -> RestockItem:
@@ -135,7 +136,7 @@ def add_restock_photo(
             photo = ProductNotePhoto(
                 product_key=key,
                 display_name=photos[0].display_name if photos else item.name,
-                position=photos[-1].position + 1 if photos else 0,
+                position=min(photos[-1].position + 1, SQL_INTEGER_MAX) if photos else 0,
                 created_by_member_id=activity.actor_member_id(actor.member),
                 sha256=stored.sha256, width=stored.width, height=stored.height, byte_size=stored.bytes,
             )
