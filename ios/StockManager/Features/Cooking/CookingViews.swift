@@ -446,7 +446,7 @@ struct DeductionPage<Extra: View>: View {
                 Card(padding: 0) {
                     VStack(spacing: 0) {
                         ForEach(Array(lines.enumerated()), id: \.element.id) { idx, _ in
-                            DeductRow(line: $lines[idx])
+                            DeductRow(line: $lines[idx], choices: CookPlanner.choices(for: lines[idx], in: lines))
                             if idx < lines.count - 1 { RowDivider(inset: 56) }
                         }
                     }
@@ -474,7 +474,7 @@ struct DeductionPage<Extra: View>: View {
             BottomBar {
                 VStack(spacing: Space.xs) {
                     Button {
-                        let ds = lines.flatMap(\.deductions)
+                        let ds = CookPlanner.deductions(from: lines, store: store)
                         store.cookNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
                         confirm(ds)
                     } label: { Text(pending > 0 ? L("还有 \(pending) 样要选量") : confirmTitle) }
@@ -491,6 +491,7 @@ struct DeductionPage<Extra: View>: View {
 struct DeductRow: View {
     @Environment(AppStore.self) private var store
     @Binding var line: DeductLine
+    let choices: [IngredientMatch]
     @State private var switching = false
 
     /// 行内步进：0 = 不扣这一项
@@ -541,7 +542,7 @@ struct DeductRow: View {
                                 .contentTransition(.numericText())
                         }
                         Spacer(minLength: 0)
-                        if line.options.count > 1 {
+                        if choices.count > 1 {
                             Button(switching ? L("收起") : L("换一份")) { withAnimation(Motion.snappy) { switching.toggle() } }
                                 .font(.caption.weight(.semibold)).foregroundStyle(Tone.inkSoft).buttonStyle(.plain)
                         }
@@ -567,7 +568,7 @@ struct DeductRow: View {
 
     private var itemChoices: some View {
         FlowLayout(spacing: Space.xs) {
-            ForEach(line.options, id: \.item.id) { m in
+            ForEach(choices, id: \.item.id) { m in
                 SelectChip(text: "\(m.item.name) \(qtyText(m.item.quantity, m.item.unit))", selected: m.item.id == line.itemID) {
                     line = CookPlanner.switched(line, to: m.item, store: store)
                 }

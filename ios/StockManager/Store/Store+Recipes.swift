@@ -405,7 +405,7 @@ extension AppStore {
 
     struct Deduction {
         let itemID: UUID
-        let amount: Double
+        var amount: Double
         /// 这份归哪道菜（服务器核对过的一顿饭才知道，#113）；同一道菜出现两次时 occurrence 区分。nil = 不知道
         var recipeID: UUID? = nil
         var occurrence = 0

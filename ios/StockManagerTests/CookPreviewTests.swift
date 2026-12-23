@@ -285,6 +285,79 @@ final class CookPreviewTests: XCTestCase {
         XCTAssertEqual(consumed(359), [[7: 2, 8: 1]])
     }
 
+    /// 要 3 个：第一盒（7）2 个 + 第二盒（8）1 个；家里还有第三盒（9）10 个
+    private func splitEggs() async throws -> (store: AppStore, meal: [Recipe], lines: [DeductLine], third: InventoryItem) {
+        previewResponse = (200, #"""
+        {"recipes": [\#(Self.recipe(359, suggestions: [Self.egg(2, also: (8, 1))]))], "shortages": []}
+        """#)
+        let store = try await connected()
+        itemResponses = [(200, "[" + Self.inventoryEgg(quantity: 2) + "," + Self.inventoryEgg(id: 8, quantity: 6) + ","
+                          + Self.inventoryEgg(id: 9, quantity: 10) + "]")]
+        let meal = try recipes(store, [359])
+        let lines = CookPlanner.deductions(try await store.checkMeal(meal), store: store)
+        XCTAssertEqual(lines.map(\.amount), [2, 1])
+        return (store, meal, lines, try XCTUnwrap(store.item(RemoteID.uuid(.item, 9))))
+    }
+
+    func testSwitchingOneOfTwoBatchesMovesOnlyThatPart() async throws {
+        var (store, meal, lines, third) = try await splitEggs()
+        lines[1] = CookPlanner.switched(lines[1], to: third, store: store)
+        XCTAssertEqual(lines.map(\.amount), [2, 1], "still 3 in total, not 2 + 3")
+        XCTAssertFalse(lines[1].basis.contains("菜谱"), lines[1].basis)
+        XCTAssertTrue(lines[1].basis.contains("西红柿炒鸡蛋"), lines[1].basis)
+
+        store.pushCook(recipeIDs: meal.map(\.id), deductions: CookPlanner.deductions(from: lines, store: store))
+        await store.waitForPendingWrites()
+        XCTAssertEqual(consumed(359), [[7: 2, 9: 1]])
+        XCTAssertNil(store.banner)
+    }
+
+    func testAnEditedPartIsKeptWhenSwitchingAndASmallBatchDoesNotShrinkItForGood() async throws {
+        var (store, _, lines, third) = try await splitEggs()
+        let first = try XCTUnwrap(store.item(lines[0].itemID))
+        var small = third
+        small.id = UUID(); small.quantity = 1
+        store.items.append(small)
+
+        var line = CookPlanner.switched(lines[0], to: small, store: store)
+        XCTAssertEqual(line.amount, 1, "capped at what the batch has")
+        line = CookPlanner.switched(line, to: first, store: store)
+        XCTAssertEqual(line.amount, 2, "back to the full part")
+
+        lines[1].amount = 4
+        line = CookPlanner.switched(lines[1], to: third, store: store)
+        XCTAssertEqual(line.amount, 4, "the amount I set moves along")
+        XCTAssertEqual(line.deductions.map(\.amount), [4])
+    }
+
+    func testAPartSwitchedToAnotherUnitConvertsOnlyThatPart() async throws {
+        var (store, _, lines, third) = try await splitEggs()
+        third.id = UUID(); third.unit = "g"; third.quantity = 1000
+        store.items.append(third)
+        let line = CookPlanner.switched(lines[1], to: third, store: store)
+        XCTAssertEqual(line.amount, 50, "one egg, not three")
+        XCTAssertEqual(line.deductions.map(\.recipeID), lines[1].deductions.map(\.recipeID), "still that dish's share")
+        lines[1] = line
+        XCTAssertEqual(CookPlanner.switched(line, to: try XCTUnwrap(store.item(RemoteID.uuid(.item, 9))), store: store).amount, 1)
+    }
+
+    func testABatchAnotherLineUsesIsNotOfferedAndIsNeverSentTwice() async throws {
+        var (store, meal, lines, _) = try await splitEggs()
+        XCTAssertEqual(CookPlanner.choices(for: lines[0], in: lines).compactMap { store.backendID($0.item.id, .item) }.sorted(), [7, 9])
+
+        // 就算两行落到同一盒，发出去也只有一条
+        lines[0] = CookPlanner.switched(lines[0], to: try XCTUnwrap(store.item(lines[1].itemID)), store: store)
+        let merged = CookPlanner.deductions(from: lines, store: store)
+        XCTAssertEqual(merged.map(\.amount), [3])
+        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        await store.waitForPendingWrites()
+        XCTAssertEqual(consumed(359), [[8: 3]])
+        XCTAssertNil(store.banner, "the server would reject the same item twice")
+
+        lines[0].amount = 6; lines[1].amount = 4
+        XCTAssertEqual(CookPlanner.deductions(from: lines, store: store).map(\.amount), [6], "never more than the batch has")
+    }
+
     func testThePrepListShowsEveryBatchAnIngredientIsTakenFrom() async throws {
         // 要 3 个：第一盒（7）2 个不够，服务器从第二盒（8）补 1 个。清单那行要说家里两盒，不只说 2 个
         previewResponse = (200, #"""
@@ -411,6 +484,9 @@ final class CookPreviewTests: XCTestCase {
             return previewResponse
         case ("POST", _) where path.hasPrefix("/api/recipes/") && path.hasSuffix("/cook"):
             let id = Int(path.split(separator: "/")[2]) ?? 0
+            // 和真的服务器一样：一个请求里同一份库存不能出现两次
+            let ids = (body["consume_items"] as? [[String: Any]] ?? []).compactMap { $0["item_id"] as? Int }
+            if Set(ids).count != ids.count { return (422, #"{"code": "duplicate_item", "params": {}, "detail": "Duplicate stock item"}"#) }
             if nothingConsumed.remove(id) != nil { return (409, #"{"code": "cook_nothing_consumed", "params": {}, "detail": "nothing"}"#) }
             if shortOnEggs.contains(id) {
                 return (200, #"{"usage_history_id": 1, "message": "ok", "recipe_id": \#(id), "title": "菜", "lines": [{"item_id": 7, "ingredient_name": "鸡蛋", "result": "insufficient", "consumed_quantity": 1, "requested": 3, "available": 1}]}"#)

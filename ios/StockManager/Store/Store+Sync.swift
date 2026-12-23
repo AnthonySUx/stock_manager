@@ -432,8 +432,11 @@ extension AppStore {
         }
         for (index, rid) in recipeIDs.enumerated() {
             let name = recipe(rid)?.name ?? ""
-            let mine: [(local: UUID, amount: Double, name: String)] = deductions.filter { owner($0) == index }.map { d in
-                (d.itemID, d.amount, item(d.itemID)?.name ?? "")
+            // 一个请求里同一份库存只能出现一次（duplicate_item）：不知道归哪道菜的也算在第一道，可能和它自己那份重复
+            var mine: [(local: UUID, amount: Double, name: String)] = []
+            for d in deductions where owner(d) == index {
+                if let i = mine.firstIndex(where: { $0.local == d.itemID }) { mine[i].amount += d.amount }
+                else { mine.append((d.itemID, d.amount, item(d.itemID)?.name ?? "")) }
             }
             // 笔记记在第一道菜的做饭记录上（和扣库存放在同一条）
             let myNote = index == 0 && !note.isEmpty ? note : nil
