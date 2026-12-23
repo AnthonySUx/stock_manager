@@ -75,6 +75,10 @@ extension AppStore {
                 store.wishesAwaitingCreate.remove(wish.id)
                 guard store.usesServer(client), !Task.isCancelled else { return }
                 store.createdIDs[wish.id] = created.id
+                if let i = store.wishes.firstIndex(where: { $0.id == wish.id }), wish.recipeID != nil {
+                    store.wishes[i].lastCookedOn = created.lastCookedOn
+                    store.wishes[i].lastCookedKnown = true
+                }
             } catch {
                 store.wishesAwaitingCreate.remove(wish.id)
                 if store.usesServer(client), !(error is CancellationError) {
@@ -141,7 +145,8 @@ extension AppStore {
             return false
         }
         let dish = MenuEntry(recipeID: w.recipeID, text: w.text, meal: slot, proposedBy: w.proposedBy,
-                             proposedAt: w.createdAt, origin: .plan, reactions: w.reactions)
+                             proposedAt: w.createdAt, origin: .plan, reactions: w.reactions,
+                             lastCookedOn: w.lastCookedOn, lastCookedKnown: w.lastCookedKnown)
         let newMeal = existing == nil ? PlannedMeal(day: day, slot: slot, createdBy: meID, dishes: [dish]) : nil
         let mealID = existing?.id ?? newMeal!.id
         let reopens = existing?.status == .done
@@ -184,6 +189,7 @@ extension AppStore {
             // 新加的那道：这顿里本机还不认识的、排在最后的（家人同时加的菜不会被认错）
             if let created = fresh.entries.filter({ !known.contains($0.id) }).max(by: { $0.position < $1.position }) {
                 store.createdIDs[dish.id] = created.id
+                store.learnLastCooked(dish.id, from: created)
             }
         }
         if ok && server != nil && newMeal != nil { mealsAwaitingCreate.insert(mealID) }
@@ -234,7 +240,7 @@ extension AppStore {
                         day: APIDate.date(w.targetDate), slot: w.targetSlot.flatMap(MealSlot.init(serverValue:)),
                         proposedBy: RemoteID.uuid(.member, w.proposedByMemberId),
                         createdAt: APIDate.timestamp(w.createdAt) ?? .now, reactions: reactions,
-                        lastCookedOn: APIDate.date(w.lastCookedOn))
+                        lastCookedOn: w.recipeId == nil ? nil : w.lastCookedOn, lastCookedKnown: true)
     }
 
     /// 这台设备上提的想吃，建好后服务器给了 id：刷新时沿用本机的 id，开着的投票表才对得上

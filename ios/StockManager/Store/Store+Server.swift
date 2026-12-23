@@ -38,6 +38,7 @@ extension AppStore {
             server = nil
             serverIngredientLexicon = nil
             serverHouseholdLocale = nil
+            serverHouseholdZone = nil
             DishPhotos.bundledPhotosEnabled = true
             RemotePhotos.client = nil
             throw error
@@ -328,6 +329,7 @@ extension AppStore {
         }
 
         serverHouseholdLocale = settings.defaultLocale
+        serverHouseholdZone = settings.defaultTimezone
         expiringDays = Int(settings.expirationReminderDays) ?? expiringDays
         if let zone = settings.defaultTimezone, let city = TimezoneCity.city(for: zone) { timezoneCity = city }
         cookware = mapper.cookware(settings.kitchenEquipment)

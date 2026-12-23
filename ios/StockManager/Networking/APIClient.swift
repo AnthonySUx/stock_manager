@@ -129,6 +129,7 @@ enum APIErrorText {
         case "meal_entry_order_invalid": return L("菜的顺序和服务器上的对不上，刷新后再排一次")
         case "meal_recipe_mismatch": return L("这道菜不在这顿饭里了")
         case "meal_date_range_invalid": return L("一次最多看 62 天的餐计划")
+        case "calendar_range_invalid": return L("一次最多看 62 天的日历")
         case "wish_not_found": return L("这条想吃已经不在了")
         case "wish_not_open": return L("这条想吃已经排进餐计划，或者不采纳了")
         case "wish_entry_invalid": return L("这道菜谱已经不在了")
@@ -289,7 +290,11 @@ struct APIClient: Sendable {
             try await sendEmpty("meals/\(meal)/entries/\(entry)/vote", method: "DELETE")
         }
     }
-    /// #208：复制到当前账号的另一个空间，返回目标空间里的新的一顿饭
+    /// 家庭日历：from、to 都含在内，最多 62 天
+    func calendar(from: String, to: String) async throws -> API.CalendarResponse {
+        try await get("calendar", query: [URLQueryItem(name: "from", value: from), URLQueryItem(name: "to", value: to)])
+    }
+
     func wishes(status: String = "open") async throws -> [API.Wish] {
         try await get("wishes", query: [URLQueryItem(name: "status", value: status)])
     }
@@ -304,6 +309,7 @@ struct APIClient: Sendable {
         }
     }
 
+    /// #208：复制到当前账号的另一个空间，返回目标空间里的新的一顿饭
     func copyMeal(_ id: Int, to space: Int, status: String) async throws -> API.Meal {
         try await send("meals/\(id)/copy", method: "POST", body: API.MealCopy(targetSpaceId: space, status: status))
     }

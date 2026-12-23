@@ -13,6 +13,8 @@ final class MealPlanTests: XCTestCase {
     private var freshMeal: String?
     private var afterDeleteEntry: (() -> Void)?
     private var failCreate = false
+    /// 新加的菜，服务器回话里带的上次做的日期
+    private var addedCookedOn: String?
     /// 依次回给 POST …/cook、DELETE /api/meals… 的响应；用完了回正常的
     private var cookResponses: [(Int, String)] = []
     private var deleteResponses: [(Int, String)] = []
@@ -301,6 +303,52 @@ final class MealPlanTests: XCTestCase {
         XCTAssertEqual(add.body["text"] as? String, "想出去吃")
         XCTAssertEqual(store.backendID(store.meals[0].id, .meal), 40)
         XCTAssertEqual(store.backendID(store.meals[0].dishes[1].id, .mealEntry), 401)
+    }
+
+    // MARK: 刚加的菜「N 天前吃过」（#189）
+
+    func testADishAddedToANewMealShowsWhenItWasLastCookedWithoutARefresh() async throws {
+        let store = try await connected()
+        addedCookedOn = store.householdToday()
+        store.propose(RemoteID.uuid(.recipe, 359), origin: .library, meal: .dinner, day: .day(1))
+        XCTAssertNil(store.lastCookedText(store.meals[0].dishes[0]), "not known yet: say nothing, not 还没做过")
+        await store.waitForPendingWrites()
+        XCTAssertFalse(requests.contains { $0.method == "GET" }, "no refresh was needed")
+        XCTAssertEqual(store.lastCookedText(store.meals[0].dishes[0]), L("今天吃过"))
+    }
+
+    func testADishAddedToAnExistingMealShowsWhenItWasLastCookedWithoutARefresh() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, text: "米饭", votes: [])])]
+        let store = try await connected()
+        addedCookedOn = store.householdToday()
+        store.addDish(recipeID: RemoteID.uuid(.recipe, 359), text: nil, day: .now, slot: .lunch)
+        XCTAssertNil(store.lastCookedText(store.meals[0].dishes[1]), "not known yet")
+        await store.waitForPendingWrites()
+        XCTAssertFalse(requests.contains { $0.method == "GET" })
+        XCTAssertEqual(store.lastCookedText(store.meals[0].dishes[1]), L("今天吃过"))
+    }
+
+    func testADishNeverCookedSaysSoOnlyOnceTheServerHasAnswered() async throws {
+        let store = try await connected()
+        store.propose(RemoteID.uuid(.recipe, 359), origin: .library, meal: .dinner, day: .day(1))
+        XCTAssertNil(store.lastCookedText(store.meals[0].dishes[0]))
+        await store.waitForPendingWrites()
+        XCTAssertEqual(store.lastCookedText(store.meals[0].dishes[0]), L("还没做过"))
+
+        // 没连服务器时，做饭记录都在这台设备上：没有就是没做过
+        let local = localStore()
+        local.cookHistory = [:]
+        local.propose(local.recipes[0].id, origin: .library, meal: .dinner, day: .day(1))
+        XCTAssertEqual(local.lastCookedText(local.meals[0].dishes[0]), L("还没做过"))
+    }
+
+    func testADishAddedAgainUsesTheDateItsOtherMealAlreadyHas() async throws {
+        let today = APIDate.string(.now)
+        serverMeals = [meal(10, date: today, slot: "lunch", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", lastCooked: "2026-12-01", votes: [])])]
+        let store = try await connected()
+        store.propose(RemoteID.uuid(.recipe, 359), origin: .library, meal: .dinner, day: .day(1))
+        let added = try XCTUnwrap(store.meals(on: .day(1)).first?.dishes.first)
+        XCTAssertEqual(store.lastCooked(added), "2026-12-01", "known from the lunch, before the server answers")
     }
 
     func testVoteMoveSkipNoteOrderAndDeleteRequests() async throws {
@@ -592,7 +640,7 @@ final class MealPlanTests: XCTestCase {
             let id = nextMealID
             nextMealID += 1
             let entries = (body["entries"] as? [[String: Any]] ?? []).enumerated().map { i, e in
-                entry(id * 10 + i, recipe: e["recipe_id"] as? Int, text: e["text"] as? String, title: (e["text"] as? String) ?? "菜", votes: [])
+                entry(id * 10 + i, recipe: e["recipe_id"] as? Int, text: e["text"] as? String, title: (e["text"] as? String) ?? "菜", lastCooked: addedCookedOn, votes: [])
             }
             let created = meal(id, date: body["date"] as! String, slot: body["slot"] as! String, entries: entries)
             serverMeals.append(created)   // 和真的服务器一样，之后的刷新读得到这顿
@@ -601,7 +649,8 @@ final class MealPlanTests: XCTestCase {
             let id = Int(p.split(separator: "/")[2])!
             return (201, meal(id, date: APIDate.string(.day(1)), slot: "dinner", entries: [
                 entry(id * 10, recipe: 359, title: "西红柿炒鸡蛋", votes: []),
-                entry(id * 10 + 1, text: body["text"] as? String, title: body["text"] as? String ?? "", votes: []),
+                entry(id * 10 + 1, recipe: body["recipe_id"] as? Int, text: body["text"] as? String, title: body["text"] as? String ?? "菜",
+                      lastCooked: addedCookedOn, votes: []),
             ]))
         case ("PUT", let p) where p.hasSuffix("/vote"):
             return (200, entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [(1, body["value"] as? String ?? "want")]))

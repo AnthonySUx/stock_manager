@@ -426,6 +426,10 @@ struct MenuEntryRow: View {
                     MenuStatusBadge(status: entry.status).fixedSize(horizontal: true, vertical: false)
                 }
             }
+            // 投票时参考：上次是哪天吃的（#189）。做好了就不用再提
+            if !entry.isCooked, let last = store.lastCookedText(entry) {
+                Text(last).font(.caption).foregroundStyle(Tone.inkFaint)
+            }
         }
         .contentShape(Rectangle())
     }
