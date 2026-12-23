@@ -364,20 +364,27 @@ extension AppStore {
     @discardableResult
     func addToShopping(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID? = nil,
                        silent: Bool = false, sourceName: String? = nil, unitSource: UnitSource = .stored) -> Bool {
+        guard let row = pendingShoppingAddition(name: name, qty: qty, unit: unit, source: source, linkedItemID: linkedItemID,
+                                                silent: silent, sourceName: sourceName, unitSource: unitSource) else { return false }
+        return commit("加入购物清单", toast: silent ? nil : L("已加入购物清单")) {
+            self.shopping.insert(row, at: 0)
+            self.log(L("把 \(name) 加入了购物清单"), symbol: "cart.badge.plus")
+        }
+    }
+
+    func pendingShoppingAddition(name: String, qty: Double?, unit: String, source: ShoppingSource, linkedItemID: UUID?,
+                                 silent: Bool, sourceName: String? = nil, unitSource: UnitSource = .stored) -> ShoppingItem? {
         let matchName = sourceName ?? name
         if let existing = pendingShopping(named: matchName) {
             if !silent { showToast(L("清单里已有「\(existing.name)」"), symbol: "info.circle") }
-            return false
+            return nil
         }
         var s = ShoppingItem(name: name, quantity: qty, unit: unit, source: source, addedBy: meID, linkedItemID: linkedItemID,
                              sourceName: sourceName, unitSource: unitSource)
         s.categoryID = guessShoppingCategory(for: matchName)
         // 菜谱缺料、备菜缺口加进来的，就是为今天这顿饭买的：加入时打上「现在就要买」
         if case .recipeGap = source { s.forToday = true }
-        return commit("加入购物清单", toast: silent ? nil : L("已加入购物清单")) {
-            self.shopping.insert(s, at: 0)
-            self.log(L("把 \(name) 加入了购物清单"), symbol: "cart.badge.plus")
-        }
+        return s
     }
 
     func acceptSuggestion(_ s: RestockSuggestion) {
@@ -430,6 +437,7 @@ extension AppStore {
         if !isServerMode, pendingShopping(named: s.matchName) != nil { return }
         var rest = ShoppingItem(name: s.name, quantity: shortfall, unit: s.unit, source: s.source, addedBy: s.addedBy, addedAt: .now,
                                 note: s.note, linkedItemID: s.linkedItemID, sourceName: s.sourceName, unitSource: s.unitSource)
+        rest.hasExplicitEmptyUnit = s.hasExplicitEmptyUnit
         rest.forToday = s.forToday
         rest.categoryID = s.categoryID
         rest.notePhotos = PhotoStore.copy(s.notePhotos, toShopping: rest.id)
@@ -481,6 +489,8 @@ extension AppStore {
         var expiry: Date?
         var mergeTargetID: UUID?
         var stockCategoryID: UUID?
+        var expectedRestock: RestockQuantityExpectation?
+        var remainingAction: String?
     }
 
     /// 购买完成入库：按“已买未入库”数量入库，重复点击不会重复加
@@ -496,7 +506,7 @@ extension AppStore {
             } else {
                 category = nil
             }
-            if reviewed, shopping[si].isDone {
+            if reviewed, shopping[si].isDone || isServerMode {
                 // 审核时改了数量：以审核为准（多买了就记多买的）
                 shopping[si].boughtQty = shopping[si].stockedQty + e.qty
             }
@@ -512,7 +522,11 @@ extension AppStore {
                 let row = shopping[si]
                 let item = InventoryItem(name: e.name, quantity: qty, unit: isServerMode ? row.unit : e.unit, subcategoryID: category ?? guessSubcategory(for: e.name),
                                          expiry: e.expiry, location: e.location, createdBy: meID)
-                if isServerMode { shopping[si].stockedItemID = item.id }
+                if isServerMode {
+                    shopping[si].stockedItemID = item.id
+                    shopping[si].stockInExpectation = e.expectedRestock
+                    shopping[si].stockInRemainingAction = e.remainingAction
+                }
                 addItem(item)
             }
             shopping[si].stockedQty += qty

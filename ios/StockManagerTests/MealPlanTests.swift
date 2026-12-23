@@ -6,11 +6,12 @@ import XCTest
 @MainActor
 final class MealPlanTests: XCTestCase {
 
-    private var requests: [(method: String, path: String, body: [String: Any])] = []
+    private var requests: [(method: String, path: String, body: [String: Any], query: String?)] = []
     private var serverMeals: [String] = []
     private var nextMealID = 40
     /// GET /api/meals/{id} 回的那顿（拿掉最后一道菜后重新读）
     private var freshMeal: String?
+    private var afterDeleteEntry: (() -> Void)?
     private var failCreate = false
     /// 依次回给 POST …/cook、DELETE /api/meals… 的响应；用完了回正常的
     private var cookResponses: [(Int, String)] = []
@@ -182,29 +183,70 @@ final class MealPlanTests: XCTestCase {
         XCTAssertEqual(restored.entryIDs, [RemoteID.uuid(.mealEntry, 400)])
     }
 
-    /// 2. 拿掉最后一道菜只删这道；服务器上这顿还有别人刚加的菜时不删整顿，放回来
     func testRemovingTheLastDishKeepsADishSomeoneElseJustAdded() async throws {
-        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
         let store = try await connected()
-        freshMeal = meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(105, text: "饺子", votes: [])])
-        store.removeDish(RemoteID.uuid(.mealEntry, 100))
+        store.propose(RemoteID.uuid(.recipe, 359), origin: .library, meal: .lunch, day: .now)
+        await store.waitForPendingWrites()
+        let local = try XCTUnwrap(store.todayMeal(.lunch))
+        let dish = try XCTUnwrap(local.dishes.first)
+        XCTAssertEqual(store.backendID(local.id, .meal), 40)
+        XCTAssertEqual(store.backendID(dish.id, .mealEntry), 400)
+        requests.removeAll()
+        afterDeleteEntry = { [unowned self] in
+            self.freshMeal = self.meal(40, date: APIDate.string(.now), slot: "lunch", entries: [self.entry(405, text: "饺子", votes: [])])
+        }
+        store.removeDish(dish.id)
         await store.waitForPendingWrites()
 
-        let writes = requests.filter { $0.method != "GET" }.map { "\($0.method) \($0.path)" }
-        XCTAssertEqual(writes, ["DELETE /api/meals/10/entries/100"])
-        XCTAssertEqual(store.plannedMeal(RemoteID.uuid(.meal, 10))?.dishes.map(\.id), [RemoteID.uuid(.mealEntry, 105)])
+        assertLastDishRequest(mealID: 40, entryID: 400)
+        XCTAssertEqual(store.plannedMeal(local.id)?.dishes.map(\.id), [RemoteID.uuid(.mealEntry, 405)])
+        XCTAssertNil(store.banner)
     }
 
-    func testRemovingTheLastDishDeletesTheMealWhenTheServerSaysItIsEmpty() async throws {
-        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
+    func testRemovingTheLastDishKeepsANoteSomeoneElseJustAdded() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, text: "米饭", votes: [])])]
         let store = try await connected()
-        freshMeal = meal(10, date: APIDate.string(.now), slot: "lunch", entries: [])
+        afterDeleteEntry = { [unowned self] in
+            self.freshMeal = self.meal(10, date: APIDate.string(.now), slot: "lunch", note: "不要放葱", entries: [])
+        }
         store.removeDish(RemoteID.uuid(.mealEntry, 100))
         await store.waitForPendingWrites()
 
-        let writes = requests.filter { $0.method != "GET" }.map { "\($0.method) \($0.path)" }
-        XCTAssertEqual(writes, ["DELETE /api/meals/10/entries/100", "DELETE /api/meals/10"])
+        assertLastDishRequest()
+        XCTAssertEqual(store.plannedMeal(RemoteID.uuid(.meal, 10))?.note, "不要放葱")
+        XCTAssertEqual(store.plannedMeal(RemoteID.uuid(.meal, 10))?.dishes, [])
+        XCTAssertNil(store.banner)
+    }
+
+    func testRemovingTheLastDishAcceptsTheServerDeletingTheMeal() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, text: "米饭", votes: [])])]
+        let store = try await connected()
+        store.removeDish(RemoteID.uuid(.mealEntry, 100))
+        await store.waitForPendingWrites()
+
+        assertLastDishRequest()
         XCTAssertNil(store.plannedMeal(RemoteID.uuid(.meal, 10)))
+        XCTAssertNil(store.banner)
+    }
+
+    func testRemovingTheLastDishOnAnOlderServerLeavesTheEmptyMealAlone() async throws {
+        serverMeals = [meal(10, date: APIDate.string(.now), slot: "lunch", entries: [entry(100, text: "米饭", votes: [])])]
+        let store = try await connected()
+        afterDeleteEntry = { [unowned self] in
+            self.freshMeal = self.meal(10, date: APIDate.string(.now), slot: "lunch", entries: [])
+        }
+        store.removeDish(RemoteID.uuid(.mealEntry, 100))
+        await store.waitForPendingWrites()
+
+        assertLastDishRequest()
+        XCTAssertNil(store.banner)
+    }
+
+    private func assertLastDishRequest(mealID: Int = 10, entryID: Int = 100, file: StaticString = #filePath, line: UInt = #line) {
+        let writes = requests.filter { $0.method != "GET" }
+        XCTAssertEqual(writes.map { "\($0.method) \($0.path)" }, ["DELETE /api/meals/\(mealID)/entries/\(entryID)"], file: file, line: line)
+        XCTAssertEqual(writes.first?.query, "delete_empty_meal=true", file: file, line: line)
+        XCTAssertTrue(requests.contains { $0.method == "GET" && $0.path == "/api/meals/\(mealID)" }, file: file, line: line)
     }
 
     /// 3. 没建成的饭不留在本机；点重试放回来再建
@@ -521,7 +563,7 @@ final class MealPlanTests: XCTestCase {
         let method = request.httpMethod ?? "GET"
         let path = request.url!.path
         let body = request.bodyStreamData.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
-        requests.append((method, path, body))
+        requests.append((method, path, body, request.url?.query))
         switch (method, path) {
         case ("GET", "/api/meals"):
             return (200, "[" + serverMeals.joined(separator: ",") + "]")
@@ -547,6 +589,7 @@ final class MealPlanTests: XCTestCase {
         case ("PUT", let p) where p.hasSuffix("/vote"):
             return (200, entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [(1, body["value"] as? String ?? "want")]))
         case ("DELETE", let p) where p.hasPrefix("/api/meals"):
+            if p.contains("/entries/") { afterDeleteEntry?() }
             return deleteResponses.isEmpty ? (204, "") : deleteResponses.removeFirst()
         case ("PATCH", let p) where p.hasPrefix("/api/meals"),
              ("PUT", let p) where p.hasSuffix("/order"),
@@ -563,9 +606,9 @@ final class MealPlanTests: XCTestCase {
         }
     }
 
-    private func meal(_ id: Int, date: String, slot: String, status: String = "planned", entries: [String]) -> String {
+    private func meal(_ id: Int, date: String, slot: String, status: String = "planned", note: String? = nil, entries: [String]) -> String {
         #"""
-        {"id": \#(id), "date": "\#(date)", "slot": "\#(slot)", "status": "\#(status)", "note": null, "created_by_member_id": 1,
+        {"id": \#(id), "date": "\#(date)", "slot": "\#(slot)", "status": "\#(status)", "note": \#(note.map { "\"" + $0 + "\"" } ?? "null"), "created_by_member_id": 1,
          "created_at": "2026-12-13T00:00:00", "updated_at": "2026-12-13T00:00:00", "entries": [\#(entries.joined(separator: ","))]}
         """#
     }

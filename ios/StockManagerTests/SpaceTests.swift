@@ -14,6 +14,7 @@ final class SpaceTests: XCTestCase {
     private var spaces: [String] = []
     private var failPersonalItems = false
     private var failSpaceList = false
+    private var removeSpaceAfterDeletingDish = false
 
     private static let token = String(repeating: "S", count: 43)
     private static let personal = #"{"id": 11, "kind": "personal", "name": "妈妈", "member_count": 1, "can_remove": true}"#
@@ -91,6 +92,15 @@ final class SpaceTests: XCTestCase {
                 self.spaces.removeAll { $0 == Self.shared }
                 return (204, "")
             case ("DELETE", "/api/spaces/12/members/5"):
+                return (204, "")
+            case ("GET", "/api/meals") where self.removeSpaceAfterDeletingDish && self.spaceHeader(request) == "12":
+                return (200, #"""
+                [{"id": 10, "date": "\#(APIDate.string(.now))", "slot": "lunch", "status": "planned", "note": null,
+                  "created_by_member_id": 1, "created_at": "2026-12-13T00:00:00", "updated_at": "2026-12-13T00:00:00",
+                  "entries": [{"id": 100, "position": 0, "recipe_id": null, "text": "米饭", "title": "米饭", "votes": []}]}]
+                """#)
+            case ("DELETE", "/api/meals/10/entries/100") where self.removeSpaceAfterDeletingDish:
+                self.spaces.removeAll { $0 == Self.shared }
                 return (204, "")
             case ("GET", "/api/members") where self.spaceHeader(request) == "12":
                 return (200, #"""
@@ -237,6 +247,19 @@ final class SpaceTests: XCTestCase {
         XCTAssertNil(store.reloginAccount)
         XCTAssertNil(store.banner)
         XCTAssertEqual(store.toast?.text, "你已不在「我家」里了")
+    }
+
+    func testLastDishReadDetectingSpaceRemovalOpensPersonalSpace() async throws {
+        removeSpaceAfterDeletingDish = true
+        let store = try await signedIn(space: 12)
+        let dish = try XCTUnwrap(store.todayMeal(.lunch)?.dishes.first)
+        store.removeDish(dish.id)
+        await store.waitForPendingWrites()
+
+        XCTAssertTrue(requests.contains { $0.httpMethod == "GET" && $0.url?.path == "/api/meals/10" })
+        XCTAssertEqual(store.server?.spaceID, 11)
+        XCTAssertEqual(store.phase, .main)
+        XCTAssertNil(store.banner)
     }
 
     func testFailedPersonalSpaceRecoveryReturnsToAuthAndCanReopen() async throws {

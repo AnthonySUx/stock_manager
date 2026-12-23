@@ -334,6 +334,7 @@ enum API {
     /// PATCH：不传 = 不改。opened_* 与 notes 需要能显式传 null 来清空
     struct ItemUpdate: Encodable {
         var expectedQuantityValue: Double?
+        var expectedQuantityUnit: String?
         var name: String?
         var categoryId: Int?
         var owner: String?
@@ -354,7 +355,12 @@ enum API {
         var planPriority: Bool?
     }
 
-    struct ConsumeRequest: Encodable { let quantity: Double; var addToRestock = false }
+    struct ConsumeRequest: Encodable {
+        let quantity: Double
+        var addToRestock = false
+        var expectedQuantityValue: Double?
+        var expectedQuantityUnit: String?
+    }
     struct ConsumeResponse: Decodable { let id: Int; let quantityValue: Double; let status: ItemStatus; let restockItem: RestockItem? }
 
     // MARK: - 补货 / 购物 /api/restock
@@ -391,6 +397,7 @@ enum API {
 
     struct RestockUpdate: Encodable {
         var expectedQuantityValue: Clearable<Double>?
+        var expectedQuantityUnit: Clearable<String>?
         var name: String?
         var categoryId: Int?
         var quantityValue: Clearable<Double>?
@@ -402,6 +409,8 @@ enum API {
     /// 买到了 → 入库：后端在一个事务里把补货项标完成并建库存
     struct RestockDone: Encodable {
         let purchasedQuantity: Double
+        var expectedQuantityValue: Clearable<Double>?
+        var expectedQuantityUnit: Clearable<String>?
         var categoryId: Int?
         var owner: String?
         var purchaseDate: String?

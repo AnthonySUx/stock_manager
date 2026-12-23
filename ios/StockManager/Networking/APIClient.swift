@@ -271,7 +271,10 @@ struct APIClient: Sendable {
         try await send("meals/\(id)/status", method: "POST", body: API.MealStatusUpdate(status: status))
     }
     func addMealEntry(_ id: Int, _ body: API.MealEntryInput) async throws -> API.Meal { try await send("meals/\(id)/entries", method: "POST", body: body) }
-    func deleteMealEntry(_ meal: Int, _ entry: Int) async throws { try await sendEmpty("meals/\(meal)/entries/\(entry)", method: "DELETE") }
+    func deleteMealEntry(_ meal: Int, _ entry: Int, deleteEmptyMeal: Bool = false) async throws {
+        let query = deleteEmptyMeal ? [URLQueryItem(name: "delete_empty_meal", value: "true")] : []
+        try await sendEmpty("meals/\(meal)/entries/\(entry)", method: "DELETE", query: query)
+    }
     func orderMealEntries(_ id: Int, _ entryIDs: [Int]) async throws -> API.Meal {
         try await send("meals/\(id)/entries/order", method: "PUT", body: API.MealEntryOrder(entryIds: entryIDs))
     }
@@ -381,8 +384,8 @@ struct APIClient: Sendable {
 
     /// 204 之类没有响应体的请求
     /// 回 204、没有正文的请求。和别的请求一样走 raw，重试等处理只写一处
-    private func sendEmpty(_ path: String, method: String) async throws {
-        let _: API.NoContent = try await raw(path, method: method, query: [], authenticated: true, body: nil)
+    private func sendEmpty(_ path: String, method: String, query: [URLQueryItem] = []) async throws {
+        let _: API.NoContent = try await raw(path, method: method, query: query, authenticated: true, body: nil)
     }
 
     private func raw<R: Decodable>(_ path: String, method: String, query: [URLQueryItem], authenticated: Bool, body: Data?) async throws -> R {

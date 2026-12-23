@@ -53,7 +53,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 404 | `restock_not_found` | Restock item is missing | |
 | 404 | `category_not_found` | Category is missing | |
 | 409 | `request_already_applied` | Write committed but response unavailable, refresh instead of retrying | |
-| 409 | `item_quantity_changed` | Item quantity differs from the expected amount, including zero for consumed items | `quantity`, `unit` |
+| 409 | `item_quantity_changed` | An item edit or consumption request has an expected amount or unit that differs from current stock. The response includes the current amount, including zero for consumed items, and unit. | `quantity`, `unit` |
 | 409 | `restock_quantity_changed` | Restock quantity differs from the expected amount | `quantity`, `unit` (nullable) |
 | 422 | `idempotency_key_invalid` | Idempotency key is not a hyphenated UUID | |
 | 422 | `idempotency_key_reused` | Request differs from the one recorded for this key | |
@@ -104,6 +104,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 422 | `intake_text_too_long` | `max` |
 | 422 | `intake_timezone_invalid` | |
 | 422 | `restock_action_required` | `index`, `temporary_id`, `field`, `restock_quantity`, `purchased_quantity` |
+| 422 | `restock_unit_mismatch` | `index`, `temporary_id`, `field` (`restock_action`), `restock_quantity`, `restock_unit`, `purchased_quantity`, `purchased_unit` |
 | 422 | `intake_item_invalid` | `index`, `temporary_id`, `field` |
 | 422 | `intake_image_type_unsupported` | `index` |
 | 422 | `intake_multipart_invalid` | |

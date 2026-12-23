@@ -12,7 +12,7 @@ from stock_manager.api import activity, media
 from stock_manager.api.auth import auth_secret
 from stock_manager.api.category_services import seed_default_categories
 from stock_manager.api.errors import APIError
-from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH, member_name_key
+from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH, member_name_key, next_member_position
 from stock_manager.api.models import (
     Account, Base, Category, DiningNote, DiningNotePhoto, HouseholdMember, Meal, MealEntry, ProductNotePhoto,
     Recipe, RecipePhoto, Setting, Space, SpaceInvite, utcnow,
@@ -79,7 +79,7 @@ def _add_member(db: Session, space: Space, account: Account) -> HouseholdMember:
     member = HouseholdMember(
         space_id=space.id, account_id=account.id, joined_at=utcnow(),
         name=_available_member_name(members, account.display_name), color=DEFAULT_MEMBER_COLOR,
-        position=max((row.position for row in members), default=-1) + 1,
+        position=next_member_position(members),
     )
     db.add(member)
     db.flush()

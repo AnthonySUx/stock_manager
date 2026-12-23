@@ -171,7 +171,8 @@ enum AIParser {
                 if key == "三文鱼" && isReceipt {
                     review = L("小票上这行有点模糊，核对一下数量")
                 }
-                return AICandidate(name: name, qty: parsed.quantity, unit: parsed.unit ?? content.unit("个"),
+                let quantity = Double(parsed.quantity).map(editableQuantity) ?? parsed.quantity
+                return AICandidate(name: name, qty: quantity, unit: parsed.unit ?? content.unit("个"),
                                    subcategoryID: sub, expiryDays: food ? defaultDays(key) : nil, needsReview: review)
             }
     }

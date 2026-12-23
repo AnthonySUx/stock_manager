@@ -23,7 +23,8 @@ archived ID.
   characters, and are unique among active profiles after Unicode NFKC
   normalization and case folding. Colors use `#RRGGBB`.
 - `PATCH /api/members/{id}` updates the name, color, or position of an active
-  profile.
+  profile. Position accepts signed 32-bit integers, including negative values
+  for sorting a profile ahead of zero.
 - `POST /api/members/{id}/archive` archives a profile and preserves its
   historical references. Repeating the request returns the archived profile.
 
@@ -60,7 +61,14 @@ one date and slot.
 - `PATCH /api/meals/{id}` moves the meal or edits its note (up to 200 characters).
   `DELETE /api/meals/{id}` deletes it.
 - `POST /api/meals/{id}/entries` appends either a `recipe_id` or free `text`
-  (1–100 characters). `DELETE /api/meals/{id}/entries/{entry_id}` removes it.
+  (1–100 characters). `DELETE /api/meals/{id}/entries/{entry_id}` removes it
+  and returns 204. The optional query parameter `delete_empty_meal=true`
+  also moves the meal to Recently Deleted if it has no remaining entries
+  and its note is missing or blank. This check and the deletion happen in
+  the same transaction, so a dish or note someone else already saved keeps
+  the meal. The default is `false` and leaves the meal in place. The iOS app
+  requests cleanup when removing its last dish and refreshes the meal. Older
+  servers ignore the flag and can leave an empty meal.
   `PUT /api/meals/{id}/entries/order` accepts all `entry_ids` in the new order,
   once each.
 - `POST /api/meals/{id}/status` accepts `planned`, `done`, or `skipped`.
@@ -89,10 +97,14 @@ Historical entries keep the recipe title as text, truncated to 100 characters.
   remain visible with `past_target: true`.
 - `POST /api/wishes` requires `X-Member-Id` and accepts either `recipe_id` or
   free `text` (1–100 characters). Both `target_date` and `target_slot` are optional.
-- `POST /api/wishes/{id}/plan` accepts either `meal_id` for an existing planned
-  meal or `date` and `slot` for a new one. It adds an entry and copies the
-  wish's votes to it.
+- `POST /api/wishes/{id}/plan` accepts either `meal_id` for an existing meal or
+  `date` and `slot` for a new one. It requires an open wish, adds an entry and
+  copies the wish's votes. If the meal is done, the same transaction changes it
+  back to planned and records the status change in the activity log. Skipped
+  meals return `409 meal_not_planned`.
 - `POST /api/wishes/{id}/dismiss` dismisses an open wish.
+
+Creating and planning wishes support [retries with `Idempotency-Key`](features.md#retrying-writes).
 
 Each wish response includes a `title` with the linked recipe's current title
 or the wish's own text.

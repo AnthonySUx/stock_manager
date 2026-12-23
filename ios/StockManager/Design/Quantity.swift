@@ -179,6 +179,7 @@ struct QtyStepper: View {
     @State private var tooLarge = false
     @State private var typing = false
     @State private var input = ""
+    @State private var invalidNumber = false
 
     private var step: Double {
         QuantityStep.step(unit: formattedUnit(unit), reference: Swift.max(value ?? 0, max ?? 0), context: context)
@@ -265,19 +266,19 @@ struct QtyStepper: View {
         }
         .animation(Motion.snappy, value: value)
         .alert(L("数量不能超过 999999999.999"), isPresented: $tooLarge) {}
+        .alert(L("数量要填数字，比如 2 或 0.5"), isPresented: $invalidNumber) {}
         .alert(title, isPresented: $typing) {
             TextField(formattedNumber(value ?? 0), text: $input).keyboardType(.decimalPad)
             Button("取消", role: .cancel) {}
             Button("好") {
                 let t = input.trimmingCharacters(in: .whitespaces)
-                if t.isEmpty, emptyLabel != nil { value = nil }
-                else if let v = parseNumber(t) {
-                    guard v.isFinite, v <= maxStockQuantity else {
-                        tooLarge = true
-                        return
-                    }
-                    if clampsTypedInput { set(v) } else { value = v }
+                if t.isEmpty {
+                    if emptyLabel != nil { value = nil }
+                    return
                 }
+                guard let v = parseNumber(t) else { invalidNumber = true; return }
+                guard v.isFinite, v <= maxStockQuantity else { tooLarge = true; return }
+                if clampsTypedInput { set(v) } else { value = v }
             }
         } message: {
             if let max { Text(L("最多 \(quantityText(max))")) }

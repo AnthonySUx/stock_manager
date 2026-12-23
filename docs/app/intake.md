@@ -325,11 +325,22 @@ Ownership errors `item_owner_conflict` and `member_invalid` also include
 For a pending restock match, `done` completes the entry, `partial` applies the
 stock quantity against the remaining quantity, and `none` leaves the restock
 entry as it was. If the purchase is smaller than the listed amount, send one
-of those actions explicitly. An omitted or null action rejects the entire
-batch with `422 restock_action_required`. Unknown restock quantities need no
-choice. An entry already completed, changed
-concurrently, or already acted on in the same request produces
-`restock_already_done` with `restock_id`. The reviewed stock item is still saved.
+of those actions explicitly. With comparable amounts, an omitted or null
+action rejects the batch with `422 restock_action_required`.
+
+When the shopping entry has both a quantity and a unit, `done` and `partial`
+require the purchase unit to match. Equivalent spellings such as `g` and `克`
+match. Units such as `g` and `kg` are distinct and are never converted. A mismatch
+rejects the entire batch with `422 restock_unit_mismatch` and reports the
+candidate's `index`, `temporary_id`, `field` (`restock_action`), and both amounts
+and units. When the units differ and the action is omitted, null, or `none`,
+the purchase is stocked and the shopping entry remains unchanged. A shopping
+entry without a unit keeps the existing quantity comparison. A shopping entry
+without a quantity needs no action choice or unit check.
+
+An entry already completed, changed concurrently, or already acted on in the
+same request produces `restock_already_done` with `restock_id` when the requested
+action passes validation. The reviewed stock item is still saved.
 
 ## Errors and warnings
 

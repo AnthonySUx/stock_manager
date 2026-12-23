@@ -210,37 +210,50 @@ extension AppStore {
         return ok
     }
 
-    /// 从菜单拿掉一道菜（谁加的都能拿掉；不同意用投票表达）。拿掉最后一道、又没写备注的那顿，本机先不显示；
-    /// 服务器上只删这道菜，再读一遍这顿饭：确实空了、也没备注才删整顿（别人刚加的菜或备注不会被一起删掉）
+    /// 拿掉最后一道菜时，由服务器在同一次写入中判断是否清理空餐。
     func removeDish(_ entryID: UUID) {
         guard let meal = mealContaining(entryID), let dish = meal.dishes.first(where: { $0.id == entryID }) else { return }
         let name = dishTitle(dish)
         let mealID = meal.id
-        let dropsMeal = meal.dishes.count == 1 && meal.note.isEmpty
+        let isLastDish = meal.dishes.count == 1
+        let dropsMeal = isLastDish && meal.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        var remainingMeal = meal
+        remainingMeal.dishes.removeAll { $0.id == entryID }
+        let optimisticMeal = dropsMeal ? nil : remainingMeal
         let ok = changeMeals("拿掉一道菜", toast: nil, {
             guard let i = self.meals.firstIndex(where: { $0.id == mealID }) else { return }
-            if dropsMeal { self.meals.remove(at: i) } else { self.meals[i].dishes.removeAll { $0.id == entryID } }
+            if let optimisticMeal { self.meals[i] = optimisticMeal } else { self.meals.remove(at: i) }
         }, label: L("拿掉「\(name)」")) { client, store in
             guard let m = store.backendID(mealID, .meal) else { return }   // 还没上传过：服务器上本来就没有
-            // 这道菜或这顿饭已经被别人删了：要的结果已经有了，不算失败
+            let fresh: API.Meal?
             do {
-                if let e = store.backendID(entryID, .mealEntry) {
-                    try await client.deleteMealEntry(m, e)
+                // 这道菜已被别人拿掉时，最后一道菜仍需重新读餐。
+                do {
+                    if let e = store.backendID(entryID, .mealEntry) {
+                        try await client.deleteMealEntry(m, e, deleteEmptyMeal: isLastDish)
+                    }
+                } catch APIError.server(404, "meal_entry_not_found", _) {}
+                guard isLastDish else { return }
+                do {
+                    fresh = try await client.meal(m)
+                } catch APIError.server(404, nil, _) {
+                    fresh = nil
                 }
-            } catch APIError.server(404, "meal_entry_not_found", _) {
             } catch APIError.server(404, "meal_not_found", _) {
-                return
+                guard isLastDish else { return }
+                fresh = nil
             }
-            guard dropsMeal else { return }
-            let fresh: API.Meal
-            do { fresh = try await client.meal(m) } catch APIError.server(404, "meal_not_found", _) { return }
             guard store.usesServer(client), !Task.isCancelled else { return }
-            if fresh.entries.isEmpty && (fresh.note ?? "").isEmpty {
-                do { try await client.deleteMeal(m) } catch APIError.server(404, "meal_not_found", _) {}
-            } else if !store.meals.contains(where: { store.backendID($0.id, .meal) == m }),
-                      let kept = store.serverMeal(fresh) {
-                // 别人刚往里加了菜或写了备注：这顿留着，按服务器的样子放回来
-                store.meals += store.keepingLocalIDs([kept])
+            let index = store.meals.firstIndex { store.backendID($0.id, .meal) == m }
+            // 保留这次删除排队后本机对同一顿饭做出的修改。
+            guard index.map({ store.meals[$0] }) == optimisticMeal else { return }
+            if let fresh, !fresh.entries.isEmpty
+                || !(fresh.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+               let incoming = store.serverMeal(fresh), var kept = store.keepingLocalIDs([incoming]).first {
+                kept.id = mealID
+                if let index { store.meals[index] = kept } else { store.meals.append(kept) }
+            } else if let index {
+                store.meals.remove(at: index)
             }
         }
         guard ok else { return }

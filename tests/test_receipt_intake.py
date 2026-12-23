@@ -369,7 +369,7 @@ def test_receipt_image_uses_same_rules_and_keeps_distinct_receipt_groups(client,
 
 
 def test_receipt_learning_rolls_back_stock_restock_and_both_alias_tables(client, db_session, monkeypatch):
-    restock = client.post("/api/restock", json=make_restock_create_payload(quantity_value=1))
+    restock = client.post("/api/restock", json=make_restock_create_payload(quantity_value=1, quantity_unit="carton"))
     restock_id = restock.json()["id"]
     learn = intake_services.learn_receipt_alias
     recorded = []

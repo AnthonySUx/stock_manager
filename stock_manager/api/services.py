@@ -4,7 +4,8 @@ from datetime import date, timedelta
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import case, func, select
+from sqlalchemy import case, cast, func, select
+from sqlalchemy.dialects.mysql import BINARY
 from sqlalchemy.orm import Query, Session, contains_eager, joinedload, selectinload
 
 from stock_manager.api import activity
@@ -238,7 +239,7 @@ def get_item(db: Session, item_id: int, *, for_update: bool = False) -> Optional
     if not 0 < item_id <= 2**63 - 1:
         return None
     query = db.query(Item).filter(Item.id == item_id)
-    return (query.with_for_update() if for_update else query).first()
+    return (query.with_for_update().populate_existing() if for_update else query).first()
 
 
 def calculate_current_expiration_date(item_data: dict) -> str:
@@ -451,10 +452,23 @@ def consume_item(
     quantity: Decimal | float,
     add_to_restock: bool = False,
     *,
+    expected_quantity_value: Decimal | None = None,
+    expected_quantity_unit: str | None = None,
     member=None, operation_id=None,
 ) -> Optional[dict]:
     """Deduct stock and optionally queue the consumed amount for restock."""
     try:
+        if expected_quantity_value is not None or expected_quantity_unit is not None:
+            lock_quantity_row(db, Item, item_id)
+            current = db.query(Item).filter(Item.id == item_id).populate_existing().with_for_update().first()
+            if current is None:
+                db.rollback()
+                return None
+            if expected_quantity_value is not None:
+                check_expected_quantity(current, expected_quantity_value)
+            if expected_quantity_unit is not None:
+                check_expected_quantity_unit(current, expected_quantity_unit)
+
         item, deducted = deduct_item_quantity(db, item_id, quantity)
         if item is None:
             db.rollback()
@@ -620,32 +634,53 @@ def lock_quantity_row(db: Session, model, item_id: int) -> None:
         )
 
 
+def _quantity_changed(item: Item | RestockItem) -> APIError:
+    code = "item_quantity_changed" if isinstance(item, Item) else "restock_quantity_changed"
+    return APIError(
+        409, code, "Quantity changed since the last read",
+        quantity=float(item.quantity_value) if item.quantity_value is not None else None,
+        unit=item.quantity_unit,
+    )
+
+
 def check_expected_quantity(item: Item | RestockItem, expected: Decimal | None) -> None:
     if item.quantity_value != expected:
-        code = "item_quantity_changed" if isinstance(item, Item) else "restock_quantity_changed"
-        raise APIError(
-            409, code, "Quantity changed since the last read",
-            quantity=float(item.quantity_value) if item.quantity_value is not None else None,
-            unit=item.quantity_unit,
-        )
+        raise _quantity_changed(item)
+
+
+def check_expected_quantity_unit(item: Item | RestockItem, expected: str | None) -> None:
+    if item.quantity_unit != expected:
+        raise _quantity_changed(item)
+
+
+def check_restock_expectations(item: RestockItem, fields: dict) -> None:
+    if "expected_quantity_value" in fields:
+        check_expected_quantity(item, fields["expected_quantity_value"])
+    if "expected_quantity_unit" in fields:
+        check_expected_quantity_unit(item, fields["expected_quantity_unit"])
+
+
+def lock_restock_item(db: Session, item_id: int) -> RestockItem | None:
+    lock_quantity_row(db, RestockItem, item_id)
+    return db.query(RestockItem).filter(RestockItem.id == item_id).with_for_update().populate_existing().first()
 
 
 @activity.audited()
 def update_restock_item(
-    db: Session, item_id: int, item_data: dict
-, *, member=None, operation_id=None) -> Optional[RestockItem]:
+    db: Session, item_id: int, item_data: dict, *, member=None, operation_id=None,
+) -> Optional[RestockItem]:
     """Update a restock item."""
-    if "expected_quantity_value" in item_data:
-        lock_quantity_row(db, RestockItem, item_id)
-    item = db.query(RestockItem).filter(RestockItem.id == item_id).with_for_update().first()
+    item = lock_restock_item(db, item_id)
     if item is None:
         return None
 
     fields = _with_stock_quantity(item_data).copy()
-    if "expected_quantity_value" in fields:
+    if "expected_quantity_value" in fields or "expected_quantity_unit" in fields:
         if item.status == "done":
             raise RestockAlreadyDoneError(item_id)
-        check_expected_quantity(item, fields.pop("expected_quantity_value"))
+        check_restock_expectations(item, fields)
+        fields.pop("expected_quantity_value", None)
+        fields.pop("expected_quantity_unit", None)
     if fields.get("unit_source") == "stored" or (
         "unit_source" not in fields
         and "quantity_unit" in fields
@@ -712,7 +747,7 @@ def apply_restock_purchase(
     """Add a purchase to stock and update restock in the caller's transaction.
 
     The restock row is updated with a guarded UPDATE (still pending, quantity
-    unchanged since it was read), so a repeated or concurrent request cannot
+    and unit unchanged since they were read), so a repeated or concurrent request cannot
     add the same purchase twice. The caller manages commit and rollback.
 
     Raises:
@@ -733,6 +768,16 @@ def apply_restock_purchase(
         guard = guard.filter(RestockItem.quantity_value.is_(None))
     else:
         guard = guard.filter(RestockItem.quantity_value == observed_qty)
+
+    observed_unit = restock_item.quantity_unit
+    unit = RestockItem.quantity_unit
+    if observed_unit is None:
+        guard = guard.filter(unit.is_(None))
+    elif db.get_bind().dialect.name in ("mysql", "mariadb"):
+        # 单位匹配需区分大小写和尾部空格。
+        guard = guard.filter(cast(unit, BINARY) == observed_unit.encode("utf-8"))
+    else:
+        guard = guard.filter(unit == observed_unit)
 
     if remaining > 0 and not drop_remaining:
         # The rest still has to be bought, so it goes back on the shopping list.
