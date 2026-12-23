@@ -12,7 +12,7 @@ extension AppStore {
     /// 连服务器时照常放行的写操作：只改本机数据，服务器上没有对应的东西
     static let localOnlyWrites: Set<String> = [
         // 餐计划：先在本机改，再由 Store+MealPlan 里各自排队写回服务器（#115）
-        "加入餐计划", "拿掉一道菜", "投票", "安排一顿饭", "改餐计划", "写备注", "跳过这顿", "恢复这顿", "删除这顿饭", "调整顺序",
+        "加入餐计划", "拿掉一道菜", "投票", "安排一顿饭", "想吃", "不采纳", "排进餐计划", "改餐计划", "写备注", "跳过这顿", "恢复这顿", "删除这顿饭", "调整顺序",
         "这道做好了", "完成这顿饭", "做完了",
         "新建分类", "移分类", "删除分类",
     ]
@@ -62,7 +62,7 @@ extension AppStore {
         RemotePhotos.client = nil
         lastSync = nil
         members = []; family = nil; items = []; recipes = []; shopping = []; categories = []; cookware = []
-        meals = []; loadedMealWeeks = []; activities = []; cookHistory = [:]; cookSessions = []
+        meals = []; wishes = []; loadedMealWeeks = []; activities = []; cookHistory = [:]; cookSessions = []
         clearCookState()
         serverEquipmentConfigured = false
         signedInAccount = nil
@@ -83,7 +83,9 @@ extension AppStore {
         recipeLocaleRevision += 1
         createdIDs = [:]
         mealsAwaitingCreate = []
+        wishesAwaitingCreate = []
         meals = []
+        wishes = []
         loadedMealWeeks = []
         banner = nil
         toast = nil
@@ -239,6 +241,7 @@ extension AppStore {
         async let capabilitiesReq = client.capabilities()
         async let spacesReq = client.spaces()
         async let mealsReq = client.meals()
+        async let wishesReq = client.wishes()
         let (apiMembers, tree, apiItems, restock, summaries, settings) =
             try await (membersReq, treeReq, itemsReq, restockReq, recipesReq, settingsReq)
         // AI 开关不影响能不能用，取不到就当没开
@@ -246,6 +249,8 @@ extension AppStore {
         let spaceList = try? await spacesReq
         // 餐计划读不出来不挡别的数据：这次先保留本机已有的
         let apiMeals = try? await mealsReq
+        // 想吃清单也一样：读不出来先保留本机的（旧服务器没有 /api/wishes）
+        let apiWishes = try? await wishesReq
         try Task.checkCancellation()
         guard usesServer(client) else { throw CancellationError() }
         guard revision == recipeLocaleRevision else { return false }
@@ -315,6 +320,12 @@ extension AppStore {
             loadedMealWeeks = []
         } else if firstLoad {
             meals = []
+        }
+        if let apiWishes {
+            let pendingWishes = firstLoad ? [] : wishes.filter { backendID($0.id, .wish) == nil && wishesAwaitingCreate.contains($0.id) }
+            wishes = keepingLocalWishIDs(apiWishes.compactMap(serverWish)) + pendingWishes
+        } else if firstLoad {
+            wishes = []
         }
 
         serverHouseholdLocale = settings.defaultLocale

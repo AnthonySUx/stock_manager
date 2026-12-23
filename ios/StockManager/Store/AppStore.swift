@@ -18,6 +18,14 @@ struct Toast: Identifiable {
     var action: ToastAction?
 }
 
+/// 一道菜的扣库存一样都没扣成，等用户确认后只记做过
+struct CookOffer {
+    let recipeID: Int
+    let name: String
+    let note: String?
+    let mealID: Int?
+}
+
 struct NetworkBanner: Identifiable {
     let id = UUID()
     var message: String
@@ -57,6 +65,7 @@ enum Route: Hashable {
     /// 餐计划从某一天开始的 7 天（日历里点一顿饭）
     case mealPlanFrom(Date)
     case calendar
+    case wishes
     case locations
     case activity
     case server
@@ -237,6 +246,10 @@ final class AppStore {
     var shoppingCategories: [ShoppingCategory] = ShoppingCategory.presets()
     /// 餐计划（#115）：连服务器时来自 /api/meals，今日菜单是其中今天的那几顿
     var meals: [PlannedMeal] = []
+    /// 想吃清单（#116）：还没排进餐计划、也没不采纳的。连服务器时来自 /api/wishes
+    var wishes: [MealWish] = []
+    /// 这台设备刚提的、还在排队上传的想吃：刷新时留着
+    var wishesAwaitingCreate: Set<UUID> = []
     /// 餐计划页从服务器读过的日期段（每段 7 天，按第一天记）
     var loadedMealWeeks: Set<Date> = []
     var activities: [Activity] = []
@@ -364,6 +377,9 @@ final class AppStore {
     private var collectingFeedback = false
     private var stagedToast: Toast?
     var banner: NetworkBanner?
+    /// 「仍然记为做过」横幅里等着的菜：一顿饭里几道菜都没扣成功时合在一条横幅里，点一次全记上（#113）
+    var cookOffers: [CookOffer] = []
+    var cookOfferBanner: UUID?
     var loadedKeys: Set<String> = []
 
     var aiReady: Bool { aiEnabled && aiConsent }

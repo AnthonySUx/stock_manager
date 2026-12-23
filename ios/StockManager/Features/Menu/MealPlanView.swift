@@ -27,6 +27,7 @@ struct MealPlanView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.l) {
+                    WishListLink()
                     WeekStrip(start: start, week: week) { day in
                         withAnimation(Motion.smooth) { proxy.scrollTo(day, anchor: .top) }
                     } shift: { days in

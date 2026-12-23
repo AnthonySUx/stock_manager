@@ -216,6 +216,7 @@ struct RouteView: View {
         case .mealPlan: MealPlanView()
         case .mealPlanFrom(let day): MealPlanView(start: day)
         case .calendar: HouseholdCalendarView()
+        case .wishes: WishListView()
         case .activity: ActivityView()
         case .trash: TrashView()
         case .server: ServerConnectionView()

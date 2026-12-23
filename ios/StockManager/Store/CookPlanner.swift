@@ -31,6 +31,15 @@ struct PrepLine: Identifiable {
     /// 服务器合起来核对过（#113）：缺口只看 checkedShortage，不再在本机算
     var checked = false
     var checkedShortage: Double?
+    /// 服务器也从别的几份同样的库存里分了量（第一份不够，从第二份补）。只用来显示家里一共有的
+    var otherBatches: [InventoryItem] = []
+
+    /// 「家里 2个」；分在几份库存上时每份都列出来：「家里 2个 + 6个」
+    var homeText: String? {
+        guard let item else { return nil }
+        let all = ([item] + otherBatches).map { qtyText($0.quantity, $0.unit) }.joined(separator: " + ")
+        return L("家里 \(all)")
+    }
 
     var matchName: String { uses.first?.ingredient.matchName ?? name }
     var sourceName: String? { uses.first?.ingredient.sourceName }
@@ -84,7 +93,7 @@ struct DeductLine: Identifiable {
     let name: String
     var itemID: UUID
     let options: [IngredientMatch]
-    let uses: [PrepUse]
+    var uses: [PrepUse]
     /// 自动算出的量（库存单位）；nil = 算不了
     var auto: Double?
     /// 怎么算出来的，一句话
@@ -94,8 +103,48 @@ struct DeductLine: Identifiable {
     var amount: Double?
     var include: Bool
     var vagueOnly: Bool
+    /// 服务器核对时每道菜分到的量（库存单位，#113）。空 = 不知道归哪道菜
+    var shares: [Share] = []
+    /// 一样食材分在几份库存上时，这一行只管其中一份。换一份库存时只换这一份，不按整道菜的用量重算
+    var part: Part?
+
+    struct Part: Hashable {
+        /// 每道菜的量，单位是 unit
+        var shares: [Share]
+        var unit: String
+    }
 
     var needsChoice: Bool { include && amount == nil }
+
+    /// 一道菜分到的量。同一道菜在这顿饭里出现两次时，occurrence 区分第几次
+    struct Share: Hashable {
+        let recipeID: UUID
+        let occurrence: Int
+        let recipeName: String
+        var amount: Double
+    }
+
+    /// 这一行要扣的，按道菜拆开：按顺序先满足每道菜分到的量，多扣的算在最后一道，少扣的从后面的菜里减。
+    /// 不知道归哪道菜时只有一条，不带菜。
+    var deductions: [AppStore.Deduction] {
+        guard include, let total = amount, total > 0 else { return [] }
+        guard !shares.isEmpty else { return [.init(itemID: itemID, amount: total)] }
+        return Self.split(total, over: shares).map {
+            .init(itemID: itemID, amount: $0.amount, recipeID: $0.recipeID, occurrence: $0.occurrence)
+        }
+    }
+
+    /// 把一个总量按顺序分给各道菜，剩下的都算在最后一道
+    static func split(_ total: Double, over shares: [Share]) -> [Share] {
+        var left = total
+        var out: [Share] = []
+        for (i, s) in shares.enumerated() {
+            let take = i == shares.count - 1 ? left : min(left, s.amount)
+            left -= take
+            if take > 0.0001 { var s = s; s.amount = take; out.append(s) }
+        }
+        return out
+    }
 }
 
 enum CookPlanner {
@@ -124,6 +173,19 @@ enum CookPlanner {
     struct Checked {
         var lines: [PrepLine]
         var unchecked: [String]
+        /// 服务器给每道菜分好的库存（allocations）：扣库存页的默认量照这个，提交时按道菜分开发
+        var allocations: [Allocation] = []
+    }
+
+    struct Allocation: Hashable {
+        let recipeID: UUID
+        /// 同一道菜在这顿饭里第几次出现（从 0 开始）
+        let occurrence: Int
+        let recipeName: String
+        /// 这一样归在备菜清单的哪一行（第一批库存那行）；分到的可能是另一批
+        let lineID: String
+        let itemID: UUID
+        let quantity: Double
     }
 
     enum PreviewError: LocalizedError {
@@ -140,9 +202,13 @@ enum CookPlanner {
             ing.name == name || (source != nil && ing.sourceName == source) || ing.sourceName == name
         }
         // 同一道菜每出现一次就加一份用量。缺口仍只采用服务器的结果。
+        var allocations: [Allocation] = []
+        var seen: [UUID: Int] = [:]
         for r in recipes {
             guard let rid = store.backendID(r.id, .recipe),
                   let p = preview.recipes.first(where: { $0.recipeId == rid }) else { continue }
+            let occurrence = seen[r.id, default: 0]
+            seen[r.id] = occurrence + 1
             var covered = Set<UUID>()
             func ingredient(_ name: String, _ source: String?) -> RecipeIngredient {
                 let ing = r.ingredients.first { !covered.contains($0.id) && same($0, name, source) }
@@ -156,11 +222,27 @@ enum CookPlanner {
                     throw PreviewError.missingInventory
                 }
                 let key = item.id.uuidString
-                if let i = lines.firstIndex(where: { $0.id == key }) { lines[i].uses.append(use); continue }
+                for a in s.allocations where a.quantity > 0 {
+                    guard let batch = store.items.first(where: { store.backendID($0.id, .item) == a.itemId }) else {
+                        throw PreviewError.missingInventory
+                    }
+                    allocations.append(Allocation(recipeID: r.id, occurrence: occurrence, recipeName: r.name,
+                                                  lineID: key, itemID: batch.id, quantity: a.quantity))
+                }
+                let others = s.allocations.filter { $0.quantity > 0 }.compactMap { a in
+                    store.items.first { store.backendID($0.id, .item) == a.itemId }
+                }.filter { $0.id != item.id }
+                if let i = lines.firstIndex(where: { $0.id == key }) {
+                    lines[i].uses.append(use)
+                    for b in others where !lines[i].otherBatches.contains(where: { $0.id == b.id }) { lines[i].otherBatches.append(b) }
+                    continue
+                }
                 // 换一份库存用的候选（两盒鸡蛋选另一盒），服务器分的那份排第一
                 let usable = store.ingredientMatches(use.ingredient).filter { !store.isExpired($0.item) && $0.fit >= .ok }
                 let opts = usable.filter { $0.item.id == item.id } + usable.filter { $0.item.id != item.id }
-                lines.append(PrepLine(id: key, name: s.ingredientName, item: item, options: opts, uses: [use], checked: true))
+                var line = PrepLine(id: key, name: s.ingredientName, item: item, options: opts, uses: [use], checked: true)
+                for b in others where !line.otherBatches.contains(where: { $0.id == b.id }) { line.otherBatches.append(b) }
+                lines.append(line)
             }
             for name in p.unmatchedIngredients {
                 let use = PrepUse(recipeName: r.name, ingredient: ingredient(name, nil), recipeID: r.id)
@@ -188,7 +270,7 @@ enum CookPlanner {
             }
             if let i { lines[i].checkedShortage = (lines[i].checkedShortage ?? 0) + missing }
         }
-        return Checked(lines: lines, unchecked: unchecked)
+        return Checked(lines: lines, unchecked: unchecked, allocations: allocations)
     }
 
     static func deductions(_ prep: [PrepLine], store: AppStore) -> [DeductLine] {
@@ -198,8 +280,146 @@ enum CookPlanner {
         }
     }
 
-    /// 换一份库存（比如两盒鸡蛋选另一盒）时重新算
-    static func line(for item: InventoryItem, prep p: PrepLine, store: AppStore) -> DeductLine {
+    /// 服务器核对过的一顿饭：有分配的库存照服务器分的量扣，并记下每道菜各分多少；
+    /// 服务器没给量的（适量、单位对不上）照旧在本机给候选量。
+    /// 一样食材分在两批库存上（第一盒不够、从第二盒补）时，第二批单独一行，排在第一批后面。
+    static func deductions(_ checked: Checked, store: AppStore) -> [DeductLine] {
+        var out: [DeductLine] = []
+        var done = Set<UUID>()
+        func shares(_ itemID: UUID) -> [DeductLine.Share] {
+            var list: [DeductLine.Share] = []
+            for a in checked.allocations where a.itemID == itemID {
+                if let i = list.firstIndex(where: { $0.recipeID == a.recipeID && $0.occurrence == a.occurrence }) {
+                    list[i].amount += a.quantity
+                } else {
+                    list.append(.init(recipeID: a.recipeID, occurrence: a.occurrence, recipeName: a.recipeName, amount: a.quantity))
+                }
+            }
+            return list
+        }
+        func serverLine(_ item: InventoryItem, prep p: PrepLine, split: Bool) -> DeductLine {
+            var l = line(for: item, prep: p, store: store)
+            var s = shares(item.id)
+            guard !s.isEmpty else { return l }
+            // 同一道菜出现两次时每次都算一份，合起来不能超过现有的：从后面的菜里减
+            var over = s.map(\.amount).reduce(0, +) - item.quantity
+            var i = s.count - 1
+            while over > 0.0001, i >= 0 {
+                let cut = min(over, s[i].amount)
+                s[i].amount -= cut
+                over -= cut
+                i -= 1
+            }
+            s.removeAll { $0.amount <= 0.0001 }
+            let total = min(item.quantity, s.map(\.amount).reduce(0, +))
+            guard total > 0 else { return l }
+            l.shares = s
+            if split { l.part = .init(shares: s, unit: item.unit) }
+            l.auto = total
+            l.amount = total
+            l.include = true
+            l.approximate = false
+            // 分在两份库存上时，这一份只是菜谱用量的一部分：写清是哪道菜的，不写「菜谱 N」
+            l.basis = s.count > 1 || p.uses.count > 1 || split
+                ? s.map { "\($0.recipeName) \(qtyText($0.amount, item.unit))" }.joined(separator: " + ")
+                : L("菜谱 \(qtyText(total, item.unit))")
+            // 服务器没分到量的菜（单位对不上）：不算进默认量，说一声，自己加
+            let shared = Set(s.map(\.recipeID))
+            let left = p.uses.filter { u in !u.isVague && !u.optional && u.recipeID.map { !shared.contains($0) } == true }
+            if !left.isEmpty, !p.id.contains("+") {
+                l.basis += L("；\(left.map { "\($0.recipeName) \($0.text)" }.joined(separator: listSep)) 没算进去，要用就加上")
+            }
+            l.candidates.removeAll { abs($0.amount - total) < 0.0001 }
+            l.candidates.insert(DeductCandidate(label: L("按菜谱 \(qtyText(total, item.unit))"), amount: total), at: 0)
+            return l
+        }
+        for p in checked.lines {
+            guard let item = p.item else { continue }
+            let split = Set(checked.allocations.filter { $0.lineID == p.id }.map(\.itemID)).count > 1
+            if !done.contains(item.id) {
+                done.insert(item.id)
+                out.append(serverLine(item, prep: p, split: split))
+            }
+            // 同一样食材分到的其他批次
+            var extra: [UUID] = []
+            for a in checked.allocations where a.lineID == p.id && !done.contains(a.itemID) && !extra.contains(a.itemID) {
+                extra.append(a.itemID)
+            }
+            for id in extra {
+                guard let batch = store.item(id) else { continue }
+                done.insert(id)
+                let other = PrepLine(id: p.id + "+" + id.uuidString, name: batch.name, item: batch, options: p.options, uses: p.uses, checked: true)
+                out.append(serverLine(batch, prep: other, split: true))
+            }
+        }
+        return out
+    }
+
+    /// 扣减页上「换一份」：换成另一份库存，量在本机重新算。
+    /// 同单位时每道菜分到的量照旧；单位不同就不知道怎么分了，全算在第一道（和以前一样）
+    static func switched(_ old: DeductLine, to item: InventoryItem, store: AppStore) -> DeductLine {
+        if let part = old.part { return switched(old, part: part, to: item, store: store) }
+        let prep = PrepLine(id: old.id, name: item.name, item: item, options: old.options, uses: old.uses)
+        var l = line(for: item, prep: prep, store: store)
+        l.include = old.include || l.auto != nil
+        if let was = store.item(old.itemID), Matcher.sameUnit(was.unit, item.unit) { l.shares = old.shares }
+        return l
+    }
+
+    /// 分在几份库存上的一行换一份：只换这一行管的那份量；手动改过量的，按改过的量换
+    private static func switched(_ old: DeductLine, part: DeductLine.Part, to item: InventoryItem, store: AppStore) -> DeductLine {
+        var part = part
+        if let now = old.amount, let auto = old.auto, abs(now - auto) > 0.0001, !old.shares.isEmpty, let was = store.item(old.itemID) {
+            part = .init(shares: DeductLine.split(now, over: old.shares), unit: was.unit)
+        }
+        let uses = part.shares.map { s in
+            PrepUse(recipeName: s.recipeName, ingredient: RecipeIngredient(name: old.name, amount: s.amount, unit: part.unit), recipeID: s.recipeID)
+        }
+        var l = line(for: item, prep: PrepLine(id: old.id, name: item.name, item: item, options: old.options, uses: uses),
+                     store: store, named: true)
+        let total = part.shares.map(\.amount).reduce(0, +)
+        if Matcher.sameUnit(part.unit, item.unit) {
+            l.auto = min(total, item.quantity)   // 同单位：原样搬过去，不取整
+            l.amount = l.auto
+            l.shares = DeductLine.split(min(total, item.quantity), over: part.shares)
+        } else if let auto = l.auto, total > 0 {
+            // 换算得出来：每道菜按比例分
+            l.shares = part.shares.map { var s = $0; s.amount *= auto / total; return s }
+        } else if part.shares.count == 1 {
+            l.shares = part.shares               // 换算不出来，但只有一道菜：选多少都是它的
+        }
+        l.include = old.include || l.auto != nil
+        l.uses = old.uses
+        l.part = part
+        return l
+    }
+
+    /// 「换一份」能选的：别的行已经在用的库存不列，否则同一份库存会占两行
+    static func choices(for line: DeductLine, in lines: [DeductLine]) -> [IngredientMatch] {
+        let taken = Set(lines.filter { $0.id != line.id }.map(\.itemID))
+        return line.options.filter { $0.item.id == line.itemID || !taken.contains($0.item.id) }
+    }
+
+    /// 整页要扣的：同一份库存、同一道菜只留一条（服务器不收重复的），每份库存合起来不超过现有的
+    static func deductions(from lines: [DeductLine], store: AppStore) -> [AppStore.Deduction] {
+        var left: [UUID: Double] = [:]
+        var out: [AppStore.Deduction] = []
+        for d in lines.flatMap(\.deductions) {
+            let have = left[d.itemID] ?? store.item(d.itemID)?.quantity ?? d.amount
+            let take = min(d.amount, have)
+            left[d.itemID] = have - take
+            guard take > 0.0001 else { continue }
+            if let i = out.firstIndex(where: { $0.itemID == d.itemID && $0.recipeID == d.recipeID && $0.occurrence == d.occurrence }) {
+                out[i].amount += take
+            } else {
+                out.append(.init(itemID: d.itemID, amount: take, recipeID: d.recipeID, occurrence: d.occurrence))
+            }
+        }
+        return out
+    }
+
+    /// 换一份库存（比如两盒鸡蛋选另一盒）时重新算。named：只有一道菜也写菜名（这份只是它用量的一部分）
+    static func line(for item: InventoryItem, prep p: PrepLine, store: AppStore, named: Bool = false) -> DeductLine {
         let base = store.ingredientMatcher.canonical(item.name, spec: item.spec).base
         let real = p.uses.filter { !$0.isVague }
         let vagueOnly = real.isEmpty
@@ -214,7 +434,7 @@ enum CookPlanner {
         }
         var auto: Double? = nil
         var basis: String
-        let useText = real.map { p.uses.count > 1 ? "\($0.recipeName) \($0.text)" : L("菜谱 \($0.text)") }.joined(separator: " + ")
+        let useText = real.map { p.uses.count > 1 || named ? "\($0.recipeName) \($0.text)" : L("菜谱 \($0.text)") }.joined(separator: " + ")
         if vagueOnly {
             basis = L("适量，默认不扣")
         } else if unknown {
@@ -374,7 +594,7 @@ extension AppStore {
         let names = rids.compactMap { recipe($0)?.name }
         startCookSession(key: CookSession.key(meal: mealID), title: meal.slot.rawValue, meal: meal.slot, mealID: mealID,
                          recipeIDs: rids, entryIDs: dishes.map(\.id), deducted: !deductions.isEmpty)
-        log(L("开始做\(meal.slot.title)：\(names.joined(separator: listSep))，一次扣减 \(deductions.count) 项家庭库存"), symbol: "flame")
+        log(L("开始做\(meal.slot.title)：\(names.joined(separator: listSep))，一次扣减 \(Self.itemCount(deductions)) 项家庭库存"), symbol: "flame")
     }
 
     func applyDeductions(_ deductions: [Deduction]) {

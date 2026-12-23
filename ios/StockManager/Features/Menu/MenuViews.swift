@@ -275,10 +275,15 @@ struct AddToMenuSheet: View {
                 dismiss()
             } label: { Text("加入\(store.mealLabel(day, meal))") }
                 .buttonStyle(PrimaryButtonStyle())
+            // 还定不下来：先放进想吃清单让家人投票（#116），想的日子和餐次一起记上
+            Button {
+                if store.addWish(recipeID: recipeID, text: nil, day: day, slot: meal) { dismiss() }
+            } label: { Text("先放进想吃清单") }
+                .buttonStyle(SoftButtonStyle(fullWidth: true))
         }
         .padding(Space.page)
         .padding(.top, Space.xs)
-        .presentationDetents([.height(380)])
+        .presentationDetents([.height(440)])
         .presentationCornerRadius(Radius.card + 6)
         .presentationBackground(Tone.paper)
     }

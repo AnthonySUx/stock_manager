@@ -263,6 +263,38 @@ enum API {
         }
     }
 
+    // MARK: - 想吃清单 /api/wishes（#116）
+
+    /// open | planned | dismissed。菜谱的 title 是菜谱当前的名字，一句话的就是那句话
+    struct Wish: Decodable, Hashable, Identifiable {
+        let id: Int
+        let recipeId: Int?
+        let text: String?
+        let title: String
+        let lastCookedOn: String?
+        let targetDate: String?
+        let targetSlot: String?
+        let proposedByMemberId: Int
+        let status: String
+        let mealId: Int?
+        let createdAt: String
+        let votes: [MealVote]
+    }
+
+    struct WishCreate: Encodable {
+        var recipeId: Int?
+        var text: String?
+        var targetDate: String?
+        var targetSlot: String?
+    }
+
+    /// 排进已有的一顿（mealId），或者新建一顿（date + slot）
+    struct WishPlan: Encodable {
+        var mealId: Int?
+        var date: String?
+        var slot: String?
+    }
+
     /// POST /api/meals/{id}/copy：复制到当前账号的另一个空间
     struct MealCopy: Encodable {
         let targetSpaceId: Int
