@@ -7,6 +7,8 @@ struct ContinueSection: View {
     @Environment(AppStore.self) private var store
     @State private var showIntakeJobs = true
     @State private var failedJob: API.JobSummary?
+    /// 放弃前问「食材用掉了吗」的那次做饭
+    @State private var abandoning: CookSession?
 
     private struct Line: Identifiable {
         let id: String
@@ -26,12 +28,13 @@ struct ContinueSection: View {
         for c in store.cookSessions {
             let rid = c.recipeIDs.indices.contains(c.dish) ? c.recipeIDs[c.dish] : c.recipeIDs.first
             let r = rid.flatMap { store.recipe($0) }
-            let stepText = r.map { L("\($0.name) 第\(min(c.step + 1, $0.steps.count))步") } ?? ""
-            let progress = c.isMeal ? L(" · 好了\(c.done.count)/\(c.recipeIDs.count)道") : ""
+            // 重开 App 后步骤可能还没取到：这时照记下的步数写
+            let stepText = r.map { L("\($0.name) 第\($0.steps.isEmpty ? c.step + 1 : min(c.step + 1, $0.steps.count))步") } ?? ""
+            let progress = c.isMeal ? L(" · 好了\(c.doneCount)/\(c.portions.count)道") : ""
             out.append(Line(id: c.key, symbol: "flame", title: c.isMeal ? L("\(c.title)做到一半") : L("「\(c.title)」做到一半"),
                             detail: stepText + progress, tone: Tone.urgent,
                             actionTitle: L("继续"), action: { store.resumeCook(c) },
-                            discard: { store.abandonCook(c.key) }))
+                            discard: { abandon(c) }))
         }
         let x = store.intake
         // AI 入库
@@ -92,6 +95,12 @@ struct ContinueSection: View {
                 VStack(spacing: Space.xs) {
                     ForEach(list) { l in row(l).transition(.opacity.combined(with: .move(edge: .top))) }
                 }
+                .alert(abandonTitle, isPresented: Binding(get: { abandoning != nil }, set: { if !$0 { abandoning = nil } }),
+                       presenting: abandoning) { s in
+                    Button("没用，不扣") { withAnimation(Motion.snappy) { store.abandonCook(s.key) } }
+                    Button("用掉了") { usedUp(s) }
+                    Button("继续做", role: .cancel) { store.resumeCook(s) }
+                }
                 if !jobs.isEmpty {
                     DisclosureGroup("其他 AI 入库任务", isExpanded: $showIntakeJobs) {
                         VStack(spacing: Space.xs) {
@@ -107,6 +116,29 @@ struct ContinueSection: View {
             .alert(item: $failedJob) { job in
                 Alert(title: Text("AI 识别没成功"), message: Text(job.intakeFailureText))
             }
+        }
+    }
+
+    /// 做好的菜已经扣过，没动手的没用食材：都不用问，直接结束
+    private func abandon(_ s: CookSession) {
+        if store.portionsToAskAbout(s.key).isEmpty { store.abandonCook(s.key) } else { abandoning = s }
+    }
+
+    private var abandonTitle: String {
+        guard let s = abandoning else { return "" }
+        var names: [String] = []
+        for p in store.portionsToAskAbout(s.key) {
+            if let n = store.recipe(p.recipeID)?.name, !names.contains(n) { names.append(n) }
+        }
+        return L("\(names.joined(separator: listSep))没做完，食材用掉了吗？")
+    }
+
+    private func usedUp(_ s: CookSession) {
+        if store.abandonedLines(s.key).isEmpty {
+            store.abandonCook(s.key)
+            store.showToast(L("这些食材家里已经没有了，不用再扣"), symbol: "info.circle")
+        } else {
+            store.sheet = .cookLeftovers(s.key)
         }
     }
 

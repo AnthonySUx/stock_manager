@@ -361,7 +361,7 @@ struct MealPlanCard: View {
             Group {
                 if let s = store.cookSession(forMeal: meal.id) {
                     Button { store.resumeCook(s) } label: {
-                        Label("继续做 · 做好 \(s.done.count)/\(s.recipeIDs.count) 道", systemImage: "play.fill")
+                        Label("继续做 · 做好 \(s.doneCount)/\(s.portions.count) 道", systemImage: "play.fill")
                     }
                 } else {
                     Button { store.sheet = .cookMeal(meal.id) } label: {

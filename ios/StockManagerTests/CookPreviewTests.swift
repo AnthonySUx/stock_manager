@@ -209,7 +209,7 @@ final class CookPreviewTests: XCTestCase {
         let lines = CookPlanner.deductions(result, store: store)
         XCTAssertEqual(lines.first?.amount, 6)
 
-        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        store.cookToTheEnd(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
         await store.waitForPendingWrites()
 
         XCTAssertEqual(consumed(359), [[7: 3]])
@@ -223,7 +223,7 @@ final class CookPreviewTests: XCTestCase {
         let lines = CookPlanner.deductions(try await store.checkMeal(meal), store: store)
         nothingConsumed = [359, 360]
 
-        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        store.cookToTheEnd(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
         await store.waitForPendingWrites()
 
         let banner = try XCTUnwrap(store.banner)
@@ -241,7 +241,7 @@ final class CookPreviewTests: XCTestCase {
         let lines = CookPlanner.deductions(try await store.checkMeal(meal), store: store)
         shortOnEggs = [359, 360]
 
-        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        store.cookToTheEnd(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
         await store.waitForPendingWrites()
 
         let text = try XCTUnwrap(store.toast?.text)
@@ -280,7 +280,7 @@ final class CookPreviewTests: XCTestCase {
         XCTAssertTrue(lines[0].basis.contains("西红柿炒鸡蛋"), lines[0].basis)
         XCTAssertEqual(Set(lines.map(\.id)).count, 2)
 
-        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        store.cookToTheEnd(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
         await store.waitForPendingWrites()
         XCTAssertEqual(consumed(359), [[7: 2, 8: 1]])
     }
@@ -306,7 +306,7 @@ final class CookPreviewTests: XCTestCase {
         XCTAssertFalse(lines[1].basis.contains("菜谱"), lines[1].basis)
         XCTAssertTrue(lines[1].basis.contains("西红柿炒鸡蛋"), lines[1].basis)
 
-        store.pushCook(recipeIDs: meal.map(\.id), deductions: CookPlanner.deductions(from: lines, store: store))
+        store.cookToTheEnd(recipeIDs: meal.map(\.id), deductions: CookPlanner.deductions(from: lines, store: store))
         await store.waitForPendingWrites()
         XCTAssertEqual(consumed(359), [[7: 2, 9: 1]])
         XCTAssertNil(store.banner)
@@ -349,7 +349,7 @@ final class CookPreviewTests: XCTestCase {
         lines[0] = CookPlanner.switched(lines[0], to: try XCTUnwrap(store.item(lines[1].itemID)), store: store)
         let merged = CookPlanner.deductions(from: lines, store: store)
         XCTAssertEqual(merged.map(\.amount), [3])
-        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        store.cookToTheEnd(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
         await store.waitForPendingWrites()
         XCTAssertEqual(consumed(359), [[8: 3]])
         XCTAssertNil(store.banner, "the server would reject the same item twice")
@@ -392,7 +392,7 @@ final class CookPreviewTests: XCTestCase {
         XCTAssertEqual(lines.first?.amount, 2)
         XCTAssertEqual(lines.first?.deductions.map(\.occurrence), [0, 1])
 
-        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        store.cookToTheEnd(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
         await store.waitForPendingWrites()
         XCTAssertEqual(consumed(361), [[7: 1], [7: 1]])
     }
@@ -420,20 +420,21 @@ final class CookPreviewTests: XCTestCase {
 
         XCTAssertEqual(CookPlanner.switched(eggs, to: box, store: store).deductions.map(\.recipeID), eggs.deductions.map(\.recipeID))
         let other = CookPlanner.switched(eggs, to: tray, store: store)
-        XCTAssertTrue(other.shares.isEmpty)
-        XCTAssertTrue(other.deductions.allSatisfy { $0.recipeID == nil })
+        XCTAssertNil(other.amount, "3个 cannot be turned into 盒: the user picks")
+        XCTAssertEqual(other.shares.map(\.recipeID), [eggs.shares[0].recipeID], "counted on the first dish that uses it")
     }
 
-    func testWithoutAServerCheckEverythingStillGoesOnTheFirstDish() async throws {
+    /// 没有服务器核对时按菜谱用量分：做好哪道扣哪道的（#273）
+    func testWithoutAServerCheckEachDishStillHasItsOwnShare() async throws {
         let store = try await connected()
         let meal = try recipes(store, [359, 360])
         let lines = CookPlanner.deductions(CookPlanner.prep(meal, store: store), store: store)
-        XCTAssertTrue(lines.allSatisfy(\.shares.isEmpty))
+        XCTAssertEqual(lines.first?.shares.map(\.amount), [3, 3])
 
-        store.pushCook(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
+        store.cookToTheEnd(recipeIDs: meal.map(\.id), deductions: lines.flatMap(\.deductions))
         await store.waitForPendingWrites()
-        XCTAssertEqual(consumed(359), [[7: 6]])
-        XCTAssertEqual(consumed(360), [[:]])
+        XCTAssertEqual(consumed(359), [[7: 3]])
+        XCTAssertEqual(consumed(360), [[7: 3]])
     }
 
     // MARK: 工具

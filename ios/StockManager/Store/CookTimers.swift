@@ -238,7 +238,7 @@ extension AppStore {
     struct SavedCookState: Codable {
         var sessions: [CookSession]
         var timers: [CookTimer]
-        /// 这台设备上新建的饭和菜：本机 id → 服务器 id。重开 App 后饭菜换成服务器的 id，进度跟着换
+        /// 这台设备上新建的饭、菜和库存：本机 id → 服务器 id。重开 App 后换成服务器的 id，进度跟着换
         var createdMealIDs: [UUID: Int]? = nil
     }
 
@@ -246,7 +246,7 @@ extension AppStore {
         guard isServerMode else { return }
         var created: [UUID: Int] = [:]
         for s in cookSessions {
-            for id in [s.mealID].compactMap({ $0 }) + s.entryIDs.compactMap({ $0 }) {
+            for id in s.localIDs {
                 if let b = createdIDs[id] { created[id] = b }
             }
         }
@@ -273,11 +273,10 @@ extension AppStore {
                 s = s.remapped(created)
                 if s.key != old { renamedKeys[old] = s.key }
             }
-            let keep = s.recipeIDs.indices.filter { known.contains(s.recipeIDs[$0]) }
-            guard !keep.isEmpty else { return nil }
-            s.recipeIDs = keep.map { s.recipeIDs[$0] }
-            s.entryIDs = keep.map { s.entryIDs[$0] }
-            s.dish = min(s.dish, keep.count - 1)
+            let current = s.portions.indices.contains(s.dish) ? s.portions[s.dish].id : nil
+            s.portions.removeAll { !known.contains($0.recipeID) }
+            guard !s.portions.isEmpty else { return nil }
+            if let i = s.portions.firstIndex(where: { $0.id == current }) { s.dish = i } else { s.dish = 0; s.step = 0 }
             return s
         }
         let sessionKeys = Set(cookSessions.map(\.key))

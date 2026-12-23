@@ -95,7 +95,7 @@ final class CookTimerTests: XCTestCase {
     func testTimerStartPauseResumeExtendFinishAndDismiss() throws {
         let r = recipe("红烧肉")
         let (store, fake) = localStore([r])
-        store.startCookSession(key: CookSession.key(r.id), title: r.name, meal: nil, recipeIDs: [r.id], entryIDs: [nil], deducted: false)
+        store.startCookSession(key: CookSession.key(r.id), title: r.name, meal: nil, recipeIDs: [r.id], entryIDs: [nil])
         let t0 = Date(timeIntervalSinceReferenceDate: 1_000_000)
 
         let t = store.startCookTimer(sessionKey: CookSession.key(r.id), recipe: r, step: 1, seconds: 600, label: "20分钟", now: t0)
@@ -136,7 +136,7 @@ final class CookTimerTests: XCTestCase {
     func testTimerThatEndedInTheBackgroundDoesNotRingAgain() {
         let r = recipe("红烧肉")
         let (store, fake) = localStore([r])
-        store.startCookSession(key: CookSession.key(r.id), title: r.name, meal: nil, recipeIDs: [r.id], entryIDs: [nil], deducted: false)
+        store.startCookSession(key: CookSession.key(r.id), title: r.name, meal: nil, recipeIDs: [r.id], entryIDs: [nil])
         let t0 = Date(timeIntervalSinceReferenceDate: 1_000_000)
         store.startCookTimer(sessionKey: CookSession.key(r.id), recipe: r, step: 1, seconds: 60, label: "1分钟", now: t0)
         XCTAssertEqual(store.checkCookTimers(now: t0 + 90), [])
@@ -148,7 +148,7 @@ final class CookTimerTests: XCTestCase {
         let a = recipe("红烧肉"), b = recipe("炒青菜", steps: ["炒 2分钟"])
         let (store, fake) = localStore([a, b])
         let key = CookSession.key(meal: UUID())
-        store.startCookSession(key: key, title: "晚餐", meal: .dinner, recipeIDs: [a.id, b.id], entryIDs: [nil, nil], deducted: false)
+        store.startCookSession(key: key, title: "晚餐", meal: .dinner, recipeIDs: [a.id, b.id], entryIDs: [nil, nil])
         store.startCookTimer(sessionKey: key, recipe: a, step: 1, seconds: 1200, label: "20分钟")
         store.startCookTimer(sessionKey: key, recipe: b, step: 0, seconds: 120, label: "2分钟")
         store.saveCookProgress(key, dish: 1, step: 0)
@@ -168,19 +168,19 @@ final class CookTimerTests: XCTestCase {
         try await first.connectServer(ServerModeTests.client())
         let r = first.recipes[0]
         let key = CookSession.key(r.id)
-        first.startCookSession(key: key, title: r.name, meal: nil, recipeIDs: [r.id], entryIDs: [nil], deducted: true)
+        first.startCookSession(key: key, title: r.name, meal: nil, recipeIDs: [r.id], entryIDs: [nil])
         first.saveCookProgress(key, dish: 0, step: 2)
         first.toggleCookIngredient(key, recipeID: r.id, ingredientID: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!)
         let timer = first.startCookTimer(sessionKey: key, recipe: r, step: 2, seconds: 3600, label: "1小时")
         // 一个菜谱已经不在服务器上的进度：重开后丢掉
-        first.startCookSession(key: "dish:gone", title: "删掉的菜", meal: nil, recipeIDs: [UUID()], entryIDs: [nil], deducted: false)
+        first.startCookSession(key: "dish:gone", title: "删掉的菜", meal: nil, recipeIDs: [UUID()], entryIDs: [nil])
 
         let second = AppStore()
         second.timerNotifier = FakeNotifier()
         try await second.connectServer(ServerModeTests.client())
         XCTAssertEqual(second.cookSessions.map(\.key), [key])
         XCTAssertEqual(second.cookSessions[0].step, 2)
-        XCTAssertEqual(second.cookSessions[0].checkedIngredients[r.id]?.count, 1)
+        XCTAssertEqual(second.cookSessions[0].portions[0].checked.count, 1)
         XCTAssertEqual(second.cookTimers.map(\.id), [timer.id])
         XCTAssertEqual(second.cookTimers[0].endDate, timer.endDate, "the end date is kept, not a countdown")
         XCTAssertTrue(second.cookTimers[0].isRunning)
@@ -189,7 +189,7 @@ final class CookTimerTests: XCTestCase {
     func testDemoHouseholdDoesNotSaveCookState() {
         let r = recipe("红烧肉")
         let (store, _) = localStore([r])
-        store.startCookSession(key: CookSession.key(r.id), title: r.name, meal: nil, recipeIDs: [r.id], entryIDs: [nil], deducted: false)
+        store.startCookSession(key: CookSession.key(r.id), title: r.name, meal: nil, recipeIDs: [r.id], entryIDs: [nil])
         XCTAssertNil(UserDefaults.standard.data(forKey: AppStore.cookStateKey))
     }
 
@@ -199,18 +199,18 @@ final class CookTimerTests: XCTestCase {
         let a = recipe("红烧肉"), b = recipe("炒青菜")
         let (store, _) = localStore([a, b])
         let key = CookSession.key(a.id)
-        store.startCookSession(key: key, title: a.name, meal: nil, recipeIDs: [a.id], entryIDs: [nil], deducted: false)
+        store.startCookSession(key: key, title: a.name, meal: nil, recipeIDs: [a.id], entryIDs: [nil])
 
         store.addDishToCook(key, recipeID: b.id, deductions: [], addToShopping: [])
         store.addDishToCook(key, recipeID: b.id, deductions: [], addToShopping: [])
         XCTAssertEqual(store.cookSession(key)?.recipeIDs, [a.id, b.id], "added once, at the end")
         XCTAssertEqual(store.cookSession(key)?.entryIDs.count, 2)
-        XCTAssertEqual(store.sessionRecipes(key).map(\.name), ["红烧肉", "炒青菜"])
+        XCTAssertEqual(store.sessionDishes(key).map(\.recipe.name), ["红烧肉", "炒青菜"])
 
         let pork = a.ingredients[0].id
         store.toggleCookIngredient(key, recipeID: a.id, ingredientID: pork)
-        XCTAssertEqual(store.cookSession(key)?.checkedIngredients[a.id], [pork])
+        XCTAssertEqual(store.cookSession(key)?.portions[0].checked, [pork])
         store.toggleCookIngredient(key, recipeID: a.id, ingredientID: pork)
-        XCTAssertEqual(store.cookSession(key)?.checkedIngredients[a.id], [])
+        XCTAssertEqual(store.cookSession(key)?.portions[0].checked, [])
     }
 }

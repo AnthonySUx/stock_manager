@@ -3869,22 +3869,6 @@
         }
       }
     },
-    "，%lld 样进了购物清单" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", %lld added to the shopping list"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "、%lld件を買い物リストに追加済み"
-          }
-        }
-      }
-    },
     "，差额已放回待买" : {
       "localizations" : {
         "en" : {
@@ -10257,34 +10241,6 @@
         }
       }
     },
-    "加了「%@」，已扣减 %lld 项家庭库存" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Added “%1$@” and deducted %2$lld stock item"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Added “%1$@” and deducted %2$lld stock items"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」を追加し、在庫を%lld件減らしました"
-          }
-        }
-      }
-    },
     "加入" : {
       "localizations" : {
         "en" : {
@@ -11770,34 +11726,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「データをエクスポート」から、家族グループの全データをテキストで書き出せます。"
-          }
-        }
-      }
-    },
-    "在%@里加了「%@」，扣减 %lld 项家庭库存" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Added “%2$@” to %1$@ and deducted %3$lld stock item"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Added “%2$@” to %1$@ and deducted %3$lld stock items"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@に「%@」を追加し、在庫を%lld件減らしました"
           }
         }
       }
@@ -15049,62 +14977,6 @@
         }
       }
     },
-    "开始做「%@」，扣减 %lld 项家庭库存" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Started cooking “%1$@”, deducting %2$lld stock item"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Started cooking “%1$@”, deducting %2$lld stock items"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」の調理を開始し、在庫を%lld件減らしました"
-          }
-        }
-      }
-    },
-    "开始做%@：%@，一次扣减 %lld 项家庭库存" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Started cooking %1$@: %2$@, deducting %3$lld stock item at once"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Started cooking %1$@: %2$@, deducting %3$lld stock items at once"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@の調理を開始し、在庫%lld件をまとめて減らしました"
-          }
-        }
-      }
-    },
     "开始做这顿饭" : {
       "localizations" : {
         "en" : {
@@ -16034,23 +15906,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "扣完剩 %@"
-          }
-        }
-      }
-    },
-    "扣库存" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deduct stock"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在庫を減らす"
           }
         }
       }
@@ -22081,38 +21936,6 @@
         }
       }
     },
-    "确认扣库存，加进来" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm deductions and add it"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在庫を減らして追加"
-          }
-        }
-      }
-    },
-    "确认扣库存，开始做" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm deductions and start"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在庫を減らして開始"
-          }
-        }
-      }
-    },
     "确认菜单" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -26795,7 +26618,29 @@
           }
         }
       }
-    }
+    },
+    "开始做饭" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Start cooking"}}, "ja": {"stringUnit": {"state": "translated", "value": "調理を開始"}}}},
+    "食材用掉了" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Ingredients used"}}, "ja": {"stringUnit": {"state": "translated", "value": "使った食材"}}}},
+    "确认用量，开始做" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Confirm amounts and start"}}, "ja": {"stringUnit": {"state": "translated", "value": "分量を確認して開始"}}}},
+    "确认用量，加进来" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Confirm amounts and add it"}}, "ja": {"stringUnit": {"state": "translated", "value": "分量を確認して追加"}}}},
+    "用量记下了，做好一道扣一道" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Amounts saved. Stock is deducted as each dish is done"}}, "ja": {"stringUnit": {"state": "translated", "value": "分量を保存しました。料理ごとに、できたときに在庫を減らします"}}}},
+    "用量记下了，做好时才扣库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Amounts saved. Stock is deducted when the dish is done"}}, "ja": {"stringUnit": {"state": "translated", "value": "分量を保存しました。できたときに在庫を減らします"}}}},
+    "用量记下了，做好时才扣库存，%lld 样进了购物清单" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Amounts saved. Stock is deducted when the dish is done. Added to the shopping list: %lld"}}, "ja": {"stringUnit": {"state": "translated", "value": "分量を保存しました。できたときに在庫を減らします。買い物リストに%lld件追加しました"}}}},
+    "「%@」做好了，已扣减 %lld 项家庭库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "“%1$@” is done. Stock items deducted: %2$lld"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%1$@」ができました。在庫を%2$lld件減らしました"}}}},
+    "做好了「%@」，扣减 %lld 项家庭库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Finished “%1$@”. Stock items deducted: %2$lld"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%1$@」ができ、在庫を%2$lld件減らしました"}}}},
+    "开始做「%@」" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Started cooking “%@”"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」の調理を開始しました"}}}},
+    "开始做%@：%@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Started cooking %1$@: %2$@"}}, "ja": {"stringUnit": {"state": "translated", "value": "%1$@：%2$@の調理を開始しました"}}}},
+    "在%@里加了「%@」" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Added “%2$@” to %1$@"}}, "ja": {"stringUnit": {"state": "translated", "value": "%1$@に「%2$@」を追加しました"}}}},
+    "还有 %lld 道没标做好，确认后也一起算做好、扣掉用的食材，这一餐结束。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Dishes not marked done: %lld. Confirming marks them all done, deducts their ingredients and ends this meal."}}, "ja": {"stringUnit": {"state": "translated", "value": "まだできていない料理が%lld品あります。確認すると、すべてできたことにして食材を在庫から減らし、この食事を終了します。"}}}},
+    "%@没做完，食材用掉了吗？" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ isn’t finished. Did you use the ingredients?"}}, "ja": {"stringUnit": {"state": "translated", "value": "%@は途中です。食材は使いましたか？"}}}},
+    "没用，不扣" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "No, don’t deduct"}}, "ja": {"stringUnit": {"state": "translated", "value": "使っていない（減らさない）"}}}},
+    "用掉了" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Yes, used"}}, "ja": {"stringUnit": {"state": "translated", "value": "使った"}}}},
+    "继续做" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Keep cooking"}}, "ja": {"stringUnit": {"state": "translated", "value": "調理を続ける"}}}},
+    "这些食材家里已经没有了，不用再扣" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "These ingredients are already gone from stock. Nothing to deduct"}}, "ja": {"stringUnit": {"state": "translated", "value": "これらの食材はもう在庫にないため、減らす必要はありません"}}}},
+    "没做完 · 用掉的食材" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Not finished · Ingredients used"}}, "ja": {"stringUnit": {"state": "translated", "value": "途中で終了 · 使った食材"}}}},
+    "已结束「%@」，扣减 %lld 项家庭库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Ended “%1$@”. Stock items deducted: %2$lld"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%1$@」を終了し、在庫を%2$lld件減らしました"}}}},
+    "没做完%@，扣减用掉的 %lld 项家庭库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Stopped cooking %1$@. Used stock items deducted: %2$lld"}}, "ja": {"stringUnit": {"state": "translated", "value": "%1$@を途中で終了し、使った在庫を%2$lld件減らしました"}}}},
+    "；正在做的菜留了 %@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "; %@ kept for dishes being cooked"}}, "ja": {"stringUnit": {"state": "translated", "value": "。調理中の料理に%@を確保"}}}}
   },
   "version" : "1.0"
 }

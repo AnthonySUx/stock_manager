@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 单独做一道菜：扣减确认（默认算好）→ 跟着步骤做
+/// 单独做一道菜：确认用量（默认算好）→ 跟着步骤做，做好时才扣
 struct CookFlowView: View {
     enum Stage { case preview, cooking }
 
@@ -64,7 +64,7 @@ struct CookFlowView: View {
     }
 
     private func preview(_ r: Recipe) -> some View {
-        DeductionPage(eyebrow: r.name, lines: $lines) { ds in
+        DeductionPage(eyebrow: r.name, lines: $lines, confirmTitle: L("确认用量，开始做")) { ds in
             confirm(r, ds)
         } skip: {
             store.cook(r.id, deductions: [], addToShopping: [], menuEntryID: menuEntryID)
@@ -110,9 +110,18 @@ struct CookFlowView: View {
         // 做到一半回来：直接回到步骤
         if store.cookSession(CookSession.key(recipeID)) != nil { stage = .cooking; return }
         let prep = CookPlanner.prep([r], store: store)
-        lines = CookPlanner.deductions(prep, store: store)
+        lines = CookPlanner.leavingReserved(CookPlanner.deductions(prep, store: store), store: store)
         missing = prep.filter(\.isMissing)
         addMissing = Set(missing.filter { !$0.optionalOnly && store.pendingShopping(named: $0.matchName) == nil }.map(\.id))
+    }
+
+    private func startToast(deducts: Bool, shopping: Int) -> String? {
+        switch (deducts, shopping > 0) {
+        case (true, true): L("用量记下了，做好时才扣库存，\(shopping) 样进了购物清单")
+        case (true, false): L("用量记下了，做好时才扣库存")
+        case (false, true): L("\(shopping) 样进了购物清单")
+        case (false, false): nil
+        }
     }
 
     private func confirm(_ r: Recipe, _ deductions: [AppStore.Deduction]) {
@@ -121,7 +130,7 @@ struct CookFlowView: View {
             return ShoppingItem(name: p.name, quantity: q.qty, unit: q.unit, source: .recipeGap(r.name),
                                 addedBy: store.meID, sourceName: p.sourceName, unitSource: q.unitSource).forTodayMeal()
         }
-        let ok = store.commit("扣库存", toast: L("已扣减 \(deductions.count) 项家庭库存") + (shopping.isEmpty ? "" : L("，\(shopping.count) 样进了购物清单"))) {
+        let ok = store.commit("开始做饭", toast: startToast(deducts: !deductions.isEmpty, shopping: shopping.count)) {
             store.cook(r.id, deductions: deductions, addToShopping: shopping, menuEntryID: menuEntryID)
         }
         if ok { withAnimation(Motion.smooth) { stage = .cooking } }

@@ -103,6 +103,8 @@ enum SheetRoute: Identifiable {
     case cook(UUID, UUID?)
     /// 从餐计划里的一顿饭开始做（按这顿饭的 id）
     case cookMeal(UUID)
+    /// 放弃做饭、食材用掉了：核对扣多少（按做饭进度的 key）
+    case cookLeftovers(String)
     case addToMenu(UUID, MenuOrigin)
     case menuPicker
     case memberPicker
@@ -127,6 +129,7 @@ enum SheetRoute: Identifiable {
         case .recipeEditor(let m): return "editor\(m.hashValue)"
         case .cook(let id, _): return "cook\(id)"
         case .cookMeal(let m): return "cookMeal\(m)"
+        case .cookLeftovers(let key): return "cookLeftovers\(key)"
         case .addToMenu(let id, _): return "addToMenu\(id)"
         case .menuPicker: return "menuPicker"
         case .memberPicker: return "memberPicker"

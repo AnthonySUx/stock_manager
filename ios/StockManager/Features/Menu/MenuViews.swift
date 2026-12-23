@@ -221,7 +221,7 @@ private struct MealCard: View {
                         HStack(spacing: 6) {
                             Image(systemName: "play.fill")
                             Text("继续做这顿饭")
-                            Text("· 做好 \(s.done.count)/\(s.recipeIDs.count) 道").foregroundStyle(.white.opacity(0.8))
+                            Text("· 做好 \(s.doneCount)/\(s.portions.count) 道").foregroundStyle(.white.opacity(0.8))
                         }
                     }
                     .buttonStyle(PrimaryButtonStyle())

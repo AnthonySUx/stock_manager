@@ -177,6 +177,7 @@ struct SheetHost: View {
         case .recipeEditor(let mode): RecipeEditorView(mode: mode)
         case .cook(let id, let entry): CookFlowView(recipeID: id, menuEntryID: entry)
         case .cookMeal(let meal): MealCookView(mealID: meal)
+        case .cookLeftovers(let key): CookLeftoversView(sessionKey: key)
         case .addToMenu(let id, let origin): AddToMenuSheet(recipeID: id, origin: origin)
         case .menuPicker: MenuPickerSheet()
         case .memberPicker: NavigationStack { MemberOrAccountPicker() }
