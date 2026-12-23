@@ -34,6 +34,16 @@ final class CalendarTests: XCTestCase {
         XCTAssertEqual(AppStore.leadingBlanks(year: 2026, month: 11, firstWeekday: 2), 6)
     }
 
+    func testEveryWeekdayHasItsOwnHeaderEvenWhenLettersRepeat() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.locale = Locale(identifier: "en_US")
+        cal.firstWeekday = 1
+        XCTAssertEqual(AppStore.weekdayHeaders(cal).map(\.symbol), ["S", "M", "T", "W", "T", "F", "S"])
+        XCTAssertEqual(Set(AppStore.weekdayHeaders(cal).map(\.id)).count, 7, "a repeated ID leaves a header blank")
+        cal.firstWeekday = 2
+        XCTAssertEqual(AppStore.weekdayHeaders(cal).map(\.symbol), ["M", "T", "W", "T", "F", "S", "S"])
+    }
+
     func testMarkersShowOnlyWhatHappened() {
         XCTAssertEqual(CalendarMarker.markers(API.CalendarSummary()), [])
         XCTAssertEqual(CalendarMarker.markers(API.CalendarSummary(cooked: 2, expiring: 1)), [.cooked, .expiring])

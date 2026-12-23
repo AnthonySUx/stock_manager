@@ -38,7 +38,6 @@ extension AppStore {
             server = nil
             serverIngredientLexicon = nil
             serverHouseholdLocale = nil
-        serverHouseholdZone = nil
             serverHouseholdZone = nil
             DishPhotos.bundledPhotosEnabled = true
             RemotePhotos.client = nil

@@ -72,8 +72,8 @@ struct HouseholdCalendarView: View {
             .font(.subheadline.weight(.bold)).foregroundStyle(Tone.inkSoft).buttonStyle(PressableStyle())
 
             LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(weekdaySymbols, id: \.self) { s in
-                    Text(s).font(.caption2.weight(.semibold)).foregroundStyle(Tone.inkFaint)
+                ForEach(AppStore.weekdayHeaders()) { h in
+                    Text(h.symbol).font(.caption2.weight(.semibold)).foregroundStyle(Tone.inkFaint)
                 }
                 ForEach(0..<blanks, id: \.self) { _ in Color.clear.frame(height: 44) }
                 ForEach(range.days, id: \.self) { d in
@@ -213,12 +213,6 @@ struct HouseholdCalendarView: View {
         var c = DateComponents(); c.year = max(year, 1); c.month = max(month, 1); c.day = 1
         let d = Calendar(identifier: .gregorian).date(from: c) ?? .now
         return d.formatted(.dateTime.year().month(.wide))
-    }
-
-    private var weekdaySymbols: [String] {
-        let s = Calendar.current.veryShortWeekdaySymbols
-        let first = Calendar.current.firstWeekday - 1
-        return Array(s[first...] + s[..<first])
     }
 
     private func dayLabel(_ date: String, markers: [CalendarMarker], isToday: Bool) -> String {

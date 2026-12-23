@@ -80,6 +80,18 @@ extension AppStore {
         return (weekday - firstWeekday + 7) % 7
     }
 
+    struct WeekdayHeader: Identifiable {
+        let id: String
+        let symbol: String
+    }
+
+    /// 一周七天的标题，从手机设置的一周第一天开始。按位置认，不按文字：英文缩写 T、S 各有两个，按文字会少画两天
+    static func weekdayHeaders(_ calendar: Calendar = .current) -> [WeekdayHeader] {
+        let s = calendar.veryShortWeekdaySymbols
+        let first = calendar.firstWeekday - 1
+        return (s[first...] + s[..<first]).enumerated().map { WeekdayHeader(id: "weekday\($0.offset)", symbol: $0.element) }
+    }
+
     @MainActor
     func loadCalendar(year: Int, month: Int) async throws -> API.CalendarResponse {
         guard let client = server else { throw APIError.invalidResponse }
