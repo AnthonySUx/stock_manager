@@ -129,6 +129,9 @@ enum APIErrorText {
         case "meal_entry_order_invalid": return L("菜的顺序和服务器上的对不上，刷新后再排一次")
         case "meal_recipe_mismatch": return L("这道菜不在这顿饭里了")
         case "meal_date_range_invalid": return L("一次最多看 62 天的餐计划")
+        case "wish_not_found": return L("这条想吃已经不在了")
+        case "wish_not_open": return L("这条想吃已经排进餐计划，或者不采纳了")
+        case "wish_entry_invalid": return L("这道菜谱已经不在了")
         default: return fallback.isEmpty ? L("请求失败（\(status)）") : fallback
         }
     }
@@ -194,6 +197,7 @@ struct APIClient: Sendable {
              "POST restock", "PATCH restock/:id", "POST restock/:id/done",
              "POST recipes", "POST recipes/:id/fork", "POST recipes/:id/copy", "POST recipes/:id/cook",
              "POST meals", "POST meals/:id/entries", "POST meals/:id/copy",
+             "POST wishes", "POST wishes/:id/plan",
              "POST categories", "POST members", "POST intake/confirm":
             break
         default: return nil
@@ -286,6 +290,20 @@ struct APIClient: Sendable {
         }
     }
     /// #208：复制到当前账号的另一个空间，返回目标空间里的新的一顿饭
+    func wishes(status: String = "open") async throws -> [API.Wish] {
+        try await get("wishes", query: [URLQueryItem(name: "status", value: status)])
+    }
+    func createWish(_ body: API.WishCreate) async throws -> API.Wish { try await send("wishes", method: "POST", body: body) }
+    func planWish(_ id: Int, _ body: API.WishPlan) async throws -> API.Wish { try await send("wishes/\(id)/plan", method: "POST", body: body) }
+    func dismissWish(_ id: Int) async throws -> API.Wish { try await send("wishes/\(id)/dismiss", method: "POST") }
+    func voteWish(_ id: Int, _ value: String?) async throws {
+        if let value {
+            let _: API.Wish = try await send("wishes/\(id)/vote", method: "PUT", body: API.VoteInput(value: value))
+        } else {
+            try await sendEmpty("wishes/\(id)/vote", method: "DELETE")
+        }
+    }
+
     func copyMeal(_ id: Int, to space: Int, status: String) async throws -> API.Meal {
         try await send("meals/\(id)/copy", method: "POST", body: API.MealCopy(targetSpaceId: space, status: status))
     }
