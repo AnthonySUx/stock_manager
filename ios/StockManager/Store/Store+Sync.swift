@@ -409,19 +409,35 @@ extension AppStore {
     // MARK: 做饭
 
     /// 开始做饭（扣库存）：每道菜一个 POST /recipes/{id}/cook。
-    /// App 里一餐的扣减是合在一起算的，不知道每样归哪道菜：全部扣减挂在第一道，其余几道只记「做过」。
+    /// 服务器核对过的一顿饭，每份扣减知道归哪道菜（#113）：各道菜只带自己那份。
+    /// 不知道归哪道菜的（本机核对、换了单位不同的库存）挂在第一道；没分到扣减的菜只记「做过」。
     /// 「不扣库存，只看步骤」时这里什么都不发。餐计划里的菜等点了做好再记，见 recordPlannedCook。
     @MainActor
     func pushCook(recipeIDs: [UUID], deductions: [Deduction], mealID: UUID? = nil) {
         let note = cookNote
         cookNote = ""
         guard server != nil, !recipeIDs.isEmpty, !deductions.isEmpty else { return }
-        let lines: [(local: UUID, amount: Double, name: String)] = deductions.map { d in
-            (d.itemID, d.amount, item(d.itemID)?.name ?? "")
+        // 第几道是哪道菜的第几次出现
+        var seen: [UUID: Int] = [:]
+        let dishes: [(id: UUID, occurrence: Int)] = recipeIDs.map { rid in
+            let n = seen[rid, default: 0]
+            seen[rid] = n + 1
+            return (rid, n)
+        }
+        // 几道菜都有没扣成的：最后合成一条提示，不让后一道的提示顶掉前一道的
+        let shortfalls = CookShortfalls()
+        func owner(_ d: Deduction) -> Int {
+            guard let rid = d.recipeID else { return 0 }
+            return dishes.firstIndex { $0.id == rid && $0.occurrence == d.occurrence } ?? 0
         }
         for (index, rid) in recipeIDs.enumerated() {
             let name = recipe(rid)?.name ?? ""
-            let mine = index == 0 ? lines : []
+            // 一个请求里同一份库存只能出现一次（duplicate_item）：不知道归哪道菜的也算在第一道，可能和它自己那份重复
+            var mine: [(local: UUID, amount: Double, name: String)] = []
+            for d in deductions where owner(d) == index {
+                if let i = mine.firstIndex(where: { $0.local == d.itemID }) { mine[i].amount += d.amount }
+                else { mine.append((d.itemID, d.amount, item(d.itemID)?.name ?? "")) }
+            }
             // 笔记记在第一道菜的做饭记录上（和扣库存放在同一条）
             let myNote = index == 0 && !note.isEmpty ? note : nil
             enqueue(L("做「\(name)」扣库存")) { client, store in
@@ -439,7 +455,7 @@ extension AppStore {
                 do {
                     let result = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote, mealId: meal))
                     guard store.usesServer(client), !Task.isCancelled else { return }
-                    store.reportCookShortfalls(name, result.lines ?? [])
+                    shortfalls.add(name, result.lines ?? [])
                 } catch APIError.server(status: 409, code: "cook_nothing_consumed", _) {
                     // 选的食材一样都没扣成功（多半被别人先用掉了）：问一句要不要不扣库存、只记做过（#122）
                     guard store.usesServer(client), !Task.isCancelled else { return }
@@ -447,8 +463,11 @@ extension AppStore {
                 }
             }
         }
-        // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
-        enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
+        enqueue(L("刷新")) { client, store in
+            if store.usesServer(client) { store.reportCookShortfalls(shortfalls.dishes) }
+            // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
+            await store.refreshFromServer()
+        }
     }
 
     /// 餐计划里的菜没扣库存就做好了：只记做过，不动库存
@@ -469,28 +488,41 @@ extension AppStore {
 
     /// 服务器按批次扣，有的没扣成（库存不够、已经用完）：告诉一声
     @MainActor
-    func reportCookShortfalls(_ dish: String, _ lines: [API.CookLine]) {
-        let missed = lines.filter { $0.result != "consumed" }
-        guard !missed.isEmpty else { return }
-        let names = missed.map { l in l.result == "insufficient" ? L("\(l.ingredientName)（不够）") : l.ingredientName }
-        showToast(L("做「\(dish)」：\(names.joined(separator: listSep)) 没扣成功"), symbol: "exclamationmark.circle")
+    func reportCookShortfalls(_ dishes: [(dish: String, lines: [API.CookLine])]) {
+        let parts: [String] = dishes.compactMap { d in
+            let missed = d.lines.filter { $0.result != "consumed" }
+            guard !missed.isEmpty else { return nil }
+            let names = missed.map { l in l.result == "insufficient" ? L("\(l.ingredientName)（不够）") : l.ingredientName }
+            return L("做「\(d.dish)」：\(names.joined(separator: listSep)) 没扣成功")
+        }
+        guard !parts.isEmpty else { return }
+        showToast(parts.joined(separator: "\n"), symbol: "exclamationmark.circle")
     }
 
+    /// 选的食材一样都没扣成功：问一句要不要不扣库存、只记做过。
+    /// 一顿饭里几道菜都这样时合在同一条横幅里，不互相顶掉（只顶掉一条，那道菜就永远没记上）
     @MainActor
     func offerCookWithoutDeducting(recipeID: Int, name: String, note: String?, mealID: Int? = nil) {
         guard let client = server else { return }
+        if banner == nil || banner?.id != cookOfferBanner { cookOffers = [] }
+        cookOffers.append(CookOffer(recipeID: recipeID, name: name, note: note, mealID: mealID))
+        let offers = cookOffers
         writeFailureRevision += 1
-        withAnimation(Motion.snappy) {
-            banner = NetworkBanner(message: L("做「\(name)」：选的食材都没有扣成功，可能已经被用掉了。仍然记为做过（不扣库存）吗？"),
-                                   retry: { [weak self] in
-                                       guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
-                                       self.banner = nil
-                                       self.enqueue(L("记为做过「\(name)」")) { client, _ in
-                                           _ = try await client.cook(recipeID: recipeID, API.CookRequest(consumeItems: [], notes: note, mealId: mealID))
-                                       }
-                                   },
-                                   actionTitle: L("记为做过"))
-        }
+        let names = offers.map(\.name).joined(separator: listSep)
+        let next = NetworkBanner(message: L("做「\(names)」：选的食材都没有扣成功，可能已经被用掉了。仍然记为做过（不扣库存）吗？"),
+                                 retry: { [weak self] in
+                                     guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
+                                     self.banner = nil
+                                     self.cookOffers = []
+                                     for o in offers {
+                                         self.enqueue(L("记为做过「\(o.name)」")) { client, _ in
+                                             _ = try await client.cook(recipeID: o.recipeID, API.CookRequest(consumeItems: [], notes: o.note, mealId: o.mealID))
+                                         }
+                                     }
+                                 },
+                                 actionTitle: L("记为做过"))
+        cookOfferBanner = next.id
+        withAnimation(Motion.snappy) { banner = next }
     }
 
     private func rememberCreatedRestock(_ created: API.RestockItem, localID: UUID) {
@@ -745,4 +777,11 @@ extension AppStore {
         enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
         return nil
     }
+}
+
+/// 一次做饭里各道菜没扣成的行，最后一起提示
+@MainActor
+final class CookShortfalls {
+    private(set) var dishes: [(dish: String, lines: [API.CookLine])] = []
+    func add(_ dish: String, _ lines: [API.CookLine]) { dishes.append((dish, lines)) }
 }

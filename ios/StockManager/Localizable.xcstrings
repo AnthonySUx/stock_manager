@@ -26749,7 +26749,23 @@
     "%@，%lld 人投了票" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%1$@, %2$lld votes"}}, "ja": {"stringUnit": {"state": "translated", "value": "%1$@、%2$lld 人が投票"}}}},
     "排进%@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Plan for %@"}}, "ja": {"stringUnit": {"state": "translated", "value": "%@に入れる"}}}},
     "加到已经安排的%@里。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Adds it to the planned %@."}}, "ja": {"stringUnit": {"state": "translated", "value": "予定済みの%@に追加します。"}}}},
-    "新建%@。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Creates %@."}}, "ja": {"stringUnit": {"state": "translated", "value": "%@を新しく作ります。"}}}}
+    "新建%@。" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Creates %@."}}, "ja": {"stringUnit": {"state": "translated", "value": "%@を新しく作ります。"}}}},
+    "；%@ 没算进去，要用就加上" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "; %@ not included, add it if you use it"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "。%@ は含まれていません。使う場合は追加してください"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }
