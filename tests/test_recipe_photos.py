@@ -10,7 +10,7 @@ from sqlalchemy import update
 
 from stock_manager.api import media
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import Recipe, RecipePhoto, RecipePhotoHidden, RecipeUsageHistory, utcnow
+from stock_manager.api.models import Recipe, RecipePhoto, RecipePhotoHidden, RecipeStep, RecipeUsageHistory, utcnow
 
 
 @pytest.fixture
@@ -200,7 +200,9 @@ def test_limits_count_only_user_photos(photo_client, db_session, group, limit):
 
 def test_invalid_associations_and_photo_scope(photo_client, db_session):
     client = photo_client
-    recipe, other = make_recipe(client, steps=(10, -3, 10)), make_recipe(client)
+    recipe, other = make_recipe(client, steps=(10, 10)), make_recipe(client)
+    db_session.add(RecipeStep(recipe_id=recipe, step_number=-3, instruction="Legacy step"))
+    db_session.commit()
     history = client.post(f"/api/recipes/{other}/cook", json={}).json()["usage_history_id"]
     outcome = upload(client, recipe, usage_history_id=history)
     assert (outcome.status_code, outcome.json()["code"]) == (422, "photo_cook_record_invalid")

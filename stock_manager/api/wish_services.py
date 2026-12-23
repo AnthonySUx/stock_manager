@@ -75,6 +75,8 @@ def plan_wish(db: Session, wish: MealWish, data: WishPlan, creator_id: int | Non
         entry = meal.entries[0]
     else:
         meal = meal_services.get_meal(db, data.meal_id, for_update=True)
+        if meal.status == "done":
+            meal.status = "planned"
         meal_services.require_planned(meal)
         entry = meal_services.append_entry(db, meal, entry_data)
 

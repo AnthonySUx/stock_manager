@@ -11,6 +11,7 @@ from stock_manager.api.errors import APIError
 from stock_manager.api.models import Recipe, RecipeCoverChoice, RecipePhoto, RecipePhotoHidden, RecipeStep
 from stock_manager.api.photo_schemas import RecipeCover, RecipePhotoResponse
 from stock_manager.api.space_scope import current_space
+from stock_manager.api.schemas import SQL_INTEGER_MAX
 
 
 GROUP_LIMITS = {"gallery": 12, "step": 3, "cooked": 6}
@@ -177,7 +178,7 @@ def next_position(db: Session, recipe_id: int, step_number: int | None = None,
     last = db.scalar(select(func.max(RecipePhoto.position)).where(
         *photo_group_filter(recipe_id, step_number, history_id)
     ))
-    return 0 if last is None else last + 1
+    return 0 if last is None else min(last + 1, SQL_INTEGER_MAX)
 
 
 def move_orphaned_step_photos(db: Session, recipe_id: int, step_numbers: set[int]) -> None:
@@ -190,7 +191,7 @@ def move_orphaned_step_photos(db: Session, recipe_id: int, step_numbers: set[int
         end = next_position(db, recipe_id)
         for index, photo in enumerate(photos, start=end):
             photo.step_number = None
-            photo.position = index
+            photo.position = min(index, SQL_INTEGER_MAX)
 
 
 def delete_recipe_photos(db: Session, recipe_ids: list[int]) -> set[str]:

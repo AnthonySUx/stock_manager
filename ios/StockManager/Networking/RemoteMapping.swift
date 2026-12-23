@@ -210,6 +210,7 @@ struct RemoteMapper {
             note: r.notes ?? "",
             unitSource: r.unitSource ?? .stored
         )
+        s.hasExplicitEmptyUnit = r.quantityUnit == ""
         s.linkedItemID = r.sourceItemId.map { RemoteID.uuid(.item, $0) }
         s.stockCategoryID = r.categoryId.map { RemoteID.uuid(.category, $0) }
         s.notePhotoCount = r.notePhotoCount ?? 0
@@ -406,6 +407,7 @@ extension RemoteMapper {
             changed = true
         }
         if i.unit != old.unit { patch.quantityUnit = i.unit; changed = true }
+        if patch.quantityValue != nil || patch.quantityUnit != nil { patch.expectedQuantityUnit = old.unit }
         if i.location != old.location, !i.location.isEmpty { patch.location = i.location; changed = true }
         if APIDate.string(i.expiry) != APIDate.string(old.expiry) {
             patch.unopenedExpirationDate = APIDate.string(i.expiry)
@@ -455,10 +457,13 @@ extension RemoteMapper {
         var patch = API.RestockUpdate()
         if s.name != old.name { patch.name = s.name }
         if s.quantity != old.quantity {
-            patch.expectedQuantityValue = old.quantity.map { .value($0) } ?? .null
-            patch.quantityValue = s.quantity.map { .value($0) } ?? .null
+            patch.expectedQuantityValue = old.restockExpectation.quantityField
+            patch.quantityValue = s.restockExpectation.quantityField
         }
-        if s.unit != old.unit { patch.quantityUnit = s.unit.isEmpty ? .null : .value(s.unit) }
+        if s.unit != old.unit {
+            patch.expectedQuantityUnit = old.restockExpectation.unitField
+            patch.quantityUnit = s.unit.isEmpty ? .null : .value(s.unit)
+        }
         if s.unitSource != old.unitSource { patch.unitSource = s.unitSource }
         if s.note != old.note { patch.notes = s.note.isEmpty ? .null : .value(s.note) }
         return patch
@@ -476,7 +481,8 @@ extension RemoteMapper {
             title: r.name, category: code, description: r.note.isEmpty ? nil : r.note,
             difficulty: r.difficulty, servings: "\(r.servings)", cookTimeMinutes: r.minutes,
             ingredients: r.ingredients.enumerated().map { idx, g in
-                API.Ingredient(ingredientName: g.name, quantity: g.rawQuantity ?? g.amount.map { $0.formatted() } ?? g.unit,
+                let quantity = g.amount.map { $0.formatted(.number.locale(Locale(identifier: "en_US_POSIX")).grouping(.never)) }
+                return API.Ingredient(ingredientName: g.name, quantity: g.rawQuantity ?? quantity ?? g.unit,
                                unit: g.rawQuantity == nil && g.amount == nil ? nil : g.unit, isOptional: g.optional, sortOrder: idx)
             },
             steps: r.steps.enumerated().map { API.Step(stepNumber: $0.offset + 1, instruction: $0.element.text) },

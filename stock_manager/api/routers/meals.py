@@ -5,7 +5,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
@@ -14,7 +14,7 @@ from stock_manager.api.calendar_services import last_cooked_dates
 from stock_manager.api.cross_space import CrossSpaceAuth
 from stock_manager.api.db import get_session
 from stock_manager.api.idempotency import WriteRoute, retryable
-from stock_manager.api.space_scope import current_space, use_space
+from stock_manager.api.space_scope import use_space
 from stock_manager.api.meal_schemas import (
     MealCopy,
     MealCreate,
@@ -27,7 +27,7 @@ from stock_manager.api.meal_schemas import (
     VoteInput,
 )
 from stock_manager.api.members import ActivityActor, require_member
-from stock_manager.api.models import HouseholdMember, Meal, MealEntry, MealEntryVote, MealWish, RecipeUsageHistory, utcnow
+from stock_manager.api.models import HouseholdMember, Meal, MealEntryVote, RecipeUsageHistory
 from stock_manager.api.schemas import DateStr
 from stock_manager.api.wish_services import change_vote
 
@@ -128,16 +128,7 @@ def update_meal(actor: ActivityActor, meal_id: int, data: MealUpdate, db: DBSess
 @activity.audited()
 def delete_meal(actor: ActivityActor, meal_id: int, db: DBSession) -> Response:
     meal = service.get_meal(db, meal_id, for_update=True)
-    entries = select(MealEntry).where(MealEntry.meal_id == meal_id)
-    entry_ids = select(MealEntry.id).where(MealEntry.meal_id == meal_id)
-    activity.note_deleted(db, db.scalars(select(MealEntryVote).where(MealEntryVote.entry_id.in_(entry_ids))))
-    activity.note_deleted(db, db.scalars(entries))
-    for model in (MealWish, RecipeUsageHistory):
-        match = (model.space_id == current_space(db), model.meal_id == meal_id)
-        activity.note_bulk_change(db, db.scalars(select(model).where(*match)), {"meal_id": None})
-        db.execute(update(model).where(*match).values(meal_id=None))
-    meal.deleted_at = utcnow()
-    meal.deleted_by_member_id = activity.actor_member_id(actor.member)
+    service.soft_delete_meal(db, meal, activity.actor_member_id(actor.member))
     db.commit()
     return Response(status_code=204)
 
@@ -154,11 +145,17 @@ def add_entry(actor: ActivityActor, meal_id: int, data: MealEntryInput, db: DBSe
 
 @router.delete("/{meal_id}/entries/{entry_id}", status_code=204)
 @activity.audited()
-def delete_entry(actor: ActivityActor, meal_id: int, entry_id: int, db: DBSession) -> Response:
+def delete_entry(
+    actor: ActivityActor, meal_id: int, entry_id: int, db: DBSession, delete_empty_meal: bool = False,
+) -> Response:
     meal = service.get_meal(db, meal_id, for_update=True)
     entry = service.get_meal_entry(db, meal, entry_id)
     activity.note_deleted(db, entry.votes)
     db.delete(entry)
+    if delete_empty_meal:
+        db.flush()
+        if not (meal.note or "").strip() and not service.meal_has_entries(db, meal_id):
+            service.soft_delete_meal(db, meal, activity.actor_member_id(actor.member))
     db.commit()
     return Response(status_code=204)
 

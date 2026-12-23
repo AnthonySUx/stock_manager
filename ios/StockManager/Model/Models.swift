@@ -335,6 +335,14 @@ struct ShoppingCategory: Identifiable, Hashable {
     }
 }
 
+struct RestockQuantityExpectation: Hashable {
+    let quantity: Double?
+    let unit: String?
+
+    var quantityField: Clearable<Double> { quantity.map { .value($0) } ?? .null }
+    var unitField: Clearable<String> { unit.map { .value($0) } ?? .null }
+}
+
 struct ShoppingItem: Identifiable, Hashable {
     var id = UUID()
     var name: String
@@ -360,6 +368,15 @@ struct ShoppingItem: Identifiable, Hashable {
     // 同名购物行可能属于不同批次，入库与差额只按行关联。
     var stockedItemID: UUID?
     var remainderID: UUID?
+    var stockInExpectation: RestockQuantityExpectation?
+    var stockInRemainingAction: String?
+    // 兼容服务器旧数据中的空字符串单位，保留它与 null 的区别。
+    var hasExplicitEmptyUnit = false
+
+    var restockExpectation: RestockQuantityExpectation {
+        .init(quantity: quantity.map { max(0, $0 - stockedQty) },
+              unit: unit.isEmpty && !hasExplicitEmptyUnit ? nil : unit)
+    }
     var stockCategoryID: UUID?
     /// 用户自建的购物分类（nil = 未分类）
     var categoryID: UUID?
@@ -373,6 +390,7 @@ struct ShoppingItem: Identifiable, Hashable {
     mutating func setUnit(_ unit: String) {
         guard self.unit != unit else { return }
         self.unit = unit
+        hasExplicitEmptyUnit = false
         unitSource = .stored
     }
 

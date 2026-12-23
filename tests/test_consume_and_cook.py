@@ -1,15 +1,15 @@
 """Atomic inventory deductions and their API results (#98)."""
 
-from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from threading import Barrier, Event
 
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import create_engine, event, update
+from sqlalchemy.orm import Session, sessionmaker
 
 from stock_manager.api.category_services import get_category_by_slug
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import Base, Category, Item, Recipe, RecipeUsageHistory, RestockItem
+from stock_manager.api.models import ActivityLog, Base, Category, Item, Recipe, RecipeUsageHistory, RestockItem
 from stock_manager.api.recipe_services import cook_recipe_and_consume
 from stock_manager.api.services import consume_item
 from tests.conftest import add_legacy_space
@@ -26,10 +26,11 @@ def _created(client, url, payload):
     return response.json()
 
 
-def _item(client, db, *, quantity=3, category="vegetables"):
+def _item(client, db, *, quantity=3, category="vegetables", unit="瓶"):
     return _created(client, "/api/items", make_item_create_payload(
         category_id=get_category_by_slug(db, category).id,
         quantity_value=quantity,
+        quantity_unit=unit,
         notes="Keep refrigerated",
     ))
 
@@ -88,6 +89,167 @@ def test_consume_returns_null_restock_when_not_requested(client, db_session):
     assert response.status_code == 200, response.text
     assert response.json()["restock_item"] is None
     assert client.get("/api/restock").json() == []
+
+
+@pytest.mark.parametrize(
+    ("expected", "amount", "available", "add_to_restock"),
+    [("kg", 1, 2, False), ("kg", 1, 2, True), ("G", 1, 2, True),
+     ("kg", 3, 2, True), ("kg", 1, 0, True)],
+)
+def test_consume_rejects_a_changed_unit_before_deduction(
+    client, db_session, expected, amount, available, add_to_restock,
+):
+    item = _item(client, db_session, quantity=2, unit="kg")
+    path = f"/api/items/{item['id']}"
+    assert client.patch(path, json={"quantity_unit": "g"}).status_code == 200
+    if not available:
+        assert client.post(f"{path}/consume", json={"quantity": 2}).json()["status"] == "consumed"
+    before_item = client.get(path).json()
+    before_restock = client.get("/api/restock").json()
+    before_activity_count = db_session.query(ActivityLog).count()
+
+    response = client.post(f"{path}/consume", json={
+        "quantity": amount, "expected_quantity_unit": expected, "add_to_restock": add_to_restock,
+    })
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "item_quantity_changed"
+    assert response.json()["params"] == {"quantity": available, "unit": "g"}
+    assert client.get(path).json() == before_item
+    assert client.get("/api/restock").json() == before_restock
+    assert db_session.query(ActivityLog).count() == before_activity_count
+
+
+@pytest.mark.parametrize("conditional", [True, False])
+def test_consume_allows_an_amount_change_with_the_same_unit(client, db_session, conditional):
+    item = _item(client, db_session, quantity=4, unit="kg")
+    path = f"/api/items/{item['id']}"
+    assert client.patch(path, json={"quantity_value": 3}).status_code == 200
+    payload = {"quantity": 1}
+    if conditional:
+        payload["expected_quantity_unit"] = "kg"
+    for remaining in (2, 1):
+        response = client.post(f"{path}/consume", json=payload)
+        assert response.status_code == 200, response.text
+        assert (response.json()["quantity_value"], response.json()["quantity_unit"]) == (remaining, "kg")
+
+
+@pytest.mark.parametrize("unit", [None, "x" * 51])
+def test_consume_rejects_invalid_expected_units(client, db_session, unit):
+    item = _item(client, db_session)
+    path = f"/api/items/{item['id']}"
+    response = client.post(f"{path}/consume", json={"quantity": 1, "expected_quantity_unit": unit})
+    assert response.status_code == 422
+    assert client.get(path).json() == item
+
+
+def test_conditional_consume_of_missing_item_returns_404(client):
+    response = client.post("/api/items/99999/consume", json={"quantity": 1, "expected_quantity_unit": "kg"})
+    assert response.status_code == 404
+    assert response.json()["code"] == "item_not_found"
+
+
+@pytest.mark.parametrize("db_engine", ["file"], indirect=True)
+def test_concurrent_consumptions_with_matching_unit_both_succeed(client, db_session, db_engine):
+    item_id = _item(client, db_session, quantity=2, unit="kg")["id"]
+    space_id = db_session.info["space_id"]
+    db_session.rollback()
+    both_have_read = Barrier(2)
+
+    def consume():
+        with Session(db_engine, autoflush=False, info={"space_id": space_id}) as db:
+            cached = db.get(Item, item_id)
+            assert cached.quantity_value == 2
+            both_have_read.wait(timeout=10)
+            result = consume_item(db, item_id, 1, expected_quantity_unit=cached.quantity_unit)
+            assert result is not None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(consume) for _ in range(2)]
+        for future in futures:
+            future.result(timeout=10)
+
+    stock = client.get(f"/api/items/{item_id}").json()
+    assert (stock["quantity_value"], stock["quantity_unit"], stock["status"]) == (0, "kg", "consumed")
+
+
+@pytest.mark.parametrize("db_engine", ["file"], indirect=True)
+@pytest.mark.parametrize("first", ["edit", "consume"])
+def test_consume_and_unit_edit_serialize_with_a_stale_read(client, db_session, db_engine, first):
+    item_id = _item(client, db_session, quantity=2, unit="kg")["id"]
+    space_id = db_session.info["space_id"]
+    db_session.rollback()
+    read_old_unit, start_consume = Event(), Event()
+    first_wrote, release_first, second_at_row = Event(), Event(), Event()
+
+    def track_write(db, operation):
+        if operation == first:
+            @event.listens_for(db, "before_commit")
+            def hold_before_commit(session):
+                # 首个写入已取得锁，在另一会话请求同一行前不提交。
+                session.flush()
+                first_wrote.set()
+                assert release_first.wait(10)
+        else:
+            @event.listens_for(db.connection(), "before_cursor_execute")
+            def signal_row_access(_conn, _cursor, statement, _params, _context, _many):
+                if statement.startswith("UPDATE items") or ("FROM items" in statement and "FOR UPDATE" in statement):
+                    second_at_row.set()
+
+    def consume():
+        with Session(db_engine, autoflush=False, info={"space_id": space_id}) as db:
+            # 保留旧对象，并在 MySQL 的 REPEATABLE READ 下建立旧快照。
+            cached = db.get(Item, item_id)
+            assert cached.quantity_unit == "kg"
+            read_old_unit.set()
+            assert start_consume.wait(10)
+            track_write(db, "consume")
+            try:
+                consume_item(db, item_id, 1, expected_quantity_unit="kg")
+            except APIError as exc:
+                return exc
+            return None
+
+    def edit():
+        with Session(db_engine, autoflush=False, info={"space_id": space_id}) as db:
+            track_write(db, "edit")
+            db.execute(update(Item).where(Item.id == item_id, Item.space_id == space_id).values(quantity_unit="g"))
+            db.commit()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        consumption = pool.submit(consume)
+        try:
+            assert read_old_unit.wait(10)
+            if first == "edit":
+                change = pool.submit(edit)
+                assert first_wrote.wait(10)
+                start_consume.set()
+                second = consumption
+            else:
+                start_consume.set()
+                assert first_wrote.wait(10)
+                change = pool.submit(edit)
+                second = change
+            assert second_at_row.wait(10)
+            with pytest.raises(TimeoutError):
+                second.result(timeout=0.2)
+        finally:
+            start_consume.set()
+            release_first.set()
+        change.result(timeout=10)
+        outcome = consumption.result(timeout=10)
+
+    stored = client.get(f"/api/items/{item_id}").json()
+    assert stored["quantity_unit"] == "g"
+    if first == "edit":
+        assert outcome is not None
+        assert outcome.status_code == 409
+        assert outcome.code == "item_quantity_changed"
+        assert outcome.params == {"quantity": 2, "unit": "g"}
+        assert stored["quantity_value"] == 2
+    else:
+        assert outcome is None
+        assert stored["quantity_value"] == 1
 
 
 def test_repeated_full_consume_deducts_and_queues_restock_once(client, db_session):
