@@ -141,7 +141,7 @@ def test_resource_routes_reject_foreign_ids_without_writes(worlds, fake_ai):
     own_category = client.get("/api/categories/flat", headers=beta).json()[0]["id"]
     before = _snapshot(db, a)
     for (method, template), case in RESOURCE.items():
-        ids = {**source, "target_space_id": a}
+        ids = {**source, "target_space_id": a, "cook_id": uuid4()}
         if template.startswith("/api/restock/"):
             ids["item_id"] = ids["restock_id"]
         if template.startswith("/api/note-photos/"):
@@ -266,6 +266,9 @@ def test_space_state_routes_keep_the_other_space_unchanged(worlds, fake_ai):
     fake_ai.reply = json.dumps({"title": "Beta draft", "ingredients": [], "steps": ["Cook"]})
     run("POST", "/api/recipes/explore/expand", json={"idea": IDEA, "locale": "en"})
     assert A_MARKER not in fake_ai.prompts[-1]
+    released = client.delete(f"/api/stock-holds/{uuid4()}", headers=beta)
+    assert released.status_code == 204 and _snapshot(db, a) == before
+    checked.add(("DELETE", "/api/stock-holds/{cook_id}"))
     run("POST", "/api/items/clean", params={"statuses": "expired"})
     assert beta_rows["item_id"] not in {item["id"] for item in client.get("/api/items", headers=beta).json()}
     run("POST", "/api/restock/clean", params={"status": "done"})

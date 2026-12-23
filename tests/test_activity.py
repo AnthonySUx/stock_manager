@@ -30,6 +30,8 @@ _NOT_LOGGED = {
     ("POST", "/api/recipes/explore/expand"): "AI expansion returns an unsaved draft.",
     ("POST", "/api/recipes/cook-preview"): "Preview can refresh derived stock statuses only.",
     ("POST", "/api/speech/transcribe"): "AI speech returns text without storing anything.",
+    ("PUT", "/api/stock-holds/{cook_id}"): "In-use hints are temporary and do not change stock.",
+    ("DELETE", "/api/stock-holds/{cook_id}"): "In-use hints are temporary and do not change stock.",
     ("POST", "/api/members/{member_id}/verify-pin"): "PIN verification only affects ephemeral attempts.",
 }
 

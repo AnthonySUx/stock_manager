@@ -17,6 +17,7 @@ is scoped to the source space for seven days. These routes support it:
 - `POST /api/recipes`, `POST /api/recipes/{id}/fork`, `POST /api/recipes/{id}/copy`, `POST /api/recipes/{id}/cook`
 - `POST /api/meals`, `POST /api/meals/{id}/entries`, `POST /api/meals/{id}/copy`
 - `POST /api/wishes`, `POST /api/wishes/{id}/plan`
+- `PUT /api/stock-holds/{cook_id}`
 - `POST /api/categories`, `POST /api/members`, `POST /api/intake/confirm`
 
 Other routes ignore the header. Without a key, writes run normally. After
@@ -115,6 +116,29 @@ Purchases without a source use the defaults.
 
 `GET /api/items/{id}` computes the current status for the household date on
 each read, even before a list refresh. Moved records keep their `moved` status.
+
+### Stock in use
+
+While someone cooks, the app can tell the household how much stock that cook is
+using. This is a hint. It never changes `quantity_value` and never blocks an
+edit, deduction, move or deletion.
+
+- `PUT /api/stock-holds/{cook_id}` creates or replaces the amounts of one cook.
+  The app generates `cook_id`, a UUID. The body has an optional `meal_id` and
+  `lines` with `dish_index`, `recipe_id`, `item_id` and `quantity` in the stock
+  unit. Send every dish that is not finished yet. Use a different `dish_index`
+  for each serving when a recipe appears twice. Stock that no longer exists is
+  skipped, so compare the returned `lines`.
+- `DELETE /api/stock-holds/{cook_id}` releases a cook. Repeating it is safe.
+- `POST /api/recipes/{id}/cook` accepts `cook_id` and `dish_index` and releases
+  that dish in the same transaction as the deduction. Without `dish_index`, it
+  releases every serving of the recipe in that cook.
+
+Amounts expire six hours after the last `PUT`. Items return them as `in_use`,
+one entry per cook with `cook_id`, `member`, `quantity` and `expires_at`. The
+total can exceed `quantity_value` when stock was used in the meantime. Amounts
+are ignored while the stock unit differs from the one they were recorded in.
+A move to another space does not carry them over.
 
 ### List pagination
 

@@ -2,6 +2,7 @@
 from datetime import datetime
 from typing import Annotated, Literal, Optional
 from urllib.parse import urlsplit
+from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, field_validator, model_serializer, model_validator
 
@@ -316,6 +317,8 @@ class ConsumePreviewResponse(LocalizedTitle):
 
 class CookPreviewRequest(BaseModel):
     recipe_ids: list[int] = Field(..., min_length=1, max_length=10)
+    # 自己这次做饭已记的「正在用」不算别人占用。
+    cook_id: UUID | None = None
 
     @field_validator("recipe_ids")
     @classmethod
@@ -333,7 +336,17 @@ class CookPreviewShortage(LocalizedIngredient):
     total_needed: Optional[float] = None
     total_available: float
     total_missing: Optional[float] = None
+    # 家里有、但别人正在用的量。没有时不返回。
+    total_in_use: Optional[float] = None
     recipe_ids: list[int]
+
+    @model_serializer(mode="wrap")
+    def serialize_in_use(self, handler):
+        result = handler(self)
+        for name in ("source_name", "total_in_use"):
+            if getattr(self, name) is None:
+                result.pop(name, None)
+        return result
 
 
 class CookPreviewResponse(BaseModel):
@@ -354,6 +367,15 @@ class CookRecipeRequest(BaseModel):
     add_depleted_to_restock: bool = False
     meal_id: int | None = None
     notes: Optional[str] = None
+    # 扣库存时一并去掉这次做饭里这道菜的「正在用」。
+    cook_id: UUID | None = None
+    dish_index: int | None = Field(default=None, ge=0, le=99)
+
+    @model_validator(mode="after")
+    def dish_needs_cook(self):
+        if self.dish_index is not None and self.cook_id is None:
+            raise ValueError("dish_index requires cook_id")
+        return self
 
 
 class CookConsumedItem(BaseModel):

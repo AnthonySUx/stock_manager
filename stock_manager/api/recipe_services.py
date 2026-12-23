@@ -17,6 +17,7 @@ from stock_manager.api.cross_space import target_space
 from stock_manager.api.auth import AuthContext
 from stock_manager.api.photo_services import choose_cover, move_orphaned_step_photos, visible_photo
 from stock_manager.api.space_scope import current_space, require_visible_ids, use_space
+from stock_manager.api.stock_hold_services import held_by_others, release_dish
 from stock_manager.api.category_services import RECIPE_USAGE_NEVER, query_recipe_candidate_items
 from stock_manager.api.equipment_services import (
     load_recipe_equipment,
@@ -1204,7 +1205,9 @@ def _preview_recipe(
     }, needs
 
 
-def get_cook_preview(db: Session, recipe_ids: list[int], *, requested_language: str | None = None) -> dict:
+def get_cook_preview(
+    db: Session, recipe_ids: list[int], *, requested_language: str | None = None, cook_id: str | None = None,
+) -> dict:
     recipes = {
         recipe.id: recipe for recipe in
         db.scalars(select(Recipe).where(Recipe.id.in_(recipe_ids)))
@@ -1222,7 +1225,9 @@ def get_cook_preview(db: Session, recipe_ids: list[int], *, requested_language: 
         ingredients_by_recipe[ingredient.recipe_id].append(ingredient)
 
     batches = _load_preview_batches(db)
-    remaining = {item.id: item.quantity_value for item in batches}
+    in_use = held_by_others(db, batches, cook_id)
+    free = {item.id: item.quantity_value - in_use.get(item.id, 0) for item in batches}
+    remaining = dict(free)
     locale = household_locale(db)
     language = display_locale(requested_language, None, locale)
     translations = load_translations(db, recipe_ids, language)
@@ -1236,12 +1241,13 @@ def get_cook_preview(db: Session, recipe_ids: list[int], *, requested_language: 
         for need in needs:
             needs_by_key[need.key].append(need)
 
-    return {"recipes": previews, "shortages": _cook_shortages(needs_by_key, batches, locale)}
+    return {"recipes": previews, "shortages": _cook_shortages(needs_by_key, batches, free, locale)}
 
 
 def _cook_shortages(
     needs_by_key: dict[tuple[_IngredientKey, str], list[_PreviewNeed]],
     batches: list[Item],
+    free: dict[int, Decimal],
     locale: str | None = None,
 ) -> list[dict]:
     names_by_item = {item.id: _stock_key(item.name, locale) for item in batches}
@@ -1262,13 +1268,15 @@ def _cook_shortages(
         elif matching:
             continue
 
+        in_use = sum(item.quantity_value - free[item.id] for item in compatible)
         localized_need = next((need for need in needs if need.display_name is not None), None)
         shortages.append({
             "name": localized_need.display_name if localized_need else needs[0].name,
             **({"source_name": localized_need.name} if localized_need else {}),
             "unit": needs[0].unit,
             "total_needed": float(total_needed) if total_needed is not None else None,
-            "total_available": float(sum(item.quantity_value for item in compatible)),
+            "total_available": float(sum(free[item.id] for item in compatible)),
+            "total_in_use": float(in_use) if in_use else None,
             "total_missing": float(total_missing) if total_missing is not None else None,
             "recipe_ids": list(dict.fromkeys(need.recipe_id for need in needs)),
         })
@@ -1313,6 +1321,8 @@ def cook_recipe_and_consume(
     *,
     add_depleted_to_restock: bool = False,
     meal_id: int | None = None,
+    cook_id: str | None = None,
+    dish_index: int | None = None,
     member=None, operation_id=None,
 ) -> Optional[dict]:
     """Record a cook and its successful deductions in a single transaction."""
@@ -1355,6 +1365,8 @@ def cook_recipe_and_consume(
         )
         db.add(history)
         db.flush()
+        if cook_id is not None:
+            release_dish(db, cook_id, recipe_id, dish_index)
         if meal_context is not None:
             finish_meal_if_cooked(db, *meal_context)
         activity.note(

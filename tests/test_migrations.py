@@ -131,6 +131,8 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
         return _compare_server_default(context, inspected, metadata, inspected_default, metadata_default, rendered)
 
     def include_object(obj, name, type_, reflected, compare_to):
+        if revision is not None and revision < "0035" and not reflected and type_ == "table" and name == "stock_holds":
+            return False
         if revision is not None and revision < "0034" and not reflected and (
             type_ == "column" and obj.table.name == "items"
             and name in {"daily_usage", "low_stock_days", "restock_quantity", "plan_priority"}
@@ -1486,3 +1488,15 @@ def test_0034_stock_preferences(fresh_db):
     assert {col["name"] for col in sa.inspect(engine).get_columns("items")} == set(items.c.keys())
     with engine.connect() as connection:
         assert connection.execute(sa.select(items)).one() == original
+
+
+def test_0035_stock_holds(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0034")
+    assert not sa.inspect(engine).has_table("stock_holds")
+    command.upgrade(config, "0035")
+    assert sa.inspect(engine).has_table("stock_holds")
+    assert _schema_diff(engine, {"stock_holds"}) == []
+    command.downgrade(config, "0034")
+    assert not sa.inspect(engine).has_table("stock_holds")
