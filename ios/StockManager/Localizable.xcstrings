@@ -26640,7 +26640,8 @@
     "没做完 · 用掉的食材" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Not finished · Ingredients used"}}, "ja": {"stringUnit": {"state": "translated", "value": "途中で終了 · 使った食材"}}}},
     "已结束「%@」，扣减 %lld 项家庭库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Ended “%1$@”. Stock items deducted: %2$lld"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%1$@」を終了し、在庫を%2$lld件減らしました"}}}},
     "没做完%@，扣减用掉的 %lld 项家庭库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Stopped cooking %1$@. Used stock items deducted: %2$lld"}}, "ja": {"stringUnit": {"state": "translated", "value": "%1$@を途中で終了し、使った在庫を%2$lld件減らしました"}}}},
-    "；正在做的菜留了 %@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "; %@ kept for dishes being cooked"}}, "ja": {"stringUnit": {"state": "translated", "value": "。調理中の料理に%@を確保"}}}}
+    "；正在做的菜留了 %@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "; %@ kept for dishes being cooked"}}, "ja": {"stringUnit": {"state": "translated", "value": "。調理中の料理に%@を確保"}}}},
+    "「%@」的菜谱已经被删掉，只扣了库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The recipe for “%@” was deleted. Only the stock was deducted"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」のレシピは削除されていたため、在庫だけ減らしました"}}}}
   },
   "version" : "1.0"
 }

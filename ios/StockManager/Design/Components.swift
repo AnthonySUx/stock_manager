@@ -489,7 +489,7 @@ struct BannerOverlay: View {
                                 store.sheet = route
                             }.buttonStyle(SmallPillButtonStyle())
                         }
-                        Button("知道了") { store.banner = nil }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
+                        Button("知道了") { store.dismissBanner() }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))
                     }
                 }
                 Spacer(minLength: 0)

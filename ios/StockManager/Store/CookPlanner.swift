@@ -362,8 +362,13 @@ enum CookPlanner {
 
     /// 扣减页上「换一份」：换成另一份库存，量在本机重新算。
     /// 同单位时每道菜分到的量照旧；单位不同时按菜谱用量换算着分，换算不了就算在用它的第一道菜上
+    /// 换到的那份如果给别的正在做的菜留了量，也先留出来
     static func switched(_ old: DeductLine, to item: InventoryItem, store: AppStore) -> DeductLine {
-        if let part = old.part { return switched(old, part: part, to: item, store: store) }
+        leavingReserved([moved(old, to: item, store: store)], store: store)[0]
+    }
+
+    private static func moved(_ old: DeductLine, to item: InventoryItem, store: AppStore) -> DeductLine {
+        if let part = old.part { return moved(old, part: part, to: item, store: store) }
         let prep = PrepLine(id: old.id, name: item.name, item: item, options: old.options, uses: old.uses)
         var l = line(for: item, prep: prep, store: store)
         l.include = old.include || l.auto != nil
@@ -372,7 +377,7 @@ enum CookPlanner {
     }
 
     /// 分在几份库存上的一行换一份：只换这一行管的那份量；手动改过量的，按改过的量换
-    private static func switched(_ old: DeductLine, part: DeductLine.Part, to item: InventoryItem, store: AppStore) -> DeductLine {
+    private static func moved(_ old: DeductLine, part: DeductLine.Part, to item: InventoryItem, store: AppStore) -> DeductLine {
         var part = part
         if let now = old.amount, let auto = old.auto, abs(now - auto) > 0.0001, !old.shares.isEmpty, let was = store.item(old.itemID) {
             part = .init(shares: DeductLine.split(now, over: old.shares), unit: was.unit)

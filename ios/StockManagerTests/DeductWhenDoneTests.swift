@@ -12,6 +12,11 @@ final class DeductWhenDoneTests: XCTestCase {
     private var entries: [(id: Int, recipe: Int)] = [(100, 359), (101, 360)]
     private var mealStatus = "planned"
     private var failNextCook = false
+    /// 断网：写入都失败，读也读不到
+    private var offline = false
+    private var failCooksOf: Set<Int> = []
+    private var deletedRecipes: Set<Int> = []
+    private var consumed: [String] = []
 
     private let mealID = RemoteID.uuid(.meal, 10)
     private let tomato = RemoteID.uuid(.recipe, 359), steamed = RemoteID.uuid(.recipe, 360)
@@ -319,6 +324,107 @@ final class DeductWhenDoneTests: XCTestCase {
         XCTAssertNil(store.banner)
     }
 
+    // MARK: 几样同时没成
+
+    func testFinishingOfflineKeepsARetryForEveryDish() async throws {
+        let store = try await cookingDinner()
+        offline = true
+        store.finishCook(key)
+        await store.waitForPendingWrites()
+        let banner = try XCTUnwrap(store.banner)
+        XCTAssertTrue(banner.message.contains("西红柿炒鸡蛋") && banner.message.contains("蒸蛋"), banner.message)
+        offline = false
+        try XCTUnwrap(banner.retry)()
+        await store.waitForPendingWrites()
+        XCTAssertEqual(cooked.map(\.recipe), [359, 360])
+        XCTAssertEqual(eggs, 1)
+        XCTAssertEqual(mealStatus, "done")
+        XCTAssertNil(store.banner)
+    }
+
+    /// 一道没扣成、另一道没发成：两件事都要能处理，先后不论
+    func testAnOfferAndAFailureAreBothHandledInTurn() async throws {
+        for dismissFirst in [false, true] {
+            eggs = 6; cooked = []; mealStatus = "planned"; failCooksOf = []
+            UserDefaults.standard.removeObject(forKey: AppStore.cookStateKey)
+            let store = try await cookingDinner()
+            eggs = 2   // 第一道要 3 个，扣不成；第二道要 2 个
+            failCooksOf = [360]
+            store.finishCook(key)
+            await store.waitForPendingWrites()
+            failCooksOf = []
+            XCTAssertEqual(store.banner?.actionTitle, L("重试"))
+            if dismissFirst { store.dismissBanner() } else { try XCTUnwrap(store.banner?.retry)() }
+            await store.waitForPendingWrites()
+            XCTAssertEqual(store.banner?.actionTitle, L("记为做过"), "the other dish is asked about next")
+            try XCTUnwrap(store.banner?.retry)()
+            await store.waitForPendingWrites()
+            XCTAssertNil(store.banner)
+            XCTAssertEqual(cooked.map(\.recipe).sorted(), dismissFirst ? [359] : [359, 360])
+            XCTAssertEqual(eggs, dismissFirst ? 2 : 0)
+        }
+    }
+
+    /// 做饭的横幅被别的失败顶掉：那一条处理完，做饭的再出来
+    func testAnotherFailedWriteDoesNotLoseTheCook() async throws {
+        let store = try await cookingDinner()
+        offline = true
+        store.markDishDone(key, recipeID: tomato)
+        store.enqueue("别的改动") { client, _ in _ = try await client.settings() }
+        await store.waitForPendingWrites()
+        XCTAssertTrue(store.banner?.message.contains("别的改动") == true, store.banner?.message ?? "")
+        offline = false
+        try XCTUnwrap(store.banner?.retry)()
+        await store.waitForPendingWrites()
+        XCTAssertTrue(store.banner?.message.contains("西红柿炒鸡蛋") == true, store.banner?.message ?? "nil")
+        try XCTUnwrap(store.banner?.retry)()
+        await store.waitForPendingWrites()
+        XCTAssertEqual(eggs, 3)
+        XCTAssertNil(store.banner)
+    }
+
+    func testAbandoningOfflineKeepsARetryForEveryIngredient() async throws {
+        let store = try await connected()
+        var milk = store.items[0]
+        milk.id = RemoteID.uuid(.item, 8); milk.name = "牛奶"; milk.quantity = 4
+        store.items.append(milk)
+        store.cookMeal(mealID, entryIDs: entryIDs, deductions: [.init(itemID: egg, amount: 3, recipeID: tomato),
+                                                                .init(itemID: milk.id, amount: 1, recipeID: tomato)], addToShopping: [])
+        store.saveCookProgress(key, dish: 0, step: 1)
+        offline = true
+        XCTAssertTrue(store.abandonCook(key, using: CookPlanner.deductions(from: store.abandonedLines(key), store: store)))
+        await store.waitForPendingWrites()
+        offline = false
+        try XCTUnwrap(store.banner?.retry)()
+        await store.waitForPendingWrites()
+        XCTAssertEqual(consumed.sorted(), ["7", "8"])
+        XCTAssertNil(store.banner)
+    }
+
+    func testADishWhoseRecipeWasDeletedIsStillDeducted() async throws {
+        let store = try await cookingDinner()
+        deletedRecipes = [359]
+        store.markDishDone(key, recipeID: tomato)
+        await store.waitForPendingWrites()
+        XCTAssertNil(store.banner, "a retry could never work")
+        XCTAssertEqual(eggs, 3)
+        XCTAssertTrue(cooked.isEmpty)
+    }
+
+    func testSwitchingToABatchKeptForAnotherDishLeavesItsShare() async throws {
+        let store = try await connected()
+        var box = store.items[0]
+        box.id = UUID(); box.quantity = 9
+        store.items.append(box)
+        store.cookMeal(mealID, entryIDs: [entryIDs[0]], deductions: [.init(itemID: egg, amount: 5, recipeID: tomato)], addToShopping: [])
+        let steamedEgg = try XCTUnwrap(store.recipe(steamed))
+        var line = try XCTUnwrap(CookPlanner.deductions(CookPlanner.prep([steamedEgg], store: store), store: store).first)
+        line = CookPlanner.switched(line, to: box, store: store)
+        XCTAssertEqual(line.amount, 2)
+        line = CookPlanner.switched(line, to: try XCTUnwrap(store.item(egg)), store: store)
+        XCTAssertEqual(line.amount, 1, "5 of the 6 are kept for the other dish")
+    }
+
     // MARK: 工具
 
     private var entryIDs: [UUID] { entries.map { RemoteID.uuid(.mealEntry, $0.id) } }
@@ -351,6 +457,7 @@ final class DeductWhenDoneTests: XCTestCase {
         let method = request.httpMethod ?? "GET", path = request.url!.path
         let body = request.bodyStreamData.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
         requests.append((method, path, body))
+        if offline { return (503, #"{"code": "unavailable"}"#) }
         switch (method, path) {
         case ("GET", "/api/items"):
             let (status, json) = ServerModeTests.household(request)
@@ -370,12 +477,19 @@ final class DeductWhenDoneTests: XCTestCase {
                 return #"{"id": \#(e.id), "position": \#(i), "recipe_id": \#(e.recipe), "text": null, "title": "菜", "last_cooked_on": null, "cooked": \#(isCooked), "votes": []}"#
             }.joined(separator: ",")
             return (200, #"[{"id": 10, "date": "\#(APIDate.string(.now))", "slot": "dinner", "status": "\#(mealStatus)", "note": null, "created_by_member_id": 1, "entries": [\#(list)]}]"#)
+        case ("POST", "/api/items/8/consume"):
+            consumed.append("8")
+            return (200, handleItems().1)
         case ("POST", "/api/items/7/consume"):
+            consumed.append("7")
             let q = (body["quantity"] as! NSNumber).doubleValue
             eggs -= q
             let (_, json) = handleItems()
             return (200, json)
         case ("POST", _) where path.hasSuffix("/cook"):
+            let id = Int(path.split(separator: "/")[2])!
+            if deletedRecipes.contains(id) { return (404, #"{"code": "recipe_not_found", "params": {}, "detail": "x"}"#) }
+            if failCooksOf.contains(id) { return (500, #"{"code": "internal_error"}"#) }
             if failNextCook { failNextCook = false; return (500, #"{"code": "internal_error"}"#) }
             let recipe = Int(path.split(separator: "/")[2])!, meal = body["meal_id"] as? Int
             if meal != nil, mealStatus != "planned" { return (409, #"{"code": "meal_not_planned", "params": {}, "detail": "x"}"#) }
