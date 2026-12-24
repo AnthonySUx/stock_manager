@@ -795,7 +795,7 @@ struct CookStepsView: View {
 
     private func markDone(_ d: SessionDish) {
         let dishes = dishes, name = d.recipe.name
-        let used = portion(d)?.pendingAmounts.count ?? 0
+        let used = portion(d)?.pendingAmounts.compactMap(store.inCurrentUnit).count ?? 0
         let toast = used > 0 ? L("「\(name)」做好了，已扣减 \(used) 项家庭库存") : dishes.count > 1 ? L("「\(name)」做好了") : nil
         store.commit("这道做好了", toast: toast) { store.markDishDone(sessionKey, portionID: d.id) }
         UINotificationFeedbackGenerator().notificationOccurred(.success)

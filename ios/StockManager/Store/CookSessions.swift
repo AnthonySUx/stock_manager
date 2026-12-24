@@ -6,6 +6,8 @@ struct CookAmount: Hashable, Codable {
     /// 做到一半时这样可能已经被用完、不在库存里了：名字先存下，提示里才说得清
     var name: String
     var amount: Double
+    /// 确认时的库存单位。做到一半单位可能被家人改掉，扣之前要对一下。nil = 没记单位，按现在的单位算
+    var unit: String?
 }
 
 /// 这次做饭里的一份菜。同一道菜在一顿里出现两次就是两份，做好没有、用多少都各记各的
@@ -155,7 +157,7 @@ extension AppStore {
         for d in deductions {
             let same = portions.indices.filter { portions[$0].recipeID == d.recipeID }
             guard let i = same.indices.contains(d.occurrence) ? same[d.occurrence] : portions.indices.first else { continue }
-            portions[i].amounts = Self.adding(d, to: portions[i].amounts ?? [], name: item(d.itemID)?.name ?? "")
+            portions[i].amounts = Self.adding(d, to: portions[i].amounts ?? [], item: item(d.itemID))
         }
         cookSessions.append(CookSession(key: key, title: title, meal: meal, mealID: mealID, portions: portions,
                                         note: deductions.isEmpty ? nil : note))
@@ -163,10 +165,10 @@ extension AppStore {
     }
 
     /// 同一份库存只留一条：一个做饭请求里不能出现两次
-    private static func adding(_ d: Deduction, to list: [CookAmount], name: String) -> [CookAmount] {
+    private static func adding(_ d: Deduction, to list: [CookAmount], item: InventoryItem?) -> [CookAmount] {
         var list = list
         if let i = list.firstIndex(where: { $0.itemID == d.itemID }) { list[i].amount += d.amount }
-        else { list.append(CookAmount(itemID: d.itemID, name: name, amount: d.amount)) }
+        else { list.append(CookAmount(itemID: d.itemID, name: item?.name ?? "", amount: d.amount, unit: item?.unit)) }
         return list
     }
 
@@ -213,7 +215,7 @@ extension AppStore {
         for s in addToShopping { shopping.insert(s, at: 0) }
         var portion = CookPortion(recipeID: recipeID, entryID: entry?.id, mealID: entry == nil ? nil : meal?.id)
         if !deductions.isEmpty {
-            portion.amounts = deductions.reduce([]) { Self.adding($1, to: $0, name: item($1.itemID)?.name ?? "") }
+            portion.amounts = deductions.reduce([]) { Self.adding($1, to: $0, item: item($1.itemID)) }
             portion.note = note
         }
         cookSessions[i].portions.append(portion)
@@ -228,11 +230,13 @@ extension AppStore {
     private func finishPortions(_ key: String, _ ids: [UUID]) {
         guard let i = cookSessions.firstIndex(where: { $0.key == key }) else { return }
         var jobs: [CookJob] = []
+        var unitChanged: [CookAmount] = []
         for id in ids {
             guard let p = cookSessions[i].portions.firstIndex(where: { $0.id == id && !$0.done }) else { continue }
             let portion = cookSessions[i].portions[p]
             let name = recipe(portion.recipeID)?.name ?? ""
-            let amounts = portion.pendingAmounts
+            let amounts = portion.pendingAmounts.compactMap(inCurrentUnit)
+            unitChanged += portion.pendingAmounts.filter { inCurrentUnit($0) == nil }
             cookSessions[i].portions[p].done = true
             cookSessions[i].updatedAt = .now
             cookHistory[portion.recipeID] = .now
@@ -259,7 +263,9 @@ extension AppStore {
             }
         }
         saveCookState()
-        if isServerMode, !jobs.isEmpty { MainActor.assumeIsolated { pushCook(jobs) } }
+        MainActor.assumeIsolated {
+            if isServerMode, !jobs.isEmpty { pushCook(jobs, unitChanged: unitChanged) } else { reportUnitChanged(unitChanged) }
+        }
     }
 
     /// 明确收尾：这一餐（这一道）结束，入口消失，计时一并取消。还没标的菜逐道算做好，该扣的一起扣
@@ -294,11 +300,22 @@ extension AppStore {
     /// 放弃时说「用掉了」：扣库存页上预填的几行。同一份库存合成一行，不超过现在有的；已经没有的不列
     func abandonedLines(_ key: String) -> [DeductLine] {
         var lines: [DeductLine] = []
-        for p in portionsToAskAbout(key) {
+        // 单位被改过、换算不了的：按原来确认的量估一个，估不出就让用户选
+        var changed: [UUID: [PrepUse]] = [:]
+        let portions = portionsToAskAbout(key)
+        for a in portions.flatMap(\.pendingAmounts) where inCurrentUnit(a) == nil {
+            if let i = itemIndex(a.itemID) { changed[items[i].id] = [] }
+        }
+        for p in portions {
             let dish = recipe(p.recipeID)?.name ?? ""
-            for a in p.pendingAmounts {
-                guard let i = itemIndex(a.itemID), items[i].quantity > 0 else { continue }
+            for saved in p.pendingAmounts {
+                guard let i = itemIndex(saved.itemID), items[i].quantity > 0 else { continue }
                 let it = items[i]
+                if changed[it.id] != nil {
+                    changed[it.id]?.append(PrepUse(recipeName: dish, ingredient: RecipeIngredient(name: it.name, amount: saved.amount, unit: saved.unit ?? it.unit)))
+                    continue
+                }
+                guard let a = inCurrentUnit(saved) else { continue }
                 let text = "\(dish) \(qtyText(a.amount, it.unit))"
                 if let l = lines.firstIndex(where: { $0.itemID == it.id }) {
                     let total = min((lines[l].amount ?? 0) + a.amount, it.quantity)
@@ -311,6 +328,14 @@ extension AppStore {
                                             basis: text, approximate: false, candidates: [], amount: amount, include: true, vagueOnly: false))
                 }
             }
+        }
+        for it in items {
+            guard let uses = changed[it.id], !uses.isEmpty else { continue }
+            var l = CookPlanner.line(for: it, prep: PrepLine(id: it.id.uuidString, name: it.name, item: it, options: [], uses: uses),
+                                     store: self, named: true)
+            l.auto = l.auto.map { min($0, it.quantity) }
+            l.amount = l.auto
+            lines.append(l)
         }
         return lines
     }
@@ -337,10 +362,31 @@ extension AppStore {
             ?? backendID(id, .item).flatMap { b in items.firstIndex { RemoteID.backendID($0.id, as: .item) == b } }
     }
 
+    /// 确认过的用量换成这份库存现在的单位（家人可能把 500 克改成了 0.5 千克）。换算不了的返回 nil，不能照原数扣。
+    /// 这份库存已经不在了：原样返回，由服务器说没扣成
+    func inCurrentUnit(_ a: CookAmount) -> CookAmount? {
+        guard let unit = a.unit, let i = itemIndex(a.itemID), items[i].unit != unit else { return a }
+        guard let v = Matcher.convert(a.amount, from: unit, to: items[i].unit) else { return nil }
+        var a = a
+        a.amount = v
+        a.unit = items[i].unit
+        return a
+    }
+
+    /// 单位改过、没法照原数扣的几样：说清楚原来确认了多少，请用户自己改库存
+    @MainActor
+    func reportUnitChanged(_ amounts: [CookAmount]) {
+        guard !amounts.isEmpty else { return }
+        let names = amounts.map { "\($0.name) \(qtyText($0.amount, $0.unit ?? ""))" }.joined(separator: listSep)
+        withAnimation(Motion.snappy) {
+            banner = NetworkBanner(message: L("做饭时库存单位被改过，这些没有扣：\(names)。请手动修改库存数量"), retry: nil)
+        }
+    }
+
     /// 正在做的菜确认过、还没扣的量（按现在的库存 id）。再开一道时先留出来，否则同一份库存会被算两次
     var reservedForCooking: [UUID: Double] {
         var out: [UUID: Double] = [:]
-        for a in cookSessions.flatMap(\.portions).flatMap(\.pendingAmounts) {
+        for a in cookSessions.flatMap(\.portions).flatMap(\.pendingAmounts).compactMap(inCurrentUnit) {
             if let i = itemIndex(a.itemID) { out[items[i].id, default: 0] += a.amount }
         }
         return out

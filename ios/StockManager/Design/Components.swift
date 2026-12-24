@@ -485,8 +485,7 @@ struct BannerOverlay: View {
                         }
                         if let route = banner.reedit {
                             Button(L("重新编辑")) {
-                                store.banner = nil
-                                store.sheet = route
+                                store.reeditFromBanner(route)
                             }.buttonStyle(SmallPillButtonStyle())
                         }
                         Button("知道了") { store.dismissBanner() }.buttonStyle(SmallPillButtonStyle(tone: Tone.inkSoft))

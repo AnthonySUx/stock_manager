@@ -7,6 +7,7 @@ import XCTest
 final class DeductWhenDoneTests: XCTestCase {
     private var requests: [(method: String, path: String, body: [String: Any])] = []
     private var eggs = 6.0
+    private var eggUnit = "个"
     /// 做饭记录：菜谱 + 带没带 meal_id
     private var cooked: [(recipe: Int, meal: Int?)] = []
     private var entries: [(id: Int, recipe: Int)] = [(100, 359), (101, 360)]
@@ -425,6 +426,73 @@ final class DeductWhenDoneTests: XCTestCase {
         XCTAssertEqual(line.amount, 1, "5 of the 6 are kept for the other dish")
     }
 
+    // MARK: 做到一半库存单位变了
+
+    func testAUnitThatCannotBeConvertedIsNotDeductedAndTheUserIsTold() async throws {
+        let store = try await cookingDinner()
+        eggs = 500; eggUnit = "克"
+        await store.refreshFromServer()
+        XCTAssertTrue(store.reservedForCooking.isEmpty, "3 个 says nothing about how many 克 to keep")
+        store.markDishDone(key, recipeID: tomato)
+        XCTAssertEqual(store.item(egg)?.quantity, 500)
+        await store.waitForPendingWrites()
+        XCTAssertEqual(eggs, 500, "3 个 must not become 3 克")
+        XCTAssertEqual(cooked.map(\.recipe), [359], "the dish still counts as cooked")
+        let message = try XCTUnwrap(store.banner?.message)
+        XCTAssertTrue(message.contains("鸡蛋 3"), message)
+    }
+
+    func testAUnitThatCanBeConvertedIsDeductedInTheNewUnit() async throws {
+        eggs = 500; eggUnit = "克"
+        let store = try await connected()
+        store.cookMeal(mealID, entryIDs: [entryIDs[0]], deductions: [.init(itemID: egg, amount: 200, recipeID: tomato)], addToShopping: [])
+        eggs = 0.5; eggUnit = "千克"
+        await store.refreshFromServer()
+        XCTAssertEqual(try XCTUnwrap(store.reservedForCooking[egg]), 0.2, accuracy: 0.0001)
+        store.saveCookProgress(key, dish: 0, step: 1)
+        XCTAssertEqual(try XCTUnwrap(store.abandonedLines(key).first?.amount), 0.2, accuracy: 0.0001)
+        store.markDishDone(key, recipeID: tomato)
+        await store.waitForPendingWrites()
+        XCTAssertEqual(eggs, 0.3, accuracy: 0.0001)
+        XCTAssertNil(store.banner)
+    }
+
+    /// 放弃、用掉了：不能把 3 个预填成 3 克。估得出就填估的量，由用户核对
+    func testAbandoningAfterTheUnitChangedDoesNotPrefillTheOldNumber() async throws {
+        let store = try await cookingDinner()
+        store.saveCookProgress(key, dish: 0, step: 1)
+        eggs = 500; eggUnit = "克"
+        await store.refreshFromServer()
+        let lines = store.abandonedLines(key)
+        XCTAssertEqual(lines.map(\.itemID), [egg])
+        XCTAssertEqual(lines.first?.amount, 150)
+        XCTAssertEqual(lines.first?.approximate, true)
+    }
+
+    /// #302 早先的版本存下的进度没有单位：照旧按现在的单位扣
+    func testAmountsSavedWithoutAUnitStillDecode() throws {
+        let json = #"{"itemID": "\#(egg.uuidString)", "name": "鸡蛋", "amount": 3}"#
+        let saved = try JSONDecoder().decode(CookAmount.self, from: Data(json.utf8))
+        XCTAssertNil(saved.unit)
+        XCTAssertEqual(AppStore().inCurrentUnit(saved)?.amount, 3)
+    }
+
+    /// 做饭横幅被带「重新编辑」的失败盖住：点了重新编辑，做饭的重试还在
+    func testReeditingAnotherFailedWriteKeepsTheCookRetry() async throws {
+        let store = try await cookingDinner()
+        offline = true
+        store.markDishDone(key, recipeID: tomato)
+        store.enqueue("改表单", reedit: .menuPicker) { client, _ in _ = try await client.settings() }
+        await store.waitForPendingWrites()
+        store.reeditFromBanner(try XCTUnwrap(store.banner?.reedit))
+        XCTAssertEqual(store.sheet?.id, "menuPicker")
+        offline = false
+        try XCTUnwrap(store.banner?.retry)()
+        await store.waitForPendingWrites()
+        XCTAssertEqual(eggs, 3)
+        XCTAssertNil(store.banner)
+    }
+
     // MARK: 工具
 
     private var entryIDs: [UUID] { entries.map { RemoteID.uuid(.mealEntry, $0.id) } }
@@ -460,7 +528,8 @@ final class DeductWhenDoneTests: XCTestCase {
         if offline { return (503, #"{"code": "unavailable"}"#) }
         switch (method, path) {
         case ("GET", "/api/items"):
-            let (status, json) = ServerModeTests.household(request)
+            let (status, list) = ServerModeTests.household(request)
+            let json = list.replacingOccurrences(of: #""quantity_unit": "个""#, with: "\"quantity_unit\": \"\(eggUnit)\"")
             return (status, eggs > 0 ? json.replacingOccurrences(of: #""quantity_value": 6"#, with: "\"quantity_value\": \(eggs)") : "[]")
         case ("GET", "/api/recipes"):
             return (200, "[" + [(359, "西红柿炒鸡蛋", 3), (360, "蒸蛋", 2)].map { id, title, n in #"""

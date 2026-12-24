@@ -419,7 +419,7 @@ extension AppStore {
     /// 一起收尾的几道菜放在一次里发，没扣成的合成一条提示。
     /// 「不扣库存，只看步骤」的菜不走这里，见 recordPlannedCook。
     @MainActor
-    func pushCook(_ jobs: [CookJob]) {
+    func pushCook(_ jobs: [CookJob], unitChanged: [CookAmount] = []) {
         guard server != nil, !jobs.isEmpty else { return }
         // 几道菜都有没扣成的：最后合成一条提示，不让后一道的提示顶掉前一道的
         let shortfalls = CookShortfalls()
@@ -461,7 +461,11 @@ extension AppStore {
             }
         }
         enqueue(L("刷新")) { client, store in
-            if store.usesServer(client) { store.reportCookShortfalls(shortfalls.dishes) }
+            if store.usesServer(client) {
+                store.reportCookShortfalls(shortfalls.dishes)
+                // 放在最后：盖住的做饭横幅，点「知道了」后会再出来
+                store.reportUnitChanged(unitChanged)
+            }
             // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
             await store.refreshFromServer()
         }
@@ -571,6 +575,13 @@ extension AppStore {
         cookBanner = nil
         banner = nil
         if !failedCooks.isEmpty { showCookBanner(.failed) } else if !cookOffers.isEmpty { showCookBanner(.offer) }
+    }
+
+    /// 横幅上点「重新编辑」：收起横幅、打开表单。被它盖住的做饭横幅接着显示
+    @MainActor
+    func reeditFromBanner(_ route: SheetRoute) {
+        dismissBanner()
+        sheet = route
     }
 
     /// 换空间、断开时：都不再适用

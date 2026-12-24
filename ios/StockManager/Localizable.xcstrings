@@ -8327,6 +8327,7 @@
         }
       }
     },
+    "做饭时库存单位被改过，这些没有扣：%@。请手动修改库存数量" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The stock unit changed while you were cooking, so these were not deducted: %@. Please update the stock yourself"}}, "ja": {"stringUnit": {"state": "translated", "value": "調理中に在庫の単位が変わったため、次の食材は減らしていません：%@。在庫の数量を手動で直してください"}}}},
     "做「%@」：%@ 没扣成功" : {
       "localizations" : {
         "en" : {
