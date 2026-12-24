@@ -372,6 +372,13 @@ final class AppStore {
     @ObservationIgnored var intakeJobsRevision = UUID()
     /// 做到一半的饭（中途暂停的烹饪）
     var cookSessions: [CookSession] = []
+    /// 服务器说正在被用着的库存（#282）：库存的服务器 id → 哪几次做饭各用多少
+    var stockUses: [Int: [StockUse]] = [:]
+    /// 已经结束、还没告诉服务器的做饭（断网时留着，下次刷新再发）
+    var pendingReleases: Set<UUID> = []
+    @ObservationIgnored var releasesDueAt = Date.distantPast
+    /// 排队中的写入里有几个是「正在用」：不显示「正在保存」
+    @ObservationIgnored var quietWrites = 0
     /// 做饭计时（`Store/CookTimers.swift`），跨几道菜、App 进后台也不停
     var cookTimers: [CookTimer] = []
     /// 连服务器时：家里是否已经设置过厨具（settings.kitchen_equipment_configured）。设置过、一件都没选也算
@@ -516,7 +523,7 @@ final class AppStore {
 
     // 一批写入共用一个提示，失败后不能被后续成功覆盖。
     func queueFeedback(_ success: Toast?) {
-        guard isServerMode && queuedWrites > 0 else {
+        guard isServerMode && queuedWrites > quietWrites else {
             if let success { presentToast(success) }
             return
         }

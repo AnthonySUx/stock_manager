@@ -432,7 +432,7 @@ final class DeductWhenDoneTests: XCTestCase {
         let store = try await cookingDinner()
         eggs = 500; eggUnit = "克"
         await store.refreshFromServer()
-        XCTAssertTrue(store.reservedForCooking.isEmpty, "3 个 says nothing about how many 克 to keep")
+        XCTAssertTrue(store.reservedForCooking().isEmpty, "3 个 says nothing about how many 克 to keep")
         store.markDishDone(key, recipeID: tomato)
         XCTAssertEqual(store.item(egg)?.quantity, 500)
         await store.waitForPendingWrites()
@@ -446,9 +446,10 @@ final class DeductWhenDoneTests: XCTestCase {
         eggs = 500; eggUnit = "克"
         let store = try await connected()
         store.cookMeal(mealID, entryIDs: [entryIDs[0]], deductions: [.init(itemID: egg, amount: 200, recipeID: tomato)], addToShopping: [])
+        await store.waitForPendingWrites()
         eggs = 0.5; eggUnit = "千克"
         await store.refreshFromServer()
-        XCTAssertEqual(try XCTUnwrap(store.reservedForCooking[egg]), 0.2, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(store.reservedForCooking()[egg]), 0.2, accuracy: 0.0001)
         store.saveCookProgress(key, dish: 0, step: 1)
         XCTAssertEqual(try XCTUnwrap(store.abandonedLines(key).first?.amount), 0.2, accuracy: 0.0001)
         store.markDishDone(key, recipeID: tomato)
@@ -496,7 +497,8 @@ final class DeductWhenDoneTests: XCTestCase {
     // MARK: 工具
 
     private var entryIDs: [UUID] { entries.map { RemoteID.uuid(.mealEntry, $0.id) } }
-    private var writes: [String] { requests.filter { $0.method != "GET" }.map { "\($0.method) \($0.path)" } }
+    /// 不含「正在用」的提示，见 StockHoldTests
+    private var writes: [String] { requests.filter { $0.method != "GET" && !$0.path.hasPrefix("/api/stock-holds/") }.map { "\($0.method) \($0.path)" } }
 
     private func cookingDinner() async throws -> AppStore {
         let store = try await connected()

@@ -138,7 +138,8 @@ final class ServerWriteTests: XCTestCase {
 
     private func writes() async -> [Sent] {
         await store.waitForPendingWrites()
-        return Self.sent
+        // 「正在用」只是提示，不是写库存，见 StockHoldTests
+        return Self.sent.filter { !$0.path.hasPrefix("/api/stock-holds/") }
     }
 
     func testServerSaveFeedbackWaitsForQueueAndUsesLastSuccess() async {

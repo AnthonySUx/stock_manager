@@ -14,6 +14,8 @@ struct CookAmount: Hashable, Codable {
 struct CookPortion: Identifiable, Hashable, Codable {
     var id = UUID()
     let recipeID: UUID
+    /// 这次做饭里的第几道（从 0 开始），定下就不变：前面的菜丢掉了也不重排，服务器靠它认是哪一份（#282）
+    var index: Int?
     /// 在餐计划里的条目（单做一道、不在菜单里的为 nil）
     var entryID: UUID?
     /// 从哪顿打算做的饭里做的：做好时带上，服务器才算这顿饭里的这道做过
@@ -43,6 +45,10 @@ struct CookPortion: Identifiable, Hashable, Codable {
 struct CookSession: Identifiable, Hashable, Codable {
     var id: String { key }
     private(set) var key: String
+    /// 服务器上认这次做饭用的 id（#282）
+    private(set) var cookID = UUID()
+    /// 什么时候再告诉服务器一次正在用多少。nil = 还没说过
+    var holdsDueAt: Date?
     let title: String
     let meal: MealSlot?
     /// 从餐计划里哪顿饭开始做的（#115）。旧版本存下的进度没有，按 meal 找今天那一餐
@@ -90,15 +96,32 @@ struct CookSession: Identifiable, Hashable, Codable {
     init(key: String, title: String, meal: MealSlot?, mealID: UUID? = nil, portions: [CookPortion], note: String? = nil) {
         self.key = key; self.title = title; self.meal = meal; self.mealID = mealID
         self.portions = portions; self.note = note
+        numberPortions()
     }
 
-    private enum CodingKeys: String, CodingKey { case key, title, meal, mealID, portions, dish, step, note, startedAt, updatedAt }
+    mutating func append(_ portion: CookPortion) {
+        portions.append(portion)
+        numberPortions()
+    }
+
+    /// 给还没有编号的菜编号，已有的不动
+    private mutating func numberPortions() {
+        var next = (portions.compactMap(\.index).max() ?? -1) + 1
+        for i in portions.indices where portions[i].index == nil {
+            portions[i].index = next
+            next += 1
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey { case key, cookID, holdsDueAt, title, meal, mealID, portions, dish, step, note, startedAt, updatedAt }
     /// #273 以前存下的进度：按菜谱 id 记，扣库存在开始时就做完了
     private enum OldKeys: String, CodingKey { case recipeIDs, entryIDs, done, deducted, recorded, checkedIngredients }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         key = try c.decode(String.self, forKey: .key)
+        cookID = try c.decodeIfPresent(UUID.self, forKey: .cookID) ?? UUID()
+        holdsDueAt = try c.decodeIfPresent(Date.self, forKey: .holdsDueAt)
         title = try c.decode(String.self, forKey: .title)
         meal = try c.decodeIfPresent(MealSlot.self, forKey: .meal)
         mealID = try c.decodeIfPresent(UUID.self, forKey: .mealID)
@@ -109,6 +132,7 @@ struct CookSession: Identifiable, Hashable, Codable {
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? .now
         if let saved = try c.decodeIfPresent([CookPortion].self, forKey: .portions) {
             portions = saved
+            numberPortions()
             return
         }
         // 旧进度：已经扣过的菜都在 recorded 里，照样记成「发过」，做好时不会再扣一次
@@ -125,6 +149,7 @@ struct CookSession: Identifiable, Hashable, Codable {
                         done: done.contains(rid), recorded: recorded.contains(rid), checked: checked[rid] ?? [],
                         reached: i == at.dish ? at.step : 0)
         }
+        numberPortions()
     }
 }
 
@@ -149,8 +174,7 @@ extension AppStore {
     func startCookSession(key: String, title: String, meal: MealSlot?, mealID: UUID? = nil, recipeIDs: [UUID], entryIDs: [UUID?],
                           deductions: [Deduction] = []) {
         let note = takeCookNote()
-        cancelCookTimers(key)
-        cookSessions.removeAll { $0.key == key }
+        endCook(key)
         var portions = zip(recipeIDs, entryIDs).map { rid, eid in
             CookPortion(recipeID: rid, entryID: eid, mealID: plannedMealID(of: eid), amounts: deductions.isEmpty ? nil : [])
         }
@@ -162,6 +186,7 @@ extension AppStore {
         cookSessions.append(CookSession(key: key, title: title, meal: meal, mealID: mealID, portions: portions,
                                         note: deductions.isEmpty ? nil : note))
         saveCookState()
+        MainActor.assumeIsolated { pushHolds(key) }
     }
 
     /// 同一份库存只留一条：一个做饭请求里不能出现两次
@@ -192,6 +217,7 @@ extension AppStore {
         }
         cookSessions[i].updatedAt = .now
         saveCookState()
+        MainActor.assumeIsolated { renewHolds(key) }
     }
 
     /// 食材清单里勾一样 / 取消
@@ -218,9 +244,10 @@ extension AppStore {
             portion.amounts = deductions.reduce([]) { Self.adding($1, to: $0, item: item($1.itemID)) }
             portion.note = note
         }
-        cookSessions[i].portions.append(portion)
+        cookSessions[i].append(portion)
         cookSessions[i].updatedAt = .now
         saveCookState()
+        if !deductions.isEmpty { MainActor.assumeIsolated { pushHolds(key) } }
         log(L("在\(cookSessions[i].title)里加了「\(r.name)」"), symbol: "plus.circle")
     }
 
@@ -250,7 +277,8 @@ extension AppStore {
                     // 开始时写的笔记跟着第一道做好的菜走
                     let note = portion.note ?? cookSessions[i].note
                     if portion.note == nil { cookSessions[i].note = nil }
-                    jobs.append(CookJob(recipeID: portion.recipeID, name: name, amounts: amounts, note: note, mealID: mealID))
+                    jobs.append(CookJob(recipeID: portion.recipeID, name: name, amounts: amounts, note: note, mealID: mealID,
+                                        cookID: cookSessions[i].cookID, dishIndex: portion.index))
                 } else if isServerMode, let mealID, let eid = portion.entryID, dish(eid)?.isCooked != true {
                     // 没扣库存：只记做过，收尾刷新后才不会变回没做
                     cookSessions[i].portions[p].recorded = true
@@ -278,8 +306,10 @@ extension AppStore {
 
     private func endCook(_ key: String) {
         cancelCookTimers(key)
+        let ended = cookSession(key)
         cookSessions.removeAll { $0.key == key }
         saveCookState()
+        if let ended { MainActor.assumeIsolated { releaseHolds(of: ended) } }
     }
 
     // MARK: 放弃
@@ -383,10 +413,11 @@ extension AppStore {
         }
     }
 
-    /// 正在做的菜确认过、还没扣的量（按现在的库存 id）。再开一道时先留出来，否则同一份库存会被算两次
-    var reservedForCooking: [UUID: Double] {
+    /// 正在做的菜确认过、还没扣的量（按现在的库存 id）。再开一道时先留出来，否则同一份库存会被算两次。
+    /// excluding：不算这一次做饭（放弃它时核对用掉多少）
+    func reservedForCooking(excluding key: String? = nil) -> [UUID: Double] {
         var out: [UUID: Double] = [:]
-        for a in cookSessions.flatMap(\.portions).flatMap(\.pendingAmounts).compactMap(inCurrentUnit) {
+        for a in cookSessions.filter({ $0.key != key }).flatMap(\.portions).flatMap(\.pendingAmounts).compactMap(inCurrentUnit) {
             if let i = itemIndex(a.itemID) { out[items[i].id, default: 0] += a.amount }
         }
         return out
@@ -394,6 +425,7 @@ extension AppStore {
 
     /// 回到烹饪：打开原来的弹窗，停在原来的步骤
     func resumeCook(_ s: CookSession) {
+        MainActor.assumeIsolated { renewHolds(s.key) }
         if let id = s.mealID ?? s.meal.flatMap({ todayMealToCook($0)?.id }) { sheet = .cookMeal(id) }
         else if let p = s.portions.first { sheet = .cook(p.recipeID, p.entryID) }
     }

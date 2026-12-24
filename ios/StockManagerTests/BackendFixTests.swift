@@ -17,6 +17,8 @@ final class BackendFixTests: XCTestCase {
             if path == "/api/short" { return (422, #"{"code": "consume_exceeds_stock", "params": {"available": 2.5}, "detail": "too much"}"#) }
             return ServerModeTests.household(req)
         }
+        // 「正在用」的提示不是这里要看的，见 StockHoldTests
+        if path.hasPrefix("/api/stock-holds/") { return (200, "{}") }
         let data = req.httpBody ?? req.bodyStreamData ?? Data()
         sent.append(Sent(method: method, path: path, body: (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]))
         if path.hasSuffix("/cook") { return cookReplies.isEmpty ? (200, ok) : cookReplies.removeFirst() }

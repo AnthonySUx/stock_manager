@@ -372,6 +372,11 @@ struct APIClient: Sendable {
         try await send("recipes/cook-preview", method: "POST", body: API.CookPreviewRequest(recipeIds: recipeIDs))
     }
     func cook(recipeID: Int, _ body: API.CookRequest) async throws -> API.CookResponse { try await send("recipes/\(recipeID)/cook", method: "POST", body: body) }
+    /// #282：这次做饭正在用的量，整份替换，重复发结果一样
+    func replaceHolds(_ cook: UUID, _ body: API.StockHoldUpdate) async throws {
+        let _: API.NoContent = try await send("stock-holds/\(cook.uuidString.lowercased())", method: "PUT", body: body)
+    }
+    func releaseHolds(_ cook: UUID) async throws { try await sendEmpty("stock-holds/\(cook.uuidString.lowercased())", method: "DELETE") }
     func missingToRestock(recipeID: Int) async throws -> API.MissingToRestock { try await send("recipes/\(recipeID)/missing-to-restock", method: "POST") }
 
     /// 菜谱照片（/api/photos/{id}/image 需要令牌，不能直接给 AsyncImage）

@@ -94,6 +94,8 @@ extension AppStore {
         sheet = nil
         syncChain = nil
         queuedWrites = 0
+        quietWrites = 0
+        stockUses = [:]
         finishSaving()
         creationIssues.removeAll()
         pendingWrites = 0
@@ -279,6 +281,10 @@ extension AppStore {
             backendID(item.id, .item).map { ($0, item) }
         }, uniquingKeysWith: { first, _ in first })
         items = apiItems.filter { !$0.status.isGone }.map { mapper.item($0, previous: knownItems[$0.id]) }
+        stockUses = Dictionary(uniqueKeysWithValues: apiItems.compactMap { i in
+            let uses = (i.inUse ?? []).compactMap { StockUse($0, unit: i.quantityUnit) }
+            return uses.isEmpty ? nil : (i.id, uses)
+        })
         let knownShopping = firstLoad ? [:] : Dictionary(shopping.compactMap { item -> (Int, ShoppingItem)? in
             backendID(item.id, .restock).map { ($0, item) }
         }, uniquingKeysWith: { first, _ in first })
@@ -345,6 +351,7 @@ extension AppStore {
         // 只有首次连接才让各页重新走一遍加载；后台刷新时页面保持原样，数据原地更新
         if firstLoad { loadedKeys.removeAll() }
         if firstLoad { restoreCookState() }
+        flushReleases()
         lastSync = .now
         return true
     }

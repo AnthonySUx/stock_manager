@@ -276,6 +276,45 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(store.signedInAccount?.id, dad.id)
     }
 
+    /// 「正在用」的提示（#282）：退出后这个登录不能用了，要在 logout 之前去掉
+    func testSigningOutReleasesWhatIsInUseBeforeTheSessionEnds() async throws {
+        let (store, _) = try await cookingAsMom()
+        await store.signOut()
+        let paths = requests.map { "\($0.httpMethod!) \($0.url!.path)" }
+        let release = try XCTUnwrap(requests.firstIndex { $0.httpMethod == "DELETE" && $0.url!.path.hasPrefix("/api/stock-holds/") })
+        XCTAssertLessThan(release, try XCTUnwrap(paths.firstIndex(of: "POST /api/auth/logout")))
+        XCTAssertEqual(requests[release].value(forHTTPHeaderField: "Authorization"), "Bearer \(Self.token)")
+        XCTAssertEqual(requests[release].value(forHTTPHeaderField: "X-Space-Id"), "11")
+    }
+
+    func testSwitchingAccountsReleasesWhatIsInUse() async throws {
+        let (store, dad) = try await cookingAsMom()
+        await store.switchAccount(to: dad)
+        for _ in 0..<50 where !requests.contains(where: { $0.httpMethod == "DELETE" }) { try await Task.sleep(for: .milliseconds(20)) }
+        let release = try XCTUnwrap(requests.first { $0.httpMethod == "DELETE" })
+        XCTAssertTrue(release.url!.path.hasPrefix("/api/stock-holds/"))
+        XCTAssertEqual(release.value(forHTTPHeaderField: "Authorization"), "Bearer \(Self.token)", "with the old account")
+        XCTAssertEqual(store.signedInAccount?.id, dad.id)
+    }
+
+    private func cookingAsMom() async throws -> (AppStore, SavedAccount) {
+        let server = accountServer()
+        StubProtocol.handler = { r in
+            let reply = server(r)
+            return r.url!.path.hasPrefix("/api/stock-holds/") ? (r.httpMethod == "DELETE" ? (204, "") : (200, "{}")) : reply
+        }
+        let mom = save(42, name: "妈妈", token: Self.token, space: 11)
+        let dad = save(43, name: "爸爸", token: Self.otherToken, space: 12)
+        let store = AppStore()
+        try await store.openAccount(mom)
+        let recipe = RemoteID.uuid(.recipe, 359)
+        store.startCookSession(key: CookSession.key(recipe), title: "菜", meal: nil, recipeIDs: [recipe], entryIDs: [nil],
+                               deductions: [.init(itemID: RemoteID.uuid(.item, 7), amount: 3, recipeID: recipe)])
+        await store.waitForPendingWrites()
+        XCTAssertTrue(requests.contains { $0.httpMethod == "PUT" && $0.url!.path.hasPrefix("/api/stock-holds/") })
+        return (store, dad)
+    }
+
     func testForcedSessionChangeDiscardsQueuedWrites() async throws {
         let fallback = accountServer()
         StubProtocol.handler = { request in
