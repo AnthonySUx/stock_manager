@@ -18,7 +18,7 @@ extension AppStore {
     static let syncedWrites: Set<String> = [
         "添加库存", "修改库存", "购物计划优先", "删除", "改保质期", "消耗", "合并库存", "AI 入库",
         "加入购物清单", "加购物项", "购物项", "勾选", "移回待买", "入库", "补登", "调整数量", "部分购买",
-        "撤销", "扣库存", "加一道菜", "菜谱", "保存菜谱", "删除菜谱",
+        "撤销", "开始做饭", "加一道菜", "食材用掉了", "菜谱", "保存菜谱", "删除菜谱",
         "提醒设置", "时区", "添加厨具", "删除厨具", "厨具", "添加成员", "移除成员", "资料",
         "位置改名", "删除位置",
     ]
@@ -76,8 +76,6 @@ extension AppStore {
         let mapper = RemoteMapper(members: members, actingMemberID: meID)
         if let problem = preflight(since: before, mapper: mapper) { return problem }
         var needsRefresh = false
-        // 做饭扣库存：库存的减少由 /recipes/{id}/cook 一起完成（cook() / cookMeal() 里已排队），这里不再逐件 consume
-        let itemsHandledByCook = what == "扣库存" || what == "加一道菜"
 
         let oldItems = Dictionary(uniqueKeysWithValues: before.items.map { ($0.id, $0) })
         let newItems = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
@@ -145,13 +143,13 @@ extension AppStore {
 
         // 2. 库存
         var dependentRestockID: UUID?
-        for (id, old) in oldItems where newItems[id] == nil && !itemsHandledByCook {
+        for (id, old) in oldItems where newItems[id] == nil {
             enqueue(L("删除 \(old.name)")) { client, store in
                 guard let bid = store.backendID(id, .item) else { return }   // 还没上传过：服务器上本来就没有
                 try await client.deleteItem(bid)
             }
         }
-        for it in items where !itemsHandledByCook {
+        for it in items {
             if let old = oldItems[it.id] {
                 guard old != it else { continue }
                 let localID = it.id
@@ -163,7 +161,7 @@ extension AppStore {
                     } : nil
                     if let restock { dependentRestockID = restock.id }
                     let restockBody = restock.map(mapper.restockCreate)
-                    enqueue(L("消耗 \(it.name)"), consuming: it.name, creating: restock?.id) { client, store in
+                    enqueue(L("消耗 \(it.name)"), consuming: it.name, creating: restock?.id, cooking: what == "食材用掉了") { client, store in
                         do {
                             guard let bid = store.backendID(localID, .item) else { throw SyncError.notSynced(localID, it.name) }
                             do {
@@ -408,78 +406,95 @@ extension AppStore {
 
     // MARK: 做饭
 
-    /// 开始做饭（扣库存）：每道菜一个 POST /recipes/{id}/cook。
-    /// 服务器核对过的一顿饭，每份扣减知道归哪道菜（#113）：各道菜只带自己那份。
-    /// 不知道归哪道菜的（本机核对、换了单位不同的库存）挂在第一道；没分到扣减的菜只记「做过」。
-    /// 「不扣库存，只看步骤」时这里什么都不发。餐计划里的菜等点了做好再记，见 recordPlannedCook。
+    /// 一份做好的菜要发的：扣它自己确认过的用量，记一次做过
+    struct CookJob {
+        let recipeID: UUID
+        let name: String
+        let amounts: [CookAmount]
+        var note: String?
+        var mealID: UUID?
+    }
+
+    /// 菜做好了：每份一个 POST /recipes/{id}/cook，只带自己那份用量；没分到用量的只记「做过」。
+    /// 一起收尾的几道菜放在一次里发，没扣成的合成一条提示。
+    /// 「不扣库存，只看步骤」的菜不走这里，见 recordPlannedCook。
     @MainActor
-    func pushCook(recipeIDs: [UUID], deductions: [Deduction], mealID: UUID? = nil) {
-        let note = cookNote
-        cookNote = ""
-        guard server != nil, !recipeIDs.isEmpty, !deductions.isEmpty else { return }
-        // 第几道是哪道菜的第几次出现
-        var seen: [UUID: Int] = [:]
-        let dishes: [(id: UUID, occurrence: Int)] = recipeIDs.map { rid in
-            let n = seen[rid, default: 0]
-            seen[rid] = n + 1
-            return (rid, n)
-        }
+    func pushCook(_ jobs: [CookJob], unitChanged: [CookAmount] = []) {
+        guard server != nil, !jobs.isEmpty else { return }
         // 几道菜都有没扣成的：最后合成一条提示，不让后一道的提示顶掉前一道的
         let shortfalls = CookShortfalls()
-        func owner(_ d: Deduction) -> Int {
-            guard let rid = d.recipeID else { return 0 }
-            return dishes.firstIndex { $0.id == rid && $0.occurrence == d.occurrence } ?? 0
-        }
-        for (index, rid) in recipeIDs.enumerated() {
-            let name = recipe(rid)?.name ?? ""
-            // 一个请求里同一份库存只能出现一次（duplicate_item）：不知道归哪道菜的也算在第一道，可能和它自己那份重复
-            var mine: [(local: UUID, amount: Double, name: String)] = []
-            for d in deductions where owner(d) == index {
-                if let i = mine.firstIndex(where: { $0.local == d.itemID }) { mine[i].amount += d.amount }
-                else { mine.append((d.itemID, d.amount, item(d.itemID)?.name ?? "")) }
-            }
-            // 笔记记在第一道菜的做饭记录上（和扣库存放在同一条）
-            let myNote = index == 0 && !note.isEmpty ? note : nil
-            enqueue(L("做「\(name)」扣库存")) { client, store in
-                guard let bid = store.backendID(rid, .recipe) else { throw SyncError.notSynced(rid, name) }
-                let consume = mine.compactMap { l -> API.CookConsumeItem? in
-                    guard let item = store.backendID(l.local, .item) else { return nil }
-                    return API.CookConsumeItem(itemId: item, quantity: l.amount, ingredientName: l.name)
+        for job in jobs {
+            enqueue(L("做「\(job.name)」扣库存"), cooking: true) { client, store in
+                guard let bid = store.backendID(job.recipeID, .recipe) else { throw SyncError.notSynced(job.recipeID, job.name) }
+                let consume = job.amounts.compactMap { a -> API.CookConsumeItem? in
+                    guard let item = store.backendID(a.itemID, .item) else { return nil }
+                    return API.CookConsumeItem(itemId: item, quantity: a.amount, ingredientName: a.name)
                 }
                 // 从餐计划里做的：带上 meal_id，服务器才算这顿饭里的这道做过（餐计划里的「做好了」看这个）
                 var meal: Int?
-                if let mealID {
-                    guard let m = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, name) }
+                if let mealID = job.mealID {
+                    guard let m = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, job.name) }
                     meal = m
                 }
                 do {
-                    let result = try await client.cook(recipeID: bid, API.CookRequest(consumeItems: consume, notes: myNote, mealId: meal))
+                    let result = try await Self.sendCook(client, bid, API.CookRequest(consumeItems: consume, notes: job.note, mealId: meal))
                     guard store.usesServer(client), !Task.isCancelled else { return }
-                    shortfalls.add(name, result.lines ?? [])
+                    shortfalls.add(job.name, result.lines ?? [])
                 } catch APIError.server(status: 409, code: "cook_nothing_consumed", _) {
                     // 选的食材一样都没扣成功（多半被别人先用掉了）：问一句要不要不扣库存、只记做过（#122）
                     guard store.usesServer(client), !Task.isCancelled else { return }
-                    store.offerCookWithoutDeducting(recipeID: bid, name: name, note: myNote, mealID: meal)
+                    store.offerCookWithoutDeducting(recipeID: bid, name: job.name, note: job.note, mealID: meal)
+                } catch APIError.server(status: 404, code: "recipe_not_found", _) {
+                    // 做的时候菜谱被家人删了：记不成做过，但食材确实用了，逐件扣
+                    var missed: [API.CookLine] = []
+                    for c in consume {
+                        do { _ = try await client.consumeItem(c.itemId, API.ConsumeRequest(quantity: c.quantity)) }
+                        catch APIError.server(let status, _, _) where status == 404 || status == 409 {
+                            missed.append(.init(itemId: c.itemId, ingredientName: c.ingredientName, result: "skipped",
+                                                consumedQuantity: nil, requested: nil, available: nil, reason: nil))
+                        }
+                    }
+                    guard store.usesServer(client), !Task.isCancelled else { return }
+                    shortfalls.add(job.name, missed)
+                    if missed.count < consume.count { store.showToast(L("「\(job.name)」的菜谱已经被删掉，只扣了库存"), symbol: "info.circle") }
                 }
             }
         }
         enqueue(L("刷新")) { client, store in
-            if store.usesServer(client) { store.reportCookShortfalls(shortfalls.dishes) }
+            if store.usesServer(client) {
+                store.reportCookShortfalls(shortfalls.dishes)
+                // 放在最后：盖住的做饭横幅，点「知道了」后会再出来
+                store.reportUnitChanged(unitChanged)
+            }
             // 服务器按批次分配，可能和本机算的不完全一样：以服务器为准刷新
             await store.refreshFromServer()
         }
     }
 
+    /// 做的时候那顿饭被家人标成做完、跳过、删掉或拿掉了这道菜：菜确实做了、食材确实用了，不带 meal_id 再记一次
+    @MainActor
+    private static func sendCook(_ client: APIClient, _ recipe: Int, _ body: API.CookRequest) async throws -> API.CookResponse {
+        do {
+            return try await client.cook(recipeID: recipe, body)
+        } catch APIError.server(_, let code, _) where body.mealId != nil && mealGone.contains(code ?? "") {
+            var alone = body
+            alone.mealId = nil
+            return try await client.cook(recipeID: recipe, alone)
+        }
+    }
+
+    private static let mealGone: Set<String> = ["meal_not_found", "meal_not_planned", "meal_recipe_mismatch"]
+
     /// 餐计划里的菜没扣库存就做好了：只记做过，不动库存
     @MainActor
     func recordPlannedCook(_ recipeID: UUID, mealID: UUID) {
         let name = recipe(recipeID)?.name ?? ""
-        enqueue(L("记为做过「\(name)」")) { client, store in
+        enqueue(L("记为做过「\(name)」"), cooking: true) { client, store in
             guard let recipe = store.backendID(recipeID, .recipe) else { throw SyncError.notSynced(recipeID, name) }
             guard let meal = store.backendID(mealID, .meal) else { throw SyncError.notSynced(mealID, name) }
             do {
                 _ = try await client.cook(recipeID: recipe, API.CookRequest(consumeItems: [], mealId: meal))
-            } catch APIError.server(_, let code, _) where ["meal_not_found", "meal_not_planned", "meal_recipe_mismatch"].contains(code) {
+            } catch APIError.server(_, let code, _) where Self.mealGone.contains(code ?? "") {
                 // 这顿饭已经被别人做完、跳过或改掉，重试也不会成功，以服务器为准
                 await store.refreshFromServer()
             }
@@ -503,26 +518,75 @@ extension AppStore {
     /// 一顿饭里几道菜都这样时合在同一条横幅里，不互相顶掉（只顶掉一条，那道菜就永远没记上）
     @MainActor
     func offerCookWithoutDeducting(recipeID: Int, name: String, note: String?, mealID: Int? = nil) {
-        guard let client = server else { return }
-        if banner == nil || banner?.id != cookOfferBanner { cookOffers = [] }
+        guard server != nil else { return }
         cookOffers.append(CookOffer(recipeID: recipeID, name: name, note: note, mealID: mealID))
-        let offers = cookOffers
         writeFailureRevision += 1
-        let names = offers.map(\.name).joined(separator: listSep)
-        let next = NetworkBanner(message: L("做「\(names)」：选的食材都没有扣成功，可能已经被用掉了。仍然记为做过（不扣库存）吗？"),
-                                 retry: { [weak self] in
-                                     guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
-                                     self.banner = nil
-                                     self.cookOffers = []
-                                     for o in offers {
-                                         self.enqueue(L("记为做过「\(o.name)」")) { client, _ in
-                                             _ = try await client.cook(recipeID: o.recipeID, API.CookRequest(consumeItems: [], notes: o.note, mealId: o.mealID))
-                                         }
-                                     }
-                                 },
-                                 actionTitle: L("记为做过"))
-        cookOfferBanner = next.id
+        showCookBanner(.offer)
+    }
+
+    /// 做饭的两种横幅：没发成的（重试）和没扣成的（要不要只记做过）。同一种合成一条；
+    /// 两种都有时先显示一种，处理完再出另一种，哪一道都不会因为横幅被顶掉而漏记
+    @MainActor
+    func showCookBanner(_ kind: CookBannerKind) {
+        guard let client = server else { return }
+        let next: NetworkBanner
+        func act(_ run: @escaping @MainActor (AppStore) -> Void) -> () -> Void {
+            { [weak self] in
+                guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
+                run(self)
+            }
+        }
+        switch kind {
+        case .failed:
+            guard let last = failedCooks.last else { return }
+            let labels = failedCooks.map(\.label).joined(separator: "」「")
+            next = NetworkBanner(message: L("「\(labels)」没写进服务器：\(last.reason)"), retry: act { store in
+                let failed = store.failedCooks
+                store.dismissBanner()
+                for f in failed { f.retry() }
+            })
+        case .offer:
+            guard !cookOffers.isEmpty else { return }
+            let names = cookOffers.map(\.name).joined(separator: listSep)
+            next = NetworkBanner(message: L("做「\(names)」：选的食材都没有扣成功，可能已经被用掉了。仍然记为做过（不扣库存）吗？"), retry: act { store in
+                let offers = store.cookOffers
+                store.dismissBanner()
+                for o in offers {
+                    store.enqueue(L("记为做过「\(o.name)」"), cooking: true) { client, _ in
+                        _ = try await Self.sendCook(client, o.recipeID, API.CookRequest(consumeItems: [], notes: o.note, mealId: o.mealID))
+                    }
+                }
+                store.enqueue(L("刷新")) { _, store in await store.refreshFromServer() }
+            }, actionTitle: L("记为做过"))
+        }
+        cookBanner = (next.id, kind)
         withAnimation(Motion.snappy) { banner = next }
+    }
+
+    /// 收起横幅。收起的是做饭横幅时那一组就算处理过；还有没处理的做饭横幅，接着显示
+    @MainActor
+    func dismissBanner() {
+        if let shown = cookBanner, shown.id == banner?.id {
+            switch shown.kind {
+            case .failed: failedCooks = []
+            case .offer: cookOffers = []
+            }
+        }
+        cookBanner = nil
+        banner = nil
+        if !failedCooks.isEmpty { showCookBanner(.failed) } else if !cookOffers.isEmpty { showCookBanner(.offer) }
+    }
+
+    /// 横幅上点「重新编辑」：收起横幅、打开表单。被它盖住的做饭横幅接着显示
+    @MainActor
+    func reeditFromBanner(_ route: SheetRoute) {
+        dismissBanner()
+        sheet = route
+    }
+
+    /// 换空间、断开时：都不再适用
+    func clearCookBanners() {
+        failedCooks = []; cookOffers = []; cookBanner = nil
     }
 
     private func rememberCreatedRestock(_ created: API.RestockItem, localID: UUID) {
@@ -587,7 +651,7 @@ extension AppStore {
 
     @MainActor
     func enqueue(_ label: String, edit: QuantityEdit? = nil, restockReview: Bool = false, consuming: String? = nil,
-                 creating: UUID? = nil, retryID: UUID? = nil, reedit: SheetRoute? = nil,
+                 creating: UUID? = nil, retryID: UUID? = nil, reedit: SheetRoute? = nil, cooking: Bool = false,
                  _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) {
         guard let server, !isChangingServerContext else { return }
         let operation = retryID ?? UUID()
@@ -603,7 +667,7 @@ extension AppStore {
             if self.spaceRecovery == nil && !Task.isCancelled {
                 self.pendingWrites += 1
                 await self.runWrite(client, label: label, edit: edit, restockReview: restockReview, consuming: consuming,
-                                    creating: creating, operation: operation, recovery: recovery, op)
+                                    creating: creating, operation: operation, recovery: recovery, cooking: cooking, op)
                 guard self.usesServer(client) else { return }
                 self.pendingWrites -= 1
             }
@@ -618,7 +682,7 @@ extension AppStore {
 
     @MainActor
     private func runWrite(_ client: APIClient, label: String, edit: QuantityEdit?, restockReview: Bool, consuming: String?,
-                          creating: UUID?, operation: UUID, recovery: SheetRoute?,
+                          creating: UUID?, operation: UUID, recovery: SheetRoute?, cooking: Bool,
                           _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) async {
         do {
             try await op(client, self)
@@ -680,12 +744,17 @@ extension AppStore {
             } else if case SyncError.appliedWithoutID = error {
                 if let creating { creationIssues[creating] = .appliedWithoutID }
                 banner = NetworkBanner(message: error.localizedDescription, retry: nil)
+            } else if cooking {
+                failedCooks.append(FailedCook(label: label, reason: error.localizedDescription) { [weak self] in
+                    self?.enqueue(label, consuming: consuming, creating: creating, retryID: operation, cooking: true, op)
+                })
+                showCookBanner(.failed)
             } else {
                 let message = L("「\(label)」没写进服务器：\(error.localizedDescription)")
                 withAnimation(Motion.snappy) {
                     banner = NetworkBanner(message: message, retry: { [weak self] in
                         guard let self, self.usesServer(client), !self.isChangingServerContext else { return }
-                        self.banner = nil
+                        self.dismissBanner()
                         self.enqueue(label, edit: edit, restockReview: restockReview, consuming: consuming,
                                      creating: creating, retryID: operation, reedit: recovery, op)
                     }, reedit: recoveryRoute)

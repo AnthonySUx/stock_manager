@@ -81,7 +81,7 @@ final class BackendFixTests: XCTestCase {
     func testNothingConsumedOffersToRecordTheCookWithoutDeducting() async throws {
         let store = try await connected()
         Self.cookReplies = [(409, #"{"code": "cook_nothing_consumed", "params": {}, "detail": "nothing"}"#)]
-        store.pushCook(recipeIDs: [store.recipes[0].id], deductions: [.init(itemID: store.items[0].id, amount: 2)])
+        store.cookToTheEnd(recipeIDs: [store.recipes[0].id], deductions: [.init(itemID: store.items[0].id, amount: 2)])
         await store.waitForPendingWrites()
         let banner = try XCTUnwrap(store.banner)
         XCTAssertEqual(banner.actionTitle, "记为做过")
@@ -98,7 +98,7 @@ final class BackendFixTests: XCTestCase {
     func testIngredientsThatWereNotDeductedAreReported() async throws {
         let store = try await connected()
         Self.cookReplies = [(200, #"{"usage_history_id": 1, "message": "ok", "recipe_id": 359, "title": "x", "lines": [{"item_id": 7, "ingredient_name": "鸡蛋", "result": "insufficient", "consumed_quantity": 1, "requested": 3, "available": 1, "reason": null}]}"#)]
-        store.pushCook(recipeIDs: [store.recipes[0].id], deductions: [.init(itemID: store.items[0].id, amount: 3)])
+        store.cookToTheEnd(recipeIDs: [store.recipes[0].id], deductions: [.init(itemID: store.items[0].id, amount: 3)])
         await store.waitForPendingWrites()
         XCTAssertEqual(store.toast?.text, "做「西红柿炒鸡蛋」：鸡蛋（不够） 没扣成功")
         XCTAssertNil(store.banner)

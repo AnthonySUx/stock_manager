@@ -88,6 +88,7 @@ extension AppStore {
         meals = []
         wishes = []
         loadedMealWeeks = []
+        clearCookBanners()
         banner = nil
         toast = nil
         sheet = nil

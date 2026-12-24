@@ -10,6 +10,8 @@ struct PrepUse: Identifiable, Hashable {
     let recipeName: String
     let ingredient: RecipeIngredient
     var recipeID: UUID? = nil
+    /// 同一道菜在这顿饭里第几次出现（从 0 开始）
+    var occurrence = 0
 
     var amount: Double? { ingredient.amount }
     var unit: String { ingredient.unit }
@@ -103,7 +105,7 @@ struct DeductLine: Identifiable {
     var amount: Double?
     var include: Bool
     var vagueOnly: Bool
-    /// 服务器核对时每道菜分到的量（库存单位，#113）。空 = 不知道归哪道菜
+    /// 每道菜分到的量（库存单位）：服务器核对过的照服务器分的（#113），否则按菜谱用量分。做好哪道扣哪道的
     var shares: [Share] = []
     /// 一样食材分在几份库存上时，这一行只管其中一份。换一份库存时只换这一份，不按整道菜的用量重算
     var part: Part?
@@ -151,10 +153,13 @@ enum CookPlanner {
 
     static func prep(_ recipes: [Recipe], store: AppStore) -> [PrepLine] {
         var lines: [PrepLine] = []
+        var seen: [UUID: Int] = [:]
         for r in recipes {
+            let occurrence = seen[r.id, default: 0]
+            seen[r.id] = occurrence + 1
             for ing in r.ingredients {
                 let opts = store.ingredientMatches(ing).filter { !store.isExpired($0.item) && $0.fit >= .ok }
-                let use = PrepUse(recipeName: r.name, ingredient: ing, recipeID: r.id)
+                let use = PrepUse(recipeName: r.name, ingredient: ing, recipeID: r.id, occurrence: occurrence)
                 let key = opts.first.map { $0.item.id.uuidString } ?? "missing:" + store.ingredientMatcher.canonical(ing).base
                 if let i = lines.firstIndex(where: { $0.id == key }) {
                     lines[i].uses.append(use)
@@ -217,7 +222,7 @@ enum CookPlanner {
                 return ing
             }
             for s in p.suggestions {
-                let use = PrepUse(recipeName: r.name, ingredient: ingredient(s.ingredientName, s.sourceName), recipeID: r.id)
+                let use = PrepUse(recipeName: r.name, ingredient: ingredient(s.ingredientName, s.sourceName), recipeID: r.id, occurrence: occurrence)
                 guard let item = store.items.first(where: { store.backendID($0.id, .item) == s.itemId }) else {
                     throw PreviewError.missingInventory
                 }
@@ -245,7 +250,7 @@ enum CookPlanner {
                 lines.append(line)
             }
             for name in p.unmatchedIngredients {
-                let use = PrepUse(recipeName: r.name, ingredient: ingredient(name, nil), recipeID: r.id)
+                let use = PrepUse(recipeName: r.name, ingredient: ingredient(name, nil), recipeID: r.id, occurrence: occurrence)
                 // 前面一道菜把这样用完了：服务器对这道说「没有」，缺口在 shortages 里合起来算。归到那样库存下
                 if let i = lines.firstIndex(where: { $0.item != nil && $0.uses.contains { matcher.sameIngredient($0.ingredient.matchName, use.ingredient.matchName) } }) {
                     lines[i].uses.append(use)
@@ -356,9 +361,14 @@ enum CookPlanner {
     }
 
     /// 扣减页上「换一份」：换成另一份库存，量在本机重新算。
-    /// 同单位时每道菜分到的量照旧；单位不同就不知道怎么分了，全算在第一道（和以前一样）
+    /// 同单位时每道菜分到的量照旧；单位不同时按菜谱用量换算着分，换算不了就算在用它的第一道菜上
+    /// 换到的那份如果给别的正在做的菜留了量，也先留出来
     static func switched(_ old: DeductLine, to item: InventoryItem, store: AppStore) -> DeductLine {
-        if let part = old.part { return switched(old, part: part, to: item, store: store) }
+        leavingReserved([moved(old, to: item, store: store)], store: store)[0]
+    }
+
+    private static func moved(_ old: DeductLine, to item: InventoryItem, store: AppStore) -> DeductLine {
+        if let part = old.part { return moved(old, part: part, to: item, store: store) }
         let prep = PrepLine(id: old.id, name: item.name, item: item, options: old.options, uses: old.uses)
         var l = line(for: item, prep: prep, store: store)
         l.include = old.include || l.auto != nil
@@ -367,13 +377,14 @@ enum CookPlanner {
     }
 
     /// 分在几份库存上的一行换一份：只换这一行管的那份量；手动改过量的，按改过的量换
-    private static func switched(_ old: DeductLine, part: DeductLine.Part, to item: InventoryItem, store: AppStore) -> DeductLine {
+    private static func moved(_ old: DeductLine, part: DeductLine.Part, to item: InventoryItem, store: AppStore) -> DeductLine {
         var part = part
         if let now = old.amount, let auto = old.auto, abs(now - auto) > 0.0001, !old.shares.isEmpty, let was = store.item(old.itemID) {
             part = .init(shares: DeductLine.split(now, over: old.shares), unit: was.unit)
         }
         let uses = part.shares.map { s in
-            PrepUse(recipeName: s.recipeName, ingredient: RecipeIngredient(name: old.name, amount: s.amount, unit: part.unit), recipeID: s.recipeID)
+            PrepUse(recipeName: s.recipeName, ingredient: RecipeIngredient(name: old.name, amount: s.amount, unit: part.unit),
+                    recipeID: s.recipeID, occurrence: s.occurrence)
         }
         var l = line(for: item, prep: PrepLine(id: old.id, name: item.name, item: item, options: old.options, uses: uses),
                      store: store, named: true)
@@ -385,8 +396,6 @@ enum CookPlanner {
         } else if let auto = l.auto, total > 0 {
             // 换算得出来：每道菜按比例分
             l.shares = part.shares.map { var s = $0; s.amount *= auto / total; return s }
-        } else if part.shares.count == 1 {
-            l.shares = part.shares               // 换算不出来，但只有一道菜：选多少都是它的
         }
         l.include = old.include || l.auto != nil
         l.uses = old.uses
@@ -426,11 +435,24 @@ enum CookPlanner {
         var sum = 0.0
         var exact = true
         var unknown = false
+        var shares: [DeductLine.Share] = []
+        func add(_ u: PrepUse, _ v: Double) {
+            sum += v
+            guard let rid = u.recipeID else { return }
+            if let i = shares.firstIndex(where: { $0.recipeID == rid && $0.occurrence == u.occurrence }) { shares[i].amount += v }
+            else { shares.append(.init(recipeID: rid, occurrence: u.occurrence, recipeName: u.recipeName, amount: v)) }
+        }
         for u in real {
-            if let v = Matcher.convert(u.amount ?? 0, from: u.unit, to: item.unit) { sum += v }
-            else if let v = Matcher.viaPack(u.amount ?? 0, from: u.unit, spec: item.spec) { sum += v; exact = false }
-            else if let v = Matcher.estimate(base: base, amount: u.amount ?? 0, from: u.unit, to: item.unit) { sum += v; exact = false }
+            if let v = Matcher.convert(u.amount ?? 0, from: u.unit, to: item.unit) { add(u, v) }
+            else if let v = Matcher.viaPack(u.amount ?? 0, from: u.unit, spec: item.spec) { add(u, v); exact = false }
+            else if let v = Matcher.estimate(base: base, amount: u.amount ?? 0, from: u.unit, to: item.unit) { add(u, v); exact = false }
             else { unknown = true }
+        }
+        if unknown || vagueOnly {
+            // 算不出各要多少（适量、单位对不上）：量由用户选，算在用它的第一道菜上
+            shares = (real.first ?? p.uses.first).flatMap { u in
+                u.recipeID.map { [.init(recipeID: $0, occurrence: u.occurrence, recipeName: u.recipeName, amount: 0)] }
+            } ?? []
         }
         var auto: Double? = nil
         var basis: String
@@ -448,6 +470,7 @@ enum CookPlanner {
                 auto = v
                 basis = exact ? useText : L("\(useText)，约合 \(qtyText(v, item.unit))")
             }
+            shares = DeductLine.split(auto ?? 0, over: shares)
         }
 
         var cands: [DeductCandidate] = []
@@ -468,7 +491,24 @@ enum CookPlanner {
 
         return DeductLine(id: p.id, name: item.name, itemID: item.id, options: p.options, uses: p.uses,
                           auto: auto, basis: basis, approximate: !exact, candidates: cands,
-                          amount: auto, include: !vagueOnly, vagueOnly: vagueOnly)
+                          amount: auto, include: !vagueOnly, vagueOnly: vagueOnly, shares: shares)
+    }
+
+    /// 正在做的菜已经确认、还没扣的量先留出来：默认量不超过剩下的，并写清为什么少了
+    static func leavingReserved(_ lines: [DeductLine], store: AppStore) -> [DeductLine] {
+        let reserved = store.reservedForCooking
+        return lines.map { l in
+            guard let held = reserved[l.itemID], held > 0.0001, let it = store.item(l.itemID) else { return l }
+            var l = l
+            l.basis += L("；正在做的菜留了 \(qtyText(held, it.unit))")
+            let free = max(0, it.quantity - held)
+            if let auto = l.auto, auto > free + 0.0001 {
+                l.auto = free
+                l.amount = free
+                if free <= 0.0001 { l.include = false }
+            }
+            return l
+        }
     }
 }
 
@@ -578,28 +618,22 @@ extension AppStore {
         }
     }
 
-    /// 一顿饭做完：一次扣完全部库存，所有菜标成“做好了”
-    /// 一顿饭扣完库存、开始做：只扣库存、开一个烹饪进度。菜不在这里标「做好了」——
-    /// 每道菜做好时单独标，或者最后点「完成这顿饭」一起收尾。中途退出 = 暂停，不算完成。
+    /// 开始做一顿饭：存下每道菜确认的用量、开一个烹饪进度。不扣库存，菜也不标「做好了」——
+    /// 每道菜做好时单独扣、单独标，或者最后点「完成这顿饭」一起收尾。中途退出 = 暂停，不算完成。
     func cookMeal(_ mealID: UUID, entryIDs: [UUID], deductions: [Deduction], addToShopping: [ShoppingItem]) {
         guard let meal = plannedMeal(mealID) else { return }
-        let dishes = entryIDs.compactMap { id in meal.dishes.first { $0.id == id } }
+        let dishes = entryIDs.compactMap { id in meal.dishes.first { $0.id == id && $0.recipeID != nil } }
         let rids = dishes.compactMap(\.recipeID)
-        if isServerMode {
-            // 打算做的饭：带上 meal_id，服务器在这顿饭的菜都做过后把它记成做完
-            MainActor.assumeIsolated { pushCook(recipeIDs: rids, deductions: deductions, mealID: meal.isPlanned ? mealID : nil) }
-        }
-        applyDeductions(deductions)
         for s in addToShopping { shopping.insert(s, at: 0) }
         let names = rids.compactMap { recipe($0)?.name }
         startCookSession(key: CookSession.key(meal: mealID), title: meal.slot.rawValue, meal: meal.slot, mealID: mealID,
-                         recipeIDs: rids, entryIDs: dishes.map(\.id), deducted: !deductions.isEmpty)
-        log(L("开始做\(meal.slot.title)：\(names.joined(separator: listSep))，一次扣减 \(Self.itemCount(deductions)) 项家庭库存"), symbol: "flame")
+                         recipeIDs: rids, entryIDs: dishes.map(\.id), deductions: deductions)
+        log(L("开始做\(meal.slot.title)：\(names.joined(separator: listSep))"), symbol: "flame")
     }
 
     func applyDeductions(_ deductions: [Deduction]) {
         for d in deductions {
-            if let i = items.firstIndex(where: { $0.id == d.itemID }) {
+            if let i = itemIndex(d.itemID) {
                 items[i].quantity = max(0, items[i].quantity - d.amount)
                 items[i].updatedBy = meID
                 items[i].updatedAt = .now

@@ -410,7 +410,7 @@ extension AppStore {
         // 做饭进度里已经做好的菜：没扣库存时服务器上没有做饭记录，刷新后照样显示做好了
         var doneDishes: Set<UUID> = []
         for s in cookSessions {
-            for (rid, eid) in zip(s.recipeIDs, s.entryIDs) where s.done.contains(rid) { if let eid { doneDishes.insert(eid) } }
+            for p in s.portions where p.done { if let eid = p.entryID { doneDishes.insert(eid) } }
         }
         return incoming.map { m in
             var m = m
@@ -452,15 +452,8 @@ extension AppStore {
         let meal = meals[mi]
         guard meal.isPlanned, meal.dishes.filter({ !$0.isFreeText }).allSatisfy(\.isCooked) else { return }
         meals[mi].status = .done
-        let id = meal.id
-        if server != nil {
-            MainActor.assumeIsolated {
-                enqueue(L("记下\(meal.slot.title)做完了")) { client, store in
-                    guard let m = store.backendID(id, .meal) else { return }
-                    _ = try await client.setMealStatus(m, "done")
-                }
-            }
-        }
+        // 服务器上不用另外标：每道菜的做饭记录都带着 meal_id，最后一道记上时它自己改成做完。
+        // 这里不发，免得有一道没扣成、没记上，这顿饭却已经是做完
     }
 
     // MARK: 工具

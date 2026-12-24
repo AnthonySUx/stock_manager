@@ -101,7 +101,7 @@ final class ParityTests: XCTestCase {
         let store = try await connected()
         let egg = store.items[0].id
         store.cookNote = "少放了糖"
-        store.pushCook(recipeIDs: [store.recipes[0].id, store.recipes[0].id], deductions: [.init(itemID: egg, amount: 2)])
+        store.cookToTheEnd(recipeIDs: [store.recipes[0].id, store.recipes[0].id], deductions: [.init(itemID: egg, amount: 2)])
         await store.waitForPendingWrites()
         let cooks = Self.sent.filter { $0.path.hasSuffix("/cook") }
         XCTAssertEqual(cooks.count, 2)
@@ -113,7 +113,7 @@ final class ParityTests: XCTestCase {
     func testNoteIsDroppedWhenNothingIsDeducted() async throws {
         let store = try await connected()
         store.cookNote = "只看步骤"
-        store.pushCook(recipeIDs: [store.recipes[0].id], deductions: [])
+        store.cookToTheEnd(recipeIDs: [store.recipes[0].id], deductions: [])
         await store.waitForPendingWrites()
         XCTAssertTrue(Self.sent.isEmpty)
         XCTAssertEqual(store.cookNote, "")

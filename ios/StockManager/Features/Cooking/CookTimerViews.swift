@@ -163,16 +163,17 @@ struct CookIngredientsSheet: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let sessionKey: String
-    let recipe: Recipe
+    let dish: SessionDish
+    private var recipe: Recipe { dish.recipe }
 
     var body: some View {
-        let checked = store.cookSession(sessionKey)?.checkedIngredients[recipe.id] ?? []
+        let checked = store.cookSession(sessionKey)?.portions.first { $0.id == dish.id }?.checked ?? []
         NavigationStack {
             List {
                 ForEach(recipe.ingredients) { g in
                     let on = checked.contains(g.id)
                     Button {
-                        store.toggleCookIngredient(sessionKey, recipeID: recipe.id, ingredientID: g.id)
+                        store.toggleCookIngredient(sessionKey, portionID: dish.id, ingredientID: g.id)
                         UISelectionFeedbackGenerator().selectionChanged()
                     } label: {
                         HStack(spacing: Space.s) {
@@ -206,7 +207,7 @@ struct CookIngredientsSheet: View {
 
 // MARK: - 做着做着加一道
 
-/// 选一道菜 → 核对扣库存（和单做一道一样）→ 排到这次做饭的最后
+/// 选一道菜 → 确认用量（和单做一道一样）→ 排到这次做饭的最后，做好时才扣
 struct AddDishToCookSheet: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -244,7 +245,7 @@ struct AddDishToCookSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } } }
             .navigationDestination(item: $picked) { r in
-                DeductionPage(eyebrow: L("加一道 · \(r.name)"), lines: $lines, confirmTitle: L("确认扣库存，加进来")) { ds in
+                DeductionPage(eyebrow: L("加一道 · \(r.name)"), lines: $lines, confirmTitle: L("确认用量，加进来")) { ds in
                     add(r, ds)
                 } skip: {
                     add(r, [])
@@ -258,13 +259,13 @@ struct AddDishToCookSheet: View {
         Task {
             await store.loadRecipeDetail(r.id)
             let fresh = store.recipe(r.id) ?? r
-            lines = CookPlanner.deductions(CookPlanner.prep([fresh], store: store), store: store)
+            lines = CookPlanner.leavingReserved(CookPlanner.deductions(CookPlanner.prep([fresh], store: store), store: store), store: store)
             picked = fresh
         }
     }
 
     private func add(_ r: Recipe, _ ds: [AppStore.Deduction]) {
-        let ok = store.commit("加一道菜", toast: ds.isEmpty ? L("加了「\(r.name)」") : L("加了「\(r.name)」，已扣减 \(ds.count) 项家庭库存")) {
+        let ok = store.commit("加一道菜", toast: L("加了「\(r.name)」")) {
             store.addDishToCook(sessionKey, recipeID: r.id, deductions: ds, addToShopping: [])
         }
         guard ok else { return }

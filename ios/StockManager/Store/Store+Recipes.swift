@@ -414,17 +414,11 @@ extension AppStore {
     /// 扣了几样库存：同一样按道菜拆成几条时只算一样
     static func itemCount(_ deductions: [Deduction]) -> Int { Set(deductions.map(\.itemID)).count }
 
-    /// 单做一道：扣库存 + 开烹饪进度；做完由用户点「完成」收尾
+    /// 单做一道：存下确认的用量、开烹饪进度，不扣库存；用户点「这道做好了 / 完成」时才扣
     func cook(_ recipeID: UUID, deductions: [Deduction], addToShopping: [ShoppingItem], menuEntryID: UUID?) {
         guard let r = recipe(recipeID) else { return }
-        if isServerMode {
-            // 从今日菜单或餐计划里单做一道：这道菜在一顿打算做的饭里，就带上那顿的 meal_id
-            let meal = menuEntryID.flatMap(mealContaining).flatMap { $0.isPlanned ? $0.id : nil }
-            MainActor.assumeIsolated { pushCook(recipeIDs: [recipeID], deductions: deductions, mealID: meal) }
-        }
-        applyDeductions(deductions)
         for s in addToShopping { shopping.insert(s, at: 0) }
-        startCookSession(key: CookSession.key(recipeID), title: r.name, meal: nil, recipeIDs: [recipeID], entryIDs: [menuEntryID], deducted: !deductions.isEmpty)
-        log(L("开始做「\(r.name)」，扣减 \(deductions.count) 项家庭库存"), symbol: "flame")
+        startCookSession(key: CookSession.key(recipeID), title: r.name, meal: nil, recipeIDs: [recipeID], entryIDs: [menuEntryID], deductions: deductions)
+        log(L("开始做「\(r.name)」"), symbol: "flame")
     }
 }

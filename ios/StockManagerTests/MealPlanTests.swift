@@ -168,7 +168,7 @@ final class MealPlanTests: XCTestCase {
         let dish = try XCTUnwrap(local.dishes.first)
         XCTAssertEqual(store.backendID(local.id, .meal), 40)
         let key = CookSession.key(meal: local.id)
-        store.startCookSession(key: key, title: "晚餐", meal: .dinner, mealID: local.id, recipeIDs: [recipe], entryIDs: [dish.id], deducted: false)
+        store.startCookSession(key: key, title: "晚餐", meal: .dinner, mealID: local.id, recipeIDs: [recipe], entryIDs: [dish.id])
         defer { store.abandonCook(key); store.clearCookState() }
 
         serverMeals = [meal(40, date: APIDate.string(.now), slot: "dinner", entries: [entry(400, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
@@ -395,10 +395,11 @@ final class MealPlanTests: XCTestCase {
         let store = try await connected()
         let mealID = RemoteID.uuid(.meal, 10)
         let egg = try XCTUnwrap(store.items.first { $0.name == "鸡蛋" })
-        store.commit("扣库存", toast: nil) {
+        store.commit("开始做饭", toast: nil) {
             store.cookMeal(mealID, entryIDs: [RemoteID.uuid(.mealEntry, 100)],
                            deductions: [AppStore.Deduction(itemID: egg.id, amount: 2)], addToShopping: [])
         }
+        store.finishCook(CookSession.key(meal: mealID))
         await store.waitForPendingWrites()
         // 烹饪进度存在设备上：别留给后面的测试
         defer { store.abandonCook(CookSession.key(meal: mealID)); store.clearCookState() }
@@ -415,12 +416,13 @@ final class MealPlanTests: XCTestCase {
         let split = [AppStore.Deduction(itemID: egg.id, amount: 2, recipeID: recipe),
                      AppStore.Deduction(itemID: egg.id, amount: 1, recipeID: recipe, occurrence: 1)]
         XCTAssertEqual(AppStore.itemCount(split), 1)
-        store.commit("扣库存", toast: nil) {
+        store.commit("开始做饭", toast: nil) {
             store.cookMeal(mealID, entryIDs: [RemoteID.uuid(.mealEntry, 100)], deductions: split, addToShopping: [])
         }
+        store.finishCook(CookSession.key(meal: mealID))
         await store.waitForPendingWrites()
         defer { store.abandonCook(CookSession.key(meal: mealID)); store.clearCookState() }
-        XCTAssertTrue(store.activities.contains { $0.text.contains("一次扣减 1 项") }, store.activities.map(\.text).joined(separator: "\n"))
+        XCTAssertTrue(store.activities.contains { $0.text.contains("扣减 1 项") }, store.activities.map(\.text).joined(separator: "\n"))
     }
 
     func testCopyingAMealToAnotherSpace() async throws {
@@ -445,10 +447,11 @@ final class MealPlanTests: XCTestCase {
         let recipe = RemoteID.uuid(.recipe, 359)
         let egg = try XCTUnwrap(store.items.first { $0.name == "鸡蛋" })
         defer { store.abandonCook(CookSession.key(recipe)); store.clearCookState() }
-        store.commit("扣库存", toast: nil) {
+        store.commit("开始做饭", toast: nil) {
             store.cook(recipe, deductions: [AppStore.Deduction(itemID: egg.id, amount: 1)], addToShopping: [],
                        menuEntryID: RemoteID.uuid(.mealEntry, 100))
         }
+        store.markDishDone(CookSession.key(recipe), recipeID: recipe)
         await store.waitForPendingWrites()
         let cook = try XCTUnwrap(requests.first { $0.path == "/api/recipes/359/cook" })
         XCTAssertEqual(cook.body["meal_id"] as? Int, 10)
@@ -462,10 +465,11 @@ final class MealPlanTests: XCTestCase {
         let egg = try XCTUnwrap(store.items.first { $0.name == "鸡蛋" })
         defer { store.abandonCook(CookSession.key(recipe)); store.clearCookState() }
         cookResponses = [(409, #"{"code":"cook_nothing_consumed"}"#)]
-        store.commit("扣库存", toast: nil) {
+        store.commit("开始做饭", toast: nil) {
             store.cook(recipe, deductions: [AppStore.Deduction(itemID: egg.id, amount: 1)], addToShopping: [],
                        menuEntryID: RemoteID.uuid(.mealEntry, 100))
         }
+        store.markDishDone(CookSession.key(recipe), recipeID: recipe)
         await store.waitForPendingWrites()
         let record = try XCTUnwrap(store.banner?.retry, "asks whether to record it without deducting")
         record()
@@ -484,11 +488,12 @@ final class MealPlanTests: XCTestCase {
         let key = CookSession.key(meal: mealID)
         let egg = try XCTUnwrap(store.items.first { $0.name == "鸡蛋" })
         defer { store.abandonCook(key); store.clearCookState() }
-        store.startCookSession(key: key, title: "dinner", meal: .dinner, mealID: mealID, recipeIDs: [], entryIDs: [], deducted: false)
-        store.commit("扣库存", toast: nil) {
+        store.startCookSession(key: key, title: "dinner", meal: .dinner, mealID: mealID, recipeIDs: [], entryIDs: [])
+        store.commit("开始做饭", toast: nil) {
             store.addDishToCook(key, recipeID: RemoteID.uuid(.recipe, 359),
                                 deductions: [AppStore.Deduction(itemID: egg.id, amount: 1)], addToShopping: [])
         }
+        store.markDishDone(key, recipeID: RemoteID.uuid(.recipe, 359))
         await store.waitForPendingWrites()
         XCTAssertEqual(requests.first { $0.path == "/api/recipes/359/cook" }?.body["meal_id"] as? Int, 10)
         XCTAssertEqual(store.cookSession(key)?.entryIDs, [RemoteID.uuid(.mealEntry, 100)])
@@ -538,7 +543,7 @@ final class MealPlanTests: XCTestCase {
         XCTAssertEqual(store.dish(dish)?.isCooked, true)
     }
 
-    /// 扣库存时已经记过做饭，做好时不再记第二次；单做、不在餐计划里的菜没扣库存也不记
+    /// 做好时记一次，收尾不再记第二次；单做、不在餐计划里的菜没扣库存也不记
     func testFinishingDoesNotRecordTwiceOrOutsideThePlan() async throws {
         serverMeals = [meal(10, date: APIDate.string(.now), slot: "dinner", entries: [entry(100, recipe: 359, title: "西红柿炒鸡蛋", votes: [])])]
         let store = try await connected()

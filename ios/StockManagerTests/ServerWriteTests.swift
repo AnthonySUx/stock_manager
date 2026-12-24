@@ -1155,12 +1155,13 @@ final class ServerWriteTests: XCTestCase {
     func testAddDishOnlyUsesCookForDeductions() async throws {
         let recipe = store.recipes[0].id
         for deduct in [false, true] {
-            store.startCookSession(key: "test", title: "Test", meal: nil, recipeIDs: [], entryIDs: [], deducted: false)
+            store.startCookSession(key: "test", title: "Test", meal: nil, recipeIDs: [], entryIDs: [])
             XCTAssertTrue(store.commit("加一道菜") {
                 self.store.addDishToCook("test", recipeID: recipe,
                                           deductions: deduct ? [.init(itemID: self.egg.id, amount: 2)] : [], addToShopping: [])
             })
             XCTAssertEqual(store.cookSessions.last?.recipeIDs, [recipe])
+            store.commit("这道做好了", toast: nil) { self.store.markDishDone("test", recipeID: recipe) }
             let requests = await writes()
             XCTAssertEqual(requests.map { "\($0.method) \($0.path)" }, deduct ? ["POST /api/recipes/359/cook"] : [])
             if deduct {
@@ -1754,15 +1755,18 @@ final class ServerWriteTests: XCTestCase {
     func testCookingSendsOneCookCallInsteadOfConsumes() async {
         let rid = store.recipes[0].id
         let eggID = egg.id
-        store.commit("扣库存", toast: nil) {
+        store.commit("开始做饭", toast: nil) {
             self.store.cook(rid, deductions: [AppStore.Deduction(itemID: eggID, amount: 3)], addToShopping: [], menuEntryID: nil)
         }
+        let atStart = await writes()
+        XCTAssertTrue(atStart.isEmpty, "starting only confirms the amounts")
+        XCTAssertEqual(store.cookSessions.count, 1, "the cooking progress still starts on the phone")
+        store.commit("这道做好了", toast: nil) { self.store.markDishDone(CookSession.key(rid), recipeID: rid) }
         let w = await writes()
         XCTAssertEqual(w.map { "\($0.method) \($0.path)" }, ["POST /api/recipes/359/cook"], "no separate consume calls")
         guard w.count == 1 else { return }
         XCTAssertTrue(w[0].body.contains("\"item_id\":7"), w[0].body)
         XCTAssertTrue(w[0].body.contains("\"quantity\":3"), w[0].body)
-        XCTAssertEqual(store.cookSessions.count, 1, "the cooking progress still starts on the phone")
     }
 
     func testJustViewingTheStepsIsNotACook() async {

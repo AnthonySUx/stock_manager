@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - 一顿饭：备菜清单 → 一次扣库存 → 逐道做
+// MARK: - 一顿饭：备菜清单 → 确认用量 → 逐道做，做好一道扣一道
 
 struct MealCookView: View {
     enum Stage { case prep, deduct, cooking }
@@ -76,10 +76,11 @@ struct MealCookView: View {
     private var finishTitle: String { L("\(mealTitle)做完了？") }
     private var finishMessage: String {
         let s = store.cookSession(key)
-        let left = s.map { sess in sess.recipeIDs.filter { !sess.done.contains($0) }.count } ?? 0
+        let left = s.map { $0.portions.count - $0.doneCount } ?? 0
+        let toDeduct = s?.portions.contains { !$0.pendingAmounts.isEmpty } ?? false
         let timers = store.cookTimers(in: key).count
         let timerNote = timers > 0 ? L("还在跑的 \(timers) 个计时会一起取消。") : ""
-        return (left > 0 ? L("还有 \(left) 道没标做好，确认后也一起算做好，这一餐结束。") : L("确认后这一餐结束，首页不再显示它。")) + timerNote
+        return (left > 0 ? (toDeduct ? L("还有 \(left) 道没标做好，确认后也一起算做好、扣掉用的食材，这一餐结束。") : L("还有 \(left) 道没标做好，确认后也一起算做好，这一餐结束。")) : L("确认后这一餐结束，首页不再显示它。")) + timerNote
     }
 
     /// 暂停：保留进度，首页「接着做」里可以回来
@@ -103,10 +104,10 @@ struct MealCookView: View {
             return
         }
         prep = CookPlanner.prep(recipes, store: store)
-        lines = CookPlanner.deductions(prep, store: store)
+        lines = CookPlanner.leavingReserved(CookPlanner.deductions(prep, store: store), store: store)
         if store.demoMealStage == 1 { stage = .deduct; store.demoMealStage = 0 }
         if store.demoMealStage == 2 {
-            store.startCookSession(key: key, title: meal.rawValue, meal: meal, mealID: mealID, recipeIDs: entries.compactMap(\.recipeID), entryIDs: entries.map(\.id), deducted: false)
+            store.startCookSession(key: key, title: meal.rawValue, meal: meal, mealID: mealID, recipeIDs: entries.compactMap(\.recipeID), entryIDs: entries.map(\.id))
             stage = .cooking; store.demoMealStage = 0
         }
     }
@@ -121,7 +122,7 @@ struct MealCookView: View {
             prep = result.lines
             unchecked = result.unchecked
             // 扣多少照服务器给每道菜分好的量（allocations），提交时按道菜分开发
-            lines = CookPlanner.deductions(result, store: store)
+            lines = CookPlanner.leavingReserved(CookPlanner.deductions(result, store: store), store: store)
         } catch is CancellationError {
             // 空间或账号已切换，丢弃这次核对。
         } catch {
@@ -279,12 +280,12 @@ struct MealCookView: View {
         }
     }
 
-    // MARK: 一次扣完
+    // MARK: 确认用量
 
     private var deductStage: some View {
         DeductionPage(eyebrow: L("\(mealTitle) · \(recipes.count) 道菜"), lines: $lines,
-                      confirmTitle: L("确认扣库存，开始做")) { deductions in
-            let ok = store.commit("扣库存", toast: L("已扣减 \(AppStore.itemCount(deductions)) 项家庭库存")) {
+                      confirmTitle: L("确认用量，开始做")) { deductions in
+            let ok = store.commit("开始做饭", toast: deductions.isEmpty ? nil : L("用量记下了，做好一道扣一道")) {
                 store.cookMeal(mealID, entryIDs: entries.map(\.id), deductions: deductions, addToShopping: [])
             }
             if ok { withAnimation(Motion.smooth) { stage = .cooking } }
@@ -415,6 +416,9 @@ struct DeductionPage<Extra: View>: View {
     let eyebrow: String
     @Binding var lines: [DeductLine]
     var confirmTitle: String = L("确认扣库存")
+    var skipTitle: String = L("不扣库存，只看步骤")
+    /// 能不能写做饭笔记：没做成、只扣库存时没有做饭记录可放
+    var takesNote = true
     let confirm: ([AppStore.Deduction]) -> Void
     let skip: () -> Void
     @ViewBuilder var extra: Extra
@@ -422,9 +426,11 @@ struct DeductionPage<Extra: View>: View {
     @State private var note = ""
 
     init(eyebrow: String, lines: Binding<[DeductLine]>, confirmTitle: String = L("确认扣库存"),
+         skipTitle: String = L("不扣库存，只看步骤"), takesNote: Bool = true,
          confirm: @escaping ([AppStore.Deduction]) -> Void, skip: @escaping () -> Void,
          @ViewBuilder extra: () -> Extra = { EmptyView() }) {
         self.eyebrow = eyebrow; self._lines = lines; self.confirmTitle = confirmTitle
+        self.skipTitle = skipTitle; self.takesNote = takesNote
         self.confirm = confirm; self.skip = skip; self.extra = extra()
     }
 
@@ -452,7 +458,7 @@ struct DeductionPage<Extra: View>: View {
                     }
                 }
                 extra
-                if store.isServerMode {
+                if store.isServerMode && takesNote {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text("做饭笔记（可选）").font(.headline).foregroundStyle(Tone.ink)
                         TextField("比如：少放了糖，下次火再小一点", text: $note, axis: .vertical)
@@ -475,12 +481,12 @@ struct DeductionPage<Extra: View>: View {
                 VStack(spacing: Space.xs) {
                     Button {
                         let ds = CookPlanner.deductions(from: lines, store: store)
-                        store.cookNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if takesNote { store.cookNote = note.trimmingCharacters(in: .whitespacesAndNewlines) }
                         confirm(ds)
                     } label: { Text(pending > 0 ? L("还有 \(pending) 样要选量") : confirmTitle) }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(pending > 0)
-                    Button("不扣库存，只看步骤", action: skip)
+                    Button(skipTitle, action: skip)
                         .font(.footnote.weight(.medium)).foregroundStyle(Tone.inkSoft)
                 }
             }
@@ -608,11 +614,12 @@ struct CookStepsView: View {
     @State private var addingDish = false
 
     private var session: CookSession? { store.cookSession(sessionKey) }
-    private var dishes: [Recipe] {
-        let fromSession = store.sessionRecipes(sessionKey)
-        return fromSession.isEmpty ? recipes : fromSession
+    private var dishes: [SessionDish] {
+        let fromSession = store.sessionDishes(sessionKey)
+        return fromSession.isEmpty ? recipes.map { SessionDish(id: $0.id, recipe: $0) } : fromSession
     }
-    private func isDone(_ r: Recipe) -> Bool { session?.done.contains(r.id) == true }
+    private func portion(_ d: SessionDish) -> CookPortion? { session?.portions.first { $0.id == d.id } }
+    private func isDone(_ d: SessionDish) -> Bool { portion(d)?.done == true }
 
     var body: some View {
         let dishes = dishes
@@ -623,20 +630,21 @@ struct CookStepsView: View {
         }
     }
 
-    private func steps(_ dishes: [Recipe]) -> some View {
-        let r = dishes[min(dish, dishes.count - 1)]
+    private func steps(_ dishes: [SessionDish]) -> some View {
+        let d = dishes[min(dish, dishes.count - 1)]
+        let r = d.recipe
         return VStack(spacing: 0) {
             if dishes.count > 1 {
                 CapsuleSegment(selection: Binding(get: { min(dish, dishes.count - 1) }, set: { dish = $0; step = 0 }),
-                               options: Array(dishes.indices)) { (isDone(dishes[$0]) ? "✓ " : "") + dishes[$0].name }
+                               options: Array(dishes.indices)) { (isDone(dishes[$0]) ? "✓ " : "") + dishes[$0].recipe.name }
                     .padding(.horizontal, Space.page).padding(.vertical, Space.xs)
             }
             CookTimerBar(sessionKey: sessionKey) { t in jump(to: t) }
             // 步骤进度：和备菜「拿齐」同一种分段格，翻页时一格一格亮起来
-            SegmentBar(total: max(r.steps.count, 1), filled: isDone(r) ? r.steps.count : min(step + 1, r.steps.count), tone: isDone(r) ? Tone.fresh : Tone.accent, height: 5, spacing: 4)
-                .id("bar\(r.id)")
+            SegmentBar(total: max(r.steps.count, 1), filled: isDone(d) ? r.steps.count : min(step + 1, r.steps.count), tone: isDone(d) ? Tone.fresh : Tone.accent, height: 5, spacing: 4)
+                .id("bar\(d.id)")
                 .padding(.horizontal, Space.page).padding(.top, Space.s)
-            toolsRow(r)
+            toolsRow(d)
             if r.steps.isEmpty {
                 VStack(spacing: Space.s) {
                     Spacer()
@@ -654,7 +662,7 @@ struct CookStepsView: View {
                                     Text(String(format: "%02d", idx + 1)).font(.data(.largeTitle, weight: .heavy)).foregroundStyle(Tone.accent)
                                     Text("/ \(r.steps.count)").font(.data(.headline)).foregroundStyle(Tone.inkFaint)
                                     Spacer()
-                                    if isDone(r) { StatusBadge(text: L("这道做好了"), tone: Tone.fresh, symbol: "checkmark") }
+                                    if isDone(d) { StatusBadge(text: L("这道做好了"), tone: Tone.fresh, symbol: "checkmark") }
                                 }
                                 Text(s.text).font(.system(.title, weight: .medium)).foregroundStyle(Tone.ink)
                                     .lineSpacing(6)
@@ -678,11 +686,11 @@ struct CookStepsView: View {
                         .tag(idx)
                     }
                 }
-                .id(r.id)
+                .id(d.id)
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .transition(.opacity)
             }
-            bottomBar(r, dishes: dishes)
+            bottomBar(d, dishes: dishes)
         }
         .background(Tone.paper)
         .navigationTitle(dishes.count > 1 ? L("开始做") : r.name)
@@ -691,28 +699,39 @@ struct CookStepsView: View {
             UIApplication.shared.isIdleTimerDisabled = true
             guard !loaded else { return }
             loaded = true
-            if let s = session { dish = min(s.dish, dishes.count - 1); step = s.step }
+            if let s = session {
+                // 进度里记的是第几份；菜谱找不到的那几份这里没有，按份对上
+                let id = s.portions.indices.contains(s.dish) ? s.portions[s.dish].id : nil
+                if let i = dishes.firstIndex(where: { $0.id == id }) { dish = i; step = s.step }
+            }
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         // 重开 App 接回来的进度：菜谱详情可能还没取，先补齐步骤
         .task(id: dishes.map(\.id)) {
-            for d in dishes where d.steps.isEmpty { await store.loadRecipeDetail(d.id) }
+            for d in dishes where d.recipe.steps.isEmpty { await store.loadRecipeDetail(d.recipe.id) }
         }
-        .onChange(of: dish) { _, d in store.saveCookProgress(sessionKey, dish: d, step: step) }
-        .onChange(of: step) { _, st in store.saveCookProgress(sessionKey, dish: dish, step: st) }
-        .sheet(isPresented: $showIngredients) { CookIngredientsSheet(sessionKey: sessionKey, recipe: r) }
+        .onChange(of: dish) { _, i in saveProgress(i, step) }
+        .onChange(of: step) { _, st in saveProgress(dish, st) }
+        .sheet(isPresented: $showIngredients) { CookIngredientsSheet(sessionKey: sessionKey, dish: d) }
         .sheet(isPresented: $addingDish) {
             AddDishToCookSheet(sessionKey: sessionKey) { id in
-                if let i = store.sessionRecipes(sessionKey).firstIndex(where: { $0.id == id }) {
+                if let i = store.sessionDishes(sessionKey).firstIndex(where: { $0.recipe.id == id }) {
                     withAnimation(Motion.smooth) { dish = i; step = 0 }
                 }
             }
         }
     }
 
+    private func saveProgress(_ dish: Int, _ step: Int) {
+        let shown = dishes
+        guard shown.indices.contains(dish), let i = session?.portions.firstIndex(where: { $0.id == shown[dish].id }) else { return }
+        store.saveCookProgress(sessionKey, dish: i, step: step)
+    }
+
     /// 食材清单 + 加一道菜
-    private func toolsRow(_ r: Recipe) -> some View {
-        let checked = session?.checkedIngredients[r.id]?.count ?? 0
+    private func toolsRow(_ d: SessionDish) -> some View {
+        let r = d.recipe
+        let checked = portion(d)?.checked.count ?? 0
         return HStack(spacing: Space.xs) {
             if !r.ingredients.isEmpty {
                 Button { showIngredients = true } label: {
@@ -731,7 +750,7 @@ struct CookStepsView: View {
 
     /// 点计时条：回到那道菜的那一步
     private func jump(to t: CookTimer) {
-        guard let i = dishes.firstIndex(where: { $0.id == t.recipeID }) else { return }
+        guard let i = dishes.firstIndex(where: { $0.recipe.id == t.recipeID }) else { return }
         withAnimation(Motion.smooth) {
             if dish != i { dish = i }
             step = t.step
@@ -741,7 +760,8 @@ struct CookStepsView: View {
     }
 
     @ViewBuilder
-    private func bottomBar(_ r: Recipe, dishes: [Recipe]) -> some View {
+    private func bottomBar(_ d: SessionDish, dishes: [SessionDish]) -> some View {
+        let r = d.recipe
         let allDone = session?.allDone ?? false
         VStack(spacing: Space.xs) {
             HStack(spacing: 12) {
@@ -752,14 +772,14 @@ struct CookStepsView: View {
                     // 全部做好：唯一的主动作就是收尾
                     Button { finish() } label: { Label(dishes.count > 1 ? L("完成这顿饭") : L("完成"), systemImage: "checkmark.circle.fill") }
                         .buttonStyle(PrimaryButtonStyle())
-                } else if step < r.steps.count - 1 && !isDone(r) {
+                } else if step < r.steps.count - 1 && !isDone(d) {
                     Button("下一步") { withAnimation(Motion.smooth) { step += 1 } }.buttonStyle(PrimaryButtonStyle())
-                } else if !isDone(r) {
-                    Button { markDone(r) } label: { Label("这道做好了", systemImage: "checkmark") }
+                } else if !isDone(d) {
+                    Button { markDone(d) } label: { Label("这道做好了", systemImage: "checkmark") }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(r.steps.isEmpty)
                 } else if let next = nextUndone(dishes) {
-                    Button("做下一道：\(dishes[next].name)") { withAnimation(Motion.smooth) { dish = next; step = 0 } }
+                    Button("做下一道：\(dishes[next].recipe.name)") { withAnimation(Motion.smooth) { dish = next; step = 0 } }
                         .buttonStyle(PrimaryButtonStyle())
                 }
             }
@@ -767,18 +787,51 @@ struct CookStepsView: View {
         .padding(16)
     }
 
-    private func nextUndone(_ dishes: [Recipe]) -> Int? {
+    private func nextUndone(_ dishes: [SessionDish]) -> Int? {
         let cur = min(dish, dishes.count - 1)
         let order = Array(dishes.indices[(cur + 1)...]) + Array(dishes.indices[..<cur])
         return order.first { !isDone(dishes[$0]) }
     }
 
-    private func markDone(_ r: Recipe) {
-        let dishes = dishes
-        store.commit("这道做好了", toast: dishes.count > 1 ? L("「\(r.name)」做好了") : nil) { store.markDishDone(sessionKey, recipeID: r.id) }
+    private func markDone(_ d: SessionDish) {
+        let dishes = dishes, name = d.recipe.name
+        let used = portion(d)?.pendingAmounts.compactMap(store.inCurrentUnit).count ?? 0
+        let toast = used > 0 ? L("「\(name)」做好了，已扣减 \(used) 项家庭库存") : dishes.count > 1 ? L("「\(name)」做好了") : nil
+        store.commit("这道做好了", toast: toast) { store.markDishDone(sessionKey, portionID: d.id) }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         if let next = nextUndone(dishes) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { withAnimation(Motion.smooth) { dish = next; step = 0 } }
+        }
+    }
+}
+
+// MARK: - 放弃做饭、食材用掉了：核对扣多少
+
+/// 预填确认过的用量，可以改。只扣库存，不算做过；取消就当没点放弃
+struct CookLeftoversView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let sessionKey: String
+    @State private var lines: [DeductLine] = []
+    @State private var built = false
+
+    var body: some View {
+        NavigationStack {
+            DeductionPage(eyebrow: L("没做完 · 用掉的食材"), lines: $lines, confirmTitle: L("确认扣库存"),
+                          skipTitle: L("没用，不扣"), takesNote: false) { ds in
+                if store.abandonCook(sessionKey, using: ds) { dismiss() }
+            } skip: {
+                store.abandonCook(sessionKey)
+                dismiss()
+            }
+            .navigationTitle("扣减确认")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } } }
+        }
+        .onAppear {
+            guard !built else { return }
+            built = true
+            lines = store.abandonedLines(sessionKey)
         }
     }
 }

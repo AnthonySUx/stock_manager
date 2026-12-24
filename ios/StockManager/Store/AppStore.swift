@@ -26,6 +26,15 @@ struct CookOffer {
     let mealID: Int?
 }
 
+/// 一次没写进服务器的做饭请求
+struct FailedCook {
+    let label: String
+    let reason: String
+    let retry: () -> Void
+}
+
+enum CookBannerKind { case failed, offer }
+
 struct NetworkBanner: Identifiable {
     let id = UUID()
     var message: String
@@ -103,6 +112,8 @@ enum SheetRoute: Identifiable {
     case cook(UUID, UUID?)
     /// 从餐计划里的一顿饭开始做（按这顿饭的 id）
     case cookMeal(UUID)
+    /// 放弃做饭、食材用掉了：核对扣多少（按做饭进度的 key）
+    case cookLeftovers(String)
     case addToMenu(UUID, MenuOrigin)
     case menuPicker
     case memberPicker
@@ -127,6 +138,7 @@ enum SheetRoute: Identifiable {
         case .recipeEditor(let m): return "editor\(m.hashValue)"
         case .cook(let id, _): return "cook\(id)"
         case .cookMeal(let m): return "cookMeal\(m)"
+        case .cookLeftovers(let key): return "cookLeftovers\(key)"
         case .addToMenu(let id, _): return "addToMenu\(id)"
         case .menuPicker: return "menuPicker"
         case .memberPicker: return "memberPicker"
@@ -388,7 +400,10 @@ final class AppStore {
     var banner: NetworkBanner?
     /// 「仍然记为做过」横幅里等着的菜：一顿饭里几道菜都没扣成功时合在一条横幅里，点一次全记上（#113）
     var cookOffers: [CookOffer] = []
-    var cookOfferBanner: UUID?
+/// 做好了、但没写进服务器的几道菜（或放弃时用掉的几样食材）：合在一条横幅里，一次重试
+    var failedCooks: [FailedCook] = []
+    /// 现在显示的是哪一组做饭横幅
+    var cookBanner: (id: UUID, kind: CookBannerKind)?
     var loadedKeys: Set<String> = []
 
     var aiReady: Bool { aiEnabled && aiConsent }
