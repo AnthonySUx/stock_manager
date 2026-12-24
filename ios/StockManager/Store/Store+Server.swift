@@ -84,6 +84,7 @@ extension AppStore {
         createdIDs = [:]
         mealsAwaitingCreate = []
         wishesAwaitingCreate = []
+        pendingReopens = [:]
         meals = []
         wishes = []
         loadedMealWeeks = []

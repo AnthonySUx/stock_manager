@@ -394,9 +394,9 @@ enum CookPlanner {
         return l
     }
 
-    /// 「换一份」能选的：别的行已经在用的库存不列，否则同一份库存会占两行
+    /// 「换一份」能选的：别的行正要扣的库存不列，否则同一份库存会占两行。设成不扣的那行不占
     static func choices(for line: DeductLine, in lines: [DeductLine]) -> [IngredientMatch] {
-        let taken = Set(lines.filter { $0.id != line.id }.map(\.itemID))
+        let taken = Set(lines.filter { $0.id != line.id && $0.include }.map(\.itemID))
         return line.options.filter { $0.item.id == line.itemID || !taken.contains($0.item.id) }
     }
 
