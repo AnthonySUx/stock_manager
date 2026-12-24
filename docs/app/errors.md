@@ -59,6 +59,7 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 422 | `idempotency_key_reused` | Request differs from the one recorded for this key | |
 | 409 | `category_delete_conflict` | Category cannot be deleted | |
 | 409 | `restock_already_done` | Restock was completed or changed concurrently | |
+| 409 | `stock_hold_conflict` | The same cook's in-use amounts were changed at the same time, send them again | |
 | 409 | `item_already_consumed` | A consume request targets stock that was used up or moved | |
 | 409 | `item_not_movable` | Stock has already been consumed or moved | |
 | 422 | `move_quantity_invalid` | The move quantity is nonpositive or greater than available stock | |

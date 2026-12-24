@@ -1,6 +1,7 @@
 """SQLAlchemy ORM models for Stock Manager."""
 
 from datetime import datetime, timezone
+from decimal import Decimal
 
 from sqlalchemy import (
     CheckConstraint,
@@ -316,10 +317,57 @@ class Item(Trashable, Base):
     # Relationship
     category = relationship("Category")
     owner_member = relationship("HouseholdMember", foreign_keys=[owner_member_id])
+    # 只读：删除库存时由数据库外键清理，写入走 stock_hold_services。
+    holds = relationship("StockHold", viewonly=True, order_by="StockHold.id")
 
     @property
     def display_owner(self) -> str:
         return self.owner_member.name if self.owner_member is not None else self.owner
+
+    @property
+    def active_holds(self) -> list["StockHold"]:
+        """没过期、单位也没变过的「正在用」记录。"""
+        now = utcnow()
+        return [hold for hold in self.holds if hold.expires_at > now and hold.quantity_unit == self.quantity_unit]
+
+    @property
+    def in_use(self) -> list[dict]:
+        """每次做饭合成一条：同一次做饭里几道菜用同一份库存时相加。"""
+        cooks = {}
+        for hold in self.active_holds:
+            entry = cooks.setdefault(hold.cook_id, {
+                "cook_id": hold.cook_id, "member_id": hold.member_id, "member": hold.member,
+                "quantity": Decimal(0), "expires_at": hold.expires_at,
+            })
+            entry["quantity"] += hold.quantity
+        return list(cooks.values())
+
+
+class StockHold(Base):
+    """做饭时「正在用」的用量（#282）。只是提示，不改库存数量，也不拦任何操作。"""
+
+    __tablename__ = "stock_holds"
+    __table_args__ = (
+        UniqueConstraint("space_id", "cook_id", "dish_index", "item_id", name="uq_stock_holds_cook_dish_item"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    space_id = Column(Integer, ForeignKey("spaces.id", ondelete="CASCADE"), nullable=False)
+    # 由 app 生成，一次做饭一个。
+    cook_id = Column(String(36), nullable=False)
+    # 这次做饭里的第几道：同一道菜出现两次时分开记。
+    dish_index = Column(Integer, nullable=False)
+    item_id = Column(Integer, ForeignKey("items.id", ondelete="CASCADE"), nullable=False, index=True)
+    recipe_id = Column(Integer, ForeignKey("recipes.id", ondelete="SET NULL"))
+    meal_id = Column(Integer, ForeignKey("meals.id", ondelete="SET NULL"))
+    member_id = Column(Integer, ForeignKey("household_members.id", ondelete="SET NULL"))
+    quantity = Column(Numeric(12, 3), nullable=False)
+    # 记下当时的单位，库存改了单位后这条提示不再算数。
+    quantity_unit = Column(String(50), nullable=False)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    expires_at = Column(DateTime, nullable=False, index=True)
+
+    member = relationship("HouseholdMember", lazy="selectin")
 
 
 class RestockItem(Trashable, Base):

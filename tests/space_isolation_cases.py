@@ -65,6 +65,9 @@ RESOURCE = {
     ("GET", "/api/recipes/{recipe_id}/consume-preview"): Case("resource"),
     ("POST", "/api/recipes/{recipe_id}/missing-to-restock"): Case("resource"),
     ("POST", "/api/recipes/{recipe_id}/cook"): Case("resource", {}),
+    ("PUT", "/api/stock-holds/{cook_id}"): Case("resource", {"lines": [
+        {"dish_index": 0, "recipe_id": "$recipe_id", "item_id": "$item_id", "quantity": 1},
+    ]}),
     ("GET", "/api/recipes/export"): Case("resource", query={"ids": "$recipe_id"}),
     ("GET", "/api/recipes/{recipe_id}"): Case("resource"),
     ("PATCH", "/api/recipes/{recipe_id}"): Case("resource", {"title": "Foreign change"}),
@@ -123,6 +126,7 @@ STATE = {
     ("GET", "/api/calendar"): Case("state"),
     ("POST", "/api/members"): Case("state"),
     ("POST", "/api/items/clean"): Case("state"),
+    ("DELETE", "/api/stock-holds/{cook_id}"): Case("state"),
     ("POST", "/api/restock/clean"): Case("state"),
     ("POST", "/api/recipes"): Case("state"),
     ("POST", "/api/recipes/import"): Case("state"),

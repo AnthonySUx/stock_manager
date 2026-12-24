@@ -256,6 +256,18 @@ class ItemOwnerMember(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class ItemInUse(BaseModel):
+    """某次做饭正在用这份库存的多少（#282）。"""
+
+    cook_id: str
+    member_id: int | None
+    member: ItemOwnerMember | None
+    quantity: float
+    expires_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 class ItemResponse(BaseModel):
     id: int
     created_by_member_id: int | None = None
@@ -283,6 +295,8 @@ class ItemResponse(BaseModel):
     notes: Optional[str] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+    # 数量不变，只提示谁在用。合计可能超过现有数量。
+    in_use: list[ItemInUse] = Field(default_factory=list)
 
     model_config = {"from_attributes": True}
 

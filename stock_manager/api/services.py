@@ -153,7 +153,9 @@ def get_items(
     """Return stock items that match the optional filters."""
     ensure_fresh_statuses(db)
 
-    query = db.query(Item).options(selectinload(Item.category), selectinload(Item.owner_member))
+    query = db.query(Item).options(
+        selectinload(Item.category), selectinload(Item.owner_member), selectinload(Item.holds),
+    )
     if category is not None:
         query = query.filter(Item.category_id == category)
     query = _filter_item_owners(query, owner, owner_member_id)
@@ -183,7 +185,7 @@ def get_reminder_items(db: Session) -> list[Item]:
     ensure_fresh_statuses(db)
     return (
         db.query(Item)
-        .options(selectinload(Item.owner_member))
+        .options(selectinload(Item.owner_member), selectinload(Item.holds))
         .filter(Item.status.in_(REMINDER_STATUSES))
         .order_by(case((Item.status == REMINDER_STATUSES[0], 0), else_=1), Item.id)
         .all()
@@ -209,7 +211,7 @@ def search_items(
         db.query(Item)
         .outerjoin(Item.category)
         .outerjoin(Item.owner_member)
-        .options(contains_eager(Item.owner_member))
+        .options(contains_eager(Item.owner_member), selectinload(Item.holds))
         .filter(
             contains_ci(Item.name, keyword)
             | contains_ci(Item.label, keyword)

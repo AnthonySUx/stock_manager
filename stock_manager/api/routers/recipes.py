@@ -452,7 +452,9 @@ async def submit_recipe_text_job(
 @router.post("/cook-preview", response_model=CookPreviewResponse)
 def cook_preview_endpoint(data: CookPreviewRequest, requested_language: RequestedLanguage, db: Session = Depends(get_session)):
     """Preview several recipes against the same stock pool."""
-    return get_cook_preview(db, data.recipe_ids, requested_language=requested_language)
+    return get_cook_preview(
+        db, data.recipe_ids, requested_language=requested_language, cook_id=str(data.cook_id) if data.cook_id else None,
+    )
 
 
 @router.get("/{recipe_id}/consume-preview", response_model=ConsumePreviewResponse)
@@ -504,6 +506,7 @@ def cook_recipe_endpoint(
     result = _cook(
         db, recipe_id, consume_dicts, notes=data.notes,
         add_depleted_to_restock=data.add_depleted_to_restock, meal_id=data.meal_id,
+        cook_id=str(data.cook_id) if data.cook_id else None, dish_index=data.dish_index,
         member=actor.member, operation_id=actor.operation_id,
     )
     if result is None:

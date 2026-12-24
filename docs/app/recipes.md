@@ -256,6 +256,11 @@ is unknown and there is no name match in stock, both `total_needed` and
 units, the ingredient is omitted from `shortages` and the per-recipe
 suggestion can request user input.
 
+Amounts that other cooks are using (see [Stock in use](features.md#stock-in-use))
+do not count as available. When they affect a shortage, `total_in_use` gives the
+amount and `total_available` excludes it. Send the optional `cook_id` so a
+cook's own amounts still count as available.
+
 An unknown recipe returns `404 recipe_not_found` with the first missing ID in
 `params.recipe_id`. Invalid ID lists return `422 validation_error`.
 
