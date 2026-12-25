@@ -25,7 +25,7 @@ from stock_manager.api.errors import APIError
 from stock_manager.api.members import MemberPinAttempts
 from stock_manager.api.rate_limit import AIRateLimiter
 from stock_manager.api.routers import (
-    accounts, activity_log, ai_jobs, calendar, capabilities, categories, dining_notes, equipment, ingredients, intake, items, meals, members,
+    accounts, activity_log, ai_jobs, calendar, capabilities, categories, dining_notes, equipment, ingredients, intake, internal_accounts, items, meals, members,
     note_photos, photos, recipes, restock, settings, spaces, speech, stock_holds, trash, wishes,
 )
 
@@ -64,7 +64,7 @@ async def lifespan(app: FastAPI):
     here (#49).
     """
     check_auth_config()
-    app.state.pet_manager_confirmation_key = pet_manager.read_key("PET_MANAGER_CONFIRMATION_KEY")
+    pet_manager.configure_keys(app)
     app.state.email_delivery = EmailDelivery.from_env()
     check_schema_current(engine)
     ai_client.reload_config()  # read and validate AI settings once (#66)
@@ -197,6 +197,7 @@ def create_app() -> FastAPI:
     app.include_router(accounts.auth_router, prefix="/api/auth", tags=["Authentication"])
     app.include_router(accounts.account_router, prefix="/api/account", tags=["Account"])
     app.include_router(accounts.confirmation_router, prefix="/api/account", tags=["Account"])
+    app.include_router(internal_accounts.router, prefix="/api/internal/accounts", tags=["Internal"])
     app.include_router(spaces.router, prefix="/api/spaces", tags=["Spaces"])
 
     # Business routes retain the shared API token. Health is public.

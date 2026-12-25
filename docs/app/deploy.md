@@ -44,6 +44,7 @@ login limits, request quotas, and background AI jobs are held in process memory.
 | `DATABASE_URL` | A SQLAlchemy URL using `mysql+pymysql`, user `stock_user`, the application password, host `mysql`, port `3306`, and database `stock_manager`. Percent-encode any reserved characters in the password within the URL. |
 | `AUTH_SECRET` | A random secret for account sessions. Keep it stable, and make it different from `API_TOKEN`. |
 | `PET_MANAGER_CONFIRMATION_KEY` | Optional signing key for Pet Manager password confirmations. Share it only with the Pet Manager backend. Use a separate value of at least 32 bytes. |
+| `PET_MANAGER_SERVICE_KEY` | Optional bearer key for Pet Manager account lookups over the private network. Use a separate value of at least 32 bytes. |
 | `API_TOKEN` | A random household token. The iOS app connects with it today. Required while `LEGACY_API_TOKEN_ENABLED=true` (the default). |
 | `API_DOCS_ENABLED` | Set to `false` in production. |
 | `TRUSTED_PROXY_IP_HEADER` | Set to `X-Real-IP`. Caddy overwrites this header with the address of the connecting client. The header is trustworthy because the API has no published port and clients reach it through Caddy. |
@@ -56,6 +57,10 @@ login limits, request quotas, and background AI jobs are held in process memory.
 volumes: `mysql_data` (database), `media_data` (photos), `caddy_data` and
 `caddy_config` (certificates and Caddy state). MySQL applies the passwords
 only when it first creates `mysql_data`.
+
+Caddy returns `404` for `/api/internal` and every path below it on the public
+hostname. Keep the lookup on the private network. If you replace Caddy with
+Cloudflare Tunnel or another public ingress, block those paths there as well.
 
 ## First deployment
 

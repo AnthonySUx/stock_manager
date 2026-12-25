@@ -224,6 +224,11 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 is unset. Invalid request fields return `422 validation_error` with empty
 `params` and no submitted values.
 
+`POST /api/internal/accounts/exists` returns `404 not_found` if the service
+key is unset and `401 service_key_invalid` for a missing or incorrect service
+key. Invalid ID lists return `422 validation_error` with empty `params` and
+no submitted values. A lookup failure returns `500 internal_error`.
+
 ## Email verification
 
 Accepted verification-code requests return HTTP 202 with an empty body.

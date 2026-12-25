@@ -69,6 +69,12 @@ checks that the credential matches the operation, space, member, and account.
 Discard it after use and never log it. This action shares the password
 confirmation limit above and requires `PET_MANAGER_CONFIRMATION_KEY`.
 
+The Pet Manager backend uses `POST /api/internal/accounts/exists` over the
+private network. It sends its dedicated service bearer key and 1 to 500
+distinct `account_ids`. A successful response lists existing IDs in ascending
+order. A database error fails the request, so callers must only act on omitted
+IDs after a successful response.
+
 ## Verify an email address
 
 - **Sign up.** Send `email` and `purpose: "register"` to
