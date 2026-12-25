@@ -413,6 +413,9 @@ extension AppStore {
         let amounts: [CookAmount]
         var note: String?
         var mealID: UUID?
+        /// 哪次做饭的第几道（#282）
+        var cookID: UUID?
+        var dishIndex: Int?
     }
 
     /// 菜做好了：每份一个 POST /recipes/{id}/cook，只带自己那份用量；没分到用量的只记「做过」。
@@ -437,13 +440,16 @@ extension AppStore {
                     meal = m
                 }
                 do {
-                    let result = try await Self.sendCook(client, bid, API.CookRequest(consumeItems: consume, notes: job.note, mealId: meal))
+                    let result = try await Self.sendCook(client, bid, API.CookRequest(
+                        consumeItems: consume, notes: job.note, mealId: meal,
+                        cookId: job.cookID?.uuidString.lowercased(), dishIndex: job.dishIndex))
                     guard store.usesServer(client), !Task.isCancelled else { return }
                     shortfalls.add(job.name, result.lines ?? [])
                 } catch APIError.server(status: 409, code: "cook_nothing_consumed", _) {
                     // 选的食材一样都没扣成功（多半被别人先用掉了）：问一句要不要不扣库存、只记做过（#122）
                     guard store.usesServer(client), !Task.isCancelled else { return }
                     store.offerCookWithoutDeducting(recipeID: bid, name: job.name, note: job.note, mealID: meal)
+                    store.pushHolds(ofCook: job.cookID)
                 } catch APIError.server(status: 404, code: "recipe_not_found", _) {
                     // 做的时候菜谱被家人删了：记不成做过，但食材确实用了，逐件扣
                     var missed: [API.CookLine] = []
@@ -456,6 +462,7 @@ extension AppStore {
                     }
                     guard store.usesServer(client), !Task.isCancelled else { return }
                     shortfalls.add(job.name, missed)
+                    store.pushHolds(ofCook: job.cookID)
                     if missed.count < consume.count { store.showToast(L("「\(job.name)」的菜谱已经被删掉，只扣了库存"), symbol: "info.circle") }
                 }
             }
@@ -652,15 +659,16 @@ extension AppStore {
     @MainActor
     func enqueue(_ label: String, edit: QuantityEdit? = nil, restockReview: Bool = false, consuming: String? = nil,
                  creating: UUID? = nil, retryID: UUID? = nil, reedit: SheetRoute? = nil, cooking: Bool = false,
-                 _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) {
+                 quiet: Bool = false, _ op: @escaping @MainActor (APIClient, AppStore) async throws -> Void) {
         guard let server, !isChangingServerContext else { return }
         let operation = retryID ?? UUID()
         let client = server.forWrite(operation, retrying: retryID != nil)
         let previous = syncChain
         writeRevision += 1
         queuedWrites += 1
+        if quiet { quietWrites += 1 }
         let recovery = reedit ?? formToRecover
-        queueFeedback(retryID == nil ? nil : Toast(text: L("已保存"), symbol: "checkmark.circle.fill"))
+        if !quiet { queueFeedback(retryID == nil ? nil : Toast(text: L("已保存"), symbol: "checkmark.circle.fill")) }
         syncChain = Task { @MainActor [weak self] in
             await previous?.value
             guard let self, self.usesServer(client) else { return }
@@ -672,6 +680,7 @@ extension AppStore {
                 self.pendingWrites -= 1
             }
             self.queuedWrites -= 1
+            if quiet { self.quietWrites -= 1 }
             if self.queuedWrites == 0 {
                 self.finishSaving()
                 self.creationIssues.removeAll()

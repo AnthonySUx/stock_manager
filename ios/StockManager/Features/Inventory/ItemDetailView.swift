@@ -80,6 +80,10 @@ struct ItemDetailView: View {
             Card {
                 VStack(alignment: .leading, spacing: Space.l) {
                     bigStat(title: L("剩余"), value: item.quantity, unit: item.unit, tone: item.quantity <= 0 ? Tone.expired : Tone.ink)
+                    if let using = store.usingText(item) {
+                        InUseLabel(text: using).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if store.daysLeft(item) != nil || store.supplyGauge(item) != nil {
                         VStack(spacing: Space.s) {
                             if let d = store.daysLeft(item) {
@@ -271,7 +275,10 @@ struct ConsumeSheet: View {
                             Button("全部用完") { draft.useAll(of: item.quantity) }.buttonStyle(SmallPillButtonStyle())
                         }
                     } footer: {
-                        Text("用完后剩 \(qtyText(after, item.unit))")
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            Text("用完后剩 \(qtyText(after, item.unit))")
+                            InUseNote(item: item, amount: value)
+                        }
                     }
                     if after <= 0 {
                         Section {

@@ -66,6 +66,7 @@ extension AppStore {
         isChangingAccount = true
         defer { isChangingAccount = false }
         guard await finishWritesBeforeLeaving() else { return }
+        if let client = server { releaseHoldsBeforeLeaving(client) }
         clearServerSession()
         guard saved.hasSession else { reloginAccount = saved; return }
         do {
@@ -86,7 +87,10 @@ extension AppStore {
         defer { isChangingAccount = false }
         guard await finishWritesBeforeLeaving() else { return }
         guard let saved = signedInAccount else { clearServerSession(); return }
-        if let client = server { try? await client.logout() }
+        if let client = server {
+            await releaseHoldsBeforeLeaving(client)?.value
+            try? await client.logout()
+        }
         guard signedInAccount?.id == saved.id || reloginAccount?.id == saved.id else { return }
         SavedAccounts.remove(saved.id)
         accountsRevision += 1
@@ -102,6 +106,7 @@ extension AppStore {
         isChangingAccount = true
         defer { isChangingAccount = false }
         guard await finishWritesBeforeLeaving() else { return }
+        if let client = server { releaseHoldsBeforeLeaving(client) }
         clearServerSession()
     }
 

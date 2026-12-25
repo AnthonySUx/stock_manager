@@ -209,6 +209,19 @@ final class SpaceTests: XCTestCase {
         XCTAssertNil(SavedAccounts.all.first?.memberIDs[12])
     }
 
+    /// 离开后就不是成员了，「正在用」的提示（#282）要先去掉
+    func testLeavingReleasesWhatIsInUseFirst() async throws {
+        let store = try await signedIn(space: 12)
+        let cook = CookSession(key: "k", title: "菜", meal: nil, portions: [CookPortion(recipeID: UUID())])
+        store.cookSessions = [cook]
+        store.cookSessions[0].holdsDueAt = .distantFuture
+        try await store.leaveCurrentSpace()
+        let paths = requests.map { "\($0.httpMethod!) \($0.url!.path)" }
+        let release = try XCTUnwrap(paths.firstIndex(of: "DELETE /api/stock-holds/\(cook.cookID.uuidString.lowercased())"))
+        XCTAssertLessThan(release, try XCTUnwrap(paths.firstIndex(of: "POST /api/spaces/12/leave")))
+        XCTAssertEqual(spaceHeader(requests[release]), "12")
+    }
+
     func testRemovingAMemberSendsTheAuthKey() async throws {
         let store = try await signedIn(space: 12)
         let dad = try XCTUnwrap(store.familyMembers.first { $0.name == "爸爸" })

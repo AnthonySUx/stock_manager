@@ -65,6 +65,7 @@ extension AppStore {
     @MainActor
     private func openSpace(_ id: Int?, from client: APIClient) async throws {
         rememberSpace(id)
+        releaseHoldsBeforeLeaving(client)
         resetSpaceCaches()
         clearCookState()
         homePath = []; inventoryPath = []; shoppingPath = []; recipesPath = []
@@ -116,7 +117,14 @@ extension AppStore {
         switchingSpace = true
         defer { switchingSpace = false }
         guard await finishWritesBeforeLeaving() else { return }
-        try await client.leaveSpace(id)
+        await releaseHoldsBeforeLeaving(client)?.value
+        do {
+            try await client.leaveSpace(id)
+        } catch {
+            // 没离开成：还在做的饭重新交一次用量
+            for i in cookSessions.indices where cookSessions[i].holdsDueAt != nil { cookSessions[i].holdsDueAt = .distantPast }
+            throw error
+        }
         guard usesServer(client) else { return }
         if let saved = signedInAccount {
             SavedAccounts.update(saved.id) { $0.memberIDs[id] = nil }

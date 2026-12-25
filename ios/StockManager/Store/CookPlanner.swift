@@ -35,6 +35,9 @@ struct PrepLine: Identifiable {
     var checkedShortage: Double?
     /// 服务器也从别的几份同样的库存里分了量（第一份不够，从第二份补）。只用来显示家里一共有的
     var otherBatches: [InventoryItem] = []
+    /// 正在做的菜用着、所以没分给这几道菜的量（#282）：「2 个」。
+    /// 算作家里没有时是家里全部的；有 item 时只是缺口那部分，在没列出来的另外几份上
+    var inUseText: String?
 
     /// 「家里 2个」；分在几份库存上时每份都列出来：「家里 2个 + 6个」
     var homeText: String? {
@@ -190,7 +193,7 @@ enum CookPlanner {
         /// 这一样归在备菜清单的哪一行（第一批库存那行）；分到的可能是另一批
         let lineID: String
         let itemID: UUID
-        let quantity: Double
+        var quantity: Double
     }
 
     enum PreviewError: LocalizedError {
@@ -265,24 +268,54 @@ enum CookPlanner {
             }
         }
         for short in preview.shortages {
-            guard let missing = short.totalMissing else { continue }
             let rids = Set(short.recipeIds)
+            if let used = short.totalInUse, used > 0.0001,
+               let i = lines.firstIndex(where: { line in line.item == nil && line.uses.contains { u in
+                   same(u.ingredient, short.name, short.sourceName) || matcher.sameIngredient(u.ingredient.matchName, short.sourceName ?? short.name)
+               } }) {
+                lines[i].inUseText = qtyText(used, short.unit ?? "")
+            }
+            guard let missing = short.totalMissing else { continue }
             let i = lines.firstIndex { line in
                 line.item != nil && line.uses.contains { u in
                     u.recipeID.flatMap { store.backendID($0, .recipe) }.map(rids.contains) == true
                         && (same(u.ingredient, short.name, short.sourceName) || matcher.sameIngredient(u.ingredient.matchName, short.sourceName ?? short.name))
                 }
             }
-            if let i { lines[i].checkedShortage = (lines[i].checkedShortage ?? 0) + missing }
+            guard let i, let item = lines[i].item else { continue }
+            lines[i].checkedShortage = (lines[i].checkedShortage ?? 0) + missing
+            // 这一行列出来的库存各自会写谁在用；另外几份全被占着的，在这里补一句
+            let listed = ([item] + lines[i].otherBatches).map { $0.quantity - store.unusedQuantity($0) }.reduce(0, +)
+            if let used = short.totalInUse, used > listed + 0.0001 { lines[i].inUseText = qtyText(used - listed, short.unit ?? item.unit) }
         }
         return Checked(lines: lines, unchecked: unchecked, allocations: allocations)
     }
 
     static func deductions(_ prep: [PrepLine], store: AppStore) -> [DeductLine] {
-        prep.compactMap { p in
+        var taken = Set(prep.compactMap { $0.item?.id })
+        return prep.compactMap { p in
             guard let item = p.item else { return nil }
-            return line(for: item, prep: p, store: store)
+            let l = line(for: item, prep: p, store: store)
+            guard let other = lessUsed(than: item, need: l.auto, options: p.options, taken: taken, store: store) else { return l }
+            taken.insert(other.id)
+            return line(for: other, prep: p, store: store)
         }
+    }
+
+    /// 排第一的那份有人正在用、剩下的不够（#282）：换成没人用的部分更多的另一份，够用的优先。
+    /// 只换成同样合适、单位换算得出来的；没有更好的 = nil
+    private static func lessUsed(than item: InventoryItem, need: Double?, options: [IngredientMatch], taken: Set<UUID>,
+                                 store: AppStore) -> InventoryItem? {
+        let free = store.unusedQuantity(item)
+        guard let need, free < item.quantity - 0.0001, need > free + 0.0001 else { return nil }
+        let fit = options.first { $0.item.id == item.id }?.fit ?? .ok
+        var best: (item: InventoryItem, free: Double)?
+        for o in options where o.fit >= fit && !taken.contains(o.item.id) {
+            guard let v = Matcher.convert(store.unusedQuantity(o.item), from: o.item.unit, to: item.unit) else { continue }
+            if v >= need - 0.0001 { return o.item }
+            if v > (best?.free ?? free) + 0.0001 { best = (o.item, v) }
+        }
+        return best?.item
     }
 
     /// 服务器核对过的一顿饭：有分配的库存照服务器分的量扣，并记下每道菜各分多少；
@@ -357,14 +390,49 @@ enum CookPlanner {
                 out.append(serverLine(batch, prep: other, split: true))
             }
         }
+        // 家里有、但全被正在做的菜用着的（#282）：只是提示，不拦。照样列出来，默认不扣，要用自己加
+        for p in checked.lines where p.item == nil && p.inUseText != nil {
+            guard let use = p.uses.first else { continue }
+            let opts = store.ingredientMatches(use.ingredient).filter { !store.isExpired($0.item) && $0.fit >= .ok && $0.item.quantity > 0 }
+            guard let item = opts.first(where: { !done.contains($0.item.id) })?.item else { continue }
+            done.insert(item.id)
+            var l = line(for: item, prep: PrepLine(id: p.id, name: p.name, item: item, options: opts, uses: p.uses), store: store)
+            l.include = false
+            out.append(l)
+        }
+        // 分到的不够，另外还有全被占着的一份：同样列出来，只管还差的量，默认不扣
+        for p in checked.lines where p.inUseText != nil {
+            guard let first = p.item, let after = out.lastIndex(where: { $0.id == p.id || $0.id.hasPrefix(p.id + "+") }),
+                  let busy = p.options.first(where: { o in
+                      !done.contains(o.item.id) && o.item.quantity > 0 && Matcher.sameUnit(o.item.unit, first.unit) && store.unusedQuantity(o.item) <= 0.0001
+                  })?.item else { continue }
+            var given = checked.allocations.filter { $0.lineID == p.id }
+            let lacking = p.uses.compactMap { u -> PrepUse? in
+                guard !u.isVague, var need = Matcher.convert(u.amount ?? 0, from: u.unit, to: first.unit) else { return nil }
+                for i in given.indices where given[i].recipeID == u.recipeID && given[i].occurrence == u.occurrence {
+                    let cut = min(need, given[i].quantity)
+                    need -= cut
+                    given[i].quantity -= cut
+                }
+                guard need > 0.0001 else { return nil }
+                return PrepUse(recipeName: u.recipeName, ingredient: RecipeIngredient(name: busy.name, amount: need, unit: first.unit),
+                               recipeID: u.recipeID, occurrence: u.occurrence)
+            }
+            guard !lacking.isEmpty else { continue }
+            done.insert(busy.id)
+            var l = line(for: busy, prep: PrepLine(id: p.id + "+" + busy.id.uuidString, name: busy.name, item: busy, options: p.options, uses: lacking),
+                         store: store, named: true)
+            l.include = false
+            out.insert(l, at: after + 1)
+        }
         return out
     }
 
     /// 扣减页上「换一份」：换成另一份库存，量在本机重新算。
     /// 同单位时每道菜分到的量照旧；单位不同时按菜谱用量换算着分，换算不了就算在用它的第一道菜上
     /// 换到的那份如果给别的正在做的菜留了量，也先留出来
-    static func switched(_ old: DeductLine, to item: InventoryItem, store: AppStore) -> DeductLine {
-        leavingReserved([moved(old, to: item, store: store)], store: store)[0]
+    static func switched(_ old: DeductLine, to item: InventoryItem, store: AppStore, excluding key: String? = nil) -> DeductLine {
+        leavingReserved([moved(old, to: item, store: store)], store: store, excluding: key)[0]
     }
 
     private static func moved(_ old: DeductLine, to item: InventoryItem, store: AppStore) -> DeductLine {
@@ -494,14 +562,17 @@ enum CookPlanner {
                           amount: auto, include: !vagueOnly, vagueOnly: vagueOnly, shares: shares)
     }
 
-    /// 正在做的菜已经确认、还没扣的量先留出来：默认量不超过剩下的，并写清为什么少了
-    static func leavingReserved(_ lines: [DeductLine], store: AppStore) -> [DeductLine] {
-        let reserved = store.reservedForCooking
+    /// 正在做的菜已经确认、还没扣的量先留出来：默认量不超过剩下的，并写清为什么少了。
+    /// 家人正在用的也留出来（#282），是谁在用由扣减页那一行显示。用户仍然可以往上加
+    static func leavingReserved(_ lines: [DeductLine], store: AppStore, excluding key: String? = nil) -> [DeductLine] {
+        let reserved = store.reservedForCooking(excluding: key)
         return lines.map { l in
-            guard let held = reserved[l.itemID], held > 0.0001, let it = store.item(l.itemID) else { return l }
+            guard let it = store.item(l.itemID) else { return l }
+            let held = reserved[l.itemID] ?? 0
+            guard held > 0.0001 || !store.othersUsing(it).isEmpty else { return l }
             var l = l
-            l.basis += L("；正在做的菜留了 \(qtyText(held, it.unit))")
-            let free = max(0, it.quantity - held)
+            if held > 0.0001 { l.basis += L("；正在做的菜留了 \(qtyText(held, it.unit))") }
+            let free = store.unusedQuantity(it, excluding: key)
             if let auto = l.auto, auto > free + 0.0001 {
                 l.auto = free
                 l.amount = free

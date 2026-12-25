@@ -1,6 +1,14 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
+    "家人" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "someone at home"}}, "ja": {"stringUnit": {"state": "translated", "value": "家族"}}}},
+    "正在用" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "In use"}}, "ja": {"stringUnit": {"state": "translated", "value": "使用中"}}}},
+    "%@正在用 %@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%1$@: %2$@ in use"}}, "ja": {"stringUnit": {"state": "translated", "value": "%1$@：%2$@を使用中"}}}},
+    "我正在用 %@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "You’re using %@"}}, "ja": {"stringUnit": {"state": "translated", "value": "自分が%@を使用中"}}}},
+    "家人正在用 %@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Someone at home is using %@"}}, "ja": {"stringUnit": {"state": "translated", "value": "家族が%@を使用中"}}}},
+    "会用到正在做的菜留的那份" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "This cuts into the amount kept for dishes being cooked"}}, "ja": {"stringUnit": {"state": "translated", "value": "調理中の料理に確保した分も使います"}}}},
+    "会用到%@正在用的那份" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "This cuts into the amount in use by %@"}}, "ja": {"stringUnit": {"state": "translated", "value": "%@が使用中の分も使います"}}}},
+    "家里有 %@，正在做的菜用着" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ at home, in use for dishes being cooked"}}, "ja": {"stringUnit": {"state": "translated", "value": "家に%@ありますが、調理中の料理で使用中です"}}}},
     "%@ · 未细分" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ · Uncategorized"}}, "ja": {"stringUnit": {"state": "translated", "value": "%@・未分類"}}}},
     "%@ · 需要重新登录" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ · Sign in again"}}, "ja": {"stringUnit": {"state": "translated", "value": "%@・再ログインが必要です"}}}},
     "%@ 删的" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Deleted by %@"}}, "ja": {"stringUnit": {"state": "translated", "value": "%@さんが削除"}}}},
@@ -26642,7 +26650,8 @@
     "已结束「%@」，扣减 %lld 项家庭库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Ended “%1$@”. Stock items deducted: %2$lld"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%1$@」を終了し、在庫を%2$lld件減らしました"}}}},
     "没做完%@，扣减用掉的 %lld 项家庭库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Stopped cooking %1$@. Used stock items deducted: %2$lld"}}, "ja": {"stringUnit": {"state": "translated", "value": "%1$@を途中で終了し、使った在庫を%2$lld件減らしました"}}}},
     "；正在做的菜留了 %@" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "; %@ kept for dishes being cooked"}}, "ja": {"stringUnit": {"state": "translated", "value": "。調理中の料理に%@を確保"}}}},
-    "「%@」的菜谱已经被删掉，只扣了库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The recipe for “%@” was deleted. Only the stock was deducted"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」のレシピは削除されていたため、在庫だけ減らしました"}}}}
+    "「%@」的菜谱已经被删掉，只扣了库存" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The recipe for “%@” was deleted. Only the stock was deducted"}}, "ja": {"stringUnit": {"state": "translated", "value": "「%@」のレシピは削除されていたため、在庫だけ減らしました"}}}},
+    "另有 %@，正在做的菜用着" : {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Another %@ is in use for dishes being cooked"}}, "ja": {"stringUnit": {"state": "translated", "value": "ほかに%@ありますが、調理中の料理で使用中です"}}}}
   },
   "version" : "1.0"
 }

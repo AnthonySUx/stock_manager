@@ -340,6 +340,35 @@ enum API {
         let lowStockDays: StockField<Int?>
         let restockQuantity: StockField<Double?>
         let planPriority: StockField<Bool>
+        /// #282：谁正在做饭用这份库存。旧服务器没有
+        var inUse: [ItemInUse]?
+    }
+
+    /// 某次做饭正在用这份库存的多少，只是提示
+    struct ItemInUse: Decodable, Hashable {
+        struct Holder: Decodable, Hashable { let id: Int; let name: String }
+        let cookId: String
+        let memberId: Int?
+        let member: Holder?
+        let quantity: Double
+        /// UTC，不带时区
+        let expiresAt: String
+    }
+
+    // MARK: - 正在用 /api/stock-holds（#282）
+
+    /// PUT：一次做饭里还没做好的菜的全部用量，替换之前交的
+    struct StockHoldUpdate: Encodable {
+        var mealId: Int?
+        var lines: [StockHoldLine]
+    }
+
+    struct StockHoldLine: Encodable {
+        /// 这次做饭里的第几道，从 0 开始
+        let dishIndex: Int
+        var recipeId: Int?
+        let itemId: Int
+        var quantity: Double
     }
 
     struct ItemCreate: Encodable {
@@ -665,6 +694,8 @@ enum API {
         let totalAvailable: Double
         /// nil = 用量没写数（「适量」），家里也没有
         let totalMissing: Double?
+        /// 家里有、但正在做的菜用着的量（#282）
+        var totalInUse: Double?
         let recipeIds: [Int]
     }
 
@@ -681,6 +712,9 @@ enum API {
         var notes: String?
         /// 从餐计划里的一顿饭开始做：服务器检查这道菜在这顿饭里，全部做过后把这顿饭记成 done（#111）
         var mealId: Int?
+        /// 哪次做饭的第几道：服务器扣库存时一并去掉这道菜的「正在用」（#282）
+        var cookId: String?
+        var dishIndex: Int?
     }
 
     struct CookLine: Decodable, Hashable {

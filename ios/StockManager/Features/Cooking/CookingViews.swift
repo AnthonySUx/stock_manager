@@ -361,6 +361,16 @@ private struct PrepRow: View {
                     } else if let u = line.uses.first {
                         Text(u.recipeName).font(.caption).foregroundStyle(Tone.inkSoft)
                     }
+                    ForEach([line.item].compactMap { $0 } + line.otherBatches) { item in
+                        if let using = store.usingText(item) {
+                            InUseLabel(text: using).font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if let used = line.inUseText {
+                        InUseLabel(text: L("另有 \(used)，正在做的菜用着")).font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     HStack(spacing: 6) {
                         if let home = line.homeText {
                             Text(home).font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Tone.inkFaint)
@@ -395,6 +405,11 @@ private struct MissingRow: View {
                 }
                 Text(line.uses.map { "\($0.recipeName) \($0.text)" }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(Tone.inkSoft)
+                if let used = line.inUseText {
+                    InUseLabel(text: L("家里有 \(used)，正在做的菜用着"))
+                        .font(.caption.weight(.medium)).foregroundStyle(Tone.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 4)
             Button(action: add) {
@@ -419,6 +434,8 @@ struct DeductionPage<Extra: View>: View {
     var skipTitle: String = L("不扣库存，只看步骤")
     /// 能不能写做饭笔记：没做成、只扣库存时没有做饭记录可放
     var takesNote = true
+    /// 正在收尾的那次做饭：它自己留的量不算别人在用
+    var cookKey: String? = nil
     let confirm: ([AppStore.Deduction]) -> Void
     let skip: () -> Void
     @ViewBuilder var extra: Extra
@@ -426,11 +443,11 @@ struct DeductionPage<Extra: View>: View {
     @State private var note = ""
 
     init(eyebrow: String, lines: Binding<[DeductLine]>, confirmTitle: String = L("确认扣库存"),
-         skipTitle: String = L("不扣库存，只看步骤"), takesNote: Bool = true,
+         skipTitle: String = L("不扣库存，只看步骤"), takesNote: Bool = true, cookKey: String? = nil,
          confirm: @escaping ([AppStore.Deduction]) -> Void, skip: @escaping () -> Void,
          @ViewBuilder extra: () -> Extra = { EmptyView() }) {
         self.eyebrow = eyebrow; self._lines = lines; self.confirmTitle = confirmTitle
-        self.skipTitle = skipTitle; self.takesNote = takesNote
+        self.skipTitle = skipTitle; self.takesNote = takesNote; self.cookKey = cookKey
         self.confirm = confirm; self.skip = skip; self.extra = extra()
     }
 
@@ -452,7 +469,7 @@ struct DeductionPage<Extra: View>: View {
                 Card(padding: 0) {
                     VStack(spacing: 0) {
                         ForEach(Array(lines.enumerated()), id: \.element.id) { idx, _ in
-                            DeductRow(line: $lines[idx], choices: CookPlanner.choices(for: lines[idx], in: lines))
+                            DeductRow(line: $lines[idx], choices: CookPlanner.choices(for: lines[idx], in: lines), cookKey: cookKey)
                             if idx < lines.count - 1 { RowDivider(inset: 56) }
                         }
                     }
@@ -498,6 +515,7 @@ struct DeductRow: View {
     @Environment(AppStore.self) private var store
     @Binding var line: DeductLine
     let choices: [IngredientMatch]
+    var cookKey: String? = nil
     @State private var switching = false
 
     /// 行内步进：0 = 不扣这一项
@@ -541,6 +559,7 @@ struct DeductRow: View {
                     Text(line.basis).font(.caption)
                         .foregroundStyle(line.needsChoice ? Tone.soon : Tone.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let item { InUseNote(item: item, amount: line.include ? line.amount ?? 0 : 0, cookKey: cookKey) }
                     HStack(spacing: 6) {
                         if let item {
                             Text(line.include && line.amount != nil ? L("扣完剩 \(qtyText(max(0, item.quantity - (line.amount ?? 0)), item.unit))") : L("现有 \(qtyText(item.quantity, item.unit))"))
@@ -576,9 +595,41 @@ struct DeductRow: View {
         FlowLayout(spacing: Space.xs) {
             ForEach(choices, id: \.item.id) { m in
                 SelectChip(text: "\(m.item.name) \(qtyText(m.item.quantity, m.item.unit))", selected: m.item.id == line.itemID) {
-                    line = CookPlanner.switched(line, to: m.item, store: store)
+                    line = CookPlanner.switched(line, to: m.item, store: store, excluding: cookKey)
                 }
             }
+        }
+    }
+}
+
+/// 图标 + 一句话。不用 Label：放在列表里时系统会拉开图标和文字，分隔线也跟着缩进
+struct InUseLabel: View {
+    let text: String
+    var symbol = "flame"
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Image(systemName: symbol).imageScale(.small).accessibilityHidden(true)
+            Text(text)
+        }
+    }
+}
+
+/// 谁正在用这份库存（#282）。要用的量动到了别人那份时，多提醒一句，不拦
+struct InUseNote: View {
+    @Environment(AppStore.self) private var store
+    let item: InventoryItem
+    let amount: Double
+    var cookKey: String? = nil
+    var body: some View {
+        let using = store.othersUsingText(item)
+        let warning = store.useWarning(item, amount: amount, excluding: cookKey)
+        if using != nil || warning != nil {
+            VStack(alignment: .leading, spacing: 2) {
+                if let using { InUseLabel(text: using).foregroundStyle(Tone.inkSoft) }
+                if let warning { InUseLabel(text: warning, symbol: "exclamationmark.circle").foregroundStyle(Tone.soon) }
+            }
+            .font(.caption.weight(.medium)).monospacedDigit()
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -818,7 +869,7 @@ struct CookLeftoversView: View {
     var body: some View {
         NavigationStack {
             DeductionPage(eyebrow: L("没做完 · 用掉的食材"), lines: $lines, confirmTitle: L("确认扣库存"),
-                          skipTitle: L("没用，不扣"), takesNote: false) { ds in
+                          skipTitle: L("没用，不扣"), takesNote: false, cookKey: sessionKey) { ds in
                 if store.abandonCook(sessionKey, using: ds) { dismiss() }
             } skip: {
                 store.abandonCook(sessionKey)

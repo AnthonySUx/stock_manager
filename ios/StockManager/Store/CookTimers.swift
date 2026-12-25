@@ -240,6 +240,8 @@ extension AppStore {
         var timers: [CookTimer]
         /// 这台设备上新建的饭、菜和库存：本机 id → 服务器 id。重开 App 后换成服务器的 id，进度跟着换
         var createdMealIDs: [UUID: Int]? = nil
+        /// 已经结束、还没告诉服务器去掉「正在用」的做饭（#282）
+        var releases: Set<UUID>? = nil
     }
 
     func saveCookState() {
@@ -250,8 +252,9 @@ extension AppStore {
                 if let b = createdIDs[id] { created[id] = b }
             }
         }
-        let state = SavedCookState(sessions: cookSessions, timers: cookTimers, createdMealIDs: created.isEmpty ? nil : created)
-        if state.sessions.isEmpty && state.timers.isEmpty {
+        let state = SavedCookState(sessions: cookSessions, timers: cookTimers, createdMealIDs: created.isEmpty ? nil : created,
+                                   releases: pendingReleases.isEmpty ? nil : pendingReleases)
+        if state.sessions.isEmpty && state.timers.isEmpty && pendingReleases.isEmpty {
             UserDefaults.standard.removeObject(forKey: Self.cookStateKey)
         } else if let data = try? JSONEncoder().encode(state) {
             UserDefaults.standard.set(data, forKey: Self.cookStateKey)
@@ -263,6 +266,7 @@ extension AppStore {
         guard cookSessions.isEmpty, cookTimers.isEmpty,
               let data = UserDefaults.standard.data(forKey: Self.cookStateKey),
               let state = try? JSONDecoder().decode(SavedCookState.self, from: data) else { return }
+        pendingReleases = state.releases ?? []
         let known = Set(recipes.map(\.id))
         let created = state.createdMealIDs ?? [:]
         var renamedKeys: [String: String] = [:]
@@ -274,8 +278,14 @@ extension AppStore {
                 if s.key != old { renamedKeys[old] = s.key }
             }
             let current = s.portions.indices.contains(s.dish) ? s.portions[s.dish].id : nil
+            let count = s.portions.count
             s.portions.removeAll { !known.contains($0.recipeID) }
-            guard !s.portions.isEmpty else { return nil }
+            guard !s.portions.isEmpty else {
+                if s.holdsDueAt != nil { pendingReleases.insert(s.cookID) }
+                return nil
+            }
+            // 有菜丢掉了：继续做时重新交一次用量，丢掉的那道不再占着
+            if s.portions.count != count { s.holdsDueAt = s.holdsDueAt.map { _ in .distantPast } }
             if let i = s.portions.firstIndex(where: { $0.id == current }) { s.dish = i } else { s.dish = 0; s.step = 0 }
             return s
         }
@@ -297,6 +307,7 @@ extension AppStore {
     func clearCookState() {
         for t in cookTimers { timerNotifier.remove(t) }
         cookTimers = []
+        pendingReleases = []
         UserDefaults.standard.removeObject(forKey: Self.cookStateKey)
     }
 }

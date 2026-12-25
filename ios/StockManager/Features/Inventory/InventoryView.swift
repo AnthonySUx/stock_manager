@@ -172,6 +172,7 @@ struct InventoryRow: View {
                 Text(qtyText(item.quantity, item.unit)).font(.data(.title3)).foregroundStyle(item.quantity <= 0 ? Tone.expired : Tone.ink)
                 if let s = status { Text(s.text).font(.subheadline.weight(.semibold)).foregroundStyle(s.tone) }
                 if !item.location.isEmpty { Text(item.location).font(.footnote).foregroundStyle(Tone.inkSoft) }
+                if let using = store.usingText(item) { Text(using).font(.footnote).foregroundStyle(Tone.inkSoft) }
             }
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)
@@ -213,6 +214,11 @@ struct InventoryRow: View {
                             Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
                         }
                     }
+                }
+                // 谁正在做饭用着（#282）
+                if let using = store.usingText(item) {
+                    InUseLabel(text: using).font(.caption.weight(.medium)).monospacedDigit()
+                        .foregroundStyle(Tone.inkSoft).lineLimit(2)
                 }
             }
             Spacer(minLength: Space.xs)
