@@ -61,6 +61,20 @@ confirmations do not count toward the limit. Once the limit is reached, the
 server returns `login_locked` even if the supplied key is correct. Wait for
 `params.retry_after` seconds before retrying.
 
+For Pet Manager member removal, send `POST /api/account/confirmations` with
+your session token, `auth_key`, `action: pet_manager.remove_member`, and the
+Pet Manager `space_id` and `member_id`. The response is `201` with an HS256
+`confirmation` and UTC `expires_at`. It expires after five minutes. Pet Manager
+checks that the credential matches the operation, space, member, and account.
+Discard it after use and never log it. This action shares the password
+confirmation limit above and requires `PET_MANAGER_CONFIRMATION_KEY`.
+
+The Pet Manager backend uses `POST /api/internal/accounts/exists` over the
+private network. It sends its dedicated service bearer key and 1 to 500
+distinct `account_ids`. A successful response lists existing IDs in ascending
+order. A database error fails the request, so callers must only act on omitted
+IDs after a successful response.
+
 ## Verify an email address
 
 - **Sign up.** Send `email` and `purpose: "register"` to
@@ -137,6 +151,10 @@ member profile in that space. The list, create, rename, join, and legacy claim
 endpoints all return this field. Accounts in the same space receive their own
 member IDs.
 
+- Read linked, active members with `GET /api/spaces/{space_id}/members`. Use a
+  session token. The path selects the space. Each member contains only
+  `account_id`, `name`, and `color`, ordered by position and then member ID.
+  A missing space or membership returns `404 space_not_found`.
 - Create a shared space with `POST /api/spaces` and a `name`. Its creator
   becomes the first member and holds the removal right. Members can rename the
   space with `PATCH /api/spaces/{space_id}`.

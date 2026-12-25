@@ -24,6 +24,7 @@ from tests.test_speech import _wav
 
 EXEMPT_PREFIXES = ("/api/auth/", "/api/account", "/api/spaces")
 EXEMPT = {"/api/health", "/api/capabilities"}
+SERVICE_ROUTES = {("POST", "/api/internal/accounts/exists")}
 A_MARKER = "Sentinel Alpha"
 B_MARKER = "Sentinel Beta"
 
@@ -39,10 +40,13 @@ def _routes(routes, prefix=""):
 
 
 def test_every_business_route_has_one_isolation_case(client):
+    routes = set(_routes(client.app.routes))
     business = {
-        (method, path) for method, path in _routes(client.app.routes)
+        (method, path) for method, path in routes
         if path.startswith("/api/") and path not in EXEMPT and not path.startswith(EXEMPT_PREFIXES)
+        and (method, path) not in SERVICE_ROUTES
     }
+    assert SERVICE_ROUTES <= routes
     assert len(CASES) == sum(map(len, (RESOURCE, LIST, STATE, STATELESS)))
     assert business == set(CASES)
     assert all("does not read or write space data" in case.reason for case in STATELESS.values())

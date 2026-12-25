@@ -1,4 +1,7 @@
 {$CADDY_DOMAIN} {
+	@internal path /api/internal /api/internal/*
+	respond @internal 404
+
 	# Compress API JSON while leaving server-sent events unencoded.
 	encode zstd gzip {
 		match {

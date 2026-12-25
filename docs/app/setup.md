@@ -17,6 +17,8 @@ default. The important ones:
 | `MYSQL_HOST_PORT`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` | Used by `docker-compose.yml`. Docker applies the passwords only when it creates the volume. |
 | `API_TOKEN` | Shared household token for the legacy sign-in. Required while `LEGACY_API_TOKEN_ENABLED=true` (the default). |
 | `AUTH_SECRET` | Required, also in development. Keep it stable across restarts. |
+| `PET_MANAGER_CONFIRMATION_KEY` | Optional signing key for `POST /api/account/confirmations`. Use at least 32 bytes and keep it distinct from `AUTH_SECRET` and `API_TOKEN`. A blank value disables the endpoint. |
+| `PET_MANAGER_SERVICE_KEY` | Optional bearer key for `POST /api/internal/accounts/exists`. Use at least 32 bytes and keep it distinct from the confirmation key, `AUTH_SECRET`, and `API_TOKEN`. A blank value disables the endpoint. |
 | `API_HOST`, `API_PORT` | `127.0.0.1:8000` by default. Use `0.0.0.0` only on a trusted LAN. |
 | `TRUSTED_PROXY_IP_HEADER` | Client IP header for rate limits. Set it only when a trusted proxy is the only route to the API, for example `CF-Connecting-IP` behind Cloudflare Tunnel. |
 | `EMAIL_DELIVERY`, `SMTP_*` | Account email. See [Accounts](accounts.md). |
@@ -56,6 +58,10 @@ They are listed in [Recipes → AI Boundary](recipes.md#ai-boundary).
   token and a space. See [Accounts](accounts.md).
 
 A missing or wrong token returns `401` with `WWW-Authenticate: Bearer`.
+
+The private Pet Manager account lookup requires its dedicated service bearer
+key even with `API_AUTH_DISABLED=true`. Its public ingress must block
+`/api/internal` and its descendants. See [Production deployment](deploy.md).
 
 ## Database migrations
 

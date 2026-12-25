@@ -220,6 +220,15 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | `session_invalid` | 401 | The device session is missing, invalid, revoked, or expired. |
 | `auth_key_invalid` | 422 | The key or salt is malformed, or re-authentication failed. |
 
+`POST /api/account/confirmations` returns `404 not_found` when its signing key
+is unset. Invalid request fields return `422 validation_error` with empty
+`params` and no submitted values.
+
+`POST /api/internal/accounts/exists` returns `404 not_found` if the service
+key is unset and `401 service_key_invalid` for a missing or incorrect service
+key. Invalid ID lists return `422 validation_error` with empty `params` and
+no submitted values. A lookup failure returns `500 internal_error`.
+
 ## Email verification
 
 Accepted verification-code requests return HTTP 202 with an empty body.

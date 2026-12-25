@@ -23,6 +23,8 @@ _RECIPE_CHILD_TYPES = {"recipe_ingredient", "recipe_step", "recipe_equipment"}
 _NOT_LOGGED = {
     ("POST", "/api/auth/email-code"): "Issuing a code does not change the account.",
     ("POST", "/api/account/email"): "Issuing a code does not change the account.",
+    ("POST", "/api/account/confirmations"): "Signing a confirmation does not change the account.",
+    ("POST", "/api/internal/accounts/exists"): "Checking account existence only reads account IDs.",
     ("POST", "/api/auth/prelogin"): "Prelogin reads public credential parameters.",
     ("POST", "/api/intake/parse"): "AI intake returns an unsaved draft.",
     ("POST", "/api/recipes/explore"): "AI exploration returns suggestions only.",

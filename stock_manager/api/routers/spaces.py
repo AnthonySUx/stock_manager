@@ -3,8 +3,8 @@
 from hmac import compare_digest
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel, StringConstraints
+from fastapi import APIRouter, Depends, Path, Request
+from pydantic import BaseModel, BeforeValidator, StringConstraints
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -14,6 +14,7 @@ from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.space_scope import legacy_id
 from stock_manager.api.models import HouseholdMember, Space
+from stock_manager.api.schemas import SQL_INTEGER_MAX
 
 router = APIRouter()
 
@@ -46,6 +47,22 @@ class InviteResponse(BaseModel):
     code: str
 
 
+class SpaceMemberResponse(BaseModel):
+    account_id: int
+    name: str
+    color: str
+
+
+def _member_list_space_id(value: str) -> int:
+    digits = value.lstrip("0")
+    if not digits.isascii() or not digits.isdecimal() or len(digits) > 10:
+        raise space_services.space_not_found()
+    space_id = int(digits)
+    if space_id > SQL_INTEGER_MAX:
+        raise space_services.space_not_found()
+    return space_id
+
+
 def _response(space: Space, account_id: int, member_id: int, member_count: int) -> SpaceResponse:
     return SpaceResponse(
         id=space.id, kind=space.kind, name=space.name, member_id=member_id, member_count=member_count,
@@ -69,6 +86,23 @@ def list_spaces(auth: CurrentAuth, db: DB):
         members.account_id == auth.account.id, members.archived_at.is_(None),
     ).order_by(Space.id))
     return [_response(space, auth.account.id, member_id, count) for space, member_id, count in rows]
+
+
+@router.get("/{space_id}/members", response_model=list[SpaceMemberResponse])
+def list_space_members(
+    space_id: Annotated[int, BeforeValidator(_member_list_space_id), Path(ge=1, le=SQL_INTEGER_MAX)],
+    auth: CurrentAuth,
+    db: DB,
+):
+    member = HouseholdMember
+    active = space_services.active_members(space_id)
+    can_read = active.where(member.account_id == auth.account.id).correlate(None).exists()
+    rows = db.execute(active.with_only_columns(member.account_id, member.name, member.color).where(
+        can_read,
+    ).order_by(member.position, member.id)).all()
+    if not rows:
+        raise space_services.space_not_found()
+    return [SpaceMemberResponse(account_id=account_id, name=name, color=color) for account_id, name, color in rows]
 
 
 @router.post("", response_model=SpaceResponse, status_code=201)
