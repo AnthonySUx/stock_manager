@@ -9,6 +9,7 @@ from stock_manager.api import space_services
 from stock_manager.api.category_services import get_category_by_slug
 from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH
 from stock_manager.api.models import ActivityLog, HouseholdMember, Space, SpaceInvite, utcnow
+from stock_manager.api.space_scope import use_space
 from tests.helpers import make_item_create_payload
 from tests.test_accounts import bearer, credentials, register
 
@@ -225,3 +226,60 @@ def test_last_linked_legacy_member_does_not_delete_space(client, db_session, del
     assert [member["id"] for member in client.get("/api/members", headers=old_headers).json()] == [member_ids[1]]
     stock = client.get(f"/api/items/{item_id}", headers=old_headers)
     assert stock.status_code == 200 and stock.json()["name"] == "Preserved legacy stock"
+
+
+def test_pet_member_list_returns_only_linked_active_profiles_in_order(client, db_session, people):
+    profiles, keys = people
+    owner, first, second, outsider = profiles.values()
+    space_id = _create(client, owner)
+    path = f"/api/spaces/{space_id}/members"
+    for auth in (first, second, outsider):
+        assert _join(client, auth, _invite(client, owner, space_id)).status_code == 200
+
+    members = {
+        member.name: member for member in db_session.scalars(
+            space_services.active_members(space_id).execution_options(space_bypass=True),
+        )
+    }
+    removed = members["Outsider"].id
+    removed_account = members["Outsider"].account_id
+    assert client.request(
+        "DELETE", f"{path}/{removed}", headers=owner, json={"auth_key": keys["auth_key"]},
+    ).status_code == 204
+
+    with use_space(db_session, space_id):
+        members["Owner"].position = 6
+        members["First"].position = members["Second"].position = 3
+        members["Second"].color = "#FF9500"
+        members["Outsider"].account_id = removed_account
+        db_session.add(HouseholdMember(name="Unlinked", color="#123456", position=0))
+        db_session.commit()
+
+        expected = [
+            {"account_id": members[name].account_id, "name": name, "color": members[name].color}
+            for name in ("First", "Second", "Owner")
+        ]
+    response = client.get(path, headers=first)
+    assert response.status_code == 200
+    assert response.json() == expected
+    denied = client.get(path, headers=outsider)
+    assert denied.status_code == 404
+    assert denied.json() == {"code": "space_not_found", "params": {}, "detail": "Space not found"}
+
+
+def test_pet_member_list_requires_session_and_visible_space(client, people):
+    profiles, _ = people
+    owner, outsider = profiles["Owner"], profiles["Outsider"]
+    space_id = _create(client, owner)
+    path = f"/api/spaces/{space_id}/members"
+    unauthenticated = client.get(path)
+    assert unauthenticated.status_code == 401
+    assert unauthenticated.json() == {
+        "code": "session_invalid", "params": {}, "detail": "Missing, invalid or expired session",
+    }
+    assert client.get(path, headers=outsider).status_code == 404
+
+    for unavailable in (2147483647, 2147483648, 10**80, 0, -1):
+        denied = client.get(f"/api/spaces/{unavailable}/members", headers=owner)
+        assert denied.status_code == 404
+        assert denied.json() == {"code": "space_not_found", "params": {}, "detail": "Space not found"}

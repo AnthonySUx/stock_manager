@@ -137,6 +137,10 @@ member profile in that space. The list, create, rename, join, and legacy claim
 endpoints all return this field. Accounts in the same space receive their own
 member IDs.
 
+- Read linked, active members with `GET /api/spaces/{space_id}/members`. Use a
+  session token. The path selects the space. Each member contains only
+  `account_id`, `name`, and `color`, ordered by position and then member ID.
+  A missing space or membership returns `404 space_not_found`.
 - Create a shared space with `POST /api/spaces` and a `name`. Its creator
   becomes the first member and holds the removal right. Members can rename the
   space with `PATCH /api/spaces/{space_id}`.
