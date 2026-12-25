@@ -21,6 +21,7 @@ dependencies = [
     "python-multipart>=0.0.32",
     "alembic>=1.13,<2",
     "pillow>=11.0",
+    "pyjwt>=2.10,<3",
 ]
 
 # 修改版本范围后，先刷新运行锁，再按同一组版本生成包含测试工具的锁。

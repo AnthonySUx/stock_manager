@@ -17,6 +17,7 @@ default. The important ones:
 | `MYSQL_HOST_PORT`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` | Used by `docker-compose.yml`. Docker applies the passwords only when it creates the volume. |
 | `API_TOKEN` | Shared household token for the legacy sign-in. Required while `LEGACY_API_TOKEN_ENABLED=true` (the default). |
 | `AUTH_SECRET` | Required, also in development. Keep it stable across restarts. |
+| `PET_MANAGER_CONFIRMATION_KEY` | Optional signing key for `POST /api/account/confirmations`. Use at least 32 bytes and keep it distinct from `AUTH_SECRET` and `API_TOKEN`. A blank value disables the endpoint. |
 | `API_HOST`, `API_PORT` | `127.0.0.1:8000` by default. Use `0.0.0.0` only on a trusted LAN. |
 | `TRUSTED_PROXY_IP_HEADER` | Client IP header for rate limits. Set it only when a trusted proxy is the only route to the API, for example `CF-Connecting-IP` behind Cloudflare Tunnel. |
 | `EMAIL_DELIVERY`, `SMTP_*` | Account email. See [Accounts](accounts.md). |

@@ -43,6 +43,7 @@ login limits, request quotas, and background AI jobs are held in process memory.
 | `MYSQL_PASSWORD` | A different strong password for the application user, `stock_user`. |
 | `DATABASE_URL` | A SQLAlchemy URL using `mysql+pymysql`, user `stock_user`, the application password, host `mysql`, port `3306`, and database `stock_manager`. Percent-encode any reserved characters in the password within the URL. |
 | `AUTH_SECRET` | A random secret for account sessions. Keep it stable, and make it different from `API_TOKEN`. |
+| `PET_MANAGER_CONFIRMATION_KEY` | Optional signing key for Pet Manager password confirmations. Share it only with the Pet Manager backend. Use a separate value of at least 32 bytes. |
 | `API_TOKEN` | A random household token. The iOS app connects with it today. Required while `LEGACY_API_TOKEN_ENABLED=true` (the default). |
 | `API_DOCS_ENABLED` | Set to `false` in production. |
 | `TRUSTED_PROXY_IP_HEADER` | Set to `X-Real-IP`. Caddy overwrites this header with the address of the connecting client. The header is trustworthy because the API has no published port and clients reach it through Caddy. |

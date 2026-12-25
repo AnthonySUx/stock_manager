@@ -61,6 +61,14 @@ confirmations do not count toward the limit. Once the limit is reached, the
 server returns `login_locked` even if the supplied key is correct. Wait for
 `params.retry_after` seconds before retrying.
 
+For Pet Manager member removal, send `POST /api/account/confirmations` with
+your session token, `auth_key`, `action: pet_manager.remove_member`, and the
+Pet Manager `space_id` and `member_id`. The response is `201` with an HS256
+`confirmation` and UTC `expires_at`. It expires after five minutes. Pet Manager
+checks that the credential matches the operation, space, member, and account.
+Discard it after use and never log it. This action shares the password
+confirmation limit above and requires `PET_MANAGER_CONFIRMATION_KEY`.
+
 ## Verify an email address
 
 - **Sign up.** Send `email` and `purpose: "register"` to

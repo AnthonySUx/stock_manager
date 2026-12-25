@@ -2,11 +2,13 @@
 
 import hmac
 import os
+from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
 from typing import Annotated, Literal
 
+import jwt
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
@@ -20,9 +22,12 @@ from stock_manager.api.email_delivery import AccountEmail, deliver
 from stock_manager.api.localization import normalize_locale
 from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH
 from stock_manager.api.models import Account, AccountSession, ActivityLog, EmailCode, Space, utcnow
+from stock_manager.api.pet_manager import ConfirmationRoute
+from stock_manager.api.schemas import StrictPositiveSQLInteger
 
 auth_router = APIRouter()
 account_router = APIRouter()
+confirmation_router = APIRouter(route_class=ConfirmationRoute)
 DB = Annotated[Session, Depends(get_session)]
 CurrentAuth = Annotated[AuthContext, Depends(require_auth)]
 DeviceName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -85,6 +90,20 @@ class EmailChangeInput(EmailInput):
 
 class AuthKeyInput(BaseModel):
     auth_key: str
+
+
+class ConfirmationInput(AuthKeyInput):
+    model_config = ConfigDict(extra="forbid")
+
+    auth_key: str = Field(repr=False)
+    action: Literal["pet_manager.remove_member"]
+    space_id: StrictPositiveSQLInteger
+    member_id: StrictPositiveSQLInteger
+
+
+class ConfirmationResponse(BaseModel):
+    confirmation: str = Field(repr=False)
+    expires_at: datetime
 
 
 class PasswordInput(AuthKeyInput):
@@ -205,6 +224,27 @@ def change_password(body: PasswordInput, auth: CurrentAuth, request: Request, ba
     notice = AccountEmail("password_changed", account.email, account.ui_locale)
     db.commit()
     queue_email(request, background, notice)
+
+
+@confirmation_router.post("/confirmations", response_model=ConfirmationResponse, status_code=201)
+def create_confirmation(body: ConfirmationInput, auth: CurrentAuth, request: Request, response: Response, db: DB):
+    account, _ = service.lock_current_account(db, auth)
+    service.confirm_key(account, body.auth_key, request.app.state.account_limits)
+    issued_at = utcnow().replace(tzinfo=timezone.utc, microsecond=0)
+    expires_at = issued_at + timedelta(seconds=300)
+    confirmation = jwt.encode({
+        "iss": "stock_manager",
+        "aud": "pet_manager",
+        "sub": str(account.id),
+        "action": body.action,
+        "space_id": body.space_id,
+        "member_id": body.member_id,
+        "iat": int(issued_at.timestamp()),
+        "exp": int(expires_at.timestamp()),
+    }, request.app.state.pet_manager_confirmation_key, algorithm="HS256")
+    db.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return ConfirmationResponse(confirmation=confirmation, expires_at=expires_at)
 
 
 @account_router.post("/sessions/revoke-others", status_code=204)

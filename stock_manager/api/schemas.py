@@ -29,6 +29,7 @@ PositiveQuantity = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 SQL_INTEGER_MAX = 2**31 - 1
 SQLInteger = Annotated[int, Field(ge=-(2**31), le=SQL_INTEGER_MAX)]
 NonnegativeSQLInteger = Annotated[int, Field(ge=0, le=SQL_INTEGER_MAX)]
+StrictPositiveSQLInteger = Annotated[int, Field(strict=True, ge=1, le=SQL_INTEGER_MAX)]
 
 
 def _validate_stock_quantity(value: Decimal) -> Decimal:
