@@ -10,6 +10,8 @@ import logging
 import httpx
 import pytest
 
+from tests.helpers import prompt_data
+
 from stock_manager.api import ai_client
 from stock_manager.api.ai_client import AIConfig, AIUpstreamError
 from stock_manager.api.json_stream import ArrayItemStream
@@ -538,7 +540,7 @@ class TestExploreStreamService:
         with pytest.raises(AIUpstreamError) as info:
             asyncio.run(explore_ideas([], natural_language="晚饭"))
         assert info.value.reason == "no_usable_ideas"
-        assert 'must be {"ideas": [...]}' in fake_ai.requests[1]["messages"][-1]["content"]
+        assert 'must be {"ideas": [...]}' in prompt_data(fake_ai.requests[1]["messages"][-1]["content"], "validation_problems")[0]
 
     def test_plain_mode_gives_the_same_ideas(self, fake_ai, monkeypatch):
         from stock_manager.api.explore_services import explore_ideas
@@ -557,7 +559,8 @@ class TestExploreStreamService:
         fake_ai.responses = [first, json.dumps({"ideas": [_idea("乙")]}, ensure_ascii=False)]
         asyncio.run(explore_ideas([], natural_language="晚饭"))
         assistant = fake_ai.requests[1]["messages"][2]
-        assert assistant == {"role": "assistant", "content": first}
+        assert assistant["role"] == "assistant"
+        assert prompt_data(assistant["content"], "previous_reply") == first
 
 
 class TestExpandLogs:
@@ -596,7 +599,7 @@ class TestEdges:
         monkeypatch.setattr(explore_services, "chat_json", stub)
         result = asyncio.run(explore_services.explore_ideas([], natural_language="晚饭"))
         assert [i["title"] for i in result["ideas"]] == ["甲", "乙"]
-        assert json.loads(calls[1]["followup"][0]["content"]) == replies[0]
+        assert json.loads(prompt_data(calls[1]["followup"][0]["content"], "previous_reply")) == replies[0]
 
     def test_client_disconnect_stops_the_ai_work(self):
         from stock_manager.api.routers import recipes

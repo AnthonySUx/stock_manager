@@ -16,7 +16,7 @@ from stock_manager.api.category_services import get_category_by_slug
 from stock_manager.api.localization import normalize_locale, resolve_locale, today
 from stock_manager.api.models import Setting
 from stock_manager.api.recipe_schemas import RecipeCreate
-from tests.helpers import make_item_create_payload, make_restock_create_payload
+from tests.helpers import make_item_create_payload, make_restock_create_payload, prompt_data
 
 STEPS = [{"step_number": 1, "instruction": "番茄切块，下锅翻炒"}]
 
@@ -469,7 +469,7 @@ class TestExpand:
         _create_item(client, db_session, "番茄", quantity_unit="个")
         fake_ai.reply = _draft()
         _expand(client)
-        assert "- 番茄 (unit: 个)" in fake_ai.prompts[-1]
+        assert prompt_data(fake_ai.prompts[-1], "cooking_idea")["inventory"] == [{"name": "番茄", "unit": "个"}]
         system = fake_ai.system_prompts[-1]
         assert "克, 千克, 毫升" in system and "适量 / 少许" in system and "easy, medium, hard" in system
 
@@ -554,10 +554,11 @@ class TestExpandRepair:
         assert len(fake_ai.requests) == 2
         assert _followup(fake_ai, 0) == []
         assistant, feedback = _followup(fake_ai)
-        assert assistant["role"] == "assistant" and json.loads(assistant["content"]) == json.loads(bad)
+        assert assistant["role"] == "assistant" and prompt_data(assistant["content"], "previous_reply") == json.loads(bad)
         assert feedback["role"] == "user"
-        assert 'steps[1].instruction "Cut the tomatoes" is not in Simplified Chinese.' in feedback["content"]
-        assert 'difficulty "简单" must be one of: easy, medium, hard.' in feedback["content"]
+        problems = "\n".join(prompt_data(feedback["content"], "validation_problems"))
+        assert 'steps[1].instruction "Cut the tomatoes" is not in Simplified Chinese.' in problems
+        assert 'difficulty "简单" must be one of: easy, medium, hard.' in problems
         # The repaired draft is clean, so no warnings from the first round remain.
         assert response.json()["warnings"] == [{"code": "draft_ai_generated", "params": {}}]
 
@@ -567,7 +568,7 @@ class TestExpandRepair:
             _draft(ingredients=[{"ingredient_name": "糖", "quantity": "0.5", "unit": "茶匙"}]),
         ]
         response = _expand(client)
-        feedback = _followup(fake_ai)[1]["content"]
+        feedback = "\n".join(prompt_data(_followup(fake_ai)[1]["content"], "validation_problems"))
         assert 'ingredients[1] "糖": quantity "1/2" with unit "茶匙" is not allowed' in feedback
         assert "适量 / 少许" in feedback
         ingredient = response.json()["recipe_draft"]["ingredients"][0]
@@ -643,12 +644,12 @@ class TestExploreRepair:
         response = _explore(client)
         assert [i["title"] for i in response.json()["ideas"]] == ["甲", "番茄炒蛋", "丙"]
         assistant, feedback = _followup(fake_ai)
-        assert json.loads(assistant["content"]) == json.loads(first)
-        text = feedback["content"]
+        assert prompt_data(assistant["content"], "previous_reply") == first
+        text = "\n".join(prompt_data(feedback["content"], "validation_problems"))
         assert 'Idea #2 title "Tomato Egg" is not in Simplified Chinese.' in text
         assert 'Idea #3 reason "Fast" is not in Simplified Chinese.' in text
         assert "Idea #4: not a JSON object." in text
-        assert "only the ideas listed" in text
+        assert "only the ideas listed" in feedback["content"]
         # The first round's drops were repaired: no drop warnings remain.
         assert response.json()["warnings"] == []
 
@@ -673,7 +674,7 @@ class TestExploreRepair:
     def test_empty_reply_feedback(self, client, fake_ai):
         fake_ai.responses = [json.dumps({"ideas": []}), _ideas("甲")]
         assert _explore(client).status_code == 200
-        assert 'must be {"ideas": [...]}' in _followup(fake_ai)[1]["content"]
+        assert 'must be {"ideas": [...]}' in prompt_data(_followup(fake_ai)[1]["content"], "validation_problems")[0]
 
     def test_failed_repair_keeps_first_round_ideas(self, client, fake_ai):
         import httpx

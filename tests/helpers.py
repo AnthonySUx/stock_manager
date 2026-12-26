@@ -1,5 +1,6 @@
 """Test data helpers: separate payloads for API and service/model layers."""
 
+import json
 from datetime import date, timedelta
 
 
@@ -77,3 +78,11 @@ def make_restock_model_data(**overrides):
     }
     data.update(overrides)
     return data
+
+
+def prompt_data(content, tag):
+    opening, data, closing, *_ = content.splitlines()
+    assert opening == f"<{tag}>"
+    assert closing == f"</{tag}>"
+    assert content.count(closing) == 1
+    return json.loads(data)

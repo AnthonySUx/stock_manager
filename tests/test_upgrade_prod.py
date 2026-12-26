@@ -15,6 +15,7 @@ COMPOSE = "docker-compose.prod.yml"
 CURRENT = "run --rm api alembic current"
 MIGRATE = "run --rm api alembic upgrade head"
 START = "up -d --wait --no-deps api"
+VALIDATE = "run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile"
 HEALTH = "curl --fail --show-error https://stock.example/api/health"
 
 
@@ -140,6 +141,7 @@ def test_order_and_summary(upgrade):
         MIGRATE,
         CURRENT,
         START,
+        VALIDATE,
         "restart caddy",
         "exec -T caddy cat /etc/caddy/Caddyfile",
         "up -d --wait",
@@ -232,6 +234,7 @@ def test_dry_run(upgrade, tmp_path):
             "./scripts/backup_prod.sh",
             f"{compose} {MIGRATE}",
             f"{compose} {START}",
+            f"{compose} {VALIDATE}",
             f"{compose} restart caddy",
             f"{compose} up -d --wait",
             'curl --fail --show-error "https://$CADDY_DOMAIN/api/health"',
@@ -265,6 +268,7 @@ def test_config_changes(upgrade, tmp_path):
     result, calls = upgrade(mode="changed")
     assert result.returncode == 0
     assert calls[calls.index(START) + 1 : calls.index(HEALTH)] == [
+        VALIDATE,
         "restart caddy",
         "exec -T caddy cat /etc/caddy/Caddyfile",
         "up -d --wait",
@@ -505,3 +509,16 @@ def test_dry_run_preserves_state(upgrade, recorded):
     assert "SHA-256" in result.stdout and STATE.name in result.stdout
     assert recorded.stat().st_mtime_ns == before.st_mtime_ns
     assert recorded.read_text() == "untouched"
+
+
+def test_caddy_validation_failure_preserves_running_proxy_and_state(upgrade, tmp_path, recorded):
+    previous = recorded.read_text()
+    (tmp_path / CADDY).write_text("invalid Caddyfile\n")
+    result, calls = upgrade(fail=VALIDATE)
+    assert result.returncode != 0
+    assert calls.count(VALIDATE) == 1
+    assert "restart caddy" not in calls
+    assert "up -d --wait" not in calls
+    assert HEALTH not in calls
+    assert "Caddyfile 校验失败" in result.stdout
+    assert recorded.read_text() == previous

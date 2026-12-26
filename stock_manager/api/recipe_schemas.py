@@ -173,8 +173,8 @@ class RecipeCreate(BaseModel):
     cook_time_minutes: NonnegativeSQLInteger | None = None
     raw_markdown: SQLText | None = None
     source_url: SourceURL | None = None
-    ingredients: list[IngredientInput] = []
-    steps: list[StepInput] = []
+    ingredients: list[IngredientInput] = Field(default_factory=list, max_length=200)
+    steps: list[StepInput] = Field(default_factory=list, max_length=200)
 
     equipment: RecipeEquipmentInput = []
 
@@ -190,8 +190,8 @@ class RecipeUpdate(BaseModel):
     cook_time_minutes: NonnegativeSQLInteger | None = None
     raw_markdown: SQLText | None = None
     source_url: SourceURL | None = None
-    ingredients: list[IngredientInput] | None = None
-    steps: list[StepInput] | None = None
+    ingredients: list[IngredientInput] | None = Field(None, max_length=200)
+    steps: list[StepInput] | None = Field(None, max_length=200)
 
     equipment: RecipeEquipmentInput | None = None
 
@@ -432,15 +432,15 @@ class MissingToRestockResponse(BaseModel):
 class ExploreStructuredPreferences(BaseModel):
     """Structured preference fields for recipe exploration."""
     # When non-empty, only these inventory items are sent to the AI (#45).
-    inventory_item_ids: list[int] = []
-    extra_ingredients: list[str] = []
-    flavors: list[str] = []
-    textures: list[str] = []
-    cuisine_group: Optional[str] = None
-    cuisine: Optional[str] = None
-    cooking_methods: list[str] = []
+    inventory_item_ids: list[int] = Field(default_factory=list, max_length=300)
+    extra_ingredients: list[Annotated[str, Field(max_length=255)]] = Field(default_factory=list, max_length=50)
+    flavors: list[Annotated[str, Field(max_length=100)]] = Field(default_factory=list, max_length=20)
+    textures: list[Annotated[str, Field(max_length=100)]] = Field(default_factory=list, max_length=20)
+    cuisine_group: Optional[str] = Field(None, max_length=100)
+    cuisine: Optional[str] = Field(None, max_length=100)
+    cooking_methods: list[Annotated[str, Field(max_length=100)]] = Field(default_factory=list, max_length=20)
     max_time_minutes: Optional[int] = None
-    difficulty: Optional[str] = None
+    difficulty: Optional[str] = Field(None, max_length=100)
     prioritize_expiring: bool = True
     allow_missing_ingredients: bool = True
 
@@ -449,7 +449,7 @@ class ExploreRequest(BaseModel):
     """Request body for Explore Recipes."""
     mode: str = Field(..., pattern="^(structured|natural_language)$")
     structured: Optional[ExploreStructuredPreferences] = None
-    natural_language: Optional[str] = None
+    natural_language: Optional[str] = Field(None, max_length=2000)
     # Output language (zh-CN, en, ja). Omitted: household setting, then
     # Accept-Language, then zh-CN (#65).
     locale: Optional[str] = Field(None, max_length=35)
@@ -501,9 +501,29 @@ class ExploreResponse(BaseModel):
     warnings: list[AIWarning] = []
 
 
+class ExpandIdea(BaseModel):
+    """An idea sent by a client for expansion."""
+    idea_id: str = Field("", max_length=100)
+    title: str = Field(max_length=255)
+    description: Optional[str] = Field(None, max_length=1000)
+    source_type: str = Field("ai_idea", max_length=100)
+    recipe_id: Optional[int] = None
+    matched_ingredients: list[Annotated[str, Field(max_length=255)]] = Field(default_factory=list, max_length=50)
+    expiring_ingredients: list[Annotated[str, Field(max_length=255)]] = Field(default_factory=list, max_length=50)
+    missing_ingredients: list[Annotated[str, Field(max_length=255)]] = Field(default_factory=list, max_length=50)
+    flavors: list[Annotated[str, Field(max_length=255)]] = Field(default_factory=list, max_length=50)
+    textures: list[Annotated[str, Field(max_length=255)]] = Field(default_factory=list, max_length=50)
+    cuisine_group: Optional[CuisineGroup] = None
+    cuisine: Optional[str] = Field(None, max_length=100)
+    cooking_method: Optional[CookingMethod] = None
+    estimated_time_minutes: Optional[int] = None
+    reason: Optional[str] = Field(None, max_length=1000)
+    can_expand_to_recipe: bool = True
+
+
 class ExpandRequest(BaseModel):
     """Request body for expanding an idea into a recipe draft."""
-    idea: ExploreIdea
+    idea: ExpandIdea
     # Output language (zh-CN, en, ja). Omitted: household setting, then
     # Accept-Language, then zh-CN (#65).
     locale: Optional[str] = Field(None, max_length=35)

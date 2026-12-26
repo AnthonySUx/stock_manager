@@ -1,6 +1,5 @@
 """Generate a speculative recipe from a dining note and its photos."""
 
-import json
 from pathlib import Path
 
 from sqlalchemy import select
@@ -9,12 +8,12 @@ from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import ai_client, media
 from stock_manager.api.ai_output import (
-    RECIPE_CATEGORIES, TO_TASTE, UNITS, DraftResult, Inventory, clean_draft, in_locale, text_or_none, warning,
+    RECIPE_CATEGORIES, TO_TASTE, UNITS, DraftResult, Inventory, clean_draft, in_locale, limit_text, text_or_none, warning,
 )
 from stock_manager.api.dining_schemas import GuessResponse
 from stock_manager.api.dining_services import dining_note_empty, get_note
 from stock_manager.api.equipment import EQUIPMENT_CODES
-from stock_manager.api.explore_services import _language_rules, validated_recipe_draft
+from stock_manager.api.explore_services import _language_rules, tagged_json, validated_recipe_draft
 from stock_manager.api.models import DiningNotePhoto
 from stock_manager.api.recipe_schemas import RecipeDraft
 from stock_manager.api.recipe_services import recipe_draft_hash
@@ -35,18 +34,17 @@ def _guess_prompt(note: dict, locale: str) -> tuple[str, str]:
         f"Use one of these units: {', '.join(UNITS[locale])}. "
         f"To taste values: {' / '.join(TO_TASTE[locale])}."
     )
-    data = json.dumps(note, ensure_ascii=False).replace("<", r"\u003c").replace(">", r"\u003e")
-    return system, f"<dining_note>\n{data}\n</dining_note>"
+    return system, tagged_json("dining_note", note)
 
 
 def _validate_guess(reply: object, locale: str, inventory: Inventory) -> DraftResult:
     result = clean_draft(reply, {}, locale, inventory)
     if result.draft is None:
         return result
-    explanation = text_or_none(reply.get("guess_notes"))
+    explanation = limit_text(text_or_none(reply.get("guess_notes")), 300, "guess_notes", result.warnings)
     if explanation is None or not in_locale(explanation, locale, inventory):
         return DraftResult(None, [], ["Include guess_notes in the requested language."])
-    result.draft["guess_notes"] = explanation[:300]
+    result.draft["guess_notes"] = explanation
     return result
 
 

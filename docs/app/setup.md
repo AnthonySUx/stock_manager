@@ -47,6 +47,29 @@ Timeouts, streaming and retries (`AI_STREAM`, `AI_*_TIMEOUT_SECONDS`,
 `AI_MAX_RETRIES`, `AI_MAX_TOKENS`, `AI_TEMPERATURE`) have working defaults.
 They are listed in [Recipes → AI Boundary](recipes.md#ai-boundary).
 
+## Request body limits
+
+The API rejects bodies over 1 MiB before parsing or authentication, including
+requests without a Content-Length header. It returns `413 payload_too_large`
+with `params.max_bytes`. The POST upload routes listed below use their existing
+upload limits in the API. The archive exception covers JSON and multipart ZIP.
+The other exceptions apply only to multipart requests. Non-multipart intake
+requests use the 1 MiB API limit.
+
+| Production Caddy path | Maximum request body |
+|---|---:|
+| `/api/recipes/import` | 101 MiB |
+| `/api/intake/parse`, `/api/intake/parse-jobs` | 41 MiB |
+| `/api/speech/transcribe` | 9 MiB |
+| `/api/recipes/{id}/photos`, `/api/dining-notes/{id}/photos`, `/api/restock/{id}/photos` | 6 MiB |
+| Other routes | 2 MiB |
+
+Caddy can return 413 directly. The production upgrade script validates a changed
+Caddyfile with the Compose Caddy image before restarting the proxy. A validation
+failure stops the upgrade and leaves the previous applied-config record in place.
+See [Recipes](recipes.md#request-rules) for AI field limits, `validation_error`,
+`request_not_cooking`, `idea_not_cooking`, and `field_value_truncated`.
+
 ## Authentication
 
 `GET /api/health` is public. Everything else under `/api` needs a bearer token:

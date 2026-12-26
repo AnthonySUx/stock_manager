@@ -19,6 +19,7 @@ from stock_manager.api.ai_job_services import job_directory
 from stock_manager.api.account_limits import AccountLimits
 from stock_manager.api.auth import account_route, check_auth_config, require_auth
 from stock_manager.api.schema_version import check_schema_current
+from stock_manager.api.body_limit import BodyLimitMiddleware
 from stock_manager.api.db import engine
 from stock_manager.api.email_delivery import EmailDelivery
 from stock_manager.api.errors import APIError
@@ -150,7 +151,10 @@ async def request_validation_error_handler(request: Request, exc: RequestValidat
     if account_route(path):
         # Both validation inputs and location paths can contain user-supplied secrets.
         return _error_response(422, "validation_error", {}, "Invalid account request")
-    if "/api/members/" in path and path.endswith(("/pin", "/verify-pin")):
+    if (
+        path.rstrip("/") in {"/api/recipes/explore", "/api/recipes/explore/stream", "/api/recipes/explore/expand"}
+        or ("/api/members/" in path and path.endswith(("/pin", "/verify-pin")))
+    ):
         # Validation errors can echo the original request body.
         errors = [{key: value for key, value in error.items() if key != "input"} for error in errors]
     errors = jsonable_encoder(
@@ -186,6 +190,7 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json" if docs_enabled else None,
         lifespan=lifespan,
     )
+    app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=_cors_origins(),

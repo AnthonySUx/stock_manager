@@ -1,6 +1,5 @@
 """Parse on-device screenshot text into an unsaved recipe draft."""
 
-import json
 from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
@@ -10,7 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from stock_manager.api.ai_output import RECIPE_CATEGORIES, DraftResult, Inventory, clean_draft
 from stock_manager.api.equipment import EQUIPMENT_CODES
 from stock_manager.api.errors import APIError
-from stock_manager.api.explore_services import _language_rules, validated_recipe_draft
+from stock_manager.api.explore_services import _language_rules, tagged_json, validated_recipe_draft
 from stock_manager.api.localization import resolve_locale
 from stock_manager.api.recipe_schemas import AIWarning, ExpandResponse, RecipeDraft, SourceURL
 from stock_manager.api.recipe_services import load_explore_inventory, recipe_draft_hash
@@ -60,12 +59,11 @@ def _text_prompt(pages: list[RecipeTextPage], inventory: list[dict], locale: str
         'If there is no recipe, return {"is_recipe": false}. You may include a warnings list of '
         'objects with code and string params: quantity_missing (ingredient), steps_incomplete, or text_uncertain.'
     )
-    data = json.dumps({
+    data = tagged_json("recipe_data", {
         "pages": [page.text for page in pages],
         "inventory": [{"name": item["name"], "unit": item["unit"]} for item in inventory],
-    }, ensure_ascii=False)
-    data = data.replace("<", r"\u003c").replace(">", r"\u003e")
-    return system, f"<recipe_data>\n{data}\n</recipe_data>"
+    })
+    return system, data
 
 
 def _validate_text_draft(reply: object, locale: str, inventory: Inventory) -> DraftResult:
