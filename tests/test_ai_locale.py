@@ -554,7 +554,7 @@ class TestExpandRepair:
         assert len(fake_ai.requests) == 2
         assert _followup(fake_ai, 0) == []
         assistant, feedback = _followup(fake_ai)
-        assert assistant["role"] == "assistant" and prompt_data(assistant["content"], "previous_reply") == json.loads(bad)
+        assert assistant == {"role": "assistant", "content": json.dumps(json.loads(bad), ensure_ascii=False)}
         assert feedback["role"] == "user"
         problems = "\n".join(prompt_data(feedback["content"], "validation_problems"))
         assert 'steps[1].instruction "Cut the tomatoes" is not in Simplified Chinese.' in problems
@@ -588,6 +588,22 @@ class TestExpandRepair:
         assert response.status_code == 200
         assert response.json()["recipe_draft"]["title"] == "番茄炒蛋一"
         assert "quantity_dropped" in _codes(response)
+
+    def test_not_cooking_repair_keeps_usable_first_draft(self, client, fake_ai):
+        first = _draft(title="番茄炒蛋一", ingredients=[{"ingredient_name": "糖", "quantity": "1/2", "unit": "茶匙"}])
+        fake_ai.responses = [first, '{"not_cooking":true}']
+        response = _expand(client)
+        assert response.status_code == 200
+        assert response.json()["recipe_draft"]["title"] == "番茄炒蛋一"
+        assert "quantity_dropped" in _codes(response)
+        assert len(fake_ai.requests) == 2
+
+    def test_not_cooking_repair_rejects_unusable_first_draft(self, client, fake_ai):
+        fake_ai.responses = [_draft(steps=[]), '{"not_cooking":true}']
+        response = _expand(client)
+        assert response.status_code == 422
+        assert response.json()["code"] == "idea_not_cooking"
+        assert len(fake_ai.requests) == 2
 
     def test_repair_with_more_problems_keeps_the_first_draft(self, client, fake_ai):
         one_bad = [{"ingredient_name": "糖", "quantity": "1/2", "unit": "茶匙"}]
@@ -644,7 +660,7 @@ class TestExploreRepair:
         response = _explore(client)
         assert [i["title"] for i in response.json()["ideas"]] == ["甲", "番茄炒蛋", "丙"]
         assistant, feedback = _followup(fake_ai)
-        assert prompt_data(assistant["content"], "previous_reply") == first
+        assert assistant == {"role": "assistant", "content": first}
         text = "\n".join(prompt_data(feedback["content"], "validation_problems"))
         assert 'Idea #2 title "Tomato Egg" is not in Simplified Chinese.' in text
         assert 'Idea #3 reason "Fast" is not in Simplified Chinese.' in text

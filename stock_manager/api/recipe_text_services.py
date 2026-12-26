@@ -8,8 +8,7 @@ from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api.ai_output import RECIPE_CATEGORIES, DraftResult, Inventory, clean_draft
 from stock_manager.api.equipment import EQUIPMENT_CODES
-from stock_manager.api.errors import APIError
-from stock_manager.api.explore_services import _language_rules, tagged_json, validated_recipe_draft
+from stock_manager.api.explore_services import NonRecipeDraftError, _language_rules, tagged_json, validated_recipe_draft
 from stock_manager.api.localization import resolve_locale
 from stock_manager.api.recipe_schemas import AIWarning, ExpandResponse, RecipeDraft, SourceURL
 from stock_manager.api.recipe_services import load_explore_inventory, recipe_draft_hash
@@ -68,7 +67,7 @@ def _text_prompt(pages: list[RecipeTextPage], inventory: list[dict], locale: str
 
 def _validate_text_draft(reply: object, locale: str, inventory: Inventory) -> DraftResult:
     if isinstance(reply, dict) and reply.get("is_recipe") is False:
-        raise APIError(422, "recipe_text_not_recipe", "No recipe was found in the screenshot text")
+        raise NonRecipeDraftError(422, "recipe_text_not_recipe", "No recipe was found in the screenshot text")
     result = clean_draft(reply, {}, locale, inventory, from_text=True)
     if result.draft is None:
         return result

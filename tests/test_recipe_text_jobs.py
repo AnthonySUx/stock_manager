@@ -134,12 +134,35 @@ def test_invalid_or_non_recipe_provider_output(client, fake_ai, reply, error, ca
 
 
 def test_screenshot_recipe_repair_preserves_missing_steps(client, fake_ai):
-    fake_ai.responses = [json.dumps({"ingredients": []})]
+    first = {"title": "汤", "ingredients": []}
+    fake_ai.responses = [json.dumps(first)]
     fake_ai.reply = json.dumps({**DRAFT, "steps": []})
     detail = _run(client, _payload())
     assert detail["status"] == "succeeded"
     assert detail["result"]["recipe_draft"]["steps"] == []
     assert "steps_incomplete" in {warning["code"] for warning in detail["result"]["warnings"]}
+    assert len(fake_ai.requests) == 2
+
+    assistant = fake_ai.requests[1]["messages"][-2]
+    assert assistant == {"role": "assistant", "content": json.dumps(first, ensure_ascii=False)}
+    assert json.loads(assistant["content"]) == first
+
+
+def test_non_recipe_repair_keeps_usable_screenshot_draft(client, fake_ai):
+    first = {**DRAFT, "ingredients": [{"ingredient_name": "Tomato", "quantity": "1" * 101}]}
+    fake_ai.responses = [json.dumps(first), '{"is_recipe":false}']
+    detail = _run(client, _payload())
+    assert detail["status"] == "succeeded"
+    assert detail["result"]["recipe_draft"]["title"] == DRAFT["title"]
+    assert detail["result"]["recipe_draft"]["ingredients"][0]["quantity"] is None
+    assert "quantity_dropped" in {warning["code"] for warning in detail["result"]["warnings"]}
+    assert len(fake_ai.requests) == 2
+
+
+def test_non_recipe_repair_rejects_unusable_screenshot_draft(client, fake_ai):
+    fake_ai.responses = [json.dumps({"title": "Soup"}), '{"is_recipe":false}']
+    detail = _run(client, _payload())
+    assert (detail["status"], detail["error_code"], detail["result"]) == ("failed", "recipe_text_not_recipe", None)
     assert len(fake_ai.requests) == 2
 
 

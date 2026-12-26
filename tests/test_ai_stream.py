@@ -559,8 +559,8 @@ class TestExploreStreamService:
         fake_ai.responses = [first, json.dumps({"ideas": [_idea("乙")]}, ensure_ascii=False)]
         asyncio.run(explore_ideas([], natural_language="晚饭"))
         assistant = fake_ai.requests[1]["messages"][2]
-        assert assistant["role"] == "assistant"
-        assert prompt_data(assistant["content"], "previous_reply") == first
+        assert assistant == {"role": "assistant", "content": first}
+        assert json.loads(assistant["content"]) == json.loads(first)
 
 
 class TestExpandLogs:
@@ -599,7 +599,7 @@ class TestEdges:
         monkeypatch.setattr(explore_services, "chat_json", stub)
         result = asyncio.run(explore_services.explore_ideas([], natural_language="晚饭"))
         assert [i["title"] for i in result["ideas"]] == ["甲", "乙"]
-        assert json.loads(prompt_data(calls[1]["followup"][0]["content"], "previous_reply")) == replies[0]
+        assert json.loads(calls[1]["followup"][0]["content"]) == replies[0]
 
     def test_client_disconnect_stops_the_ai_work(self):
         from stock_manager.api.routers import recipes
