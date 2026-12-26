@@ -483,12 +483,20 @@ def test_large_image_never_creates_temp_files_or_writes_db(client, db_session, f
     before = [db_session.query(model).count() for model in models]
 
     def forbidden(*args, **kwargs):
-        pytest.fail("image parsing must not persist bytes or commit")
+        pytest.fail("image parsing must not persist bytes")
 
     for name in ("SpooledTemporaryFile", "TemporaryFile", "NamedTemporaryFile"):
         monkeypatch.setattr(tempfile, name, forbidden)
     monkeypatch.setattr(formparsers, "SpooledTemporaryFile", forbidden)
-    monkeypatch.setattr(db_session, "commit", forbidden)
+
+    commit = db_session.commit
+    commits = []
+
+    def record_commit():
+        commits.append(True)
+        commit()
+
+    monkeypatch.setattr(db_session, "commit", record_commit)
     fake_vision.reply = '{"operations":[]}'
     filename = "PRIVATE_FILENAME.jpg"
     image = JPEG + b"PRIVATE_IMAGE_MARKER".ljust(1024 * 1024, b"x")
@@ -499,6 +507,7 @@ def test_large_image_never_creates_temp_files_or_writes_db(client, db_session, f
             ("images", (filename, image)),
         ])
     assert response.status_code == 200, response.text
+    assert commits == [True]
     assert before == [db_session.query(model).count() for model in models]
     assert f"count=1 total_bytes={len(image)}" in caplog.text
     assert filename not in caplog.text and "PRIVATE_IMAGE_MARKER" not in caplog.text

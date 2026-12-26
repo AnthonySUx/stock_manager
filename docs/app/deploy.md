@@ -3,7 +3,7 @@
 This guide runs Stock Manager on a small Ubuntu server. It has been tested
 with 2 vCPUs and 2 GB of RAM. MySQL and the API use private Docker networks.
 Caddy is the public entry point. The API runs a single Uvicorn worker because
-login limits, request quotas, and background AI jobs are held in process memory.
+login limits, rolling AI quotas, and background job scheduling use process memory.
 
 ## Prepare the server
 

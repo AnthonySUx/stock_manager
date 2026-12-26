@@ -83,7 +83,7 @@ jobs:
             tests/test_migrations.py tests/test_space*.py tests/test_account*.py \
             tests/test_item*.py tests/test_restock*.py tests/test_consume_and_cook.py \
             tests/test_intake.py \
-            tests/test_ai_jobs.py tests/test_dining_notes.py tests/test_meals.py "${extra_tests[@]}"
+            tests/test_ai_jobs.py tests/test_ai_daily_limits.py tests/test_dining_notes.py tests/test_meals.py "${extra_tests[@]}"
 
   ios:
     # The Expo frontend was replaced by the native app in ios/ (42714d3).

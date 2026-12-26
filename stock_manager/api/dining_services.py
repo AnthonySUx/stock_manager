@@ -165,13 +165,12 @@ def delete_photo(db: Session, note_id: int, photo_id: int, *, member=None, opera
 
 
 def submit_guess(db: Session, note_id: int, language: str | None, accept_language: str | None, *,
-                 limiter, token: str | None, member=None, operation_id=None) -> str:
+                 limiter, token: str | int | None, member=None, operation_id=None) -> str:
     note = get_note(db, note_id, lock=True)
     if not (note.taste_notes or "").strip() and not _lock_photos(db, note_id):
         raise dining_note_empty()
     if not ai_client.get_config().available:
         raise ai_client.AIUnavailableError("AI is not configured")
     locale, _ = localization.resolve_locale(language, accept_language, localization.household_locale(db))
-    with limiter.accept(token):
-        return submit_job(db, "recipe_guess", {"note_id": note_id, "locale": locale},
-                          member=member, operation_id=operation_id)
+    return submit_job(db, "recipe_guess", {"note_id": note_id, "locale": locale},
+                      limiter=limiter, token=token, member=member, operation_id=operation_id)

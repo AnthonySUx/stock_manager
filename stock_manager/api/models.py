@@ -837,6 +837,14 @@ class ActivityLog(Base):
     member = relationship("HouseholdMember", lazy="joined")
 
 
+class AIDailyUsage(Base):
+    __tablename__ = "ai_daily_usage"
+
+    usage_date = Column(Date, primary_key=True)
+    scope = Column(String(64), primary_key=True)
+    request_count = Column(Integer, nullable=False)
+
+
 class AIJob(Base):
     __tablename__ = "ai_jobs"
 
