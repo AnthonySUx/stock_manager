@@ -118,7 +118,7 @@ def test_first_seen_receipt_is_reviewed_and_lookup_only_gets_store_and_raw_label
     assert result["unparsed_fragments"] == ["STORE", "TAX 0.95", "SUBTOTAL", "PAYMENT", "COUPON"]
     assert calls == [([RAW_NAME], STORE)]
     assert [db_session.query(model).count() for model in model_counts] == before
-    assert commits == [True]
+    assert commits == [True, True, True]
     prompt = fake_ai.system_prompts[0]
     assert "source.input_kind=receipt" in prompt and "Do not merge separate lines" in prompt
 

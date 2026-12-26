@@ -507,7 +507,7 @@ def test_large_image_never_creates_temp_files_or_writes_db(client, db_session, f
             ("images", (filename, image)),
         ])
     assert response.status_code == 200, response.text
-    assert commits == [True]
+    assert commits == [True, True, True]
     assert before == [db_session.query(model).count() for model in models]
     assert f"count=1 total_bytes={len(image)}" in caplog.text
     assert filename not in caplog.text and "PRIVATE_IMAGE_MARKER" not in caplog.text

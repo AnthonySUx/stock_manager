@@ -441,9 +441,12 @@ async def submit_recipe_text_job(
     if not ai_client.get_config().available:
         raise ai_client.AIUnavailableError("AI is not configured")
     payload = {"payload": data.model_dump(mode="json"), "language": accept_language}
+    limiter = request.app.state.ai_rate_limiter
+    token = auth.quota_key
+    await run_in_threadpool(limiter.ensure_daily_rows, db, token)
     job_id = await run_in_threadpool(
         submit_job, db, "recipe_parse", payload, member=actor.member, operation_id=actor.operation_id,
-        limiter=request.app.state.ai_rate_limiter, token=auth.quota_key,
+        limiter=limiter, token=token,
     )
     runner.schedule(job_id)
     return JobAccepted(job_id=job_id)

@@ -4,7 +4,7 @@ import os
 from collections import deque
 from collections.abc import Callable
 from contextlib import contextmanager
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from hashlib import sha256
 from math import ceil
 from threading import Lock
@@ -30,6 +30,32 @@ def _positive_setting(name: str, default: int) -> int:
     except ValueError:
         pass
     raise RuntimeError(f"{name} must be a positive integer")
+
+
+def _daily_scope(token: str | int | None) -> str:
+    return f"account:{token}" if isinstance(token, int) and not auth_disabled() else "legacy"
+
+
+def _ensure_usage_row(db: Session, today: date, scope: str) -> None:
+    table = AIDailyUsage.__table__
+    values = dict(usage_date=today, scope=scope, request_count=0)
+    if db.get_bind().dialect.name == "mysql":
+        insert = mysql_insert(table).values(**values).on_duplicate_key_update(scope=scope)
+    else:
+        insert = sqlite_insert(table).values(**values).on_conflict_do_nothing(
+            index_elements=["usage_date", "scope"],
+        )
+    db.execute(insert)
+
+
+def _commit_preserving_auth(db: Session) -> None:
+    # 提交后继续沿用已鉴权的账号和成员对象。
+    expires = db.expire_on_commit
+    db.expire_on_commit = False
+    try:
+        db.commit()
+    finally:
+        db.expire_on_commit = expires
 
 
 class AIRateLimiter:
@@ -89,11 +115,19 @@ class AIRateLimiter:
                     timestamps.remove(timestamp)
             raise
 
+    def ensure_daily_rows(self, db: Session, token: str | int | None) -> None:
+        """在任何业务加锁或写入前，用请求会话提交每日计数行。"""
+        today = utcnow().date()
+        for scope in (_daily_scope(token), "total"):
+            # 每行独立提交，避免后续业务回滚删除等待中的新行。
+            _ensure_usage_row(db, today, scope)
+            _commit_preserving_auth(db)
+
     def charge_daily(self, db: Session, token: str | int | None) -> None:
         """Reserve daily usage inside the caller's transaction."""
         now = utcnow()
         today = now.date()
-        scope = f"account:{token}" if isinstance(token, int) and not auth_disabled() else "legacy"
+        scope = _daily_scope(token)
         for bucket, limit, code, detail in (
             (scope, self.per_account, "ai_daily_limit",
              "You have used all your AI requests for today. Try again after 00:00 UTC."),
@@ -102,14 +136,8 @@ class AIRateLimiter:
         ):
             # 先锁账号行，最后锁所有账号共享的全站行。
             table = AIDailyUsage.__table__
-            values = dict(usage_date=today, scope=bucket, request_count=0)
-            if db.get_bind().dialect.name == "mysql":
-                insert = mysql_insert(table).values(**values).on_duplicate_key_update(scope=bucket)
-            else:
-                insert = sqlite_insert(table).values(**values).on_conflict_do_nothing(
-                    index_elements=["usage_date", "scope"],
-                )
-            db.execute(insert)
+            # 请求可能在建行后跨过 UTC 零点。
+            _ensure_usage_row(db, today, bucket)
             changed = db.execute(update(table).where(
                 table.c.usage_date == today, table.c.scope == bucket, table.c.request_count < limit,
             ).values(request_count=table.c.request_count + 1))
@@ -128,14 +156,10 @@ def require_ai_quota(
     limiter = request.app.state.ai_rate_limiter
     token = auth.quota_key
     with limiter.accept(token):
-        expires = db.expire_on_commit
         try:
+            limiter.ensure_daily_rows(db, token)
             limiter.charge_daily(db, token)
-            # 提交后继续沿用已鉴权的账号和成员对象。
-            db.expire_on_commit = False
-            db.commit()
+            _commit_preserving_auth(db)
         except Exception:
             db.rollback()
             raise
-        finally:
-            db.expire_on_commit = expires

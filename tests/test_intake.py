@@ -476,7 +476,7 @@ class TestParse:
         prepare = intake_services.prepare_parse
 
         def prepare_in_worker(*args):
-            assert commits == [True]
+            assert commits == [True, True, True]
             with pytest.raises(RuntimeError, match="no running event loop"):
                 asyncio.get_running_loop()
             return prepare(*args)
@@ -501,7 +501,7 @@ class TestParse:
         assert result["locale"] == "en"
         assert result["warnings"] == []
         assert [db_session.query(model).count() for model in tracked] == before
-        assert commits == [True]
+        assert commits == [True, True, True]
 
     @pytest.mark.parametrize(("payload", "code", "params"), [
         (_parse_body(text="  "), "intake_text_empty", {}),

@@ -166,6 +166,7 @@ def delete_photo(db: Session, note_id: int, photo_id: int, *, member=None, opera
 
 def submit_guess(db: Session, note_id: int, language: str | None, accept_language: str | None, *,
                  limiter, token: str | int | None, member=None, operation_id=None) -> str:
+    limiter.ensure_daily_rows(db, token)
     note = get_note(db, note_id, lock=True)
     if not (note.taste_notes or "").strip() and not _lock_photos(db, note_id):
         raise dining_note_empty()

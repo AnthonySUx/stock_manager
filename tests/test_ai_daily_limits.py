@@ -4,7 +4,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timedelta
-from threading import Barrier
+from threading import Barrier, Event
 
 import httpx
 import pytest
@@ -51,10 +51,10 @@ def app_factory(db_session, db_engine, monkeypatch, fake_ai, tmp_path):
             yield db
 
     @contextmanager
-    def make():
+    def make(**client_options):
         app = create_app()
         app.dependency_overrides[get_session] = independent_session
-        with TestClient(app, headers={"Authorization": f"Bearer {TEST_API_TOKEN}"}) as client:
+        with TestClient(app, headers={"Authorization": f"Bearer {TEST_API_TOKEN}"}, **client_options) as client:
             yield client
 
     return make
@@ -169,6 +169,7 @@ def test_account_usage_follows_devices_and_spaces(daily_client, db_engine, fake_
     assert _usage(db_engine) == {
         f"account:{_account_id(db_engine, first_email)}": 1,
         f"account:{_account_id(db_engine, second_email)}": 1,
+        f"account:{_account_id(db_engine, third_email)}": 0,
         "total": 2,
     }
 
@@ -224,7 +225,7 @@ def test_job_failure_rolls_back_usage_and_removes_images(daily_client, db_engine
         assert _post(client).status_code == 200
         initial = {"legacy": 1, "total": 1}
     else:
-        initial = {}
+        initial = {"legacy": 0, "total": 0}
 
     written = []
     original_store = ai_job_services._store_uploads
@@ -304,20 +305,22 @@ def test_prune_drops_only_days_older_than_thirty(daily_client, db_engine, monkey
 
 
 def _together(client, headers, path, payload, engine, *, new_accounts=False):
-    ready = Barrier(len(headers))
+    ready_done = Event()
+    ready = Barrier(len(headers), action=ready_done.set)
     mysql = engine.dialect.name == "mysql"
     blocked_in_database = path == EXPLORE or mysql
-    shared_row = Barrier(len(headers)) if new_accounts and mysql else None
+    shared_done = Event()
+    shared_row = Barrier(len(headers), action=shared_done.set) if new_accounts and mysql else None
     connections = set()
 
     def synchronize(conn, cursor, statement, params, context, executemany):
         if not statement.startswith("INSERT INTO ai_daily_usage"):
             return
-        identity = id(conn.connection.dbapi_connection)
-        if identity not in connections:
-            connections.add(identity)
+        if not ready_done.is_set():
+            connections.add(id(conn.connection.dbapi_connection))
             ready.wait(15)
-        elif shared_row is not None:
+        elif (shared_row is not None and not shared_done.is_set()
+              and context.compiled_parameters[0]["scope"] == "total"):
             shared_row.wait(15)
 
     def send(auth):
@@ -372,3 +375,97 @@ def test_first_requests_from_distinct_accounts_create_daily_rows_concurrently(da
     assert _usage(db_engine) == {
         "total": len(accounts), **{f"account:{_account_id(db_engine, email)}": 1 for email in accounts},
     }
+
+
+@pytest.mark.parametrize("path", [EXPLORE, INTAKE_JOB])
+def test_full_service_rejects_three_first_requests_for_each_new_account(app_factory, db_engine, fake_ai, path):
+    if db_engine.dialect.name != "mysql":
+        pytest.skip("需要 MySQL 的 REPEATABLE READ 锁行为")
+
+    with Session(db_engine) as db, db.begin():
+        db.add(AIDailyUsage(usage_date=NOW.date(), scope="total", request_count=500))
+
+    rounds = []
+    errors = []
+
+    def capture_error(context):
+        errors.append(context.original_exception.args[0])
+
+    event.listen(db_engine, "handle_error", capture_error)
+    try:
+        with app_factory(raise_server_exceptions=False) as client:
+            for index in range(8):
+                email = f"full-{index}@example.test"
+                _, auth = _space(client, email, f"Full {index}")
+                scope = f"account:{_account_id(db_engine, email)}"
+                assert scope not in _usage(db_engine)
+                responses = _together(
+                    client, [auth] * 3, path, REQUEST if path == EXPLORE else _payload(), db_engine,
+                )
+                rounds.append((sorted(r.status_code for r in responses), _usage(db_engine).get(scope)))
+                assert all(r.json()["code"] == "ai_service_daily_limit" for r in responses if r.status_code == 429)
+    finally:
+        event.remove(db_engine, "handle_error", capture_error)
+
+    assert [statuses for statuses, _ in rounds] == [[429] * 3] * 8, f"{rounds=} {errors=}"
+    assert [count for _, count in rounds] == [0] * 8
+    assert _usage(db_engine)["total"] == 500
+    assert errors == []
+    assert fake_ai.requests == []
+
+
+def test_concurrent_first_jobs_survive_one_failed_commit(app_factory, db_engine, fake_ai, monkeypatch):
+    with app_factory(raise_server_exceptions=False) as client:
+        _, auth = _space(client, "failed-first@example.test", "First")
+        scope = f"account:{_account_id(db_engine, 'failed-first@example.test')}"
+        assert _usage(db_engine) == {}
+        limiter = client.app.state.ai_rate_limiter
+        monkeypatch.setattr(client.app.state.ai_jobs, "schedule", lambda job_id: None)
+        original_commit = Session.commit
+        original_charge = limiter.charge_daily
+        failed = []
+
+        def mark_charged(db, token):
+            original_charge(db, token)
+            db.info["test_daily_charged"] = True
+
+        def fail_first_job_commit(db):
+            if db.info.pop("test_daily_charged", False) and not failed:
+                failed.append(True)
+                raise RuntimeError("test job commit failed")
+            return original_commit(db)
+
+        monkeypatch.setattr(limiter, "charge_daily", mark_charged)
+        monkeypatch.setattr(Session, "commit", fail_first_job_commit)
+        responses = _together(client, [auth] * 3, INTAKE_JOB, _payload(), db_engine)
+
+    assert [response.status_code for response in responses].count(500) == 1
+    assert [response.status_code for response in responses].count(202) == 2
+    assert failed == [True]
+    assert _usage(db_engine) == {scope: 2, "total": 2}
+    with Session(db_engine) as db:
+        assert db.scalar(select(func.count()).select_from(AIJob.__table__)) == 2
+    assert len(next(iter(limiter._requests.values()))) == 2
+    assert fake_ai.requests == []
+
+
+@pytest.mark.parametrize("path", [EXPLORE, INTAKE_JOB])
+def test_midnight_between_initialization_and_charge(daily_client, db_engine, fake_ai, monkeypatch, path):
+    limiter = daily_client.app.state.ai_rate_limiter
+    original = limiter.ensure_daily_rows
+    tomorrow = NOW.date() + timedelta(days=1)
+
+    def cross_midnight(db, token):
+        original(db, token)
+        assert _usage(db_engine) == {"legacy": 0, "total": 0}
+        monkeypatch.setattr(rate_limit, "utcnow", lambda: datetime.combine(tomorrow, datetime.min.time()))
+
+    monkeypatch.setattr(limiter, "ensure_daily_rows", cross_midnight)
+    fake_ai.reply = json.dumps(IDEAS if path == EXPLORE else OPERATIONS)
+    response = daily_client.post(path, json=REQUEST if path == EXPLORE else _payload())
+    assert response.status_code == (200 if path == EXPLORE else 202), response.text
+    if path == INTAKE_JOB:
+        daily_client.portal.call(daily_client.app.state.ai_jobs.drain)
+    assert _usage(db_engine) == {"legacy": 0, "total": 0}
+    assert _usage(db_engine, day=tomorrow) == {"legacy": 1, "total": 1}
+    assert len(fake_ai.requests) == 1
