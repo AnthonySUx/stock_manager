@@ -8,7 +8,8 @@ from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import ai_client, media
 from stock_manager.api.ai_output import (
-    RECIPE_CATEGORIES, TO_TASTE, UNITS, DraftResult, Inventory, clean_draft, in_locale, limit_text, text_or_none, warning,
+    RECIPE_CATEGORIES, UNITS, DraftResult, Inventory, clean_draft, in_locale, limit_text, text_or_none, to_taste_options,
+    warning,
 )
 from stock_manager.api.dining_schemas import GuessResponse
 from stock_manager.api.dining_services import dining_note_empty, get_note
@@ -30,9 +31,8 @@ def _guess_prompt(note: dict, locale: str) -> tuple[str, str]:
         "In guess_notes, explain what the guess is based on and what is uncertain in at most 300 characters. "
         f"Use one of these categories: {', '.join(RECIPE_CATEGORIES)}. "
         f"Use only these equipment codes: {', '.join(EQUIPMENT_CODES)}. "
-        "Give quantities as single numbers or the exact words for to taste. "
-        f"Use one of these units: {', '.join(UNITS[locale])}. "
-        f"To taste values: {' / '.join(TO_TASTE[locale])}."
+        f"Give each quantity as a single number or exactly {to_taste_options(locale)}. "
+        f"Use one of these units: {', '.join(UNITS[locale])}."
     )
     return system, tagged_json("dining_note", note)
 

@@ -276,3 +276,14 @@ def test_screenshot_caps_inventory_and_accepts_longer_steps(client, fake_ai, db_
         names[-1], *names[:299],
     ]
     assert len(fake_ai.requests) == 1
+
+
+@pytest.mark.parametrize(("locale", "options"), [
+    ("zh-CN", '"适量" or "少许"'), ("ja", '"適量" or "少々"'), ("en", '"to taste"'),
+])
+def test_prompts_quote_each_to_taste_option(locale, options):
+    from stock_manager.api.dining_guess import _guess_prompt
+    from stock_manager.api.explore_services import _build_expand_prompt
+
+    for system, _ in (_build_expand_prompt({"title": "Soup"}, [], locale), _guess_prompt({}, locale)):
+        assert f"or exactly {options}" in system

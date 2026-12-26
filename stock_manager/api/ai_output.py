@@ -39,6 +39,12 @@ TO_TASTE: dict[str, tuple[str, ...]] = {
     "ja": ("適量", "少々"),
 }
 
+
+def to_taste_options(locale: str) -> str:
+    # 每个词单独加引号，避免模型把整串选项当成一个值照抄。
+    return " or ".join(f'"{word}"' for word in TO_TASTE[locale])
+
+
 _CJK_RE = re.compile(r"[぀-ヿ㐀-䶿一-鿿豈-﫿ｦ-ﾟ]")
 _KANA_RE = re.compile(r"[぀-ヿｦ-ﾟ]")
 _LATIN_WORD_RE = re.compile(r"[A-Za-z]+")
@@ -347,7 +353,7 @@ def clean_draft(data, idea: dict, locale: str, inventory: Inventory, *, from_tex
     """Validate one Expand reply (see DraftResult)."""
     language = LANGUAGE_NAMES[locale]
     units = ", ".join(UNITS[locale])
-    to_taste = " / ".join(TO_TASTE[locale])
+    to_taste = to_taste_options(locale)
     if not isinstance(data, dict):
         return DraftResult(None, [], ["The reply must be one JSON object with title, ingredients and steps."])
     warnings: list[dict] = [warning("draft_ai_generated")]

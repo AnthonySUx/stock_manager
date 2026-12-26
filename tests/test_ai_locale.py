@@ -471,7 +471,7 @@ class TestExpand:
         _expand(client)
         assert prompt_data(fake_ai.prompts[-1], "cooking_idea")["inventory"] == [{"name": "番茄", "unit": "个"}]
         system = fake_ai.system_prompts[-1]
-        assert "克, 千克, 毫升" in system and "适量 / 少许" in system and "easy, medium, hard" in system
+        assert "克, 千克, 毫升" in system and 'exactly "适量" or "少许" when' in system and "easy, medium, hard" in system
 
     def test_steps_are_renumbered_and_malformed_ones_dropped(self, client, fake_ai):
         fake_ai.reply = _draft(steps=[{"step_number": 5, "instruction": "切菜"}, {"x": 1}, "下锅", ""])
@@ -570,7 +570,7 @@ class TestExpandRepair:
         response = _expand(client)
         feedback = "\n".join(prompt_data(_followup(fake_ai)[1]["content"], "validation_problems"))
         assert 'ingredients[1] "糖": quantity "1/2" with unit "茶匙" is not allowed' in feedback
-        assert "适量 / 少许" in feedback
+        assert 'exactly "适量" or "少许" with no unit' in feedback
         ingredient = response.json()["recipe_draft"]["ingredients"][0]
         assert (ingredient["quantity"], ingredient["unit"]) == ("0.5", "茶匙")
         assert "quantity_dropped" not in _codes(response)
