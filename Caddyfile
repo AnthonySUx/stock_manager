@@ -1,17 +1,40 @@
 {$CADDY_DOMAIN} {
 	@internal path /api/internal /api/internal/*
-	respond @internal 404
+	@archive path /api/recipes/import
+	@intake path /api/intake/parse /api/intake/parse-jobs
+	@speech path /api/speech/transcribe
+	@photos path /api/recipes/*/photos /api/dining-notes/*/photos /api/restock/*/photos
+	@ordinary not path /api/recipes/import /api/intake/parse /api/intake/parse-jobs /api/speech/transcribe /api/recipes/*/photos /api/dining-notes/*/photos /api/restock/*/photos
 
-	# Compress API JSON while leaving server-sent events unencoded.
-	encode zstd gzip {
-		match {
-			header Content-Type application/json*
+	route {
+		respond @internal 404
+
+		request_body @archive {
+			max_size 101MiB
 		}
-	}
+		request_body @intake {
+			max_size 41MiB
+		}
+		request_body @speech {
+			max_size 9MiB
+		}
+		request_body @photos {
+			max_size 6MiB
+		}
+		request_body @ordinary {
+			max_size 2MiB
+		}
 
-	# Application limits apply to multipart uploads and recipe archives.
-	reverse_proxy api:8000 {
-		header_up X-Real-IP {remote_host}
+		# Compress API JSON while leaving server-sent events unencoded.
+		encode zstd gzip {
+			match {
+				header Content-Type application/json*
+			}
+		}
+
+		reverse_proxy api:8000 {
+			header_up X-Real-IP {remote_host}
+		}
 	}
 }
 

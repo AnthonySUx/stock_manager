@@ -645,3 +645,20 @@ def test_valid_body_can_split_headers_and_webp_signature_across_chunks(client, f
     assert seen == list(range(len(chunks)))
     image = fake_vision.requests[0]["messages"][1]["content"][1]["image_url"]["url"]
     assert image == f"data:image/webp;base64,{base64.b64encode(WEBP).decode()}"
+
+
+def test_photo_intake_drops_invalid_operations_and_ignores_extra_fields(client, fake_vision):
+    fake_vision.reply = json.dumps({"operations": [
+        {"op": "write_inventory", "candidate": {"name": "Rejected"}, "source": _source()},
+        _image_add(source=_source(extra="ignored"), name="Milk", id=999, ignored="discard"),
+    ], "inventory": [{"name": "Rejected"}]})
+    response = client.post(PARSE, files=_multipart(JPEG))
+    assert response.status_code == 200
+    result = response.json()
+    assert [op["op"] for op in result["operations"]] == ["add"]
+    candidate = result["operations"][0]["candidate"]
+    assert candidate["name"] == "Milk"
+    assert {"id", "ignored"}.isdisjoint(candidate)
+    assert "extra" not in candidate["source"]
+    assert any(w["code"] == "op_invalid" for w in result["warnings"])
+    assert client.get("/api/items").json() == []

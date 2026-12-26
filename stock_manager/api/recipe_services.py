@@ -246,7 +246,8 @@ def load_explore_inventory(
     wanted = list(dict.fromkeys(selected_ids))
     if wanted:
         query = query.filter(Item.id.in_(wanted))
-    items = query.all()
+    query = query.order_by((Item.status == "expiring soon").desc(), Item.id)
+    items = query.all() if wanted else query.limit(300).all()
 
     found = {item.id for item in items}
     bad_ids = [item_id for item_id in wanted if item_id not in found]

@@ -16,7 +16,7 @@ from stock_manager.api.category_services import get_category_by_slug
 from stock_manager.api.localization import normalize_locale, resolve_locale, today
 from stock_manager.api.models import Setting
 from stock_manager.api.recipe_schemas import RecipeCreate
-from tests.helpers import make_item_create_payload, make_restock_create_payload
+from tests.helpers import make_item_create_payload, make_restock_create_payload, prompt_data
 
 STEPS = [{"step_number": 1, "instruction": "番茄切块，下锅翻炒"}]
 
@@ -469,9 +469,9 @@ class TestExpand:
         _create_item(client, db_session, "番茄", quantity_unit="个")
         fake_ai.reply = _draft()
         _expand(client)
-        assert "- 番茄 (unit: 个)" in fake_ai.prompts[-1]
+        assert prompt_data(fake_ai.prompts[-1], "cooking_idea")["inventory"] == [{"name": "番茄", "unit": "个"}]
         system = fake_ai.system_prompts[-1]
-        assert "克, 千克, 毫升" in system and "适量 / 少许" in system and "easy, medium, hard" in system
+        assert "克, 千克, 毫升" in system and 'exactly "适量" or "少许" when' in system and "easy, medium, hard" in system
 
     def test_steps_are_renumbered_and_malformed_ones_dropped(self, client, fake_ai):
         fake_ai.reply = _draft(steps=[{"step_number": 5, "instruction": "切菜"}, {"x": 1}, "下锅", ""])
@@ -554,10 +554,11 @@ class TestExpandRepair:
         assert len(fake_ai.requests) == 2
         assert _followup(fake_ai, 0) == []
         assistant, feedback = _followup(fake_ai)
-        assert assistant["role"] == "assistant" and json.loads(assistant["content"]) == json.loads(bad)
+        assert assistant == {"role": "assistant", "content": json.dumps(json.loads(bad), ensure_ascii=False)}
         assert feedback["role"] == "user"
-        assert 'steps[1].instruction "Cut the tomatoes" is not in Simplified Chinese.' in feedback["content"]
-        assert 'difficulty "简单" must be one of: easy, medium, hard.' in feedback["content"]
+        problems = "\n".join(prompt_data(feedback["content"], "validation_problems"))
+        assert 'steps[1].instruction "Cut the tomatoes" is not in Simplified Chinese.' in problems
+        assert 'difficulty "简单" must be one of: easy, medium, hard.' in problems
         # The repaired draft is clean, so no warnings from the first round remain.
         assert response.json()["warnings"] == [{"code": "draft_ai_generated", "params": {}}]
 
@@ -567,9 +568,9 @@ class TestExpandRepair:
             _draft(ingredients=[{"ingredient_name": "糖", "quantity": "0.5", "unit": "茶匙"}]),
         ]
         response = _expand(client)
-        feedback = _followup(fake_ai)[1]["content"]
+        feedback = "\n".join(prompt_data(_followup(fake_ai)[1]["content"], "validation_problems"))
         assert 'ingredients[1] "糖": quantity "1/2" with unit "茶匙" is not allowed' in feedback
-        assert "适量 / 少许" in feedback
+        assert 'exactly "适量" or "少许" with no unit' in feedback
         ingredient = response.json()["recipe_draft"]["ingredients"][0]
         assert (ingredient["quantity"], ingredient["unit"]) == ("0.5", "茶匙")
         assert "quantity_dropped" not in _codes(response)
@@ -587,6 +588,22 @@ class TestExpandRepair:
         assert response.status_code == 200
         assert response.json()["recipe_draft"]["title"] == "番茄炒蛋一"
         assert "quantity_dropped" in _codes(response)
+
+    def test_not_cooking_repair_keeps_usable_first_draft(self, client, fake_ai):
+        first = _draft(title="番茄炒蛋一", ingredients=[{"ingredient_name": "糖", "quantity": "1/2", "unit": "茶匙"}])
+        fake_ai.responses = [first, '{"not_cooking":true}']
+        response = _expand(client)
+        assert response.status_code == 200
+        assert response.json()["recipe_draft"]["title"] == "番茄炒蛋一"
+        assert "quantity_dropped" in _codes(response)
+        assert len(fake_ai.requests) == 2
+
+    def test_not_cooking_repair_rejects_unusable_first_draft(self, client, fake_ai):
+        fake_ai.responses = [_draft(steps=[]), '{"not_cooking":true}']
+        response = _expand(client)
+        assert response.status_code == 422
+        assert response.json()["code"] == "idea_not_cooking"
+        assert len(fake_ai.requests) == 2
 
     def test_repair_with_more_problems_keeps_the_first_draft(self, client, fake_ai):
         one_bad = [{"ingredient_name": "糖", "quantity": "1/2", "unit": "茶匙"}]
@@ -643,12 +660,12 @@ class TestExploreRepair:
         response = _explore(client)
         assert [i["title"] for i in response.json()["ideas"]] == ["甲", "番茄炒蛋", "丙"]
         assistant, feedback = _followup(fake_ai)
-        assert json.loads(assistant["content"]) == json.loads(first)
-        text = feedback["content"]
+        assert assistant == {"role": "assistant", "content": first}
+        text = "\n".join(prompt_data(feedback["content"], "validation_problems"))
         assert 'Idea #2 title "Tomato Egg" is not in Simplified Chinese.' in text
         assert 'Idea #3 reason "Fast" is not in Simplified Chinese.' in text
         assert "Idea #4: not a JSON object." in text
-        assert "only the ideas listed" in text
+        assert "only the ideas listed" in feedback["content"]
         # The first round's drops were repaired: no drop warnings remain.
         assert response.json()["warnings"] == []
 
@@ -673,7 +690,7 @@ class TestExploreRepair:
     def test_empty_reply_feedback(self, client, fake_ai):
         fake_ai.responses = [json.dumps({"ideas": []}), _ideas("甲")]
         assert _explore(client).status_code == 200
-        assert 'must be {"ideas": [...]}' in _followup(fake_ai)[1]["content"]
+        assert 'must be {"ideas": [...]}' in prompt_data(_followup(fake_ai)[1]["content"], "validation_problems")[0]
 
     def test_failed_repair_keeps_first_round_ideas(self, client, fake_ai):
         import httpx

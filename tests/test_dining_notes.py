@@ -195,6 +195,18 @@ def test_guess_rejects_an_unusable_provider_draft(dining_client, fake_ai):
     assert len(fake_ai.requests) == 2
 
 
+def test_guess_repair_receives_original_json(dining_client, fake_ai):
+    first = {"title": "汤", "guess_notes": "Uncertain."}
+    fake_ai.responses = [json.dumps(first), json.dumps(DRAFT)]
+    note = _create(dining_client, taste_notes="Smoky")
+    detail = _detail(dining_client, _guess(dining_client, note["id"]))
+    assert detail["status"] == "succeeded"
+    assert len(fake_ai.requests) == 2
+    assistant = fake_ai.requests[1]["messages"][-2]
+    assert assistant == {"role": "assistant", "content": json.dumps(first, ensure_ascii=False)}
+    assert json.loads(assistant["content"]) == first
+
+
 @pytest.fixture
 def queued_guess(dining_client, fake_ai, monkeypatch):
     monkeypatch.setenv("AI_VISION_ENABLED", "true")
@@ -277,3 +289,18 @@ def test_queued_guess_falls_back_when_no_images_are_readable(
     assert "photos_not_used" in [item["code"] for item in detail["result"]["warnings"]]
     assert len(fake_ai.requests) == 1 and isinstance(fake_ai.prompts[0], str)
     assert "Smoky" in fake_ai.prompts[0]
+
+
+def test_guess_uses_shared_draft_limits_and_keeps_notes_at_300(dining_client, fake_ai):
+    fake_ai.chunk_size = 1000
+    fake_ai.reply = json.dumps({**DRAFT, "steps": ["S" * 2200], "guess_notes": "N" * 310})
+    note = _create(dining_client, taste_notes="Smoky")
+    detail = _detail(dining_client, _guess(dining_client, note["id"]))
+    assert detail["status"] == "succeeded"
+    result = detail["result"]
+    assert len(result["recipe_draft"]["steps"][0]["instruction"]) == 2000
+    assert len(result["guess_notes"]) == 300
+    assert {w["params"]["field"] for w in result["warnings"] if w["code"] == "field_value_truncated"} == {
+        "instruction", "guess_notes",
+    }
+    assert len(fake_ai.requests) == 1

@@ -10,6 +10,8 @@ import logging
 import httpx
 import pytest
 
+from tests.helpers import prompt_data
+
 from stock_manager.api import ai_client
 from stock_manager.api.ai_client import AIConfig, AIUpstreamError
 from stock_manager.api.json_stream import ArrayItemStream
@@ -538,7 +540,7 @@ class TestExploreStreamService:
         with pytest.raises(AIUpstreamError) as info:
             asyncio.run(explore_ideas([], natural_language="晚饭"))
         assert info.value.reason == "no_usable_ideas"
-        assert 'must be {"ideas": [...]}' in fake_ai.requests[1]["messages"][-1]["content"]
+        assert 'must be {"ideas": [...]}' in prompt_data(fake_ai.requests[1]["messages"][-1]["content"], "validation_problems")[0]
 
     def test_plain_mode_gives_the_same_ideas(self, fake_ai, monkeypatch):
         from stock_manager.api.explore_services import explore_ideas
@@ -558,6 +560,7 @@ class TestExploreStreamService:
         asyncio.run(explore_ideas([], natural_language="晚饭"))
         assistant = fake_ai.requests[1]["messages"][2]
         assert assistant == {"role": "assistant", "content": first}
+        assert json.loads(assistant["content"]) == json.loads(first)
 
 
 class TestExpandLogs:

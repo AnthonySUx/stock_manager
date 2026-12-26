@@ -352,7 +352,9 @@ apply_config() {
         compose_hash=$(config_hash docker-compose.prod.yml)
     fi
     if (( dry )) || [[ $caddy_hash != "$applied_caddy" ]]; then
-        echo 'Caddyfile 变化或无记录时重启 Caddy 并比较挂载文件。'
+        echo 'Caddyfile 变化或无记录时，先校验配置，再重启 Caddy 并比较挂载文件。'
+        run "${compose[@]}" run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile ||
+            fail 'Caddyfile 校验失败，已停止配置应用，Caddy 未重启。'
         run "${compose[@]}" restart caddy
         if (( dry )); then
             echo 'docker compose -f docker-compose.prod.yml exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile'

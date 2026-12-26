@@ -39,6 +39,12 @@ TO_TASTE: dict[str, tuple[str, ...]] = {
     "ja": ("適量", "少々"),
 }
 
+
+def to_taste_options(locale: str) -> str:
+    # 每个词单独加引号，避免模型把整串选项当成一个值照抄。
+    return " or ".join(f'"{word}"' for word in TO_TASTE[locale])
+
+
 _CJK_RE = re.compile(r"[぀-ヿ㐀-䶿一-鿿豈-﫿ｦ-ﾟ]")
 _KANA_RE = re.compile(r"[぀-ヿｦ-ﾟ]")
 _LATIN_WORD_RE = re.compile(r"[A-Za-z]+")
@@ -152,13 +158,28 @@ def in_locale(text: Optional[str], locale: str, inventory: Inventory) -> bool:
     return all(word.lower() in _ALLOWED_LATIN for word in _LATIN_WORD_RE.findall(rest))
 
 
+def limit_text(text: str | None, limit: int, field: str, warnings: list[dict]) -> str | None:
+    if text is not None and len(text) > limit:
+        warnings.append(warning("field_value_truncated", field=field))
+        return text[:limit].rstrip()
+    return text
+
+
+def _limit_list(values, limit: int, field: str, warnings: list[dict]) -> list:
+    if not isinstance(values, list):
+        return []
+    if len(values) > limit:
+        warnings.append(warning("field_value_truncated", field=field))
+    return values[:limit]
+
+
 def clean_text_list(values, field: str, locale: str, inventory: Inventory, warnings: list[dict]) -> list[str]:
     """Strings in `values` that are in the locale; others are dropped."""
     result = []
-    if not isinstance(values, list):
-        return result
-    for value in values:
-        text = text_or_none(value) if isinstance(value, str) else None
+    for value in _limit_list(values, 50, field, warnings):
+        if not isinstance(value, str):
+            continue
+        text = limit_text(text_or_none(value), 255, field, warnings)
         if text is None:
             continue
         if not in_locale(text, locale, inventory):
@@ -225,7 +246,7 @@ def clean_quantity(
 
 
 def _quote(text: str) -> str:
-    return '"' + text[:80] + '"'
+    return '"' + text[:50] + '"'
 
 
 def clean_idea(
@@ -247,7 +268,7 @@ def clean_idea(
         warnings.append(warning("idea_dropped_malformed"))
         problems.append(f"Idea #{position}: not a JSON object.")
         return None
-    title = text_or_none(raw.get("title"))
+    title = limit_text(text_or_none(raw.get("title")), 255, "title", warnings)
     list_fields = ("matched_ingredients", "expiring_ingredients", "missing_ingredients", "flavors", "textures")
     bad_lists = [f for f in list_fields if raw.get(f) is not None and not isinstance(raw.get(f), list)]
     if title is None or bad_lists:
@@ -257,8 +278,8 @@ def clean_idea(
         for field in bad_lists:
             problems.append(f"Idea #{position}: {field} must be a list of strings.")
         return None
-    description = text_or_none(raw.get("description"))
-    reason = text_or_none(raw.get("reason"))
+    description = limit_text(text_or_none(raw.get("description")), 500, "description", warnings)
+    reason = limit_text(text_or_none(raw.get("reason")), 500, "reason", warnings)
     wrong = [(f, t) for f, t in (("title", title), ("description", description), ("reason", reason))
              if not in_locale(t, locale, inventory)]
     if wrong:
@@ -267,7 +288,7 @@ def clean_idea(
             problems.append(f"Idea #{position} {field} {_quote(text)} is not in {language}.")
         return None
 
-    cuisine = text_or_none(raw.get("cuisine"))
+    cuisine = limit_text(text_or_none(raw.get("cuisine")), 100, "cuisine", warnings)
     if cuisine and not in_locale(cuisine, locale, inventory):
         warnings.append(warning("field_value_dropped", field="cuisine", value=cuisine[:50]))
         cuisine = None
@@ -276,9 +297,8 @@ def clean_idea(
     # has, through the inventory that was actually sent.
     claimed = []
     for field in ("matched_ingredients", "expiring_ingredients", "missing_ingredients"):
-        values = raw.get(field)
-        if isinstance(values, list):
-            claimed.extend(v for v in values if isinstance(v, str))
+        values = _limit_list(raw.get(field), 50, field, warnings)
+        claimed.extend(v for v in values if isinstance(v, str))
     matched, expiring, missing_raw = [], [], []
     for name in claimed:
         item = inventory.match(name)
@@ -297,8 +317,8 @@ def clean_idea(
         # Only the backend may link an idea to a local recipe (#66 part 6).
         "source_type": "ai_idea",
         "recipe_id": None,
-        "matched_ingredients": matched,
-        "expiring_ingredients": expiring,
+        "matched_ingredients": _limit_list(matched, 50, "matched_ingredients", warnings),
+        "expiring_ingredients": _limit_list(expiring, 50, "expiring_ingredients", warnings),
         "missing_ingredients": missing,
         "flavors": clean_text_list(raw.get("flavors"), "flavors", locale, inventory, warnings),
         "textures": clean_text_list(raw.get("textures"), "textures", locale, inventory, warnings),
@@ -333,7 +353,7 @@ def clean_draft(data, idea: dict, locale: str, inventory: Inventory, *, from_tex
     """Validate one Expand reply (see DraftResult)."""
     language = LANGUAGE_NAMES[locale]
     units = ", ".join(UNITS[locale])
-    to_taste = " / ".join(TO_TASTE[locale])
+    to_taste = to_taste_options(locale)
     if not isinstance(data, dict):
         return DraftResult(None, [], ["The reply must be one JSON object with title, ingredients and steps."])
     warnings: list[dict] = [warning("draft_ai_generated")]
@@ -346,17 +366,19 @@ def clean_draft(data, idea: dict, locale: str, inventory: Inventory, *, from_tex
             fatal = True
             problems.append(f"{label} {_quote(text)} is not in {language}.")
 
-    title = text_or_none(data.get("title")) or text_or_none(idea.get("title"))
+    title = limit_text(
+        text_or_none(data.get("title")) or text_or_none(idea.get("title")), 255, "title", warnings,
+    )
     if title is None:
         fatal = True
         problems.append("title is missing.")
     check_language("title", title)
-    description = text_or_none(data.get("description"))
+    description = limit_text(text_or_none(data.get("description")), 1000, "description", warnings)
     check_language("description", description)
 
     ingredients = []
-    raw_ingredients = data.get("ingredients")
-    for position, raw in enumerate(raw_ingredients if isinstance(raw_ingredients, list) else [], 1):
+    raw_ingredients = _limit_list(data.get("ingredients"), 60, "ingredients", warnings)
+    for position, raw in enumerate(raw_ingredients, 1):
         name = text_or_none(raw.get("ingredient_name") or raw.get("name")) if isinstance(raw, dict) else None
         if name is None:
             warnings.append(warning("ingredient_dropped_malformed", index=position))
@@ -365,6 +387,7 @@ def clean_draft(data, idea: dict, locale: str, inventory: Inventory, *, from_tex
         if item is not None:
             name = item["name"]  # the exact stock name, so cooking matches it
         else:
+            name = limit_text(name, 255, "ingredient_name", warnings)
             check_language(f"ingredients[{position}].ingredient_name", name)
         if from_text:
             quantity = text_or_none(raw.get("quantity"))
@@ -403,8 +426,8 @@ def clean_draft(data, idea: dict, locale: str, inventory: Inventory, *, from_tex
         })
 
     steps = []
-    raw_steps = data.get("steps")
-    for position, raw in enumerate(raw_steps if isinstance(raw_steps, list) else [], 1):
+    raw_steps = _limit_list(data.get("steps"), 50, "steps", warnings)
+    for position, raw in enumerate(raw_steps, 1):
         if isinstance(raw, dict):
             instruction = text_or_none(raw.get("instruction") or raw.get("description") or raw.get("text"))
         else:
@@ -412,6 +435,7 @@ def clean_draft(data, idea: dict, locale: str, inventory: Inventory, *, from_tex
         if instruction is None:
             warnings.append(warning("step_dropped_malformed", index=position))
             continue
+        instruction = limit_text(instruction, 4000 if from_text else 2000, "instruction", warnings)
         check_language(f"steps[{position}].instruction", instruction)
         steps.append({"step_number": len(steps) + 1, "instruction": instruction})
     if not steps:

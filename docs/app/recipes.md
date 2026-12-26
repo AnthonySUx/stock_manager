@@ -28,7 +28,7 @@ and `cooked_by`. See [household activity](family.md#activity-log).
 
 ### Create and edit limits
 
-Cook time and ingredient sort order accept integers from 0 through 2,147,483,647.
+Create and edit accept up to 200 ingredients and 200 steps per recipe. Cook time and ingredient sort order accept integers from 0 through 2,147,483,647.
 Step numbering starts at 1 and has the same upper limit. The ingredient name
 is trimmed and must contain 1–255 characters. Quantity and unit text can contain
 up to 100 and 50 characters, respectively. Description, raw Markdown, and
@@ -291,7 +291,7 @@ recommendations, it is **AI-powered** and meant for open-ended ideas.
 
 ### How it works
 
-1. Sends your recipe-eligible inventory (active / expiring soon) to the AI provider
+1. Sends up to 300 recipe-eligible inventory items (active or expiring soon) to the AI provider
 2. Uses **one** input, chosen by `mode`:
    - `structured`: preferences (flavors, cuisine, cooking methods, max time, …)
    - `natural_language`: a free-text prompt (e.g., "I want something light for dinner")
@@ -304,18 +304,41 @@ recommendations, it is **AI-powered** and meant for open-ended ideas.
 | `structured` | `structured` (object, `{}` is fine) | `natural_language` |
 | `natural_language` | `natural_language` (non-blank text) | `structured` |
 
-A mismatch returns `422`.
+A mismatch or a field over its limit returns `422 validation_error` before calling AI.
+Validation errors omit the submitted values on Explore, streamed Explore, and Expand.
+
+| Field | Maximum |
+|---|---|
+| `natural_language` | 2,000 characters |
+| `inventory_item_ids` | 300 IDs |
+| `extra_ingredients` | 50 entries of 255 characters each |
+| `flavors`, `textures`, `cooking_methods` | 20 entries each, 100 characters per entry |
+| `cuisine_group`, `cuisine`, `difficulty` | 100 characters each |
 
 `structured.inventory_item_ids` (optional): when non-empty, only those stock items are sent
 to the AI. Each id must be an active / expiring-soon item in a category with
 `recipe_usage` `always` or `conditional`. Otherwise the request returns `400` and lists the bad ids.
-Empty or omitted → all eligible inventory.
+Empty or omitted selects up to 300 eligible items, with expiring-soon items first
+and stable ordering within each group. Explicit selections are kept. Expand
+and screenshot import use the same default inventory limit.
 
 ```json
 {"mode": "structured", "structured": {"inventory_item_ids": [12, 15], "flavors": ["spicy"]}}
 ```
 
 Both Explore and Expand accept an optional `locale` field (see below).
+
+Explore returns up to ten ideas across the first and repair rounds combined.
+Titles are limited to 255 characters, descriptions and reasons to 500 each,
+and cuisine to 100. Each string list contains up to 50 entries of 255
+characters each. Matched stock names are preserved in full. Truncation adds
+`field_value_truncated` with the affected `params.field`.
+
+When the provider identifies an unrelated request and produces no usable ideas,
+Explore returns 200 with an empty `ideas` list and `request_not_cooking`.
+The streamed endpoint sends `done` with `count: 0` and the same warning.
+A mood, weather, occasion, health goal, or taste preference can still guide
+the cooking suggestions.
 
 ### Ideas that are local recipes
 
@@ -600,6 +623,12 @@ is **not saved automatically**. The app lets the user review it and save it with
 `POST /api/recipes`.
 
 Request: `{"idea": <an idea from Explore>, "locale": "zh-CN"}` (`locale` optional).
+Extra fields such as `title_original` and `translation` are ignored so clients
+can send the full Explore idea. The title can contain up to 255 characters,
+description and reason up to 1,000 each, and short text fields up to 100 each.
+Each string list accepts up to 50 entries of 255 characters each. The existing
+enum fields still accept their defined values. An unrelated idea returns
+`422 idea_not_cooking` without a repair call.
 
 Response:
 
@@ -625,6 +654,13 @@ Response:
 - The prompt lists recipe-eligible inventory with units. An ingredient that matches stock
   (synonyms included) uses the stock item's exact name, so cooking the saved recipe finds it.
 - Steps are renumbered 1, 2, 3, ….
+- AI drafts allow 255 characters for the title, 1,000 for the description,
+  60 ingredients with names up to 255 characters, and 50 steps of up to
+  2,000 characters each. Screenshot import allows up to 4,000 characters per
+  step. Dining-note guesses use the same draft limits and retain the 300-character
+  limit on guess notes. Truncation adds `field_value_truncated` with
+  `params.field`. The server hashes the resulting draft for `ai_saved`
+  recognition.
 
 When the AI fails, Expand returns `502` / `503` like Explore. There is no fallback draft. The
 user can retry or create the recipe by hand.
@@ -757,7 +793,9 @@ photos are excluded. Without media storage the manifest includes a
 
 `POST /api/recipes/import` accepts that ZIP as multipart field `file` or
 the manifest as an `application/json` body. The limits are 200 recipes,
-2 MiB of JSON, and 100 MiB of ZIP data. Imported recipes and photos are
+2 MiB of JSON, and 100 MiB of ZIP data. Each recipe can contain up to 200
+ingredients and 200 steps. Import reports violations as `422 import_invalid`
+with the recipe index and field. Imported recipes and photos are
 created together. A validation failure leaves no recipes or photos
 from the upload.
 Each photo group that exceeds its limit returns one `photo_limit_reached`

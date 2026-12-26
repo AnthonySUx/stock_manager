@@ -306,3 +306,33 @@ def test_import_reports_one_limit_error_per_overflowing_photo_group(archive_clie
     response = _upload(client, archive)
     assert response.status_code == 422
     assert response.json()["params"]["errors"] == expected
+
+
+def test_create_update_and_archive_share_collection_limits(client):
+    recipe = _recipe(
+        ingredients=[{"ingredient_name": "Tomato"}] * 200,
+        steps=[{"step_number": i, "instruction": "Simmer."} for i in range(1, 201)],
+    )
+    created = client.post("/api/recipes", json=recipe)
+    assert created.status_code == 201
+    path = f"/api/recipes/{created.json()['id']}"
+    assert client.patch(path, json=recipe).status_code == 200
+    manifest = _manifest(recipe)
+    assert client.post(IMPORT, json=manifest, params={"dry_run": True}).status_code == 200
+    assert _upload(client, _archive(manifest), dry_run=True).status_code == 200
+
+    oversized = {
+        **recipe, "ingredients": recipe["ingredients"] + [{"ingredient_name": "Salt"}],
+        "steps": recipe["steps"] + [{"step_number": 201, "instruction": "Serve."}],
+    }
+    for response in (client.post("/api/recipes", json=oversized), client.patch(path, json=oversized)):
+        assert response.status_code == 422 and response.json()["code"] == "validation_error"
+    oversized_manifest = _manifest(oversized)
+    for response in (client.post(IMPORT, json=oversized_manifest), _upload(client, _archive(oversized_manifest))):
+        assert response.status_code == 422
+        assert response.json()["code"] == "import_invalid"
+        assert response.json()["params"]["errors"] == [
+            {"index": 0, "field": field, "code": "too_long"} for field in ("ingredients", "steps")
+        ]
+    stored = client.get(path).json()
+    assert len(stored["ingredients"]) == len(stored["steps"]) == 200
