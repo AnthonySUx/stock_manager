@@ -131,6 +131,8 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
         return _compare_server_default(context, inspected, metadata, inspected_default, metadata_default, rendered)
 
     def include_object(obj, name, type_, reflected, compare_to):
+        if revision is not None and revision < "0036" and not reflected and type_ == "table" and name == "ai_daily_usage":
+            return False
         if revision is not None and revision < "0035" and not reflected and type_ == "table" and name == "stock_holds":
             return False
         if revision is not None and revision < "0034" and not reflected and (
@@ -1500,3 +1502,39 @@ def test_0035_stock_holds(fresh_db):
     assert _schema_diff(engine, {"stock_holds"}) == []
     command.downgrade(config, "0034")
     assert not sa.inspect(engine).has_table("stock_holds")
+
+
+def test_0036_ai_daily_usage(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0035")
+    assert not sa.inspect(engine).has_table("ai_daily_usage")
+    command.upgrade(config, "0036")
+    assert _schema_diff(engine, {"ai_daily_usage"}) == []
+    command.downgrade(config, "0035")
+    assert not sa.inspect(engine).has_table("ai_daily_usage")
+
+    usage = Base.metadata.tables["ai_daily_usage"]
+    usage.create(engine)
+    with engine.begin() as connection:
+        connection.execute(usage.insert().values(usage_date=datetime(2026, 12, 1).date(),
+                                                scope="total", request_count=12))
+    command.upgrade(config, "0036")
+    assert _schema_diff(engine, {"ai_daily_usage"}) == []
+    with engine.connect() as connection:
+        assert connection.scalar(sa.select(usage.c.request_count)) == 12
+
+
+def test_0036_offline_sql(fresh_db):
+    url, _ = fresh_db
+    config = _alembic(url)
+    config.output_buffer = StringIO()
+    command.upgrade(config, "0035:0036", sql=True)
+    command.downgrade(config, "0036:0035", sql=True)
+    sql = config.output_buffer.getvalue().upper()
+    assert "CREATE TABLE AI_DAILY_USAGE" in sql
+    assert "USAGE_DATE DATE NOT NULL" in sql
+    assert "SCOPE VARCHAR(64) NOT NULL" in sql
+    assert "REQUEST_COUNT INTEGER NOT NULL" in sql
+    assert "PRIMARY KEY (USAGE_DATE, SCOPE)" in sql
+    assert "DROP TABLE AI_DAILY_USAGE" in sql

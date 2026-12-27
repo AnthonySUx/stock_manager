@@ -22,6 +22,7 @@ from stock_manager.api.stock_hold_services import prune_holds
 from stock_manager.api.intake_schemas import ParseDraftRequest, ParseRequest, ParseResponse
 from stock_manager.api.intake_services import PreparedParse, parse_images, parse_intake, prepare_parse
 from stock_manager.api.models import AccountSession, AIJob, EmailCode, utcnow
+from stock_manager.api.rate_limit import prune_daily_usage
 from stock_manager.api.recipe_text_services import run_recipe_text_job
 from stock_manager.api.trash_services import purge_deleted
 from stock_manager.api.uploads import image_mime
@@ -160,6 +161,8 @@ class AIJobRunner:
 
     def prune(self) -> None:
         now = utcnow()
+        with self.sessions.begin() as db:
+            prune_daily_usage(db, now)
         with self.sessions.begin() as db:
             # Release code locks before pruning sessions so account resets can
             # consume a code and revoke sessions in the same transaction.

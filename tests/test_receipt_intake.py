@@ -89,12 +89,16 @@ def test_first_seen_receipt_is_reviewed_and_lookup_only_gets_store_and_raw_label
 
     monkeypatch.setattr(receipt_lookup, "lookup_products", lookup)
 
-    def forbid_commit():
-        pytest.fail("receipt parsing must never commit")
+    commit = db_session.commit
+    commits = []
+
+    def record_commit():
+        commits.append(True)
+        commit()
 
     model_counts = (Item, RestockItem, Category, ReceiptItemAlias, ReceiptAliasName)
     before = [db_session.query(model).count() for model in model_counts]
-    monkeypatch.setattr(db_session, "commit", forbid_commit)
+    monkeypatch.setattr(db_session, "commit", record_commit)
     receipt_date = (date.today() - timedelta(days=1)).isoformat()
     result = _parse(
         client, fake_ai, _line(purchase_date=receipt_date),
@@ -114,6 +118,7 @@ def test_first_seen_receipt_is_reviewed_and_lookup_only_gets_store_and_raw_label
     assert result["unparsed_fragments"] == ["STORE", "TAX 0.95", "SUBTOTAL", "PAYMENT", "COUPON"]
     assert calls == [([RAW_NAME], STORE)]
     assert [db_session.query(model).count() for model in model_counts] == before
+    assert commits == [True, True, True]
     prompt = fake_ai.system_prompts[0]
     assert "source.input_kind=receipt" in prompt and "Do not merge separate lines" in prompt
 

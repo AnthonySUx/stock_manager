@@ -465,17 +465,23 @@ class TestParse:
         restock_id = _restock(client, name="Eggs", quantity_value=6, quantity_unit="pcs")
         tracked = (Item, RestockItem, Category)
         before = [db_session.query(model).count() for model in tracked]
-        def unexpected_commit():
-            pytest.fail("parse must not commit")
+
+        commit = db_session.commit
+        commits = []
+
+        def record_commit():
+            commits.append(True)
+            commit()
 
         prepare = intake_services.prepare_parse
 
         def prepare_in_worker(*args):
+            assert commits == [True, True, True]
             with pytest.raises(RuntimeError, match="no running event loop"):
                 asyncio.get_running_loop()
             return prepare(*args)
 
-        monkeypatch.setattr(db_session, "commit", unexpected_commit)
+        monkeypatch.setattr(db_session, "commit", record_commit)
         monkeypatch.setattr("stock_manager.api.routers.intake.prepare_parse", prepare_in_worker)
         result = _parse(client, fake_ai, [
             _add(name="Eggs", quantity_unit="个", quantity_value=6, matched_restock_id=restock_id),
@@ -495,6 +501,7 @@ class TestParse:
         assert result["locale"] == "en"
         assert result["warnings"] == []
         assert [db_session.query(model).count() for model in tracked] == before
+        assert commits == [True, True, True]
 
     @pytest.mark.parametrize(("payload", "code", "params"), [
         (_parse_body(text="  "), "intake_text_empty", {}),

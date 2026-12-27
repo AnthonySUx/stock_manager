@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from stock_manager.api import activity
 from stock_manager.api.errors import APIError
 from stock_manager.api.models import AIJob, utcnow
+from stock_manager.api.rate_limit import AIRateLimiter
 
 logger = logging.getLogger(__name__)
 ACTIVE_STATUSES = ("queued", "running")
@@ -48,22 +49,27 @@ def _store_uploads(root: Path, job_id: str, images: list[dict]) -> list[str]:
 
 
 @activity.audited()
-def submit_job(db: Session, kind: str, payload: dict, *, member=None, operation_id=None,
-               upload_root: Path | None = None, images: list[dict] | None = None) -> str:
+def submit_job(db: Session, kind: str, payload: dict, *, limiter: AIRateLimiter, token: str | int | None,
+               member=None, operation_id=None, upload_root: Path | None = None,
+               images: list[dict] | None = None) -> str:
     job_id = str(uuid4())
-    try:
-        if images and upload_root is not None:
-            payload = {**payload, "images": _store_uploads(upload_root, job_id, images)}
-        job = AIJob(
-            id=job_id, kind=kind, status="queued", member_id=activity.actor_member_id(member),
-            account_id=db.info.get("session_account_id"), request=payload,
-        )
-        db.add(job)
-        db.commit()
-    except Exception:
-        if images and upload_root is not None:
-            clean_uploads(upload_root, job_id)
-        raise
+    with limiter.accept(token):
+        try:
+            if images and upload_root is not None:
+                payload = {**payload, "images": _store_uploads(upload_root, job_id, images)}
+            job = AIJob(
+                id=job_id, kind=kind, status="queued", member_id=activity.actor_member_id(member),
+                account_id=db.info.get("session_account_id"), request=payload,
+            )
+            db.add(job)
+            db.flush()
+            # 文件和任务写入完成后再锁全站计数行。
+            limiter.charge_daily(db, token)
+            db.commit()
+        except Exception:
+            if images and upload_root is not None:
+                clean_uploads(upload_root, job_id)
+            raise
     return job_id
 
 

@@ -27,8 +27,8 @@ default. The important ones:
 | `API_AUTH_DISABLED` | `true` skips token checks. Local development only, never with `API_HOST=0.0.0.0`. |
 | `LOG_LEVEL` | Level of the server's own log lines. |
 
-Run one API worker. Sign-in limits, AI quotas and background AI jobs are
-kept in process memory.
+Run one API worker. Sign-in limits, rolling AI quotas, and background job
+scheduling use process memory. Daily AI usage and accepted jobs persist in the database.
 
 ### AI
 
@@ -42,6 +42,22 @@ AI is optional. Without it, the app hides AI intake, Explore and voice input.
 | `AI_IMAGE_THINKING` | `false` (default) sends `thinking: {"type": "disabled"}` with image requests, so the model does not spend its whole token budget reasoning. |
 | `AI_ASR_PROVIDER` | Speech transcription. `none` (default) or `deepseek`, which calls `AI_BASE_URL` + `/v1/tools/asr`. |
 | `AI_RATE_LIMIT_PER_WINDOW`, `AI_RATE_LIMIT_WINDOW_SECONDS` | Shared rolling quota for intake, Explore, Expand and speech, per household token or account. Default 30 requests per 600 seconds. Over the limit, the API returns `429 rate_limited` with `params.retry_after`. |
+| `AI_DAILY_LIMIT_PER_ACCOUNT` | Daily AI requests per account. Default 100. Legacy household tokens and auth-disabled development share one legacy bucket. |
+| `AI_DAILY_LIMIT_TOTAL` | Daily AI requests across the entire service. Default 500. |
+
+The API reads both daily limits at startup. Each must be a positive integer.
+Daily budgets reset at 00:00 UTC and apply after the 10-minute rolling limit.
+A daily limit rejection releases the rolling slot. Daily usage is shared
+across an account's devices and spaces, and survives API restarts.
+
+One admitted synchronous intake, Explore, streamed Explore, Expand, or speech
+request costs one use, including validation failures after admission. Body
+rejections that occur before admission, such as an oversized body or a
+framework JSON decoding error, do not count.
+An intake, screenshot import, or dining-note guess background job costs
+one use when the job is saved. Internal retries, repairs, multiple images,
+and resumed jobs add no charge. Provider failures, cancellations, and non-cooking
+results retain their charge. See [API errors](errors.md) for the daily 429 codes.
 
 Timeouts, streaming and retries (`AI_STREAM`, `AI_*_TIMEOUT_SECONDS`,
 `AI_MAX_RETRIES`, `AI_MAX_TOKENS`, `AI_TEMPERATURE`) have working defaults.

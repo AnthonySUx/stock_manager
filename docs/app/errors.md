@@ -87,11 +87,19 @@ code. Authentication errors retain the `WWW-Authenticate` header.
 | 422 | `equipment_unknown` | Settings or recipe request contains unknown equipment codes | `codes` |
 | 422 | `archive_invalid` | Recipe import received a ZIP that cannot be read | |
 | 422 | `photo_file_missing` | A recipe import lists a photo that is not in the ZIP | |
-| 429 | `rate_limited` | AI request quota for the household token or account has been reached | `retry_after` (seconds) |
+| 429 | `rate_limited` | The rolling AI quota for the household token or account has been reached | `retry_after` (seconds) |
+| 429 | `ai_daily_limit` | The account or legacy bucket has used today's AI requests | `retry_after` (seconds until 00:00 UTC) |
+| 429 | `ai_service_daily_limit` | The service has used today's AI requests | `retry_after` (seconds until 00:00 UTC) |
 | 500 | `ai_error` | General AI failure | |
 | 502 | `ai_upstream_error` | AI provider failed or returned unusable output | |
 | 503 | `ai_unavailable` | AI is disabled or unconfigured | |
 | 503 | `ai_vision_unavailable` | AI image input is unconfigured | |
+
+Daily AI quotas default to 100 requests per account or legacy bucket and
+500 across the service. The rolling quota is checked first. Daily quota
+errors have a user-readable `detail` and a whole-second `retry_after`
+rounded up from the time remaining until midnight UTC. Streamed Explore returns the HTTP error before opening
+the stream. See [Server configuration](setup.md#ai) for what counts.
 
 ## Intake and speech
 
