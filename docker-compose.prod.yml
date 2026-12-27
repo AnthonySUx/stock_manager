@@ -51,6 +51,7 @@ services:
     environment:
       CADDY_DOMAIN: ${CADDY_DOMAIN:?Set CADDY_DOMAIN in the production .env}
       SITE_DOMAIN: ${SITE_DOMAIN:-site.localhost}
+      PET_MANAGER_DOMAIN: ${PET_MANAGER_DOMAIN:-pet-manager.localhost}
     depends_on:
       api:
         condition: service_healthy

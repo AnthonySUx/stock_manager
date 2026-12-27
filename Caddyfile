@@ -38,6 +38,29 @@
 	}
 }
 
+# Existing Caddy containers need a fallback before Compose gives them the new variable.
+{$PET_MANAGER_DOMAIN:pet-manager.localhost} {
+	@internal path /api/internal /api/internal/*
+
+	route {
+		respond @internal 404
+
+		request_body {
+			max_size 2MiB
+		}
+
+		encode zstd gzip {
+			match {
+				header Content-Type application/json*
+			}
+		}
+
+		reverse_proxy pet-api:8001 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}
+
 # Static intro site from site/. Set SITE_DOMAIN in the production .env and
 # point that hostname at this server to publish it. Without SITE_DOMAIN,
 # compose uses site.localhost, which is not reachable from outside.

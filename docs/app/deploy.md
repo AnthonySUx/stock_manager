@@ -52,14 +52,15 @@ login limits, rolling AI quotas, and background job scheduling use process memor
 | `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | Sender address and mail server settings for SMTP. Configure the provider's DNS records as described in [Accounts](accounts.md). |
 | `AI_RECIPE_ENABLED`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` and other `AI_*` keys | Optional. Turns on AI intake, Explore and voice input. See [Server configuration](setup.md#ai). |
 | `SITE_DOMAIN` | Optional. The hostname for the intro site, such as `www.example.com`. See [Intro site](#intro-site). Leave it unset to keep the site unpublished. |
+| `PET_MANAGER_DOMAIN` | Optional. The public Pet Manager hostname, such as `pet.example.com`. See [Pet Manager proxy](#pet-manager-proxy). Defaults to `pet-manager.localhost` when unset. |
 
 `docker-compose.prod.yml` sets `MEDIA_DIR` itself. Data lives in named
 volumes: `mysql_data` (database), `media_data` (photos), `caddy_data` and
 `caddy_config` (certificates and Caddy state). MySQL applies the passwords
 only when it first creates `mysql_data`.
 
-Caddy returns `404` for `/api/internal` and every path below it on the public
-hostname. Keep the lookup on the private network. If you replace Caddy with
+Caddy returns `404` for `/api/internal` and every path below it on both API
+hostnames. Keep the lookup on the private network. If you replace Caddy with
 Cloudflare Tunnel or another public ingress, block those paths there as well.
 
 ## First deployment
@@ -234,6 +235,41 @@ atomically. The summary lists what was applied. This also works with
 
 8. To refresh the recipe library, pull `~/HowToCook` and repeat step 4 of
    [First deployment](#first-deployment).
+
+## Pet Manager proxy
+
+Pet Manager uses its own Compose project, MySQL server, volumes and backups.
+Its API joins the `stock-manager-prod_proxy` network as `pet-api`. Caddy
+forwards the Pet Manager hostname to `pet-api:8001`. Pet Manager calls Stock
+Manager directly on the same network at `http://api:8000`.
+
+1. On the server, set `PET_MANAGER_CONFIRMATION_KEY` and
+   `PET_MANAGER_SERVICE_KEY` in the Stock Manager production `.env`. Copy the
+   matching values privately to Pet Manager as
+   `STOCK_MANAGER_CONFIRMATION_KEY` and `STOCK_MANAGER_SERVICE_KEY`. Use two
+   different keys and keep both environment files at mode `600`.
+2. Recreate the Stock Manager API container to apply both keys. A restart
+   alone keeps its previous environment.
+
+   ```sh
+   docker compose -f docker-compose.prod.yml up -d --wait --no-deps --force-recreate api
+   ```
+
+3. Deploy Pet Manager. Point a DNS A record for its subdomain at the same
+   server and set `PET_MANAGER_DOMAIN=pet.example.com` in the Stock Manager
+   production `.env`, substituting your own subdomain.
+4. Validate the configuration, recreate Caddy and check both API hostnames.
+
+   ```sh
+   docker compose -f docker-compose.prod.yml run --rm --no-deps -T caddy \
+     caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+   docker compose -f docker-compose.prod.yml up -d --wait --no-deps --force-recreate caddy
+   curl --fail --show-error --retry 10 --retry-all-errors https://stock.example.com/api/health
+   curl --fail --show-error --retry 10 --retry-all-errors https://pet.example.com/health
+   ```
+
+Caddy starts without Pet Manager. When the Pet Manager API is stopped, its
+hostname returns `502` and the Stock Manager hostname continues to work.
 
 ## Intro site
 
