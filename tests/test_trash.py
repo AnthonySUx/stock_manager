@@ -211,7 +211,7 @@ def test_deleted_recipe_and_stock_are_hidden_from_search_cook_dates_and_ai(clien
 
 
 def test_prune_expires_all_five_types_and_keeps_cutoff_row(client, db_session, monkeypatch):
-    now = utcnow()
+    now = utcnow().replace(microsecond=0)
     day = localization.today(db_session).isoformat()
     old = _item(client, db_session, name="Too old")
     cutoff = _item(client, db_session, name="Exactly thirty days")

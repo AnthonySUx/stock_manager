@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
 from datetime import timedelta
 from threading import Event, get_ident, local
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -310,7 +311,12 @@ def test_wait_timeout_and_download_keepalives(job_client, monkeypatch):
     job_id = _submit(client, json=_payload())
     path = f"{JOBS}/{job_id}"
     assert client.get(f"{path}?wait=25").json()["status"] == "running"
-    download = client.get(f"{path}/result-download")
+    # Advance the stream clock after its first keepalive without relying on database latency.
+    ticks = iter((0.0, 0.0, 0.0, ai_jobs.DOWNLOAD_WAIT))
+    download_loop = SimpleNamespace(time=lambda: next(ticks))
+    with monkeypatch.context() as clock:
+        clock.setattr(ai_jobs, "asyncio", SimpleNamespace(get_running_loop=lambda: download_loop))
+        download = client.get(f"{path}/result-download")
     assert download.headers["content-type"] == "application/json"
     assert download.content.startswith(b" ")
     assert download.json()["status"] == "running"
