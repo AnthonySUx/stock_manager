@@ -8,7 +8,7 @@ from stock_manager.api.meal_schemas import MealCreate, MealEntryInput, MealUpdat
 from stock_manager.api.photo_schemas import PhotoUpdate
 from stock_manager.api.recipe_archive import ArchivePhotoInput, ArchiveRecipe
 from stock_manager.api.recipe_schemas import IngredientInput, RecipeCreate, RecipeUpdate
-from stock_manager.api.routers.accounts import AccountPatch, LoginInput, RegisterInput
+from stock_manager.api.routers.accounts import AccountPatch, AccountResponse, LoginInput
 from stock_manager.api.routers.members import MemberCreate, MemberUpdate
 from stock_manager.api.routers.spaces import SpaceInput
 from stock_manager.api.wish_schemas import WishCreate
@@ -41,7 +41,7 @@ from tests.test_recipe_photos import image_bytes
     (MealEntryInput, models.MealEntry),
     (WishCreate, models.MealWish),
     (SpaceInput, models.Space),
-    (RegisterInput, models.Account),
+    (AccountResponse, models.Account),
     (LoginInput, models.AccountSession),
     (AccountPatch, models.Account),
 ])

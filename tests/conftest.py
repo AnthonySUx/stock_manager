@@ -7,6 +7,7 @@ dropped after each test):
     TEST_DATABASE_URL="mysql+pymysql://root@localhost/stock_manager_test?unix_socket=/tmp/mysql.sock" pytest
 """
 
+import asyncio
 import json
 import os
 from typing import Optional
@@ -31,6 +32,9 @@ from stock_manager.api.db import get_session  # noqa: E402
 from stock_manager.api.main import app, create_app  # noqa: E402
 from stock_manager.api.models import Base, Space  # noqa: E402
 from stock_manager.api.schema_version import stamp_head  # noqa: E402
+from tests import account_fixture  # noqa: E402
+
+fake_account_service = account_fixture.fake_account_service
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or "sqlite://"
 IS_SQLITE = TEST_DATABASE_URL.startswith("sqlite")
@@ -38,7 +42,7 @@ IS_SQLITE = TEST_DATABASE_URL.startswith("sqlite")
 test_engine = create_engine(
     TEST_DATABASE_URL,
     connect_args={"check_same_thread": False} if IS_SQLITE else {},
-    **({"poolclass": StaticPool} if IS_SQLITE else {}),
+    **({"poolclass": StaticPool} if IS_SQLITE else {"isolation_level": "READ COMMITTED"}),
 )
 
 
@@ -56,7 +60,7 @@ if IS_SQLITE:
 @pytest.fixture()
 def db_engine(request, tmp_path):
     # 任务写入与轮询请求会重叠，共用内存连接时请求回滚会撤销后台写入。
-    background_jobs = {"job_client", "dining_client"}.intersection(request.fixturenames)
+    background_jobs = {"job_client", "dining_client", "fake_account_service"}.intersection(request.fixturenames)
     if not IS_SQLITE or (not background_jobs and getattr(request, "param", None) != "file"):
         yield test_engine
         return
@@ -115,12 +119,15 @@ def isolate_job_uploads(tmp_path_factory):
         yield
 
 
-def _test_client(app, db_session, monkeypatch):
+def _test_client(app, db_session, monkeypatch, fake=None):
     """Use an isolated SQLite database and the test bearer token."""
     # Must patch before TestClient enters startup lifespan
     monkeypatch.setattr("stock_manager.api.main.engine", db_session.get_bind())
     monkeypatch.setenv("API_TOKEN", TEST_API_TOKEN)
     monkeypatch.delenv("API_AUTH_DISABLED", raising=False)
+    if fake is not None:
+        monkeypatch.setattr(app.state, "account_now", fake.now, raising=False)
+        monkeypatch.setattr(app.state, "fake_accounts", fake, raising=False)
 
     def override_get_session():
         legacy_space = db_session.info.pop("space_id")
@@ -142,8 +149,9 @@ def _test_client(app, db_session, monkeypatch):
 
 
 @pytest.fixture()
-def client(db_session, monkeypatch):
-    yield from _test_client(app, db_session, monkeypatch)
+def client(db_session, monkeypatch, request):
+    fake = request.getfixturevalue("fake_account_service") if "fake_account_service" in request.fixturenames else None
+    yield from _test_client(app, db_session, monkeypatch, fake)
 
 
 @pytest.fixture()
@@ -155,12 +163,11 @@ def docs_client(db_session, monkeypatch):
 @pytest.fixture(autouse=True)
 def _isolated_auth_config(monkeypatch):
     monkeypatch.setenv("AUTH_SECRET", "test-auth-secret")
-    monkeypatch.delenv("PET_MANAGER_CONFIRMATION_KEY", raising=False)
-    monkeypatch.delenv("PET_MANAGER_SERVICE_KEY", raising=False)
-    monkeypatch.delenv("AUTH_CLIENT_ITERATIONS", raising=False)
-    monkeypatch.delenv("LEGACY_API_TOKEN_ENABLED", raising=False)
-    monkeypatch.delenv("TRUSTED_PROXY_IP_HEADER", raising=False)
-    monkeypatch.setenv("EMAIL_DELIVERY", "disabled")
+    for name in (
+        "ACCOUNT_SERVICE_URL", "ACCOUNT_SERVICE_ID", "ACCOUNT_SERVICE_KEY", "ACCOUNT_NOTIFY_KEYS",
+        "PET_MANAGER_SERVICE_KEYS", "LEGACY_API_TOKEN_ENABLED",
+    ):
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture(autouse=True)
@@ -280,3 +287,41 @@ def fake_ai(monkeypatch):
     monkeypatch.setattr(ai_client, "_transport", httpx.MockTransport(fake.handle))
     ai_client.reload_config()
     return fake
+
+
+@pytest.fixture
+def account_client(fake_account_service, db_session, db_engine, monkeypatch):
+    monkeypatch.setattr("stock_manager.api.main.engine", db_engine)
+    monkeypatch.setenv("API_TOKEN", TEST_API_TOKEN)
+    monkeypatch.delenv("API_AUTH_DISABLED", raising=False)
+    app = create_app()
+    app.state.account_now = fake_account_service.now
+    tick = asyncio.Event()
+    waiting = asyncio.Event()
+
+    async def wait(delay):
+        if delay != 60:
+            await asyncio.Future()
+            return
+        waiting.set()
+        await tick.wait()
+        tick.clear()
+
+    async def periodic_tick():
+        await waiting.wait()
+        waiting.clear()
+        tick.set()
+        await waiting.wait()
+
+    app.state.account_wait = wait
+    app.state.periodic_tick = periodic_tick
+    sessions = sessionmaker(db_engine, autoflush=False)
+
+    def local_db():
+        with sessions() as db:
+            yield db
+
+    app.dependency_overrides[get_session] = local_db
+    with TestClient(app) as client:
+        assert fake_account_service.ready.wait(10)
+        yield client

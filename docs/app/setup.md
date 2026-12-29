@@ -17,17 +17,15 @@ default. The important ones:
 | `MYSQL_HOST_PORT`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` | Used by `docker-compose.yml`. Docker applies the passwords only when it creates the volume. |
 | `API_TOKEN` | Shared household token for the legacy sign-in. Required while `LEGACY_API_TOKEN_ENABLED=true` (the default). |
 | `AUTH_SECRET` | Required, also in development. Keep it stable across restarts. |
-| `PET_MANAGER_CONFIRMATION_KEY` | Optional signing key for `POST /api/account/confirmations`. Use at least 32 bytes and keep it distinct from `AUTH_SECRET` and `API_TOKEN`. A blank value disables the endpoint. |
-| `PET_MANAGER_SERVICE_KEY` | Optional bearer key for `POST /api/internal/accounts/exists`. Use at least 32 bytes and keep it distinct from the confirmation key, `AUTH_SECRET`, and `API_TOKEN`. A blank value disables the endpoint. |
+| `ACCOUNT_SERVICE_URL`, `ACCOUNT_SERVICE_ID`, `ACCOUNT_SERVICE_KEY`, `ACCOUNT_NOTIFY_KEYS` | Set together, or leave all blank for legacy-only use. The URL must be usable by phones and the backend. Use the account service UUID, its Stock Manager caller key, and one or two incoming notification keys. |
+| `PET_MANAGER_SERVICE_KEYS` | Optional bearer keys for Pet Manager's household import. Use one or two comma-separated keys. |
 | `API_HOST`, `API_PORT` | `127.0.0.1:8000` by default. Use `0.0.0.0` only on a trusted LAN. |
-| `TRUSTED_PROXY_IP_HEADER` | Client IP header for rate limits. Set it only when a trusted proxy is the only route to the API, for example `CF-Connecting-IP` behind Cloudflare Tunnel. |
-| `EMAIL_DELIVERY`, `SMTP_*` | Account email. See [Accounts](accounts.md). |
 | `MEDIA_DIR` | Writable directory for photos. Without it, photo endpoints are off and recipe covers are null. |
 | `API_DOCS_ENABLED` | `true` turns on `/docs`, `/redoc` and `/openapi.json`. They are public when enabled, so use this only locally. |
 | `API_AUTH_DISABLED` | `true` skips token checks. Local development only, never with `API_HOST=0.0.0.0`. |
 | `LOG_LEVEL` | Level of the server's own log lines. |
 
-Run one API worker. Sign-in limits, rolling AI quotas, and background job
+Run one API worker. Account reconciliation, rolling AI quotas, and background job
 scheduling use process memory. Daily AI usage and accepted jobs persist in the database.
 
 ### AI
@@ -88,7 +86,8 @@ See [Recipes](recipes.md#request-rules) for AI field limits, `validation_error`,
 
 ## Authentication
 
-`GET /api/health` is public. Everything else under `/api` needs a bearer token:
+`GET /api/health`, `GET /api/health/account-sync`, `GET /api/auth/config`,
+and `POST /api/auth/session` are public. Feature requests need a bearer token.
 
 - **Household token**: `Authorization: Bearer <API_TOKEN>`, with `X-Member-Id`
   to say which member acts. This is how the iOS app connects to a
@@ -98,9 +97,8 @@ See [Recipes](recipes.md#request-rules) for AI field limits, `validation_error`,
 
 A missing or wrong token returns `401` with `WWW-Authenticate: Bearer`.
 
-The private Pet Manager account lookup requires its dedicated service bearer
-key even with `API_AUTH_DISABLED=true`. Its public ingress must block
-`/api/internal` and its descendants. See [Production deployment](deploy.md).
+The two internal POST endpoints always require their own service keys,
+including when `API_AUTH_DISABLED=true`. See [Production deployment](deploy.md).
 
 ## Database migrations
 

@@ -2,30 +2,26 @@
 
 import json
 from datetime import datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import func, select
 
 from stock_manager.api import activity, media
 from stock_manager.api.category_services import get_category_by_slug
-from stock_manager.api.email_delivery import EmailDelivery
 from stock_manager.api.models import ActivityLog, HouseholdMember, Recipe, RecipeEquipment, RecipeIngredient, RecipeStep
 from stock_manager.api.recipe_schemas import RecipeCreate
 from stock_manager.api.recipe_services import recipe_draft_hash
 from tests.conftest import TEST_API_TOKEN
 from tests.helpers import make_item_create_payload, make_restock_create_payload
-from tests.test_accounts import bearer, credentials
+from tests.account_fixture import bearer, removal_headers
 from tests.test_recipe_photos import image_bytes
 
 _WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 _RECIPE_CHILD_TYPES = {"recipe_ingredient", "recipe_step", "recipe_equipment"}
 _NOT_LOGGED = {
-    ("POST", "/api/auth/email-code"): "Issuing a code does not change the account.",
-    ("POST", "/api/account/email"): "Issuing a code does not change the account.",
-    ("POST", "/api/account/confirmations"): "Signing a confirmation does not change the account.",
-    ("POST", "/api/internal/accounts/exists"): "Checking account existence only reads account IDs.",
-    ("POST", "/api/auth/prelogin"): "Prelogin reads public credential parameters.",
+    ("POST", "/api/internal/account-changed"): "A notification queues reconciliation.",
+    ("POST", "/api/internal/households/list"): "Reading households does not write activity.",
     ("POST", "/api/intake/parse"): "AI intake returns an unsaved draft.",
     ("POST", "/api/recipes/explore"): "AI exploration returns suggestions only.",
     ("POST", "/api/recipes/explore/stream"): "Streaming exploration returns suggestions only.",
@@ -63,7 +59,7 @@ def _last_id(db):
 
 
 @pytest.fixture
-def activity_client(tmp_path, monkeypatch, request):
+def activity_client(tmp_path, monkeypatch, request, fake_account_service):
     monkeypatch.setenv("MEDIA_DIR", str(tmp_path / "media"))
     return request.getfixturevalue("client")
 
@@ -275,18 +271,20 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
         checked.add((method, path))
         return response.json() if response.content else None
 
-    keys = credentials()
-    first = account_write("POST", "/api/auth/register", headers, {
-        **keys, "email": "audit@example.test", "display_name": "Audit", "device_name": "Test device",
-    })
-    second = account_write("POST", "/api/auth/login", headers, {
-        "email": "audit@example.test", "auth_key": keys["auth_key"], "device_name": "Other device",
-    })
+    fake = client.app.state.fake_accounts
+    first = account_write("POST", "/api/auth/session", headers, fake.issue_login("Audit"))
+    second = account_write("POST", "/api/auth/session", headers, fake.issue_login("Audit"))
     primary = bearer(first["token"])
-    account_write("POST", "/api/auth/logout", bearer(second["token"]))
-    account_write("PATCH", "/api/account", primary, {"ui_locale": "en"})
-    account_write("POST", "/api/account/password", primary, {**keys, "current_auth_key": keys["auth_key"]})
-    account_write("POST", "/api/account/sessions/revoke-others", primary, {"auth_key": keys["auth_key"]})
+    account_write("DELETE", "/api/auth/session", bearer(second["token"]))
+    account_write("PATCH", "/api/account", primary | {"Idempotency-Key": str(uuid4())}, {"ui_locale": "en"})
+    backup = account_write("POST", "/api/auth/session", headers, fake.issue_login("Audit"))
+    backup_auth = bearer(backup["token"])
+    backup_session = next(device["id"] for device in client.get("/api/auth/sessions", headers=backup_auth).json()
+                          if device["current"])
+    account_write("DELETE", f"/api/auth/sessions/{backup_session}", primary)
+    checked.remove(("DELETE", f"/api/auth/sessions/{backup_session}"))
+    checked.add(("DELETE", "/api/auth/sessions/{session_id}"))
+    account_write("POST", "/api/auth/sessions/revoke-others", primary)
     def space_write(method, template, action, authorization, *, body=None, **ids):
         last = _last_id(db)
         response = client.request(method, template.format(**ids), headers=authorization, json=body)
@@ -298,9 +296,7 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
         checked.add((method, template))
         return response.json() if response.content else None
 
-    guest = account_write("POST", "/api/auth/register", headers, {
-        **keys, "email": "guest-audit@example.test", "display_name": "Guest", "device_name": "Test device",
-    })
+    guest = account_write("POST", "/api/auth/session", headers, fake.issue_login("Guest"))
     guest_auth = bearer(guest["token"])
     room = space_write("POST", "/api/spaces", "create", primary, body={"name": "Audit shared space"})
     room_id = room["id"]
@@ -341,31 +337,13 @@ def test_every_write_route_has_a_transactional_activity_row(activity_client, db_
     invitation = space_write("POST", "/api/spaces/{space_id}/invites", "invite_create", primary, space_id=room_id)
     space_write("POST", "/api/spaces/join", "join", guest_auth, body=invitation)
     guest_member_id = _rows(db)[-1].member_id
-    space_write("DELETE", "/api/spaces/{space_id}/members/{member_id}", "remove", primary,
-                space_id=room_id, member_id=guest_member_id, body={"auth_key": keys["auth_key"]})
+    space_write("DELETE", "/api/spaces/{space_id}/members/{member_id}", "remove",
+                removal_headers(client, primary, room_id, guest_member_id), space_id=room_id, member_id=guest_member_id)
     assert any(row.entity_type == "space" and row.entity_id == str(room_id) for row in _rows(db))
     assert client.post(f"/api/spaces/{room_id}/leave", headers=primary).status_code == 204
     assert not any(row.entity_type == "space" and row.entity_id == str(room_id) for row in _rows(db))
     space_write("POST", "/api/spaces/claim-legacy", "claim_legacy", guest_auth,
                 body={"api_token": TEST_API_TOKEN, "member_id": actor_id})
-
-    messages = []
-    monkeypatch.setattr(EmailDelivery, "send", lambda self, message: messages.append(message))
-    monkeypatch.setattr(client.app.state, "email_delivery", EmailDelivery("log"))
-    before = _last_id(db)
-    assert client.post("/api/auth/email-code", json={"email": "audit@example.test", "purpose": "reset"}).status_code == 202
-    assert _last_id(db) == before
-    reset = account_write("POST", "/api/auth/reset-password", {}, {
-        **keys, "email": "audit@example.test", "device_name": "Reset device", "email_code": messages[-1].code,
-    })
-    primary = bearer(reset["token"])
-    before = _last_id(db)
-    assert client.post("/api/account/email", headers=primary, json={
-        "email": "updated-audit@example.test", "auth_key": keys["auth_key"],
-    }).status_code == 202
-    assert _last_id(db) == before
-    account_write("POST", "/api/account/email/confirm", primary, {"email_code": messages[-1].code})
-    account_write("DELETE", "/api/account", primary, {"auth_key": keys["auth_key"]})
 
     assert checked.isdisjoint(_NOT_LOGGED)
     assert checked | set(_NOT_LOGGED) == set(_write_routes(client.app.routes))

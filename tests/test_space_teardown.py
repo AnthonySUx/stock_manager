@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from stock_manager.api.models import Category, Meal, MealEntry, Recipe, Space, utcnow
 from stock_manager.api.space_scope import use_space
-from tests.test_accounts import bearer, credentials, register
+from tests.account_fixture import bearer, clean_deleted_account, sign_in
 from tests.test_spaces import _create
 
 
@@ -40,10 +40,9 @@ def _seed_space(db, space_id, global_recipe_id):
 
 
 @pytest.mark.parametrize("delete_account", [False, True], ids=["last-member-leaves", "delete-account"])
-def test_space_teardown(client, db_session, immediate_self_references, delete_account):
-    keys = credentials()
-    owner = bearer(register(client, **keys).json()["token"])
-    other = bearer(register(client, "other@example.test").json()["token"])
+def test_space_teardown(client, db_session, immediate_self_references, delete_account, fake_account_service):
+    owner = bearer(sign_in(client).json()["token"])
+    other = bearer(sign_in(client, "other@example.test").json()["token"])
     space_id = _create(client, owner)
     other_space_id = _create(client, other)
     personal_id = next(row["id"] for row in client.get("/api/spaces", headers=owner).json()
@@ -66,10 +65,10 @@ def test_space_teardown(client, db_session, immediate_self_references, delete_ac
     expected_recipes = db_session.execute(preserved_recipes).all()
 
     if delete_account:
-        response = client.request("DELETE", "/api/account", headers=owner, json={"auth_key": keys["auth_key"]})
+        clean_deleted_account(client, owner)
     else:
         response = client.post(f"/api/spaces/{space_id}/leave", headers=owner)
-    assert response.status_code == 204
+        assert response.status_code == 204
 
     assert (db_session.get(Space, personal_id) is None) == delete_account
     assert db_session.get(Space, space_id) is None

@@ -1,331 +1,315 @@
-"""Personal accounts, credential derivation and per-device authorization."""
+"""Shared-account login and local device lifecycles."""
 
-from datetime import timedelta
-from hashlib import sha256
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from uuid import uuid4
 
+import httpx
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 
-from stock_manager.api import account_services, auth
-from stock_manager.api.auth_kdf import DEFAULT_CLIENT_ITERATIONS, derive_client_keys, encode_base64url
-from stock_manager.api.main import app
-from stock_manager.api.models import Account, AccountSession, ActivityLog, utcnow
-from tests.conftest import TEST_API_TOKEN, test_engine as _test_engine
+from stock_manager.api import account_service
+from stock_manager.api.models import Account, AccountSession, DeletedSubject, Space
+from tests.account_fixture import (
+    NOTIFY_ROLLED_KEY, PET_KEY, PET_ROLLED_KEY, SERVICE_ID, assert_response, bearer, notice,
+)
 
-
-def credentials(password="test-password", salt=bytes(range(16)), iterations=DEFAULT_CLIENT_ITERATIONS):
-    key, _ = derive_client_keys(password, salt, iterations)
-    return {"salt": encode_base64url(salt), "auth_key": encode_base64url(key)}
+REDEEM = "/internal/v1/grants/redeem"
+STATUS = "/internal/v1/accounts/status"
 
 
-def register(client, email="owner@example.test", **overrides):
-    body = {
-        "email": email, "display_name": "Owner", "device_name": "Test device", **credentials(), **overrides,
-    }
-    return client.post("/api/auth/register", json=body)
 
 
-def login(client, email="owner@example.test", key=None, device="Second device"):
-    return client.post("/api/auth/login", json={
-        "email": email, "auth_key": key or credentials()["auth_key"], "device_name": device,
-    })
+def login(client, fake, name="Owner", **extra):
+    response = client.post("/api/auth/session", json=fake.issue_login(name, **extra))
+    assert_response("/api/auth/session", "post", response, 201)
+    client.portal.call(client.app.state.account_sync._queue.join)
+    return response.json()
 
 
-def bearer(token):
-    return {"Authorization": f"Bearer {token}"}
+def status_and_error(response):
+    return response.status_code, response.json()["code"]
 
 
-def test_display_name_limit_for_registration_and_profile_updates(client, db_session):
-    too_long = "名" * 31
-    response = register(client, display_name=too_long)
-    assert (response.status_code, response.json()["code"]) == (422, "validation_error")
-    assert response.json()["params"] == {}
-
-    device = "機" * 100
-    response = register(client, display_name="名" * 30, device_name=device)
-    assert response.status_code == 201
-    assert db_session.scalar(select(AccountSession.device_name)) == device
-    headers = bearer(response.json()["token"])
-
-    response = client.patch("/api/account", headers=headers, json={"display_name": too_long})
-    assert (response.status_code, response.json()["code"]) == (422, "validation_error")
-    assert response.json()["params"] == {}
-    name = "新" * 30
-    response = client.patch("/api/account", headers=headers, json={"display_name": name})
-    assert response.status_code == 200 and response.json()["display_name"] == name
-
-
-def test_registration_prelogin_login_logout_and_scope(client, db_session, monkeypatch):
-    email = "  OWNER@Example.Test  "
-    keys = credentials()
-    response = register(client, email, **keys)
-    assert response.status_code == 201
-    original = response.json()["token"]
-    account = db_session.scalar(select(Account))
-    session = db_session.scalar(select(AccountSession))
-    assert account.email == email.strip().lower()
-    assert account.auth_hash.startswith("scrypt$16384$8$1$")
-    assert keys["auth_key"] not in account.auth_hash
-    assert session.token_hash == sha256(original.encode()).hexdigest()
-    assert session.device_name == "Test device"
-
-    # Changing the server default does not change existing clients' credentials.
-    monkeypatch.setenv("AUTH_CLIENT_ITERATIONS", "700000")
-    assert client.post("/api/auth/prelogin", json={"email": email}).json() == {
-        "salt": keys["salt"], "iterations": DEFAULT_CLIENT_ITERATIONS,
-    }
-    unknown = client.post("/api/auth/prelogin", json={"email": " Other@Example.Test "}).json()
-    assert unknown["iterations"] == 700_000
-    assert unknown["salt"] != keys["salt"]
-    assert unknown == client.post("/api/auth/prelogin", json={"email": "other@example.test"}).json()
-    assert client.post("/api/auth/prelogin", json={"email": "third@example.test"}).json()["salt"] != unknown["salt"]
-
-    token = login(client, email, keys["auth_key"]).json()["token"]
-    assert token != original
-    assert client.get("/api/account", headers=bearer(token)).json() == {
-        "id": account.id, "display_name": "Owner", "ui_locale": "zh-CN",
-    }
-    profile = client.patch("/api/account", headers=bearer(token), json={"display_name": "New name", "ui_locale": "en"})
-    assert profile.json() == {"id": account.id, "display_name": "New name", "ui_locale": "en"}
-
-    missing_space = client.get("/api/items", headers=bearer(token))
-    assert (missing_space.status_code, missing_space.json()["code"]) == (422, "space_required")
-    monkeypatch.setenv("API_AUTH_DISABLED", "true")
-    missing_space = client.get("/api/items", headers=bearer(token))
-    assert (missing_space.status_code, missing_space.json()["code"]) == (422, "space_required")
-    own_space = client.get("/api/spaces", headers=bearer(token)).json()[0]["id"]
-    assert client.get("/api/items", headers={**bearer(token), "X-Space-Id": str(own_space)}).status_code == 200
-    denied = client.get("/api/items", headers={**bearer(token), "X-Space-Id": "2147483647"})
-    assert (denied.status_code, denied.json()["code"]) == (404, "space_not_found")
-    monkeypatch.delenv("API_AUTH_DISABLED")
+def test_legacy_and_disabled_service(client):
     assert client.get("/api/items").status_code == 200
-    assert client.get("/api/health", headers=bearer(token)).status_code == 200
-    assert client.get("/api/account", headers=bearer(TEST_API_TOKEN)).json()["code"] == "session_invalid"
-
-    assert client.post("/api/auth/logout", headers=bearer(token)).status_code == 204
-    assert client.get("/api/account", headers=bearer(token)).json()["code"] == "session_invalid"
-    business = client.get("/api/items", headers={**bearer(token), "X-Space-Id": str(own_space)})
-    assert (business.status_code, business.json()["code"]) == (401, "session_invalid")
-    assert client.get("/api/account", headers=bearer(original)).status_code == 200
-    duplicate = register(client, "owner@example.test", **keys)
-    assert duplicate.status_code == 409
-    assert duplicate.json()["code"] == "email_taken"
-    assert "owner@example.test" not in duplicate.text
+    assert client.get("/api/auth/config").status_code == 404
+    response = client.post("/api/auth/session", json={"code": "a" * 43, "verifier": "z" * 43, "device_name": "Phone"})
+    assert_response("/api/auth/session", "post", response, 503)
+    assert client.post("/api/internal/account-changed", content=b"{").status_code == 404
+    assert client.post("/api/internal/households/list", content=b"{").status_code == 404
+    assert not client.app.state.account_sync._tasks
 
 
-def test_account_mutations_require_current_key_and_keep_other_accounts(client, db_session):
-    original = credentials()
-    replacement = credentials("second password", salt=b"\xff" * 16)
-    third = credentials("third password")
-    first = bearer(register(client, **original).json()["token"])
-    other = bearer(login(client, key=original["auth_key"]).json()["token"])
-    independent = bearer(register(client, "another@example.test", **third).json()["token"])
+def test_config_login_and_local_device_operations(account_client, fake_account_service, db_session):
+    client, fake = account_client, fake_account_service
+    cfg = client.get("/api/auth/config")
+    assert_response("/api/auth/config", "get", cfg, 200)
+    assert cfg.json() == {"account_service_url": "http://account-service.test", "service_id": SERVICE_ID}
+    rejected = client.post("/api/auth/session", json={"verifier": "private-marker"})
+    assert_response("/api/auth/session", "post", rejected, 422)
+    assert "private-marker" not in rejected.text
 
-    payload = {**replacement, "current_auth_key": third["auth_key"]}
-    response = client.post("/api/account/password", headers=first, json=payload)
-    assert response.status_code == 422
-    assert response.json()["code"] == "auth_key_invalid"
-    assert client.get("/api/account", headers=other).status_code == 200
+    one = login(client, fake)
+    two = login(client, fake, display_name="Must not overwrite", locale="en")
+    other = login(client, fake, "Another")
+    assert one["account"] == two["account"]
+    assert one["token"] != two["token"]
+    assert db_session.scalar(select(func.count()).select_from(Account)) == 2
+    assert db_session.scalar(select(func.count()).select_from(Space).where(Space.kind == "personal")) == 2
+    assert one["token"] not in list(db_session.scalars(select(AccountSession.token_hash)))
 
-    payload["current_auth_key"] = original["auth_key"]
-    assert client.post("/api/account/password", headers=first, json=payload).status_code == 204
-    assert client.get("/api/account", headers=other).json()["code"] == "session_invalid"
-    assert client.get("/api/account", headers=first).status_code == 200
-    assert login(client, key=original["auth_key"]).json()["code"] == "login_invalid"
-    other = bearer(login(client, key=replacement["auth_key"]).json()["token"])
-    space_id = client.get("/api/spaces", headers=other).json()[0]["id"]
-    other_business = {**other, "X-Space-Id": str(space_id)}
+    own = bearer(one["token"])
+    response = client.get("/api/account", headers=own)
+    assert_response("/api/account", "get", response, 200)
+    assert response.json() == one["account"]
+    for body, key in (({}, str(uuid4())), ({"ui_locale": "en"}, "invalid"), ({"display_name": None}, str(uuid4()))):
+        assert_response("/api/account", "patch", client.patch(
+            "/api/account", headers=own | {"Idempotency-Key": key}, json=body,
+        ), 422)
+    edited = client.patch("/api/account", headers=own | {"Idempotency-Key": str(uuid4())},
+                          json={"ui_locale": "en", "display_name": "Updated"})
+    assert_response("/api/account", "patch", edited, 200)
+    assert edited.json()["display_name"] == "Updated"
 
-    for method, path in (("POST", "/api/account/sessions/revoke-others"), ("DELETE", "/api/account")):
-        response = client.request(method, path, headers=first, json={"auth_key": original["auth_key"]})
-        assert response.status_code == 422
-        assert response.json()["code"] == "auth_key_invalid"
-    assert client.get("/api/account", headers=other).status_code == 200
-    assert client.get("/api/items", headers=other_business).status_code == 200
-    current = {"auth_key": replacement["auth_key"]}
-    assert client.post("/api/account/sessions/revoke-others", headers=first, json=current).status_code == 204
-    assert client.get("/api/account", headers=other).json()["code"] == "session_invalid"
-    business = client.get("/api/items", headers=other_business)
-    assert (business.status_code, business.json()["code"]) == (401, "session_invalid")
-    assert client.get("/api/account", headers=first).status_code == 200
-
-    # Observe the two account operations before deletion removes their private history.
-    actions = {row.action for row in db_session.scalars(select(ActivityLog).execution_options(space_bypass=True))}
-    assert client.request("DELETE", "/api/account", headers=first, json=current).status_code == 204
-    assert client.get("/api/account", headers=first).json()["code"] == "session_invalid"
-    assert client.get("/api/account", headers=independent).status_code == 200
-    assert db_session.scalar(select(Account).where(Account.email == "owner@example.test")) is None
-    actions.update(row.action for row in db_session.scalars(select(ActivityLog).execution_options(space_bypass=True)))
-    assert {"account.password_change", "account.sessions_revoke", "account.delete"} <= actions
-
-
-def test_login_lock_and_unknown_email_uses_scrypt(client, monkeypatch):
-    key = credentials()["auth_key"]
-    other_key = credentials("wrong")["auth_key"]
-    register(client, auth_key=key)
-    now = 0.0
-    monkeypatch.setattr(client.app.state.account_limits, "clock", lambda: now)
-    original_scrypt = account_services.hashlib.scrypt
-    calls = []
-
-    def trace_scrypt(*args, **kwargs):
-        calls.append({name: kwargs[name] for name in ("n", "r", "p")})
-        return original_scrypt(*args, **kwargs)
-
-    monkeypatch.setattr(account_services.hashlib, "scrypt", trace_scrypt)
-    unknown = login(client, "absent@example.test", key)
-    for _ in range(5):
-        known = login(client, key=other_key)
-        assert known.status_code == unknown.status_code == 401
-        assert known.json() == unknown.json()
-    locked = login(client, key=key)
-    assert locked.status_code == 429
-    assert locked.json()["code"] == "login_locked"
-    assert locked.json()["params"] == {"retry_after": 900}
-    assert calls == [{"n": 16384, "r": 8, "p": 1}] * 6
-    now += 900
-    assert login(client, key=key).status_code == 200
+    devices = client.get("/api/auth/sessions", headers=own)
+    assert_response("/api/auth/sessions", "get", devices, 200)
+    assert len(devices.json()) == 2 and sum(row["current"] for row in devices.json()) == 1
+    foreign = client.get("/api/auth/sessions", headers=bearer(other["token"])).json()[0]["id"]
+    for identifier in (foreign, 2**31 - 1):
+        assert_response("/api/auth/sessions/{session_id}", "delete",
+                        client.delete(f"/api/auth/sessions/{identifier}", headers=own), 204)
+    assert client.get("/api/account", headers=bearer(other["token"])).status_code == 200
+    assert_response("/api/auth/sessions/{session_id}", "delete",
+                    client.delete("/api/auth/sessions/0", headers=own), 422)
+    assert_response("/api/auth/sessions/revoke-others", "post",
+                    client.post("/api/auth/sessions/revoke-others", headers=own), 204)
+    assert status_and_error(client.get("/api/account", headers=bearer(two["token"]))) == (401, "session_invalid")
+    assert_response("/api/auth/session", "delete", client.delete("/api/auth/session", headers=own), 204)
+    assert_response("/api/auth/session", "delete", client.delete("/api/auth/session", headers=own), 401)
 
 
-def test_sliding_expiry_and_hourly_prune(client, db_session, monkeypatch):
-    token = register(client).json()["token"]
-    headers = bearer(token)
-    row = db_session.scalar(select(AccountSession))
-    # MySQL 的会话时间字段只保留到秒。
-    starting_at = utcnow().replace(microsecond=0)
-    row.last_used_at = starting_at
+@pytest.mark.parametrize("error", [httpx.ReadTimeout("dropped"), httpx.ReadError("disconnected")])
+def test_login_retries_same_redemption_without_database_connection(account_client, fake_account_service, db_engine, error):
+    fake = fake_account_service
+    fake.errors[REDEEM] = [error]
+
+    async def no_db():
+        assert db_engine.pool.checkedout() == 0
+
+    fake.before_login_return = no_db
+    login(account_client, fake)
+    calls = [body for path, body in fake.requests if path == REDEEM]
+    assert len(calls) == 2 and calls[0] == calls[1]
+
+
+@pytest.mark.parametrize("response,expected", [
+    (httpx.Response(403, json={"code": "grant_invalid", "params": {}, "detail": "Invalid grant"}), 401),
+    (httpx.Response(401, json={"code": "service_key_invalid"}), 503),
+    (httpx.Response(429), 503),
+    (httpx.Response(500), 503),
+    (httpx.Response(302, headers={"Location": "http://different.test/secret"}), 503),
+    (httpx.Response(200, json=[]), 503),
+    (httpx.Response(200, json={"service_id": SERVICE_ID}), 503),
+])
+def test_login_failure_mapping(account_client, fake_account_service, response, expected, caplog):
+    fake = fake_account_service
+    fake.errors[REDEEM] = [response]
+    request = fake.issue_login()
+    actual = account_client.post("/api/auth/session", json=request)
+    assert_response("/api/auth/session", "post", actual, expected)
+    assert request["code"] not in caplog.text and request["verifier"] not in caplog.text
+
+
+def test_wrong_service_identity_and_local_stale_or_deleted_login(account_client, fake_account_service, db_session):
+    client, fake = account_client, fake_account_service
+    wrong = client.post("/api/auth/session", json=fake.issue_login(service_id=str(uuid4())))
+    assert_response("/api/auth/session", "post", wrong, 503)
+    account = login(client, fake, "Existing", version=2)
+    stale = client.post("/api/auth/session", json=fake.issue_login("Existing", version=1))
+    assert_response("/api/auth/session", "post", stale, 401)
+    row = db_session.get(Account, account["account"]["id"])
+    row.state = "deleted"
     db_session.commit()
+    deleted = client.post("/api/auth/session", json=fake.issue_login("Existing", version=3))
+    assert_response("/api/auth/session", "post", deleted, 401)
+    deleted_subject = fake.subject("Deleted")
+    db_session.add(DeletedSubject(subject=deleted_subject))
+    db_session.commit()
+    tombstone = client.post("/api/auth/session", json=fake.issue_login("Deleted"))
+    assert_response("/api/auth/session", "post", tombstone, 401)
 
-    now = starting_at + timedelta(minutes=59)
-    monkeypatch.setattr(auth, "utcnow", lambda: now)
+
+def test_twenty_first_logins_create_one_account_and_one_personal_space(account_client, fake_account_service, db_session):
+    bodies = [fake_account_service.issue_login("Concurrent") for _ in range(20)]
+    with ThreadPoolExecutor(max_workers=20) as workers:
+        responses = list(workers.map(lambda body: account_client.post("/api/auth/session", json=body), bodies))
+    for response in responses:
+        assert_response("/api/auth/session", "post", response, 201)
+    assert len({response.json()["token"] for response in responses}) == 20
+    assert db_session.scalar(select(func.count()).select_from(Account)) == 1
+    assert db_session.scalar(select(func.count()).select_from(Space).where(Space.kind == "personal")) == 1
+    assert db_session.scalar(select(func.count()).select_from(AccountSession)) == 20
+
+
+@pytest.mark.parametrize("state,missed_query", [("active", False), ("deleted", False), ("active", True)])
+def test_first_login_catches_notifications_that_arrive_before_commit(account_client, fake_account_service, state, missed_query):
+    client, fake = account_client, fake_account_service
+    body = fake.issue_login()
+    subject = fake.subject("owner")
+    in_flight = Event()
+    release = asyncio.Event()
+
+    async def delay_exchange():
+        in_flight.set()
+        await release.wait()
+
+    fake.before_login_return = delay_exchange
+    sync = client.app.state.account_sync
+    with ThreadPoolExecutor(max_workers=1) as workers:
+        pending = workers.submit(client.post, "/api/auth/session", json=body)
+        try:
+            assert in_flight.wait(10)
+            fake.versions[subject] = {"state": state, **({"session_version": 2} if state == "active" else {})}
+            count = len(fake.requests)
+            assert_response("/api/internal/account-changed", "post", notice(client, subject, key=NOTIFY_ROLLED_KEY), 202)
+            client.portal.call(sync._queue.join)
+            assert len(fake.requests) == count
+            if missed_query:
+                fake.errors[STATUS] = [httpx.Response(500)]
+        finally:
+            client.portal.call(release.set)
+        response = pending.result(10)
+    assert_response("/api/auth/session", "post", response, 201)
+    headers = bearer(response.json()["token"])
+    client.portal.call(sync._queue.join)
+    if missed_query:
+        assert client.get("/api/account", headers=headers).status_code == 200
+        fake.advance(seconds=60)
+        client.portal.call(client.app.state.periodic_tick)
+    assert status_and_error(client.get("/api/account", headers=headers)) == (401, "session_invalid")
+    if state == "deleted":
+        with sync.sessions() as db:
+            row = db.scalar(select(Account).where(Account.subject == subject))
+            assert row.state == "deleted" and row.deleted_seen_at == fake.now()
+
+
+def test_replay_after_change_with_existing_account_is_rejected(account_client, fake_account_service):
+    client, fake = account_client, fake_account_service
+    account = login(client, fake)["account"]
+    fake.versions[account["account_id"]]["session_version"] = 2
+    assert notice(client, account["account_id"]).status_code == 202
+    client.portal.call(client.app.state.account_sync._queue.join)
+    response = client.post("/api/auth/session", json=fake.issue_login("Owner"))
+    assert_response("/api/auth/session", "post", response, 401)
+
+
+def test_houses_private_keys_before_body_and_rotation(account_client, fake_account_service):
+    client, fake = account_client, fake_account_service
+    for path in ("/api/internal/households/list", "/api/internal/account-changed"):
+        assert_response(path, "post", client.post(path, content=b"{", headers=bearer("wrong")), 401)
+    owner = login(client, fake)
+    invited = login(client, fake, "Guest")
+    room = client.post("/api/spaces", json={"name": "Shared"}, headers=bearer(owner["token"])).json()
+    code = client.post(f"/api/spaces/{room['id']}/invites", headers=bearer(owner["token"])).json()
+    assert client.post("/api/spaces/join", json=code, headers=bearer(invited["token"])).status_code == 200
+    for key in (PET_KEY, PET_ROLLED_KEY):
+        response = client.post("/api/internal/households/list", headers=bearer(key),
+                               json={"account_id": owner["account"]["account_id"]})
+        assert_response("/api/internal/households/list", "post", response, 200)
+        (household,) = response.json()["households"]
+        assert household["name"] == "Shared"
+        assert {member["account_id"] for member in household["members"]} == {
+            owner["account"]["account_id"], invited["account"]["account_id"],
+        }
+
+
+def test_local_expiry_and_refresh(account_client, fake_account_service, db_session):
+    client, fake = account_client, fake_account_service
+    headers = bearer(login(client, fake)["token"])
+    old = fake.now()
+    fake.advance(minutes=50)
     assert client.get("/api/account", headers=headers).status_code == 200
-    db_session.refresh(row)
-    assert row.last_used_at == starting_at
-
-    now = starting_at + timedelta(hours=1)
+    session = db_session.scalar(select(AccountSession))
+    assert session.last_used_at == old
+    fake.advance(minutes=11)
     assert client.get("/api/account", headers=headers).status_code == 200
-    refreshed_at = now
-    row = db_session.scalar(select(AccountSession))
-    assert row.last_used_at == refreshed_at
-    now += timedelta(days=90)
-    assert client.get("/api/account", headers=headers).json()["code"] == "session_invalid"
-    business = client.get("/api/items", headers=headers)
-    assert (business.status_code, business.json()["code"]) == (401, "session_invalid")
-
-    monkeypatch.setattr("stock_manager.api.ai_job_runner.utcnow", lambda: now)
-    db_session.rollback()
-    client.app.state.ai_jobs.prune()
-    assert db_session.scalar(select(AccountSession)) is None
+    db_session.expire_all()
+    assert session.last_used_at == fake.now()
+    fake.advance(days=30)
+    assert status_and_error(client.get("/api/account", headers=headers)) == (401, "session_invalid")
 
 
-def test_account_errors_and_activity_redact_input(client, db_session):
-    email = "private@example.test"
-    key = credentials()
-    registered = register(client, email, **key).json()
-    response = client.post("/api/auth/login", json={"email": email, "auth_key": [key], "device_name": []})
-    assert response.status_code == 422
-    assert response.json()["code"] == "validation_error"
-    invalid = register(client, email, **{**key, "salt": key["salt"] + "="})
-    assert invalid.status_code == 422
-    assert invalid.json()["code"] == "auth_key_invalid"
-    rows = list(db_session.scalars(select(ActivityLog).execution_options(space_bypass=True)))
-    for secret in (email, *key.values(), registered["token"]):
-        assert secret not in (response.text + invalid.text + str([row.changes for row in rows]))
-    assert rows[0].changes == {}
-    assert rows[0].member_id is None
+@pytest.mark.parametrize("settings", [
+    {"ACCOUNT_SERVICE_URL": ""},
+    {"ACCOUNT_SERVICE_URL": "http://secret-config@example.test/?secret-config=true"},
+    {"ACCOUNT_SERVICE_ID": "secret-config"},
+    {"ACCOUNT_SERVICE_KEY": "secret-config"},
+    {"ACCOUNT_NOTIFY_KEYS": "short"},
+    {"PET_MANAGER_SERVICE_KEYS": "short"},
+    {"ACCOUNT_NOTIFY_KEYS": "a" * 32 + "," + "a" * 32},
+])
+def test_configuration_rejects_errors_without_values(fake_account_service, monkeypatch, settings):
+    for name, value in settings.items():
+        monkeypatch.setenv(name, value)
+    with pytest.raises(RuntimeError) as exc:
+        account_service.configuration()
+    assert not any(value and value in str(exc.value) for value in settings.values())
 
 
-def test_legacy_flag_disables_shared_token_but_keeps_sessions(client, monkeypatch):
-    token = register(client).json()["token"]
-    monkeypatch.setenv("LEGACY_API_TOKEN_ENABLED", "false")
-    assert client.get("/api/items").status_code == 401
-    assert client.get("/api/account", headers=bearer(token)).status_code == 200
+def test_admin_exports_tombstones_and_unpurged_deleted_subjects(account_client, fake_account_service, monkeypatch, capsys):
+    from stock_manager import admin
+
+    client, fake = account_client, fake_account_service
+    active = login(client, fake, "Active")["account"]
+    observed = login(client, fake, "Deleted")["account"]
+    tombstone = str(uuid4())
+    sessions = client.app.state.account_sessions
+    with sessions.begin() as db:
+        db.get(Account, observed["id"]).state = "deleted"
+        db.add_all([DeletedSubject(subject=tombstone), DeletedSubject(subject=observed["account_id"])])
+    monkeypatch.setattr(admin, "SessionLocal", sessions)
+    assert admin.main(["deleted-subjects"]) == 0
+    output = capsys.readouterr().out.splitlines()
+    assert output == sorted([tombstone, observed["account_id"]])
+    assert active["account_id"] not in output
 
 
-def test_auth_secret_required_even_in_development(monkeypatch):
-    monkeypatch.setattr("stock_manager.api.main.engine", _test_engine)
-    monkeypatch.setenv("API_AUTH_DISABLED", "true")
-    monkeypatch.delenv("AUTH_SECRET")
-    with pytest.raises(RuntimeError, match="AUTH_SECRET is required"):
-        with TestClient(app):
-            pass
+def test_legacy_binding_script_preview_and_apply(account_client, fake_account_service, monkeypatch, db_session, capsys):
+    from scripts import bind_legacy_member
+    from stock_manager.api.models import HouseholdMember
+
+    client, fake = account_client, fake_account_service
+    profile = login(client, fake)["account"]
+    response = client.post("/api/members", headers=bearer("test-api-token"), json={"name": "Unbound", "color": "#007AFF"})
+    assert response.status_code == 201
+    member_id = response.json()["id"]
+    monkeypatch.setattr(bind_legacy_member, "SessionLocal", client.app.state.account_sessions)
+    assert bind_legacy_member.main([]) == 0
+    output = capsys.readouterr().out
+    assert "Unbound" in output and "Owner" in output and profile["account_id"] not in output
+    ids = [str(profile["id"]), str(member_id)]
+    assert bind_legacy_member.main(ids) == 0
+    assert db_session.get(HouseholdMember, member_id).account_id is None
+    assert bind_legacy_member.main(ids + ["--apply"]) == 0
+    db_session.expire_all()
+    assert db_session.get(HouseholdMember, member_id).account_id == profile["id"]
+    assert bind_legacy_member.main(ids + ["--apply"]) == 1
 
 
-def test_password_confirmation_lock_is_shared_and_expires(client, monkeypatch):
-    keys = credentials()
-    other_keys = credentials("other account password")
-    wrong_key = credentials("wrong password")["auth_key"]
-    first = bearer(register(client, **keys).json()["token"])
-    second = bearer(register(client, "another@example.test", **other_keys).json()["token"])
-    now = 100.0
-    monkeypatch.setattr(client.app.state.account_limits, "clock", lambda: now)
+def test_login_unexpected_error_and_duplicate_payload_are_sanitized(account_client, fake_account_service, monkeypatch, caplog):
+    client, fake = account_client, fake_account_service
+    markers = fake.issue_login()
+    fake.errors[REDEEM] = [httpx.Response(200, content=b'{"kind":"login","kind":"confirmation"}')]
+    assert_response("/api/auth/session", "post", client.post("/api/auth/session", json=markers), 503)
+    from stock_manager.api import account_services
 
-    # Successful confirmations do not spend the account's budget.
-    for _ in range(5):
-        response = client.post("/api/account/sessions/revoke-others", headers=first, json={"auth_key": keys["auth_key"]})
-        assert response.status_code == 204
+    def fail(*args):
+        raise RuntimeError(f"Server failure involving {markers['code']} and {markers['verifier']}")
 
-    attempts = (
-        ("POST", "/api/account/password", {**keys, "current_auth_key": wrong_key}),
-        ("POST", "/api/account/sessions/revoke-others", {"auth_key": wrong_key}),
-        ("DELETE", "/api/account", {"auth_key": wrong_key}),
-        ("POST", "/api/account/sessions/revoke-others", {"auth_key": wrong_key}),
-        ("DELETE", "/api/account", {"auth_key": wrong_key}),
-    )
-    for method, path, body in attempts:
-        response = client.request(method, path, headers=first, json=body)
-        assert response.status_code == 422
-        assert response.json()["code"] == "auth_key_invalid"
-
-    locked = client.post("/api/account/password", headers=first, json={**keys, "current_auth_key": keys["auth_key"]})
-    assert locked.status_code == 429
-    assert locked.json()["code"] == "login_locked"
-    assert locked.json()["params"] == {"retry_after": 900}
-    response = client.post(
-        "/api/account/sessions/revoke-others", headers=second, json={"auth_key": other_keys["auth_key"]},
-    )
-    assert response.status_code == 204
-
-    now += 900
-    response = client.post("/api/account/sessions/revoke-others", headers=first, json={"auth_key": keys["auth_key"]})
-    assert response.status_code == 204
-
-
-def _prefill_login_ip(client, ip, attempts=50):
-    for _ in range(attempts):
-        client.app.state.account_limits.charge(("login_ip", ip, 900, 50), code="login_locked")
-
-
-def _login_from_proxy(client, email, header_value):
-    return client.post(
-        "/api/auth/login",
-        headers={"CF-Connecting-IP": header_value},
-        json={"email": email, "device_name": "Test device", "auth_key": encode_base64url(bytes(32))},
-    )
-
-
-def test_login_ignores_proxy_header_by_default(client):
-    _prefill_login_ip(client, "testclient")
-    result = _login_from_proxy(client, "one@example.test", "198.51.100.1")
-    assert result.status_code == 429
-    assert result.json()["code"] == "login_locked"
-
-
-def test_login_counts_the_first_trusted_proxy_ip_separately(client, monkeypatch):
-    monkeypatch.setenv("TRUSTED_PROXY_IP_HEADER", "CF-Connecting-IP")
-    _prefill_login_ip(client, "198.51.100.1", attempts=49)
-    assert _login_from_proxy(client, "one@example.test", " 198.51.100.1 , 198.51.100.2 ").status_code == 401
-    blocked = _login_from_proxy(client, "two@example.test", "198.51.100.1")
-    assert blocked.status_code == 429
-    assert blocked.json()["code"] == "login_locked"
-    assert _login_from_proxy(client, "three@example.test", "198.51.100.2").status_code == 401
-
-
-def test_login_uses_connection_ip_when_trusted_proxy_header_is_empty_or_invalid(client, monkeypatch):
-    monkeypatch.setenv("TRUSTED_PROXY_IP_HEADER", "CF-Connecting-IP")
-    _prefill_login_ip(client, "testclient")
-    for value in ("", "invalid, 198.51.100.1", "fe80::1%eth0"):
-        result = _login_from_proxy(client, "one@example.test", value)
-        assert result.status_code == 429
-        assert result.json()["code"] == "login_locked"
+    monkeypatch.setattr(account_services, "login", fail)
+    out = client.post("/api/auth/session", json=markers)
+    assert status_and_error(out) == (500, "internal_error")
+    for marker in (markers["code"], markers["verifier"]):
+        assert marker not in out.text and marker not in caplog.text

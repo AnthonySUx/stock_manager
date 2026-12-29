@@ -3,7 +3,7 @@
 This guide runs Stock Manager on a small Ubuntu server. It has been tested
 with 2 vCPUs and 2 GB of RAM. MySQL and the API use private Docker networks.
 Caddy is the public entry point. The API runs a single Uvicorn worker because
-login limits, rolling AI quotas, and background job scheduling use process memory.
+account reconciliation, rolling AI quotas, and background job scheduling use process memory.
 
 ## Prepare the server
 
@@ -42,14 +42,11 @@ login limits, rolling AI quotas, and background job scheduling use process memor
 | `MYSQL_ROOT_PASSWORD` | A strong, unique MySQL administrator password. |
 | `MYSQL_PASSWORD` | A different strong password for the application user, `stock_user`. |
 | `DATABASE_URL` | A SQLAlchemy URL using `mysql+pymysql`, user `stock_user`, the application password, host `mysql`, port `3306`, and database `stock_manager`. Percent-encode any reserved characters in the password within the URL. |
-| `AUTH_SECRET` | A random secret for account sessions. Keep it stable, and make it different from `API_TOKEN`. |
-| `PET_MANAGER_CONFIRMATION_KEY` | Optional signing key for Pet Manager password confirmations. Share it only with the Pet Manager backend. Use a separate value of at least 32 bytes. |
-| `PET_MANAGER_SERVICE_KEY` | Optional bearer key for Pet Manager account lookups over the private network. Use a separate value of at least 32 bytes. |
+| `AUTH_SECRET` | A random secret for invitation codes. Keep it stable, and make it different from `API_TOKEN`. |
+| `ACCOUNT_SERVICE_URL`, `ACCOUNT_SERVICE_ID`, `ACCOUNT_SERVICE_KEY`, `ACCOUNT_NOTIFY_KEYS` | Set together, or leave all blank for legacy-only use. The URL must be usable by phones and the backend. Use the account service UUID, its Stock Manager caller key, and one or two incoming notification keys. |
+| `PET_MANAGER_SERVICE_KEYS` | Optional bearer keys for Pet Manager's household import. Use one or two comma-separated keys. |
 | `API_TOKEN` | A random household token. The iOS app connects with it today. Required while `LEGACY_API_TOKEN_ENABLED=true` (the default). |
 | `API_DOCS_ENABLED` | Set to `false` in production. |
-| `TRUSTED_PROXY_IP_HEADER` | Set to `X-Real-IP`. Caddy overwrites this header with the address of the connecting client. The header is trustworthy because the API has no published port and clients reach it through Caddy. |
-| `EMAIL_DELIVERY` | Use `smtp` for account verification and recovery by email, or `disabled` when intentionally running without email. |
-| `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | Sender address and mail server settings for SMTP. Configure the provider's DNS records as described in [Accounts](accounts.md). |
 | `AI_RECIPE_ENABLED`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` and other `AI_*` keys | Optional. Turns on AI intake, Explore and voice input. See [Server configuration](setup.md#ai). |
 | `SITE_DOMAIN` | Optional. The hostname for the intro site, such as `www.example.com`. See [Intro site](#intro-site). Leave it unset to keep the site unpublished. |
 
@@ -58,9 +55,13 @@ volumes: `mysql_data` (database), `media_data` (photos), `caddy_data` and
 `caddy_config` (certificates and Caddy state). MySQL applies the passwords
 only when it first creates `mysql_data`.
 
-Caddy returns `404` for `/api/internal` and every path below it on the public
-hostname. Keep the lookup on the private network. If you replace Caddy with
-Cloudflare Tunnel or another public ingress, block those paths there as well.
+Caddy permits only the exact POST routes `/api/internal/account-changed`
+and `/api/internal/households/list` under `/api/internal`. Their callers
+authenticate with separate Bearer keys of at least 32 bytes. Use distinct
+values for all application and service keys. During rotation the receiving
+service accepts both keys until the sender switches. Monitor account sync
+via `/api/health/account-sync`. Keep `/api/health` as the container health
+check.
 
 ## First deployment
 

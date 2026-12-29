@@ -5,7 +5,9 @@ from datetime import timedelta
 
 from sqlalchemy import delete, select, update
 
-from stock_manager.api import ai_job_runner, localization
+from stock_manager.api import (
+    ai_job_runner, dining_services, localization, meal_services, recipe_services, services,
+)
 from stock_manager.api.category_services import get_category_by_slug
 from stock_manager.api.models import (
     DiningNote, HouseholdMember, Item, Meal, MealEntry, Recipe, RecipeUsageHistory, RestockItem, utcnow,
@@ -67,8 +69,14 @@ def test_all_five_types_can_be_restored_by_another_member(db_session, tmp_path, 
         else:
             photos[kind] = f"{parent}/photos/{photo.json()['id']}/image"
 
-    for _, resource, record in records:
-        response = client.delete(f"/api/{resource}/{record['id']}", headers=actor_headers)
+    # MySQL stores these deletion timestamps with second precision.
+    deleted_at = utcnow().replace(microsecond=0) - timedelta(seconds=len(records))
+    for index, (_, resource, record) in enumerate(records):
+        with monkeypatch.context() as clock:
+            moment = deleted_at + timedelta(seconds=index)
+            for module in (services, recipe_services, meal_services, dining_services):
+                clock.setattr(module, "utcnow", lambda: moment)
+            response = client.delete(f"/api/{resource}/{record['id']}", headers=actor_headers)
         assert response.status_code in (200, 204)
         assert client.get(f"/api/{resource}/{record['id']}").status_code == 404
     assert all(client.get(path).status_code == 404 for path in photos.values())

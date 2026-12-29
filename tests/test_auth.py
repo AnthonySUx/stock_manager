@@ -3,7 +3,6 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from stock_manager.api.auth_kdf import encode_base64url
 from stock_manager.api.main import app
 from tests.conftest import TEST_API_TOKEN
 
@@ -15,7 +14,7 @@ PROTECTED = [
     ("get", "/api/categories"),
     ("post", "/api/items/clean"),
 ]
-UNKNOWN_SESSION = encode_base64url(b"x" * 32)
+UNKNOWN_SESSION = "x" * 43
 
 
 @pytest.fixture()

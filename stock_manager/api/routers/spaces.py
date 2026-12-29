@@ -3,16 +3,17 @@
 from hmac import compare_digest
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Path, Request
+from fastapi import APIRouter, Depends, Header, Path, Request
 from pydantic import BaseModel, BeforeValidator, StringConstraints
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import account_services, media, space_services
+from stock_manager.api.account_service import CanonicalUUID, Code
 from stock_manager.api.auth import AuthContext, configured_token, legacy_enabled, require_auth
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
-from stock_manager.api.space_scope import legacy_id
 from stock_manager.api.models import HouseholdMember, Space
 from stock_manager.api.schemas import SQL_INTEGER_MAX
 
@@ -28,10 +29,6 @@ class SpaceInput(BaseModel):
 
 class JoinInput(BaseModel):
     code: str
-
-
-class RemoveInput(BaseModel):
-    auth_key: str
 
 
 class SpaceResponse(BaseModel):
@@ -156,15 +153,36 @@ def leave(space_id: int, auth: CurrentAuth, db: DB, request: Request):
         media.delete_files_if_unused(db, digest)
 
 
-@router.delete("/{space_id}/members/{member_id}", status_code=204)
-def remove_member(space_id: int, member_id: int, body: RemoveInput, auth: CurrentAuth, db: DB, request: Request):
-    account, _ = account_services.lock_current_account(db, auth)
-    space, member = space_services.member_space(db, space_id, account.id)
-    target = space_services.removal_target(db, space, member, member_id)
-    account_services.confirm_key(account, body.auth_key, request.app.state.account_limits)
-    space_services.remove(db, space, member, target)
+def _check_removal(space_id: int, member_id: int, auth: AuthContext, db: Session, version=None):
+    account, _ = account_services.lock_current_account(db, auth, observed_version=version)
+    space, actor = space_services.member_space(db, space_id, account.id)
+    target = space_services.removal_target(db, space, actor, member_id)
+    return account, space, actor, target
+
+
+def _prepare_removal(space_id: int, member_id: int, auth: AuthContext, db: Session) -> str:
+    try:
+        account, _, _, _ = _check_removal(space_id, member_id, auth, db)
+        return account.subject
+    finally:
+        db.rollback()
+
+
+def _finish_removal(space_id: int, member_id: int, auth: AuthContext, db: Session, version: int) -> None:
+    _, space, actor, target = _check_removal(space_id, member_id, auth, db, version)
+    space_services.remove(db, space, actor, target)
     db.commit()
 
+
+@router.delete("/{space_id}/members/{member_id}", status_code=204)
+async def remove_member(
+    space_id: int, member_id: int, auth: CurrentAuth, db: DB, request: Request,
+    code: Annotated[Code, Header(alias="X-Action-Confirmation")],
+    request_id: Annotated[CanonicalUUID, Header(alias="Idempotency-Key")],
+):
+    subject = await run_in_threadpool(_prepare_removal, space_id, member_id, auth, db)
+    version = await request.app.state.account_service.confirmation(code, request_id, subject, space_id, member_id)
+    await run_in_threadpool(_finish_removal, space_id, member_id, auth, db, version)
 
 
 class ClaimInput(BaseModel):
@@ -179,30 +197,7 @@ def claim_legacy(body: ClaimInput, auth: CurrentAuth, db: DB):
     if not legacy_enabled() or not token or not compare_digest(token.encode(), body.api_token.encode()):
         raise invalid
     account, _ = account_services.lock_current_account(db, auth)
-    space_id = legacy_id(db)
-    if space_id is None or not 0 < body.member_id <= 2**31 - 1:
-        raise invalid
-    space = space_services.lock_space(db, space_id)
-    member = db.scalar(select(HouseholdMember).where(
-        HouseholdMember.id == body.member_id, HouseholdMember.space_id == space.id,
-        HouseholdMember.archived_at.is_(None), HouseholdMember.account_id.is_(None),
-    ).with_for_update())
-    if member is None or db.scalar(space_services.active_members(space.id).where(
-        HouseholdMember.account_id == account.id,
-    ).with_for_update()) is not None:
-        raise invalid
-    from stock_manager.api import activity
-    from stock_manager.api.models import utcnow
-
-    member.account_id = account.id
-    member.joined_at = utcnow()
-    if space.remover_account_id is None:
-        space.remover_account_id = account.id
-    activity.record(
-        db, member=member, entity_type="space", entity_id=space.id, action="space.claim_legacy",
-        changes={}, operation_id=activity.new_operation_id(), space_id=space.id,
-    )
-    db.flush()
+    space, member = space_services.bind_legacy_member(db, account, body.member_id)
     result = _response(space, account.id, member.id, _member_count(db, space.id))
     db.commit()
     return result

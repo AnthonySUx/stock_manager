@@ -11,17 +11,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.utils import is_body_allowed_for_status_code
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import get_route_path
 
 from stock_manager import __version__
-from stock_manager.api import ai_client, media, pet_manager
+from stock_manager.api import ai_client, media
 from stock_manager.api.ai_job_runner import AIJobRunner
 from stock_manager.api.ai_job_services import job_directory
-from stock_manager.api.account_limits import AccountLimits
+from stock_manager.api.account_service import AccountService, configuration
+from stock_manager.api.account_sync import AccountSync
+from stock_manager.api.models import utcnow
 from stock_manager.api.auth import account_route, check_auth_config, require_auth
 from stock_manager.api.schema_version import check_schema_current
 from stock_manager.api.body_limit import BodyLimitMiddleware
 from stock_manager.api.db import engine
-from stock_manager.api.email_delivery import EmailDelivery
 from stock_manager.api.errors import APIError
 from stock_manager.api.members import MemberPinAttempts
 from stock_manager.api.rate_limit import AIRateLimiter
@@ -45,6 +47,24 @@ def configure_logging() -> None:
     level = os.getenv("LOG_LEVEL", "INFO").strip().upper()
     value = logging.getLevelName(level)  # an int for a known level name
     app_logger.setLevel(value if isinstance(value, int) else logging.INFO)
+    access = logging.getLogger("uvicorn.access")
+    if not any(isinstance(item, _AccessLogFilter) for item in access.filters):
+        access.addFilter(_AccessLogFilter())
+
+
+def _private_path(path: str) -> bool:
+    return account_route(path) or path.startswith("/api/internal/") or path == "/api/health/account-sync"
+
+
+class _AccessLogFilter(logging.Filter):
+    def filter(self, record):
+        if isinstance(record.args, tuple) and len(record.args) == 5:
+            address, method, url, version, status = record.args
+            path = url.partition("?")[0]
+            if _private_path(path):
+                path = "/api/[account-route]"
+            record.args = (address, method, path, version, status)
+        return True
 
 
 configure_logging()
@@ -65,13 +85,11 @@ async def lifespan(app: FastAPI):
     here (#49).
     """
     check_auth_config()
-    pet_manager.configure_keys(app)
-    app.state.email_delivery = EmailDelivery.from_env()
+    settings = configuration()
     check_schema_current(engine)
     ai_client.reload_config()  # read and validate AI settings once (#66)
     media.reload_config()
     app.state.ai_rate_limiter = AIRateLimiter.from_env()
-    app.state.account_limits = AccountLimits()
     app.state.member_pin_attempts = MemberPinAttempts()
     from sqlalchemy.orm import sessionmaker
     from stock_manager.api.category_services import seed_default_categories
@@ -89,11 +107,24 @@ async def lifespan(app: FastAPI):
                 if space_id != app.state.legacy_space_id:
                     seed_space_settings(session)
                 session.commit()
+    app.state.account_sessions = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    app.state.account_now = getattr(app.state, "account_now", utcnow)
+    service = app.state.account_service = AccountService(settings)
+    sync = app.state.account_sync = AccountSync(
+        service, app.state.account_sessions, app.state.account_now,
+        **({"wait": app.state.account_wait} if hasattr(app.state, "account_wait") else {}),
+    )
+    if settings.url is not None:
+        sync.start()
+    else:
+        logging.getLogger(__name__).info("Shared account service is disabled")
     runner = app.state.ai_jobs = AIJobRunner(engine, job_directory())
     runner.start()
     try:
         yield
     finally:
+        await sync.close()
+        await service.close()
         await runner.stop()
 
 # CORS — only browser clients (e.g. Expo web) are affected; native iOS/Android
@@ -148,7 +179,7 @@ async def request_validation_error_handler(request: Request, exc: RequestValidat
     # Invalid numeric input may contain a non-finite float that JSON cannot echo.
     errors = exc.errors()
     path = request.url.path
-    if account_route(path):
+    if _private_path(get_route_path(request.scope)):
         # Both validation inputs and location paths can contain user-supplied secrets.
         return _error_response(422, "validation_error", {}, "Invalid account request")
     if (
@@ -179,6 +210,10 @@ def health():
     return {"status": "ok", "version": __version__}
 
 
+def account_sync_health(request: Request):
+    return request.app.state.account_sync.health()
+
+
 def create_app() -> FastAPI:
     docs_enabled = os.getenv("API_DOCS_ENABLED", "false").strip().lower() == "true"
     app = FastAPI(
@@ -199,10 +234,21 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @app.middleware("http")
+    async def protect_account_errors(request: Request, call_next):
+        if not _private_path(get_route_path(request.scope)):
+            return await call_next(request)
+        try:
+            return await call_next(request)
+        except Exception:
+            logging.getLogger(__name__).error("Account request failed")
+            return _error_response(500, "internal_error", {}, "Internal Server Error")
+
     app.include_router(accounts.auth_router, prefix="/api/auth", tags=["Authentication"])
     app.include_router(accounts.account_router, prefix="/api/account", tags=["Account"])
-    app.include_router(accounts.confirmation_router, prefix="/api/account", tags=["Account"])
-    app.include_router(internal_accounts.router, prefix="/api/internal/accounts", tags=["Internal"])
+    app.include_router(internal_accounts.notifications, prefix="/api/internal", tags=["Internal"])
+    app.include_router(internal_accounts.households, prefix="/api/internal", tags=["Internal"])
+    app.add_api_route("/api/health/account-sync", account_sync_health, methods=["GET"])
     app.include_router(spaces.router, prefix="/api/spaces", tags=["Spaces"])
 
     # Business routes retain the shared API token. Health is public.

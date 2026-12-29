@@ -1,0 +1,1592 @@
+openapi: 3.1.0
+info:
+  title: Account Service API
+  version: 0.1.0
+  description: 'The account service API. See [design.md](../design.md). Phones call `/v1`. Only app backends call `/internal/v1`. Every response has `Cache-Control: no-store`. `challenge` is the SHA-256 of the `verifier` text, encoded as unpadded base64url.
+
+
+    账号服务的接口。设计见 [design.zh-CN.md](../design.zh-CN.md)。`/v1` 由手机调用，`/internal/v1` 只由 app 后端调用。所有返回都带 `Cache-Control: no-store`。`challenge` 是 `verifier` 这段文字的 SHA-256，再用无填充的 base64url 编码。'
+  license:
+    name: PolyForm Noncommercial 1.0.0
+    url: https://polyformproject.org/licenses/noncommercial/1.0.0
+servers:
+- url: https://account.example.com
+security: []
+paths:
+  /health:
+    get:
+      tags:
+      - Service / 服务
+      operationId: getHealth
+      summary: Health check / 健康检查
+      description: 'Checks only this service and its own database.
+
+
+        只检查自己和自己的数据库。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: ok
+                  version:
+                    type: string
+                required:
+                - status
+                - version
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      security: []
+  /v1/config:
+    get:
+      tags:
+      - Sign in / 登录
+      operationId: getConfig
+      summary: Read public settings / 读取公开设置
+      description: 'Use this `client_iterations` when registering. When `email_verification` is `false`, registration needs no code, and passwords cannot be reset or email addresses changed by email. The phone must refuse fewer than 600000 iterations.
+
+
+        注册时用这里的 `client_iterations`。`email_verification` 为 `false` 时，注册不需要验证码，也不能用邮件重设密码或改邮箱。次数低于 600000 时手机必须拒绝。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service_id:
+                    type: string
+                    format: uuid
+                  email_verification:
+                    type: boolean
+                  client_iterations:
+                    type: integer
+                    minimum: 600000
+                    maximum: 2147483647
+                required:
+                - service_id
+                - email_verification
+                - client_iterations
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+  /v1/prelogin:
+    post:
+      tags:
+      - Sign in / 登录
+      operationId: prelogin
+      summary: Get key derivation settings / 取盐值和次数
+      description: 'Send either `email` or `account_id`. An unknown account gets a stable fake salt. The phone must refuse fewer than 600000 iterations. Registration, password changes and resets all use a new random salt. Registration uses the iterations from `/v1/config`, and the other two use the iterations returned here.
+
+
+        `email` 和 `account_id` 二选一。不存在时返回固定的假盐值。次数低于 600000 时手机必须拒绝。注册、改密码和重设密码都用新的随机盐值。注册用 `/v1/config` 的次数，另外两个用本接口返回的次数。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prelogin'
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - validation_error
+        '429':
+          description: '`login_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - login_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - type: object
+                properties:
+                  email:
+                    type: string
+                    format: email
+                    maxLength: 254
+                required:
+                - email
+                additionalProperties: false
+              - type: object
+                properties:
+                  account_id:
+                    type: string
+                    format: uuid
+                required:
+                - account_id
+                additionalProperties: false
+  /v1/email-codes:
+    post:
+      tags:
+      - Sign in / 登录
+      operationId: sendEmailCode
+      summary: Send a code / 发验证码
+      description: 'Returns 202 whether or not the address is registered. A code lasts 10 minutes, and a new one replaces the old one.
+
+
+        不管邮箱有没有注册都返回 202。验证码 10 分钟有效，新的会让旧的失效。'
+      responses:
+        '202':
+          description: OK / 成功
+        '409':
+          description: '`email_disabled`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_disabled
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - validation_error
+        '429':
+          description: '`email_code_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_code_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                purpose:
+                  enum:
+                  - register
+                  - reset
+                locale:
+                  type: string
+                  enum:
+                  - zh-CN
+                  - en
+              required:
+              - email
+              - purpose
+              - locale
+              additionalProperties: false
+  /v1/register:
+    post:
+      tags:
+      - Sign in / 登录
+      operationId: register
+      summary: Create an account / 注册
+      description: 'Returns a login code. `email_code` is required when `email_verification` is `true`.
+
+
+        成功后直接返回登录码。`email_verification` 为 `true` 时必须有 `email_code`。'
+      responses:
+        '201':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginCode'
+        '409':
+          description: '`email_taken`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_taken
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`email_code_invalid` / `auth_key_invalid` / `validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_code_invalid
+                      - auth_key_invalid
+                      - validation_error
+        '429':
+          description: '`email_code_locked` / `register_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_code_locked
+                      - register_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                email_code:
+                  type: string
+                  pattern: ^[0-9]{6}$
+                display_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 30
+                locale:
+                  type: string
+                  enum:
+                  - zh-CN
+                  - en
+                salt:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{22}$
+                auth_key:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                client_id:
+                  type: string
+                  enum:
+                  - stock_manager
+                  - pet_manager
+                challenge:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+              required:
+              - email
+              - display_name
+              - locale
+              - salt
+              - auth_key
+              - client_id
+              - challenge
+              additionalProperties: false
+  /v1/login:
+    post:
+      tags:
+      - Sign in / 登录
+      operationId: login
+      summary: Sign in / 登录
+      description: 'An unknown address and a wrong password get the same answer.
+
+
+        邮箱不存在和密码错误的返回一样。'
+      responses:
+        '201':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginCode'
+        '401':
+          description: '`login_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - login_invalid
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`auth_key_invalid` / `validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - auth_key_invalid
+                      - validation_error
+        '429':
+          description: '`login_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - login_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                auth_key:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                locale:
+                  type: string
+                  enum:
+                  - zh-CN
+                  - en
+                client_id:
+                  type: string
+                  enum:
+                  - stock_manager
+                  - pet_manager
+                challenge:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+              required:
+              - email
+              - auth_key
+              - locale
+              - client_id
+              - challenge
+              additionalProperties: false
+  /v1/password-reset:
+    post:
+      tags:
+      - Sign in / 登录
+      operationId: resetPassword
+      summary: Reset the password / 重设密码
+      description: 'Raises `session_version` by 1, which ends every earlier session in both apps.
+
+
+        `session_version` 加 1，两个 app 的旧会话全部失效。'
+      responses:
+        '201':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginCode'
+        '409':
+          description: '`email_disabled`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_disabled
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`email_code_invalid` / `auth_key_invalid` / `validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_code_invalid
+                      - auth_key_invalid
+                      - validation_error
+        '429':
+          description: '`email_code_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_code_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+                email_code:
+                  type: string
+                  pattern: ^[0-9]{6}$
+                salt:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{22}$
+                auth_key:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                client_id:
+                  type: string
+                  enum:
+                  - stock_manager
+                  - pet_manager
+                challenge:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+              required:
+              - email
+              - email_code
+              - salt
+              - auth_key
+              - client_id
+              - challenge
+              additionalProperties: false
+  /v1/account/password:
+    post:
+      tags:
+      - Account / 账号
+      operationId: changePassword
+      summary: Change the password / 改密码
+      description: 'Raises `session_version` by 1, which ends every session in both apps. The current device signs in again with the returned login code.
+
+
+        `session_version` 加 1，两个 app 的所有会话失效。当前设备用返回的登录码重新登录。'
+      responses:
+        '201':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginCode'
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`auth_key_invalid` / `validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - auth_key_invalid
+                      - validation_error
+        '429':
+          description: '`login_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - login_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_id:
+                  type: string
+                  format: uuid
+                current_auth_key:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                salt:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{22}$
+                auth_key:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                client_id:
+                  type: string
+                  enum:
+                  - stock_manager
+                  - pet_manager
+                challenge:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+              required:
+              - account_id
+              - current_auth_key
+              - salt
+              - auth_key
+              - client_id
+              - challenge
+              additionalProperties: false
+  /v1/account/email:
+    post:
+      tags:
+      - Account / 账号
+      operationId: requestEmailChange
+      summary: Start an email change / 申请改邮箱
+      description: 'Sends a code to the new address. If that address is taken, only the confirmation step says so, with `email_taken`.
+
+
+        验证码发到新邮箱。新邮箱已被占用时这里不提示，确认时才返回 `email_taken`。'
+      responses:
+        '202':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  change_id:
+                    type: string
+                    format: uuid
+                required:
+                - change_id
+        '409':
+          description: '`email_disabled`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_disabled
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`auth_key_invalid` / `validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - auth_key_invalid
+                      - validation_error
+        '429':
+          description: '`login_locked` / `email_code_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - login_locked
+                      - email_code_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_id:
+                  type: string
+                  format: uuid
+                auth_key:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                new_email:
+                  type: string
+                  format: email
+                  maxLength: 254
+              required:
+              - account_id
+              - auth_key
+              - new_email
+              additionalProperties: false
+  /v1/account/email/confirm:
+    post:
+      tags:
+      - Account / 账号
+      operationId: confirmEmailChange
+      summary: Finish an email change / 确认改邮箱
+      description: 'Does not sign anyone out. The old address gets a notice.
+
+
+        不登出。旧邮箱会收到通知。'
+      responses:
+        '204':
+          description: OK / 成功
+        '409':
+          description: '`email_taken` / `email_disabled`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_taken
+                      - email_disabled
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`email_code_invalid` / `validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_code_invalid
+                      - validation_error
+        '429':
+          description: '`email_code_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - email_code_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                change_id:
+                  type: string
+                  format: uuid
+                email_code:
+                  type: string
+                  pattern: ^[0-9]{6}$
+              required:
+              - change_id
+              - email_code
+              additionalProperties: false
+  /v1/account/sign-out-everywhere:
+    post:
+      tags:
+      - Account / 账号
+      operationId: signOutEverywhere
+      summary: Sign out of both apps on all devices / 全部登出
+      description: 'Raises `session_version` by 1. This includes the current device.
+
+
+        `session_version` 加 1，包括当前设备。'
+      responses:
+        '204':
+          description: OK / 成功
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`auth_key_invalid` / `validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - auth_key_invalid
+                      - validation_error
+        '429':
+          description: '`login_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - login_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_id:
+                  type: string
+                  format: uuid
+                auth_key:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+              required:
+              - account_id
+              - auth_key
+              additionalProperties: false
+  /v1/account/delete:
+    post:
+      tags:
+      - Account / 账号
+      operationId: deleteAccount
+      summary: Delete the account / 注销账号
+      description: 'Both apps sign the person out, then clean up their own data. This cannot be undone. The confirmation page must say that both apps are affected.
+
+
+        两个 app 都会登出，之后各自清理数据。不能撤销。确认页要写明两个 app 都受影响。'
+      responses:
+        '204':
+          description: OK / 成功
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`auth_key_invalid` / `validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - auth_key_invalid
+                      - validation_error
+        '429':
+          description: '`login_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - login_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_id:
+                  type: string
+                  format: uuid
+                auth_key:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+              required:
+              - account_id
+              - auth_key
+              additionalProperties: false
+  /v1/confirmations:
+    post:
+      tags:
+      - Account / 账号
+      operationId: createConfirmation
+      summary: Confirm an action with the password / 用密码确认操作
+      description: 'The code lasts 5 minutes and works for this one action in this one app.
+
+
+        确认码 5 分钟有效，只能用于这一个 app 的这一个操作。'
+      responses:
+        '201':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  confirmation:
+                    type: string
+                    pattern: ^[A-Za-z0-9_-]{43}$
+                  expires_at:
+                    type: string
+                    format: date-time
+                required:
+                - confirmation
+                - expires_at
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`auth_key_invalid` / `validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - auth_key_invalid
+                      - validation_error
+        '429':
+          description: '`login_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - login_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_id:
+                  type: string
+                  format: uuid
+                auth_key:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                client_id:
+                  type: string
+                  enum:
+                  - stock_manager
+                  - pet_manager
+                action:
+                  $ref: '#/components/schemas/Action'
+                resource:
+                  $ref: '#/components/schemas/Resource'
+              required:
+              - account_id
+              - auth_key
+              - client_id
+              - action
+              - resource
+              additionalProperties: false
+  /internal/v1/grants/redeem:
+    post:
+      tags:
+      - Internal / 内部
+      operationId: redeemGrant
+      summary: Redeem a code / 兑换登录码或确认码
+      description: 'The service key decides which app is calling. Retrying with the same `redemption_id` while the code is valid succeeds again for the same account and `session_version`, and a different one fails. `display_name` and `locale` are always the current values. Codes also stop working when the account''s `session_version` changes.
+
+
+        app 由服务密钥决定。同一个 `redemption_id` 在有效期内重试会再次成功，账号和 `session_version` 不变，换一个就失败。`display_name` 和 `locale` 总是返回当前的值。账号的 `session_version` 变了，未用的码也失效。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/LoginIdentity'
+                - $ref: '#/components/schemas/ConfirmedAction'
+        '401':
+          description: '`service_key_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - service_key_invalid
+        '403':
+          description: '`grant_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - grant_invalid
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - validation_error
+        '429':
+          description: '`service_key_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - service_key_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - type: object
+                properties:
+                  kind:
+                    const: login
+                  code:
+                    type: string
+                    pattern: ^[A-Za-z0-9_-]{43}$
+                  verifier:
+                    type: string
+                    pattern: ^[A-Za-z0-9_-]{43}$
+                  redemption_id:
+                    type: string
+                    format: uuid
+                required:
+                - kind
+                - code
+                - verifier
+                - redemption_id
+                additionalProperties: false
+              - type: object
+                properties:
+                  kind:
+                    const: confirmation
+                  code:
+                    type: string
+                    pattern: ^[A-Za-z0-9_-]{43}$
+                  redemption_id:
+                    type: string
+                    format: uuid
+                required:
+                - kind
+                - code
+                - redemption_id
+                additionalProperties: false
+      security:
+      - serviceKey: []
+  /internal/v1/accounts/status:
+    post:
+      tags:
+      - Internal / 内部
+      operationId: getAccountStatus
+      summary: Read account status / 批量查状态
+      description: 'Every ID sent must come back exactly once. If the database fails, the whole request fails. There are no partial results.
+
+
+        每个传入的编号都必须正好返回一次。数据库出错时整个请求失败，不返回部分结果。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service_id:
+                    type: string
+                    format: uuid
+                  accounts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AccountStatus'
+                required:
+                - service_id
+                - accounts
+        '401':
+          description: '`service_key_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - service_key_invalid
+        '413':
+          description: '`request_too_large`: over 64 KB / 超过 64 KB'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - request_too_large
+        '422':
+          description: '`validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - validation_error
+        '429':
+          description: '`service_key_locked`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - service_key_locked
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds / 秒
+        '500':
+          description: '`internal_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - internal_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  minItems: 1
+                  maxItems: 500
+                  uniqueItems: true
+              required:
+              - account_ids
+              additionalProperties: false
+      security:
+      - serviceKey: []
+components:
+  securitySchemes:
+    serviceKey:
+      type: http
+      scheme: bearer
+      description: Each app backend has its own key. While a key is being replaced, the old and new keys both work / 每个 app 后端用自己的密钥，更换期间新旧两把都有效
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        params:
+          type: object
+          additionalProperties: true
+        detail:
+          type: string
+      required:
+      - code
+      - params
+      - detail
+    Prelogin:
+      type: object
+      properties:
+        salt:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{22}$
+        iterations:
+          type: integer
+          minimum: 600000
+          maximum: 2147483647
+      required:
+      - salt
+      - iterations
+    LoginCode:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{43}$
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - code
+      - expires_at
+    Action:
+      type: string
+      enum:
+      - space.remove_member
+    Resource:
+      type: object
+      properties:
+        space_id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        member_id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      required:
+      - space_id
+      - member_id
+      additionalProperties: false
+    LoginIdentity:
+      type: object
+      properties:
+        service_id:
+          type: string
+          format: uuid
+        kind:
+          const: login
+        account_id:
+          type: string
+          format: uuid
+        session_version:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        locale:
+          type: string
+          enum:
+          - zh-CN
+          - en
+      required:
+      - service_id
+      - kind
+      - account_id
+      - session_version
+      - display_name
+      - locale
+    ConfirmedAction:
+      type: object
+      properties:
+        service_id:
+          type: string
+          format: uuid
+        kind:
+          const: confirmation
+        account_id:
+          type: string
+          format: uuid
+        session_version:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        action:
+          $ref: '#/components/schemas/Action'
+        resource:
+          $ref: '#/components/schemas/Resource'
+      required:
+      - service_id
+      - kind
+      - account_id
+      - session_version
+      - action
+      - resource
+    AccountStatus:
+      oneOf:
+      - type: object
+        properties:
+          account_id:
+            type: string
+            format: uuid
+          state:
+            const: active
+          session_version:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+        required:
+        - account_id
+        - state
+        - session_version
+      - type: object
+        properties:
+          account_id:
+            type: string
+            format: uuid
+          state:
+            enum:
+            - deleted
+            - unknown
+        required:
+        - account_id
+        - state

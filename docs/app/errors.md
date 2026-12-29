@@ -222,29 +222,17 @@ the stream. See [Server configuration](setup.md#ai) for what counts.
 
 | Code | HTTP | Meaning |
 | --- | --- | --- |
-| `email_taken` | 409 | The email address is already in use. |
-| `login_invalid` | 401 | The login credentials could not be verified. |
-| `login_locked` | 429 | Too many login or password confirmation attempts. Wait for `params.retry_after` seconds. |
-| `session_invalid` | 401 | The device session is missing, invalid, revoked, or expired. |
-| `auth_key_invalid` | 422 | The key or salt is malformed, or re-authentication failed. |
+| `login_code_invalid` | 401 | The login code cannot establish a local session. Start sign-in again. |
+| `session_invalid` | 401 | The device session is missing, revoked, stale, or expired. |
+| `account_service_unavailable` | 503 | The upstream account service could not complete sign-in or confirmation. Existing local sessions can continue. |
+| `account_sync_stale` | 503 | Account sync has gone more than 10 minutes without a full successful cycle. |
+| `confirmation_invalid` | 403 | The account service confirmation did not authorize this member removal. |
+| `service_key_invalid` | 401 | The internal endpoint did not receive a valid key. |
 
-`POST /api/account/confirmations` returns `404 not_found` when its signing key
-is unset. Invalid request fields return `422 validation_error` with empty
-`params` and no submitted values.
-
-`POST /api/internal/accounts/exists` returns `404 not_found` if the service
-key is unset and `401 service_key_invalid` for a missing or incorrect service
-key. Invalid ID lists return `422 validation_error` with empty `params` and
-no submitted values. A lookup failure returns `500 internal_error`.
-
-## Email verification
-
-Accepted verification-code requests return HTTP 202 with an empty body.
-
-| Code | HTTP | Meaning |
-| --- | --- | --- |
-| `email_code_invalid` | 422 | The verification code is missing, wrong, used, or expired. |
-| `email_code_locked` | 429 | Too many send or verification attempts. Wait for `params.retry_after` seconds. |
+A disabled integration returns `404 not_found` for config or its private
+routes. Invalid account request fields return `422 validation_error`
+without submitted values. The account service owns all password and email
+verification errors.
 
 ## Spaces and membership
 
