@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import account_services, media, space_services
-from stock_manager.api.account_service import CanonicalUUID, Code
+from stock_manager.api.account_service import Code, PublicUUID
 from stock_manager.api.auth import AuthContext, configured_token, legacy_enabled, require_auth
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
@@ -178,7 +178,7 @@ def _finish_removal(space_id: int, member_id: int, auth: AuthContext, db: Sessio
 async def remove_member(
     space_id: int, member_id: int, auth: CurrentAuth, db: DB, request: Request,
     code: Annotated[Code, Header(alias="X-Action-Confirmation")],
-    request_id: Annotated[CanonicalUUID, Header(alias="Idempotency-Key")],
+    request_id: Annotated[PublicUUID, Header(alias="Idempotency-Key")],
 ):
     subject = await run_in_threadpool(_prepare_removal, space_id, member_id, auth, db)
     version = await request.app.state.account_service.confirmation(code, request_id, subject, space_id, member_id)

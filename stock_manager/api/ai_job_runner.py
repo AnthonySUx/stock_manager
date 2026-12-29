@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, defer, sessionmaker
 from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import ai_client, media
+from stock_manager.api.account_diagnostics import log_failure
 from stock_manager.api.ai_job_schemas import JobDetail, JobSummary
 from stock_manager.api.ai_job_services import ACTIVE_STATUSES, clean_uploads, finish_job, job_not_found
 from stock_manager.api.auth import SESSION_LIFETIME
@@ -191,8 +192,8 @@ class AIJobRunner:
             await asyncio.sleep(CLEANUP_INTERVAL)
             try:
                 await run_in_threadpool(self.prune)
-            except Exception:
-                logger.error("Could not prune expired records")
+            except Exception as exc:
+                log_failure(logger, "Could not prune expired records", exc)
 
     def list_jobs(self, space_id: int) -> list[JobSummary]:
         with self.sessions() as db:

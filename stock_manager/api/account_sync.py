@@ -9,6 +9,7 @@ from sqlalchemy.exc import OperationalError
 from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import media, space_services
+from stock_manager.api.account_diagnostics import log_failure
 from stock_manager.api.account_service import Unavailable
 from stock_manager.api.account_services import lock_account, record_account, revoke_sessions
 from stock_manager.api.db import begin_account_write
@@ -40,6 +41,7 @@ class AccountSync:
         self._queued = set()
         self._serial = asyncio.Lock()
         self._tasks = []
+        self._stopping = False
         self._lower = set()
 
     def start(self):
@@ -49,12 +51,13 @@ class AccountSync:
         ]
 
     async def close(self):
+        self._stopping = True
         for task in self._tasks:
             task.cancel()
         await asyncio.gather(*self._tasks, return_exceptions=True)
 
     def enqueue(self, subject):
-        if subject in self._queued:
+        if self._stopping or subject in self._queued:
             return
         try:
             self._queue.put_nowait(subject)
@@ -107,21 +110,27 @@ class AccountSync:
         try:
             states = await self.service.statuses([subject for _, subject in rows])
             for account_id, subject in rows:
+                if self._stopping:
+                    return False
                 await run_in_threadpool(self._apply, account_id, states[subject])
-        except Unavailable:
-            logger.warning("Account state query failed")
+        except Unavailable as exc:
+            log_failure(logger, "Account state query failed", exc, level=logging.WARNING)
             return False
-        except Exception:
-            logger.error("Local account sync failed")
+        except Exception as exc:
+            log_failure(logger, "Local account sync failed", exc)
             return False
         return True
 
     async def poll(self):
         async with self._serial:
+            if self._stopping:
+                return False
             try:
                 rows = await run_in_threadpool(self._local_rows)
-            except Exception:
-                logger.error("Could not list local accounts for sync")
+            except Exception as exc:
+                log_failure(logger, "Could not list local accounts for sync", exc)
+                return False
+            if self._stopping:
                 return False
             success = True if rows else await self._fetch_and_apply([])
             for batch in _batches(rows):
@@ -132,21 +141,24 @@ class AccountSync:
             return success
 
     async def _periodic(self):
-        while True:
+        while not self._stopping:
             await self.poll()
-            await self.wait(60)
+            if not self._stopping:
+                await self.wait(60)
 
     async def _hints(self):
-        while True:
+        while not self._stopping:
             subject = await self._queue.get()
             self._queued.discard(subject)
             try:
                 async with self._serial:
+                    if self._stopping:
+                        return
                     rows = await run_in_threadpool(self._local_rows, subject)
-                    if rows:
+                    if rows and not self._stopping:
                         await self._fetch_and_apply(rows)
-            except Exception:
-                logger.error("Could not process an account change hint")
+            except Exception as exc:
+                log_failure(logger, "Could not process an account change hint", exc)
             finally:
                 self._queue.task_done()
 
@@ -182,12 +194,18 @@ class AccountSync:
 
     async def clean(self):
         async with self._serial:
+            if self._stopping:
+                return
             try:
                 total, candidates = await run_in_threadpool(self._eligible)
                 confirmed = []
                 for rows in _batches(candidates):
+                    if self._stopping:
+                        return
                     states = await self.service.statuses([subject for _, subject in rows])
                     for account_id, subject in rows:
+                        if self._stopping:
+                            return
                         status = states[subject]
                         if status.state == "deleted":
                             confirmed.append((account_id, subject))
@@ -196,26 +214,30 @@ class AccountSync:
                 if len(confirmed) > 3 and len(confirmed) * 5 > total:
                     logger.error("Account cleanup stopped because too many accounts were selected")
                     return
-            except Exception:
-                logger.warning("Account cleanup could not verify its candidates")
+            except Exception as exc:
+                log_failure(logger, "Account cleanup could not verify its candidates", exc, level=logging.WARNING)
                 return
 
             for account_id, subject in confirmed:
+                if self._stopping:
+                    return
                 try:
                     await run_in_threadpool(self._cleanup_one, account_id, subject)
-                except Exception:
-                    logger.error("Account cleanup failed for local account %d", account_id)
+                except Exception as exc:
+                    log_failure(logger, "Account cleanup failed", exc)
 
     async def _nightly(self):
-        while True:
+        while not self._stopping:
             now = self.now()
             scheduled = now.replace(hour=CLEANUP_HOUR, minute=0, second=0, microsecond=0)
             if scheduled < now:
                 scheduled += timedelta(days=1)
             await self.wait((scheduled - now).total_seconds())
+            if self._stopping:
+                return
             await self.clean()
             # Ensure an exactly-on-the-hour clock cannot schedule the same cleanup twice.
-            if self.now() <= scheduled:
+            if not self._stopping and self.now() <= scheduled:
                 await self.wait(1)
 
 

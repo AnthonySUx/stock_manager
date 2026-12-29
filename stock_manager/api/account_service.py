@@ -18,6 +18,19 @@ from stock_manager.api.auth import auth_secret, configured_token
 from stock_manager.api.errors import APIError
 from stock_manager.api.schemas import StrictPositiveSQLInteger
 
+
+try:
+    from asyncio import timeout as _timeout
+except ImportError:
+    from contextlib import asynccontextmanager
+
+    from anyio import fail_after
+
+    @asynccontextmanager
+    async def _timeout(seconds):
+        with fail_after(seconds):
+            yield
+
 logger = logging.getLogger(__name__)
 _transport = None
 Code = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{43}$")]
@@ -210,19 +223,20 @@ class AccountService:
     async def _call(self, method, path, payload, *, redeem=False):
         async def send():
             headers = {"Authorization": b"Bearer " + self.settings.key} if method != "GET" else {}
-            return await asyncio.wait_for(
-                self._http.request(method, path, json=payload, headers=headers), timeout=5,
-            )
+            # Run in the calling task so a completed response cannot swallow a cancellation.
+            async with _timeout(5):
+                return await self._http.request(method, path, json=payload, headers=headers)
 
         if self.settings.url is None:
             raise Unavailable()
         try:
             if redeem:
-                await asyncio.wait_for(self._slots.acquire(), timeout=5)
+                async with _timeout(5):
+                    await self._slots.acquire()
                 try:
                     try:
                         response = await send()
-                    except (asyncio.TimeoutError, httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
+                    except (TimeoutError, asyncio.TimeoutError, httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError):
                         response = await send()
                 finally:
                     self._slots.release()
@@ -239,7 +253,7 @@ class AccountService:
                     and isinstance(error.get("detail"), str)
                 ):
                     raise InvalidGrant()
-        except (asyncio.TimeoutError, httpx.HTTPError, ValueError, AttributeError, RecursionError):
+        except (TimeoutError, asyncio.TimeoutError, httpx.HTTPError, ValueError, AttributeError, RecursionError):
             pass
         raise Unavailable()
 

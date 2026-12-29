@@ -1,7 +1,9 @@
 """Shared-account login and local device lifecycles."""
 
 import asyncio
+import re
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from threading import Event
 from uuid import uuid4
 
@@ -32,14 +34,20 @@ def status_and_error(response):
     return response.status_code, response.json()["code"]
 
 
-def test_legacy_and_disabled_service(client):
+def test_legacy_and_disabled_service(client, monkeypatch):
     assert client.get("/api/items").status_code == 200
     assert client.get("/api/auth/config").status_code == 404
     response = client.post("/api/auth/session", json={"code": "a" * 43, "verifier": "z" * 43, "device_name": "Phone"})
     assert_response("/api/auth/session", "post", response, 503)
     assert client.post("/api/internal/account-changed", content=b"{").status_code == 404
     assert client.post("/api/internal/households/list", content=b"{").status_code == 404
-    assert not client.app.state.account_sync._tasks
+    sync = client.app.state.account_sync
+    assert not sync._tasks
+    response = client.get("/api/health/account-sync")
+    assert response.status_code == 404
+    monkeypatch.setattr(sync, "now", lambda: sync.started + timedelta(minutes=11))
+    after_grace = client.get("/api/health/account-sync")
+    assert (after_grace.status_code, after_grace.json()) == (404, response.json())
 
 
 def test_config_login_and_local_device_operations(account_client, fake_account_service, db_session):
@@ -305,11 +313,19 @@ def test_login_unexpected_error_and_duplicate_payload_are_sanitized(account_clie
     assert_response("/api/auth/session", "post", client.post("/api/auth/session", json=markers), 503)
     from stock_manager.api import account_services
 
+    subject = fake.subject("owner")
+    token = uuid4().hex
+
+    def nested_failure():
+        raise RuntimeError(f"Server failure involving {subject} and {token}")
+
     def fail(*args):
-        raise RuntimeError(f"Server failure involving {markers['code']} and {markers['verifier']}")
+        nested_failure()
 
     monkeypatch.setattr(account_services, "login", fail)
     out = client.post("/api/auth/session", json=markers)
     assert status_and_error(out) == (500, "internal_error")
-    for marker in (markers["code"], markers["verifier"]):
+    assert "Account request failed [RuntimeError]" in caplog.text
+    assert re.search(r"test_accounts\.py:\d+:fail -> test_accounts\.py:\d+:nested_failure", caplog.text)
+    for marker in (markers["code"], markers["verifier"], subject, token):
         assert marker not in out.text and marker not in caplog.text

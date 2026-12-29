@@ -17,6 +17,7 @@ from stock_manager import __version__
 from stock_manager.api import ai_client, media
 from stock_manager.api.ai_job_runner import AIJobRunner
 from stock_manager.api.ai_job_services import job_directory
+from stock_manager.api.account_diagnostics import log_failure
 from stock_manager.api.account_service import AccountService, configuration
 from stock_manager.api.account_sync import AccountSync
 from stock_manager.api.models import utcnow
@@ -211,6 +212,8 @@ def health():
 
 
 def account_sync_health(request: Request):
+    if request.app.state.account_service.settings.url is None:
+        raise StarletteHTTPException(404, "Not Found")
     return request.app.state.account_sync.health()
 
 
@@ -240,8 +243,8 @@ def create_app() -> FastAPI:
             return await call_next(request)
         try:
             return await call_next(request)
-        except Exception:
-            logging.getLogger(__name__).error("Account request failed")
+        except Exception as exc:
+            log_failure(logging.getLogger(__name__), "Account request failed", exc)
             return _error_response(500, "internal_error", {}, "Internal Server Error")
 
     app.include_router(accounts.auth_router, prefix="/api/auth", tags=["Authentication"])

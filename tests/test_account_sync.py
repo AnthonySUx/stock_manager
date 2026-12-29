@@ -1,6 +1,7 @@
 """Reconciliation, destructive cleanup safety, and member-confirmation races."""
 
 import asyncio
+import re
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from uuid import uuid4
@@ -103,7 +104,9 @@ def test_cleanup_guardrail_and_unknown_confirmation_preserve_data(account_client
         assert all(db.get(Account, profile["account"]["id"]) is not None for profile in profiles[1:])
 
 
-def test_cleanup_failure_rolls_back_and_later_cleanup_finishes(account_client, fake_account_service, monkeypatch):
+def test_cleanup_failure_rolls_back_and_later_cleanup_finishes(
+    account_client, fake_account_service, monkeypatch, caplog,
+):
     client, fake = account_client, fake_account_service
     first, second = [login(client, fake, who) for who in ("First", "Second")]
     sync = client.app.state.account_sync
@@ -112,15 +115,19 @@ def test_cleanup_failure_rolls_back_and_later_cleanup_finishes(account_client, f
     client.portal.call(sync.poll)
     fake.advance(hours=21)
     original = account_sync._erase_account
+    subject, token = first["account"]["account_id"], first["token"]
 
     def fail_one(db, account, now):
         hashes = original(db, account, now)
         if account.id == first["account"]["id"]:
-            raise RuntimeError("Simulated rollback")
+            raise RuntimeError(f"Simulated rollback for {subject} and {token}")
         return hashes
 
     monkeypatch.setattr(account_sync, "_erase_account", fail_one)
     client.portal.call(sync.clean)
+    assert "Account cleanup failed [RuntimeError]" in caplog.text
+    assert re.search(r"test_account_sync\.py:\d+:fail_one", caplog.text)
+    assert subject not in caplog.text and token not in caplog.text
     with sync.sessions() as db:
         assert db.get(Account, first["account"]["id"]) is not None
         assert db.get(DeletedSubject, first["account"]["account_id"]) is None
@@ -158,6 +165,18 @@ def _joined_household(client, fake):
     invitation = client.post(f"/api/spaces/{room}/invites", headers=owner_auth).json()
     guest_member = client.post("/api/spaces/join", headers=guest_auth, json=invitation).json()["member_id"]
     return owner, owner_auth, guest_auth, room, guest_member
+
+
+def test_remove_member_accepts_uppercase_idempotency_key(account_client, fake_account_service):
+    client, fake = account_client, fake_account_service
+    owner, auth, guest, room, member = _joined_household(client, fake)
+    headers = auth | fake.confirm(owner["account"]["account_id"], room, member)
+    request_id = "3d67cd5e-d28c-408c-a91f-f3cb78be833c"
+    headers["Idempotency-Key"] = request_id.upper()
+    assert client.delete(f"/api/spaces/{room}/members/{member}", headers=headers).status_code == 204
+    assert [body["redemption_id"] for path, body in fake.requests if path == REDEEM
+            and body["kind"] == "confirmation"] == [request_id]
+    assert len(client.get("/api/spaces", headers=guest).json()) == 1
 
 
 @pytest.mark.parametrize("mismatch", ["subject", "space", "member", "action", "kind", "service", "expired", "offline"])
