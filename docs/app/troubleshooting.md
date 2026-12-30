@@ -81,3 +81,10 @@ shared project.
 
 Run `./ios/scripts/build.sh build` and read the first compiler error, not the
 ones that follow from it.
+
+### Account sign-in or account sync is unavailable
+
+Verify the shared account service settings, including the configured UUID
+and the caller key. Use `GET /api/health/account-sync` for monitoring and
+keep `GET /api/health` for container health. An upstream outage blocks new
+sign-ins. Existing local sessions and legacy household access continue.

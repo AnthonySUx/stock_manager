@@ -5,7 +5,7 @@ import secrets
 from datetime import timedelta
 from itertools import count
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity, media
@@ -17,7 +17,7 @@ from stock_manager.api.models import (
     Account, Base, Category, DiningNote, DiningNotePhoto, HouseholdMember, Meal, MealEntry, ProductNotePhoto,
     Recipe, RecipePhoto, Setting, Space, SpaceInvite, utcnow,
 )
-from stock_manager.api.space_scope import GLOBAL_MODELS, LOCAL_MODELS, use_space
+from stock_manager.api.space_scope import GLOBAL_MODELS, LOCAL_MODELS, legacy_id, use_space
 
 DEFAULT_MEMBER_COLOR = "#007AFF"
 INVITE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -168,6 +168,8 @@ def join(db: Session, account: Account, raw_code: str) -> tuple[Space, Household
 
 def delete_space(db: Session, space: Space) -> set[str]:
     """Delete a space and its dependent memberships and invitations."""
+    if space.legacy:
+        raise APIError(409, "legacy_space_locked", "The legacy household cannot be deleted")
     # Explicit deletion also covers SQLite connections without FK enforcement.
     db.flush()
     hashes = set()
@@ -244,18 +246,59 @@ def remove(db: Session, space: Space, actor: HouseholdMember, target: HouseholdM
     _record(db, space, actor, "remove", member_id=target.id)
 
 
+def bind_legacy_member(db: Session, account: Account, member_id: int) -> tuple[Space, HouseholdMember]:
+    invalid = APIError(422, "legacy_claim_invalid", "Cannot claim this legacy member")
+    space_id = legacy_id(db)
+    if space_id is None or not 0 < member_id <= 2**31 - 1:
+        raise invalid
+    space = lock_space(db, space_id)
+    member = db.scalar(select(HouseholdMember).where(
+        HouseholdMember.id == member_id, HouseholdMember.space_id == space.id,
+        HouseholdMember.archived_at.is_(None), HouseholdMember.account_id.is_(None),
+    ).with_for_update())
+    if member is None or db.scalar(active_members(space.id).where(
+        HouseholdMember.account_id == account.id,
+    ).with_for_update()) is not None:
+        raise invalid
+
+    member.account_id = account.id
+    member.joined_at = utcnow()
+    if space.remover_account_id is None:
+        space.remover_account_id = account.id
+    _record(db, space, member, "claim_legacy")
+    db.flush()
+    return space, member
+
+
 def remove_account_spaces(db: Session, account: Account) -> set[str]:
-    memberships = db.execute(
-        select(Space.id, Space.kind).join(HouseholdMember, HouseholdMember.space_id == Space.id)
-        .where(HouseholdMember.account_id == account.id, HouseholdMember.archived_at.is_(None))
-        .order_by(Space.id)
-    ).all()
+    member_spaces = select(HouseholdMember.space_id).where(HouseholdMember.account_id == account.id)
+    ids = db.scalars(select(Space.id).where(or_(
+        Space.id.in_(member_spaces),
+        Space.created_by_account_id == account.id,
+        Space.remover_account_id == account.id,
+    )).order_by(Space.id)).all()
+
+    # Other membership writes lock the space before touching member rows.
+    spaces = [db.get(Space, space_id, with_for_update=True, populate_existing=True) for space_id in ids]
     hashes = set()
-    for space_id, kind in memberships:
-        if kind == "shared":
-            space, member = member_space(db, space_id, account.id)
-            hashes.update(leave(db, space, member))
-    for space_id, kind in memberships:
-        if kind == "personal":
-            hashes.update(delete_space(db, lock_space(db, space_id)))
+    for space in spaces:
+        if space is None:
+            continue
+        member = db.scalar(select(HouseholdMember).where(
+            HouseholdMember.space_id == space.id, HouseholdMember.account_id == account.id,
+        ).with_for_update().execution_options(populate_existing=True))
+        if member is not None:
+            if member.archived:
+                member.account_id = None
+            elif space.kind == "shared" or space.legacy:
+                hashes.update(leave(db, space, member))
+            else:
+                hashes.update(delete_space(db, space))
+        # A last-member leave may already have deleted the space.
+        if space not in db:
+            continue
+        if space.created_by_account_id == account.id:
+            space.created_by_account_id = None
+        if space.remover_account_id == account.id:
+            space.remover_account_id = None
     return hashes

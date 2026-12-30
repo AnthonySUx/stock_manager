@@ -13,7 +13,7 @@ from stock_manager.api.space_scope import CHILDREN, use_space
 from tests.helpers import make_item_create_payload
 from tests.space_isolation_cases import CASES, LIST, RESOURCE, STATE, STATELESS
 from tests.conftest import TEST_API_TOKEN
-from tests.test_accounts import bearer, credentials, register
+from tests.account_fixture import bearer, clean_deleted_account, sign_in
 from tests.test_ai_jobs import _payload
 from tests.test_explore import IDEA
 from tests.test_recipe_archive import _archive, _manifest
@@ -23,8 +23,8 @@ from tests.test_speech import _wav
 
 
 EXEMPT_PREFIXES = ("/api/auth/", "/api/account", "/api/spaces")
-EXEMPT = {"/api/health", "/api/capabilities"}
-SERVICE_ROUTES = {("POST", "/api/internal/accounts/exists")}
+EXEMPT = {"/api/health", "/api/health/account-sync", "/api/capabilities"}
+SERVICE_ROUTES = {("POST", "/api/internal/account-changed"), ("POST", "/api/internal/households/list")}
 A_MARKER = "Sentinel Alpha"
 B_MARKER = "Sentinel Beta"
 
@@ -53,7 +53,7 @@ def test_every_business_route_has_one_isolation_case(client):
 
 
 def _space(client, email, marker):
-    token = register(client, email, display_name=marker, **credentials()).json()["token"]
+    token = sign_in(client, email, display_name=marker).json()["token"]
     headers = bearer(token)
     space = client.get("/api/spaces", headers=headers).json()[0]["id"]
     return space, {**headers, "X-Space-Id": str(space)}
@@ -101,7 +101,7 @@ def _seed(client, db, space_id, headers, marker):
 
 
 @pytest.fixture
-def worlds(tmp_path, monkeypatch, db_session, request):
+def worlds(fake_account_service, tmp_path, monkeypatch, db_session, request):
     monkeypatch.setenv("MEDIA_DIR", str(tmp_path / "isolation-media"))
     client = request.getfixturevalue("client")
     a, alpha = _space(client, "alpha@example.test", A_MARKER)
@@ -370,7 +370,7 @@ def test_account_and_deleted_space_logs_are_isolated(worlds):
         ActivityLog.space_id == shared,
     ).execution_options(space_bypass=True)).all()
     assert [r.id for r in account_actions(beta_id)] == beta_before
-    assert client.request("DELETE", "/api/account", headers=alpha, json={"auth_key": credentials()["auth_key"]}).status_code == 204
+    clean_deleted_account(client, alpha)
     remaining, = account_actions(account_id)
     assert (remaining.action, remaining.changes, remaining.member_id) == ("account.delete", {}, None)
     assert [r.id for r in account_actions(beta_id)] == beta_before
@@ -419,13 +419,12 @@ def test_deleting_last_member_only_removes_unreferenced_space_photos(worlds):
 
 def test_ai_quota_follows_the_account_across_sessions_and_spaces(worlds, fake_ai, monkeypatch):
     from stock_manager.api.rate_limit import AIRateLimiter
-    from tests.test_accounts import login
 
     client, _, _, alpha, _, _, beta = worlds
     monkeypatch.setattr(client.app.state, "ai_rate_limiter", AIRateLimiter(1, 600))
     fake_ai.reply = json.dumps({"operations": [], "unparsed_fragments": ["test"]})
     room = _post(client, alpha, "/api/spaces", {"name": "Same account other space"})
-    new_token = login(client, "alpha@example.test").json()["token"]
+    new_token = sign_in(client, "alpha@example.test").json()["token"]
     other_session = {**bearer(new_token), "X-Space-Id": str(room["id"])}
     path = "/api/intake/parse"
     assert client.post(path, headers=alpha, json=_payload()).status_code == 200
@@ -456,12 +455,12 @@ def test_legacy_data_survives_last_claimant_and_next_claimant_gets_removal_right
     assert original_image.status_code == 200
 
     if delete_account:
-        result = client.request("DELETE", "/api/account", headers=first, json={"auth_key": credentials()["auth_key"]})
+        clean_deleted_account(client, first)
         assert client.get("/api/account", headers=first).status_code == 401
     else:
         result = client.post(f"/api/spaces/{legacy_space_id}/leave", headers=first)
         assert client.get("/api/items", headers={**first, "X-Space-Id": str(legacy_space_id)}).status_code == 404
-    assert result.status_code == 204
+        assert result.status_code == 204
 
     spaces = Base.metadata.tables["spaces"]
     stored = db.execute(select(spaces.c.legacy, spaces.c.remover_account_id).where(spaces.c.id == legacy_space_id)).one()
@@ -482,7 +481,7 @@ def test_legacy_data_survives_last_claimant_and_next_claimant_gets_removal_right
 def test_member_can_edit_a_name_generated_on_join(worlds):
     client, _, _, owner, _, _, newcomer = worlds
     for auth in (owner, newcomer):
-        assert client.patch("/api/account", headers=auth, json={"display_name": "妈妈"}).status_code == 200
+        assert client.patch("/api/account", headers=auth | {"Idempotency-Key": str(uuid4())}, json={"display_name": "妈妈"}).status_code == 200
     room = _post(client, owner, "/api/spaces", {"name": "Shared names"})
     invite = _post(client, owner, f"/api/spaces/{room['id']}/invites")
     _post(client, newcomer, "/api/spaces/join", invite)

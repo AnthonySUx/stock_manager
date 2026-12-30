@@ -139,11 +139,14 @@ def archive_member(actor: ActivityActor, member_id: int, db: DBSession):
         raise APIError(409, "member_managed_by_space", "Manage memberships through space endpoints")
     with _profile_lock:
         member = db.scalar(
-            select(HouseholdMember).where(HouseholdMember.id == member_id).with_for_update(),
+            select(HouseholdMember).where(HouseholdMember.id == member_id)
+            .with_for_update().execution_options(populate_existing=True),
         ) if 0 < member_id <= 2**63 - 1 else None
         if member is None:
             raise APIError(422, "member_invalid", "Member is unknown")
         if not member.archived:
+            if member.account_id is not None:
+                raise APIError(403, "removal_not_allowed", "Use confirmed space removal for linked members")
             member.archived_at = utcnow()
             db.commit()
             db.refresh(member)

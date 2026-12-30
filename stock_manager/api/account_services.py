@@ -1,108 +1,109 @@
-"""Credential verification, account locking and session lifecycle."""
+"""Persist local accounts and manage their sessions."""
 
-import hashlib
-import hmac
 import secrets
 
-from sqlalchemy import delete, inspect, select, update
+from sqlalchemy import inspect, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from stock_manager.api import activity
-from stock_manager.api.account_limits import AccountLimits
-from stock_manager.api.auth import AuthContext, SESSION_LIFETIME, invalid_session, token_digest
-from stock_manager.api.auth_kdf import KEY_BYTES, SALT_BYTES, decode_base64url, encode_base64url
+from stock_manager.api.auth import AuthContext, KEY_BYTES, invalid_session, token_digest, valid_session
+from stock_manager.api.db import begin_account_write
 from stock_manager.api.errors import APIError
-from stock_manager.api.models import Account, AccountSession, utcnow
-
-_SCRYPT_N = 2**14
-_SCRYPT_R = 8
-_SCRYPT_P = 1
-# Same parameters as a stored credential. The result can never authorize login.
-_DUMMY_HASH = f"scrypt${_SCRYPT_N}${_SCRYPT_R}${_SCRYPT_P}${encode_base64url(bytes(SALT_BYTES))}${encode_base64url(bytes(KEY_BYTES))}"
+from stock_manager.api.models import Account, AccountSession, DeletedSubject
 
 
-def _invalid_key() -> APIError:
-    return APIError(422, "auth_key_invalid", "Invalid authentication key or salt")
+def login_code_invalid() -> APIError:
+    return APIError(401, "login_code_invalid", "Invalid login code")
 
 
-def parse_key(value: str, *, size: int = KEY_BYTES) -> bytes:
-    try:
-        return decode_base64url(value, size)
-    except ValueError:
-        raise _invalid_key() from None
+def lock_account(db: Session, account_id: int) -> Account | None:
+    return db.get(Account, account_id, with_for_update=True, populate_existing=True)
 
 
-def hash_key(key: bytes) -> str:
-    salt = secrets.token_bytes(SALT_BYTES)
-    digest = hashlib.scrypt(key, salt=salt, n=_SCRYPT_N, r=_SCRYPT_R, p=_SCRYPT_P, dklen=KEY_BYTES)
-    return f"scrypt${_SCRYPT_N}${_SCRYPT_R}${_SCRYPT_P}${encode_base64url(salt)}${encode_base64url(digest)}"
-
-
-def verify_key(key: bytes, stored_hash: str) -> bool:
-    _, n, r, p, salt, digest = stored_hash.split("$")
-    actual = hashlib.scrypt(
-        key, salt=decode_base64url(salt, SALT_BYTES), n=int(n), r=int(r), p=int(p), dklen=KEY_BYTES,
-    )
-    return hmac.compare_digest(actual, decode_base64url(digest, KEY_BYTES))
-
-
-def authenticate(db: Session, email: str, key: bytes) -> Account:
-    account = lock_account(db, Account.email == email)
-    valid = verify_key(key, account.auth_hash if account is not None else _DUMMY_HASH)
-    if not valid or account is None:
-        raise APIError(401, "login_invalid", "Invalid login credentials")
-    return account
-
-
-def lock_account(db: Session, predicate) -> Account | None:
-    # SQLite does not support SELECT FOR UPDATE. Acquire its write lock first.
-    if db.get_bind().dialect.name == "sqlite":
-        db.execute(update(Account).where(predicate).values(id=Account.id))
-    return db.scalar(select(Account).where(predicate).with_for_update().execution_options(populate_existing=True))
-
-
-def lock_current_account(db: Session, auth: AuthContext) -> tuple[Account, int]:
+def lock_current_account(
+    db: Session, auth: AuthContext, *, observed_version: int | None = None,
+) -> tuple[Account, int]:
     account_id = inspect(auth.account).identity[0]
     session_id = inspect(auth.session).identity[0]
-    account = lock_account(db, Account.id == account_id)
-    session = db.scalar(
-        select(AccountSession.id).where(
-            AccountSession.id == session_id,
-            AccountSession.account_id == account_id,
-            AccountSession.last_used_at > utcnow() - SESSION_LIFETIME,
-        ).with_for_update()
-    )
-    if account is None or session is None:
+    # Restart the dependency's read transaction before taking account locks.
+    db.rollback()
+    begin_account_write(db)
+    account = lock_account(db, account_id)
+    session = db.get(AccountSession, session_id, with_for_update=True, populate_existing=True)
+    if account is not None and account.state == "active" and observed_version is not None:
+        account.session_version = max(account.session_version, observed_version)
+        if not valid_session(account, session, auth.now()):
+            db.commit()
+            raise invalid_session()
+    if not valid_session(account, session, auth.now()):
         raise invalid_session()
     return account, session_id
 
 
-def confirm_key(account: Account, value: str, limits: AccountLimits) -> None:
-    with limits.confirmation_attempt(account.id):
-        if not verify_key(parse_key(value), account.auth_hash):
-            raise _invalid_key()
+def _duplicate_subject(exc: IntegrityError) -> bool:
+    original = exc.orig
+    return (
+        getattr(original, "sqlite_errorname", "") == "SQLITE_CONSTRAINT_UNIQUE"
+        and "accounts.subject" in str(original)
+    ) or (
+        original.args[:1] == (1062,) and "subject" in str(original).rsplit("for key", 1)[-1]
+    )
 
 
-def flush_unique_email(db: Session) -> None:
-    try:
-        db.flush()
-    except IntegrityError:
-        db.rollback()
-        raise APIError(409, "email_taken", "Email address is already in use") from None
+def login(db: Session, identity, device_name: str, now):
+    from stock_manager.api.space_services import create_space
 
+    subject = str(identity.account_id)
+    begin_account_write(db)
+    account_id = db.scalar(select(Account.id).where(Account.subject == subject))
+    created = False
+    if account_id is None:
+        if db.get(DeletedSubject, subject) is not None:
+            raise login_code_invalid()
+        account = Account(
+            subject=subject, display_name=identity.display_name, ui_locale=identity.locale,
+            session_version=identity.session_version, created_at=now,
+        )
+        try:
+            with db.begin_nested():
+                db.add(account)
+                db.flush()
+        except IntegrityError as exc:
+            if not _duplicate_subject(exc):
+                raise
+            account_id = db.scalar(select(Account.id).where(Account.subject == subject))
+        else:
+            created = True
+            account_id = account.id
 
-def new_session(db: Session, account: Account, device_name: str) -> str:
+    account = lock_account(db, account_id) if account_id is not None else None
+    if (
+        account is None or account.state != "active" or account.session_version > identity.session_version
+        or db.get(DeletedSubject, subject) is not None
+    ):
+        raise login_code_invalid()
+    if created:
+        create_space(db, account, account.display_name, kind="personal")
+    account.session_version = identity.session_version
     token = secrets.token_urlsafe(KEY_BYTES)
-    db.add(AccountSession(account_id=account.id, token_hash=token_digest(token), device_name=device_name))
-    return token
+    db.add(AccountSession(
+        account_id=account.id, token_hash=token_digest(token), device_name=device_name,
+        session_version=identity.session_version, created_at=now, last_used_at=now,
+    ))
+    record_account(db, account, "register" if created else "login")
+    return account, token, created
 
 
 def revoke_sessions(db: Session, account_id: int, *, keep: int | None = None) -> None:
-    statement = delete(AccountSession).where(AccountSession.account_id == account_id)
+    query = select(AccountSession.id).where(AccountSession.account_id == account_id).order_by(AccountSession.id)
     if keep is not None:
-        statement = statement.where(AccountSession.id != keep)
-    db.execute(statement)
+        query = query.where(AccountSession.id != keep)
+    for session_id in db.scalars(query).all():
+        # The expiry sweep also locks by primary key before changing secondary indexes.
+        session = db.get(AccountSession, session_id, with_for_update=True, populate_existing=True)
+        if session is not None and session.account_id == account_id:
+            db.delete(session)
 
 
 def record_account(db: Session, account: Account, action: str, *, source: str = "app") -> None:
@@ -110,9 +111,3 @@ def record_account(db: Session, account: Account, action: str, *, source: str = 
         db, action=f"account.{action}", entity_type="account", entity_id=account.id,
         changes={}, operation_id=activity.new_operation_id(), source=source,
     )
-
-
-def set_credential(account: Account, salt: str, key: str) -> None:
-    parse_key(salt, size=SALT_BYTES)
-    account.auth_hash = hash_key(parse_key(key))
-    account.client_salt = salt

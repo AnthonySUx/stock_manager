@@ -7,7 +7,7 @@ from sqlalchemy import select
 from scripts.backfill_ingredient_concepts import main as backfill_main
 from stock_manager.api.ingredient_lexicon import Match, get_lexicon, load, resolve
 from stock_manager.api.models import Item, RecipeIngredient
-from tests.test_accounts import bearer, register
+from tests.account_fixture import bearer, sign_in
 from tests.test_today_recommendations import _create_item, _create_recipe
 
 
@@ -76,7 +76,7 @@ def test_lexicon_schema_validation():
         load(json.dumps(document))
 
 
-def test_lexicon_cache_and_auth(client):
+def test_lexicon_cache_and_auth(client, fake_account_service):
     endpoint = "/api/ingredients/lexicon"
     assert client.get(endpoint, headers={"Authorization": ""}).status_code == 401
     response = client.get(endpoint, headers={"Accept-Encoding": "gzip"})
@@ -93,7 +93,7 @@ def test_lexicon_cache_and_auth(client):
         assert cached.headers["ETag"] == etag
     assert client.get(endpoint, headers={"If-None-Match": '"older"'}).status_code == 200
 
-    auth = bearer(register(client).json()["token"])
+    auth = bearer(sign_in(client).json()["token"])
     space, = client.get("/api/spaces", headers=auth).json()
     assert client.get(endpoint, headers={**auth, "X-Space-Id": str(space["id"])}).status_code == 200
 

@@ -1,0 +1,588 @@
+openapi: 3.1.0
+info:
+  title: App backend integration
+  version: 0.1.0
+  description: 'What each app backend adds, except where only stock_manager is named. Removing a member keeps its endpoint, but `X-Action-Confirmation` now carries a confirmation code from the account service.
+
+
+    两个 app 后端各自要加的接口，标明只有 stock_manager 提供的除外。移除成员的接口不变，但 `X-Action-Confirmation` 改为账号服务发的确认码。'
+  license:
+    name: PolyForm Noncommercial 1.0.0
+    url: https://polyformproject.org/licenses/noncommercial/1.0.0
+servers:
+- url: https://app.example.com
+security:
+- session: []
+paths:
+  /api/auth/config:
+    get:
+      tags:
+      - Session / 会话
+      operationId: getAuthConfig
+      summary: Find the account service / 查账号服务的地址
+      description: 'For self-hosted builds, so people only enter the app server''s address. The App Store build has both addresses fixed and does not use this. When the app server uses HTTPS, the phone must refuse an HTTP account service address. If the address or `service_id` changes after sign-in, ask the person to sign in again and show the new address.
+
+
+        只给自建版用，用户只需要填 app 服务器的地址。App Store 版的两个地址都固定在 app 里，不用这个接口。app 服务器用 HTTPS 时，手机必须拒绝 HTTP 的账号服务地址。登录后地址或 `service_id` 变了，要重新登录，并把新地址显示给用户。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  account_service_url:
+                    type: string
+                    format: uri
+                  service_id:
+                    type: string
+                    format: uuid
+                required:
+                - account_service_url
+                - service_id
+      security: []
+  /api/auth/session:
+    post:
+      tags:
+      - Session / 会话
+      operationId: createSession
+      summary: Exchange a login code / 用登录码换令牌
+      description: 'If the response is lost, the phone signs in again instead of retrying this call.
+
+
+        响应丢失时手机重新登录，不重试本接口。'
+      responses:
+        '201':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    pattern: ^[A-Za-z0-9_-]{43}$
+                  account:
+                    $ref: '#/components/schemas/Account'
+                required:
+                - token
+                - account
+        '401':
+          description: '`login_code_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - login_code_invalid
+        '422':
+          description: '`validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - validation_error
+        '503':
+          description: '`account_service_unavailable`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - account_service_unavailable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                verifier:
+                  type: string
+                  pattern: ^[A-Za-z0-9_-]{43}$
+                device_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+              required:
+              - code
+              - verifier
+              - device_name
+              additionalProperties: false
+      security: []
+    delete:
+      tags:
+      - Session / 会话
+      operationId: deleteCurrentSession
+      summary: Sign out / 登出当前设备
+      description: 'Uses only the local database, so it works while the account service is down.
+
+
+        只改本地数据库，账号服务宕机时也能用。'
+      responses:
+        '204':
+          description: OK / 成功
+        '401':
+          description: '`session_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - session_invalid
+  /api/auth/sessions:
+    get:
+      tags:
+      - Session / 会话
+      operationId: listSessions
+      summary: List my devices / 我的设备
+      description: 'Lists devices for this app only.
+
+
+        只列出这个 app 的设备。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Device'
+        '401':
+          description: '`session_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - session_invalid
+  /api/auth/sessions/{session_id}:
+    delete:
+      tags:
+      - Session / 会话
+      operationId: deleteSession
+      summary: Sign out one device / 登出一台设备
+      description: 'Needs no password. A session that is already gone also returns 204.
+
+
+        不用输密码。已经登出的也返回 204。'
+      responses:
+        '204':
+          description: OK / 成功
+        '401':
+          description: '`session_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - session_invalid
+        '422':
+          description: '`validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - validation_error
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+  /api/auth/sessions/revoke-others:
+    post:
+      tags:
+      - Session / 会话
+      operationId: revokeOtherSessions
+      summary: Sign out my other devices / 登出其他设备
+      description: 'Needs no password and affects only this app.
+
+
+        不用输密码，只影响这个 app。'
+      responses:
+        '204':
+          description: OK / 成功
+        '401':
+          description: '`session_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - session_invalid
+  /api/account:
+    get:
+      tags:
+      - Session / 会话
+      operationId: getAccount
+      summary: Read my account in this app / 读取本地账号
+      description: '`id` is this app''s own number. `account_id` is the one used with the account service.
+
+
+        `id` 是这个 app 自己的编号，`account_id` 用于账号服务。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          description: '`session_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - session_invalid
+    patch:
+      tags:
+      - Session / 会话
+      operationId: updateAccount
+      summary: Change my name or language in this app / 改名字或语言
+      description: 'Changes this app only.
+
+
+        只改这个 app，不影响另一个。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          description: '`session_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - session_invalid
+        '422':
+          description: '`validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - validation_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 30
+                ui_locale:
+                  type: string
+                  enum:
+                  - zh-CN
+                  - en
+              required: []
+              additionalProperties: false
+              minProperties: 1
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/health/account-sync:
+    get:
+      tags:
+      - Service / 服务
+      operationId: getAccountSync
+      summary: Account sync age / 账号同步状态
+      description: 'Returns 503 after 10 minutes without a successful sync. For monitoring only. Do not use it as a container health check.
+
+
+        超过 10 分钟没有成功同步时返回 503。只给监控用，不能当容器健康检查。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    const: ok
+                required:
+                - status
+        '503':
+          description: '`account_sync_stale`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - account_sync_stale
+      security: []
+  /api/internal/account-changed:
+    post:
+      tags:
+      - Internal / 内部
+      operationId: notifyAccountChanged
+      summary: Account change hint / 账号变化通知
+      description: 'Called by the account service. The app then reads the real status itself and does not trust the hint. Also returns 202 for an unknown account.
+
+
+        账号服务调用。收到后立刻自己去查状态，不相信通知本身。没有这个账号也返回 202。'
+      responses:
+        '202':
+          description: OK / 成功
+        '401':
+          description: '`service_key_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - service_key_invalid
+        '422':
+          description: '`validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - validation_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_id:
+                  type: string
+                  format: uuid
+              required:
+              - account_id
+              additionalProperties: false
+      security:
+      - serviceKey: []
+  /api/internal/households/list:
+    post:
+      tags:
+      - Internal / 内部
+      operationId: listHouseholds
+      summary: Households of one account / 某个账号的家庭
+      description: '**Only stock_manager provides this**, and only the pet_manager backend calls it. Includes shared households and members with accounts only. Returns an empty list for someone who has never used stock_manager.
+
+
+        **只有 stock_manager 提供**，只给 pet_manager 后端调用。只含共享家庭和有账号的成员。没用过 stock_manager 时返回空列表。'
+      responses:
+        '200':
+          description: OK / 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  households:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Household'
+                required:
+                - households
+        '401':
+          description: '`service_key_invalid`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - service_key_invalid
+        '422':
+          description: '`validation_error`'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    code:
+                      enum:
+                      - validation_error
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_id:
+                  type: string
+                  format: uuid
+              required:
+              - account_id
+              additionalProperties: false
+      security:
+      - serviceKey: []
+components:
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer
+      description: Token issued by this app / 这个 app 自己发的令牌
+    serviceKey:
+      type: http
+      scheme: bearer
+      description: Each caller has its own key. While a key is being replaced, the old and new keys both work / 每个调用方用自己的密钥，更换期间新旧两把都有效
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        params:
+          type: object
+          additionalProperties: true
+        detail:
+          type: string
+      required:
+      - code
+      - params
+      - detail
+    Account:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        account_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        ui_locale:
+          type: string
+          enum:
+          - zh-CN
+          - en
+      required:
+      - id
+      - account_id
+      - display_name
+      - ui_locale
+    Device:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        device_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        last_used_at:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+      required:
+      - id
+      - device_name
+      - created_at
+      - last_used_at
+      - current
+    Household:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        name:
+          type: string
+        members:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              account_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+                minLength: 1
+                maxLength: 30
+              color:
+                type: string
+                pattern: ^#[0-9A-Fa-f]{6}$
+            required:
+            - account_id
+            - name
+            - color
+      required:
+      - id
+      - name
+      - members

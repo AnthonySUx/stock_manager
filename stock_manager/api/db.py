@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -45,7 +45,11 @@ DATABASE_URL = require_database_url(
     os.getenv("DATABASE_URL"), docker_host_port=os.getenv("MYSQL_HOST_PORT")
 )
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True, hide_parameters=True)
+_is_mysql = make_url(DATABASE_URL).get_backend_name() == "mysql"
+engine = create_engine(
+    DATABASE_URL, pool_pre_ping=True, hide_parameters=True,
+    **({"isolation_level": "READ COMMITTED"} if _is_mysql else {}),
+)
 
 
 def _set_mysql_utc(dbapi_connection, _connection_record):
@@ -73,3 +77,8 @@ def get_session() -> Session:
         yield session
     finally:
         session.close()
+
+
+def begin_account_write(session: Session) -> None:
+    if session.get_bind().dialect.name == "sqlite":
+        session.execute(text("BEGIN IMMEDIATE"))

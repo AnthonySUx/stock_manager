@@ -2,23 +2,25 @@
 
 import os
 import secrets
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import Annotated, Literal
 
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.routing import get_route_path
 
-from stock_manager.api.auth_kdf import DEFAULT_CLIENT_ITERATIONS, KEY_BYTES, decode_base64url
 from stock_manager.api.db import get_session
 from stock_manager.api.errors import APIError
 from stock_manager.api.models import Account, AccountSession, HouseholdMember, utcnow
 
 _bearer = HTTPBearer(auto_error=False, description="Device session or legacy household API token")
-SESSION_LIFETIME = timedelta(days=90)
+KEY_BYTES = 32
+SESSION_LIFETIME = timedelta(days=30)
 SESSION_REFRESH = timedelta(hours=1)
 
 
@@ -30,6 +32,7 @@ class AuthContext:
     legacy_token: str | None = field(default=None, repr=False)
     space_id: int | None = None
     member: HouseholdMember | None = field(default=None, repr=False)
+    now: Callable[[], datetime] = field(default=utcnow, repr=False)
 
     @property
     def quota_key(self) -> str | int | None:
@@ -58,19 +61,8 @@ def auth_secret() -> bytes:
     return value.encode("utf-8")
 
 
-def client_iterations() -> int:
-    try:
-        count = int(os.getenv("AUTH_CLIENT_ITERATIONS", str(DEFAULT_CLIENT_ITERATIONS)))
-        if 0 < count <= 2**31 - 1:
-            return count
-    except ValueError:
-        pass
-    raise RuntimeError("AUTH_CLIENT_ITERATIONS must be a positive 32-bit integer")
-
-
 def check_auth_config() -> None:
     auth_secret()
-    client_iterations()
     if legacy_enabled() and not auth_disabled() and not configured_token():
         raise RuntimeError(
             "API_TOKEN is not set. Generate one with "
@@ -92,6 +84,14 @@ def token_digest(token: str) -> str:
 
 def invalid_session() -> APIError:
     return APIError(401, "session_invalid", "Missing, invalid or expired session")
+
+
+def valid_session(account: Account | None, session: AccountSession | None, now: datetime) -> bool:
+    return (
+        account is not None and session is not None and account.state == "active"
+        and session.account_id == account.id and session.session_version >= account.session_version
+        and session.last_used_at > now - SESSION_LIFETIME
+    )
 
 
 def _legacy_context(request: Request, db: Session, token: str | None = None) -> AuthContext:
@@ -126,7 +126,7 @@ def require_auth(
     db: Annotated[Session, Depends(get_session)],
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> AuthContext:
-    account_only = account_route(request.url.path)
+    account_only = account_route(get_route_path(request.scope))
     provided = credentials.credentials if credentials else ""
     expected = configured_token()
     if not account_only and auth_disabled() and not provided:
@@ -136,12 +136,7 @@ def require_auth(
             raise invalid_session()
         return _legacy_context(request, db, None if auth_disabled() else provided)
 
-    # Only query the database for credentials with the shape of a session token.
-    try:
-        decode_base64url(provided, KEY_BYTES)
-    except ValueError:
-        pass
-    else:
+    if len(provided) == 43 and provided.isascii() and all(c.isalnum() or c in "-_" for c in provided):
         row = db.execute(
             select(Account, AccountSession)
             .join(AccountSession, Account.id == AccountSession.account_id)
@@ -149,21 +144,23 @@ def require_auth(
         ).one_or_none()
         if row is not None:
             account, session = row
-            now = utcnow()
-            if session.last_used_at <= now - SESSION_LIFETIME:
+            clock = getattr(request.app.state, "account_now", None) or utcnow
+            now = clock()
+            if not valid_session(account, session, now):
                 raise invalid_session()
-            refresh_before = now - SESSION_REFRESH
-            if session.last_used_at <= refresh_before:
-                db.execute(
-                    update(AccountSession)
-                    .where(AccountSession.id == session.id, AccountSession.last_used_at <= refresh_before)
-                    .values(last_used_at=now)
-                )
-                # Keep verified data available after closing the refresh transaction.
+            auth = AuthContext("session", account, session, now=clock)
+            if session.last_used_at <= now - SESSION_REFRESH:
+                from stock_manager.api.account_services import lock_current_account
+
+                account, session_id = lock_current_account(db, auth)
+                session = db.get(AccountSession, session_id)
+                if session.last_used_at <= now - SESSION_REFRESH:
+                    session.last_used_at = now
+                db.flush()
                 db.expunge(account)
                 db.expunge(session)
                 db.commit()
-            auth = AuthContext("session", account, session)
+                auth = replace(auth, account=account, session=session)
             return auth if account_only else _in_space(request, db, auth)
         if not auth_disabled():
             raise invalid_session()

@@ -7,11 +7,12 @@ from datetime import timedelta
 from pathlib import Path
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session, defer, sessionmaker
 from starlette.concurrency import run_in_threadpool
 
 from stock_manager.api import ai_client, media
+from stock_manager.api.account_diagnostics import log_failure
 from stock_manager.api.ai_job_schemas import JobDetail, JobSummary
 from stock_manager.api.ai_job_services import ACTIVE_STATUSES, clean_uploads, finish_job, job_not_found
 from stock_manager.api.auth import SESSION_LIFETIME
@@ -21,7 +22,7 @@ from stock_manager.api.idempotency import prune_receipts
 from stock_manager.api.stock_hold_services import prune_holds
 from stock_manager.api.intake_schemas import ParseDraftRequest, ParseRequest, ParseResponse
 from stock_manager.api.intake_services import PreparedParse, parse_images, parse_intake, prepare_parse
-from stock_manager.api.models import AccountSession, AIJob, EmailCode, utcnow
+from stock_manager.api.models import AccountSession, AIJob, utcnow
 from stock_manager.api.rate_limit import prune_daily_usage
 from stock_manager.api.recipe_text_services import run_recipe_text_job
 from stock_manager.api.trash_services import purge_deleted
@@ -164,11 +165,15 @@ class AIJobRunner:
         with self.sessions.begin() as db:
             prune_daily_usage(db, now)
         with self.sessions.begin() as db:
-            # Release code locks before pruning sessions so account resets can
-            # consume a code and revoke sessions in the same transaction.
-            db.execute(delete(EmailCode).where(EmailCode.expires_at <= now))
+            cutoff = now - SESSION_LIFETIME
+            session_ids = db.scalars(select(AccountSession.id).where(
+                AccountSession.last_used_at <= cutoff,
+            ).order_by(AccountSession.id)).all()
+            for session_id in session_ids:
+                session = db.get(AccountSession, session_id, with_for_update=True)
+                if session is not None and session.last_used_at <= cutoff:
+                    db.delete(session)
         with self.sessions.begin() as db:
-            db.execute(delete(AccountSession).where(AccountSession.last_used_at <= now - SESSION_LIFETIME))
             prune_receipts(db, now)
             prune_holds(db, now)
             expired = list(db.scalars(select(AIJob).where(AIJob.expires_at <= now)))
@@ -187,8 +192,8 @@ class AIJobRunner:
             await asyncio.sleep(CLEANUP_INTERVAL)
             try:
                 await run_in_threadpool(self.prune)
-            except Exception:
-                logger.error("Could not prune expired records")
+            except Exception as exc:
+                log_failure(logger, "Could not prune expired records", exc)
 
     def list_jobs(self, space_id: int) -> list[JobSummary]:
         with self.sessions() as db:

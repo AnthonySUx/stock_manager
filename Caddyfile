@@ -1,5 +1,11 @@
 {$CADDY_DOMAIN} {
-	@internal path /api/internal /api/internal/*
+	@internal {
+		path /api/internal /api/internal/*
+		not {
+			method POST
+			path /api/internal/account-changed /api/internal/households/list
+		}
+	}
 	@archive path /api/recipes/import
 	@intake path /api/intake/parse /api/intake/parse-jobs
 	@speech path /api/speech/transcribe

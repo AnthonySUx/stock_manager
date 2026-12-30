@@ -78,6 +78,8 @@ def _compare_server_default(context, inspected_column, metadata_column, inspecte
 
 
 def _drop_everything(engine):
+    with engine.begin() as connection:
+        connection.execute(text("DROP TABLE IF EXISTS email_codes"))
     Base.metadata.drop_all(engine)
     with engine.begin() as connection:
         connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
@@ -101,6 +103,43 @@ def _alembic(url):
     return config
 
 
+def _legacy_credential_schema(metadata):
+    sa.Table(
+        "accounts", metadata,
+        sa.Column("id", sa.Integer, primary_key=True),
+        sa.Column("email", sa.String(254), unique=True, nullable=False),
+        sa.Column("display_name", sa.String(100), nullable=False),
+        sa.Column("ui_locale", sa.String(5), nullable=False),
+        sa.Column("client_salt", sa.String(22), nullable=False),
+        sa.Column("client_iterations", sa.Integer, nullable=False),
+        sa.Column("auth_hash", sa.String(100), nullable=False),
+        sa.Column("email_verified_at", sa.DateTime),
+        sa.Column("created_at", sa.DateTime, nullable=False, server_default=sa.func.now()),
+    )
+    sa.Table(
+        "account_sessions", metadata,
+        sa.Column("id", sa.Integer, primary_key=True),
+        sa.Column("account_id", sa.Integer, sa.ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False, index=True),
+        sa.Column("token_hash", sa.String(64), nullable=False, unique=True),
+        sa.Column("device_name", sa.String(100), nullable=False),
+        sa.Column("created_at", sa.DateTime, nullable=False, server_default=sa.func.now()),
+        sa.Column("last_used_at", sa.DateTime, nullable=False, index=True),
+    )
+    sa.Table(
+        "email_codes", metadata,
+        sa.Column("id", sa.String(36), primary_key=True),
+        sa.Column("purpose", sa.String(16), nullable=False),
+        sa.Column("email", sa.String(254), nullable=False),
+        sa.Column("account_id", sa.Integer, sa.ForeignKey("accounts.id", ondelete="CASCADE")),
+        sa.Column("code_hash", sa.String(64), nullable=False),
+        sa.Column("attempts", sa.Integer, nullable=False, server_default="0"),
+        sa.Column("expires_at", sa.DateTime, nullable=False, index=True),
+        sa.Column("used_at", sa.DateTime),
+        sa.Index("ix_email_codes_email_purpose_used", "email", "purpose", "used_at"),
+        sa.Index("ix_email_codes_account_purpose_used", "account_id", "purpose", "used_at"),
+    )
+
+
 def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False):
     metadata = Base.metadata
     revision = _revision(engine)
@@ -115,6 +154,13 @@ def _schema_diff(engine, tables=None, *, future_columns=(), before_spaces=False)
             else:
                 original = old.get(name, current)
                 (original if len(original.c) > 1 else current).to_metadata(metadata)
+    if revision is not None and revision < "0037":
+        historical = sa.MetaData()
+        _legacy_credential_schema(historical)
+        for name, current in metadata.tables.items():
+            if name not in {"accounts", "account_sessions", "deleted_subjects"}:
+                current.to_metadata(historical)
+        metadata = historical
     if before_spaces:
         future_columns = (*future_columns, *(("household_members", key) for key in ("space_id", "account_id", "joined_at")))
 
@@ -245,12 +291,15 @@ def test_downgrade_to_base_removes_the_tables(fresh_db):
 
 def test_offline_sql_creates_every_table(fresh_db, capsys):
     url, _ = fresh_db
-    command.upgrade(_alembic(url), "head", sql=True)
+    command.upgrade(_alembic(url), "0036", sql=True)
     sql = capsys.readouterr().out
-    for table in APP_TABLES:
+    for table in APP_TABLES - {"deleted_subjects"} | {"email_codes"}:
         assert f"CREATE TABLE {table}" in sql
     assert "ALTER TABLE categories ADD COLUMN default_shelf_life_days INTEGER" in sql
     assert "UPDATE categories SET default_shelf_life_days" in sql
+    with pytest.raises(RuntimeError, match="migration online"):
+        command.upgrade(_alembic(url), "0036:head", sql=True)
+    assert "DROP TABLE" not in capsys.readouterr().out
 
 
 def test_migrations_have_a_single_head():
@@ -1016,12 +1065,12 @@ def test_0023_upgrade_and_downgrade_preserve_accounts_and_device_sessions(fresh_
 
     command.upgrade(config, "0023")
     engine.dispose()
-    assert _schema_diff(engine, APP_TABLES - {"spaces", "space_invites"}, before_spaces=True) == []
-    email_codes = Base.metadata.tables["email_codes"]
+    assert _schema_diff(engine, (APP_TABLES - {"spaces", "space_invites", "deleted_subjects"}) | {"email_codes"}, before_spaces=True) == []
+    email_codes = sa.Table("email_codes", sa.MetaData(), autoload_with=engine)
     inspector = inspect(engine)
     assert inspector.get_foreign_keys("email_codes")[0]["options"]["ondelete"] == "CASCADE"
     with engine.begin() as connection:
-        account_table = Base.metadata.tables["accounts"]
+        account_table = sa.Table("accounts", sa.MetaData(), autoload_with=connection)
         assert connection.scalar(sa.select(account_table.c.email_verified_at)) is None
         connection.execute(account_table.update().values(email_verified_at=sa.func.now()))
         connection.execute(email_codes.insert().values(
@@ -1538,3 +1587,89 @@ def test_0036_offline_sql(fresh_db):
     assert "REQUEST_COUNT INTEGER NOT NULL" in sql
     assert "PRIMARY KEY (USAGE_DATE, SCOPE)" in sql
     assert "DROP TABLE AI_DAILY_USAGE" in sql
+
+
+def _business_contents(engine):
+    metadata = sa.MetaData()
+    metadata.reflect(engine)
+    excluded = {"accounts", "account_sessions", "email_codes", "deleted_subjects", "alembic_version"}
+    with engine.connect() as connection:
+        return {
+            name: (
+                sorted(repr(tuple(row)) for row in connection.execute(table.select())),
+                sorted(
+                    (tuple(spec["constrained_columns"]), spec["referred_table"], tuple(spec["referred_columns"]))
+                    for spec in inspect(connection).get_foreign_keys(name)
+                ),
+            )
+            for name, table in metadata.tables.items() if name not in excluded
+        }
+
+
+def test_0037_preserves_populated_legacy_business_tables(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0036")
+    table = Base.metadata.tables
+    with engine.begin() as connection:
+        legacy = connection.scalar(sa.select(table["spaces"].c.id).where(table["spaces"].c.legacy.is_(True)))
+        connection.execute(table["household_members"].insert(), [
+            {"name": f"Member {number}", "color": "#007AFF", "space_id": legacy, "position": number}
+            for number in range(3)
+        ])
+        category_id, = connection.execute(table["categories"].insert().values(
+            space_id=legacy, name="Legacy category", slug="legacy-category",
+        )).inserted_primary_key
+        connection.execute(table["items"].insert().values(
+            space_id=legacy, name="Legacy food", quantity_value=2, quantity_unit="piece", location="Pantry",
+            category_id=category_id, owner="Member 0", purchase_date="2026-01-01",
+            unopened_expiration_date="2027-01-01", current_expiration_date="2027-01-01",
+        ))
+        connection.execute(table["recipes"].insert().values(
+            space_id=legacy, title="Legacy recipe", source_type="user", is_user_created=True,
+        ))
+        connection.execute(table["activity_log"].insert().values(
+            space_id=legacy, entity_type="item", entity_id="1", action="item.create", changes={},
+            operation_id="00000000-0000-0000-0000-000000000001", source="app",
+        ))
+    expected = _business_contents(engine)
+    command.upgrade(config, "0037")
+    assert _business_contents(engine) == expected
+    assert _schema_diff(engine) == []
+    command.downgrade(config, "0036")
+    assert _business_contents(engine) == expected
+
+
+@pytest.mark.parametrize("direction", ["upgrade", "downgrade"])
+def test_0037_refuses_nonempty_accounts_before_ddl(fresh_db, direction):
+    url, engine = fresh_db
+    config = _alembic(url)
+    source, target = ("0036", "0037") if direction == "upgrade" else ("0037", "0036")
+    command.upgrade(config, source)
+    accounts = sa.Table("accounts", sa.MetaData(), autoload_with=engine)
+    before_tables = set(inspect(engine).get_table_names())
+    with engine.begin() as connection:
+        details = (
+            {"email": "migration@example.test", "client_salt": "salt", "client_iterations": 600_000, "auth_hash": "hash"}
+            if direction == "upgrade" else {"subject": "00000000-0000-0000-0000-000000000001"}
+        )
+        connection.execute(accounts.insert().values(display_name="Keep", ui_locale="en", **details))
+    with pytest.raises(RuntimeError, match="accounts table must be empty"):
+        getattr(command, direction)(config, target)
+    assert _revision(engine) == source
+    assert set(inspect(engine).get_table_names()) == before_tables
+    with engine.connect() as connection:
+        assert connection.scalar(sa.select(accounts.c.display_name)) == "Keep"
+
+
+def test_0037_refuses_partial_account_schema_before_ddl(fresh_db):
+    url, engine = fresh_db
+    config = _alembic(url)
+    command.upgrade(config, "0036")
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE accounts ADD COLUMN subject VARCHAR(36)"))
+    with pytest.raises(RuntimeError, match="either complete schema"):
+        command.upgrade(config, "0037")
+    assert _revision(engine) == "0036"
+    assert inspect(engine).has_table("email_codes")
+    assert not inspect(engine).has_table("deleted_subjects")

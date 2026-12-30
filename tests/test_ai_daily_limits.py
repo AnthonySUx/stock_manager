@@ -17,7 +17,7 @@ from stock_manager.api.db import get_session
 from stock_manager.api.main import create_app
 from stock_manager.api.models import Account, AIDailyUsage, AIJob
 from tests.conftest import TEST_API_TOKEN
-from tests.test_accounts import login
+from tests.account_fixture import sign_in
 from tests.test_ai_jobs import _images, _payload
 from tests.test_space_isolation import _space
 from tests.test_speech import _SUCCESS, _wav
@@ -36,7 +36,7 @@ REQUEST = {"mode": "natural_language", "natural_language": "Soup", "locale": "en
 
 
 @pytest.fixture
-def app_factory(db_session, db_engine, monkeypatch, fake_ai, tmp_path):
+def app_factory(db_session, db_engine, monkeypatch, fake_ai, fake_account_service, tmp_path):
     monkeypatch.setattr("stock_manager.api.main.engine", db_engine)
     monkeypatch.setattr(rate_limit, "utcnow", lambda: NOW)
     monkeypatch.setenv("API_TOKEN", TEST_API_TOKEN)
@@ -53,6 +53,8 @@ def app_factory(db_session, db_engine, monkeypatch, fake_ai, tmp_path):
     @contextmanager
     def make(**client_options):
         app = create_app()
+        app.state.fake_accounts = fake_account_service
+        app.state.account_now = fake_account_service.now
         app.dependency_overrides[get_session] = independent_session
         with TestClient(app, headers={"Authorization": f"Bearer {TEST_API_TOKEN}"}, **client_options) as client:
             yield client
@@ -79,9 +81,9 @@ def _limits(client, *, account=100, total=500, rolling=30):
     return limiter
 
 
-def _account_id(engine, email):
+def _account_id(engine, subject):
     with Session(engine) as db:
-        return db.scalar(select(Account.id).where(Account.email == email))
+        return db.scalar(select(Account.id).where(Account.subject == subject))
 
 
 def _post(client, path=EXPLORE, *, headers=None):
@@ -150,7 +152,7 @@ def test_daily_boundary_is_atomic_and_stream_rejection_is_http(daily_client, db_
     assert len(limiter._requests[next(iter(limiter._requests))]) == 2
 
 
-def test_account_usage_follows_devices_and_spaces(daily_client, db_engine, fake_ai):
+def test_account_usage_follows_devices_and_spaces(daily_client, db_engine, fake_ai, fake_account_service):
     client = daily_client
     _limits(client, account=1, total=2)
     fake_ai.reply = json.dumps(IDEAS)
@@ -159,7 +161,7 @@ def test_account_usage_follows_devices_and_spaces(daily_client, db_engine, fake_
     _, second = _space(client, second_email, "Beta")
     _, third = _space(client, third_email, "Gamma")
     shared = client.post("/api/spaces", headers=first, json={"name": "Other room"}).json()["id"]
-    another_token = login(client, first_email).json()["token"]
+    another_token = sign_in(client, first_email).json()["token"]
     other = {"Authorization": f"Bearer {another_token}", "X-Space-Id": str(shared)}
     assert _post(client, headers=first).status_code == 200
     assert _post(client, headers=other).json()["code"] == "ai_daily_limit"
@@ -167,9 +169,9 @@ def test_account_usage_follows_devices_and_spaces(daily_client, db_engine, fake_
     assert _post(client, headers=third).json()["code"] == "ai_service_daily_limit"
     assert len(fake_ai.requests) == 2
     assert _usage(db_engine) == {
-        f"account:{_account_id(db_engine, first_email)}": 1,
-        f"account:{_account_id(db_engine, second_email)}": 1,
-        f"account:{_account_id(db_engine, third_email)}": 0,
+        f"account:{_account_id(db_engine, fake_account_service.subject(first_email))}": 1,
+        f"account:{_account_id(db_engine, fake_account_service.subject(second_email))}": 1,
+        f"account:{_account_id(db_engine, fake_account_service.subject(third_email))}": 0,
         "total": 2,
     }
 
@@ -360,7 +362,7 @@ def test_concurrent_requests_fight_for_only_one_remaining_call(daily_client, db_
 
 
 @pytest.mark.parametrize("path", [EXPLORE, INTAKE_JOB])
-def test_first_requests_from_distinct_accounts_create_daily_rows_concurrently(daily_client, db_engine, fake_ai, path):
+def test_first_requests_from_distinct_accounts_create_daily_rows_concurrently(daily_client, db_engine, fake_ai, path, fake_account_service):
     client = daily_client
     fake_ai.reply = json.dumps(IDEAS if path == EXPLORE else OPERATIONS)
     accounts = [f"first-{i}@example.test" for i in range(6)]
@@ -373,12 +375,12 @@ def test_first_requests_from_distinct_accounts_create_daily_rows_concurrently(da
         client.portal.call(client.app.state.ai_jobs.drain)
     assert len(fake_ai.requests) == len(accounts)
     assert _usage(db_engine) == {
-        "total": len(accounts), **{f"account:{_account_id(db_engine, email)}": 1 for email in accounts},
+        "total": len(accounts), **{f"account:{_account_id(db_engine, fake_account_service.subject(email))}": 1 for email in accounts},
     }
 
 
 @pytest.mark.parametrize("path", [EXPLORE, INTAKE_JOB])
-def test_full_service_rejects_three_first_requests_for_each_new_account(app_factory, db_engine, fake_ai, path):
+def test_full_service_rejects_three_first_requests_for_each_new_account(app_factory, db_engine, fake_ai, path, fake_account_service):
     if db_engine.dialect.name != "mysql":
         pytest.skip("需要 MySQL 的 REPEATABLE READ 锁行为")
 
@@ -397,7 +399,7 @@ def test_full_service_rejects_three_first_requests_for_each_new_account(app_fact
             for index in range(8):
                 email = f"full-{index}@example.test"
                 _, auth = _space(client, email, f"Full {index}")
-                scope = f"account:{_account_id(db_engine, email)}"
+                scope = f"account:{_account_id(db_engine, fake_account_service.subject(email))}"
                 assert scope not in _usage(db_engine)
                 responses = _together(
                     client, [auth] * 3, path, REQUEST if path == EXPLORE else _payload(), db_engine,
@@ -414,10 +416,10 @@ def test_full_service_rejects_three_first_requests_for_each_new_account(app_fact
     assert fake_ai.requests == []
 
 
-def test_concurrent_first_jobs_survive_one_failed_commit(app_factory, db_engine, fake_ai, monkeypatch):
+def test_concurrent_first_jobs_survive_one_failed_commit(app_factory, db_engine, fake_ai, monkeypatch, fake_account_service):
     with app_factory(raise_server_exceptions=False) as client:
         _, auth = _space(client, "failed-first@example.test", "First")
-        scope = f"account:{_account_id(db_engine, 'failed-first@example.test')}"
+        scope = f"account:{_account_id(db_engine, fake_account_service.subject('failed-first@example.test'))}"
         assert _usage(db_engine) == {}
         limiter = client.app.state.ai_rate_limiter
         monkeypatch.setattr(client.app.state.ai_jobs, "schedule", lambda job_id: None)

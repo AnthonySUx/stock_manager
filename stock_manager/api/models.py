@@ -66,16 +66,19 @@ class Trashable:
 
 class Account(Base):
     __tablename__ = "accounts"
-    __table_args__ = {"sqlite_autoincrement": True}
+    __table_args__ = (
+        CheckConstraint("state IN ('active', 'deleted')", name="ck_accounts_state"),
+        CheckConstraint("session_version >= 1", name="ck_accounts_session_version"),
+        {"sqlite_autoincrement": True},
+    )
 
     id = Column(Integer, primary_key=True)
-    email = Column(String(254), unique=True, nullable=False)
-    display_name = Column(String(100), nullable=False)
+    subject = Column(String(36), unique=True, nullable=False)
+    display_name = Column(String(30), nullable=False)
     ui_locale = Column(String(5), nullable=False)
-    client_salt = Column(String(22), nullable=False)
-    client_iterations = Column(Integer, nullable=False)
-    auth_hash = Column(String(100), nullable=False)
-    email_verified_at = Column(DateTime)
+    session_version = Column(Integer, nullable=False, default=1, server_default="1")
+    state = Column(String(7), nullable=False, default="active", server_default="active")
+    deleted_seen_at = Column(DateTime)
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
 
 
@@ -131,26 +134,16 @@ class AccountSession(Base):
     account_id = Column(Integer, ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False, index=True)
     token_hash = Column(String(64), unique=True, nullable=False)
     device_name = Column(String(100), nullable=False)
+    session_version = Column(Integer, nullable=False, default=1, server_default="1")
     created_at = Column(DateTime, nullable=False, default=utcnow, server_default=func.now())
     last_used_at = Column(DateTime, nullable=False, default=utcnow, index=True)
 
 
-class EmailCode(Base):
-    __tablename__ = "email_codes"
-    __table_args__ = (
-        CheckConstraint("purpose IN ('register', 'reset', 'change_email')", name="ck_email_codes_purpose"),
-        Index("ix_email_codes_email_purpose_used", "email", "purpose", "used_at"),
-        Index("ix_email_codes_account_purpose_used", "account_id", "purpose", "used_at"),
-    )
+class DeletedSubject(Base):
+    __tablename__ = "deleted_subjects"
 
-    id = Column(String(36), primary_key=True)
-    purpose = Column(String(16), nullable=False)
-    email = Column(String(254), nullable=False)
-    account_id = Column(Integer, ForeignKey("accounts.id", ondelete="CASCADE"))
-    code_hash = Column(String(64), nullable=False)
-    attempts = Column(Integer, nullable=False, default=0, server_default="0")
-    expires_at = Column(DateTime, nullable=False, index=True)
-    used_at = Column(DateTime)
+    subject = Column(String(36), primary_key=True)
+    deleted_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 # ─── Categories ──────────────────────────────────────────────────

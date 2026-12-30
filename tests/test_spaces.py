@@ -1,6 +1,7 @@
 """Session-only space lifecycle and separation from the legacy member API."""
 
 from datetime import timedelta
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import select
@@ -11,17 +12,16 @@ from stock_manager.api.members import MEMBER_NAME_MAX_LENGTH
 from stock_manager.api.models import ActivityLog, HouseholdMember, Space, SpaceInvite, utcnow
 from stock_manager.api.space_scope import use_space
 from tests.helpers import make_item_create_payload
-from tests.test_accounts import bearer, credentials, register
+from tests.account_fixture import bearer, clean_deleted_account, removal_headers, sign_in
 
 
 @pytest.fixture
-def people(client):
-    keys = credentials()
+def people(client, fake_account_service):
     profiles = {}
     for name in ("Owner", "First", "Second", "Outsider"):
-        token = register(client, f"{name.lower()}@example.test", display_name=name, **keys).json()["token"]
+        token = sign_in(client, f"{name.lower()}@example.test", display_name=name).json()["token"]
         profiles[name] = bearer(token)
-    return profiles, keys
+    return profiles
 
 
 def _create(client, auth, name="Shared"):
@@ -40,9 +40,9 @@ def _join(client, auth, code):
     return client.post("/api/spaces/join", headers=auth, json={"code": code})
 
 
-def test_personal_space_and_legacy_members_are_separate(client, db_session):
+def test_personal_space_and_legacy_members_are_separate(client, db_session, fake_account_service):
     name = "名" * MEMBER_NAME_MAX_LENGTH
-    session = bearer(register(client, display_name=name).json()["token"])
+    session = bearer(sign_in(client, display_name=name).json()["token"])
     personal, = client.get("/api/spaces", headers=session).json()
     member = db_session.scalar(select(HouseholdMember).where(HouseholdMember.space_id == personal["id"]).execution_options(space_bypass=True))
     assert personal == {
@@ -64,7 +64,7 @@ def test_personal_space_and_legacy_members_are_separate(client, db_session):
 
 
 def test_invitation_join_expiry_and_nonmember_denial(client, db_session, people, monkeypatch):
-    profiles, keys = people
+    profiles = people
     owner = profiles["Owner"]
     outsider = profiles["Outsider"]
     created = client.post("/api/spaces", headers=owner, json={"name": "Shared"})
@@ -74,9 +74,11 @@ def test_invitation_join_expiry_and_nonmember_denial(client, db_session, people,
         ("PATCH", f"/api/spaces/{space_id}", {"name": "Denied"}),
         ("POST", f"/api/spaces/{space_id}/invites", None),
         ("POST", f"/api/spaces/{space_id}/leave", None),
-        ("DELETE", f"/api/spaces/{space_id}/members/1", {"auth_key": keys["auth_key"]}),
+        ("DELETE", f"/api/spaces/{space_id}/members/1", None),
     ):
-        refused = client.request(method, path, headers=outsider, json=body)
+        refused = client.request(method, path, headers=(
+            removal_headers(client, outsider, space_id, 1) if method == "DELETE" else outsider
+        ), json=body)
         assert refused.status_code == 404 and refused.json()["code"] == "space_not_found"
 
     code = _invite(client, owner, space_id)
@@ -105,7 +107,7 @@ def test_invitation_join_expiry_and_nonmember_denial(client, db_session, people,
     spare = _invite(client, profiles["First"], space_id)
     duplicate = _join(client, profiles["First"], spare)
     assert duplicate.status_code == 409 and duplicate.json()["code"] == "already_member"
-    assert client.patch("/api/account", headers=outsider, json={"display_name": "Ｆｉｒｓｔ"}).status_code == 200
+    assert client.patch("/api/account", headers=outsider | {"Idempotency-Key": str(uuid4())}, json={"display_name": "Ｆｉｒｓｔ"}).status_code == 200
     collision = _join(client, outsider, _invite(client, owner, space_id))
     assert collision.status_code == 200
     names = db_session.scalars(space_services.active_members(space_id).execution_options(space_bypass=True)).all()
@@ -120,7 +122,7 @@ def test_invitation_join_expiry_and_nonmember_denial(client, db_session, people,
 
 @pytest.mark.parametrize("delete_account", [False, True])
 def test_shared_space_transfers_removal_right_and_deletes_last_membership(client, db_session, people, delete_account):
-    profiles, keys = people
+    profiles = people
     owner, first, second = [profiles[name] for name in ("Owner", "First", "Second")]
     space_id = _create(client, owner)
     for auth in (first, second):
@@ -128,14 +130,13 @@ def test_shared_space_transfers_removal_right_and_deletes_last_membership(client
 
     by_name = {m.name: m.id for m in db_session.scalars(space_services.active_members(space_id).execution_options(space_bypass=True))}
     remove_second = f"/api/spaces/{space_id}/members/{by_name['Second']}"
-    key_body = {"auth_key": keys["auth_key"]}
-    assert client.request("DELETE", remove_second, headers=first, json=key_body).json()["code"] == "removal_not_allowed"
+    assert client.delete(remove_second, headers=removal_headers(client, first, space_id, by_name["Second"])).json()["code"] == "removal_not_allowed"
     remove_self = f"/api/spaces/{space_id}/members/{by_name['Owner']}"
-    assert client.request("DELETE", remove_self, headers=owner, json=key_body).json()["code"] == "removal_not_allowed"
+    assert client.delete(remove_self, headers=removal_headers(client, owner, space_id, by_name["Owner"])).json()["code"] == "removal_not_allowed"
 
     personal_id = next(row["id"] for row in client.get("/api/spaces", headers=owner).json() if row["kind"] == "personal")
     if delete_account:
-        assert client.request("DELETE", "/api/account", headers=owner, json=key_body).status_code == 204
+        clean_deleted_account(client, owner)
         assert db_session.get(Space, personal_id) is None
         assert client.get("/api/account", headers=owner).status_code == 401
     else:
@@ -144,9 +145,9 @@ def test_shared_space_transfers_removal_right_and_deletes_last_membership(client
 
     space = next(row for row in client.get("/api/spaces", headers=first).json() if row["id"] == space_id)
     assert space["can_remove"] and space["member_count"] == 2
-    denied = client.request("DELETE", remove_second, headers=first, json={"auth_key": "malformed"})
-    assert denied.status_code == 422 and denied.json()["code"] == "auth_key_invalid"
-    assert client.request("DELETE", remove_second, headers=first, json=key_body).status_code == 204
+    denied = client.delete(remove_second, headers=first | {"X-Action-Confirmation": "malformed", "Idempotency-Key": str(uuid4())})
+    assert denied.status_code == 422 and denied.json()["code"] == "validation_error"
+    assert client.delete(remove_second, headers=removal_headers(client, first, space_id, by_name["Second"])).status_code == 204
     archived = db_session.scalar(select(HouseholdMember).where(
         HouseholdMember.id == by_name["Second"],
     ).execution_options(space_bypass=True))
@@ -169,13 +170,12 @@ def test_shared_space_transfers_removal_right_and_deletes_last_membership(client
 
 
 @pytest.mark.parametrize("display_name", ["妈妈", "名" * MEMBER_NAME_MAX_LENGTH])
-def test_join_suffix_is_unique_and_fits_member_name_limit(client, db_session, display_name):
-    keys = credentials()
-    owner = bearer(register(client, "owner@example.test", display_name=display_name, **keys).json()["token"])
+def test_join_suffix_is_unique_and_fits_member_name_limit(client, db_session, display_name, fake_account_service):
+    owner = bearer(sign_in(client, "owner@example.test", display_name=display_name).json()["token"])
     space_id = _create(client, owner)
     for index in range(2):
-        guest = bearer(register(
-            client, f"guest{index}@example.test", display_name=display_name, **keys,
+        guest = bearer(sign_in(
+            client, f"guest{index}@example.test", display_name=display_name,
         ).json()["token"])
         assert _join(client, guest, _invite(client, owner, space_id)).status_code == 200
 
@@ -192,9 +192,8 @@ def test_join_suffix_is_unique_and_fits_member_name_limit(client, db_session, di
 
 
 @pytest.mark.parametrize("delete_account", [False, True])
-def test_last_linked_legacy_member_does_not_delete_space(client, db_session, delete_account):
-    keys = credentials()
-    owner = bearer(register(client, **keys).json()["token"])
+def test_last_linked_legacy_member_does_not_delete_space(client, db_session, delete_account, fake_account_service):
+    owner = bearer(sign_in(client).json()["token"])
     owner_id = client.get("/api/account", headers=owner).json()["id"]
     legacy = db_session.scalar(select(Space).where(Space.legacy.is_(True)))
     space_id = legacy.id
@@ -217,10 +216,10 @@ def test_last_linked_legacy_member_does_not_delete_space(client, db_session, del
     item_id = item.json()["id"]
 
     if delete_account:
-        result = client.request("DELETE", "/api/account", headers=owner, json={"auth_key": keys["auth_key"]})
+        clean_deleted_account(client, owner)
     else:
         result = client.post(f"/api/spaces/{space_id}/leave", headers=owner)
-    assert result.status_code == 204
+        assert result.status_code == 204
     assert db_session.get(Space, space_id).remover_account_id is None
     assert db_session.get(HouseholdMember, member_ids[0]).archived
     assert [member["id"] for member in client.get("/api/members", headers=old_headers).json()] == [member_ids[1]]
@@ -229,7 +228,7 @@ def test_last_linked_legacy_member_does_not_delete_space(client, db_session, del
 
 
 def test_pet_member_list_returns_only_linked_active_profiles_in_order(client, db_session, people):
-    profiles, keys = people
+    profiles = people
     owner, first, second, outsider = profiles.values()
     space_id = _create(client, owner)
     path = f"/api/spaces/{space_id}/members"
@@ -244,7 +243,7 @@ def test_pet_member_list_returns_only_linked_active_profiles_in_order(client, db
     removed = members["Outsider"].id
     removed_account = members["Outsider"].account_id
     assert client.request(
-        "DELETE", f"{path}/{removed}", headers=owner, json={"auth_key": keys["auth_key"]},
+        "DELETE", f"{path}/{removed}", headers=removal_headers(client, owner, space_id, removed),
     ).status_code == 204
 
     with use_space(db_session, space_id):
@@ -268,7 +267,7 @@ def test_pet_member_list_returns_only_linked_active_profiles_in_order(client, db
 
 
 def test_pet_member_list_requires_session_and_visible_space(client, people):
-    profiles, _ = people
+    profiles = people
     owner, outsider = profiles["Owner"], profiles["Outsider"]
     space_id = _create(client, owner)
     path = f"/api/spaces/{space_id}/members"
@@ -283,3 +282,16 @@ def test_pet_member_list_requires_session_and_visible_space(client, people):
         denied = client.get(f"/api/spaces/{unavailable}/members", headers=owner)
         assert denied.status_code == 404
         assert denied.json() == {"code": "space_not_found", "params": {}, "detail": "Space not found"}
+
+
+def test_legacy_archive_requires_confirmed_removal_for_newly_linked_member(client, fake_account_service):
+    session = bearer(sign_in(client).json()["token"])
+    linked = client.post("/api/members", json={"name": "Link me", "color": "#007AFF"}).json()["id"]
+    unlinked = client.post("/api/members", json={"name": "Keep my legacy access", "color": "#007AFF"}).json()["id"]
+    claimed = client.post(
+        "/api/spaces/claim-legacy", headers=session, json={"api_token": "test-api-token", "member_id": linked},
+    )
+    assert claimed.status_code == 200
+    refused = client.post(f"/api/members/{linked}/archive")
+    assert (refused.status_code, refused.json()["code"]) == (403, "removal_not_allowed")
+    assert client.post(f"/api/members/{unlinked}/archive").status_code == 200

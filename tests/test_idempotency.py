@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from stock_manager.api.db import get_session
 from stock_manager.api.models import ActivityLog, Item, Meal, MealEntry, Recipe, utcnow
 from tests.helpers import make_item_create_payload
-from tests.test_accounts import bearer, credentials, register
+from tests.account_fixture import bearer, clean_deleted_account, sign_in
 from tests.test_intake import _category, _confirmed
 from tests.test_meals import _meal, _recipe, _set_status
 from tests.test_space_isolation import _shared_space
@@ -270,11 +270,10 @@ def test_rollback(client, db_session, stock, monkeypatch):
     assert client.post(path, headers=headers, json={"quantity": 5}).is_success
 
 
-def test_account_space_and_cross_space_permissions(client, db_session):
+def test_account_space_and_cross_space_permissions(client, db_session, fake_account_service):
     from stock_manager.api.models import WriteReceipt
-    keys = credentials()
-    guest = bearer(register(client, "guest@example.test", **keys).json()["token"])
-    owner = bearer(register(client, "owner@example.test", **credentials()).json()["token"])
+    guest = bearer(sign_in(client, "guest@example.test").json()["token"])
+    owner = bearer(sign_in(client, "owner@example.test").json()["token"])
     personal = client.get("/api/spaces", headers=guest).json()[0]["id"]
     source = {**guest, "X-Space-Id": str(personal)}
     target, shared = _shared_space(client, guest, owner)
@@ -306,7 +305,7 @@ def test_account_space_and_cross_space_permissions(client, db_session):
     assert client.post(f"/api/spaces/{target}/leave", headers=guest).is_success
     assert create(shared).status_code == 404
     assert copy().status_code == 404
-    assert client.request("DELETE", "/api/account", headers=guest, json={"auth_key": keys["auth_key"]}).is_success
+    clean_deleted_account(client, guest)
     assert db_session.execute(select(WriteReceipt.__table__)).all() == []
     assert create(other).is_success
     assert client.post(f"/api/spaces/{target}/leave", headers=owner).is_success
@@ -335,9 +334,9 @@ def test_failed_meal_entry_releases_key(client):
     assert [entry["title"] for entry in meal["entries"]] == ["Soup"]
 
 
-def test_meal_copy_rechecks_destination_membership(client):
-    guest = bearer(register(client, "guest@example.test", **credentials()).json()["token"])
-    owner = bearer(register(client, "owner@example.test", **credentials()).json()["token"])
+def test_meal_copy_rechecks_destination_membership(client, fake_account_service):
+    guest = bearer(sign_in(client, "guest@example.test").json()["token"])
+    owner = bearer(sign_in(client, "owner@example.test").json()["token"])
     personal = client.get("/api/spaces", headers=guest).json()[0]["id"]
     source = {**guest, "X-Space-Id": str(personal)}
     target, shared = _shared_space(client, guest, owner)
